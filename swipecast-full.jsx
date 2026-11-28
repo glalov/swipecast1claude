@@ -6057,6 +6057,28 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-card-v2 .fcs-card-body{display:flex;flex-direction:column;min-width:0;}
 .fcs-card-v2 .cc-foot{margin-top:auto;}
 .fcs-ctawrap{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex-shrink:0;}
+.fcs-card-end{display:flex;align-items:center;justify-content:center;background:#FFFFFF;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
+.fcs-card-end>div{width:100%;}
+.fce-label{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--acc);margin-bottom:12px;}
+.fce-big{font-family:'Fraunces',serif;font-weight:500;font-size:32px;line-height:1.15;letter-spacing:-.6px;margin:0 0 10px;color:var(--t1);}
+.fce-sub{font-size:15px;line-height:1.5;color:var(--t2);margin:0 0 22px;}
+.fce-mini{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--t3);margin:0 0 8px;}
+.fcs-end-btn{padding:13px 24px;font-size:15px;display:inline-flex;align-items:center;gap:8px;}
+.fce-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;}
+.fce-a-r{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.fce-due{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--teal-dk);}
+.fce-due.soon{color:#B4532A;}
+.fcs-head-link{flex-shrink:0;background:none;border:0;padding:6px 0;color:var(--acc);font:700 16px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s;}
+.fcs-head-link:hover{text-decoration-color:currentColor;}
+.fcs-ctrl{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px auto 0;max-width:100%;}
+.fcs-ctrl-prev{flex-shrink:0;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--acc);background:transparent;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s;}
+.fcs-ctrl-prev>*{transform:rotate(180deg);}
+.fcs-ctrl-prev:hover{background:var(--acc);color:#fff;}
+.fcs-ctrl-n{flex-shrink:0;font:700 13px 'DM Sans',sans-serif;letter-spacing:1.4px;color:var(--t3);font-variant-numeric:tabular-nums;}
+.fcs-ctrl-next{min-width:0;max-width:420px;height:44px;padding:0 18px 0 20px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:700 14px 'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s,color .2s;}
+.fcs-ctrl-next .t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;}
+.fcs-ctrl-next:hover{background:var(--acc);color:#fff;}
+@media (max-width:767px){.fce-a{grid-template-columns:1fr;gap:22px;}.fce-big{font-size:26px;}.fce-sub{font-size:14px;margin-bottom:18px;}.fce-a-l{text-align:center;}.fcs-head-link{padding:0 4px;min-width:44px;}.fcs-ctrl{gap:12px;}.fcs-ctrl-next{max-width:calc(100vw - 150px);font-size:13px;padding:0 14px 0 16px;}}
 .fcs-card-b5{background:#FFFFFF;justify-content:stretch;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .fcs-card-b5 .fcs-b5{height:100%;width:100%;}
 .fcs-card-b5 .b5-main{align-content:center;}
@@ -29269,8 +29291,12 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
 //     as Browse Castings (public.castings where status='open' and published=true).
 //     Click any card to open that casting's detail page. Realtime + 60s polling +
 //     focus refetch keep it in sync; last-good preservation on transient failures.
+// Owner 2026-11-28: six castings, then an end card ("Find the role that fits you." + four
+// more open castings with their real deadlines + Browse all). Was 12 cards with dots.
+const FCS_SHOW=6;
 function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   const [castings,setCastings]=useState([]);
+  const [more,setMore]=useState([]); // the next few live castings, listed on the end card
   const [idx,setIdx]=useState(0);
   const [loading,setLoading]=useState(true);
   const [err,setErr]=useState("");
@@ -29314,7 +29340,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   // Same select shape as SearchPage so the click navigates seamlessly into CastingDetailPage.
   const fetchCastings=useCallback(async()=>{
     const _d=window.__SC_DBG=window.__SC_DBG||{};
-    _d.fcsQuery="status=open,published=true,limit=48,filter=not-expired,take=12";
+    _d.fcsQuery="status=open,published=true,limit=48,filter=not-expired,take="+FCS_SHOW;
     _d.fcsError="";
     let tid;
     try{
@@ -29390,8 +29416,9 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
       const liveCastings=mapped
         .filter(c=>c.status!=="archived"&&!castingIsExpired(c)&&!castingIsScheduled(c))
         .slice()
-        .sort((a,b)=>castingSortBucket(a)-castingSortBucket(b))
-        .slice(0,12);
+        .sort((a,b)=>castingSortBucket(a)-castingSortBucket(b));
+      setMore(liveCastings.slice(FCS_SHOW,FCS_SHOW+4));
+      liveCastings.splice(FCS_SHOW);
       _d.fcsLiveCount=liveCastings.length;
       setCastings(liveCastings);
       setErr("");
@@ -29464,7 +29491,8 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   },[paused,castings.length]);
 
   // Defensive: clamp index if data shrinks (e.g. casting deleted while viewing)
-  useEffect(()=>{if(idx>=castings.length&&castings.length>0)setIdx(0);},[castings.length,idx]);
+  const slides=castings.length+(onNavigate?1:0); // + the end card
+  useEffect(()=>{if(idx>=slides&&slides>0)setIdx(0);},[slides,idx]);
 
   // ─── Height pin. The reservations in CSS (.fcs-track .fcs-card h3 min-height,
   //     the foot row rendering on every card) equalise the parts that depend on
@@ -29500,8 +29528,8 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   //    width or the data changes.
   },[sectionWidth,vpw,castings.length]);
 
-  const next=()=>setIdx(i=>(i+1)%(castings.length||1));
-  const prev=()=>setIdx(i=>(i-1+(castings.length||1))%(castings.length||1));
+  const next=()=>setIdx(i=>(i+1)%(slides||1));
+  const prev=()=>setIdx(i=>(i-1+(slides||1))%(slides||1));
   const onTouchStart=(e)=>{touchRef.current={startX:e.touches[0].clientX,active:true};setPaused(true);};
   const onTouchEnd=(e)=>{
     if(!touchRef.current.active)return;
@@ -29582,7 +29610,8 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}>Roles open right now.</h2>
         {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}>Updated live — same listings as Browse Castings. Tap any card to view full role breakdown and apply.</p>}
       </div>
-      {onNavigate&&<button className="btn-teal" style={{flexShrink:0,padding:"11px 22px",fontSize:14}} onClick={()=>onNavigate("search")}>Browse all <Tri/></button>}
+      {/* Quiet text link (owner 2026-11-28): the end card's teal button is the one loud Browse action. */}
+      {onNavigate&&<button type="button" className="fcs-head-link" onClick={()=>onNavigate("search")}>Browse all <Tri/></button>}
     </div>
 
     {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
@@ -29595,7 +29624,6 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         and CSS transitions on the track + per-card transform/opacity produce a
         smooth slide. Side cards remain clickable to jump straight to them. */}
     <div className="fcs-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {castings.length>1&&<button className="fcs-arrow prev" aria-label="Previous casting" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onClick={(e)=>{e.stopPropagation();prev();}}><Tri/></button>}
       <div className="fcs-viewport">
       <div className="fcs-track" ref={trackRef} style={{transform:`translate3d(${trackOffset}px,0,0)`,gap:`${gap}px`}}>
         {castings.map((sc,i)=>{
@@ -29653,7 +29681,6 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
                   </div>}
                   <div className="b5-actions fcs-b5-actions">
                     <button type="button" className="b5-ghost" tabIndex={isCenter?0:-1} onClick={go}>{withTri(btn)}</button>
-                    <span className="fcs-count">Casting {i+1} of {castings.length}</span>
                   </div>
                 </div>
                 {pk.shown.length>0&&<div className="b5-side fcs-rows">
@@ -29680,16 +29707,55 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
             })()}
           </div>);
         })}
+        {/* End card (owner 2026-11-28, demo A2): no counts on purpose, small numbers read as a
+            small site. Four more real castings with real deadlines do the convincing. */}
+        {onNavigate&&(()=>{
+          const i=castings.length,isCenter=idx===i,dist=Math.abs(i-idx),ti=isCenter?0:-1;
+          const browse=(e)=>{e&&e.stopPropagation();if(!isCenter){setIdx(i);return;}onNavigate("search");};
+          const pk=more.slice(0,isMobileVpw?3:4);
+          return(<div key="fcs-end"
+            className={`fcs-card fcs-card-end ${isCenter?"fcs-card-center":"fcs-card-side"} ${dist>=2?"fcs-card-far":""}`}
+            style={{flex:`0 0 ${cardWidth}px`,visibility:(!isWide&&!isCenter)?"hidden":"visible"}}
+            onClick={browse} aria-hidden={!isCenter} tabIndex={ti}>
+            <div className="fce-a">
+              <div className="fce-a-l">
+                <div className="fce-label">More casting calls</div>
+                <h3 className="fce-big">Find the role that fits you.</h3>
+                <p className="fce-sub">Film, TV, theater and commercials. Updated live.</p>
+                <button type="button" className="btn-teal fcs-end-btn" tabIndex={ti} onClick={browse}>Browse all casting calls <Tri/></button>
+              </div>
+              {pk.length>0&&<div className="fce-a-r">
+                <div className="fce-mini">Also open</div>
+                {pk.map(sc=>{
+                  const r=castingTopRate(sc);const city=canonCastingCity(sc.location)||"";
+                  const spec=[sc.type,city,r&&r.money?r.text:""].filter(Boolean).join(" · ");
+                  const cd=castingCountdown(sc.deadline);let due="";
+                  if(cd&&!cd.expired&&sc.deadline){if(cd.days<=0)due="Closes today";else if(cd.days===1)due="Closes tomorrow";else if(cd.days<=3)due=`Closes in ${cd.days} days`;else{const d=(typeof sc.deadline==="string"&&sc.deadline.length===10)?new Date(sc.deadline+"T12:00:00"):new Date(sc.deadline);if(!isNaN(d))due="Apply by "+d.toLocaleDateString("en-US",{month:"short",day:"numeric"});}}
+                  return <button type="button" key={sc.id} className="fcs-row" tabIndex={ti} onClick={(e)=>{e.stopPropagation();if(!isCenter){setIdx(i);return;}onViewCasting&&onViewCasting(sc);}}>
+                    <span className="b5-bar" aria-hidden="true"/>
+                    <span className="fcs-row-tx"><span className="b5-rname">{sc.title}</span><span className="b5-rspec">{spec}</span>{due&&<span className={"fce-due"+(/^Closes/.test(due)?" soon":"")}>{due}</span>}</span>
+                    <span className="fcs-row-go" aria-hidden="true"><Tri/></span>
+                  </button>;})}
+              </div>}
+            </div>
+          </div>);
+        })()}
       </div>
       </div>
-      {castings.length>1&&<button className="fcs-arrow next" aria-label="Next casting" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onClick={(e)=>{e.stopPropagation();next();}}><Tri/></button>}
     </div>
 
-    {castings.length>1&&<div className="fcs-dots" role="tablist" aria-label="Casting navigation">
-      {castings.map((_,i)=>
-        <button key={i} className={`fcs-dot ${i===idx?"active":""}`} aria-label={`Go to casting ${i+1}`} aria-selected={i===idx} onClick={()=>setIdx(i)}/>
-      )}
-    </div>}
+    {/* One control bar, same on desktop and phones (owner 2026-11-28): back, counter, and a
+        Next button that names the next casting. Replaced the dots and the side arrows. */}
+    {slides>1&&(()=>{
+      const last=slides-1;
+      const nxt=idx>=last?"Back to the first":idx+1<castings.length?("Next: "+(castings[idx+1].title||"")):"Next: More casting calls";
+      const pad=n=>String(n).padStart(2,"0");
+      return <div className="fcs-ctrl" aria-label="Casting navigation">
+        <button type="button" className="fcs-ctrl-prev" aria-label="Previous" onClick={prev}><Tri/></button>
+        <span className="fcs-ctrl-n" aria-live="polite">{pad(idx+1)} / {pad(slides)}</span>
+        <button type="button" className="fcs-ctrl-next" onClick={next}><span className="t">{nxt}</span><Tri/></button>
+      </div>;
+    })()}
   </section>);
 }
 
