@@ -6058,7 +6058,10 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-card-v2 .cc-foot{margin-top:auto;}
 .fcs-ctawrap{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex-shrink:0;}
 .fcs-card-end{display:flex;align-items:center;justify-content:center;background:#FFFFFF;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
-.fcs-card-end>div{width:100%;}
+/* Content is taken out of flow so the end card can never set the carousel height (the track
+   pins every card to the tallest one; a tall end card stretched all casting cards, 2026-11-28). */
+.fcs-card-end{position:relative;}
+.fcs-card-end>.fce-a{position:absolute;inset:0;padding:inherit;box-sizing:border-box;align-content:center;}
 .fce-label{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--acc);margin-bottom:12px;}
 .fce-big{font-family:'Fraunces',serif;font-weight:500;font-size:32px;line-height:1.15;letter-spacing:-.6px;margin:0 0 10px;color:var(--t1);}
 .fce-sub{font-size:15px;line-height:1.5;color:var(--t2);margin:0 0 22px;}
@@ -6066,7 +6069,9 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-end-btn{padding:13px 24px;font-size:15px;display:inline-flex;align-items:center;gap:8px;}
 .fce-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;}
 .fce-a-r{display:flex;flex-direction:column;gap:8px;min-width:0;}
-.fce-due{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--teal-dk);}
+.fce-spec{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.fce-due{font-weight:700;color:var(--teal-dk);margin-right:6px;}
+.fce-due::after{content:'·';margin-left:6px;color:var(--t3);font-weight:400;}
 .fce-due.soon{color:#B4532A;}
 .fcs-head-link{flex-shrink:0;background:none;border:0;padding:6px 0;color:var(--acc);font:700 16px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s;}
 .fcs-head-link:hover{text-decoration-color:currentColor;}
@@ -29712,7 +29717,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         {onNavigate&&(()=>{
           const i=castings.length,isCenter=idx===i,dist=Math.abs(i-idx),ti=isCenter?0:-1;
           const browse=(e)=>{e&&e.stopPropagation();if(!isCenter){setIdx(i);return;}onNavigate("search");};
-          const pk=more.slice(0,isMobileVpw?3:4);
+          const pk=more.slice(0,isMobileVpw?2:3); // kept short so this card is never taller than a casting card (the track pins to the tallest)
           return(<div key="fcs-end"
             className={`fcs-card fcs-card-end ${isCenter?"fcs-card-center":"fcs-card-side"} ${dist>=2?"fcs-card-far":""}`}
             style={{flex:`0 0 ${cardWidth}px`,visibility:(!isWide&&!isCenter)?"hidden":"visible"}}
@@ -29728,12 +29733,12 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
                 <div className="fce-mini">Also open</div>
                 {pk.map(sc=>{
                   const r=castingTopRate(sc);const city=canonCastingCity(sc.location)||"";
-                  const spec=[sc.type,city,r&&r.money?r.text:""].filter(Boolean).join(" · ");
+                  const specBase=[sc.type,r&&r.money?r.text:""].filter(Boolean);
                   const cd=castingCountdown(sc.deadline);let due="";
                   if(cd&&!cd.expired&&sc.deadline){if(cd.days<=0)due="Closes today";else if(cd.days===1)due="Closes tomorrow";else if(cd.days<=3)due=`Closes in ${cd.days} days`;else{const d=(typeof sc.deadline==="string"&&sc.deadline.length===10)?new Date(sc.deadline+"T12:00:00"):new Date(sc.deadline);if(!isNaN(d))due="Apply by "+d.toLocaleDateString("en-US",{month:"short",day:"numeric"});}}
                   return <button type="button" key={sc.id} className="fcs-row" tabIndex={ti} onClick={(e)=>{e.stopPropagation();if(!isCenter){setIdx(i);return;}onViewCasting&&onViewCasting(sc);}}>
                     <span className="b5-bar" aria-hidden="true"/>
-                    <span className="fcs-row-tx"><span className="b5-rname">{sc.title}</span><span className="b5-rspec">{spec}</span>{due&&<span className={"fce-due"+(/^Closes/.test(due)?" soon":"")}>{due}</span>}</span>
+                    <span className="fcs-row-tx"><span className="b5-rname">{sc.title}</span><span className="b5-rspec fce-spec">{due&&<b className={"fce-due"+(/^Closes/.test(due)?" soon":"")}>{due}</b>}{specBase.join(" · ")}</span></span>
                     <span className="fcs-row-go" aria-hidden="true"><Tri/></span>
                   </button>;})}
               </div>}
