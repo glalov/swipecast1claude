@@ -7483,6 +7483,19 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#F1ECE2;}
 .lh-site-bar i{width:9px;height:9px;border-radius:99px;background:#D9CFBD;flex:none;}
 .lh-site-bar span{margin-left:8px;flex:1;min-width:0;background:#fff;border-radius:7px;padding:4px 12px;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lh-site-url{position:relative;height:24px;padding:0!important;}
+.lh-site-url em{position:absolute;left:12px;right:12px;top:0;height:24px;display:flex;align-items:center;gap:6px;font-style:normal;white-space:nowrap;overflow:hidden;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s ease;}
+.lh-site-url .b{color:var(--t1);font-weight:700;opacity:0;transform:translateY(100%);}
+.lh-site-url .b b{font-size:9.5px;font-weight:700;background:#FBF0DA;color:#8A5A12;border-radius:999px;padding:1px 7px;}
+.lh-site-bar.go .lh-site-url .a{opacity:0;transform:translateY(-100%);}
+.lh-site-bar.go .lh-site-url .b{opacity:1;transform:none;}
+.lh-site-cap{font-size:12.5px;color:var(--t3);text-align:center;margin-top:10px;opacity:0;transition:opacity .5s ease .5s;}
+.lh-site-shot:has(.lh-site-bar.go) .lh-site-cap{opacity:1;}
+.lh-site-sm{display:block;font-size:12.5px;font-weight:500;color:var(--t3);margin-top:1px;}
+.lh-site-new{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#C9A24A;border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px;}
+.lh-site-ck li{align-items:flex-start;}
+.lh-site-ck li .ti{margin-top:2px;}
+@media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-site-cap{transition:none;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
 .lh-gk-hero>img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;background:#EFE8DA;}
@@ -18857,6 +18870,24 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
 // ─── My Profile (free members) → "Make your page yours": one Premium card that replaces the
 // locked "Your own domain" and "Your page look" cards. Shows the plain page now next to the
 // upgraded page at yourname.com (owner pick, 2026-11-29).
+// Homepage "Skip the website builder" address bar (owner, 2026-11-29): shows
+// castslate.com/talent/nina-ross, then ONCE per visit (first time it's on screen, ~1.2s later)
+// slides to "ninaross.com · Premium" and a caption fades in. Never loops (calm-motion rule).
+// Reduced motion: shows the final state straight away.
+function LhSiteUrl(){
+  const ref=useRef(null);
+  const [go,setGo]=useState(()=>{try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}});
+  useEffect(()=>{
+    if(go||!ref.current||typeof IntersectionObserver==="undefined"){if(!go)setGo(true);return;}
+    let t;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();t=setTimeout(()=>setGo(true),1200);}},{threshold:.5});
+    io.observe(ref.current);
+    return()=>{io.disconnect();clearTimeout(t);};
+  },[]);
+  return(<div className={"lh-site-bar"+(go?" go":"")} ref={ref}><i/><i/><i/>
+    <span className="lh-site-url"><em className="a">castslate.com/talent/nina-ross</em><em className="b">🔒 ninaross.com <b>Premium</b></em></span>
+  </div>);
+}
+
 function MakePageYoursCard({profile,onNavigate}){
   // v2 (owner, 2026-11-29): the member's own headshot, name, city and real link, so "now" is
   // honest; example domain = their name (yourname.com if the name gives nothing usable).
@@ -32072,36 +32103,40 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         <div className="lh-site-copy">
           <p className="lh-site-eyebrow">Your profile, your website</p>
           <h2>Skip the website builder.</h2>
-          <p className="lh-site-lede">Your CastSlate profile is your acting website — one link with everything casting needs. Squarespace or Wix run $16–25 a month, and you'd still have to build it yourself.</p>
+          <p className="lh-site-lede">Your CastSlate profile is your acting website, <b>and with Premium it opens at your own name</b>, like ninaross.com. Squarespace or Wix run $16–25 a month, and you'd still have to build it yourself.</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
-            <div><p className="lh-site-tl">Free</p><ul className="lh-site-ck">{["Headshot","About & bio","Credits & skills","Message button"].map(t=><li key={t}><Ico n="check" s={17}/>{t}</li>)}</ul></div>
-            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{["Photo gallery","Reel & videos","Résumé (PDF)","Social links"].map(t=><li key={t}><Ico n="check" s={17}/>{t}</li>)}</ul></div>
+            {/* 2026-11-29: own domain added (custom domains are live). Lists stay 5 + 5. */}
+            <div><p className="lh-site-tl">Free</p><ul className="lh-site-ck">{[["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"].map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{[["Your own domain","yourname.com, bought separately",true],"Photo gallery","Reel & videos","Résumé (PDF)","Social links & themes"].map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">New</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
             <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>Create my free profile <Tri/></button>
-            <span className="lh-site-note">The full website is Premium, from $10.75/mo — less than a website builder.</span>
+            <span className="lh-site-note">The full website is Premium, from $10.75/mo — less than a website builder. Your domain is about $10–20 a year from any domain company; we walk you through connecting it.</span>
           </div>
         </div>
+        <div className="lh-site-shot">
         <div className="lh-site-browser" aria-hidden="true">
-          <div className="lh-site-bar"><i/><i/><i/><span>castslate.com/talent/nina</span></div>
+          <LhSiteUrl/>
           <div className="lh-gk">
             <div className="lh-gk-hero"><img src="/assets/landing/grace-kent-hero.jpg" alt="" width="480" height="600" loading="lazy"/>
               <div className="lh-gk-txt"><div className="lh-gk-tags"><span>SAG-AFTRA Eligible</span><span>Talent</span></div>
-                <b className="lh-gk-nm">Nina</b><span className="lh-gk-meta">Los Angeles, CA · Rep: Harbor Lane Talent</span>
+                <b className="lh-gk-nm">Nina Ross</b><span className="lh-gk-meta">Los Angeles, CA · Rep: Harbor Lane Talent</span>
                 <div className="lh-gk-btns"><span className="lh-gk-btn">▶ Watch reel</span><span className="lh-gk-btn ghost">Message</span></div>
                 <div className="lh-gk-soc"><span>Instagram</span><span>IMDb</span></div></div></div>
             <div className="lh-gk-strip"><img src="/assets/landing/marissa-kent-2.jpg" alt="" loading="lazy"/><img src="/assets/landing/marissa-kent-3.jpg" alt="" loading="lazy"/><img src="/assets/landing/grace-kent-hero.jpg" alt="" loading="lazy" style={{objectPosition:"50% 20%"}}/><div className="lh-gk-reel">▶ Reel</div></div>
           </div>
         </div>
+        <div className="lh-site-cap">Same page, your own address.</div>
+        </div>
       </div>
       <div className="lh-site-bens">
         {/* Each text is exactly 3 lines in the ~271px desktop column (owner wants the three even);
             re-measure on the live page if the wording changes. */}
-        {[["tools-off","Nothing to build or maintain","No templates, no hosting, no domain renewals, no broken pages. Add a headshot and your page is ready to share."],
-          ["refresh","Edit once, updated everywhere","A new credit shows on your page right away. With Premium, your résumé and QR card update with it automatically."],
+        {[["tools-off","Nothing to build or maintain","No templates, no hosting, no plug-ins, no broken pages. Add a headshot and your page is ready to share."],
+          ["refresh","Edit once, updated everywhere","A new credit shows right away, on castslate.com and your own domain. With Premium, your résumé and QR card update too."],
           ["eye","Already in front of casting","When you submit, casting directors open your CastSlate profile. A personal website just sits there until someone finds it."]].map(([ic,t,d])=>(
           <div key={t} className="lh-site-ben"><span className="lh-site-bi"><Ico n={ic} s={20}/></span><div><b>{t}</b><p>{d}</p></div></div>))}
       </div>
