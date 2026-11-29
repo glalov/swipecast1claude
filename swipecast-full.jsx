@@ -6055,6 +6055,31 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-card-v2 .fcs-card-body{display:flex;flex-direction:column;min-width:0;}
 .fcs-card-v2 .cc-foot{margin-top:auto;}
 .fcs-ctawrap{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex-shrink:0;}
+.cdm-row{display:flex;gap:10px;margin-top:16px;}
+.cdm-in{flex:1;min-width:0;height:44px;border:1.5px solid var(--bdr);border-radius:10px;padding:0 14px;font:500 15px 'DM Sans',sans-serif;color:var(--t1);background:#fff;}
+.cdm-btn{height:44px;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+.cdm-note{font-size:13px;color:var(--t3);margin-top:10px;line-height:1.5;}
+.cdm-p{font-size:14px;color:var(--t2);margin:0 0 10px;line-height:1.5;}
+.cdm-st{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;font-weight:700;font-size:14px;margin:16px 0 12px;}
+.cdm-st .d{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;}
+.cdm-st.wait{background:#FBF4E4;color:#8A6A1E;}
+.cdm-st.live{background:#E6F2EC;color:var(--teal-dk);}
+.cdm-st.err{background:#FBEAE3;color:#B4532A;}
+.cdm-dns{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:13px;}
+.cdm-dns th{text-align:left;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:6px 8px;border-bottom:1px solid var(--bdr);}
+.cdm-dns td{padding:9px 8px;border-bottom:1px solid #EFE9DD;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all;}
+.cdm-copy{font:700 12px 'DM Sans',sans-serif;color:var(--teal);background:none;border:1px solid #CFE3DA;border-radius:6px;padding:4px 8px;cursor:pointer;white-space:nowrap;}
+.cdm-guides{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--t2);margin:6px 0 4px;}
+.cdm-guides a{font-weight:700;color:var(--acc);text-decoration:underline;text-underline-offset:3px;}
+.cdm-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.cdm-err{margin-top:12px;font-size:13px;color:#B4532A;font-weight:600;}
+@media (max-width:560px){.cdm-row{flex-direction:column;}.cdm-btn{justify-content:center;}}
+.cs-member-site{min-height:100vh;display:flex;flex-direction:column;}
+.cs-member-site>main{flex:1;}
+.cs-member-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:1100px;margin:0 auto;padding:22px 24px 30px;font-size:13px;color:var(--t3);border-top:1px solid var(--bdr);}
+.cs-member-foot a{color:var(--t3);text-decoration:none;}
+.cs-member-foot a b{color:var(--acc);}
+.cs-member-foot a:hover b{text-decoration:underline;text-underline-offset:3px;}
 .fcs-card-end{display:flex;align-items:center;justify-content:center;background:#FFFFFF;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 /* Content is taken out of flow so the end card can never set the carousel height (the track
    pins every card to the tallest one; a tall end card stretched all casting cards, 2026-11-28). */
@@ -17932,7 +17957,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
     cls.forEach(c=>el.classList.remove(c));
     // Only on the profile's own /talent/ page: in the admin catalog or a CD overlay the
     // surrounding page keeps its normal colours (the profile then gets its own dark frame).
-    if(plTheme!=="classic"&&window.location.pathname.indexOf("/talent/")===0)el.classList.add("pl-body-"+plTheme);
+    if(plTheme!=="classic"&&(window.location.pathname.indexOf("/talent/")===0||CS_MEMBER_HOST))el.classList.add("pl-body-"+plTheme);
     return()=>cls.forEach(c=>el.classList.remove(c));
   },[plTheme]);
 
@@ -18676,6 +18701,48 @@ function generatePublicSlug(name){
   return(name||"").toLowerCase().replace(/[^a-z0-9\s]/g,"").trim().replace(/\s+/g,"-").replace(/-+/g,"-").slice(0,50)||"talent";
 }
 
+// ─── Member domains (2026-11-29) ─────────────────────────────────────────────
+// A Premium actor's own domain (ninaross.com) is served by this same site. The head
+// script sets window.__CS_MEMBER_HOST for any host that isn't castslate.com /
+// *.vercel.app / localhost (or ?cs_member_host= on localhost for testing). CsRoot then
+// renders MemberSite instead of App: only that actor's page, no CastSlate menu.
+// Lapsed Premium → forwards to castslate.com/talent/<slug>. Unknown domain → castslate.com.
+const CS_MEMBER_HOST=(typeof window!=="undefined"&&window.__CS_MEMBER_HOST)||null;
+const CS_SITE="https://www.castslate.com";
+function MemberSite({host}){
+  const [info,setInfo]=useState(null);
+  useEffect(()=>{(async()=>{
+    let d=null;
+    try{const r=await window.sb.rpc("member_site_for_host",{p_host:host});d=r&&r.data;}catch(_){}
+    if(!d||!d.slug){window.location.replace(CS_SITE+"/");return;}
+    if(!d.active){window.location.replace(CS_SITE+"/talent/"+encodeURIComponent(d.slug));return;}
+    try{
+      const nm=d.name||"";
+      document.title=nm?nm+" · Actor":"Actor";
+      const desc=document.querySelector('meta[name="description"]');
+      if(desc)desc.setAttribute("content",nm?("Headshots, reel, résumé and credits for "+nm+"."):"Actor profile.");
+      let can=document.querySelector('link[rel="canonical"]');
+      if(!can){can=document.createElement("link");can.rel="canonical";document.head.appendChild(can);}
+      can.href="https://www."+host+"/";
+      document.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"]').forEach(m=>m.remove());
+    }catch(_){}
+    setInfo(d);
+    try{window.__CS_HIDE_LOADING&&window.__CS_HIDE_LOADING();}catch(_){}
+  })();},[host]);
+  // Links that lead elsewhere on CastSlate open castslate.com itself.
+  const go=(p)=>{const path=(typeof PAGE_PATH!=="undefined"&&PAGE_PATH[p])||(p==="home"?"/":"/"+p);window.location.href=CS_SITE+path;};
+  if(!info)return <div className="app"><style>{css}</style><PageLoader/></div>;
+  return(<div className="app cs-member-site"><style>{css}</style><main>
+    <PublicTalentProfilePage slug={info.slug} onNavigate={go} session={null} myProfile={null}/>
+    </main>
+    <footer className="cs-member-foot">
+      <span>© {new Date().getFullYear()} {info.name||""}</span>
+      <a href={CS_SITE+"/?ref=member-site"} target="_blank" rel="noopener">Powered by <b>CastSlate</b></a>
+    </footer>
+  </div>);
+}
+function CsRoot(){return CS_MEMBER_HOST?<MemberSite host={CS_MEMBER_HOST}/>:<App/>;}
+
 // ─── Public profile page rendered at /talent/:slug ───────────────────────────
 function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
   const [talent,setTalent]=useState(null);
@@ -18719,6 +18786,85 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
   return <TalentProfile talent={talent} onBack={()=>window.history.back()} onNavigate={onNavigate} session={session} myProfile={myProfile} hideBack/>;
 }
 
+
+// ─── My Profile → "Your own domain" (Premium, 2026-11-29). Talks to the custom-domain edge
+// function, which adds the domain to the Vercel project and checks the member's DNS.
+const CD_GUIDES=[
+  ["GoDaddy","https://www.godaddy.com/help/manage-dns-records-680"],
+  ["Namecheap","https://www.namecheap.com/support/knowledgebase/article.aspx/319/2237/how-can-i-set-up-an-a-address-record-for-my-domain/"],
+  ["Squarespace Domains","https://support.squarespace.com/hc/en-us/articles/360002101888"],
+];
+function CustomDomainCard({profile,isPremium,onNavigate}){
+  const [row,setRow]=useState(undefined); // undefined = loading, null = none
+  const [input,setInput]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+  const [copied,setCopied]=useState("");
+  const call=async(action,extra)=>{
+    const {data,error}=await window.sb.functions.invoke("custom-domain",{body:{action,...(extra||{})}});
+    let payload=data;
+    if(error){try{payload=await error.context.json();}catch(_){payload={error:error.message||"Something went wrong."};}}
+    if(payload&&payload.error){
+      const m=payload.error==="not_configured"?"Custom domains are being switched on. Please try again in a little while.":payload.error;
+      throw new Error(m);
+    }
+    return payload||{};
+  };
+  const [ready,setReady]=useState(false); // the card stays hidden until the server side is switched on
+  useEffect(()=>{
+    let dead=false;
+    call("status").then(d=>{if(dead)return;setReady(!!d.configured);setRow(isPremium?(d.domain||null):null);}).catch(()=>{if(!dead)setRow(null);});
+    return()=>{dead=true;};
+  },[isPremium]);
+  // While waiting for DNS, re-check every minute (the daily job covers the rest).
+  useEffect(()=>{
+    if(!row||row.status!=="pending")return;
+    const t=setInterval(()=>{call("check").then(d=>setRow(d.domain||null)).catch(()=>{});},60000);
+    return()=>clearInterval(t);
+  },[row&&row.status,row&&row.domain]);
+  const run=async(action,extra)=>{setBusy(true);setErr("");try{const d=await call(action,extra);setRow(d.domain||null);if(action==="remove")setInput("");}catch(e){setErr(e.message);}finally{setBusy(false);}};
+  const copy=(v)=>{try{navigator.clipboard.writeText(v);setCopied(v);setTimeout(()=>setCopied(""),1400);}catch(_){}};
+  const head=(<div style={{minWidth:0}}>
+    <h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your own domain <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
+    <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Show your page at your own address, like <b>yourname.com</b>. Your headshots, reel and credits stay in sync automatically.</p>
+  </div>);
+  if(!ready)return null;
+  if(!isPremium)return(<div className="card" style={{padding:24,marginBottom:16}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+      {head}
+      <button type="button" className="btn-teal" onClick={()=>onNavigate&&onNavigate("membership")} style={{padding:"10px 18px",fontSize:13}}>Unlock with Premium</button>
+    </div>
+  </div>);
+  const host=row?("www."+row.domain):"";
+  return(<div className="card cdm" style={{padding:24,marginBottom:16}}>
+    {head}
+    {row===undefined?<div className="cdm-note">Loading…</div>:!row?(<>
+      <form className="cdm-row" onSubmit={e=>{e.preventDefault();if(input.trim())run("connect",{domain:input});}}>
+        <input className="cdm-in" value={input} onChange={e=>setInput(e.target.value)} placeholder="yourname.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Your domain"/>
+        <button type="submit" className="btn-teal cdm-btn" disabled={busy||!input.trim()}>{busy?"Connecting…":"Connect"}</button>
+      </form>
+      <div className="cdm-note">Don't have one yet? Buy it at GoDaddy, Namecheap or Squarespace Domains (about $10–20 a year), then come back here. Your page also stays at castslate.com/talent/{profile.public_slug||"you"}.</div>
+    </>):(<>
+      {row.status==="live"&&<div className="cdm-st live"><span className="d"/>Live at {host} ✓</div>}
+      {row.status==="pending"&&<div className="cdm-st wait"><span className="d"/>Waiting for {row.domain} · we check every minute while this page is open</div>}
+      {row.status==="paused"&&<div className="cdm-st err"><span className="d"/>Paused · {row.domain} forwards to your CastSlate page until Premium is renewed</div>}
+      {row.status==="live"?(<>
+        <p className="cdm-p">Put it in your Instagram bio, email signature and résumé. Anything you change on CastSlate shows up there instantly.</p>
+        {row.last_error&&<div className="cdm-note">{row.last_error} Add the A record below so it works without www too.</div>}
+      </>):row.status==="pending"?(<p className="cdm-p">Add these records where you bought <b>{row.domain}</b>. It usually starts working within an hour.{row.last_error?" Right now: "+row.last_error:""}</p>):null}
+      {row.status!=="paused"&&Array.isArray(row.dns)&&row.dns.length>0&&(row.status!=="live"||row.last_error)&&<table className="cdm-dns"><thead><tr><th>Type</th><th>Name</th><th>Value</th><th/></tr></thead><tbody>
+        {row.dns.map((r,i)=><tr key={i}><td>{r.type}</td><td>{r.name}</td><td className="v">{r.value}</td><td><button type="button" className="cdm-copy" onClick={()=>copy(r.value)}>{copied===r.value?"Copied ✓":"Copy"}</button></td></tr>)}
+      </tbody></table>}
+      {row.status==="pending"&&<div className="cdm-guides">Step-by-step: {CD_GUIDES.map(([n,u])=><a key={n} href={u} target="_blank" rel="noreferrer">{n}</a>)}</div>}
+      <div className="cdm-acts">
+        {row.status==="live"&&<a className="btn-teal cdm-btn" href={"https://"+host} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>Open {row.domain} <Tri/></a>}
+        {row.status==="pending"&&<button type="button" className="btn-teal cdm-btn" disabled={busy} onClick={()=>run("check")}>{busy?"Checking…":"Check now"}</button>}
+        <button type="button" className="b5-ghost cdm-btn" disabled={busy} onClick={()=>{if(window.confirm("Disconnect "+row.domain+"? Your page stays at castslate.com."))run("remove");}}>Remove domain</button>
+      </div>
+    </>)}
+    {err&&<div className="cdm-err">{err}</div>}
+  </div>);
+}
 
 // ─── My Profile → "Your page look" (Premium). Saves profiles.profile_look on its own,
 // separate from the main profile form, so it can't disturb unsaved profile edits.
@@ -33582,6 +33728,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
 
     {/* ── PROFILE TAB ── */}
     {tab==="profile"&&<>
+      {!isCD&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
       {!isCD&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
       <div className="card" style={{padding:24,marginBottom:16}}>
         <h3 style={{fontSize:15,fontWeight:700,marginBottom:16}}>Basic Info</h3>

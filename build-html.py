@@ -90,7 +90,7 @@ try {{
 jsx_raw = open("swipecast-full.jsx", "r", encoding="utf-8").read()
 jsx_raw = re.sub(r'^\s*import\s+.*?from\s+["\'][^"\']+["\'];?\s*\n', '', jsx_raw, count=1, flags=re.MULTILINE)
 jsx_raw = jsx_raw.replace("export default function App", "function App")
-jsx_raw += "\nReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));\n"
+jsx_raw += "\nReactDOM.createRoot(document.getElementById('root')).render(React.createElement(CsRoot, null));\n"
 # SEO crawler block (#cs-seo, sits NEXT TO #root) goes as soon as the app mounts.
 jsx_raw += "\ntry{var __seo=document.getElementById('cs-seo');if(__seo)__seo.remove();}catch(_){}\n"
 
@@ -177,6 +177,7 @@ if not USE_BABEL_RUNTIME:
       function once(){if(fired)return;fired=true;step();}
       var noHold=false;
       try{noHold=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+      if(window.__CS_MEMBER_HOST)noHold=true;
       if(noHold||!document.getElementById('cs-intro')){once();return;}
       requestAnimationFrame(function(){setTimeout(once,900);});
       setTimeout(once,1600);   /* hidden tab: rAF never fires - boot anyway */
@@ -249,6 +250,22 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Member domains (2026-11-29): a Premium actor's own domain (ninaross.com) is served by
+       this same site. Anything that isn't castslate.com / *.vercel.app / localhost is a
+       member domain: the app shows only that actor's page, with no intro, pixel, ads tag
+       or assistant. On localhost, ?cs_member_host=<domain> simulates one for testing. -->
+  <script>
+  (function(){{
+    try{{
+      var h=location.hostname.toLowerCase(),m=null;
+      var local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+      if(local)m=(new URLSearchParams(location.search).get('cs_member_host')||'').toLowerCase().replace(/^www\\./,'')||null;
+      else if(!/(^|\.)castslate\.com$|\.vercel\.app$/.test(h))m=h.replace(/^www\./,'');
+      if(m){{window.__CS_MEMBER_HOST=m;window.__CS_CASTORIA_OFF=true;document.documentElement.className+=' cs-member';}}
+    }}catch(e){{}}
+  }})();
+  </script>
+  <style>.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
   <title>{title}</title>
   <meta name="description" content="{desc}"/>
   <meta name="robots" content="index, follow"/>
@@ -266,6 +283,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        the head: a deferred check would race the pixel it is meant to stop. -->
   <script>
   (function(){{
+    if(window.__CS_MEMBER_HOST)return;
     try{{
       var raw=localStorage.getItem('sc_cookie_prefs_v1');
       if(raw){{
@@ -299,7 +317,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
   (function(){{
     var GADS_ID='AW-18251715235';
     var GADS_PURCHASE_LABEL='TvbMCOupivkcEKOljP9D';
-    if(!GADS_ID)return;
+    if(!GADS_ID||window.__CS_MEMBER_HOST)return;
     try{{
       var raw=localStorage.getItem('sc_cookie_prefs_v1');
       if(raw){{
