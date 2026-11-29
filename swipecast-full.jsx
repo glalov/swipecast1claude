@@ -6100,6 +6100,9 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-upnext button:focus-visible,.fcs-arrow:focus-visible,.fcs-ctrl button:focus-visible{outline:2px solid var(--acc);outline-offset:4px;}
 .fcs-upnext button:focus-visible{border-radius:10px;}
 .fcs-upnext .cs-tri{position:absolute;right:0;bottom:12px;width:13px;height:15px;color:var(--acc);}
+/* Desktop side arrows (owner 2026-11-29): 60px, sitting 14px outside the main card's edges. */
+.fcs-stage .fcs-arrow{width:60px;height:60px;}
+.fcs-stage .fcs-arrow .cs-tri{width:15px;height:17px;}
 .fcs-card-b5{background:#FFFFFF;justify-content:stretch;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .fcs-card-b5 .fcs-b5{height:100%;width:100%;}
 .fcs-card-b5 .b5-main{align-content:center;}
@@ -29645,7 +29648,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         and CSS transitions on the track + per-card transform/opacity produce a
         smooth slide. Side cards remain clickable to jump straight to them. */}
     <div className="fcs-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {!isMobileVpw&&slides>1&&<button className="fcs-arrow prev" style={{left:Math.max(4,stageWidth/2-cardWidth/2-25)}} aria-label="Previous casting" onClick={(e)=>{e.stopPropagation();prev();}}><Tri/></button>}
+      {!isMobileVpw&&slides>1&&<button className="fcs-arrow prev" style={{left:Math.max(4,stageWidth/2-cardWidth/2-60-14)}} aria-label="Previous casting" onClick={(e)=>{e.stopPropagation();prev();}}><Tri/></button>}
       <div className="fcs-viewport">
       <div className="fcs-track" ref={trackRef} style={{transform:`translate3d(${trackOffset}px,0,0)`,gap:`${gap}px`}}>
         {castings.map((sc,i)=>{
@@ -29764,7 +29767,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         })()}
       </div>
       </div>
-      {!isMobileVpw&&slides>1&&<button className="fcs-arrow next" style={{right:Math.max(4,stageWidth/2-cardWidth/2-25)}} aria-label="Next casting" onClick={(e)=>{e.stopPropagation();next();}}><Tri/></button>}
+      {!isMobileVpw&&slides>1&&<button className="fcs-arrow next" style={{right:Math.max(4,stageWidth/2-cardWidth/2-60-14)}} aria-label="Next casting" onClick={(e)=>{e.stopPropagation();next();}}><Tri/></button>}
     </div>
 
     {/* Desktop (owner 2026-11-28): the big side arrows frame the card (cinematic) and a quiet
