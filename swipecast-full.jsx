@@ -6088,6 +6088,11 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-ctrl-next .t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;}
 .fcs-ctrl-next:hover{background:var(--acc);color:#fff;}
 @media (max-width:767px){.fce-a{grid-template-columns:1fr;gap:22px;}.fce-big{font-size:26px;}.fce-sub{font-size:14px;margin-bottom:18px;}.fce-a-l{text-align:center;}.fcs-head-link{padding:0 4px;min-width:44px;}.fcs-ctrl-next{width:240px;font-size:13px;padding:0 14px 0 16px;}}
+.fcs-upnext{display:flex;justify-content:center;margin:20px auto 0;}
+.fcs-upnext button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;background:none;border:0;color:var(--acc);font:700 15px 'DM Sans',sans-serif;cursor:pointer;max-width:520px;}
+.fcs-upnext .k{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--t3);flex-shrink:0;}
+.fcs-upnext .t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s;}
+.fcs-upnext button:hover .t{text-decoration-color:currentColor;}
 .fcs-card-b5{background:#FFFFFF;justify-content:stretch;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .fcs-card-b5 .fcs-b5{height:100%;width:100%;}
 .fcs-card-b5 .b5-main{align-content:center;}
@@ -29633,6 +29638,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         and CSS transitions on the track + per-card transform/opacity produce a
         smooth slide. Side cards remain clickable to jump straight to them. */}
     <div className="fcs-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {!isMobileVpw&&slides>1&&<button className="fcs-arrow prev" aria-label="Previous casting" onClick={(e)=>{e.stopPropagation();prev();}}><Tri/></button>}
       <div className="fcs-viewport">
       <div className="fcs-track" ref={trackRef} style={{transform:`translate3d(${trackOffset}px,0,0)`,gap:`${gap}px`}}>
         {castings.map((sc,i)=>{
@@ -29751,14 +29757,17 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         })()}
       </div>
       </div>
+      {!isMobileVpw&&slides>1&&<button className="fcs-arrow next" aria-label="Next casting" onClick={(e)=>{e.stopPropagation();next();}}><Tri/></button>}
     </div>
 
-    {/* One control bar, same on desktop and phones (owner 2026-11-28): back, counter, and a
-        Next button that names the next casting. Replaced the dots and the side arrows. */}
+    {/* Desktop (owner 2026-11-28): the big side arrows frame the card (cinematic) and a quiet
+        "Up next: <title>" line sits under it. Phones: back button + fixed-width Next pill.
+        No dots, no counter. */}
     {slides>1&&(()=>{
       const last=slides-1;
       const nxt=idx>=last?"Back to the first":idx+1<castings.length?("Next: "+(castings[idx+1].title||"")):"Next: More casting calls";
       // No "01 / 07" counter (owner 2026-11-28): "/ 07" read as "only 7 castings on the site".
+      if(!isMobileVpw)return <div className="fcs-upnext"><button type="button" title={nxt} onClick={next}>{idx>=last?<span className="t">Back to the first</span>:<><span className="k">Up next</span><span className="t">{nxt.replace(/^Next: /,"")}</span></>}<Tri/></button></div>;
       return <div className="fcs-ctrl" aria-label="Casting navigation">
         <button type="button" className="fcs-ctrl-prev" aria-label="Previous" onClick={prev}><Tri/></button>
         <button type="button" className="fcs-ctrl-next" title={nxt} aria-label={nxt} onClick={next}><span className="t">{nxt}</span><Tri/></button>
