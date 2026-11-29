@@ -3757,14 +3757,12 @@ body.sheet-push .b2t-cube{display:none;}
 .ct-wrap{max-width:1180px;margin:8px auto 0;}
 .ct-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:24px;overflow:hidden;overflow:clip;box-shadow:0 30px 70px -30px rgba(26,26,46,.45);background:#fff;min-width:0;}
 .ct-left{position:relative;background:#1A1A2E;color:#EDEBF5;padding:44px 40px;overflow:hidden;overflow:clip;min-width:0;}
-.ct-left::before,.ct-left::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;}
-.ct-left::before{width:340px;height:340px;background:#33826A;opacity:.55;top:-120px;right:-120px;animation:ctdrift 14s ease-in-out infinite alternate;}
-.ct-left::after{width:260px;height:260px;background:#2979BF;opacity:.35;bottom:-110px;left:-80px;animation:ctdrift 18s ease-in-out infinite alternate-reverse;}
-@keyframes ctdrift{from{transform:translate(0,0) scale(1);}to{transform:translate(-60px,50px) scale(1.15);}}
+/* Flat brand navy, no glows (owner 2026-11-29: the drifting teal/blue blurs read as a template).
+   Accent is sage #8CC5B0 (a light tint of the site teal) so the panel pairs with the teal Send button. */
 .ct-left>*{position:relative;z-index:1;}
-.ct-eb{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#8FD1BC;}
+.ct-eb{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#8CC5B0;}
 .ct-left h1{font-size:46px;line-height:1.05;color:#fff;margin:12px 0 12px;}
-.ct-rot{display:inline-block;color:#8FD1BC;font-size:.86em;min-height:1.05em;}
+.ct-rot{display:inline-block;color:#8CC5B0;font-size:.86em;min-height:1.05em;}
 .ct-rot span{display:inline-block;white-space:nowrap;animation:ctrot .5s ease;}
 @keyframes ctrot{from{opacity:0;transform:translateY(60%) rotateX(-60deg);}to{opacity:1;transform:none;}}
 .ct-lead{font-size:15px;line-height:1.6;color:#C9C7D8;margin:0 0 24px;max-width:360px;}
@@ -3774,11 +3772,11 @@ body.sheet-push .b2t-cube{display:none;}
 @keyframes ctlive{0%{box-shadow:0 0 0 0 rgba(63,208,138,.55);}70%{box-shadow:0 0 0 9px rgba(63,208,138,0);}100%{box-shadow:0 0 0 0 rgba(63,208,138,0);}}
 .ct-tl{position:relative;padding-left:30px;margin-bottom:28px;}
 .ct-tl::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.12);border-radius:2px;}
-.ct-tl::after{content:"";position:absolute;left:10px;top:6px;width:2px;height:0;background:linear-gradient(#8FD1BC,#33826A);border-radius:2px;animation:ctfill 2.4s .4s ease forwards;}
+.ct-tl::after{content:"";position:absolute;left:10px;top:6px;width:2px;height:0;background:#8CC5B0;border-radius:2px;animation:ctfill 2.4s .4s ease forwards;}
 @keyframes ctfill{to{height:calc(100% - 12px);}}
 .ct-st{position:relative;margin-bottom:16px;opacity:0;animation:ctup .5s ease forwards;}
 .ct-st:nth-child(1){animation-delay:.5s;}.ct-st:nth-child(2){animation-delay:1.1s;}.ct-st:nth-child(3){animation-delay:1.7s;}
-.ct-st::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:#1A1A2E;border:2px solid #8FD1BC;}
+.ct-st::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:#1A1A2E;border:2px solid #8CC5B0;}
 .ct-st b{display:block;color:#fff;font-size:14.5px;}
 .ct-st span{font-size:13px;color:#A9A7BC;}
 @keyframes ctup{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
