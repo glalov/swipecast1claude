@@ -6066,7 +6066,8 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fce-big{font-family:'Fraunces',serif;font-weight:500;font-size:32px;line-height:1.15;letter-spacing:-.6px;margin:0 0 10px;color:var(--t1);}
 .fce-sub{font-size:15px;line-height:1.5;color:var(--t2);margin:0 0 22px;}
 .fce-mini{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--t3);margin:0 0 8px;}
-.fcs-end-btn{padding:13px 24px;font-size:15px;display:inline-flex;align-items:center;gap:8px;}
+.fcs-end-btn{padding:12px 22px;font-size:15px;display:inline-flex;align-items:center;gap:8px;}
+.fcs-end-btn.b5-ghost:hover{background:#1A1A2E;color:#fff;}
 .fce-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;}
 .fce-a-r{display:flex;flex-direction:column;gap:8px;min-width:0;}
 .fce-spec{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
@@ -29634,8 +29635,8 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}>Roles open right now.</h2>
         {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}>Updated live — same listings as Browse Castings. Tap any card to view full role breakdown and apply.</p>}
       </div>
-      {/* Quiet text link (owner 2026-11-28): the end card's teal button is the one loud Browse action. */}
-      {onNavigate&&<button type="button" className="fcs-head-link" onClick={()=>onNavigate("search")}>Browse all <Tri/></button>}
+      {/* Teal button again (owner 2026-11-29): the header is what everyone sees; the end card button is a navy outline. */}
+      {onNavigate&&<button className="btn-teal" style={{flexShrink:0,padding:"11px 22px",fontSize:14}} onClick={()=>onNavigate("search")}>Browse all <Tri/></button>}
     </div>
 
     {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
@@ -29747,7 +29748,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
                 <div className="fce-label">More casting calls</div>
                 <h3 className="fce-big">Find the role that fits you.</h3>
                 <p className="fce-sub">Film, TV, theater and commercials. Updated live.</p>
-                <button type="button" className="btn-teal fcs-end-btn" tabIndex={ti} onClick={browse}>Browse all casting calls <Tri/></button>
+                <button type="button" className="b5-ghost fcs-end-btn" tabIndex={ti} onClick={browse}>Browse all casting calls <Tri/></button>
               </div>
               {pk.length>0&&<div className="fce-a-r">
                 <div className="fce-mini">Also open</div>
