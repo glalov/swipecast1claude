@@ -156,7 +156,9 @@ Deno.serve(async (req) => {
     if (!s?.value || body.secret !== s.value) return json({ error: "Unauthorized" }, 401);
     if (!VERCEL_TOKEN) return json({ error: "not_configured" }, 503);
     const { data: rows } = await sb.from("profile_domains").select("*");
-    const out = { checked: 0, paused: 0, resumed: 0, removed: 0 };
+    // Health check: can the token read the project? (reported in the cron response)
+    const ping = await vc("GET", `/v9/projects/${VERCEL_PROJECT}`);
+    const out = { vercel: ping.ok ? "ok" : `error ${ping.status}: ${ping.data?.error?.message || ""}`, checked: 0, paused: 0, resumed: 0, removed: 0 };
     for (const row of rows || []) {
       const { premium } = await isPremium(row.user_id);
       const now = Date.now();
