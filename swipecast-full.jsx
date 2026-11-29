@@ -6067,6 +6067,8 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .cdm-st.err{background:#FBEAE3;color:#B4532A;}
 .cdm-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
 .cdm-err{margin-top:12px;font-size:13px;color:#B4532A;font-weight:600;}
+.cdm-chk{font-size:13px;color:var(--t3);margin:-4px 0 4px 2px;}
+.cdm-chk.good{color:var(--teal-dk);font-weight:700;}
 .cdm-link{background:none;border:0;padding:0;font:700 13px 'DM Sans',sans-serif;color:var(--t3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .cdm-prog{display:inline-flex;gap:5px;margin-left:6px;}.cdm-prog i{width:22px;height:5px;border-radius:3px;background:#E9DFC8;}.cdm-prog i.on{background:#C9A24A;}
 .cdg-ov{position:fixed;inset:0;z-index:10050;background:rgba(26,26,46,.55);display:flex;align-items:center;justify-content:center;padding:16px;}
@@ -18882,6 +18884,7 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
   const [busy,setBusy]=useState(false);
   const [err,setErr]=useState("");
   const [guide,setGuide]=useState(false);
+  const [checked,setChecked]=useState(null); // feedback after "Check now": {at, text, good}
   const [ready,setReady]=useState(false); // the card stays hidden until the server side is switched on
   const call=async(action,extra)=>{
     const {data,error}=await window.sb.functions.invoke("custom-domain",{body:{action,...(extra||{})}});
@@ -18904,7 +18907,16 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
     const t=setInterval(()=>{call("check").then(d=>setRow(d.domain||null)).catch(()=>{});},60000);
     return()=>clearInterval(t);
   },[row&&row.status,row&&row.domain]);
-  const run=async(action,extra)=>{setBusy(true);setErr("");try{const d=await call(action,extra);setRow(d.domain||null);if(action==="remove")setInput("");if(action==="connect"&&d.domain&&d.domain.status==="pending")setGuide(true);}catch(e){setErr(e.message);}finally{setBusy(false);}};
+  const okCount=r=>(r&&Array.isArray(r.dns)?r.dns.filter(x=>x.ok).length:0);
+  const run=async(action,extra)=>{setBusy(true);setErr("");const before=okCount(row);try{const d=await call(action,extra);
+    if(action==="check"&&d.domain){
+      const after=okCount(d.domain),need=(Array.isArray(d.domain.dns)&&d.domain.dns.length)||2,left=need-after;
+      const at=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+      if(d.domain.status==="live")setChecked(null);
+      else if(after>before)setChecked({at,good:true,text:(after-before)+" new setting"+(after-before>1?"s":"")+" found ✓"+(left>0?" · "+left+" to go":"")});
+      else setChecked({at,good:false,text:"still waiting for "+left+" setting"+(left===1?"":"s")+". Changes can take up to an hour to show up."});
+    }else setChecked(null);
+    setRow(d.domain||null);if(action==="remove")setInput("");if(action==="connect"&&d.domain&&d.domain.status==="pending")setGuide(true);}catch(e){setErr(e.message);}finally{setBusy(false);}};
   const stuck=()=>{
     try{sessionStorage.setItem("cs_contact_msg","Hi, I'm trying to connect my domain "+(row&&row.domain||"")+" to my CastSlate page and it isn't working yet. I bought it at "+((()=>{try{const k=localStorage.getItem("cs_cd_reg");return k&&CD_REG[k]?CD_REG[k].n:"(where?)";}catch(_){return "(where?)";}})())+".");}catch(_){}
     setGuide(false);onNavigate&&onNavigate("contact",{subject:"Report a problem"});
@@ -18933,6 +18945,7 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
         <p className="cdm-p">Put it in your Instagram bio, email signature and résumé.</p>
         {row.last_error&&<div className="cdm-note">{row.last_error} <button type="button" className="cdm-link" onClick={()=>setGuide(true)}>Show me how</button></div>}</>}
       {row.status==="pending"&&<div className="cdm-st wait"><span className="d"/>Waiting for {row.domain} · {found} of {need} settings found<span className="cdm-prog">{Array.from({length:need},(_,i)=><i key={i} className={i<found?"on":""}/>)}</span></div>}
+      {row.status==="pending"&&checked&&<div className={"cdm-chk"+(checked.good?" good":"")}>Checked at {checked.at} · {checked.text}</div>}
       {row.status==="paused"&&<div className="cdm-st err"><span className="d"/>Paused · {row.domain} forwards to your CastSlate page until Premium is renewed</div>}
       <div className="cdm-acts">
         {row.status==="live"&&<a className="btn-teal cdm-btn" href={"https://www."+row.domain} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>Open {row.domain} <Tri/></a>}
