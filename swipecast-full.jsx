@@ -6075,15 +6075,19 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fce-due.soon{color:#B4532A;}
 .fcs-head-link{flex-shrink:0;background:none;border:0;padding:6px 0;color:var(--acc);font:700 16px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s;}
 .fcs-head-link:hover{text-decoration-color:currentColor;}
-.fcs-ctrl{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px auto 0;max-width:100%;}
+.fcs-ctrl{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 0;max-width:100%;}
 .fcs-ctrl-prev{flex-shrink:0;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--acc);background:transparent;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s;}
-.fcs-ctrl-prev>*{transform:rotate(180deg);}
+/* Rotated to point back. Restate the rotation on hover: the global button:hover .cs-tri
+   nudge replaces the transform and flipped this arrow to point forward. */
+.fcs-ctrl-prev .cs-tri{transform:rotate(180deg);}
+.fcs-ctrl-prev:hover .cs-tri{transform:rotate(180deg) translateX(3px);}
 .fcs-ctrl-prev:hover{background:var(--acc);color:#fff;}
-.fcs-ctrl-n{flex-shrink:0;font:700 13px 'DM Sans',sans-serif;letter-spacing:1.4px;color:var(--t3);font-variant-numeric:tabular-nums;}
-.fcs-ctrl-next{min-width:0;max-width:420px;height:44px;padding:0 18px 0 20px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:700 14px 'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s,color .2s;}
+/* Fixed width so the back button never moves as titles change; long titles end in an ellipsis
+   (full title in the tooltip). 260 fits ~80% of live titles (owner picked narrow, 2026-11-28). */
+.fcs-ctrl-next{min-width:0;width:260px;max-width:calc(100% - 56px);justify-content:center;height:44px;padding:0 18px 0 20px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font:700 14px 'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s,color .2s;}
 .fcs-ctrl-next .t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;}
 .fcs-ctrl-next:hover{background:var(--acc);color:#fff;}
-@media (max-width:767px){.fce-a{grid-template-columns:1fr;gap:22px;}.fce-big{font-size:26px;}.fce-sub{font-size:14px;margin-bottom:18px;}.fce-a-l{text-align:center;}.fcs-head-link{padding:0 4px;min-width:44px;}.fcs-ctrl{gap:12px;}.fcs-ctrl-next{max-width:calc(100vw - 150px);font-size:13px;padding:0 14px 0 16px;}}
+@media (max-width:767px){.fce-a{grid-template-columns:1fr;gap:22px;}.fce-big{font-size:26px;}.fce-sub{font-size:14px;margin-bottom:18px;}.fce-a-l{text-align:center;}.fcs-head-link{padding:0 4px;min-width:44px;}.fcs-ctrl-next{width:240px;font-size:13px;padding:0 14px 0 16px;}}
 .fcs-card-b5{background:#FFFFFF;justify-content:stretch;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .fcs-card-b5 .fcs-b5{height:100%;width:100%;}
 .fcs-card-b5 .b5-main{align-content:center;}
@@ -29754,11 +29758,10 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
     {slides>1&&(()=>{
       const last=slides-1;
       const nxt=idx>=last?"Back to the first":idx+1<castings.length?("Next: "+(castings[idx+1].title||"")):"Next: More casting calls";
-      const pad=n=>String(n).padStart(2,"0");
+      // No "01 / 07" counter (owner 2026-11-28): "/ 07" read as "only 7 castings on the site".
       return <div className="fcs-ctrl" aria-label="Casting navigation">
         <button type="button" className="fcs-ctrl-prev" aria-label="Previous" onClick={prev}><Tri/></button>
-        <span className="fcs-ctrl-n" aria-live="polite">{pad(idx+1)} / {pad(slides)}</span>
-        <button type="button" className="fcs-ctrl-next" onClick={next}><span className="t">{nxt}</span><Tri/></button>
+        <button type="button" className="fcs-ctrl-next" title={nxt} aria-label={nxt} onClick={next}><span className="t">{nxt}</span><Tri/></button>
       </div>;
     })()}
   </section>);
