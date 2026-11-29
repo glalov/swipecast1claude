@@ -6055,6 +6055,36 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .fcs-card-v2 .fcs-card-body{display:flex;flex-direction:column;min-width:0;}
 .fcs-card-v2 .cc-foot{margin-top:auto;}
 .fcs-ctawrap{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex-shrink:0;}
+.mpy-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;margin:18px 0;}
+.mpy-k{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.mpy-k.p{color:#94722A;}
+.mpy-arrow{font-size:22px;color:#C9A24A;}
+.mpy-mini{border-radius:12px;overflow:hidden;border:1px solid var(--bdr);background:#fff;}
+.mpy-top{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#EEE9DE;border-bottom:1px solid var(--bdr);}
+.mpy-dots{display:flex;gap:5px;}.mpy-dots i{width:7px;height:7px;border-radius:50%;background:#D3CABA;}
+.mpy-u{flex:1;min-width:0;background:#fff;border-radius:6px;padding:3px 9px;font-size:11.5px;color:var(--t3);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.mpy-pg{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:14px;align-items:center;}
+.mpy-ph{aspect-ratio:3/4;border-radius:7px;background:linear-gradient(160deg,#d9cfbf,#b9ab95);}
+.mpy-nm{font-weight:700;font-size:17px;letter-spacing:-.3px;}
+.mpy-mt{font-size:11px;color:var(--t3);margin-top:3px;}
+.mpy-tl{font-size:11.5px;margin-top:3px;color:#DAD5CE;}
+.mpy-soc{font-size:11px;font-weight:700;margin-top:5px;color:#C9A24A;}
+.mpy-btns{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.mpy-btns span{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:5px;border:1px solid var(--acc);color:var(--acc);}
+.mpy-mini.pro{border:1.5px solid #C9A24A;}
+.mpy-mini.pro .mpy-u{color:var(--t1);font-weight:700;}
+.mpy-mini.pro .mpy-pg{background:#171615;color:#F4F1EC;}
+.mpy-mini.pro .mpy-ph{background:linear-gradient(160deg,#6b5a49,#2d2520);}
+.mpy-mini.pro .mpy-nm{color:#fff;font-family:'Fraunces',serif;font-weight:500;font-size:19px;}
+.mpy-bar{width:26px;height:3px;background:#C9A24A;margin:5px 0;}
+.mpy-mini.pro .mpy-btns span{border-color:#C9A24A;color:#C9A24A;}
+.mpy-mini.pro .mpy-btns span.f{background:#C9A24A;color:#171615;}
+.mpy-gets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 16px;}
+.mpy-gets div{background:#F7F5F0;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--t2);line-height:1.45;}
+.mpy-gets b{display:block;color:var(--t1);font-size:13.5px;}
+.mpy-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.mpy-small{font-size:12.5px;color:var(--t3);line-height:1.5;max-width:600px;}
+@media (max-width:760px){.mpy-grid{grid-template-columns:minmax(0,1fr);}.mpy-arrow{transform:rotate(90deg);justify-self:center;}.mpy-gets{grid-template-columns:1fr 1fr;}}
 .cdm-row{display:flex;gap:10px;margin-top:16px;}
 .cdm-in{flex:1;min-width:0;height:44px;border:1.5px solid var(--bdr);border-radius:10px;padding:0 14px;font:500 15px 'DM Sans',sans-serif;color:var(--t1);background:#fff;}
 .cdm-btn{height:44px;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
@@ -18814,6 +18844,39 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
   return <TalentProfile talent={talent} onBack={()=>window.history.back()} onNavigate={onNavigate} session={session} myProfile={myProfile} hideBack/>;
 }
 
+
+// ─── My Profile (free members) → "Make your page yours": one Premium card that replaces the
+// locked "Your own domain" and "Your page look" cards. Shows the plain page now next to the
+// upgraded page at yourname.com (owner pick, 2026-11-29).
+function MakePageYoursCard({onNavigate}){
+  const mini=(pro)=>(<div className={"mpy-mini"+(pro?" pro":"")}>
+    <div className="mpy-top"><div className="mpy-dots"><i/><i/><i/></div><div className="mpy-u">{pro?"🔒 yourname.com":"castslate.com/talent/your-name-233afa8e"}</div></div>
+    <div className="mpy-pg"><div className="mpy-ph"/><div style={{minWidth:0}}>
+      <div className="mpy-nm">Your Name</div>
+      {pro?<><div className="mpy-bar"/><div className="mpy-tl">Your one-line description</div><div className="mpy-soc">Instagram · IMDb</div></>:<div className="mpy-mt">Your city</div>}
+      <div className="mpy-btns">{pro&&<span className="f">▶ Watch reel</span>}<span>Message</span></div>
+    </div></div>
+  </div>);
+  return(<div className="card" style={{padding:24,marginBottom:16}}>
+    <h3 style={{fontSize:16,fontWeight:700,margin:0}}>Make your page yours <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
+    <p style={{fontSize:13.5,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Turn your page into your personal actor website, at your own name.</p>
+    <div className="mpy-grid">
+      <div><div className="mpy-k">Your page now</div>{mini(false)}</div>
+      <div className="mpy-arrow" aria-hidden="true">▸</div>
+      <div><div className="mpy-k p">With Premium</div>{mini(true)}</div>
+    </div>
+    <div className="mpy-gets">
+      <div><b>Your own domain</b>yourname.com instead of the long link</div>
+      <div><b>3 themes</b>Classic, Cinematic dark, Editorial</div>
+      <div><b>Accent colour</b>Teal, navy, gold or terracotta</div>
+      <div><b>One-liner + socials</b>Under your name, at the top</div>
+    </div>
+    <div className="mpy-foot">
+      <div className="mpy-small">The domain is yours to buy, about $10–20 a year at GoDaddy, Namecheap or Squarespace. We walk you through connecting it, about 5 minutes.</div>
+      <button type="button" className="btn-teal" onClick={()=>onNavigate&&onNavigate("membership")} style={{padding:"12px 20px",fontSize:14,display:"inline-flex",alignItems:"center",gap:8,whiteSpace:"nowrap"}}>Unlock with Premium <Tri/></button>
+    </div>
+  </div>);
+}
 
 // ─── My Profile → "Your own domain" (Premium, 2026-11-29). Compact card; the setup help
 // opens in a step-by-step window ("Show me how"), owner's pick from setup-guide-v2 demo.
@@ -33822,8 +33885,11 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
 
     {/* ── PROFILE TAB ── */}
     {tab==="profile"&&<>
-      {!isCD&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
-      {!isCD&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
+      {/* Free members see one merged Premium card (owner 2026-11-29, demo free-merged.html v1);
+          Premium members get the two working cards. */}
+      {!isCD&&!isPremium&&<MakePageYoursCard onNavigate={onNavigate}/>}
+      {!isCD&&isPremium&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
+      {!isCD&&isPremium&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
       <div className="card" style={{padding:24,marginBottom:16}}>
         <h3 style={{fontSize:15,fontWeight:700,marginBottom:16}}>Basic Info</h3>
         <div className="form-group"><label className="label">Display Name</label><input className="input" value={f.display_name} onChange={e=>up("display_name",e.target.value)}/></div>
