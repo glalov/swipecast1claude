@@ -18843,6 +18843,7 @@ function CdGuide({row,onClose,onCheck,onStuck}){
   const a=dns.find(x=>x.type==="A"&&x.name==="@")||{value:"76.76.21.21"};
   const txt=dns.filter(x=>x.type==="TXT");
   const N=5+(txt.length?1:0); // pick, open settings, setting 1, setting 2, (TXT), done
+  const total=2+txt.length; // must match the card's "X of N settings found"
   const pick=k=>{setReg(k);try{localStorage.setItem("cs_cd_reg",k);}catch(_){}setStep(1);};
   const copy=v=>{try{navigator.clipboard.writeText(v);setCopied(v);setTimeout(()=>setCopied(""),1400);}catch(_){}};
   const F=(k,v,opts)=>(<div className="cdg-f"><div className="k">{k}</div><div className={"v"+(opts&&opts.mono?" mono":"")}>{v}</div>{opts&&opts.copy?<button type="button" className="cdg-copy" onClick={()=>copy(opts.copy)}>{copied===opts.copy?"Copied ✓":"Copy"}</button>:<span/>}</div>);
@@ -18854,13 +18855,13 @@ function CdGuide({row,onClose,onCheck,onStuck}){
     <div className="cdg-path">{r.path.map((x,i)=><React.Fragment key={i}>{i>0&&<i>›</i>}<span>{x}</span></React.Fragment>)}</div>
     <div className="cdg-tip">{r.tip}</div>
     <button type="button" className="cdg-chg" onClick={()=>setStep(0)}>Bought it somewhere else?</button></>);
-  else if(step===2)body=(<><h2>Add setting 1 of {txt.length?3:2}</h2><p>Click <b>{r.add}</b>, fill it in exactly like this, then click <b>{save}</b>.</p>
+  else if(step===2)body=(<><h2>Add setting 1 of {total}</h2><p>Click <b>{r.add}</b>, fill it in exactly like this, then click <b>{save}</b>.</p>
     <div className="cdg-rec">{F("Type","CNAME")}{F(r.host,"www",{mono:true})}{F(r.val,cn.value,{mono:true,copy:cn.value})}</div>
     <div className="cdg-tip">Type only <b>www</b> in {r.host}, not your full domain.{reg==="cloudflare"?" Proxy status: DNS only (grey cloud).":""}</div></>);
-  else if(step===3)body=(<><h2>Add setting 2 of {txt.length?3:2}</h2><p>Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
+  else if(step===3)body=(<><h2>Add setting 2 of {total}</h2><p>Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
     <div className="cdg-rec">{F("Type","A")}{F(r.host,r.apex?r.apex:<span className="cdg-empty">leave it empty</span>,{mono:!!r.apex})}{F(r.valA,a.value,{mono:true,copy:a.value})}</div>
     {reg==="cloudflare"&&<div className="cdg-tip">Proxy status: <b>DNS only</b> (grey cloud).</div>}</>);
-  else if(txt.length&&step===4)body=(<><h2>Add setting 3 of 3</h2><p>This one proves the domain is yours. Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
+  else if(txt.length&&step===4)body=(<><h2>{txt.length>1?"Add settings 3 and 4 of "+total:"Add setting 3 of 3"}</h2><p>{txt.length>1?"These two prove the domain is yours. For each one:":"This one proves the domain is yours."} Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
     {txt.map((t,i)=><div key={i} className="cdg-rec" style={{marginTop:i?8:0}}>{F("Type","TXT")}{F(r.host,t.name,{mono:true})}{F(r.val,t.value,{mono:true,copy:t.value})}</div>)}</>);
   else body=(<div className="cdg-done"><div className="ok">✓</div><h2>You're all set</h2><p>It usually goes live within an hour, sometimes up to a day. You don't need to do anything else. Your card turns green when it's ready, and you can close this window.</p></div>);
   const last=N-1;
@@ -18872,7 +18873,7 @@ function CdGuide({row,onClose,onCheck,onStuck}){
       <div className="cdg-f2">
         <button type="button" className="b5-ghost cdm-btn" style={{visibility:step===0?"hidden":"visible"}} onClick={()=>setStep(s=>Math.max(0,s-1))}>Back</button>
         <span className="cdg-stuck">Stuck? <button type="button" onClick={onStuck}>We'll check it for you</button></span>
-        {step>0&&<button type="button" className="btn-teal cdm-btn" onClick={()=>{if(step===last){onCheck();onClose();}else setStep(s=>s+1);}}>{step===last?"Close":step===last-1?(txt.length?"I added all 3":"I added both"):"Next"}</button>}
+        {step>0&&<button type="button" className="btn-teal cdm-btn" onClick={()=>{if(step===last){onCheck();onClose();}else setStep(s=>s+1);}}>{step===last?"Close":step===last-1?(txt.length?"I added all "+total:"I added both"):"Next"}</button>}
         {step===0&&<span style={{width:80}}/>}
       </div>
     </div>
