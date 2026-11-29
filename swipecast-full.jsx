@@ -6065,14 +6065,40 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .cdm-st.wait{background:#FBF4E4;color:#8A6A1E;}
 .cdm-st.live{background:#E6F2EC;color:var(--teal-dk);}
 .cdm-st.err{background:#FBEAE3;color:#B4532A;}
-.cdm-dns{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:13px;}
-.cdm-dns th{text-align:left;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:6px 8px;border-bottom:1px solid var(--bdr);}
-.cdm-dns td{padding:9px 8px;border-bottom:1px solid #EFE9DD;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all;}
-.cdm-copy{font:700 12px 'DM Sans',sans-serif;color:var(--teal);background:none;border:1px solid #CFE3DA;border-radius:6px;padding:4px 8px;cursor:pointer;white-space:nowrap;}
-.cdm-guides{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--t2);margin:6px 0 4px;}
-.cdm-guides a{font-weight:700;color:var(--acc);text-decoration:underline;text-underline-offset:3px;}
 .cdm-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
 .cdm-err{margin-top:12px;font-size:13px;color:#B4532A;font-weight:600;}
+.cdm-link{background:none;border:0;padding:0;font:700 13px 'DM Sans',sans-serif;color:var(--t3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.cdm-prog{display:inline-flex;gap:5px;margin-left:6px;}.cdm-prog i{width:22px;height:5px;border-radius:3px;background:#E9DFC8;}.cdm-prog i.on{background:#C9A24A;}
+.cdg-ov{position:fixed;inset:0;z-index:10050;background:rgba(26,26,46,.55);display:flex;align-items:center;justify-content:center;padding:16px;}
+.cdg{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);}
+.cdg-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-size:11.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--t3);}
+.cdg-x{background:none;border:0;font-size:24px;line-height:1;color:var(--t3);cursor:pointer;width:44px;height:44px;margin-right:-10px;}
+.cdg-bar{display:flex;gap:6px;padding:4px 20px 0;}.cdg-bar i{flex:1;height:4px;border-radius:2px;background:#EEE8DC;}.cdg-bar i.on{background:var(--teal);}
+.cdg-b{padding:18px 20px 6px;min-height:250px;}
+.cdg-b h2{font-family:'Fraunces',serif;font-weight:500;font-size:26px;letter-spacing:-.4px;margin:0 0 6px;}
+.cdg-b p{color:var(--t2);font-size:14.5px;margin:0 0 14px;line-height:1.5;}
+.cdg-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cdg-pick button{height:50px;border-radius:12px;border:1.5px solid var(--bdr);background:#fff;font:700 15px 'DM Sans',sans-serif;color:var(--t1);cursor:pointer;}
+.cdg-pick button:hover{border-color:var(--acc);}.cdg-pick button.on{border-color:var(--acc);background:var(--acc);color:#fff;}
+.cdg-path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 14px;}
+.cdg-path span{background:#F1ECE1;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;}
+.cdg-path i{font-style:normal;color:var(--t3);}
+.cdg-tip{background:#FBF4E4;color:#6E5212;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-top:8px;}
+.cdg-chg{margin-top:12px;background:none;border:0;padding:0;font:700 13px 'DM Sans',sans-serif;color:var(--t3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.cdg-rec{border:1.5px solid var(--bdr);border-radius:12px;overflow:hidden;}
+.cdg-f{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid #EFE9DD;font-size:14.5px;}
+.cdg-f:first-child{border-top:0;}
+.cdg-f .k{color:var(--t3);font-size:13.5px;}
+.cdg-f .v{font-weight:700;min-width:0;}
+.cdg-f .v.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;word-break:break-all;}
+.cdg-empty{color:var(--t3);font-weight:500;font-family:'DM Sans',sans-serif;}
+.cdg-copy{font:700 12.5px 'DM Sans',sans-serif;color:var(--teal);background:#fff;border:1px solid #CFE3DA;border-radius:8px;padding:8px 12px;min-height:36px;cursor:pointer;white-space:nowrap;}
+.cdg-f2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px 18px;border-top:1px solid #F0EBE1;margin-top:10px;}
+.cdg-stuck{font-size:13px;color:var(--t3);text-align:center;}
+.cdg-stuck button{background:none;border:0;padding:0;font:700 13px 'DM Sans',sans-serif;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.cdg-done{text-align:center;padding-top:14px;}
+.cdg-done .ok{width:56px;height:56px;border-radius:50%;background:#E6F2EC;color:var(--teal-dk);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;}
+@media (max-width:560px){.cdg-f{grid-template-columns:1fr auto;}.cdg-f .k{grid-column:1/-1;}.cdg-stuck{font-size:12px;}.cdg-b h2{font-size:23px;}}
 @media (max-width:560px){.cdm-row{flex-direction:column;}.cdm-btn{justify-content:center;}}
 .cs-member-site{min-height:100vh;display:flex;flex-direction:column;}
 .cs-member-site>main{flex:1;}
@@ -12744,7 +12770,7 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
     return "Actor / Model / Performer";
   });
   const [subject,setSubject]=useState(initialSubject||CONTACT_SUBJECTS[0]);
-  const [message,setMessage]=useState("");
+  const [message,setMessage]=useState(()=>{try{const m=sessionStorage.getItem("cs_contact_msg");if(m){sessionStorage.removeItem("cs_contact_msg");return m;}}catch(_){}return "";});
   const isCancel=subject===CANCEL_SUBJECT;
   // The date paid access actually runs to. Only ever rendered when we have a
   // real value from Stripe — never guessed, never approximated.
@@ -18787,19 +18813,76 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
 }
 
 
-// ─── My Profile → "Your own domain" (Premium, 2026-11-29). Talks to the custom-domain edge
-// function, which adds the domain to the Vercel project and checks the member's DNS.
-const CD_GUIDES=[
-  ["GoDaddy","https://www.godaddy.com/help/manage-dns-records-680"],
-  ["Namecheap","https://www.namecheap.com/support/knowledgebase/article.aspx/319/2237/how-can-i-set-up-an-a-address-record-for-my-domain/"],
-  ["Squarespace Domains","https://support.squarespace.com/hc/en-us/articles/360002101888"],
-];
+// ─── My Profile → "Your own domain" (Premium, 2026-11-29). Compact card; the setup help
+// opens in a step-by-step window ("Show me how"), owner's pick from setup-guide-v2 demo.
+// Registrar wording checked against each company's help pages on 2026-11-29.
+const CD_REG={
+  godaddy:{n:"GoDaddy",path:["Domain Portfolio","your domain","DNS"],add:"Add New Record",host:"Name",val:"Value",valA:"Value",apex:"@",
+    tip:"If a record named www (CNAME) or @ (A) is already there, edit it with the pencil icon instead of adding a second one."},
+  namecheap:{n:"Namecheap",path:["Domain List","Manage","Advanced DNS"],add:"Add New Record",host:"Host",val:"Value",valA:"Value",apex:"@",save:"Save All Changes",
+    tip:"First delete any records already using @ or www, such as a URL Redirect Record or an old CNAME (trash icon)."},
+  squarespace:{n:"Squarespace",path:["Domains","your domain","DNS"],add:"Add record",host:"Name",val:"Data",valA:"Data",apex:"@",
+    tip:"If there are records already using @ or www (often under Squarespace Defaults), delete them first, otherwise they clash."},
+  cloudflare:{n:"Cloudflare",path:["your domain","DNS","Records"],add:"Add record",host:"Name",val:"Target",valA:"IPv4 address",apex:"@",
+    tip:"On both settings, set Proxy status to DNS only (grey cloud). The orange cloud stops it working."},
+  porkbun:{n:"Porkbun",path:["Domain Management","Details","DNS Records"],add:"Add",host:"Host",val:"Answer",valA:"Answer",apex:"",
+    tip:"First delete Porkbun's default records that point to pixie.porkbun.com (trash icons)."},
+  other:{n:"Somewhere else",path:["your account","your domain","DNS settings"],add:"Add record",host:"Host or Name",val:"Value or Points to",valA:"Value or Points to",apex:"@",
+    tip:"If there's an old record for @ or www (often a \"parked\" page), delete or edit it first."},
+};
+function CdGuide({row,onClose,onCheck,onStuck}){
+  const [reg,setReg]=useState(()=>{try{return localStorage.getItem("cs_cd_reg")||null;}catch(_){return null;}});
+  const [step,setStep]=useState(()=>{try{return localStorage.getItem("cs_cd_reg")?1:0;}catch(_){return 0;}});
+  const [copied,setCopied]=useState("");
+  useEffect(()=>{const k=e=>{if(e.key==="Escape")onClose();};document.addEventListener("keydown",k);const o=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",k);document.body.style.overflow=o;};},[]);
+  const r=reg&&CD_REG[reg];
+  const dns=Array.isArray(row.dns)?row.dns:[];
+  const cn=dns.find(x=>x.type==="CNAME"&&x.name==="www")||{value:"cname.vercel-dns.com"};
+  const a=dns.find(x=>x.type==="A"&&x.name==="@")||{value:"76.76.21.21"};
+  const txt=dns.filter(x=>x.type==="TXT");
+  const N=5+(txt.length?1:0); // pick, open settings, setting 1, setting 2, (TXT), done
+  const pick=k=>{setReg(k);try{localStorage.setItem("cs_cd_reg",k);}catch(_){}setStep(1);};
+  const copy=v=>{try{navigator.clipboard.writeText(v);setCopied(v);setTimeout(()=>setCopied(""),1400);}catch(_){}};
+  const F=(k,v,opts)=>(<div className="cdg-f"><div className="k">{k}</div><div className={"v"+(opts&&opts.mono?" mono":"")}>{v}</div>{opts&&opts.copy?<button type="button" className="cdg-copy" onClick={()=>copy(opts.copy)}>{copied===opts.copy?"Copied ✓":"Copy"}</button>:<span/>}</div>);
+  const save=r&&r.save?r.save:"Save";
+  let body;
+  if(step===0)body=(<><h2>Where did you buy your domain?</h2><p>We'll show you the exact buttons to click there.</p>
+    <div className="cdg-pick">{Object.entries(CD_REG).map(([k,x])=><button key={k} type="button" className={k===reg?"on":""} onClick={()=>pick(k)}>{x.n}</button>)}</div></>);
+  else if(step===1)body=(<><h2>Open your domain settings</h2><p>Sign in to {r.n} in a new tab, then go to:</p>
+    <div className="cdg-path">{r.path.map((x,i)=><React.Fragment key={i}>{i>0&&<i>›</i>}<span>{x}</span></React.Fragment>)}</div>
+    <div className="cdg-tip">{r.tip}</div>
+    <button type="button" className="cdg-chg" onClick={()=>setStep(0)}>Bought it somewhere else?</button></>);
+  else if(step===2)body=(<><h2>Add setting 1 of {txt.length?3:2}</h2><p>Click <b>{r.add}</b>, fill it in exactly like this, then click <b>{save}</b>.</p>
+    <div className="cdg-rec">{F("Type","CNAME")}{F(r.host,"www",{mono:true})}{F(r.val,cn.value,{mono:true,copy:cn.value})}</div>
+    <div className="cdg-tip">Type only <b>www</b> in {r.host}, not your full domain.{reg==="cloudflare"?" Proxy status: DNS only (grey cloud).":""}</div></>);
+  else if(step===3)body=(<><h2>Add setting 2 of {txt.length?3:2}</h2><p>Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
+    <div className="cdg-rec">{F("Type","A")}{F(r.host,r.apex?r.apex:<span className="cdg-empty">leave it empty</span>,{mono:!!r.apex})}{F(r.valA,a.value,{mono:true,copy:a.value})}</div>
+    {reg==="cloudflare"&&<div className="cdg-tip">Proxy status: <b>DNS only</b> (grey cloud).</div>}</>);
+  else if(txt.length&&step===4)body=(<><h2>Add setting 3 of 3</h2><p>This one proves the domain is yours. Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
+    {txt.map((t,i)=><div key={i} className="cdg-rec" style={{marginTop:i?8:0}}>{F("Type","TXT")}{F(r.host,t.name,{mono:true})}{F(r.val,t.value,{mono:true,copy:t.value})}</div>)}</>);
+  else body=(<div className="cdg-done"><div className="ok">✓</div><h2>You're all set</h2><p>It usually goes live within an hour, sometimes up to a day. You don't need to do anything else. Your card turns green when it's ready, and you can close this window.</p></div>);
+  const last=N-1;
+  return(<div className="cdg-ov" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="cdg" role="dialog" aria-modal="true" aria-label={"Set up "+row.domain}>
+      <div className="cdg-h"><span>Set up {row.domain}</span><button type="button" className="cdg-x" onClick={onClose} aria-label="Close">×</button></div>
+      <div className="cdg-bar">{Array.from({length:N},(_,i)=><i key={i} className={i<=step?"on":""}/>)}</div>
+      <div className="cdg-b">{body}</div>
+      <div className="cdg-f2">
+        <button type="button" className="b5-ghost cdm-btn" style={{visibility:step===0?"hidden":"visible"}} onClick={()=>setStep(s=>Math.max(0,s-1))}>Back</button>
+        <span className="cdg-stuck">Stuck? <button type="button" onClick={onStuck}>We'll check it for you</button></span>
+        {step>0&&<button type="button" className="btn-teal cdm-btn" onClick={()=>{if(step===last){onCheck();onClose();}else setStep(s=>s+1);}}>{step===last?"Close":step===last-1?(txt.length?"I added all 3":"I added both"):"Next"}</button>}
+        {step===0&&<span style={{width:80}}/>}
+      </div>
+    </div>
+  </div>);
+}
 function CustomDomainCard({profile,isPremium,onNavigate}){
   const [row,setRow]=useState(undefined); // undefined = loading, null = none
   const [input,setInput]=useState("");
   const [busy,setBusy]=useState(false);
   const [err,setErr]=useState("");
-  const [copied,setCopied]=useState("");
+  const [guide,setGuide]=useState(false);
+  const [ready,setReady]=useState(false); // the card stays hidden until the server side is switched on
   const call=async(action,extra)=>{
     const {data,error}=await window.sb.functions.invoke("custom-domain",{body:{action,...(extra||{})}});
     let payload=data;
@@ -18810,7 +18893,6 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
     }
     return payload||{};
   };
-  const [ready,setReady]=useState(false); // the card stays hidden until the server side is switched on
   useEffect(()=>{
     let dead=false;
     call("status").then(d=>{if(dead)return;setReady(!!d.configured);setRow(isPremium?(d.domain||null):null);}).catch(()=>{if(!dead)setRow(null);});
@@ -18822,47 +18904,45 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
     const t=setInterval(()=>{call("check").then(d=>setRow(d.domain||null)).catch(()=>{});},60000);
     return()=>clearInterval(t);
   },[row&&row.status,row&&row.domain]);
-  const run=async(action,extra)=>{setBusy(true);setErr("");try{const d=await call(action,extra);setRow(d.domain||null);if(action==="remove")setInput("");}catch(e){setErr(e.message);}finally{setBusy(false);}};
-  const copy=(v)=>{try{navigator.clipboard.writeText(v);setCopied(v);setTimeout(()=>setCopied(""),1400);}catch(_){}};
-  const head=(<div style={{minWidth:0}}>
-    <h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your own domain <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
-    <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Show your page at your own address, like <b>yourname.com</b>. Your headshots, reel and credits stay in sync automatically.</p>
-  </div>);
+  const run=async(action,extra)=>{setBusy(true);setErr("");try{const d=await call(action,extra);setRow(d.domain||null);if(action==="remove")setInput("");if(action==="connect"&&d.domain&&d.domain.status==="pending")setGuide(true);}catch(e){setErr(e.message);}finally{setBusy(false);}};
+  const stuck=()=>{
+    try{sessionStorage.setItem("cs_contact_msg","Hi, I'm trying to connect my domain "+(row&&row.domain||"")+" to my CastSlate page and it isn't working yet. I bought it at "+((()=>{try{const k=localStorage.getItem("cs_cd_reg");return k&&CD_REG[k]?CD_REG[k].n:"(where?)";}catch(_){return "(where?)";}})())+".");}catch(_){}
+    setGuide(false);onNavigate&&onNavigate("contact",{subject:"Report a problem"});
+  };
   if(!ready)return null;
+  const title=(<h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your own domain <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>);
   if(!isPremium)return(<div className="card" style={{padding:24,marginBottom:16}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
-      {head}
+      <div style={{minWidth:0}}>{title}<p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Show your page at your own address, like <b>yourname.com</b>.</p></div>
       <button type="button" className="btn-teal" onClick={()=>onNavigate&&onNavigate("membership")} style={{padding:"10px 18px",fontSize:13}}>Unlock with Premium</button>
     </div>
   </div>);
-  const host=row?("www."+row.domain):"";
+  const dns=row&&Array.isArray(row.dns)?row.dns:[];
+  const need=dns.length||2, found=dns.filter(x=>x.ok).length;
   return(<div className="card cdm" style={{padding:24,marginBottom:16}}>
-    {head}
+    {title}
     {row===undefined?<div className="cdm-note">Loading…</div>:!row?(<>
+      <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Show your page at your own address, like <b>yourname.com</b>. We walk you through it, about 5 minutes.</p>
       <form className="cdm-row" onSubmit={e=>{e.preventDefault();if(input.trim())run("connect",{domain:input});}}>
         <input className="cdm-in" value={input} onChange={e=>setInput(e.target.value)} placeholder="yourname.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Your domain"/>
         <button type="submit" className="btn-teal cdm-btn" disabled={busy||!input.trim()}>{busy?"Connecting…":"Connect"}</button>
       </form>
-      <div className="cdm-note">Don't have one yet? Buy it at GoDaddy, Namecheap or Squarespace Domains (about $10–20 a year), then come back here. Your page also stays at castslate.com/talent/{profile.public_slug||"you"}.</div>
+      <div className="cdm-note">No domain yet? About $10–20 a year at GoDaddy or Namecheap. Your full name works best, like ninaross.com.</div>
     </>):(<>
-      {row.status==="live"&&<div className="cdm-st live"><span className="d"/>Live at {host} ✓</div>}
-      {row.status==="pending"&&<div className="cdm-st wait"><span className="d"/>Waiting for {row.domain} · we check every minute while this page is open</div>}
+      {row.status==="live"&&<><div className="cdm-st live"><span className="d"/>Live at {row.domain} ✓</div>
+        <p className="cdm-p">Put it in your Instagram bio, email signature and résumé.</p>
+        {row.last_error&&<div className="cdm-note">{row.last_error} <button type="button" className="cdm-link" onClick={()=>setGuide(true)}>Show me how</button></div>}</>}
+      {row.status==="pending"&&<div className="cdm-st wait"><span className="d"/>Waiting for {row.domain} · {found} of {need} settings found<span className="cdm-prog">{Array.from({length:need},(_,i)=><i key={i} className={i<found?"on":""}/>)}</span></div>}
       {row.status==="paused"&&<div className="cdm-st err"><span className="d"/>Paused · {row.domain} forwards to your CastSlate page until Premium is renewed</div>}
-      {row.status==="live"?(<>
-        <p className="cdm-p">Put it in your Instagram bio, email signature and résumé. Anything you change on CastSlate shows up there instantly.</p>
-        {row.last_error&&<div className="cdm-note">{row.last_error} Add the A record below so it works without www too.</div>}
-      </>):row.status==="pending"?(<p className="cdm-p">Add these records where you bought <b>{row.domain}</b>. It usually starts working within an hour.{row.last_error?" Right now: "+row.last_error:""}</p>):null}
-      {row.status!=="paused"&&Array.isArray(row.dns)&&row.dns.length>0&&(row.status!=="live"||row.last_error)&&<table className="cdm-dns"><thead><tr><th>Type</th><th>Name</th><th>Value</th><th/></tr></thead><tbody>
-        {row.dns.map((r,i)=><tr key={i}><td>{r.type}</td><td>{r.name}</td><td className="v">{r.value}</td><td><button type="button" className="cdm-copy" onClick={()=>copy(r.value)}>{copied===r.value?"Copied ✓":"Copy"}</button></td></tr>)}
-      </tbody></table>}
-      {row.status==="pending"&&<div className="cdm-guides">Step-by-step: {CD_GUIDES.map(([n,u])=><a key={n} href={u} target="_blank" rel="noreferrer">{n}</a>)}</div>}
       <div className="cdm-acts">
-        {row.status==="live"&&<a className="btn-teal cdm-btn" href={"https://"+host} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>Open {row.domain} <Tri/></a>}
-        {row.status==="pending"&&<button type="button" className="btn-teal cdm-btn" disabled={busy} onClick={()=>run("check")}>{busy?"Checking…":"Check now"}</button>}
-        <button type="button" className="b5-ghost cdm-btn" disabled={busy} onClick={()=>{if(window.confirm("Disconnect "+row.domain+"? Your page stays at castslate.com."))run("remove");}}>Remove domain</button>
+        {row.status==="live"&&<a className="btn-teal cdm-btn" href={"https://www."+row.domain} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>Open {row.domain} <Tri/></a>}
+        {row.status==="pending"&&<button type="button" className="btn-teal cdm-btn" onClick={()=>setGuide(true)}>Show me how</button>}
+        {row.status==="pending"&&<button type="button" className="b5-ghost cdm-btn" disabled={busy} onClick={()=>run("check")}>{busy?"Checking…":"Check now"}</button>}
       </div>
+      <div className="cdm-note"><button type="button" className="cdm-link" disabled={busy} onClick={()=>{if(window.confirm("Disconnect "+row.domain+"? Your page stays at castslate.com."))run("remove");}}>Remove domain</button></div>
     </>)}
     {err&&<div className="cdm-err">{err}</div>}
+    {guide&&row&&ReactDOM.createPortal(<CdGuide row={row} onClose={()=>setGuide(false)} onCheck={()=>run("check")} onStuck={stuck}/>,document.body)}
   </div>);
 }
 

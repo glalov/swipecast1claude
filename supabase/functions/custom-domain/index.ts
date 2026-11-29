@@ -80,7 +80,7 @@ async function removeFromVercel(domain: string) {
 // Records the member must add, plus Vercel's ownership TXT records when it asks for them.
 async function inspect(domain: string) {
   const www = `www.${domain}`;
-  const records: { type: string; name: string; value: string }[] = [];
+  const records: { type: string; name: string; value: string; ok?: boolean }[] = [];
   let cname = "cname.vercel-dns.com";
   let ipv4 = "76.76.21.21";
   const cfgW = await vc("GET", `/v6/domains/${encodeURIComponent(www)}/config`);
@@ -116,8 +116,14 @@ async function inspect(domain: string) {
       }
     }
   }
-  const wwwOk = cfgW.ok && cfgW.data && cfgW.data.misconfigured === false;
-  const apexOk = cfgA.ok && cfgA.data && cfgA.data.misconfigured === false;
+  const wwwOk = !!(cfgW.ok && cfgW.data && cfgW.data.misconfigured === false);
+  const apexOk = !!(cfgA.ok && cfgA.data && cfgA.data.misconfigured === false);
+  // Per-record state so the card can say "1 of 2 settings found".
+  for (const r of records) {
+    if (r.type === "CNAME" && r.name === "www") r.ok = wwwOk;
+    else if (r.type === "A" && r.name === "@") r.ok = apexOk;
+    else r.ok = verified;
+  }
   let problem: string | null = null;
   if (!verified) problem = "Vercel needs the TXT record to confirm you own this domain.";
   else if (!wwwOk) problem = `www.${domain} doesn't point to CastSlate yet.`;
