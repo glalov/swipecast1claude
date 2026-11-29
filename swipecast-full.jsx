@@ -9483,6 +9483,8 @@ const CS_FT_KEY="cs_first_touch";
     if(typeof window==="undefined")return;
     const ref=document.referrer||"";let host="";try{host=ref?new URL(ref).hostname:"";}catch(_){}
     if(/(^|\.)castslate\.com$|^accounts\.google\.|checkout\.stripe\.com|billing\.stripe\.com/.test(host))return;
+    // An email-confirmation click is not how anyone found us (it opened on their phone's mail app).
+    if(/[?&]token_hash=/.test(location.search))return;
     const prev=JSON.parse(localStorage.getItem(CS_FT_KEY)||"null");
     if(prev&&Date.now()-prev.at<60*86400000)return; // first touch wins for 60 days
     const q=new URLSearchParams(location.search);const utm={};
@@ -9490,6 +9492,16 @@ const CS_FT_KEY="cs_first_touch";
     localStorage.setItem(CS_FT_KEY,JSON.stringify({ref:ref.slice(0,300),landing:(location.pathname+location.search).slice(0,300),utm,at:Date.now()}));
   }catch(_){}
 })();
+// Sent WITH the sign-up form (2026-11-29). People often sign up on a computer and confirm the
+// email on their phone, and that phone has no first touch (or only the mail app). The database
+// prefers this copy, so the source is the device they actually arrived on.
+function csFirstTouchMeta(){
+  try{
+    if(cookieOptedOut("analytics"))return {};
+    const ft=JSON.parse(localStorage.getItem(CS_FT_KEY)||"null");
+    return ft?{cs_ft:{ref:String(ft.ref||"").slice(0,300),landing:String(ft.landing||"").slice(0,300),utm:ft.utm||{},at:ft.at||Date.now()}}:{};
+  }catch(_){return {};}
+}
 function csSendSignupSource(profile){
   try{
     if(!profile||!profile.id||!profile.created_at)return;
@@ -10688,7 +10700,7 @@ function RegisterTalent({onNavigate}){
       console.log("[auth] signUp attempt:",email);
       const {data,error}=await withTimeout(window.sb.auth.signUp({
         email,password:f.password,
-        options:{emailRedirectTo:"https://www.castslate.com",data:signupMeta}
+        options:{emailRedirectTo:"https://www.castslate.com",data:{...signupMeta,...csFirstTouchMeta()}}
       }),30000,"Sign up");
       if(error){
         const em=(error.message||"").toLowerCase();
@@ -10924,7 +10936,7 @@ function RegisterCD({onNavigate}){
       console.log("[auth] CD signUp attempt:",email);
       const {data,error}=await withTimeout(window.sb.auth.signUp({
         email,password:f.password,
-        options:{emailRedirectTo:"https://www.castslate.com",data:signupMeta}
+        options:{emailRedirectTo:"https://www.castslate.com",data:{...signupMeta,...csFirstTouchMeta()}}
       }),30000,"Sign up");
       if(error){
         const em=(error.message||"").toLowerCase();
@@ -15128,7 +15140,7 @@ function AuthGate({pending,onComplete,onNavigate,onCancel,embedded}){
         email,password:suPass,
         options:{
           emailRedirectTo:"https://www.castslate.com",
-          data:{user_type:"talent",display_name:(firstName+" "+lastName).trim(),onboarded:false,...pendingApplyMeta(pending),...(visitSource()?{signup_src:visitSource().src,signup_campaign:visitSource().campaign||null}:{})}
+          data:{user_type:"talent",display_name:(firstName+" "+lastName).trim(),onboarded:false,...pendingApplyMeta(pending),...(visitSource()?{signup_src:visitSource().src,signup_campaign:visitSource().campaign||null}:{}),...csFirstTouchMeta()}
         }
       });
       if(error){
