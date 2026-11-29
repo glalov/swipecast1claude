@@ -32103,18 +32103,18 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         <div className="lh-site-copy">
           <p className="lh-site-eyebrow">Your profile, your website</p>
           <h2>Skip the website builder.</h2>
-          <p className="lh-site-lede">Your CastSlate profile is your acting website, <b>and with Premium it opens at your own name</b>, like ninaross.com. Squarespace or Wix run $16–25 a month, and you'd still have to build it yourself.</p>
+          <p className="lh-site-lede">Your CastSlate profile is your acting website. Want it to feel like your own personal site? With Premium, you can <b>also open it at your own name</b>, like ninaross.com. It's optional. No website builder, nothing to set up yourself.</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
             {/* 2026-11-29: own domain added (custom domains are live). Lists stay 5 + 5. */}
             <div><p className="lh-site-tl">Free</p><ul className="lh-site-ck">{[["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"].map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
-            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{[["Your own domain","yourname.com, bought separately",true],"Photo gallery","Reel & videos","Résumé (PDF)","Social links & themes"].map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">New</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{[["Your own domain","optional · yourname.com, about $10 a year",true],"Photo gallery","Reel & videos","Résumé (PDF)","Social links & themes"].map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">New</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
             <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>Create my free profile <Tri/></button>
-            <span className="lh-site-note">The full website is Premium, from $10.75/mo — less than a website builder. Your domain is about $10–20 a year from any domain company; we walk you through connecting it.</span>
+            <span className="lh-site-note">The full website is Premium, from $10.75/mo — less than a website builder. Want your own name too? A domain usually costs about $10, paid once a year to the domain company, and we walk you through connecting it.</span>
           </div>
         </div>
         <div className="lh-site-shot">
@@ -32129,14 +32129,14 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             <div className="lh-gk-strip"><img src="/assets/landing/marissa-kent-2.jpg" alt="" loading="lazy"/><img src="/assets/landing/marissa-kent-3.jpg" alt="" loading="lazy"/><img src="/assets/landing/grace-kent-hero.jpg" alt="" loading="lazy" style={{objectPosition:"50% 20%"}}/><div className="lh-gk-reel">▶ Reel</div></div>
           </div>
         </div>
-        <div className="lh-site-cap">Same page, your own address.</div>
+        <div className="lh-site-cap">Optional: same page, at your own name.</div>
         </div>
       </div>
       <div className="lh-site-bens">
         {/* Each text is exactly 3 lines in the ~271px desktop column (owner wants the three even);
             re-measure on the live page if the wording changes. */}
         {[["tools-off","Nothing to build or maintain","No templates, no hosting, no plug-ins, no broken pages. Add a headshot and your page is ready to share."],
-          ["refresh","Edit once, updated everywhere","A new credit shows right away, on castslate.com and your own domain. With Premium, your résumé and QR card update too."],
+          ["refresh","Edit once, updated everywhere","A new credit shows right away, everywhere your page lives. With Premium, your résumé and QR card update too."],
           ["eye","Already in front of casting","When you submit, casting directors open your CastSlate profile. A personal website just sits there until someone finds it."]].map(([ic,t,d])=>(
           <div key={t} className="lh-site-ben"><span className="lh-site-bi"><Ico n={ic} s={20}/></span><div><b>{t}</b><p>{d}</p></div></div>))}
       </div>
