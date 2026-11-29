@@ -18872,14 +18872,14 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
 // upgraded page at yourname.com (owner pick, 2026-11-29).
 // Homepage "Skip the website builder" address bar (owner, 2026-11-29): shows
 // castslate.com/talent/nina-ross, then ONCE per visit (first time it's on screen, ~1.2s later)
-// slides to "ninaross.com · Premium" and a caption fades in. Never loops (calm-motion rule).
+// slides to "ninaross.com · Premium" and a caption fades in. Delay 4.2s (owner: 1.2s was too quick). Never loops (calm-motion rule).
 // Reduced motion: shows the final state straight away.
 function LhSiteUrl(){
   const ref=useRef(null);
   const [go,setGo]=useState(()=>{try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}});
   useEffect(()=>{
     if(go||!ref.current||typeof IntersectionObserver==="undefined"){if(!go)setGo(true);return;}
-    let t;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();t=setTimeout(()=>setGo(true),1200);}},{threshold:.5});
+    let t;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();t=setTimeout(()=>setGo(true),4200);}},{threshold:.5});
     io.observe(ref.current);
     return()=>{io.disconnect();clearTimeout(t);};
   },[]);
