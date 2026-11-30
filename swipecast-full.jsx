@@ -6095,6 +6095,10 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .mpy-small{font-size:13px;color:var(--t3);line-height:1.5;max-width:620px;}
 @media (max-width:860px){.mpy-cmp{flex-direction:column;}.mpy-arrow{transform:rotate(90deg);}}
 .cdm-row{display:flex;gap:10px;margin-top:16px;}
+.cdm-empty{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;}
+.cdm-empty-tx{flex:1 1 360px;min-width:0;}
+.cdm-empty .cdm-row{margin-top:0;flex:0 0 auto;}
+.cdm-empty .cdm-in{width:280px;flex:none;}
 .cdm-in{flex:1;min-width:0;height:44px;border:1.5px solid var(--bdr);border-radius:10px;padding:0 14px;font:500 15px 'DM Sans',sans-serif;color:var(--t1);background:#fff;}
 .cdm-btn{height:44px;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
 .cdm-note{font-size:13px;color:var(--t3);margin-top:10px;line-height:1.5;}
@@ -6140,6 +6144,7 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .cdg-done{text-align:center;padding-top:14px;}
 .cdg-done .ok{width:56px;height:56px;border-radius:50%;background:#E6F2EC;color:var(--teal-dk);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;}
 @media (max-width:560px){.cdg-f{grid-template-columns:1fr auto;}.cdg-f .k{grid-column:1/-1;}.cdg-stuck{font-size:12px;}.cdg-b h2{font-size:23px;}}
+@media (max-width:700px){.cdm-empty .cdm-row{flex:1 1 100%;}.cdm-empty .cdm-in{flex:1;width:auto;}}
 @media (max-width:560px){.cdm-row{flex-direction:column;}.cdm-btn{justify-content:center;}}
 .cs-member-site{min-height:100vh;display:flex;flex-direction:column;}
 .cs-member-site>main{flex:1;}
@@ -19044,14 +19049,17 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
   const need=dns.length||2, found=dns.filter(x=>x.ok).length;
   return(<div className="card cdm" style={{padding:24,marginBottom:16}}>
     {title}
-    {row===undefined?<div className="cdm-note">Loading…</div>:!row?(<>
-      <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Show your page at your own address, like <b>yourname.com</b>. We walk you through it, about 5 minutes.</p>
+    {row===undefined?<div className="cdm-note">Loading…</div>:!row?(<div className="cdm-empty">
+      {/* Compact row (owner 2026-11-29): text left, a domain-sized box + Connect right. */}
+      <div className="cdm-empty-tx">
+        <p style={{fontSize:13.5,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Optional: open your page at your own name, like <b>ninaross.com</b>.</p>
+        <div className="cdm-note" style={{marginTop:6}}>A domain usually costs about $10, paid once a year. We walk you through it, about 5 minutes.</div>
+      </div>
       <form className="cdm-row" onSubmit={e=>{e.preventDefault();if(input.trim())run("connect",{domain:input});}}>
         <input className="cdm-in" value={input} onChange={e=>setInput(e.target.value)} placeholder="yourname.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Your domain"/>
         <button type="submit" className="btn-teal cdm-btn" disabled={busy||!input.trim()}>{busy?"Connecting…":"Connect"}</button>
       </form>
-      <div className="cdm-note">No domain yet? About $10–20 a year at GoDaddy or Namecheap. Your full name works best, like ninaross.com.</div>
-    </>):(<>
+    </div>):(<>
       {row.status==="live"&&<><div className="cdm-st live"><span className="d"/>Live at {row.domain} ✓</div>
         <p className="cdm-p">Put it in your Instagram bio, email signature and résumé.</p>
         {row.last_error&&<div className="cdm-note">{row.last_error} <button type="button" className="cdm-link" onClick={()=>setGuide(true)}>Show me how</button></div>}</>}
@@ -33939,8 +33947,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
       {/* Free members see one merged Premium card (owner 2026-11-29, demo free-merged.html v1);
           Premium members get the two working cards. */}
       {!isCD&&!isPremium&&<MakePageYoursCard profile={profile} onNavigate={onNavigate}/>}
-      {!isCD&&isPremium&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
       {!isCD&&isPremium&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
+      {/* Below the page look (owner 2026-11-29): how it looks first, then where it lives. */}
+      {!isCD&&isPremium&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
       <div className="card" style={{padding:24,marginBottom:16}}>
         <h3 style={{fontSize:15,fontWeight:700,marginBottom:16}}>Basic Info</h3>
         <div className="form-group"><label className="label">Display Name</label><input className="input" value={f.display_name} onChange={e=>up("display_name",e.target.value)}/></div>
