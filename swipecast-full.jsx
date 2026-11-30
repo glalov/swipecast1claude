@@ -2781,11 +2781,11 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .tr-star:hover{color:var(--acc)!important;}
 .pp-plays{margin-bottom:14px;}
 .pp-bio{font-family:Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:400;line-height:24px;letter-spacing:.5px;color:#000;white-space:pre-line;margin:0 0 16px;overflow-wrap:anywhere;}
-.pl-cinematic .pp-bio{color:var(--t1);}
+.pl-dark .pp-bio{color:var(--t1);}
 /* ── Unified profile type (IMDb system, measured on imdb.com 2026-10-15): one font, one size;
    importance by shade — bio #000 > body .87 > secondary .54; labels 500, section titles 22/600. ── */
 .pp-uni{--pp-ink:rgba(0,0,0,.87);--pp-ink2:rgba(0,0,0,.54);}
-.pp-uni.pl-cinematic{--pp-ink:rgba(244,241,236,.92);--pp-ink2:rgba(244,241,236,.6);}
+.pp-uni.pl-dark{--pp-ink:rgba(244,241,236,.92);--pp-ink2:rgba(244,241,236,.6);}
 .pp-uni .card{font-family:Roboto,Helvetica,Arial,sans-serif;}
 .pp-uni .card :is(button,.btn-s,.btn-p,.btn-teal,.tag){font-family:'DM Sans',sans-serif;}
 .pp-uni .pl-sh{font-family:Roboto,Helvetica,Arial,sans-serif!important;font-size:22px!important;line-height:26.4px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--pp-ink)!important;}
@@ -2816,7 +2816,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
    500 dark; 3 prose + long lists 400; 4 field names 400 muted (t3, never lighter), group titles
    and table headers 500 muted. Bio keeps its own #000. ── */
 .pp-uni{--pp-h:#16120E;--pp-val:#1C1814;--pp-body:#2A241E;--pp-lbl:#433B32;}
-.pp-uni.pl-cinematic{--pp-h:#F6F3EE;--pp-val:#F6F3EE;--pp-body:rgba(244,241,236,.86);--pp-lbl:rgba(244,241,236,.62);}
+.pp-uni.pl-dark{--pp-h:#F6F3EE;--pp-val:#F6F3EE;--pp-body:rgba(244,241,236,.86);--pp-lbl:rgba(244,241,236,.62);}
 .pp-uni .pl-sh{color:var(--pp-h)!important;}
 .pp-uni .pp-lbl,.pp-uni .pp-plays-label{font-weight:400!important;color:var(--pp-lbl)!important;}
 .pp-uni .pp-lbl.pp-grp,.pp-uni .pp-cred-catlbl,.pp-uni .pp-cred-head{font-weight:500!important;color:var(--pp-lbl)!important;}
@@ -2826,7 +2826,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* Cast Me As card captions */
 .pp-uni .cma-t{font-family:Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:500;letter-spacing:.15px;}
 .pp-uni .cma-meta{font-family:Roboto,Helvetica,Arial,sans-serif;}
-.pp-uni.pl-cinematic .pp-bio{color:var(--t1);}
+.pp-uni.pl-dark .pp-bio{color:var(--t1);}
 /* Stats row — equal gaps (owner, 2026-10-15, demo profile-stats-spacing-demo.html): each stat
    only as wide as its text, leftover space shared evenly; 3 or fewer stay left with a fixed gap;
    phones use 3 equal columns. */
@@ -2933,7 +2933,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pp-uni .pp-1p .pp-play,.pp-uni .pp-1p .cma-chip{display:inline-flex!important;align-items:center;gap:5px;font-family:'DM Sans',sans-serif!important;font-size:13px!important;line-height:1.3!important;font-weight:600!important;letter-spacing:0!important;padding:6px 12px!important;border-radius:999px!important;background:var(--s1)!important;border:1px solid var(--bdr)!important;color:var(--t1)!important;}
 /* Skills / accents / languages pills = version C (owner, 2026-10-26, demo profile-credits-skills-demo.html): white on the cream with the warm cream border, no shadow. */
 .pp-uni .pp-1p .pp-chip{display:inline-flex!important;align-items:center;gap:5px;font-family:'DM Sans',sans-serif!important;font-size:14.5px!important;line-height:1.3!important;font-weight:500!important;letter-spacing:0!important;padding:9px 16px!important;border-radius:999px!important;background:#FFFFFF!important;border:1px solid #E4DCCB!important;color:var(--t1)!important;}
-.pl-cinematic .pp-1p .pp-chip.pp-chip{background:var(--s1)!important;border-color:var(--bdr)!important;}
+.pl-dark .pp-1p .pp-chip.pp-chip{background:var(--s1)!important;border-color:var(--bdr)!important;}
 .pp-uni .pp-1p .pp-chip+.pp-chip::before,.pp-uni .pp-1p .pp-play+.pp-play::before,.pp-uni .pp-1p .cma-chip+.cma-chip::before{content:none!important;}
 .pp-uni .pp-1p .pp-plays-list .pp-play.is-primary,.pp-uni.pl-look .pp-1p .pp-plays-list .pp-play.is-primary{background:var(--pl-acc,#1A1A2E)!important;border-color:var(--pl-acc,#1A1A2E)!important;color:#fff!important;}
 .pp-uni.pl-acc-gold .pp-1p .pp-plays-list .pp-play.is-primary{color:#1A1A2E!important;}
@@ -2952,8 +2952,8 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pp-doc svg{flex:none;}
 .pp-doc-ok{width:18px;height:18px;border-radius:50%;background:#33826A;color:#fff;display:grid;place-items:center;margin-left:2px;}
 .pp-doc.no{background:transparent;color:var(--t3);border-style:dashed;}
-.pl-cinematic .pp-doc{background:var(--s1);border-color:var(--bdr);}
-.pl-cinematic .pp-doc.no{background:transparent;}
+.pl-dark .pp-doc{background:var(--s1);border-color:var(--bdr);}
+.pl-dark .pp-doc.no{background:transparent;}
 .pp-uni .pp-1p .pp-cred-n{display:inline;font-weight:500;color:var(--t3);margin-left:-4px;}
 .pp-uni .pp-1p .pp-cred .credit-row{display:grid;grid-template-columns:64px minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"yr pt co" "yr rl co";column-gap:22px;row-gap:4px;align-items:start;padding:19px 0;border-bottom:1px solid var(--bdr);}
 .pp-uni .pp-1p .pp-cred-cat:last-child .credit-row:last-child,.pp-uni .pp-1p .pp-cred>.credit-row:last-child{border-bottom:0;padding-bottom:0;}
@@ -2962,9 +2962,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pp-uni .pp-1p .credit-role{grid-area:rl;font-family:'DM Sans',sans-serif;font-size:15.5px!important;letter-spacing:0!important;color:var(--t2)!important;}
 .pp-uni .pp-1p .credit-meta{grid-area:co;font-family:'DM Sans',sans-serif;padding-top:1px;font-size:15px!important;letter-spacing:0!important;color:var(--t2)!important;}
 .pp-uni .pp-1p .pp-resume{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--teal-dk)!important;font-weight:700;font-size:13px!important;}
-.pl-cinematic .pp-1p .pp-resume,.pl-cinematic .pp-1p .pp-cred-catlbl{color:#5FB3A2!important;}
+.pl-dark .pp-1p .pp-resume,.pl-dark .pp-1p .pp-cred-catlbl{color:#5FB3A2!important;}
 .pp-uni .pp-1p .pp-badge{display:inline-flex!important;align-items:center;gap:6px;font-family:'DM Sans',sans-serif!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;padding:6px 11px!important;border-radius:7px!important;margin-right:0!important;background:rgba(51,130,106,.10)!important;color:var(--teal-dk)!important;}
-.pl-cinematic .pp-1p .pp-badge{background:rgba(95,179,162,.14)!important;color:#7CC7B6!important;}
+.pl-dark .pp-1p .pp-badge{background:rgba(95,179,162,.14)!important;color:#7CC7B6!important;}
 .pp-uni .pp-1p .pp-lang{display:grid!important;grid-template-columns:1fr 1fr;column-gap:28px;}
 .pp-uni .pp-1p .pp-logi{display:grid!important;grid-template-columns:1fr 1fr;column-gap:28px;}
 .pp-uni .pp-1p .pp-logi>:first-child{grid-column:1/-1;}
@@ -2975,12 +2975,12 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pp-uni .pp-act .btn-p{background:var(--pl-acc,#33826A)!important;border-color:var(--pl-acc,#33826A)!important;color:#fff!important;}
 .pp-uni.pl-acc-gold .pp-act .btn-p{color:#1A1A2E!important;}
 .pp-act-hint{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--t3);text-align:center;}
-.pl-cinematic .pp-act{border-color:transparent;box-shadow:none;}
+.pl-dark .pp-act{border-color:transparent;box-shadow:none;}
 /* 2026-11-24 owner: secondary buttons (Request Self-Tape / Message / Save) were navy #1A1A2E on the dark panel, nearly invisible. Cream text + light outline on Cinematic. */
-.pl-cinematic .pp-act .btn-s{color:#F4F1EC!important;border-color:rgba(244,241,236,.34)!important;background:transparent!important;}
-.pl-cinematic .pp-act .btn-s:hover{border-color:rgba(244,241,236,.6)!important;background:rgba(244,241,236,.07)!important;}
-.pl-cinematic .modal .btn-s{color:#F4F1EC!important;border-color:rgba(244,241,236,.34)!important;background:transparent!important;}
-.pl-cinematic .modal .btn-s:hover{border-color:rgba(244,241,236,.6)!important;background:rgba(244,241,236,.07)!important;}
+.pl-dark .pp-act .btn-s{color:#F4F1EC!important;border-color:rgba(244,241,236,.34)!important;background:transparent!important;}
+.pl-dark .pp-act .btn-s:hover{border-color:rgba(244,241,236,.6)!important;background:rgba(244,241,236,.07)!important;}
+.pl-dark .modal .btn-s{color:#F4F1EC!important;border-color:rgba(244,241,236,.34)!important;background:transparent!important;}
+.pl-dark .modal .btn-s:hover{border-color:rgba(244,241,236,.6)!important;background:rgba(244,241,236,.07)!important;}
 .pp-sb h3{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--bdr);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);}
 .pp-sb-links a{display:flex;align-items:center;gap:10px;padding:7px 0;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:var(--t1);text-decoration:none;}
 .pp-sb-links a:hover{color:var(--pl-acc,#33826A);}
@@ -3198,18 +3198,18 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-acc-gold .pp-play.is-primary{color:#1A1A2E;}
 /* Cinematic = warm "theatre" dark (owner, 2026-10-15; demo cinematic-dark-theme-demo.html): espresso page,
    cards one clear step lighter with a faint warm top edge, cream text, gold only as accent. Was cold #121216. */
-.pl-cinematic{--bg:#171615;--s1:#262422;--s2:#35322F;--bdr:#3A3734;--t1:#F4F1EC;--t2:#DAD5CE;--t3:#A8A39C;color:var(--t1);}
+.pl-dark{--bg:#171615;--s1:#262422;--s2:#35322F;--bdr:#3A3734;--t1:#F4F1EC;--t2:#DAD5CE;--t3:#A8A39C;color:var(--t1);}
 /* Dark cards: no outlines - the lighter card tone alone separates them; dividers are one faint solid style (owner, 2026-10-16). */
-.pl-cinematic .card,.pl-cinematic .pl-hero{border-color:transparent!important;box-shadow:none;}
+.pl-dark .card,.pl-dark .pl-hero{border-color:transparent!important;box-shadow:none;}
 /* Name card = deep teal ink (owner, 2026-10-26, demo name-card-colors-demo.html): ties into the teal accent; chips, lines and muted text re-toned inside the card only. */
-.pl-cinematic .pl-hero,.pl-cinematic .pp-act{background:#1E2A28;--s1:#1E2A28;--s2:#2B3B38;--bdr:#2F423E;--t3:#A7B5B1;}
-.pl-cinematic .pp-more-media{background:#1E2A28!important;border-color:#2F423E!important;}
-.pl-cinematic .pp-stats,.pl-cinematic .pp-div{border-top:1px solid rgba(244,241,236,.06)!important;}
-.pl-cinematic .pl-hero-img{position:relative;}
+.pl-dark .pl-hero,.pl-dark .pp-act{background:#1E2A28;--s1:#1E2A28;--s2:#2B3B38;--bdr:#2F423E;--t3:#A7B5B1;}
+.pl-dark .pp-more-media{background:#1E2A28!important;border-color:#2F423E!important;}
+.pl-dark .pp-stats,.pl-dark .pp-div{border-top:1px solid rgba(244,241,236,.06)!important;}
+.pl-dark .pl-hero-img{position:relative;}
 /* No photo fade on cinematic (owner, 2026-10-25): it turned light headshot backdrops into a muddy brown strip. */
 /* The one hero action is filled, not a thin outline that gets lost on dark. */
-.pl-cinematic .pl-hero-btns .pl-btn.ghost:only-child{background:var(--pl-acc);border-color:var(--pl-acc);color:#fff;}
-.pl-cinematic.pl-acc-gold .pl-btn:not(.ghost),.pl-cinematic.pl-acc-gold .pl-hero-btns .pl-btn.ghost:only-child{color:#171615;}
+.pl-dark .pl-hero-btns .pl-btn.ghost:only-child{background:var(--pl-acc);border-color:var(--pl-acc);color:#fff;}
+.pl-dark.pl-acc-gold .pl-btn:not(.ghost),.pl-dark.pl-acc-gold .pl-hero-btns .pl-btn.ghost:only-child{color:#171615;}
 /* .pp-frame wraps the profile content (not the site footer the page renders inside itself). Normally it has no
    box at all. Outside its own /talent/ page (admin catalog, CD overlay) the page stays cream and the frame becomes
    the dark stage, so admin sees the profile exactly as the public page shows it, ending before the footer. */
@@ -3217,21 +3217,68 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pp-uni .pp-stats:first-child{border-top:0!important;padding-top:0!important;}
 .pl-own-note{font-size:12.5px;color:var(--t3);margin:10px 0 0;line-height:1.45;max-width:340px;}
 .pp-frame{display:contents;}
-html:not(.pl-body-cinematic) .pp-uni.pl-cinematic>.pp-frame{display:block;background:var(--bg);border-radius:18px;padding:28px 28px 32px;margin-bottom:28px;}
-@media(max-width:767px){html:not(.pl-body-cinematic) .pp-uni.pl-cinematic>.pp-frame{padding:14px;}}
-html:not(.pl-body-cinematic) .pp-uni.pl-cinematic>.site-footer-spacer{background:transparent;}
-.pl-cinematic .tag-acc{color:var(--t1);background:var(--s2);}
-.pl-cinematic .btn-p{background:var(--pl-acc);border-color:var(--pl-acc);color:#fff;}
-.pl-cinematic.pl-acc-gold .btn-p{color:#1A1A2E;}
-.pl-cinematic .pl-hero-nm,.pl-editorial .pl-hero-nm{font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-.5px;}
+html:not(.pl-body-dark) .pp-uni.pl-dark>.pp-frame{display:block;background:var(--bg);border-radius:18px;padding:28px 28px 32px;margin-bottom:28px;}
+@media(max-width:767px){html:not(.pl-body-dark) .pp-uni.pl-dark>.pp-frame{padding:14px;}}
+html:not(.pl-body-dark) .pp-uni.pl-dark>.site-footer-spacer{background:transparent;}
+.pl-dark .tag-acc{color:var(--t1);background:var(--s2);}
+.pl-dark .btn-p{background:var(--pl-acc);border-color:var(--pl-acc);color:#fff;}
+.pl-dark.pl-acc-gold .btn-p{color:#1A1A2E;}
+.pl-dark .pl-hero-nm,.pl-editorial .pl-hero-nm{font-family:'Source Serif 4',serif;font-weight:700;letter-spacing:-.5px;}
 .pl-editorial{--bg:#FFFFFF;--s1:#FFFFFF;--s2:#F4F1EB;--bdr:#E8E3DA;}
+/* 5 film themes (owner 2026-11-29, demo eight-themes-real-pages.html). Dark ones also carry .pl-dark. */
+.pl-teal{--bg:#0E2730;--s1:#14343F;--s2:#1B4250;--bdr:#22505E;--t1:#F2EEE6;--t2:#D3DDDF;--t3:#9DB3B8;color:var(--t1);}
+.pl-teal .pl-hero:not(.pl-lay-cinematic),.pl-teal .pp-act{background:#14343F;--s1:#14343F;--s2:#1B4250;--bdr:#22505E;--t3:#9DB3B8;}
+.pl-teal .pp-more-media{background:#14343F!important;border-color:#22505E!important;}
+html.pl-body-teal.pl-body-teal .app>main,html.pl-body-teal.pl-body-teal .cs-member-site{background:#0E2730;}
+html.pl-body-teal.pl-body-teal .site-footer::before{background:#0E2730;}
+.pl-pick-sw.pl-sw-teal i:first-child{background:#0E2730;}.pl-pick-sw.pl-sw-teal i:last-child{background:#14343F;}
+.plk-pv.plk-teal.plk-teal{--bg:#0E2730;--s1:#14343F;--s2:#1B4250;--bdr:#22505E;--t1:#F2EEE6;--t2:#D3DDDF;--t3:#9DB3B8;--ph:#1B4250;--phi:#22505E;border-color:#22505E;}
+.plk-teal.plk-teal .plk-hero{background:#14343F;}
+.pl-bleach{--bg:#1B1B1B;--s1:#252525;--s2:#303030;--bdr:#3B3B3B;--t1:#EDEDED;--t2:#CDCDCD;--t3:#979797;color:var(--t1);}
+.pl-bleach .pl-hero:not(.pl-lay-cinematic),.pl-bleach .pp-act{background:#252525;--s1:#252525;--s2:#303030;--bdr:#3B3B3B;--t3:#979797;}
+.pl-bleach .pp-more-media{background:#252525!important;border-color:#3B3B3B!important;}
+html.pl-body-bleach.pl-body-bleach .app>main,html.pl-body-bleach.pl-body-bleach .cs-member-site{background:#1B1B1B;}
+html.pl-body-bleach.pl-body-bleach .site-footer::before{background:#1B1B1B;}
+.pl-pick-sw.pl-sw-bleach i:first-child{background:#1B1B1B;}.pl-pick-sw.pl-sw-bleach i:last-child{background:#252525;}
+.plk-pv.plk-bleach.plk-bleach{--bg:#1B1B1B;--s1:#252525;--s2:#303030;--bdr:#3B3B3B;--t1:#EDEDED;--t2:#CDCDCD;--t3:#979797;--ph:#303030;--phi:#3B3B3B;border-color:#3B3B3B;}
+.plk-bleach.plk-bleach .plk-hero{background:#252525;}
+.pl-neon{--bg:#0D1117;--s1:#141A24;--s2:#1B2332;--bdr:#253044;--t1:#EEF1F7;--t2:#C8D0DD;--t3:#8C97A9;color:var(--t1);}
+.pl-neon .pl-hero:not(.pl-lay-cinematic),.pl-neon .pp-act{background:#141A24;--s1:#141A24;--s2:#1B2332;--bdr:#253044;--t3:#8C97A9;}
+.pl-neon .pp-more-media{background:#141A24!important;border-color:#253044!important;}
+html.pl-body-neon.pl-body-neon .app>main,html.pl-body-neon.pl-body-neon .cs-member-site{background:#0D1117;}
+html.pl-body-neon.pl-body-neon .site-footer::before{background:#0D1117;}
+.pl-pick-sw.pl-sw-neon i:first-child{background:#0D1117;}.pl-pick-sw.pl-sw-neon i:last-child{background:#141A24;}
+.plk-pv.plk-neon.plk-neon{--bg:#0D1117;--s1:#141A24;--s2:#1B2332;--bdr:#253044;--t1:#EEF1F7;--t2:#C8D0DD;--t3:#8C97A9;--ph:#1B2332;--phi:#253044;border-color:#253044;}
+.plk-neon.plk-neon .plk-hero{background:#141A24;}
+.pl-nostalgia{--bg:#F1E3CF;--s1:#FAF1E4;--s2:#E9D8C0;--bdr:#DCC6A8;--t1:#3A2A20;--t2:#4B3A2D;--t3:#6E5846;color:var(--t1);}
+.pl-nostalgia .pl-hero:not(.pl-lay-cinematic),.pl-nostalgia .pp-act{background:#FAF1E4;--s1:#FAF1E4;--s2:#E9D8C0;--bdr:#DCC6A8;--t3:#6E5846;}
+.pl-nostalgia .pp-more-media{background:#FAF1E4!important;border-color:#DCC6A8!important;}
+html.pl-body-nostalgia.pl-body-nostalgia .app>main,html.pl-body-nostalgia.pl-body-nostalgia .cs-member-site{background:#F1E3CF;}
+.pl-nostalgia .pl-hero:not(.pl-lay-cinematic){border-color:#DCC6A8;}
+.pp-uni.pl-nostalgia{--pp-h:#3A2A20;--pp-val:#3A2A20;--pp-body:#4B3A2D;--pp-lbl:#6E5846;}
+.pl-pick-sw.pl-sw-nostalgia i:first-child{background:#F1E3CF;}.pl-pick-sw.pl-sw-nostalgia i:last-child{background:#FAF1E4;}
+.plk-pv.plk-nostalgia.plk-nostalgia{--bg:#F1E3CF;--s1:#FAF1E4;--s2:#E9D8C0;--bdr:#DCC6A8;--t1:#3A2A20;--t2:#4B3A2D;--t3:#6E5846;--ph:#E9D8C0;--phi:#DCC6A8;border-color:#DCC6A8;}
+.plk-nostalgia.plk-nostalgia .plk-hero{background:#FAF1E4;}
+.pl-cool{--bg:#E4E9EE;--s1:#F3F5F8;--s2:#D9E0E7;--bdr:#C8D1DA;--t1:#1E2933;--t2:#33414D;--t3:#56687A;color:var(--t1);}
+.pl-cool .pl-hero:not(.pl-lay-cinematic),.pl-cool .pp-act{background:#F3F5F8;--s1:#F3F5F8;--s2:#D9E0E7;--bdr:#C8D1DA;--t3:#56687A;}
+.pl-cool .pp-more-media{background:#F3F5F8!important;border-color:#C8D1DA!important;}
+html.pl-body-cool.pl-body-cool .app>main,html.pl-body-cool.pl-body-cool .cs-member-site{background:#E4E9EE;}
+.pl-cool .pl-hero:not(.pl-lay-cinematic){border-color:#C8D1DA;}
+.pp-uni.pl-cool{--pp-h:#1E2933;--pp-val:#1E2933;--pp-body:#33414D;--pp-lbl:#56687A;}
+.pl-pick-sw.pl-sw-cool i:first-child{background:#E4E9EE;}.pl-pick-sw.pl-sw-cool i:last-child{background:#F3F5F8;}
+.plk-pv.plk-cool.plk-cool{--bg:#E4E9EE;--s1:#F3F5F8;--s2:#D9E0E7;--bdr:#C8D1DA;--t1:#1E2933;--t2:#33414D;--t3:#56687A;--ph:#D9E0E7;--phi:#C8D1DA;border-color:#C8D1DA;}
+.plk-cool.plk-cool .plk-hero{background:#F3F5F8;}
+.pl-look.pl-teal,.pl-look.pl-bleach,.pl-look.pl-neon{--pl-acc-ink:color-mix(in srgb,var(--pl-acc) 62%,#fff);}
+.pl-teal .pl-hero-nm em,.pl-teal .pl-ed-nm em{color:#F0A23A;}
+.pl-neon .pl-hero-nm,.pl-neon .pl-ed-nm,.pl-neon .pl-por-nm{text-shadow:0 0 22px rgba(0,191,255,.28);}
+.pl-dark{--blu:#8DB8FF;}
 .pl-editorial .card{border-width:0 0 1px;border-radius:0;box-shadow:none;background:transparent;padding-left:0!important;padding-right:0!important;}
 .pl-editorial .pl-hero{border:0;border-radius:0;}
 .pl-editorial .pl-sh{font-family:'Source Serif 4',serif!important;text-transform:none!important;letter-spacing:0!important;font-size:22px!important;font-weight:700!important;color:var(--t1)!important;}
 /* Accent everywhere (owner 2026-10-15, demo accent-color-demo.html v3): visible even with no reel/socials. --pl-acc-ink = text-safe shade (gold too pale as text on light pages). */
 .pl-look{--pl-acc-ink:var(--pl-acc);}
 .pl-look.pl-acc-gold{--pl-acc-ink:#94722A;}
-.pl-look.pl-cinematic.pl-acc-gold{--pl-acc-ink:#D6AE5C;}
+.pl-look.pl-dark.pl-acc-gold{--pl-acc-ink:#D6AE5C;}
 .pl-look .pl-hero-txt .tag-acc{background:var(--pl-acc)!important;color:#fff!important;}
 .pl-look.pl-acc-gold .pl-hero-txt .tag-acc{color:#1A1A2E!important;}
 .pl-nm-line{width:44px;height:3px;border-radius:3px;background:var(--pl-acc);margin:-2px 0 14px;}
@@ -3239,12 +3286,12 @@ html:not(.pl-body-cinematic) .pp-uni.pl-cinematic>.site-footer-spacer{background
 .pp-uni.pl-look .pl-sh{border-left:3px solid var(--pl-acc);padding-left:10px;}
 .pp-uni.pl-look .pp-play.is-primary{color:var(--pl-acc-ink)!important;}
 .pl-look .pp-resume{color:var(--pl-acc-ink)!important;}
-html.pl-body-cinematic .app>main{background:#171615;}
+html.pl-body-dark .app>main{background:#171615;}
 /* Dark profile edges (owner, 2026-10-26, demo dark-profile-edges-demo.html option A): the site's normal light
    nav on dark profiles too, and the standard near-black footer separated by a visible line (the seam patch
    above it takes the page colour so the line shows). Was a charcoal nav + #121110 footer that blended in. */
-html.pl-body-cinematic .site-footer{border-top:1px solid rgba(244,241,236,.16);box-shadow:inset 0 1px 0 rgba(244,241,236,.18);}
-html.pl-body-cinematic .site-footer::before{background:#171615;}
+html.pl-body-dark .site-footer{border-top:1px solid rgba(244,241,236,.16);box-shadow:inset 0 1px 0 rgba(244,241,236,.18);}
+html.pl-body-dark .site-footer::before{background:#171615;}
 html.pl-body-editorial .app>main{background:#FFFFFF;}
 @media(max-width:767px){.pl-hero{grid-template-columns:minmax(0,1fr);}.pl-hero-txt{padding:20px;}.pl-hero-nm{font-size:clamp(32px,9vw,44px);}.pl-strip{grid-template-columns:repeat(2,minmax(0,1fr));}.pl-hero-btns .pl-btn{flex:1 1 auto;justify-content:center;}}
 .pp-plays-label{margin-bottom:6px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);}
@@ -4276,10 +4323,10 @@ body.sheet-push .b2t-cube{display:none;}
 .plk-pvl em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:700;color:var(--teal);}
 /* Preview = a small sketch of the real public page (owner 2026-11-12, demo page-look-preview v3): same layout per option, grey blocks for photos. */
 .plk-pv{--bg:#F7F5F0;--s1:#FFFDF8;--s2:#F2ECE0;--bdr:#E4DCCB;--t1:#241F19;--t2:#3A322A;--t3:#6B6157;--ph:#E9E1D2;--phi:#CFC3AE;background:var(--bg);color:var(--t1);border:1px solid #E4DCCB;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px;transition:background .25s;}
-.plk-pv.plk-cinematic{--bg:#171615;--s1:#262422;--s2:#35322F;--bdr:#3A3734;--t1:#F4F1EC;--t2:#DAD5CE;--t3:#A8A39C;--ph:#34302C;--phi:#4A453F;border-color:#2A2724;}
+.plk-pv.plk-dark{--bg:#171615;--s1:#262422;--s2:#35322F;--bdr:#3A3734;--t1:#F4F1EC;--t2:#DAD5CE;--t3:#A8A39C;--ph:#34302C;--phi:#4A453F;border-color:#2A2724;}
 .plk-pv.plk-editorial{--bg:#FFFFFF;--s1:#FFFFFF;--s2:#F2F0EC;--bdr:#E8E4DD;--t1:#111;--t2:#2B2B2B;--t3:#666;}
 .plk-pc{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;}
-.plk-cinematic .plk-pc{border-color:transparent;}
+.plk-dark .plk-pc{border-color:transparent;}
 .plk-editorial .plk-pc{border-radius:0;}
 .plk-ph{background:var(--ph);border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
 .plk-ph svg{width:62%;height:auto;display:block;fill:var(--phi);}
@@ -4303,14 +4350,14 @@ body.sheet-push .b2t-cube{display:none;}
 .plk-tile{background:var(--ph);border-radius:5px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;}
 .plk-tile.v span{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;display:flex;align-items:center;justify-content:center;font-size:9px;}
 .plk-hero{display:grid;grid-template-columns:.86fr 1fr;background:var(--s1);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;}
-.plk-cinematic .plk-hero{background:#1E2A28;border-color:transparent;--t3:#A7B5B1;}
+.plk-dark .plk-hero{background:#1E2A28;border-color:transparent;--t3:#A7B5B1;}
 .plk-editorial .plk-hero{border:0;border-radius:0;}
 .plk-hero .plk-ph{border-radius:0;min-height:150px;}
 .plk-htx{padding:12px 11px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
 .plk-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
 .plk-tg{display:inline-block;align-self:flex-start;font-size:9.5px;font-weight:600;border-radius:5px;padding:2px 7px;}
 .plk-pv .plk-nm{font-family:'DM Sans',sans-serif;font-weight:800;letter-spacing:-.5px;font-size:20px;margin:6px 0 5px;line-height:1.05;color:var(--t1);overflow-wrap:anywhere;}
-.plk-cinematic .plk-htx .plk-nm,.plk-editorial .plk-htx .plk-nm{font-family:'Source Serif 4',Georgia,serif;font-weight:700;}
+.plk-dark .plk-htx .plk-nm,.plk-editorial .plk-htx .plk-nm{font-family:'Source Serif 4',Georgia,serif;font-weight:700;}
 .plk-ln{width:30px;height:2.5px;border-radius:3px;margin:0 0 7px;}
 .plk-line{font-size:11px;color:var(--t2);margin:0 0 3px;line-height:1.35;overflow-wrap:anywhere;}
 .plk-meta{font-size:10px;color:var(--t3);margin:0 0 9px;line-height:1.35;}
@@ -4351,18 +4398,18 @@ html.ddm-open .nav{background:transparent;border-bottom-color:transparent;}
 .nav[data-hov]::before{opacity:1;} /* attribute on the nav itself (React never overwrites it) (was html.nav-hover): a class on <html> restyled the whole page on every hover */
 html.ddm-open .nav::before{opacity:1;height:var(--ddH,300px);box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
 @media(min-width:901px){
-  html:not(.pl-body-cinematic) .nav:not(.scrolled){background:transparent;border-bottom-color:transparent;}
-  html:not(.pl-body-cinematic) .site-top:has(.nav:not(.scrolled)){background:transparent;}
+  html:not(.pl-body-dark) .nav:not(.scrolled){background:transparent;border-bottom-color:transparent;}
+  html:not(.pl-body-dark) .site-top:has(.nav:not(.scrolled)){background:transparent;}
   /* Floating bar (owner 2026-11-12, "the last demo"): logo/links/buttons sit in the page's content column
      (lines up with the hero text); once scrolled the bar IS the white rounded card (no cream strip, so no
      bar-inside-a-bar on hover), with a soft UNTINTED blur behind it that fades out at its bottom edge, so
      text sliding past is soft, never cut-off lines, and dark sections stay dark. */
   .nav{padding-left:max(40px,calc((100vw - 1200px)/2 + 40px));padding-right:max(40px,calc((100vw - 1200px)/2 + 40px));}
-  html:not(.pl-body-cinematic) .nav.scrolled{background:transparent;border-bottom-color:transparent;box-shadow:none;}
-  html:not(.pl-body-cinematic) .site-top:has(.nav.scrolled){background:transparent;}
-  html:not(.pl-body-cinematic) .nav.scrolled::before{opacity:1;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 14px 34px -12px rgba(10,10,20,.35);}
-  html:not(.pl-body-cinematic).ddm-open .nav.scrolled::before{box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
-  html:not(.pl-body-cinematic) .nav.scrolled::after{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-2;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);}
+  html:not(.pl-body-dark) .nav.scrolled{background:transparent;border-bottom-color:transparent;box-shadow:none;}
+  html:not(.pl-body-dark) .site-top:has(.nav.scrolled){background:transparent;}
+  html:not(.pl-body-dark) .nav.scrolled::before{opacity:1;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 14px 34px -12px rgba(10,10,20,.35);}
+  html:not(.pl-body-dark).ddm-open .nav.scrolled::before{box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
+  html:not(.pl-body-dark) .nav.scrolled::after{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-2;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);}
   html.ddm-open .nav.scrolled::after{display:none;}
 }
 @media (prefers-reduced-motion:reduce){.nav::before{transition:none;}}
@@ -6355,10 +6402,10 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .cs-member-foot a:hover b{text-decoration:underline;text-underline-offset:3px;}
 .cs-member-site .site-footer,.cs-member-site .site-footer-spacer{display:none!important;}
 .cs-member-site .pp-uni{padding-bottom:40px;}
-html.pl-body-cinematic .cs-member-site{background:#171615;}
-html.pl-body-cinematic .cs-member-foot{color:#A8A39C;border-top-color:rgba(244,241,236,.14);}
-html.pl-body-cinematic .cs-member-foot a{color:#A8A39C;}
-html.pl-body-cinematic .cs-member-foot a b{color:#F4F1EC;}
+html.pl-body-dark .cs-member-site{background:#171615;}
+html.pl-body-dark .cs-member-foot{color:#A8A39C;border-top-color:rgba(244,241,236,.14);}
+html.pl-body-dark .cs-member-foot a{color:#A8A39C;}
+html.pl-body-dark .cs-member-foot a b{color:#F4F1EC;}
 html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-card-end{display:flex;align-items:center;justify-content:center;background:#FFFFFF;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 /* Content is taken out of flow so the end card can never set the carousel height (the track
@@ -18138,8 +18185,12 @@ function PlaysChips({types}){
 // profiles.profile_look = {hero, theme, accent, tagline}. Only applied while the
 // OWNER is Premium; if they cancel, the page falls back to Classic + photo grid and
 // the saved choice is kept for when they come back.
-const PL_THEMES=[["classic","Classic"],["cinematic","Cinematic dark"],["editorial","Editorial"]];
-const PL_ACCENTS={teal:"#33826A",navy:"#464A73",gold:"#C9A24A",terracotta:"#B4574B"};
+const PL_THEMES=[["classic","Classic"],["cinematic","Cinematic dark"],["editorial","Editorial"],["teal","Teal & Orange"],["nostalgia","Warm Nostalgia"],["cool","Desaturated Cool"],["bleach","Bleach-Bypass"],["neon","Neon Noir"]];
+// Dark themes share every dark-mode rule via .pl-dark / html.pl-body-dark / .plk-dark (owner 2026-11-29: 8 film themes).
+const PL_DARK=new Set(["cinematic","teal","bleach","neon"]);
+// Picking one of the new film themes also picks its signature accent (still changeable).
+const PL_THEME_ACCENT={teal:"amber",nostalgia:"sienna",cool:"slate",bleach:"olive",neon:"magenta"};
+const PL_ACCENTS={teal:"#33826A",navy:"#464A73",gold:"#C9A24A",terracotta:"#B4574B",amber:"#B4540A",sienna:"#9E5C3A",slate:"#4D6F87",olive:"#6E7558",magenta:"#C22A78"};
 const PL_TAGLINE_MAX=90;
 // Hero layouts (owner 2026-11-29, demo custom-domain-demo/website-layouts.html). Rule for all three:
 // a face is never cropped (headshots keep their own shape; gallery tiles stay portrait).
@@ -18249,11 +18300,11 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
   const useHero=!talent._selectedPhoto&&!!freshHeadshot&&(look?look.hero:true);
   const plTheme=look?look.theme:"classic";
   useEffect(()=>{
-    const cls=["pl-body-cinematic","pl-body-editorial"],el=document.documentElement;
+    const cls=["pl-body-dark",...PL_THEMES.map(t=>"pl-body-"+t[0])],el=document.documentElement;
     cls.forEach(c=>el.classList.remove(c));
     // Only on the profile's own /talent/ page: in the admin catalog or a CD overlay the
     // surrounding page keeps its normal colours (the profile then gets its own dark frame).
-    if(plTheme!=="classic"&&(window.location.pathname.indexOf("/talent/")===0||CS_MEMBER_HOST))el.classList.add("pl-body-"+plTheme);
+    if(plTheme!=="classic"&&(window.location.pathname.indexOf("/talent/")===0||CS_MEMBER_HOST)){el.classList.add("pl-body-"+plTheme);if(PL_DARK.has(plTheme))el.classList.add("pl-body-dark");}
     return()=>cls.forEach(c=>el.classList.remove(c));
   },[plTheme]);
 
@@ -18416,7 +18467,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
       onNavigate("register-cd");})();
     return()=>{live=false;};
   },[session,myProfile,talentDbId]);  // CD / visitor / other actor
-  return(<div className={"page pp-uni"+(slidingBack?" cs-slide-out":"")+(look?" pl-look pl-"+look.theme+" pl-acc-"+look.accent:"")} style={look?{"--pl-acc":(look.theme==="cinematic"&&look.accent==="gold")?"#D6AE5C":PL_ACCENTS[look.accent]}:undefined}><div className="pp-frame">
+  return(<div className={"page pp-uni"+(slidingBack?" cs-slide-out":"")+(look?" pl-look pl-"+look.theme+(PL_DARK.has(look.theme)?" pl-dark":"")+" pl-acc-"+look.accent:"")} style={look?{"--pl-acc":(PL_DARK.has(look.theme)&&look.accent==="gold")?"#D6AE5C":PL_ACCENTS[look.accent]}:undefined}><div className="pp-frame">
     {isOwnProfile&&(
       <div style={{background:"#111",border:"1px solid #333",borderRadius:10,padding:"10px 16px",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
         <div style={{fontSize:13,color:"#fff",fontWeight:600}}><Ico n="eye" s={22}/> Previewing your public profile — this is how casting directors see you.{firstVideoIdx<0&&!ownerMediaLocked&&<span style={{display:"block",fontWeight:500,color:"#CFC8BC",marginTop:3,fontSize:12.5}}>Tip: add a video to show a Watch reel button at the top of your page.</span>}</div>
@@ -19478,7 +19529,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
     <input className="input" value={look.tagline} maxLength={PL_TAGLINE_MAX} placeholder="e.g. Grounded dramatic lead · Los Angeles & New York" onChange={e=>set("tagline",e.target.value)}/>
     <div style={{display:"flex",justifyContent:"space-between",gap:14,fontSize:12,color:"var(--t3)",marginTop:6}}>{!look.hero?<span>Saved either way. It shows at the top with Classic, Cinematic or Editorial. No links, emails or phone numbers.</span>:<span>{hasHs?"Shown under your name at the top.":"Shows once you add a headshot."} No links, emails or phone numbers.</span>}<span>{look.tagline.length}/{PL_TAGLINE_MAX}</span></div>
     {lab("Theme")}
-    <div className="pl-pick">{PL_THEMES.map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(look.theme===k?" on":"")} onClick={()=>set("theme",k)} aria-pressed={look.theme===k}>
+    <div className="pl-pick four">{PL_THEMES.map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(look.theme===k?" on":"")} onClick={()=>{setLook(x=>({...x,theme:k,...(PL_THEME_ACCENT[k]?{accent:PL_THEME_ACCENT[k]}:{})}));setNote(null);}} aria-pressed={look.theme===k}>
       <span className={"pl-pick-sw pl-sw-"+k}><i/><i/></span>{l}</button>)}</div>
     <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>Changes the background and style of your whole page.</p>
     {lab("Accent color")}
@@ -19495,7 +19546,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
     {/* Live preview: a small sketch of the REAL public page (TalentProfile) for the chosen options.
         Accurate on purpose (owner 2026-11-12): hero only with a headshot, Watch reel only with a video,
         no header buttons / name line / accent tag in Photo grid, same accent ink + gold rules. */}
-    {(()=>{const cine=look.theme==="cinematic",gold=look.accent==="gold";
+    {(()=>{const cine=PL_DARK.has(look.theme),gold=look.accent==="gold";
       const c=(cine&&gold)?"#D6AE5C":(PL_ACCENTS[look.accent]||PL_ACCENTS.teal);
       const ink=gold?(cine?"#D6AE5C":"#94722A"):c;
       const onFill=gold?(cine?"#171615":"#1A1A2E"):"#fff";
@@ -19521,7 +19572,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
       const msgStyle=(cine&&msgOnly)?{background:c,borderColor:c,color:onFill}:{background:"transparent",borderColor:c,color:ink};
       return <div className="plk-prev">
         <div className="plk-pvl"><span>Live preview</span><em>{dirty?"Not saved yet":"Your page"}</em></div>
-        <div className={"plk-pv plk-"+(look.theme||"classic")+(ex?" plk-ex":"")}>
+        <div className={"plk-pv plk-"+(look.theme||"classic")+(cine?" plk-dark":"")+(ex?" plk-ex":"")}>
           {ex&&<span className="plk-exr">Example · how {layName} looks with a headshot</span>}
           {heroOn&&["reel","portrait","contact","minimal"].includes(look.layout)?(()=>{
             const L=look.layout;const meta=[loc,rep?"Rep: "+rep:""].filter(Boolean).join(" · ");const tlx=tl&&tl.toLowerCase()!==loc.trim().toLowerCase()?tl:"";
