@@ -3034,6 +3034,80 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-ed-cred>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--bdr);font-size:15px;}
 .pl-ed-cred b{color:var(--t1);}
 .pl-ed-cred span{color:var(--t3);text-align:right;}
+/* Reel first (2026-11-29): the first video plays full width on top; no video -> headshot on the same stage. Never cropped. */
+.pl-reel{margin-bottom:12px;}
+.pl-reel-stage{position:relative;aspect-ratio:21/9;max-height:78vh;background:#000;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.pl-reel-bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(34px) brightness(.4);}
+.pl-reel-v{position:relative;width:100%;height:100%;object-fit:contain;background:transparent;}
+.pl-reel-hs{position:relative;height:100%;width:auto;max-width:100%;object-fit:contain;cursor:zoom-in;}
+.pl-reel-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:22px 2px 18px;border-bottom:1px solid var(--bdr);}
+.pl-hero-nm.pl-reel-nm{font-family:'DM Sans',sans-serif!important;font-weight:800!important;font-size:clamp(32px,4vw,48px);letter-spacing:-1px!important;line-height:1.05;margin:6px 0 8px;color:var(--t1);}
+.pl-reel-bar .pl-hero-btns{margin-bottom:0;}
+/* Portrait half: headshot fills the left half at its own shape over a blurred copy; facts down the right. */
+.pl-por{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:18px;overflow:hidden;background:var(--s1);border:1px solid var(--bdr);margin-bottom:12px;}
+.pl-por-l{position:relative;background:#1a1816;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:560px;max-height:86vh;cursor:zoom-in;}
+.pl-por-bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(32px) brightness(.55);}
+.pl-por-img{position:relative;max-width:100%;max-height:86vh;width:auto;height:auto;display:block;}
+.pl-por-r{padding:48px 44px;display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0;}
+.pl-hero-nm.pl-por-nm{font-family:'Fraunces',serif!important;font-weight:300!important;font-size:clamp(44px,5vw,68px);line-height:1;letter-spacing:-1px!important;margin:4px 0 6px;color:var(--t1);}
+.pl-por-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;padding:14px 0;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}
+.pl-por-facts div{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);}
+.pl-por-facts b{display:block;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--t1);margin-top:2px;}
+.pl-por .pl-hero-btns{margin-bottom:0;}
+/* Contact sheet: always a dark film-set block (slate, clapper stripes, film strip). Headshot frame never cropped. */
+.pl-cs{background:#1b1917;color:#EDE6DA;border-radius:16px;padding:22px 22px 6px;margin-bottom:12px;}
+.pl-cs-slate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid #EDE6DA;font-family:'Courier Prime','Courier New',monospace;}
+.pl-cs-slate>div{padding:10px 14px;border-right:2px solid #EDE6DA;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#A8A39C;min-width:0;}
+.pl-cs-slate>div:last-child{border-right:0;}
+.pl-cs-slate b{display:block;font-size:19px;font-weight:700;letter-spacing:0;text-transform:none;color:#fff;margin-top:3px;overflow-wrap:anywhere;}
+.pl-cs-clap{height:18px;background:repeating-linear-gradient(135deg,#EDE6DA 0 18px,#1b1917 18px 36px);}
+.pl-cs-strip{margin-top:18px;background:#0c0b0a;padding:26px 16px;position:relative;border-radius:4px;}
+.pl-cs-strip:before,.pl-cs-strip:after{content:"";position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,transparent 0 9px,#2d2a27 9px 20px);}
+.pl-cs-strip:before{top:7px;}.pl-cs-strip:after{bottom:7px;}
+.pl-cs-frames{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
+.pl-cs-frames figure{margin:0;cursor:zoom-in;min-width:0;}
+.pl-cs-frames img,.pl-cs-vid{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#000;}
+.pl-cs-frames figure.pick img{object-fit:contain;outline:3px solid #E8302A;outline-offset:3px;}
+.pl-cs-vid{position:relative;}.pl-cs-vid video{width:100%;height:100%;object-fit:cover;display:block;}
+.pl-cs-vid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.pl-cs-frames figcaption{font:700 11px 'Courier Prime','Courier New',monospace;color:#E8B43A;margin-top:6px;}
+.pl-cs-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:18px 2px 16px;}
+.pl-cs .pl-hero-line{color:#EDE6DA;}.pl-cs .pl-hero-meta,.pl-cs .pl-pronouns{color:#A8A39C;}
+.pl-cs .pl-hero-btns{margin-bottom:0;}
+.pl-cs .pl-btn.ghost{color:#EDE6DA!important;border-color:rgba(237,230,218,.4)!important;background:transparent!important;}
+.pl-cs .pl-own-note{color:#CFC8BE;}
+/* Minimal: headshot, name in spaced capitals, a few quiet text links. */
+.pl-min{text-align:center;padding:56px 16px 44px;margin-bottom:12px;}
+.pl-min-img{display:block;margin:0 auto;max-height:460px;max-width:min(100%,380px);width:auto;height:auto;cursor:zoom-in;}
+.pl-hero-nm.pl-min-nm{font-family:'DM Sans',sans-serif!important;font-weight:300!important;font-size:clamp(22px,2.6vw,32px);letter-spacing:.45em!important;text-transform:uppercase;margin:38px 0 10px;padding-left:.45em;color:var(--t1);}
+.pl-min-line{margin:0 0 4px;color:var(--t2);font-size:15.5px;}
+.pl-min-meta{margin:0 0 4px;color:var(--t3);font-size:13.5px;letter-spacing:.03em;}
+.pl-min .pl-pronouns{margin:0 0 4px;}
+.pl-min-links{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:26px;}
+.pl-min-links button,.pl-min-links a{font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--t1);background:none;border:0;border-bottom:1.5px solid var(--pl-acc,var(--teal));padding:0 0 4px;cursor:pointer;text-decoration:none;}
+.pl-min-links button:hover,.pl-min-links a:hover{color:var(--pl-acc-ink,var(--teal));}
+.pl-min .pl-own-note{margin-top:14px;}
+@media(max-width:767px){
+  .pl-reel-stage{aspect-ratio:16/10;border-radius:12px;}
+  .pl-reel-bar{flex-direction:column;align-items:flex-start;gap:12px;padding-top:16px;}
+  .pl-por{grid-template-columns:minmax(0,1fr);}
+  .pl-por-l{min-height:0;max-height:none;}
+  .pl-por-img{width:100%;max-height:none;}
+  .pl-por-r{padding:22px 18px;}
+  .pl-cs{padding:14px 12px 4px;}
+  .pl-cs-slate{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .pl-cs-slate>div:nth-child(2){border-right:0;}
+  .pl-cs-slate>div:nth-child(-n+2){border-bottom:2px solid #EDE6DA;}
+  .pl-cs-slate b{font-size:16px;}
+  .pl-cs-strip{padding:24px 10px;}
+  .pl-cs-frames{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .pl-cs-frames figure:nth-child(5){display:none;}
+  .pl-cs-bar{flex-direction:column;align-items:flex-start;}
+  .pl-min{padding:34px 8px 30px;}
+  .pl-min-img{max-width:78%;max-height:none;}
+  .pl-hero-nm.pl-min-nm{letter-spacing:.3em!important;padding-left:.3em;margin-top:26px;}
+  .pl-min-links{gap:18px;}
+}
 @media(max-width:767px){
   .pl-hero.pl-lay-cinematic{grid-template-columns:minmax(0,1fr);background:var(--s1);border-color:var(--bdr);}
   .pl-hero.pl-lay-cinematic .pl-hero-bgb{display:none;}
@@ -3054,6 +3128,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-lay-sw b{position:absolute;display:block;background:#C9BBA3;border-radius:3px;}
 .pl-lay-sw i{position:absolute;display:block;height:4px;border-radius:2px;background:#B9AE9C;}
 .pl-lay-sw-grid b{top:5px;bottom:5px;}.pl-lay-sw-grid b:nth-child(1){left:6px;width:32%;}.pl-lay-sw-grid b:nth-child(2){left:calc(32% + 10px);width:18%;bottom:24px;}.pl-lay-sw-grid b:nth-child(3){left:calc(50% + 14px);width:18%;bottom:24px;}.pl-lay-sw-grid b:nth-child(4){left:calc(32% + 10px);width:18%;top:24px;}.pl-lay-sw-grid b:nth-child(5){left:calc(50% + 14px);width:18%;top:24px;}.pl-lay-sw-grid b:nth-child(6){left:calc(68% + 18px);right:6px;}
+.pl-lay-sw-reel{background:#111;}.pl-lay-sw-reel b{left:0;right:0;top:0;height:30px;border-radius:0;background:#2a2622;}.pl-lay-sw-reel b:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-40%,-50%);border-left:9px solid #E8E2D8;border-top:6px solid transparent;border-bottom:6px solid transparent;}.pl-lay-sw-reel i{left:7px;top:35px;width:40%;background:#E8E2D8;}.pl-lay-sw-reel i+i{left:auto;right:7px;width:18%;background:#B2564A;}
+.pl-lay-sw-portrait b{left:0;top:0;bottom:0;width:48%;border-radius:0;background:#3a342e;}.pl-lay-sw-portrait i{left:56%;top:12px;width:30%;height:6px;background:#3A322A;}.pl-lay-sw-portrait i+i{top:24px;width:36%;height:3px;background:#B9AE9C;}
+.pl-lay-sw-contact{background:#1b1917;}.pl-lay-sw-contact b{left:5px;right:5px;top:5px;height:9px;border-radius:0;background:repeating-linear-gradient(135deg,#EDE6DA 0 5px,#1b1917 5px 10px);}.pl-lay-sw-contact i{left:5px;right:5px;width:auto;top:19px;height:20px;border-radius:0;background:repeating-linear-gradient(90deg,#8a7a68 0 17%,#0c0b0a 17% 20%);}.pl-lay-sw-contact i+i{display:none;}
+.pl-lay-sw-minimal{background:#FBFAF7;}.pl-lay-sw-minimal b{left:50%;transform:translateX(-50%);top:5px;width:18px;height:22px;}.pl-lay-sw-minimal i{left:30%;right:30%;width:auto;top:32px;height:3px;background:#3A322A;}.pl-lay-sw-minimal i+i{left:36%;right:36%;top:39px;height:2px;background:#B2564A;}
 .pl-lay-sw-classic b{left:6px;top:6px;bottom:6px;width:26px;}.pl-lay-sw-classic i{left:40px;top:14px;width:40%;}.pl-lay-sw-classic i+i{top:24px;width:28%;}
 .pl-lay-sw-cinematic{background:linear-gradient(90deg,#2a2622,#4a3f35);}.pl-lay-sw-cinematic b{right:10px;top:4px;bottom:4px;width:28px;background:#8a7a68;}.pl-lay-sw-cinematic i{left:8px;top:16px;width:38%;background:#E8E2D8;}.pl-lay-sw-cinematic i+i{top:26px;width:24%;}
 .pl-lay-sw-editorial{background:#fff;}.pl-lay-sw-editorial i{left:7px;top:5px;width:62%;height:10px;background:#3A322A;border-radius:2px;}.pl-lay-sw-editorial i+i{left:7px;right:7px;width:auto;top:19px;height:2px;}.pl-lay-sw-editorial b{left:7px;top:24px;bottom:0;width:30%;border-radius:2px 2px 0 0;}
@@ -3064,6 +3142,26 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .plk-hero.plk-lay-cinematic .plk-nm{color:#fff;}
 .plk-hero.plk-lay-cinematic .plk-meta,.plk-hero.plk-lay-cinematic .plk-line{color:rgba(255,255,255,.8);}
 .plk-ed{padding:2px 2px 8px;border-bottom:2px solid var(--t1);}
+.plk-reel{position:relative;aspect-ratio:21/9;background:#0c0b0a;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.plk-reel .plk-ph{height:100%;aspect-ratio:4/5;border-radius:0;}
+.plk-play{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:flex;align-items:center;justify-content:center;font-size:11px;padding-left:2px;}
+.plk-reel-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:2px 2px 8px;border-bottom:1px solid var(--bdr);}
+.plk-por{display:grid;grid-template-columns:1fr 1fr;background:var(--s1);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
+.plk-por-l{background:#1a1816;display:flex;align-items:center;justify-content:center;}.plk-por-l .plk-ph{width:100%;aspect-ratio:4/5;border-radius:0;}
+.plk-por-r{padding:10px 9px;display:flex;flex-direction:column;gap:4px;min-width:0;}
+.plk-pv .plk-por-nm{font-family:'Fraunces',serif;font-weight:300;font-size:22px;line-height:1;margin:2px 0;color:var(--t1);overflow-wrap:anywhere;}
+.plk-por-f{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px 0;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}.plk-por-f i{height:7px;border-radius:2px;background:var(--s2);}
+.plk-cs{background:#1b1917;border-radius:10px;padding:8px;}
+.plk-cs-sl{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #EDE6DA;}
+.plk-cs-sl span{font:700 8.5px 'Courier New',monospace;color:#fff;padding:4px 5px;border-right:1.5px solid #EDE6DA;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}.plk-cs-sl span:last-child{border-right:0;}
+.plk-cs-clap{height:7px;background:repeating-linear-gradient(135deg,#EDE6DA 0 7px,#1b1917 7px 14px);}
+.plk-cs-strip{margin-top:7px;background:#0c0b0a;padding:10px 6px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.plk-cs-strip i{aspect-ratio:3/4;background:#4a4540;}
+.plk-cs-pick{outline:2px solid #E8302A;outline-offset:2px;}.plk-cs-pick .plk-ph{aspect-ratio:3/4;border-radius:0;}.plk-cs-pick .plk-ph b{display:none;}
+.plk-min{text-align:center;padding:12px 6px 10px;}
+.plk-min-ph{width:38%;margin:0 auto;}.plk-min-ph .plk-ph{aspect-ratio:4/5;border-radius:0;}
+.plk-pv .plk-min-nm{font:300 13px 'DM Sans',sans-serif;letter-spacing:.35em;text-transform:uppercase;margin:10px 0 4px;color:var(--t1);}
+.plk-min-l{display:flex;gap:10px;justify-content:center;}.plk-min-l span{font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border-bottom:1.5px solid;padding-bottom:2px;color:var(--t1);}
 .plk-ed-k{display:block;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;}
 .plk-pv .plk-ed-nm{font-family:'Fraunces',serif;font-weight:400;font-size:34px;line-height:.92;letter-spacing:-1px;margin:5px 0 8px;color:var(--t1);overflow-wrap:anywhere;}
 .plk-ed-nm em{font-style:italic;}
@@ -18030,7 +18128,7 @@ const PL_ACCENTS={teal:"#33826A",navy:"#464A73",gold:"#C9A24A",terracotta:"#B457
 const PL_TAGLINE_MAX=90;
 // Hero layouts (owner 2026-11-29, demo custom-domain-demo/website-layouts.html). Rule for all three:
 // a face is never cropped (headshots keep their own shape; gallery tiles stay portrait).
-const PL_LAYOUTS=[["classic","Classic"],["cinematic","Cinematic"],["editorial","Editorial"]];
+const PL_LAYOUTS=[["classic","Classic"],["cinematic","Cinematic"],["editorial","Editorial"],["reel","Reel first"],["portrait","Portrait half"],["contact","Contact sheet"],["minimal","Minimal"]];
 function profileLook(p){
   const l=p&&p.profile_look&&typeof p.profile_look==="object"?p.profile_look:{};
   return{hero:l.hero!==false,layout:PL_LAYOUTS.some(t=>t[0]===l.layout)?l.layout:"classic",theme:PL_THEMES.some(t=>t[0]===l.theme)?l.theme:"classic",accent:PL_ACCENTS[l.accent]?l.accent:"teal",tagline:String(l.tagline||"").slice(0,PL_TAGLINE_MAX)};
@@ -18330,7 +18428,68 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
       {/* Backstage-style showcase: equal 1fr/1fr columns so tiles are consistent portrait
           cards (3:4) that drive container height — headshot fills that same height. */}
       {useHero?<>
-        {look&&look.layout==="editorial"?(()=>{
+        {/* New layouts (owner 2026-11-29, from demo nine-layouts.html): Reel first, Portrait half, Contact sheet, Minimal.
+            Headshots are never cropped (contain / natural shape); dark blocks set their own text colours. */}
+        {look&&["reel","portrait","contact","minimal"].includes(look.layout)&&(()=>{
+          const lay=look.layout,hs=freshHeadshot||talent.img;
+          const nm=String(heroName||"").trim();const parts=nm.split(/\s+/);const last=parts.length>1?parts.pop():"";const first=parts.join(" ");
+          const tl=look.tagline&&look.tagline.trim().toLowerCase()!==String(locationText||"").trim().toLowerCase()?look.tagline:"";
+          const meta=[locationText,agentOrRep?"Rep: "+agentOrRep:""].filter(Boolean).join(" · ");
+          const kick=[talent.type||"Actor",unionText||"Non-Union"].filter(Boolean).join(" · ");
+          const pron=pronounsOn()&&freshProfile?.pronouns?<p className="pl-pronouns">{freshProfile.pronouns}</p>:null;
+          const btns=<div className="pl-hero-btns">
+            {firstVideoIdx>=0&&lay!=="reel"&&<button type="button" className="pl-btn" onClick={()=>openMedia(firstVideoIdx)}><Ico n="player-play" s={16}/> Watch reel</button>}
+            {canMessage&&<button type="button" className="pl-btn ghost" onClick={heroMessage}>Message</button>}
+            {isOwnProfile&&<button type="button" className="pl-btn ghost" onClick={()=>setOwnMsgNote(v=>!v)}>Message</button>}
+          </div>;
+          const ownNote=isOwnProfile&&ownMsgNote?<p className="pl-own-note" role="status">This is the button casting directors use to message you. Nothing is sent from your own preview.</p>:null;
+          const top=(dbCredits||[]).filter(c=>c&&c.production_title).slice(0,3);
+          if(lay==="reel"){const v=allVideoItems[0];return(<div className="pl-reel">
+            <div className="pl-reel-stage">
+              <img className="pl-reel-bg" src={hs} alt="" aria-hidden="true"/>
+              {v?<video className="pl-reel-v" src={v.url+"#t=0.1"} controls playsInline preload="metadata"/>
+                :<img className="pl-reel-hs" src={hs} alt={heroName} onClick={()=>openMedia(0)}/>}
+            </div>
+            {!v&&isOwnProfile&&<p className="pl-own-note">Add a video and it plays here, full width, at the top of your page.</p>}
+            <div className="pl-reel-bar"><div style={{minWidth:0}}><div className="pl-ed-kick">{kick}</div><h1 className="pl-hero-nm pl-reel-nm">{nm}</h1>{tl&&<p className="pl-hero-line">{tl}</p>}{pron}{meta&&<p className="pl-hero-meta" style={{marginBottom:0}}>{meta}</p>}</div>{btns}</div>
+            {ownNote}
+          </div>);}
+          if(lay==="portrait"){const facts=statsData.filter(([k])=>["Height","Hair","Eyes","Plays ages","Age","Gender"].includes(k)).slice(0,6);return(<div className="pl-por">
+            <div className="pl-por-l" onClick={()=>openMedia(0)}><img className="pl-por-bg" src={hs} alt="" aria-hidden="true"/><img className="pl-por-img" src={hs} alt={heroName}/></div>
+            <div className="pl-por-r">
+              <div className="pl-ed-kick">{kick}</div>
+              <h1 className="pl-hero-nm pl-por-nm">{last?<>{first}<br/>{last}</>:nm}</h1>
+              {tl&&<p className="pl-hero-line">{tl}</p>}{pron}{meta&&<p className="pl-hero-meta">{meta}</p>}
+              {facts.length>0&&<div className="pl-por-facts">{facts.map(([k,v])=><div key={k}>{k}<b>{v}</b></div>)}</div>}
+              {btns}{ownNote}
+              {top.length>0&&<div style={{marginTop:6}}><div className="pl-ed-sh">Selected credits</div><div className="pl-ed-cred">{top.map((c,i)=><div key={c.id||i}><b>{c.production_title}</b><span>{[c.role,c.category].filter(Boolean).join(" · ")}</span></div>)}</div></div>}
+            </div>
+          </div>);}
+          if(lay==="contact"){const frames=[{url:hs,_i:0},...showcaseTiles.map((t,i)=>({...t,_i:1+i}))].slice(0,5);return(<div className="pl-cs">
+            <div className="pl-cs-slate"><div>Talent<b>{nm}</b></div><div>Type<b>{talent.type||"Actor"}</b></div><div>Union<b>{unionText||"Non-Union"}</b></div><div>Based<b>{locationText||"—"}</b></div></div>
+            <div className="pl-cs-clap" aria-hidden="true"/>
+            <div className="pl-cs-strip"><div className="pl-cs-frames">{frames.map((f,k)=><figure key={k} className={k===0?"pick":""} onClick={()=>openMedia(f._i)}>
+              {f._tile==="video"?<div className="pl-cs-vid"><video src={f.url+"#t=0.1"} muted playsInline preload="metadata"/><span>▶</span></div>:<img src={f.url} alt={k===0?heroName:"Photo "+k}/>}
+              <figcaption>{14+k}A{k===0?" ★":""}</figcaption></figure>)}</div></div>
+            <div className="pl-cs-bar"><div style={{minWidth:0}}>{tl&&<p className="pl-hero-line">{tl}</p>}{pron}{meta&&<p className="pl-hero-meta" style={{marginBottom:0}}>{meta}</p>}</div>{btns}</div>
+            {ownNote}
+          </div>);}
+          return(<div className="pl-min">
+            <img className="pl-min-img" src={hs} alt={heroName} onClick={()=>openMedia(0)}/>
+            <h1 className="pl-hero-nm pl-min-nm">{nm}</h1>
+            {tl&&<p className="pl-min-line">{tl}</p>}
+            {meta&&<p className="pl-min-meta">{meta}</p>}{pron}
+            <div className="pl-min-links">
+              {firstVideoIdx>=0&&<button type="button" onClick={()=>openMedia(firstVideoIdx)}>Reel</button>}
+              {_allViewerItems.length>1&&<button type="button" onClick={()=>openMedia(1)}>Photos</button>}
+              {resumeUrl?<a href={resumeUrl} target="_blank" rel="noopener noreferrer">Résumé</a>:canViewBuiltResume&&<button type="button" onClick={()=>setShowResume(true)}>Résumé</button>}
+              {canMessage&&<button type="button" onClick={heroMessage}>Message</button>}
+              {isOwnProfile&&<button type="button" onClick={()=>setOwnMsgNote(v=>!v)}>Message</button>}
+            </div>
+            {ownNote}
+          </div>);
+        })()}
+        {look&&["reel","portrait","contact","minimal"].includes(look.layout)?null:look&&look.layout==="editorial"?(()=>{
           // Editorial (owner 2026-11-29, matches demo website-layouts.html): full-width masthead with a
           // very large name, then the headshot at its own shape beside About and Selected credits.
           const nm=String(heroName||"").trim();const parts=nm.split(/\s+/);
@@ -18388,7 +18547,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
             {isOwnProfile&&ownMsgNote&&<p className="pl-own-note" role="status">This is the button casting directors use to message you. Nothing is sent from your own preview.</p>}
           </div>
         </div>}
-        {hasShowcase&&<div className="pl-strip">
+        {hasShowcase&&!(look&&look.layout==="contact")&&<div className="pl-strip">
           {showcaseTiles.map((tile,i)=>(
             tile._tile==="video"
             ?<ShowcaseVideoTile key={tile.id||i} v={tile} onOpen={()=>openMedia(1+i)}/>
@@ -19298,7 +19457,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
       return <><div className="pl-pick four">{[...PL_LAYOUTS,["grid","Photo grid"]].map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(cur===k?" on":"")} onClick={()=>pick(k)} aria-pressed={cur===k}>
         {k==="classic"&&<span className="pl-pick-rec">Recommended</span>}
         <span className={"pl-lay-sw pl-lay-sw-"+k} aria-hidden="true">{k==="grid"?<><b/><b/><b/><b/><b/><b/></>:<><b/><i/><i/></>}</span>{l}</button>)}</div>
-      <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{cur==="grid"?"Your headshot and photos sit at the top in a grid, with your name and details underneath. Your theme and accent colour still apply.":<>{cur==="cinematic"?"Your headshot large beside your name, over a soft blurred backdrop of the same photo, like a film poster.":cur==="editorial"?"Your name set very large like a magazine cover, with your headshot beside it.":"Your headshot beside your name, one-liner and buttons."} Your headshot is never cropped.</>}</p></>;})()}
+      <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{cur==="grid"?"Your headshot and photos sit at the top in a grid, with your name and details underneath. Your theme and accent colour still apply.":<>{({cinematic:"Your headshot large beside your name, over a soft blurred backdrop of the same photo, like a film poster.",editorial:"Your name set very large like a magazine cover, with your headshot beside it.",reel:"Your first video plays full width at the top, like a streaming page, with your name and buttons under it. No video yet? Your headshot sits there until you add one.",portrait:"Your headshot fills the whole left half; your name, height, hair, eyes and top credits read down the right.",contact:"A film set: your name on a slate, your headshot and photos as frames on a film strip, your headshot circled in red.",minimal:"Just your headshot, your name in spaced capitals and a few quiet links. Lots of calm space."})[cur]||"Your headshot beside your name, one-liner and buttons."} Your headshot is never cropped.</>}</p></>;})()}
     {lab("One-line description")}
     <input className="input" value={look.tagline} maxLength={PL_TAGLINE_MAX} placeholder="e.g. Grounded dramatic lead · Los Angeles & New York" onChange={e=>set("tagline",e.target.value)}/>
     <div style={{display:"flex",justifyContent:"space-between",gap:14,fontSize:12,color:"var(--t3)",marginTop:6}}>{!look.hero?<span>Saved either way. It shows at the top with Classic, Cinematic or Editorial. No links, emails or phone numbers.</span>:<span>{hasHs?"Shown under your name at the top.":"Shows once you add a headshot."} No links, emails or phone numbers.</span>}<span>{look.tagline.length}/{PL_TAGLINE_MAX}</span></div>
@@ -19338,7 +19497,20 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
       return <div className="plk-prev">
         <div className="plk-pvl"><span>Live preview</span><em>{dirty?"Not saved yet":"Your page"}</em></div>
         <div className={"plk-pv plk-"+(look.theme||"classic")}>
-          {heroOn&&look.layout==="editorial"?(()=>{const sp=name.trim().split(/\s+/);const last=sp.length>1?sp.pop():"";const first=sp.join(" ");return <>
+          {heroOn&&["reel","portrait","contact","minimal"].includes(look.layout)?(()=>{
+            const L=look.layout;const meta=[loc,rep?"Rep: "+rep:""].filter(Boolean).join(" · ");const tlx=tl&&tl.toLowerCase()!==loc.trim().toLowerCase()?tl:"";
+            const btn=<div className="plk-btns">{hasVid&&L!=="reel"&&<span className="plk-bt" style={{background:c,color:onFill}}>▸ Watch reel</span>}<span className="plk-bt" style={msgStyle}>Message</span></div>;
+            if(L==="reel")return <><div className="plk-reel">{hasVid?<span className="plk-play">▶</span>:head}</div>
+              <div className="plk-reel-bar"><div style={{minWidth:0}}><span className="plk-ed-k" style={{color:ink}}>{"Talent · "+union}</span><p className="plk-nm" style={{margin:"3px 0 2px"}}>{name}</p>{tlx&&<p className="plk-line">{tlx}</p>}{meta&&<p className="plk-meta" style={{margin:0}}>{meta}</p>}</div>{btn}</div>
+              {nTiles>0&&<div className="plk-strip">{tiles}</div>}</>;
+            if(L==="portrait")return <><div className="plk-por"><div className="plk-por-l">{head}</div><div className="plk-por-r"><span className="plk-ed-k" style={{color:ink}}>{"Talent · "+union}</span><p className="plk-por-nm">{name}</p>{tlx&&<p className="plk-line">{tlx}</p>}<div className="plk-por-f"><i/><i/><i/><i/><i/><i/></div>{btn}</div></div>
+              {nTiles>0&&<div className="plk-strip">{tiles}</div>}</>;
+            if(L==="contact")return <div className="plk-cs"><div className="plk-cs-sl"><span>{name}</span><span>Actor</span><span>{union}</span><span>{loc||"—"}</span></div><div className="plk-cs-clap"/>
+              <div className="plk-cs-strip"><div className="plk-cs-pick">{head}</div>{Array.from({length:Math.min(4,nTiles)},(_,i)=><i key={i}/>)}</div>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",gap:8,marginTop:8}}><div style={{minWidth:0}}>{tlx&&<p className="plk-line" style={{color:"#EDE6DA"}}>{tlx}</p>}{meta&&<p className="plk-meta" style={{margin:0,color:"#A8A39C"}}>{meta}</p>}</div>{btn}</div></div>;
+            return <><div className="plk-min"><div className="plk-min-ph">{head}</div><p className="plk-min-nm">{name}</p>{(tlx||meta)&&<p className="plk-meta" style={{margin:"0 0 6px"}}>{tlx||meta}</p>}<div className="plk-min-l">{hasVid&&<span style={{borderColor:c}}>Reel</span>}{nTiles>0&&<span style={{borderColor:c}}>Photos</span>}<span style={{borderColor:c}}>Message</span></div></div>
+              {nTiles>0&&<div className="plk-strip">{tiles}</div>}</>;
+          })():heroOn&&look.layout==="editorial"?(()=>{const sp=name.trim().split(/\s+/);const last=sp.length>1?sp.pop():"";const first=sp.join(" ");return <>
             <div className="plk-ed">
               <span className="plk-ed-k" style={{color:ink}}>{"Talent · "+union}</span>
               <p className="plk-ed-nm">{first}{last&&<> <em style={{color:ink}}>{last}</em></>}</p>
