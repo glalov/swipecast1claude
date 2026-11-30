@@ -4458,6 +4458,22 @@ html .nav-ddm>*:nth-child(2),html .join-dd-menu>*:nth-child(2){animation-delay:.
 html .nav-ddm>*:nth-child(3),html .join-dd-menu>*:nth-child(3){animation-delay:.08s;}
 html .nav-ddm>*:nth-child(4){animation-delay:.12s;}
 @keyframes dd4Item{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+/* Stripe-style switch between menus (owner 2026-11-30): panels are clipped to the card; the new menu slides in from the
+   side the mouse moved toward, the old one (.dd-ghost, a copy kept 0.3s) slides out the other way. */
+@media (min-width:901px){
+  html .nav-ddm,html .join-dd-menu{overflow:hidden;clip-path:inset(0);}
+  html[data-dd-dir=r] .nav-ddm:not(.dd-ghost)>*,html[data-dd-dir=r] .join-dd-menu:not(.dd-ghost)>*{animation:ddSlideR .5s cubic-bezier(.4,0,.2,1) both;}
+  html[data-dd-dir=l] .nav-ddm:not(.dd-ghost)>*,html[data-dd-dir=l] .join-dd-menu:not(.dd-ghost)>*{animation:ddSlideL .5s cubic-bezier(.4,0,.2,1) both;}
+  .dd-ghost{pointer-events:none;z-index:61;}
+  .dd-ghost>*{animation:none;}
+  .dd-ghost.out-l>*{animation:ddOutL .3s cubic-bezier(.4,0,.2,1) both;}
+  .dd-ghost.out-r>*{animation:ddOutR .3s cubic-bezier(.4,0,.2,1) both;}
+}
+@keyframes ddSlideR{0%{opacity:0;transform:translateX(160px);}50%{opacity:1;}100%{opacity:1;transform:none;}}
+@keyframes ddSlideL{0%{opacity:0;transform:translateX(-160px);}50%{opacity:1;}100%{opacity:1;transform:none;}}
+@keyframes ddOutL{from{opacity:1;transform:none;}to{opacity:0;transform:translateX(-160px);}}
+@keyframes ddOutR{from{opacity:1;transform:none;}to{opacity:0;transform:translateX(160px);}}
+@media (prefers-reduced-motion:reduce){html[data-dd-dir] .nav-ddm>*,html[data-dd-dir] .join-dd-menu>*,.dd-ghost>*{animation:none!important;}.dd-ghost{display:none;}}
 .ddx-lbl,html .nav-ddm.nav-mm h4{grid-column:1/-1;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;line-height:1.3;color:#857B71;margin:0 0 20px;padding:0 30px;}
 /* Owner 2026-11-21 (demo castslate-nav-dropdown-spacing-demo.html): more air inside the panels (36/40 was 28/30) and Manager Mode gets three columns like Directories. */
 html .nav-ddm.nav-mm{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -65476,6 +65492,7 @@ function App(){
   const [dirOpen,setDirOpen]=useState(false);
   const [mmOpen,setMmOpen]=useState(false);
   const mmTimer=useRef(null);
+  const ddClosedAt=useRef(0); // when the last nav menu closed (switch instantly if another opens right after)
   // Menu rows land on the matching section of Manager Mode, so nobody skips the page (owner, 2026-11-09).
   const navPrem=myProfile?.membership_status==="active";
   const goMmSection=(id)=>{setMmOpen(false);navigate("manager-mode");let n=0;const t=setInterval(()=>{const el=document.getElementById(id);if(el||++n>40){clearInterval(t);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),120);}},100);};
@@ -65515,7 +65532,8 @@ function App(){
   // + 22px), --ddH = bar + menu height. rAF only runs while a menu is open.
   useLayoutEffect(()=>{
     const root=document.documentElement;
-    if(!(dirOpen||mmOpen||joinOpen||acctOpen)){root.classList.remove('ddm-open');return;}
+    // Hold the card 150ms after the last menu closes (owner 2026-11-30): moving fast between menus never collapses it (no blink).
+    if(!(dirOpen||mmOpen||joinOpen||acctOpen)){ddClosedAt.current=performance.now();const t=setTimeout(()=>root.classList.remove('ddm-open'),150);return()=>clearTimeout(t);}
     let raf=0,dead=false;
     const tick=()=>{if(dead)return;try{
       const nav=document.querySelector('.nav'),m=document.querySelector('.nav-ddm,.join-dd-menu');
@@ -65530,6 +65548,26 @@ function App(){
     tick();
     return()=>{dead=true;cancelAnimationFrame(raf);root.classList.remove('ddm-open');};
   },[dirOpen,mmOpen,joinOpen,acctOpen]);
+  // Stripe-style menu switch (owner 2026-11-30, demo on live nav): when one menu replaces another, the new one's
+  // contents slide in from the side the mouse moved toward (0.5s, cubic-bezier(.4,0,.2,1)) and the old one is kept
+  // for 0.3s as a non-interactive copy sliding out the other way. Both are clipped to the card (CSS).
+  useEffect(()=>{
+    const nav=document.querySelector('.nav');if(!nav||typeof MutationObserver==="undefined")return;
+    const root=document.documentElement,SEL='.nav-ddm,.join-dd-menu';let lastGone=null;
+    const isPanel=n=>n.nodeType===1&&n.matches&&n.matches(SEL)&&!n.classList.contains('dd-ghost');
+    const xOf=n=>{try{return (n.parentElement||n).getBoundingClientRect().left;}catch(_){return 0;}};
+    const mo=new MutationObserver(ms=>{let gone=null,came=null;
+      for(const m of ms){m.removedNodes.forEach(n=>{if(isPanel(n))gone=n;});m.addedNodes.forEach(n=>{if(isPanel(n))came=n;});}
+      if(gone)lastGone={x:+gone.dataset.ddX||0,t:performance.now()};
+      if(!came)return;
+      const cx=xOf(came);came.dataset.ddX=cx;
+      if(!lastGone||performance.now()-lastGone.t>400||Math.abs(cx-lastGone.x)<5||window.innerWidth<=900){delete root.dataset.ddDir;return;}
+      const dir=cx>lastGone.x?'r':'l';root.dataset.ddDir=dir;
+      if(gone){gone.classList.add('dd-ghost',dir==='r'?'out-l':'out-r');gone.setAttribute('aria-hidden','true');nav.appendChild(gone);setTimeout(()=>{try{gone.remove();}catch(_){}},320);}
+    });
+    mo.observe(nav,{childList:true,subtree:true});
+    return()=>{mo.disconnect();delete root.dataset.ddDir;};
+  },[]);
   const [menuJoinOpen,setMenuJoinOpen]=useState(false);
   const joinRef=useRef(null);
   const joinRefM=useRef(null);
@@ -65818,7 +65856,7 @@ function App(){
           <span className={"nav-dd"+(page==="manager-mode"?" act":"")+(mmOpen?" open":"")} role="button" tabIndex={0}
             onClick={()=>{setMmOpen(false);navigate("manager-mode");}}
             onKeyDown={e=>{if(e.key==="Enter"){setMmOpen(false);navigate("manager-mode");}}}
-            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||joinOpen||acctOpen)sw();else mmTimer.current=setTimeout(sw,150);}}}
+            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);mmTimer.current=setTimeout(()=>setMmOpen(false),180);}}}>
             {navT('nav.managerMode')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
             {mmOpen&&<div className="nav-ddm nav-mm" role="menu" onClick={e=>e.stopPropagation()}>
