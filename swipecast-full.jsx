@@ -2992,6 +2992,11 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pr-frame{display:block;width:min(800px,calc(100vw - 48px),calc((100vh - 110px) * .8));aspect-ratio:8/10;border:0;background:#fff;box-shadow:0 0 0 1px #e8e2d6;}
 .pr-frame.letter{width:min(800px,calc(100vw - 48px),calc((100vh - 110px) * .7727));aspect-ratio:8.5/11;}
 .pl-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.pl-pick.four{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:8px;}
+.pl-pick.four .pl-pick-th{position:relative;}
+.pl-pick-rec{position:absolute;top:-9px;right:8px;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#FBF0DA;color:#8A5A12;border:1px solid #F0DDB5;border-radius:99px;padding:1px 7px;line-height:1.5;}
+@media(max-width:900px){.pl-pick.four{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.pl-pick.four .pl-pick-th{flex-direction:column;align-items:flex-start;}}
 .pl-pick-th{display:flex;flex-direction:column;gap:8px;align-items:flex-start;font-family:inherit;font-size:13px;font-weight:700;color:var(--t1);background:var(--s1);border:1.5px solid var(--bdr);border-radius:12px;padding:10px;cursor:pointer;text-align:left;}
 .pl-pick-th.on{border-color:#464A73;box-shadow:0 0 0 1px #464A73;}
 .pl-pick-sw{display:flex;width:100%;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);}
@@ -3048,6 +3053,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-lay-sw{position:relative;display:block;width:100%;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);background:#F7F5F0;}
 .pl-lay-sw b{position:absolute;display:block;background:#C9BBA3;border-radius:3px;}
 .pl-lay-sw i{position:absolute;display:block;height:4px;border-radius:2px;background:#B9AE9C;}
+.pl-lay-sw-grid b{top:5px;bottom:5px;}.pl-lay-sw-grid b:nth-child(1){left:6px;width:32%;}.pl-lay-sw-grid b:nth-child(2){left:calc(32% + 10px);width:18%;bottom:24px;}.pl-lay-sw-grid b:nth-child(3){left:calc(50% + 14px);width:18%;bottom:24px;}.pl-lay-sw-grid b:nth-child(4){left:calc(32% + 10px);width:18%;top:24px;}.pl-lay-sw-grid b:nth-child(5){left:calc(50% + 14px);width:18%;top:24px;}.pl-lay-sw-grid b:nth-child(6){left:calc(68% + 18px);right:6px;}
 .pl-lay-sw-classic b{left:6px;top:6px;bottom:6px;width:26px;}.pl-lay-sw-classic i{left:40px;top:14px;width:40%;}.pl-lay-sw-classic i+i{top:24px;width:28%;}
 .pl-lay-sw-cinematic{background:linear-gradient(90deg,#2a2622,#4a3f35);}.pl-lay-sw-cinematic b{right:10px;top:4px;bottom:4px;width:28px;background:#8a7a68;}.pl-lay-sw-cinematic i{left:8px;top:16px;width:38%;background:#E8E2D8;}.pl-lay-sw-cinematic i+i{top:26px;width:24%;}
 .pl-lay-sw-editorial{background:#fff;}.pl-lay-sw-editorial i{left:7px;top:5px;width:62%;height:10px;background:#3A322A;border-radius:2px;}.pl-lay-sw-editorial i+i{left:7px;right:7px;width:auto;top:19px;height:2px;}.pl-lay-sw-editorial b{left:7px;top:24px;bottom:0;width:30%;border-radius:2px 2px 0 0;}
@@ -19284,16 +19290,18 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
       {/* "View my page" removed (owner 2026-11-29): "View my website" above the tabs does the same. */}
     </div>
     <div className="plk-grid"><div className="plk-opts">
-    {lab("Top of page")}
-    <div className="otrg-row">{[[true,"Hero header"],[false,"Photo grid"]].map(([v,l])=><button key={l} type="button" className={"otrg-chip"+(look.hero===v?" on":"")} onClick={()=>set("hero",v)}>{l}{v&&<span style={{marginLeft:7,fontSize:10,fontWeight:800,letterSpacing:".04em",textTransform:"uppercase",background:"#FBF0DA",color:"#8A5A12",borderRadius:99,padding:"2px 7px",verticalAlign:"1px"}}>Recommended</span>}</button>)}</div>
-    <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{look.hero?<><b style={{color:"var(--t1)"}}>Recommended, it makes your page the most cinematic and stylish.</b> A large headshot at the top, next to your name, one-liner and buttons.</>:<>Your headshot and photos sit at the top in a grid, with your name and details underneath. Your theme and accent colour still apply.</>}</p>
-    {look.hero&&<>{lab("Layout")}
-    <div className="pl-pick">{PL_LAYOUTS.map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(look.layout===k?" on":"")} onClick={()=>set("layout",k)} aria-pressed={look.layout===k}>
-      <span className={"pl-lay-sw pl-lay-sw-"+k} aria-hidden="true"><b/><i/><i/></span>{l}</button>)}</div>
-    <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{look.layout==="cinematic"?"Your headshot large beside your name, over a soft blurred backdrop of the same photo, like a film poster.":look.layout==="editorial"?"Your name set very large like a magazine cover, with your headshot beside it.":"Your headshot beside your name, one-liner and buttons."} Your headshot is never cropped.</p></>}
+    {/* One Layout row (owner 2026-11-29): Classic / Cinematic / Editorial are hero layouts, Photo grid = hero:false.
+        Was "Top of page" + a Layout row that vanished on Photo grid. Stored shape unchanged (hero + layout). */}
+    {lab("Layout")}
+    {(()=>{const cur=look.hero?look.layout:"grid";
+      const pick=k=>{setLook(x=>k==="grid"?{...x,hero:false}:{...x,hero:true,layout:k});setNote(null);};
+      return <><div className="pl-pick four">{[...PL_LAYOUTS,["grid","Photo grid"]].map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(cur===k?" on":"")} onClick={()=>pick(k)} aria-pressed={cur===k}>
+        {k==="classic"&&<span className="pl-pick-rec">Recommended</span>}
+        <span className={"pl-lay-sw pl-lay-sw-"+k} aria-hidden="true">{k==="grid"?<><b/><b/><b/><b/><b/><b/></>:<><b/><i/><i/></>}</span>{l}</button>)}</div>
+      <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{cur==="grid"?"Your headshot and photos sit at the top in a grid, with your name and details underneath. Your theme and accent colour still apply.":<>{cur==="cinematic"?"Your headshot large beside your name, over a soft blurred backdrop of the same photo, like a film poster.":cur==="editorial"?"Your name set very large like a magazine cover, with your headshot beside it.":"Your headshot beside your name, one-liner and buttons."} Your headshot is never cropped.</>}</p></>;})()}
     {lab("One-line description")}
     <input className="input" value={look.tagline} maxLength={PL_TAGLINE_MAX} disabled={!look.hero} placeholder="e.g. Grounded dramatic lead · Los Angeles & New York" onChange={e=>set("tagline",e.target.value)} style={!look.hero?{background:"var(--s2)",color:"#A99C88"}:undefined}/>
-    <div style={{display:"flex",justifyContent:"space-between",gap:14,fontSize:12,color:"var(--t3)",marginTop:6}}>{!look.hero?<span style={{color:"#8A5A12",fontWeight:700}}>Only shown with Hero header.</span>:<span>{hasHs?"Shown under your name in the hero header.":"Shows once you add a headshot."} No links, emails or phone numbers.</span>}<span>{look.tagline.length}/{PL_TAGLINE_MAX}</span></div>
+    <div style={{display:"flex",justifyContent:"space-between",gap:14,fontSize:12,color:"var(--t3)",marginTop:6}}>{!look.hero?<span style={{color:"#8A5A12",fontWeight:700}}>Only shown with Classic, Cinematic or Editorial.</span>:<span>{hasHs?"Shown under your name at the top.":"Shows once you add a headshot."} No links, emails or phone numbers.</span>}<span>{look.tagline.length}/{PL_TAGLINE_MAX}</span></div>
     {lab("Theme")}
     <div className="pl-pick">{PL_THEMES.map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(look.theme===k?" on":"")} onClick={()=>set("theme",k)} aria-pressed={look.theme===k}>
       <span className={"pl-pick-sw pl-sw-"+k}><i/><i/></span>{l}</button>)}</div>
