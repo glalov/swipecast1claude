@@ -20,6 +20,8 @@ export default function middleware(request) {
     if (!/^[a-z0-9.-]{3,253}$/.test(host)) return;
     const dest = new URL("/api/member-site", url);
     dest.searchParams.set("host", host);
+    const ts = url.searchParams.get("test_slug");
+    if (ts && process.env.VERCEL_ENV === "preview") dest.searchParams.set("test_slug", ts);
     return new Response(null, { headers: { "x-middleware-rewrite": dest.toString() } });
   } catch (_) {
     return;

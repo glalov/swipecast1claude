@@ -73,7 +73,9 @@ module.exports = async (req, res) => {
   try {
     const host = String((req.query && req.query.host) || "").toLowerCase().replace(/^www\./, "").replace(/[^a-z0-9.-]/g, "").slice(0, 253);
     if (host) {
-      const site = await sb("/rest/v1/rpc/member_site_for_host", { method: "POST", body: JSON.stringify({ p_host: host }) });
+      // Preview deployments only: ?test_slug= stands in for a connected domain (no DB row needed).
+      const testSlug = process.env.VERCEL_ENV === "preview" && req.query && req.query.test_slug ? String(req.query.test_slug).replace(/[^a-zA-Z0-9_-]/g, "") : "";
+      const site = testSlug ? { slug: testSlug, active: true } : await sb("/rest/v1/rpc/member_site_for_host", { method: "POST", body: JSON.stringify({ p_host: host }) });
       if (site && site.slug && site.active) {
         const rows = await sb(`/rest/v1/profiles?public_slug=eq.${encodeURIComponent(site.slug)}&visible=eq.true&select=display_name,headshot_url,location,union_status,bio,profile_look&limit=1`);
         const p = Array.isArray(rows) && rows[0] ? rows[0] : {};
