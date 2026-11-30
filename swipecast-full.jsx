@@ -7749,13 +7749,12 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-url .b b{font-size:9.5px;font-weight:700;background:#FBF0DA;color:#8A5A12;border-radius:999px;padding:1px 7px;}
 .lh-site-bar.go .lh-site-url .a{opacity:0;transform:translateY(-100%);}
 .lh-site-bar.go .lh-site-url .b{opacity:1;transform:none;}
-.lh-site-cap{font-size:12.5px;color:var(--t3);text-align:center;margin-top:10px;opacity:0;transition:opacity .5s ease .5s;}
-.lh-site-shot:has(.lh-site-bar.go) .lh-site-cap{opacity:1;}
+.lh-site-cap{font-size:12.5px;color:var(--t3);text-align:center;margin-top:6px;}
 .lh-site-sm{display:block;font-size:12.5px;font-weight:500;color:var(--t3);margin-top:1px;}
 .lh-site-new{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#C9A24A;border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px;}
 .lh-site-ck li{align-items:flex-start;}
 .lh-site-ck li .ti{margin-top:2px;}
-@media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-site-cap{transition:none;}}
+@media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-lk{transition:none!important;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
 .lh-gk-hero>img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;background:#EFE8DA;}
@@ -7772,6 +7771,45 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-gk-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px;}
 .lh-gk-strip img,.lh-gk-reel{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:5px;display:block;background:#EFE8DA;}
 .lh-gk-reel{background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+/* Page looks in the homepage browser card (2026-11-30): looks stacked in one grid cell, crossfade */
+.lh-lks{display:grid;}
+.lh-lk{grid-area:1/1;min-width:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s;}
+.lh-lk.on{opacity:1;visibility:visible;transition:opacity .55s ease;}
+.lh-lk>.lh-gk-hero,.lh-lk>.lh-cine-hero,.lh-lk>.lh-ed-body{flex:1;}
+.lh-lk>.lh-gk-hero{align-items:center;}
+.lh-lk-cine{padding:10px;background:#14110F;}
+.lh-cine-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);align-items:center;border-radius:10px;overflow:hidden;}
+.lh-cine-bg{position:absolute;inset:-20px;background:url(/assets/landing/grace-kent-hero.jpg) center/cover;filter:blur(22px) brightness(.38);}
+.lh-cine-txt{position:relative;padding:12px;display:flex;flex-direction:column;min-width:0;}
+.lh-cine-hero>img{position:relative;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;}
+.lh-lk-cine .lh-gk-tags span{background:rgba(255,255,255,.12);color:#F2ECE2;}
+.lh-lk-cine .lh-gk-tags span:first-child{background:#C9A24A;color:#14110F;}
+.lh-cine-nm{display:block;font-family:'Fraunces',serif;font-weight:400;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.4px;line-height:1.02;margin:8px 0 4px;color:#F2ECE2;}
+.lh-cine-tl{font-size:10px;font-style:italic;color:#D9CDB8;margin-bottom:3px;}
+.lh-lk-cine .lh-gk-meta{color:#B5AA98;}
+.lh-lk-cine .lh-gk-btn{background:#C9A24A;color:#14110F;}
+.lh-lk-cine .lh-gk-btn.ghost{background:transparent;color:#F2ECE2;border-color:rgba(255,255,255,.3);}
+.lh-lk-cine .lh-gk-soc span{color:#C9A24A;}
+.lh-lk-cine .lh-gk-reel{background:#2A2420;color:#C9A24A;}
+.lh-lk-ed{padding:12px 12px 4px;background:#FBF8F2;}
+.lh-ed-kick{font-size:8.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#B4574B;}
+.lh-ed-nm{display:block;font-family:'Fraunces',serif;font-weight:400;font-size:clamp(26px,3vw,36px);letter-spacing:-.6px;line-height:1;margin:4px 0 6px;color:var(--t1);}
+.lh-ed-nm em{font-style:italic;color:#B4574B;}
+.lh-ed-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:2px solid var(--t1);}
+.lh-ed-row .lh-gk-meta,.lh-ed-row .lh-gk-btns{margin:0;}
+.lh-lk-ed .lh-gk-btn{background:var(--t1);color:#FBF8F2;border-radius:999px;}
+.lh-lk-ed .lh-gk-btn.ghost{background:transparent;color:var(--t1);border-color:var(--t1);}
+.lh-ed-body{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:10px;padding:10px 0;align-items:center;}
+.lh-ed-body img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;}
+.lh-ed-h{font-size:8.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#B4574B;margin:0 0 3px;}
+.lh-ed-body p{font-size:10.5px;line-height:1.5;color:var(--t2);margin:0 0 8px;}
+.lh-ed-cr{font-size:10px;color:var(--t2);border-top:1px solid #E6DCCB;padding:3px 0;}
+.lh-ed-cr b{color:var(--t1);}
+.lh-site-pick{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--t3);}
+.lh-site-pick button{font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--bdr);background:#fff;color:var(--t2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.lh-site-pick button i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.lh-site-pick button.on{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);}
+@media(max-width:480px){.lh-cine-tl,.lh-lk-cine .lh-gk-soc{display:none;}}
 @media(max-width:900px){.lh-site-inner{grid-template-columns:minmax(0,1fr);}.lh-site-bens{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:20px;}}
 .home-cta-inner{position:relative;overflow:hidden;border-radius:36px;padding:clamp(56px,7.5vw,96px) clamp(32px,7vw,88px);text-align:center;background:#33826A;color:#fff;box-shadow:0 26px 60px -34px rgba(26,26,46,.45);}
 .home-cta-eyebrow{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 16px;display:inline-flex;align-items:center;gap:8px;color:#E8C27E;position:relative;}
@@ -19267,17 +19305,67 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
 // castslate.com/talent/nina-ross, then ONCE per visit (first time it's on screen, ~1.2s later)
 // slides to "ninaross.com · Premium" and a caption fades in. Delay 4.2s (owner: 1.2s was too quick). Never loops (calm-motion rule).
 // Reduced motion: shows the final state straight away.
-function LhSiteUrl(){
-  const ref=useRef(null);
-  const [go,setGo]=useState(()=>{try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}});
-  useEffect(()=>{
-    if(go||!ref.current||typeof IntersectionObserver==="undefined"){if(!go)setGo(true);return;}
-    let t;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();t=setTimeout(()=>setGo(true),4200);}},{threshold:.5});
-    io.observe(ref.current);
-    return()=>{io.disconnect();clearTimeout(t);};
-  },[]);
-  return(<div className={"lh-site-bar"+(go?" go":"")} ref={ref}><i/><i/><i/>
+function LhSiteUrl({go}){
+  return(<div className={"lh-site-bar"+(go?" go":"")}><i/><i/><i/>
     <span className="lh-site-url"><em className="a">castslate.com/talent/nina-ross</em><em className="b">🔒 ninaross.com <b>Premium</b></em></span>
+  </div>);
+}
+// Homepage "Skip the website builder" browser card (owner approved 2026-11-30, demo
+// custom-domain-demo/homepage-section-looks.html). Once per visit, the first time it's on screen:
+// 4.2s → address slides to ninaross.com; then Cinematic → Editorial → back to Classic (3s each)
+// and it STOPS (calm-motion rule: nothing loops). Any tap on "Try a look" cancels the tour.
+// All looks share one grid cell, so the card height never changes (no page jump).
+// Reduced motion: final address at once, no tour.
+const LH_LOOKS=[["classic","Classic","#33826A"],["cinematic","Cinematic","#C9A24A"],["editorial","Editorial","#B4574B"]];
+function LhSiteShot(){
+  const ref=useRef(null);const timers=useRef([]);
+  const [go,setGo]=useState(false);const [look,setLook]=useState("classic");
+  useEffect(()=>{
+    let reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+    if(reduce||!ref.current||typeof IntersectionObserver==="undefined"){setGo(true);return;}
+    const at=(ms,fn)=>timers.current.push(setTimeout(fn,ms));
+    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();
+      at(4200,()=>setGo(true));at(6400,()=>setLook("cinematic"));at(9400,()=>setLook("editorial"));at(12400,()=>setLook("classic"));}},{threshold:.5});
+    io.observe(ref.current);
+    return()=>{io.disconnect();timers.current.forEach(clearTimeout);timers.current=[];};
+  },[]);
+  const pick=k=>{timers.current.forEach(clearTimeout);timers.current=[];setGo(true);setLook(k);};
+  const strip=(third,reelCls)=>(<div className="lh-gk-strip"><img src="/assets/landing/marissa-kent-2.jpg" alt="" loading="lazy"/><img src="/assets/landing/marissa-kent-3.jpg" alt="" loading="lazy"/>{third}<div className={"lh-gk-reel"+(reelCls||"")}>▶ Reel</div></div>);
+  return(<div className="lh-site-shot">
+    <div className="lh-site-browser" aria-hidden="true" ref={ref}>
+      <LhSiteUrl go={go}/>
+      <div className="lh-lks">
+        <div className={"lh-lk lh-gk"+(look==="classic"?" on":"")}>
+          <div className="lh-gk-hero"><img src="/assets/landing/grace-kent-hero.jpg" alt="" width="480" height="600" loading="lazy"/>
+            <div className="lh-gk-txt"><div className="lh-gk-tags"><span>SAG-AFTRA Eligible</span><span>Talent</span></div>
+              <b className="lh-gk-nm">Nina Ross</b><span className="lh-gk-meta">Los Angeles, CA · Rep: Harbor Lane Talent</span>
+              <div className="lh-gk-btns"><span className="lh-gk-btn">▶ Watch reel</span><span className="lh-gk-btn ghost">Message</span></div>
+              <div className="lh-gk-soc"><span>Instagram</span><span>IMDb</span></div></div></div>
+          {strip(<img src="/assets/landing/grace-kent-hero.jpg" alt="" loading="lazy" style={{objectPosition:"50% 20%"}}/>)}
+        </div>
+        <div className={"lh-lk lh-lk-cine"+(look==="cinematic"?" on":"")}>
+          <div className="lh-cine-hero"><div className="lh-cine-bg"/>
+            <div className="lh-cine-txt"><div className="lh-gk-tags"><span>SAG-AFTRA Eligible</span><span>Talent</span></div>
+              <b className="lh-cine-nm">Nina Ross</b><span className="lh-cine-tl">Grounded drama, quick comedy.</span>
+              <span className="lh-gk-meta">Los Angeles, CA · Rep: Harbor Lane Talent</span>
+              <div className="lh-gk-btns"><span className="lh-gk-btn">▶ Watch reel</span><span className="lh-gk-btn ghost">Message</span></div>
+              <div className="lh-gk-soc"><span>Instagram</span><span>IMDb</span></div></div>
+            <img src="/assets/landing/grace-kent-hero.jpg" alt="" loading="lazy"/></div>
+          {strip(<img src="/assets/landing/marissa-kent-1.jpg" alt="" loading="lazy"/>)}
+        </div>
+        <div className={"lh-lk lh-lk-ed"+(look==="editorial"?" on":"")}>
+          <div className="lh-ed-kick">Actor · SAG-AFTRA Eligible</div>
+          <b className="lh-ed-nm">Nina <em>Ross</em></b>
+          <div className="lh-ed-row"><span className="lh-gk-meta">Los Angeles, CA · Rep: Harbor Lane Talent</span><div className="lh-gk-btns"><span className="lh-gk-btn">▶ Reel</span><span className="lh-gk-btn ghost">Message</span></div></div>
+          <div className="lh-ed-body"><img src="/assets/landing/grace-kent-hero.jpg" alt="" loading="lazy"/>
+            <div><div className="lh-ed-h">About</div><p>Los Angeles actor trained in Meisner. Drawn to grounded drama and fast, dry comedy.</p>
+              <div className="lh-ed-h">Selected credits</div>
+              <div className="lh-ed-cr"><b>The Night Desk</b> · Supporting</div><div className="lh-ed-cr"><b>Harbor Lights</b> · Lead</div><div className="lh-ed-cr"><b>Second Draft</b> · Featured</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div className="lh-site-pick"><span>Try a look:</span>{LH_LOOKS.map(([k,l,c])=><button key={k} type="button" className={look===k?"on":""} aria-pressed={look===k} onClick={()=>pick(k)}><i style={{background:c}}/>{l}</button>)}</div>
+    <div className="lh-site-cap">3 of 8 layouts. Same page, your look.</div>
   </div>);
 }
 
@@ -32549,34 +32637,21 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         <div className="lh-site-copy">
           <p className="lh-site-eyebrow">Your profile, your website</p>
           <h2>Skip the website builder.</h2>
-          <p className="lh-site-lede">Your CastSlate profile is your acting website. Want it to feel like your own personal site? With Premium, you can <b>also open it at your own name</b>, like ninaross.com. It's optional. No website builder, nothing to set up yourself.</p>
+          <p className="lh-site-lede">Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colours, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
-            {/* 2026-11-29: own domain added (custom domains are live). Lists stay 5 + 5. */}
+            {/* 2026-11-29: own domain added. 2026-11-30 (owner): + Your look (layouts/themes/accents) and QR actor card; gallery + reel merged. 5 Free + 6 Premium. Keep counts true to PL_LAYOUTS (+Photo grid) / PL_THEMES. */}
             <div><p className="lh-site-tl">Free</p><ul className="lh-site-ck">{[["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"].map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
-            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{[["Your own domain","optional · yourname.com, about $10 a year",true],"Photo gallery","Reel & videos","Résumé (PDF)","Social links & themes"].map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">New</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{[["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 colour themes, accent colours"],"Photo gallery & reel","Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"].map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">New</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
             <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>Create my free profile <Tri/></button>
             <span className="lh-site-note">The full website is Premium, from $10.75/mo — less than a website builder. Want your own name too? A domain usually costs about $10, paid once a year to the domain company, and we walk you through connecting it.</span>
           </div>
         </div>
-        <div className="lh-site-shot">
-        <div className="lh-site-browser" aria-hidden="true">
-          <LhSiteUrl/>
-          <div className="lh-gk">
-            <div className="lh-gk-hero"><img src="/assets/landing/grace-kent-hero.jpg" alt="" width="480" height="600" loading="lazy"/>
-              <div className="lh-gk-txt"><div className="lh-gk-tags"><span>SAG-AFTRA Eligible</span><span>Talent</span></div>
-                <b className="lh-gk-nm">Nina Ross</b><span className="lh-gk-meta">Los Angeles, CA · Rep: Harbor Lane Talent</span>
-                <div className="lh-gk-btns"><span className="lh-gk-btn">▶ Watch reel</span><span className="lh-gk-btn ghost">Message</span></div>
-                <div className="lh-gk-soc"><span>Instagram</span><span>IMDb</span></div></div></div>
-            <div className="lh-gk-strip"><img src="/assets/landing/marissa-kent-2.jpg" alt="" loading="lazy"/><img src="/assets/landing/marissa-kent-3.jpg" alt="" loading="lazy"/><img src="/assets/landing/grace-kent-hero.jpg" alt="" loading="lazy" style={{objectPosition:"50% 20%"}}/><div className="lh-gk-reel">▶ Reel</div></div>
-          </div>
-        </div>
-        <div className="lh-site-cap">Optional: same page, at your own name.</div>
-        </div>
+        <LhSiteShot/>
       </div>
       <div className="lh-site-bens">
         {/* Each text is exactly 3 lines in the ~271px desktop column (owner wants the three even);
