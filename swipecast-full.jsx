@@ -3048,13 +3048,24 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-lay-sw i{position:absolute;display:block;height:4px;border-radius:2px;background:#B9AE9C;}
 .pl-lay-sw-classic b{left:6px;top:6px;bottom:6px;width:26px;}.pl-lay-sw-classic i{left:40px;top:14px;width:40%;}.pl-lay-sw-classic i+i{top:24px;width:28%;}
 .pl-lay-sw-cinematic{background:linear-gradient(90deg,#2a2622,#4a3f35);}.pl-lay-sw-cinematic b{right:10px;top:4px;bottom:4px;width:28px;background:#8a7a68;}.pl-lay-sw-cinematic i{left:8px;top:16px;width:38%;background:#E8E2D8;}.pl-lay-sw-cinematic i+i{top:26px;width:24%;}
-.pl-lay-sw-editorial{background:#fff;}.pl-lay-sw-editorial b{right:8px;top:6px;bottom:8px;width:22px;}.pl-lay-sw-editorial i{left:7px;top:10px;width:52%;height:9px;background:#3A322A;border-radius:2px;}.pl-lay-sw-editorial i+i{top:26px;width:44%;height:3px;}
+.pl-lay-sw-editorial{background:#fff;}.pl-lay-sw-editorial i{left:7px;top:5px;width:62%;height:10px;background:#3A322A;border-radius:2px;}.pl-lay-sw-editorial i+i{left:7px;right:7px;width:auto;top:19px;height:2px;}.pl-lay-sw-editorial b{left:7px;top:24px;bottom:0;width:30%;border-radius:2px 2px 0 0;}
 /* Live preview sketch variants */
 .plk-hero.plk-lay-cinematic{background:linear-gradient(90deg,#1d1a17,#3a312a);border-radius:8px;}
 .plk-hero.plk-lay-cinematic .plk-ph{order:2;}
 .plk-hero.plk-lay-cinematic .plk-htx{order:1;}
 .plk-hero.plk-lay-cinematic .plk-nm{color:#fff;}
 .plk-hero.plk-lay-cinematic .plk-meta,.plk-hero.plk-lay-cinematic .plk-line{color:rgba(255,255,255,.8);}
+.plk-ed{padding:2px 2px 8px;border-bottom:2px solid var(--t1);}
+.plk-ed-k{display:block;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;}
+.plk-pv .plk-ed-nm{font-family:'Fraunces',serif;font-weight:400;font-size:34px;line-height:.92;letter-spacing:-1px;margin:5px 0 8px;color:var(--t1);overflow-wrap:anywhere;}
+.plk-ed-nm em{font-style:italic;}
+.plk-ed-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;}
+.plk-ed-row .plk-meta{margin:0;}
+.plk-ed-body{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;align-items:start;padding:4px 2px 2px;}
+.plk-ed-body .plk-ph{aspect-ratio:4/5;border-radius:0;}
+.plk-ed-side{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.plk-ed-side .plk-sl{margin:0;}
+.plk-ed-cr{height:9px;border-bottom:1px solid var(--bdr);}
 .plk-hero.plk-lay-editorial{background:transparent;border-bottom:2px solid var(--t1);border-radius:0;}
 .plk-hero.plk-lay-editorial .plk-ph{order:2;}
 .plk-hero.plk-lay-editorial .plk-htx{order:1;}
@@ -19282,7 +19293,21 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
       return <div className="plk-prev">
         <div className="plk-pvl"><span>Live preview</span><em>{dirty?"Not saved yet":"Your page"}</em></div>
         <div className={"plk-pv plk-"+(look.theme||"classic")}>
-          {heroOn?<>
+          {heroOn&&look.layout==="editorial"?(()=>{const sp=name.trim().split(/\s+/);const last=sp.length>1?sp.pop():"";const first=sp.join(" ");return <>
+            <div className="plk-ed">
+              <span className="plk-ed-k" style={{color:ink}}>{"Talent · "+union}</span>
+              <p className="plk-ed-nm">{first}{last&&<> <em style={{color:ink}}>{last}</em></>}</p>
+              <div className="plk-ed-row"><div style={{minWidth:0}}>
+                {tl&&tl.toLowerCase()!==loc.trim().toLowerCase()&&<p className="plk-line">{tl}</p>}
+                {(loc||rep)&&<p className="plk-meta">{[loc,rep?"Rep: "+rep:""].filter(Boolean).join(" · ")}</p>}
+              </div><div className="plk-btns">{hasVid&&<span className="plk-bt" style={{background:c,color:onFill}}>▸ Watch reel</span>}<span className="plk-bt" style={msgStyle}>Message</span></div></div>
+            </div>
+            <div className="plk-ed-body">{head}<div className="plk-ed-side">
+              <span className="plk-ed-k" style={{color:ink}}>About</span><div className="plk-sl"/><div className="plk-sl"/><div className="plk-sl" style={{width:"60%"}}/>
+              <span className="plk-ed-k" style={{color:ink,marginTop:8}}>Selected credits</span><div className="plk-ed-cr"/><div className="plk-ed-cr"/><div className="plk-ed-cr"/>
+            </div></div>
+            {nTiles>0&&<div className="plk-strip">{tiles}</div>}
+          </>;})():heroOn?<>
             <div className={"plk-hero plk-lay-"+(look.layout||"classic")}>{head}<div className="plk-htx">
               <span className="plk-tg" style={{background:c,color:onFill}}>{union}</span>
               <p className="plk-nm">{name}</p><div className="plk-ln" style={{background:c}}/>
