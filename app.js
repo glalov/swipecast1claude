@@ -3585,7 +3585,9 @@ a.site-footer-link{text-decoration:none;}
   .site-footer-inner{padding:48px 24px 24px;}
 }
 @media (max-width:520px){
-  .site-footer-grid{grid-template-columns:1fr;gap:28px;}
+  /* Two link columns on phones (owner 2026-11-30): brand row full width, then Talent|Directories, Industry|Company. */
+  .site-footer-grid{grid-template-columns:1fr 1fr;gap:36px 20px;}
+  .site-footer-grid>.site-footer-brand{grid-column:1/-1;}
   .site-footer-heading{margin-bottom:20px;}
   .site-footer-link{margin-bottom:12px;}
   /* Mobile: centered stack — Facebook, then © line, then Privacy/Terms/Contact,
