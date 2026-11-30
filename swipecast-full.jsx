@@ -19207,10 +19207,11 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
 }
 
 // ─── Copy-link + view buttons shown on MyProfilePage ─────────────────────────
-function PublicProfileButtons({slug,beforeOpen}){
+function PublicProfileButtons({slug,beforeOpen,domain}){
   const [copied,setCopied]=useState(false);
   if(!slug)return(<button style={{background:"var(--s2)",color:"var(--t3)",border:"1px solid var(--bdr)",borderRadius:7,padding:"8px 14px",fontSize:12,fontWeight:600,cursor:"default"}} disabled>Setting up profile URL…</button>);
-  const url=`${window.location.origin}/talent/${encodeURIComponent(slug)}`;
+  // A live custom domain (Premium) is the address members share; copy/open that instead.
+  const url=domain?`https://www.${domain}`:`${window.location.origin}/talent/${encodeURIComponent(slug)}`;
   const copy=()=>{
     try{navigator.clipboard.writeText(url).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2500);}).catch(()=>{fallbackCopy();});}
     catch(_){fallbackCopy();}
@@ -19220,7 +19221,7 @@ function PublicProfileButtons({slug,beforeOpen}){
     <button style={{background:"var(--s2)",color:"var(--t2)",border:"1px solid var(--bdr)",borderRadius:7,padding:"8px 14px",fontSize:12,fontWeight:600,cursor:"pointer",transition:"color .15s"}} onClick={copy}>
       {copied?"Link copied!":"Copy Profile Link"}
     </button>
-    <button style={{background:"#111",color:"#fff",border:"1px solid #333",borderRadius:7,padding:"8px 18px",fontSize:13,fontWeight:700,cursor:"pointer",letterSpacing:"0.02em"}} onClick={async()=>{const url=`/talent/${encodeURIComponent(slug)}`;
+    <button style={{background:"#111",color:"#fff",border:"1px solid #333",borderRadius:7,padding:"8px 18px",fontSize:13,fontWeight:700,cursor:"pointer",letterSpacing:"0.02em"}} onClick={async()=>{const url=domain?`https://www.${domain}`:`/talent/${encodeURIComponent(slug)}`;
       // Unsaved edits must be on the page the actor is about to look at. The tab
       // is opened first (synchronously) so the popup blocker allows it.
       if(!beforeOpen){window.open(url,"_blank");return;}
@@ -33362,6 +33363,15 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
   const [slideIn]=useState(()=>{try{if(sessionStorage.getItem('cs_slide_editor')==='1'){sessionStorage.removeItem('cs_slide_editor');return true;}}catch(_){}return false;}); // read synchronously so cs-slide-in is on the first paint — otherwise the editor flashes in place before sliding
   const profileInitializedRef=useRef(false); // prevent focus/reload from wiping form state
   const [tab,setTab]=useState("profile");
+  // Live custom domain (Premium) for the "Your acting website" line; owner can read their own row.
+  const [liveDomain,setLiveDomain]=useState(null);
+  useEffect(()=>{
+    if(!profile||!profile.id||profile.membership_status!=="active"){setLiveDomain(null);return;}
+    let dead=false;
+    window.sb.from("profile_domains").select("domain,status").eq("user_id",profile.id).maybeSingle()
+      .then(({data})=>{if(!dead)setLiveDomain(data&&data.status==="live"?data.domain:null);}).catch(()=>{});
+    return()=>{dead=true;};
+  },[profile&&profile.id,profile&&profile.membership_status]);
   const [saving,setSaving]=useState(false);
   const [msg,setMsg]=useState("");
   const [err,setErr]=useState("");
@@ -33930,10 +33940,12 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
       {/* "Your acting website" reminder (owner, 2026-10-14, demo website-comparison-demo.html). */}
       {profile.public_slug?<div style={{display:"flex",gap:10,alignItems:"flex-start",fontSize:13.5,color:"var(--t2)",lineHeight:1.45,flex:"1 1 320px",minWidth:0}}>
         <span style={{flex:"none",width:30,height:30,borderRadius:99,background:"#E6F1EE",color:"var(--teal)",display:"flex",alignItems:"center",justifyContent:"center"}}><Ico n="world" s={17}/></span>
-        <div style={{minWidth:0,overflowWrap:"anywhere"}}><b style={{color:"var(--t1)"}}>This is your acting website.</b> Put <span style={{color:"var(--teal)",fontWeight:700}}>castslate.com/talent/{profile.public_slug}</span> in your Instagram bio and email signature.</div>
+        {/* Shorter so it fits one line at the 1100px page (owner 2026-11-29); shows the live
+            custom domain instead of the castslate.com link when a Premium member has one. */}
+        <div style={{minWidth:0,overflowWrap:"anywhere"}}><b style={{color:"var(--t1)"}}>Your acting website:</b> <span style={{color:"var(--teal)",fontWeight:700}}>{liveDomain||("castslate.com/talent/"+profile.public_slug)}</span> · put it in your Instagram bio and email signature.</div>
       </div>:<span/>}
       <div style={{display:"flex",gap:8,alignItems:"center",marginLeft:"auto"}}>
-        <PublicProfileButtons slug={profile.public_slug} beforeOpen={()=>isDirty?save({silent:true}):Promise.resolve(true)}/>
+        <PublicProfileButtons slug={profile.public_slug} domain={liveDomain} beforeOpen={()=>isDirty?save({silent:true}):Promise.resolve(true)}/>
       </div>
     </div>}
 
