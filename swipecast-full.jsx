@@ -3070,6 +3070,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-cs-frames figure.pick img{object-fit:contain;outline:3px solid #E8302A;outline-offset:3px;}
 .pl-cs-vid{position:relative;}.pl-cs-vid video{width:100%;height:100%;object-fit:cover;display:block;}
 .pl-cs-vid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.pl-cs-blank{width:100%;aspect-ratio:3/4;background:#141210;border:1px solid #2d2a27;}.pl-cs-frames figure.empty{cursor:default;}
 .pl-cs-frames figcaption{font:700 11px 'Courier Prime','Courier New',monospace;color:#E8B43A;margin-top:6px;}
 .pl-cs-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;padding:18px 2px 16px;}
 .pl-cs .pl-hero-line{color:#EDE6DA;}.pl-cs .pl-hero-meta,.pl-cs .pl-pronouns{color:#A8A39C;}
@@ -4284,6 +4285,20 @@ body.sheet-push .b2t-cube{display:none;}
 .plk-ph svg{width:62%;height:auto;display:block;fill:var(--phi);}
 .plk-ph b{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);}
 .plk-ph.none{background:#E5E5E5;align-items:center;}
+.plk-ph.r{align-items:center;background:#1a1816;}
+.plk-ph-bg{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);object-fit:cover;filter:blur(12px) brightness(.6);}
+.plk-ph-img{position:relative;display:block;max-width:100%;max-height:100%;width:auto;height:auto;}
+.plk-hero .plk-ph.r,.plk-gtop .plk-ph.r{min-height:150px;}
+.plk-reel .plk-ph.r{width:100%;height:100%;aspect-ratio:auto;}
+.plk-min-ph .plk-ph.r{aspect-ratio:auto;background:transparent;}.plk-min-ph .plk-ph.r .plk-ph-bg{display:none;}.plk-min-ph .plk-ph.r .plk-ph-img{width:100%;}
+.plk-tile.r{overflow:hidden;background:var(--ph);}.plk-tile.r img{width:100%;height:100%;object-fit:cover;display:block;}
+.plk-cs-strip .plk-tile{border-radius:0;}.plk-cs-empty{aspect-ratio:3/4;background:#141210!important;border:1px solid #2d2a27;}
+.plk-pv.plk-ex{position:relative;}
+.plk-exr{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:#FBF0DA;color:#8A5A12;border:1px solid #F0DDB5;border-radius:99px;padding:3px 10px;}
+.plk-excta{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1A1A2E;color:#fff;border-radius:10px;padding:11px 12px;}
+.plk-excta b{display:block;font-size:13px;font-weight:700;}.plk-excta span{font-size:11.5px;color:rgba(255,255,255,.82);line-height:1.35;}
+.plk-excta button{flex:none;background:#33826A;color:#fff;font:inherit;font-size:12px;font-weight:700;border:0;border-radius:8px;padding:9px 13px;cursor:pointer;}
+.plk-excta button:hover{background:#276551;}
 .plk-ph.none b{position:static;color:#999;font-size:11px;letter-spacing:0;text-transform:none;}
 .plk-tile{background:var(--ph);border-radius:5px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;}
 .plk-tile.v span{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.9);color:#111;display:flex;align-items:center;justify-content:center;font-size:9px;}
@@ -18470,7 +18485,8 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
             <div className="pl-cs-clap" aria-hidden="true"/>
             <div className="pl-cs-strip"><div className="pl-cs-frames">{frames.map((f,k)=><figure key={k} className={k===0?"pick":""} onClick={()=>openMedia(f._i)}>
               {f._tile==="video"?<div className="pl-cs-vid"><video src={f.url+"#t=0.1"} muted playsInline preload="metadata"/><span>▶</span></div>:<img src={f.url} alt={k===0?heroName:"Photo "+k}/>}
-              <figcaption>{14+k}A{k===0?" ★":""}</figcaption></figure>)}</div></div>
+              <figcaption>{14+k}A{k===0?" ★":""}</figcaption></figure>)}
+              {Array.from({length:Math.max(0,5-frames.length)},(_,k)=><figure key={"e"+k} className="empty" aria-hidden="true"><div className="pl-cs-blank"/><figcaption>{14+frames.length+k}A</figcaption></figure>)}</div></div>
             <div className="pl-cs-bar"><div style={{minWidth:0}}>{tl&&<p className="pl-hero-line">{tl}</p>}{pron}{meta&&<p className="pl-hero-meta" style={{marginBottom:0}}>{meta}</p>}</div>{btns}</div>
             {ownNote}
           </div>);}
@@ -19405,7 +19421,7 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
 
 // ─── My Profile → "Your page look" (Premium). Saves profiles.profile_look on its own,
 // separate from the main profile form, so it can't disturb unsaved profile edits.
-function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=0,onAddVideo}){
+function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=0,onAddVideo,photoUrls=[],onAddPhotos}){
   const init=profileLook(profile);
   const [look,setLook]=useState(init);
   const [saved,setSaved]=useState(JSON.stringify(init));
@@ -19483,20 +19499,30 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
       const c=(cine&&gold)?"#D6AE5C":(PL_ACCENTS[look.accent]||PL_ACCENTS.teal);
       const ink=gold?(cine?"#D6AE5C":"#94722A"):c;
       const onFill=gold?(cine?"#171615":"#1A1A2E"):"#fff";
-      const hasVid=videoCount>0;
-      const nTiles=Math.min(4,extraPhotos+videoCount);
-      const tiles=Array.from({length:nTiles},(_,i)=>(hasVid&&i===0)?<i key={i} className="plk-tile v"><span>▶</span></i>:<i key={i} className="plk-tile"/>);
-      const head=hasHs?<div className="plk-ph"><svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="28" r="17"/><path d="M14 80c2-20 17-31 36-31s34 11 36 31z"/></svg><b>Your headshot</b></div>:<div className="plk-ph none"><b>No Headshot</b></div>;
-      const name=profile.display_name||"Your name";
-      const loc=profile.location||"";const rep=profile.representation||profile.agent||"";
-      const union=profile.union_status||"Non-Union";
-      const tl=look.tagline.trim();
+      // Real photos (owner 2026-11-29, demo preview-real-photos.html): the member's own headshot (never cropped,
+      // blurred copy fills the frame) and gallery photos. No headshot -> the chosen layout filled with the
+      // homepage sample actor Nina Ross, labelled Example, plus a "Make it yours" upload bar.
+      const ex=!hasHs;
+      const exPhotos=["/assets/landing/marissa-kent-2.jpg","/assets/landing/marissa-kent-3.jpg","/assets/landing/grace-kent-hero.jpg","/assets/landing/marissa-kent-1.jpg"];
+      const hsUrl=ex?"/assets/landing/marissa-kent-1.jpg":profile.headshot_url;
+      const gal=ex?exPhotos:(photoUrls||[]).filter(Boolean);
+      const hasVid=!ex&&videoCount>0;
+      const nTiles=ex?4:Math.min(4,extraPhotos+videoCount);
+      const tiles=Array.from({length:nTiles},(_,i)=>{if(hasVid&&i===0)return <i key={i} className="plk-tile v"><span>▶</span></i>;const u=gal[i-(hasVid?1:0)];return u?<i key={i} className="plk-tile r"><img src={u} alt="" loading="lazy"/></i>:<i key={i} className="plk-tile"/>;});
+      const head=<div className="plk-ph r"><img className="plk-ph-bg" src={hsUrl} alt="" aria-hidden="true"/><img className="plk-ph-img" src={hsUrl} alt=""/></div>;
+      const name=ex?"Nina Ross":(profile.display_name||"Your name");
+      const loc=ex?"New York, NY":(profile.location||"");const rep=ex?"":(profile.representation||profile.agent||"");
+      const union=ex?"Non-Union":(profile.union_status||"Non-Union");
+      const tl=ex?"Grounded dramatic lead":look.tagline.trim();
+      const heroOn=look.hero;
+      const layName=look.hero?((PL_LAYOUTS.find(x=>x[0]===look.layout)||[0,"Classic"])[1]):"Photo grid";
       const upload=()=>{const b=document.querySelector('.mp-hs-btn');if(b){b.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>b.click(),350);}};
       const msgOnly=!hasVid;
       const msgStyle=(cine&&msgOnly)?{background:c,borderColor:c,color:onFill}:{background:"transparent",borderColor:c,color:ink};
       return <div className="plk-prev">
         <div className="plk-pvl"><span>Live preview</span><em>{dirty?"Not saved yet":"Your page"}</em></div>
-        <div className={"plk-pv plk-"+(look.theme||"classic")}>
+        <div className={"plk-pv plk-"+(look.theme||"classic")+(ex?" plk-ex":"")}>
+          {ex&&<span className="plk-exr">Example · how {layName} looks with a headshot</span>}
           {heroOn&&["reel","portrait","contact","minimal"].includes(look.layout)?(()=>{
             const L=look.layout;const meta=[loc,rep?"Rep: "+rep:""].filter(Boolean).join(" · ");const tlx=tl&&tl.toLowerCase()!==loc.trim().toLowerCase()?tl:"";
             const btn=<div className="plk-btns">{hasVid&&L!=="reel"&&<span className="plk-bt" style={{background:c,color:onFill}}>▸ Watch reel</span>}<span className="plk-bt" style={msgStyle}>Message</span></div>;
@@ -19506,7 +19532,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
             if(L==="portrait")return <><div className="plk-por"><div className="plk-por-l">{head}</div><div className="plk-por-r"><span className="plk-ed-k" style={{color:ink}}>{"Talent · "+union}</span><p className="plk-por-nm">{name}</p>{tlx&&<p className="plk-line">{tlx}</p>}<div className="plk-por-f"><i/><i/><i/><i/><i/><i/></div>{btn}</div></div>
               {nTiles>0&&<div className="plk-strip">{tiles}</div>}</>;
             if(L==="contact")return <div className="plk-cs"><div className="plk-cs-sl"><span>{name}</span><span>Actor</span><span>{union}</span><span>{loc||"—"}</span></div><div className="plk-cs-clap"/>
-              <div className="plk-cs-strip"><div className="plk-cs-pick">{head}</div>{Array.from({length:Math.min(4,nTiles)},(_,i)=><i key={i}/>)}</div>
+              <div className="plk-cs-strip"><div className="plk-cs-pick">{head}</div>{Array.from({length:4},(_,i)=>i<tiles.length?tiles[i]:<i key={"e"+i} className="plk-cs-empty"/>)}</div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",gap:8,marginTop:8}}><div style={{minWidth:0}}>{tlx&&<p className="plk-line" style={{color:"#EDE6DA"}}>{tlx}</p>}{meta&&<p className="plk-meta" style={{margin:0,color:"#A8A39C"}}>{meta}</p>}</div>{btn}</div></div>;
             return <><div className="plk-min"><div className="plk-min-ph">{head}</div><p className="plk-min-nm">{name}</p>{(tlx||meta)&&<p className="plk-meta" style={{margin:"0 0 6px"}}>{tlx||meta}</p>}<div className="plk-min-l">{hasVid&&<span style={{borderColor:c}}>Reel</span>}{nTiles>0&&<span style={{borderColor:c}}>Photos</span>}<span style={{borderColor:c}}>Message</span></div></div>
               {nTiles>0&&<div className="plk-strip">{tiles}</div>}</>;
@@ -19542,10 +19568,12 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
           </>}
           <div className="plk-pc"><div className="plk-sh" style={{borderLeftColor:c}}>Credits &amp; Experience</div><div className="plk-sl"/><div className="plk-sl"/></div>
           <div className="plk-pc plk-side"><span className="plk-bt" style={{background:c,color:onFill}}>Invite to a Casting</span><span className="plk-bt" style={{borderColor:"var(--bdr)",color:"var(--t1)"}}>Message</span><small>Buttons casting directors see</small></div>
+          {ex&&<div className="plk-excta"><div><b>Make it yours</b><span>Upload your headshot and this becomes your page.</span></div><button type="button" onClick={upload}>Upload headshot</button></div>}
         </div>
-        <p className="plk-key">A small sketch of your public page. Grey blocks stand for your photos.</p>
-        {!hasHs&&<p className="plk-note">{look.hero?"Hero header needs a headshot. Until you add one, your page shows the photo grid. ":"Your page shows an empty “No Headshot” box until you add one. "}<button type="button" onClick={upload}>Upload headshot</button></p>}
-        {heroOn&&!hasVid&&<p className="plk-note">Add a video to show a Watch reel button.{onAddVideo&&<> <button type="button" onClick={onAddVideo}>Add a video</button></>}</p>}
+        {ex?<p className="plk-key">Until you add a headshot, your public page shows a “No Headshot” box. Your {layName} layout is saved and switches on as soon as you upload.</p>
+          :<p className="plk-key">Your real headshot{gal.length?" and photos":""}, shown the way your page shows {gal.length?"them":"it"}.</p>}
+        {!ex&&extraPhotos===0&&<p className="plk-note">Add more photos and they appear here too.{onAddPhotos&&<> <button type="button" onClick={onAddPhotos}>Add photos</button></>}</p>}
+        {!ex&&heroOn&&!hasVid&&<p className="plk-note">Add a video to show a Watch reel button.{onAddVideo&&<> <button type="button" onClick={onAddVideo}>Add a video</button></>}</p>}
       </div>;})()}
     </div>
     <p style={{fontSize:12,color:"var(--t3)",margin:"14px 0 0",lineHeight:1.5}}>Part of Premium. If your membership ends, your page keeps the headshot header in the Classic look. Nothing is deleted, and your theme, colours and one-liner come back when you return.</p>
@@ -34318,7 +34346,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
       {/* Free members see one merged Premium card (owner 2026-11-29, demo free-merged.html v1);
           Premium members get the two working cards. */}
       {!isCD&&!isPremium&&<MakePageYoursCard profile={profile} onNavigate={onNavigate}/>}
-      {!isCD&&isPremium&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
+      {!isCD&&isPremium&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} photoUrls={photos.filter(u=>u&&u!==profile.headshot_url)} onAddPhotos={()=>{setTab("photos");window.scrollTo({top:0,behavior:"smooth"});}} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
       {/* Below the page look (owner 2026-11-29): how it looks first, then where it lives. */}
       {!isCD&&isPremium&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
       <div className="card" style={{padding:24,marginBottom:16}}>
