@@ -23733,7 +23733,7 @@ function fsdMount(root,ctx){
   const sortc=a=>a.slice().sort((x,y)=>x.c===y.c?(x.so-y.so):(x.c==="NY"?-1:1));
   const top3=(rows)=>{const r=sortc(rows).sort((a,b)=>isOpen(b)-isOpen(a));if(st.city!=="all")return r.slice(0,LIM);
     const ny=r.find(s=>s.c==="NY"),la=r.find(s=>s.c==="LA");const out=[ny,la].filter(Boolean);for(const s of r){if(out.length>=LIM)break;if(!out.includes(s))out.push(s);}return out;};
-  const moreBtn=(n,what)=>`<div class="fsd-more"><button class="agd-btn line" data-all="1">${st.role==="prem"?`Show all ${n} ${what} ↓`:st.role==="visitor"?`See all ${n} ${what} — create a free account`:`See all ${n} ${what} — Premium`}</button></div>`;
+  const moreBtn=(n,what)=>`<div class="fsd-more"><button class="agd-btn line" data-all="1">${st.role==="prem"?`Show all ${n} ${what} ↓`:st.role==="visitor"?`Create a free account to unlock 2 — all ${n} with Premium`:`See all ${n} ${what} — Premium`}</button></div>`;
   const exHead=()=>st.role==="visitor"?["Two example schools","One in New York, one in Los Angeles. Names, teachers and websites are hidden: create a free account to open them, or go Premium for all."]:["Two example schools, fully open",""];
   const actFor=s=>st.role==="visitor"?'data-signup="1"':canUnlock(s)?`data-reveal="${esc(s.id)}"`:'data-upsell="1"';
   function frow(s){const K=KIND[s.k]||KIND.uni;const o=isOpen(s);
