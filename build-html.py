@@ -603,6 +603,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       try{{
         var p=location.pathname;
         if(p!=="/"&&p!=="/index.html")return;
+        if(window.__CS_MEMBER_HOST)return; /* actor's own domain: no CastSlate banner video */
         if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
         var v=document.createElement("video");
         v.className="fcs-video";
