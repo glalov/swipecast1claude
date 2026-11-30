@@ -6149,8 +6149,11 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 @media (max-width:560px){.cdg-f{grid-template-columns:1fr auto;}.cdg-f .k{grid-column:1/-1;}.cdg-stuck{font-size:12px;}.cdg-b h2{font-size:23px;}}
 @media (max-width:700px){.cdm-empty .cdm-row{flex:1 1 100%;}.cdm-empty .cdm-in{flex:1;width:auto;}}
 @media (max-width:560px){.cdm-row{flex-direction:column;}.cdm-btn{justify-content:center;}}
-.mp-narrow{display:flex;flex-direction:column;width:100%;max-width:960px;margin-left:auto;margin-right:auto;min-width:0;}
-.mp-narrow-card{width:100%;max-width:960px;margin-left:auto;margin-right:auto;}
+/* My Profile is ONE column (owner 2026-11-29): profile card, link line, tabs and every tab share
+   the same edges at ~1100px content. The earlier 960px cap on the edit cards looked like two pages. */
+.page.page-wide.mp-page{max-width:1180px;}
+.mp-narrow{display:flex;flex-direction:column;width:100%;min-width:0;}
+.mp-narrow-card{width:100%;}
 .cs-member-site{min-height:100vh;display:flex;flex-direction:column;}
 .cs-member-site>main{flex:1;}
 .cs-member-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:1100px;margin:0 auto;padding:22px 24px 30px;font-size:13px;color:var(--t3);border-top:1px solid var(--bdr);}
@@ -33856,7 +33859,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     items.splice(toIdx,0,moved);
     setShowcaseOrder(items.map(item=>({type:item.type,id:item.id})));
   };
-  return(<div className={"page page-wide"+(slideIn?" cs-slide-in":"")}>
+  return(<div className={"page page-wide mp-page"+(slideIn?" cs-slide-in":"")}>
     {msg&&<div style={{background:"rgba(46,204,113,0.12)",border:"1px solid rgba(46,204,113,0.3)",color:"#1d7b44",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:16}}>{msg}</div>}
     {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:16}}>{err}</div>}
 
