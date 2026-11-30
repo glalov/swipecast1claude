@@ -82,7 +82,7 @@ function esCard(s,lang){
   if(lang!=='es'||!s||typeof s!=='string')return s;
   if(ES_WORD[s])return ES_WORD[s];
   let x=s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:, (\d{4}))?/g,(m,mo,d,y)=>d+" "+ES_MON[mo]+(y?" "+y:""));
-  const R=[[/^Apply by (.+)$/,"Postula antes del $1"],[/^Accepting submissions$/,"Recibiendo postulaciones"],[/^Posted just now$/,"Publicado hace un momento"],[/^Posted 1 minute ago$/,"Publicado hace 1 minuto"],[/^Posted (\d+) minutes ago$/,"Publicado hace $1 minutos"],[/^Posted 1 hour ago$/,"Publicado hace 1 hora"],[/^Posted (\d+) hours ago$/,"Publicado hace $1 horas"],[/^Posted today$/,"Publicado hoy"],[/^Posted yesterday$/,"Publicado ayer"],[/^Posted last (\w+)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)+" pasado"],[/^Posted on (\w+day)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)],[/^Posted on (.+)$/,"Publicado el $1"],[/^Applications closed$/,"Postulaciones cerradas"],[/^Closes today — apply now$/,"Cierra hoy, postula ya"],[/^1 day left to apply$/,"Queda 1 día para postular"],[/^(\d+) days left to apply$/,"Quedan $1 días para postular"],[/^Closes today$/,"Cierra hoy"],[/^Closes tomorrow$/,"Cierra mañana"],[/^Closes in (\d+) days$/,"Cierra en $1 días"],[/^Shoots /,"Rodaje: "]];
+  const R=[[/^Apply by (.+)$/,"Postula antes del $1"],[/^Accepting submissions$/,"Recibiendo postulaciones"],[/^Posted just now$/,"Publicado hace un momento"],[/^Posted 1 minute ago$/,"Publicado hace 1 minuto"],[/^Posted (\d+) minutes ago$/,"Publicado hace $1 minutos"],[/^Posted 1 hour ago$/,"Publicado hace 1 hora"],[/^Posted (\d+) hours ago$/,"Publicado hace $1 horas"],[/^Posted today$/,"Publicado hoy"],[/^Posted yesterday$/,"Publicado ayer"],[/^Posted last (\w+)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)+" pasado"],[/^Posted on (\w+day)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)],[/^Posted on (.+)$/,"Publicado el $1"],[/^Applications closed$/,"Postulaciones cerradas"],[/^Closes today — apply now$/,"Cierra hoy, postula ya"],[/^1 day left to apply$/,"Queda 1 día para postular"],[/^(\d+) days left to apply$/,"Quedan $1 días para postular"],[/^Closes today$/,"Cierra hoy"],[/^Closes tomorrow$/,"Cierra mañana"],[/^Closes in (\d+) days$/,"Cierra en $1 días"],[/^Shoots (.+?) (?:in|at) (.+)$/,"Rodaje: $1 en $2"],[/^Shoots (in|at) (.+)$/,"Rodaje en $2"],[/^Shoots /,"Rodaje: "]];
   for(const [re,to] of R){if(re.test(x)){x=x.replace(re,to);break;}}
   return x.replace(/^Up to /,"Hasta ").replace(/\/day\b/g,"/día").replace(/\/week\b/g,"/semana").replace(/\/hour\b/g,"/hora").replace(/\/session\b/g,"/sesión").replace(/\/episode\b/g,"/episodio").replace(/ flat\b/g," fijo");
 }
@@ -375,7 +375,7 @@ const TRANSLATIONS = {
     'footer.payTalent':'Pagar Talento',
     'footer.actorToolkit':'Kit del Actor',
     'footer.forStudios':'Para estudios','footer.apiAccess':'Acceso API',
-    'footer.about':'Acerca de','footer.news':'Noticias de la industria','footer.blog':'Blog','footer.careers':'Empleos','footer.contact':'Contacto',
+    'footer.about':'Sobre nosotros','footer.news':'Noticias de la industria','footer.blog':'Blog','footer.careers':'Empleos','footer.contact':'Contacto',
     'footer.faq':'Preguntas frecuentes','footer.helpCenter':'Centro de ayuda','footer.terms':'Términos de uso',
     'footer.privacy':'Política de privacidad','footer.accessibility':'Accesibilidad',
     'footer.fairCasting':'Casting justo e inclusión',
@@ -8418,6 +8418,10 @@ const MEMBERSHIP_PLANS={
 // ─── Stated once above the plan cards rather than repeated inside all three.
 //     Identical lists in every card left price as the only visible variable
 //     and pushed the buttons below the fold.
+// Spanish versions for the Membership page (2026-11-30). Prices and keys come from the English objects.
+const PREMIUM_SHARED_FEATURES_ES=[["Postulaciones","ilimitadas a castings"],["Fotos","y galería ilimitadas"],["Videos","ilimitados"],["Actor Slate Video","— presentación de 7 segundos"],["Tarjetas de actor con QR","de presentación, postal y para agentes"],["Manager Mode","seguimiento mensual"],["Eventos mensuales de la industria","Nueva York y LA, elegidos por nuestro equipo"],["Directorio de agencias y mánagers","más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas de casting activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas de cine"]];
+const PLAN_ES={yearly:{label:"Anual",save:"Ahorra $86 al año frente al mensual",chip:"Ahorra $86/año",note:"Se cobra una vez al año, y $129 cada año después."},six_month:{label:"6 meses",save:"Ahorra $28 frente al mensual",chip:"Ahorra $28",note:"Se cobra cada seis meses, al mismo precio."},monthly:{label:"Mensual",save:"",chip:"",note:"Se cobra cada mes."}};
+const PLAN_EXCLUSIVES_ES={yearly:["Tu tarifa de $10.75/mes nunca sube: sin descuento del primer año que luego aumenta","Un solo pago y nada más en qué pensar durante un año"],six_month:["Tu tarifa de $13.17/mes nunca sube"],monthly:["Pagas mes a mes"]};
 const PREMIUM_SHARED_FEATURES=[
   ["Unlimited","casting submissions"],
   ["Unlimited","photos & gallery media"],
@@ -9425,6 +9429,10 @@ function ActivateMembershipBanner({myProfile,session,page,onNavigate}){
 //     stay on-brand. Already-active members see a different card explaining
 //     their current plan + expiry instead of plan options.
 function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
+  const L=useL();const lng=useLanguage().lang;
+  const MP=lng==='es'?Object.fromEntries(Object.entries(MEMBERSHIP_PLANS).map(([k,p])=>[k,{...p,...(PLAN_ES[k]||{})}])):MEMBERSHIP_PLANS;
+  const FEATS=lng==='es'?PREMIUM_SHARED_FEATURES_ES:PREMIUM_SHARED_FEATURES;
+  const EXCL=lng==='es'?PLAN_EXCLUSIVES_ES:PLAN_EXCLUSIVES;
   const isMobile=useViewportWidth()<768;
   // From the submit form's Learn more / Upgrade: slide in like the profile editor does
   // from the dashboard. Read at mount so the class is on the first paint.
@@ -9438,18 +9446,18 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
   const isConfirmedIndustry=session?.user&&myProfile?.user_type&&INDUSTRY_TYPES.includes(userType);
   const isTalent=userType==="talent";
   const isActive=myProfile?.membership_status==="active";
-  const currentPlan=isActive?MEMBERSHIP_PLANS[myProfile?.plan_type||"monthly"]:null;
+  const currentPlan=isActive?MP[myProfile?.plan_type||"monthly"]:null;
 
   // Confirmed industry/CD user — they don't need a membership
   if(isConfirmedIndustry&&!isActive){
     return(<div className="page page-wide">
-      <div className="section-label">Membership</div>
-      <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}>No membership needed.</h1>
+      <div className="section-label"><Lx en="Membership" es="Membresía"/></div>
+      <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}><Lx en="No membership needed." es="No necesitas membresía."/></h1>
       <p style={{color:"var(--t2)",fontSize:14,marginBottom:32,maxWidth:640}}>Casting Director and Industry Professional accounts are free — you only pay when you post a casting.</p>
       <div className="card" style={{padding:32,textAlign:"center",maxWidth:560,margin:"0 auto"}}>
-        <h3 style={{fontSize:18,fontWeight:700,marginBottom:8}}>You don't need a membership.</h3>
+        <h3 style={{fontSize:18,fontWeight:700,marginBottom:8}}><Lx en="You don't need a membership." es="No necesitas una membresía."/></h3>
         <p style={{color:"var(--t3)",fontSize:14,marginBottom:18}}>Industry accounts are free — head to your dashboard and post a casting when you're ready.</p>
-        <button className="btn-p" onClick={()=>onNavigate("dashboard")}>Open Dashboard <Tri/></button>
+        <button className="btn-p" onClick={()=>onNavigate("dashboard")}><Lx en="Open Dashboard" es="Abrir panel"/> <Tri/></button>
       </div>
       <Footer onNavigate={onNavigate}/>
     </div>);
@@ -9465,8 +9473,8 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     const isMonthly=(myProfile?.plan_type||"monthly")==="monthly";
 
     return(<div className="page page-wide">
-      <div className="section-label">Membership</div>
-      <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}>You're all set.</h1>
+      <div className="section-label"><Lx en="Membership" es="Membresía"/></div>
+      <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}><Lx en="You're all set." es="Todo listo."/></h1>
       <p style={{color:"var(--t2)",fontSize:14,marginBottom:32,maxWidth:640}}>Your {currentPlan.label} is active. You can submit to castings without restriction.</p>
       <div className="card" style={{padding:32,maxWidth:560,margin:"0 auto",marginBottom:20}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
@@ -9479,15 +9487,15 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
         {myProfile?.membership_start_date&&<p style={{fontSize:12,color:"var(--t3)",marginTop:8}}>Started {new Date(myProfile.membership_start_date).toLocaleDateString()}</p>}
         {renewDate&&hasStripe&&<p style={{fontSize:12,color:renewExpired?"var(--red)":"var(--t3)"}}>{renewExpired?"Expired":"Renews"} {new Date(renewDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</p>}
         <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:18}}>
-          <button className="btn-p" onClick={()=>onNavigate("search")}>Browse Castings <Tri/></button>
-          <button className="btn-s" onClick={()=>onNavigate("account-settings")}>Account Settings</button>
+          <button className="btn-p" onClick={()=>onNavigate("search")}><Lx en="Browse Castings" es="Ver castings"/> <Tri/></button>
+          <button className="btn-s" onClick={()=>onNavigate("account-settings")}><Lx en="Account Settings" es="Configuración de la cuenta"/></button>
         </div>
       </div>
       {isMonthly&&!renewExpired&&!isOverride&&<div className="card" style={{padding:24,maxWidth:560,margin:"0 auto",marginBottom:20,background:"var(--s2)",border:"1px solid var(--bdr)"}}>
-        <div style={{fontWeight:700,fontSize:14,marginBottom:6}}>Want a better rate?</div>
-        <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>Switch to 6-month or yearly billing and save up to 20% compared to monthly.</p>
+        <div style={{fontWeight:700,fontSize:14,marginBottom:6}}><Lx en="Want a better rate?" es="¿Quieres una mejor tarifa?"/></div>
+        <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}><Lx en="Switch to 6-month or yearly billing and save up to 20% compared to monthly." es="Cambia a pago semestral o anual y ahorra hasta un 20% frente al mensual."/></p>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-          {Object.values(MEMBERSHIP_PLANS).filter(p=>p.key!=="monthly").map(p=>(
+          {Object.values(MP).filter(p=>p.key!=="monthly").map(p=>(
             <button key={p.key} className="btn-s btn-sm" onClick={()=>onPickPlan&&onPickPlan(p.key)}>{p.label} — ${p.monthly.toFixed(2)}/mo</button>
           ))}
         </div>
@@ -9505,31 +9513,31 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     // gradient, no coloured glow.
     const featBtn=p.key==="yearly"?{width:"100%",background:INK_BONE,borderColor:INK_BONE,color:INK_DEEP}:{width:"100%"};
     // CTA names the outcome instead of the generic "Select Plan".
-    const CTA={yearly:`Go unlimited — $${p.monthly.toFixed(2)}/mo`,six_month:"Choose 6 months",monthly:"Start monthly"};
-    const label=CTA[p.key]||"Select plan";
+    const CTA=L({yearly:`Go unlimited — $${p.monthly.toFixed(2)}/mo`,six_month:"Choose 6 months",monthly:"Start monthly"},{yearly:`Ilimitado por $${p.monthly.toFixed(2)}/mes`,six_month:"Elegir 6 meses",monthly:"Empezar mensual"});
+    const label=CTA[p.key]||L("Select plan","Elegir plan");
     if(session?.user){
       // Logged-in non-industry user — proceed directly to plan summary
       return(<button className={p.key==="yearly"?"btn-p":"btn-s"} style={featBtn} onClick={()=>onPickPlan(p.key)}>{label}</button>);
     }
     // Logged-out — save plan, send to login
-    return(<button className={p.key==="yearly"?"btn-p":"btn-s"} style={featBtn} onClick={()=>{try{sessionStorage.setItem("sc_pending_plan",p.key);}catch(_){}onNavigate("login");}}>Sign in to subscribe</button>);
+    return(<button className={p.key==="yearly"?"btn-p":"btn-s"} style={featBtn} onClick={()=>{try{sessionStorage.setItem("sc_pending_plan",p.key);}catch(_){}onNavigate("login");}}><Lx en="Sign in to subscribe" es="Inicia sesión para suscribirte"/></button>);
   };
 
   return(<div className={"page page-wide"+(slideIn?" cs-slide-in":"")}>
-    <div className="section-label">Membership</div>
-    <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}>Pick your plan.</h1>
+    <div className="section-label"><Lx en="Membership" es="Membresía"/></div>
+    <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}><Lx en="Pick your plan." es="Elige tu plan."/></h1>
     <p style={{color:"var(--t1)",fontSize:17,lineHeight:1.6,marginBottom:32,maxWidth:640}}>
-      Free actors get their first casting submission free and can upload {FREE_PLAN.headshotsTotal} headshot. Premium unlocks everything below, {PREMIUM_PRICE}.
+      {L(<>Free actors get their first casting submission free and can upload {FREE_PLAN.headshotsTotal} headshot. Premium unlocks everything below, {PREMIUM_PRICE}.</>,<>Los actores gratis tienen su primera postulación gratis y pueden subir {FREE_PLAN.headshotsTotal} headshot. Premium desbloquea todo lo de abajo, desde $10.75/mes.</>)}
 </p>
     {/* Shared value band. Every plan carries the same features, so they are
         stated once here instead of three times inside the cards. */}
     <div className="card" style={{maxWidth:1100,margin:"0 auto 20px",padding:"20px 26px",background:"#FFFFFF"}}>
       <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",flexWrap:"wrap",gap:8,paddingBottom:13,marginBottom:16,borderBottom:"1px solid var(--bdr)"}}>
-        <h2 style={{margin:0,fontSize:16,fontWeight:800,letterSpacing:-0.3}}>Everything in CastSlate Premium</h2>
-        <div style={{fontSize:10,fontWeight:800,letterSpacing:1.4,textTransform:"uppercase",color:BRASS_ON_LIGHT}}>Included on every plan</div>
+        <h2 style={{margin:0,fontSize:16,fontWeight:800,letterSpacing:-0.3}}><Lx en="Everything in CastSlate Premium" es="Todo lo que incluye CastSlate Premium"/></h2>
+        <div style={{fontSize:10,fontWeight:800,letterSpacing:1.4,textTransform:"uppercase",color:BRASS_ON_LIGHT}}><Lx en="Included on every plan" es="Incluido en todos los planes"/></div>
       </div>
       <div className="premium-feature-grid">
-        {PREMIUM_SHARED_FEATURES.map(([lead,rest])=>(
+        {FEATS.map(([lead,rest])=>(
           <div key={lead+rest} style={{display:"flex",gap:9,fontSize:13.5,color:"var(--t2)",lineHeight:1.45,minWidth:0}}>
             <span style={{color:"var(--grn)",fontWeight:800,flex:"none",marginTop:1}}><Ico n="check" s={24}/></span>
             <span><strong style={{color:"var(--t1)",fontWeight:700}}>{lead}</strong> {rest}</span>
@@ -9537,11 +9545,11 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
         ))}
       </div>
       <div style={{marginTop:15,paddingTop:12,borderTop:"1px solid var(--bdr)",fontSize:12,color:"var(--t3)",textAlign:"center"}}>
-        Every plan includes the same features. The only difference is how long you're in — and how much you save.
+        {L("Every plan includes the same features. The only difference is how long you're in — and how much you save.","Todos los planes incluyen lo mismo. La única diferencia es por cuánto tiempo te suscribes y cuánto ahorras.")}
       </div>
     </div>
     <div style={{textAlign:"center",marginBottom:16}}>
-      <h3 style={{margin:0,fontSize:15,fontWeight:800,color:"var(--t2)",letterSpacing:-0.2}}>Then choose how long you're in.</h3>
+      <h3 style={{margin:0,fontSize:15,fontWeight:800,color:"var(--t2)",letterSpacing:-0.2}}><Lx en="Then choose how long you're in." es="Luego elige por cuánto tiempo."/></h3>
     </div>
     {isMobile?(()=>{
       // Phones: the three cards stacked into ~1,500px, so here they are tap-to-select rows
@@ -9549,20 +9557,20 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
       // ONE button underneath. Desktop keeps the three cards below, unchanged.
       const SERIF="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif";
       const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(2);
-      const sub=p=>p.months===12?`$${fmt(p.total)} billed yearly`:p.months>1?`$${fmt(p.total)} every ${p.months} months`:"Billed monthly";
-      const chip=p=>(p.save||"").replace(" a year vs monthly","/yr").replace(" vs monthly","");
-      const sel=MEMBERSHIP_PLANS[mobPlan]||MEMBERSHIP_PLANS.yearly;
-      const CTA={yearly:`Go unlimited — $${sel.monthly.toFixed(2)}/mo`,six_month:"Choose 6 months",monthly:"Start monthly"};
+      const sub=p=>lng==="es"?(p.months===12?`$${fmt(p.total)} al año`:p.months>1?`$${fmt(p.total)} cada ${p.months} meses`:"Se cobra cada mes"):(p.months===12?`$${fmt(p.total)} billed yearly`:p.months>1?`$${fmt(p.total)} every ${p.months} months`:"Billed monthly");
+      const chip=p=>p.chip!=null?p.chip:(p.save||"").replace(" a year vs monthly","/yr").replace(" vs monthly","");
+      const sel=MP[mobPlan]||MP.yearly;
+      const CTA=L({yearly:`Go unlimited — $${sel.monthly.toFixed(2)}/mo`,six_month:"Choose 6 months",monthly:"Start monthly"},{yearly:`Ilimitado por $${sel.monthly.toFixed(2)}/mes`,six_month:"Elegir 6 meses",monthly:"Empezar mensual"});
       const go=()=>{if(session?.user){onPickPlan(sel.key);return;}try{sessionStorage.setItem("sc_pending_plan",sel.key);}catch(_){}onNavigate("login");};
       // width:100% — the page is a flex container on phones, so without it the block shrank to
       // its content and the rows narrowed when the shorter Monthly details were showing.
       return(<div style={{width:"100%",maxWidth:520,margin:"0 auto",flex:"1 1 100%"}}>
         <div role="radiogroup" aria-label="Choose your plan" style={{display:"flex",flexDirection:"column",gap:12,paddingTop:8}}>
-          {Object.values(MEMBERSHIP_PLANS).map(p=>{const on=p.key===sel.key;return(
+          {Object.values(MP).map(p=>{const on=p.key===sel.key;return(
             <button key={p.key} type="button" role="radio" aria-checked={on} onClick={()=>setMobPlan(p.key)}
               style={{position:"relative",display:"block",width:"100%",textAlign:"left",cursor:"pointer",fontFamily:"inherit",
                 background:"#fff",border:`1.5px solid ${on?INK_DEEP:"#e7e4db"}`,boxShadow:on?`0 0 0 1px ${INK_DEEP}`:"none",borderRadius:14,padding:"15px 14px",color:"var(--t1)",transition:"border-color .2s,box-shadow .2s"}}>
-              {p.key==="yearly"&&<span style={{position:"absolute",top:-10,left:14,fontSize:9.5,fontWeight:800,letterSpacing:1.4,textTransform:"uppercase",background:INK_DEEP,color:BRASS_ON_DARK,borderRadius:999,padding:"3px 9px"}}>Best value</span>}
+              {p.key==="yearly"&&<span style={{position:"absolute",top:-10,left:14,fontSize:9.5,fontWeight:800,letterSpacing:1.4,textTransform:"uppercase",background:INK_DEEP,color:BRASS_ON_DARK,borderRadius:999,padding:"3px 9px"}}><Lx en="Best value" es="Mejor precio"/></span>}
               <span style={{display:"flex",alignItems:"center",gap:12}}>
               <span aria-hidden="true" style={{width:22,height:22,borderRadius:"50%",border:`2px solid ${on?INK_DEEP:"#C9BFAD"}`,flex:"none",display:"grid",placeItems:"center"}}>{on&&<span style={{width:11,height:11,borderRadius:"50%",background:INK_DEEP}}/>}</span>
               <span style={{minWidth:0}}>
@@ -9571,7 +9579,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
               </span>
               <span style={{marginLeft:"auto",textAlign:"right",flex:"none"}}>
                 <span style={{display:"block",fontFamily:SERIF,fontWeight:600,fontSize:24,lineHeight:1}}>${p.monthly.toFixed(2)}</span>
-                <span style={{display:"block",fontSize:11,color:"var(--t3)",marginTop:2}}>/month</span>
+                <span style={{display:"block",fontSize:11,color:"var(--t3)",marginTop:2}}><Lx en="/month" es="/mes"/></span>
               </span>
               </span>
               {/* Details open inside the chosen row (demo plans-mobile-details-demo.html A), so they
@@ -9579,11 +9587,11 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
               <span style={{display:"grid",gridTemplateRows:on?"1fr":"0fr",transition:"grid-template-rows .35s ease"}} aria-hidden={!on}>
                 <span style={{overflow:"hidden",minHeight:0}}>
                   <span style={{display:"block",borderTop:"1px solid #ECE5D6",marginTop:14,paddingTop:12}}>
-                    {(PLAN_EXCLUSIVES[p.key]||[]).length>0&&<>
-                      <span style={{display:"block",fontSize:9.5,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:BRASS_ON_LIGHT,marginBottom:8}}>{p.key==="yearly"?"Only on the yearly plan":"Included"}</span>
-                      {(PLAN_EXCLUSIVES[p.key]||[]).map(x=>(<span key={x} style={{display:"flex",gap:9,fontSize:13,color:"var(--t2)",lineHeight:1.45,marginBottom:7}}><span style={{color:BRASS_ON_LIGHT,fontWeight:700,flex:"none"}}>✦</span>{x}</span>))}
+                    {(EXCL[p.key]||[]).length>0&&<>
+                      <span style={{display:"block",fontSize:9.5,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:BRASS_ON_LIGHT,marginBottom:8}}>{p.key==="yearly"?L("Only on the yearly plan","Solo en el plan anual"):L("Included","Incluido")}</span>
+                      {(EXCL[p.key]||[]).map(x=>(<span key={x} style={{display:"flex",gap:9,fontSize:13,color:"var(--t2)",lineHeight:1.45,marginBottom:7}}><span style={{color:BRASS_ON_LIGHT,fontWeight:700,flex:"none"}}>✦</span>{x}</span>))}
                     </>}
-                    <span style={{display:"block",fontSize:12,color:"var(--t3)",lineHeight:1.5}}>{p.note} Total billed: <strong style={{color:"var(--t1)"}}>${p.total.toFixed(2)}</strong>{p.months>1?` for ${p.months} months`:" today"}</span>
+                    <span style={{display:"block",fontSize:12,color:"var(--t3)",lineHeight:1.5}}>{p.note} {L("Total billed: ","Total a pagar: ")}<strong style={{color:"var(--t1)"}}>${p.total.toFixed(2)}</strong>{p.months>1?L(` for ${p.months} months`,` por ${p.months} meses`):L(" today"," hoy")}</span>
                   </span>
                 </span>
               </span>
@@ -9592,12 +9600,12 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
         <div style={{height:14}}/>
         <button type="button" className="btn-p" onClick={go}
           style={{width:"100%",minHeight:50,borderRadius:10,background:INK_DEEP,borderColor:INK_DEEP,color:"#fff",fontSize:15,fontWeight:800}}>
-          {session?.user?(CTA[sel.key]||"Select plan"):"Sign in to subscribe"}
+          {session?.user?(CTA[sel.key]||L("Select plan","Elegir plan")):L("Sign in to subscribe","Inicia sesión para suscribirte")}
         </button>
       </div>);
     })():
     <div className="grid-3" style={{gap:18,maxWidth:1100,margin:"0 auto"}}>
-      {Object.values(MEMBERSHIP_PLANS).map(p=>{
+      {Object.values(MP).map(p=>{
         const featured=p.key==="yearly";
         // Monochrome anchor — the featured (yearly) plan is a solid charcoal card
         // so it stands out by contrast, not color. The others stay quiet and white.
@@ -9607,38 +9615,38 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
         const ck=featured?"#9a9a9f":"#c4c2b8";
         const ft=featured?"#e2e1da":"var(--t2)";
         const brass=featured?BRASS_ON_DARK:BRASS_ON_LIGHT;
-        const excl=PLAN_EXCLUSIVES[p.key]||[];
+        const excl=EXCL[p.key]||[];
         const feat=(txt)=>(<li style={{display:"flex",gap:8,fontSize:13,color:ft}}><span style={{color:ck,fontWeight:700,flex:"none"}}><Ico n="check" s={24}/></span>{txt}</li>);
         return(<div key={p.key} className="card" style={{padding:28,position:"relative",display:"flex",flexDirection:"column",background:featured?INK_DEEP:"#ffffff",border:featured?`1px solid ${INK_DEEP}`:"1px solid #e7e4db",boxShadow:featured?"0 26px 50px -22px rgba(18,20,31,.55)":"none",transform:featured&&!isMobile?"translateY(-14px)":"none",zIndex:featured?2:1}}>
           {/* "Best value" is true — the yearly plan is the lowest monthly rate.
               The old "Most popular" was not: monthly outsells it 12 to 1. */}
-          <div style={{minHeight:22,marginBottom:10,display:"flex",alignItems:"center"}}>{featured&&<span style={{fontSize:9.5,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:BRASS_ON_DARK,background:"transparent",border:`1px solid ${BRASS_ON_DARK}`,fontFamily:"'DM Sans',sans-serif",padding:"4px 11px",borderRadius:3}}>Best value</span>}</div>
+          <div style={{minHeight:22,marginBottom:10,display:"flex",alignItems:"center"}}>{featured&&<span style={{fontSize:9.5,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:BRASS_ON_DARK,background:"transparent",border:`1px solid ${BRASS_ON_DARK}`,fontFamily:"'DM Sans',sans-serif",padding:"4px 11px",borderRadius:3}}><Lx en="Best value" es="Mejor precio"/></span>}</div>
           <h3 style={{fontSize:15,fontWeight:700,marginBottom:6,color:tm}}>{p.label}</h3>
           {/* Struck-through list rate gives the discount a reference point. A
               bare low price has nothing to be measured against. */}
           <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:6,flexWrap:"wrap"}}>
             {p.listMonthly&&<span style={{fontFamily:"'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif",fontWeight:600,fontSize:22,color:featured?"#9a9a9f":"var(--t3)",textDecoration:"line-through",textDecorationColor:"#C4443F",textDecorationThickness:2}}>${p.listMonthly.toFixed(2)}</span>}
             <span style={{fontFamily:"'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif",fontWeight:600,fontSize:42,letterSpacing:"-0.02em",color:tm}}>${p.monthly.toFixed(2)}</span>
-            <span style={{fontSize:13,color:ts}}>/month</span>
+            <span style={{fontSize:13,color:ts}}><Lx en="/month" es="/mes"/></span>
           </div>
           <p style={{fontSize:12,color:ts,marginBottom:16}}>{save?<span style={{fontWeight:700,color:featured?BRASS_ON_DARK:"var(--grn)"}}>{save} · </span>:null}{p.note}</p>
           {/* Tier differentiator. Without this the three cards list identical
               features, so the only variable is price — which is why monthly
               outsells yearly 12 to 1. Hairline rules, not a boxed container. */}
           {excl.length>0&&<div style={{borderTop:`1px solid ${featured?"rgba(195,166,113,.32)":"#dcd2be"}`,borderBottom:`1px solid ${featured?"rgba(195,166,113,.32)":"#dcd2be"}`,padding:"12px 0",margin:"0 0 16px",display:"flex",flexDirection:"column",gap:8}}>
-            <div style={{fontSize:9,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:brass}}>{p.key==="yearly"?"Only on the yearly plan":"Included"}</div>
+            <div style={{fontSize:9,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:brass}}>{p.key==="yearly"?L("Only on the yearly plan","Solo en el plan anual"):L("Included","Incluido")}</div>
             {excl.map(x=>(<div key={x} style={{display:"flex",gap:9,fontSize:12.5,color:ft,lineHeight:1.45}}><span style={{color:brass,fontWeight:700,flex:"none"}}>✦</span>{x}</div>))}
           </div>}
           {/* Features live in the shared band above — repeating them here is
               what made every card identical and pushed the CTAs off-screen. */}
           <div style={{flex:1,minHeight:8}}/>
-          <div style={{borderTop:featured?"1px solid rgba(240,237,229,.16)":"1px solid var(--bdr)",paddingTop:14,marginBottom:14,fontSize:12,color:ts}}>Total billed: <strong style={{color:tm}}>${p.total.toFixed(2)}</strong>{p.months>1?` for ${p.months} months`:" today"}</div>
+          <div style={{borderTop:featured?"1px solid rgba(240,237,229,.16)":"1px solid var(--bdr)",paddingTop:14,marginBottom:14,fontSize:12,color:ts}}>{L("Total billed: ","Total a pagar: ")}<strong style={{color:tm}}>${p.total.toFixed(2)}</strong>{p.months>1?L(` for ${p.months} months`,` por ${p.months} meses`):L(" today"," hoy")}</div>
           {planCardButton(p)}
         </div>);
       })}
     </div>}
     {!session?.user&&<div style={{textAlign:"center",marginTop:28,fontSize:13,color:"var(--t3)"}}>
-      No account yet?{" "}<span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600}} onClick={()=>onNavigate("register-talent")}>Create a free account →</span>
+      {L("No account yet?","¿Aún no tienes cuenta?")}{" "}<span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600}} onClick={()=>onNavigate("register-talent")}>{L("Create a free account →","Crea una cuenta gratis →")}</span>
     </div>}
     {/* Social proof (Demo 1) — same section as the public pricing page, so
         logged-in free actors on the plan picker see it too. */}
@@ -10903,7 +10911,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
             <h4 className="site-footer-heading">{t('footer.talent')}</h4>
             <L to="register-talent">{t('footer.createProfile')}</L>
             <L to="search">{t('footer.browse')}</L>
-            <a className="site-footer-link" href="/casting-calls/new-york" onClick={e=>{e.preventDefault();openNycLanding(onNavigate);}}>Casting Calls in NYC</a>
+            <a className="site-footer-link" href="/casting-calls/new-york" onClick={e=>{e.preventDefault();openNycLanding(onNavigate);}}><Lx en="Casting Calls in NYC" es="Convocatorias en NYC"/></a>
             <L to="actor-toolkit">{t('footer.actorToolkit')}</L>
             <L to="manager-mode">{t('footer.managerMode')}</L>
             <L to="first-frame">First Frame</L>
@@ -10912,9 +10920,9 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           {/* Owner 2026-11-26 (footer-fixes-demo): own Directories column so the columns end level (7/5/5/6). */}
           <div className="sf-col sf-dirs">
             <h4 className="site-footer-heading">{t('footer.directories')}</h4>
-            <L to="agency-directory">Agencies Directory</L>
-            <L to="casting-directory">Casting Directory</L>
-            <L to="school-directory">School Directory</L>
+            <L to="agency-directory"><Lx en="Agencies Directory" es="Directorio de agencias"/></L>
+            <L to="casting-directory"><Lx en="Casting Directory" es="Directorio de casting"/></L>
+            <L to="school-directory"><Lx en="School Directory" es="Directorio de escuelas"/></L>
             <L to="events">{t('footer.events')}</L>
             <L to="resources">{t('footer.resources')}</L>
           </div>
@@ -13515,12 +13523,18 @@ const PSP_CSS=`
 // Representative examples with illustrative stock headshots (see Terms §20),
 // styled to match the landing-page testimonial cards. Replace with real,
 // verified member quotes + photos when available.
+const PSP_TESTIMONIALS_ES=[
+  {q:"Postulé un martes y el viernes ya tenía un mensaje de callback del director de casting. Saber que cada postulación de verdad se ve cambió cómo uso mi semana.",r:"Actriz · Nueva York",chip:"Callback esa semana"},
+  {q:"El Slate Video dejó que un director de casting me escuchara antes de la audición. Mi tarjeta con QR circuló en un rodaje y se convirtió en dos audiciones más.",r:"Actor · Nueva York, NY",chip:"Consiguió un comercial"},
+  {q:"Sin agente, no hay problema. Encuentro papeles que me quedan, postulo en un par de toques y Manager Mode me dice qué mejorar. Es como tener un coach en el bolsillo.",r:"Actriz · Brooklyn, NY",chip:"Actriz en activo"},
+];
 const PSP_TESTIMONIALS=[
   {q:"I submitted on a Tuesday and had a callback message from the casting director by Friday. Knowing every submission actually gets seen changed how I use my week.",n:"Marian Ellery",r:"Actor · New York",chip:"Callback that week",img:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=160&q=80",pos:"center 25%"},
   {q:"The Slate Video let a CD hear me before the room. My QR business card got passed around at a shoot and turned into two more auditions.",n:"Jorge Medina",r:"Actor · New York, NY",chip:"Booked a commercial",img:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=80",pos:"center 20%"},
   {q:"No agent, no problem. I find roles that fit, apply in a couple of taps, and Manager Mode nudges me on what to fix next. It feels like having a coach in my pocket.",n:"Sofia Marchetti",r:"Actor · Brooklyn, NY",chip:"Working actor",img:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=80",pos:"center 20%"},
 ];
 function PricingSocialProof({onViewCasting}){
+  const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=React.useState([]);
   React.useEffect(()=>{
     let alive=true;
@@ -13545,23 +13559,23 @@ function PricingSocialProof({onViewCasting}){
     <div className="psp-cast" key={(c.id||i)+"-"+i} role="button" tabIndex={0}
       onClick={()=>onViewCasting&&onViewCasting(c)}
       onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onViewCasting&&onViewCasting(c);}}}>
-      {c.type&&<div className="psp-ty">{c.type}</div>}
+      {c.type&&<div className="psp-ty">{translateCastingType(c.type,lng)}</div>}
       <div className="psp-ttl">{c.title}</div>
       {c.location&&<div className="psp-loc"><Ico n="map-pin" s={13}/>{c.location}</div>}
-      <div className="psp-row">{shortPay(c.pay)?<span className="psp-pay">{shortPay(c.pay)}</span>:<span/>}<span className="psp-go">View →</span></div>
+      <div className="psp-row">{shortPay(c.pay)?<span className="psp-pay">{shortPay(c.pay)}</span>:<span/>}<span className="psp-go">{L("View →","Ver →")}</span></div>
     </div>
   );
   return(
     <div className="psp-wrap">
       <style>{PSP_CSS}</style>
-      <h2 className="psp-h">See what's casting on CastSlate.</h2>
-      <p className="psp-sub">These roles are open on CastSlate today — go Premium and submit to all of them.</p>
+      <h2 className="psp-h">{L("See what's casting on CastSlate.","Mira lo que está en casting en CastSlate.")}</h2>
+      <p className="psp-sub">{L("These roles are open on CastSlate today — go Premium and submit to all of them.","Estos papeles están abiertos hoy en CastSlate. Hazte Premium y postula a todos.")}</p>
       <div className="psp-mq"><div className="psp-track">{loop.map(castCard)}</div></div>
-      <div className="psp-mini">What members say</div>
+      <div className="psp-mini">{L("What members say","Lo que dicen los miembros")}</div>
       <div className="psp-tgrid">
-        {PSP_TESTIMONIALS.map((t,i)=>(
+        {PSP_TESTIMONIALS.map((t0,i)=>{const t=lng==="es"?{...t0,...PSP_TESTIMONIALS_ES[i]}:t0;return(
           <div className="psp-tcard" key={i}>
-            <span className="psp-fb"><Ico n="check" s={13}/> User feedback</span>
+            <span className="psp-fb"><Ico n="check" s={13}/> {L("User feedback","Opinión de usuario")}</span>
             <p className="psp-q">"{t.q}"</p>
             <div className="psp-who">
               <img className="psp-av" src={t.img} style={{objectPosition:t.pos}} alt="" loading="lazy"/>
@@ -13569,20 +13583,20 @@ function PricingSocialProof({onViewCasting}){
             </div>
             {t.chip&&<span className="psp-chip"><Ico n="check" s={13}/> {t.chip}</span>}
           </div>
-        ))}
+        );})}
       </div>
       <div className="psp-stats">
-        <div className="psp-stat"><div className="psp-n">Every</div><div className="psp-l">submission built to get a real look</div></div>
-        <div className="psp-stat"><div className="psp-n">Fresh</div><div className="psp-l">new castings added often</div></div>
-        <div className="psp-stat"><div className="psp-n">$0</div><div className="psp-l">to start — upgrade only when ready</div></div>
-        <div className="psp-stat"><div className="psp-n">No</div><div className="psp-l">agent required to get booked</div></div>
+        {L([["Every","submission built to get a real look"],["Fresh","new castings added often"],["$0","to start — upgrade only when ready"],["No","agent required to get booked"]],
+           [["Cada","postulación pensada para recibir una revisión real"],["Nuevos","castings agregados seguido"],["$0","para empezar: mejora solo cuando quieras"],["Sin","agente necesario para conseguir papeles"]]).map(([n,l])=>
+          <div key={n} className="psp-stat"><div className="psp-n">{n}</div><div className="psp-l">{l}</div></div>)}
       </div>
-      <p className="psp-join">Join actors building their profiles on CastSlate.</p>
+      <p className="psp-join">{L("Join actors building their profiles on CastSlate.","Únete a los actores que crean su perfil en CastSlate.")}</p>
     </div>
   );
 }
 
 function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
+  const L=useL();
   const t=useT();
   const vpw=useViewportWidth();
   const isMobile=vpw<768;
@@ -13645,7 +13659,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
             <div>
               <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
                 <span style={{background:"var(--acc)",color:"#fff",fontSize:10,fontWeight:800,letterSpacing:1.2,padding:"3px 10px",borderRadius:100,whiteSpace:"nowrap"}}>PREMIUM</span>
-                <h3 style={{fontSize:17,fontWeight:800,margin:0,color:"var(--t1)"}}>You're already a Premium member.</h3>
+                <h3 style={{fontSize:17,fontWeight:800,margin:0,color:"var(--t1)"}}><Lx en="You're already a Premium member." es="Ya eres miembro Premium."/></h3>
               </div>
               <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:"5px 28px"}}>
                 <div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Current plan:</span> {currentPlanInfo.label}</div>
@@ -13657,8 +13671,8 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
               {isMonthlyPlan&&!renewalExpired&&<p style={{fontSize:12,color:"var(--t3)",marginTop:10,marginBottom:0}}>On Monthly? Upgrade to 6-month or yearly below to lock in a lower rate.</p>}
             </div>
             <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-start",flexShrink:0}}>
-              <button className="btn-p btn-sm" onClick={()=>onNavigate("account-settings")}>Manage Membership</button>
-              <button className="btn-s btn-sm" onClick={()=>onNavigate("my-profile")}>View Premium Features</button>
+              <button className="btn-p btn-sm" onClick={()=>onNavigate("account-settings")}><Lx en="Manage Membership" es="Administrar membresía"/></button>
+              <button className="btn-s btn-sm" onClick={()=>onNavigate("my-profile")}><Lx en="View Premium Features" es="Ver funciones Premium"/></button>
             </div>
           </div>
         </div>
@@ -13679,7 +13693,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
               <div style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:40,color:"var(--t1)",letterSpacing:-1.5,lineHeight:1}}>$0</div>
             </div>
             <div style={{flex:1}}>
-              {[t('pricing.freeLabel')+' account','1 headshot','First submission free','Basic actor profile','Browse all castings'].map(f=>feat(f,"var(--grn)"))}
+              {L([t('pricing.freeLabel')+' account','1 headshot','First submission free','Basic actor profile','Browse all castings'],['Cuenta gratis','1 headshot','Primera postulación gratis','Perfil de actor básico','Acceso a todos los castings']).map(f=>feat(f,"var(--grn)"))}
             </div>
             <button style={{...btnOutline,marginTop:24}} onClick={()=>onNavigate("register-talent")}>{t('pricing.getStartedFree')}</button>
           </div>
@@ -13698,20 +13712,20 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
                   cheapest way in. Terms are chosen on /membership, so this card
                   only needs the lowest honest number plus what it renews at. */}
               <div style={{display:"flex",alignItems:"baseline",gap:7,flexWrap:"wrap"}}>
-                <div style={{fontSize:15,fontWeight:700,color:"var(--t3)"}}>from</div>
+                <div style={{fontSize:15,fontWeight:700,color:"var(--t3)"}}><Lx en="from" es="desde"/></div>
                 <div style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:40,color:"var(--acc)",letterSpacing:-1.5,lineHeight:1}}>${MEMBERSHIP_PLANS.yearly.monthly.toFixed(2)}</div>
-                <div style={{fontSize:13,color:"var(--t3)"}}>/month</div>
+                <div style={{fontSize:13,color:"var(--t3)"}}><Lx en="/month" es="/mes"/></div>
               </div>
-              <div style={{fontSize:12,color:"var(--t3)",marginTop:5}}>${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} billed once a year — and ${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} every year after</div>
+              <div style={{fontSize:12,color:"var(--t3)",marginTop:5}}>{L(`$${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} billed once a year — and $${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} every year after`,`$${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} una vez al año, y $${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} cada año después`)}</div>
               {/* Pennies-a-day reframe: trivial-expense reference point. */}
-              <div style={{fontSize:12.5,fontWeight:700,color:"var(--grn)",marginTop:8}}>≈ {Math.round(MEMBERSHIP_PLANS.yearly.total/365*100)}¢ a day — less than one subway swipe to your career</div>
-              <div style={{fontSize:11.5,color:"var(--t3)",marginTop:7}}>Prefer monthly? ${MEMBERSHIP_PLANS.monthly.monthly.toFixed(2)}/month, flat — no introductory rate that goes up.</div>
+              <div style={{fontSize:12.5,fontWeight:700,color:"var(--grn)",marginTop:8}}>≈ {Math.round(MEMBERSHIP_PLANS.yearly.total/365*100)}¢ {L("a day — less than one subway swipe to your career","al día, menos que un viaje en metro para tu carrera")}</div>
+              <div style={{fontSize:11.5,color:"var(--t3)",marginTop:7}}>{L(`Prefer monthly? $${MEMBERSHIP_PLANS.monthly.monthly.toFixed(2)}/month, flat — no introductory rate that goes up.`,`¿Prefieres mensual? $${MEMBERSHIP_PLANS.monthly.monthly.toFixed(2)}/mes, fijo, sin precio de entrada que suba después.`)}</div>
             </div>
             <div style={{flex:1}}>
-              {['Unlimited media uploads','Unlimited photos, videos & Cast Me As',t('pricing.unlimitedLabel')+' submissions','Actor Slate Video — 7-sec intro','Actor Business Card with QR code','Mailing postcard & agent promo card','Manager Mode monthly career check-ins','Monthly industry events in New York & LA','Talent Agency & Manager Directory — 650+ in LA, Beverly Hills & NYC','Casting Companies Directory — 131 active casting offices','Acting & Film School Directory — 351 schools & film programs'].map(f=>feat(f,"var(--acc)"))}
+              {L(['Unlimited media uploads','Unlimited photos, videos & Cast Me As',t('pricing.unlimitedLabel')+' submissions','Actor Slate Video — 7-sec intro','Actor Business Card with QR code','Mailing postcard & agent promo card','Manager Mode monthly career check-ins','Monthly industry events in New York & LA','Talent Agency & Manager Directory — 650+ in LA, Beverly Hills & NYC','Casting Companies Directory — 131 active casting offices','Acting & Film School Directory — 351 schools & film programs'],['Archivos ilimitados','Fotos, videos y Cast Me As ilimitados','Postulaciones ilimitadas','Actor Slate Video: presentación de 7 segundos','Tarjeta de presentación de actor con código QR','Postal por correo y tarjeta para agentes','Manager Mode: seguimiento mensual de tu carrera','Eventos mensuales de la industria en Nueva York y LA','Directorio de agencias y mánagers: más de 650 en LA, Beverly Hills y NYC','Directorio de empresas de casting: 131 oficinas activas','Directorio de escuelas de actuación y cine: 351 escuelas y programas']).map(f=>feat(f,"var(--acc)"))}
             </div>
             {isPremium
-              ?<button className="btn-teal" style={{width:"100%",height:44,borderRadius:10,marginTop:24}} onClick={()=>onNavigate("membership")}>Manage Plan <Tri/></button>
+              ?<button className="btn-teal" style={{width:"100%",height:44,borderRadius:10,marginTop:24}} onClick={()=>onNavigate("membership")}>{L("Manage Plan","Administrar plan")} <Tri/></button>
               :<button className="btn-teal" style={{width:"100%",height:44,borderRadius:10,marginTop:24}} onClick={()=>onNavigate("membership")}>{t('pricing.getPremium')}</button>}
           </div>
 
@@ -13727,7 +13741,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
               <div style={{fontSize:12,color:"var(--t3)",marginTop:5}}>{t('pricing.toCreate')}</div>
             </div>
             <div style={{flex:1}}>
-              {[t('pricing.freeLabel')+' account creation','Verified creators can post castings','Swipe-based talent review','Advanced talent filters'].map(f=>feat(f,"var(--grn)"))}
+              {L([t('pricing.freeLabel')+' account creation','Verified creators can post castings','Swipe-based talent review','Advanced talent filters'],['Creación de cuenta gratis','Los creadores verificados pueden publicar castings','Revisión de talento deslizando','Filtros de talento avanzados']).map(f=>feat(f,"var(--grn)"))}
               <div style={{fontSize:11,color:"var(--t3)",marginTop:14,lineHeight:1.6}}>{t('pricing.postingFees')}</div>
             </div>
             <button style={{...btnOutline,marginTop:24}} onClick={()=>onNavigate("register-cd")}>{t('pricing.createCD')}</button>
@@ -13747,22 +13761,22 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           <div style={{display:"grid",gridTemplateColumns:isMobile?"2fr 1fr 1fr":"1fr 1fr 1fr",gap:isMobile?4:8,padding:"8px 0",borderBottom:"2px solid var(--bdr)",fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"var(--t3)"}}>
             <span>{t('pricing.feature')}</span><span style={{textAlign:"center"}}>{t('pricing.freeLabel')}</span><span style={{textAlign:"center",color:"var(--acc)"}}>Premium</span>
           </div>
-          {featureRow("Casting submissions",String(FREE_PLAN.submissionsTotal)+" (first one free)",t('pricing.unlimitedLabel'))}
-          {featureRow("Headshots","1","Unlimited")}
-          {featureRow("Photos & videos","no","Unlimited")}
-          {featureRow("Browse castings","yes","yes")}
-          {featureRow("Basic actor profile","yes","yes")}
-          {featureRow("Premium profile features","no","yes")}
-          {featureRow("Profile improvement suggestions","no","yes")}
-          {featureRow("Actor Slate Video","no","yes")}
-          {featureRow("Actor Business Card (with QR code)","no","yes")}
-          {featureRow("Mailing postcard & agent promo card","no","yes")}
-          {featureRow("Manager Mode","no","yes")}
-          {featureRow("Monthly industry events (New York & LA)","1 per city","All")}
-          {featureRow("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","no","yes")}
-          {featureRow("Casting Companies Directory (131 active casting offices)","no","yes")}
-          {featureRow("Acting & Film School Directory (351 schools & film programs)","2 schools","All 351")}
-          {featureRow("Price",t('pricing.freeLabel'),PREMIUM_PRICE)}
+          {featureRow(L("Casting submissions","Postulaciones a castings"),String(FREE_PLAN.submissionsTotal)+L(" (first one free)"," (la primera gratis)"),t('pricing.unlimitedLabel'))}
+          {featureRow(L("Headshots","Headshots"),"1",L("Unlimited","Ilimitados"))}
+          {featureRow(L("Photos & videos","Fotos y videos"),"no",L("Unlimited","Ilimitados"))}
+          {featureRow(L("Browse castings","Ver castings"),"yes","yes")}
+          {featureRow(L("Basic actor profile","Perfil de actor básico"),"yes","yes")}
+          {featureRow(L("Premium profile features","Funciones de perfil Premium"),"no","yes")}
+          {featureRow(L("Profile improvement suggestions","Sugerencias para mejorar tu perfil"),"no","yes")}
+          {featureRow(L("Actor Slate Video","Actor Slate Video"),"no","yes")}
+          {featureRow(L("Actor Business Card (with QR code)","Tarjeta de presentación de actor (con código QR)"),"no","yes")}
+          {featureRow(L("Mailing postcard & agent promo card","Postal por correo y tarjeta para agentes"),"no","yes")}
+          {featureRow(L("Manager Mode","Manager Mode"),"no","yes")}
+          {featureRow(L("Monthly industry events (New York & LA)","Eventos mensuales de la industria (Nueva York y LA)"),L("1 per city","1 por ciudad"),L("All","Todos"))}
+          {featureRow(L("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","Directorio de agencias y mánagers (más de 650, LA, Beverly Hills y NYC)"),"no","yes")}
+          {featureRow(L("Casting Companies Directory (131 active casting offices)","Directorio de empresas de casting (131 oficinas activas)"),"no","yes")}
+          {featureRow(L("Acting & Film School Directory (351 schools & film programs)","Directorio de escuelas de actuación y cine (351 escuelas y programas)"),L("2 schools","2 escuelas"),L("All 351","Las 351"))}
+          {featureRow(L("Price","Precio"),t('pricing.freeLabel'),L(PREMIUM_PRICE,"desde $10.75/mes"))}
         </div>
       </div>
 
@@ -16586,6 +16600,7 @@ function readApplyResume(){
 function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,myProfile,session,autoApplyRole,onAutoApplyConsumed,inSheet=false,onOpenCasting,backKey,focusRole=null}){
   const t=useT();
   const {lang}=useLanguage();
+  const L=useL();
   // onBack pops history, so it lands wherever the reader came from — the plan
   // picker and the landing page both open castings. Labelling every one of them
   // "Back to castings" told the reader the button did something it does not.
@@ -17078,7 +17093,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
   return(<div className={"page"+(slidingOut?" cs-slide-out-vw":backIn?" cs-slide-in-vw":"")} style={{maxWidth:1080}}>
     <div style={{display:"flex",justifyContent:inSheet?"flex-end":"space-between",alignItems:"center",gap:10,marginBottom:20,flexWrap:"wrap"}}>
       {!inSheet&&<button className="btn-s btn-sm" onClick={onBack}>{backLabel}</button>}
-      <button className="btn-s btn-sm" onClick={()=>setShowReport(true)} style={{color:"var(--t3)",fontSize:11}} title="Report this casting"><Ico n="flag" s={22}/> Report</button>
+      <button className="btn-s btn-sm" onClick={()=>setShowReport(true)} style={{color:"var(--t3)",fontSize:11}} title="Report this casting"><Ico n="flag" s={22}/> <Lx en="Report" es="Reportar"/></button>
     </div>
 
     <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
@@ -17100,8 +17115,8 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
         <span style={{display:"flex",gap:3}}><span style={{width:16,height:6,borderRadius:3,background:"#E5533C"}}/><span style={{width:16,height:6,borderRadius:3,background:"#E5533C"}}/><span style={{width:16,height:6,borderRadius:3,background:"#E5533C"}}/></span>
 Free submission used
       </div>
-      <h2 style={{color:"var(--t1)",fontSize:22,fontWeight:800,letterSpacing:-.5,lineHeight:1.15,margin:"0 0 8px"}}>Don't let this one get away.</h2>
-      <p style={{color:"var(--t2)",fontSize:13.5,lineHeight:1.55,margin:"0 0 18px"}}>You've used your one free submission. The role you were about to apply to is still open:</p>
+      <h2 style={{color:"var(--t1)",fontSize:22,fontWeight:800,letterSpacing:-.5,lineHeight:1.15,margin:"0 0 8px"}}><Lx en="Don't let this one get away." es="No dejes escapar esta oportunidad."/></h2>
+      <p style={{color:"var(--t2)",fontSize:13.5,lineHeight:1.55,margin:"0 0 18px"}}><Lx en="You've used your one free submission. The role you were about to apply to is still open:" es="Ya usaste tu única postulación gratis. El papel al que ibas a postular sigue abierto:"/></p>
       <div style={{display:"flex",gap:13,alignItems:"center",background:"var(--s2)",border:"1px solid var(--bdr)",borderRadius:13,padding:13,marginBottom:16}}>
         <span style={{width:52,height:52,borderRadius:10,flexShrink:0,background:"linear-gradient(135deg,#5CA092,#3B6F65)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff"}}><Ico n="star" s={24}/></span>
         <div style={{minWidth:0}}>
@@ -17111,7 +17126,7 @@ Free submission used
         <span style={{marginLeft:"auto",color:"#E29A3A",flexShrink:0,lineHeight:0}}><Ico n="lock" s={18}/></span>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:8,color:"#98630F",background:"rgba(236,148,42,.09)",fontSize:12.5,fontWeight:600,padding:"9px 11px",borderRadius:9,margin:"0 0 16px"}}>
-        <Ico n="clock" s={16}/><span>Free accounts get one submission. Premium is unlimited — starting now.</span>
+        <Ico n="clock" s={16}/><span><Lx en="Free accounts get one submission. Premium is unlimited — starting now." es="Las cuentas gratis tienen una postulación. Con Premium son ilimitadas, desde ahora."/></span>
       </div>
       {/* CTA sells finishing THIS submission, not "Premium" in the abstract — the
           button names the casting the actor was just blocked from. */}
@@ -17125,7 +17140,7 @@ Free submission used
           submission and never apply (3-day submit rate 33.7% → 28.4%, Sep 2026). ── */}
     {isTalent&&!isPremium&&isLoggedIn&&usedCount>=FREE_PLAN.submissionsTotal&&<div style={{background:"var(--s2)",border:"1px solid var(--bdr)",borderRadius:10,padding:"12px 16px",marginBottom:20,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
       <span style={{fontSize:13,color:"var(--t2)"}}>Free Plan: <strong style={{color:usedCount>=FREE_PLAN.submissionsTotal?"#c0392b":"var(--t1)"}}>{Math.max(0,FREE_PLAN.submissionsTotal-usedCount)}</strong> of {FREE_PLAN.submissionsTotal} free submission remaining</span>
-      <button className="btn-s btn-sm btn-amber-hover" onClick={()=>onNavigate&&onNavigate("membership")}>Upgrade for Unlimited</button>
+      <button className="btn-s btn-sm btn-amber-hover" onClick={()=>onNavigate&&onNavigate("membership")}><Lx en="Upgrade for Unlimited" es="Mejora a ilimitado"/></button>
     </div>}
     {/* ── Save Casting / Send to a Friend — Backstage-style action row ── */}
     {(()=>{
@@ -17143,7 +17158,7 @@ Free submission used
             style={{display:"inline-flex",alignItems:"center",gap:5,background:"none",border:"none",padding:"10px 0",cursor:savingCasting?"not-allowed":"pointer",fontSize:13,color:isSaved?"var(--acc)":"var(--t2)",fontFamily:"inherit",fontWeight:500,transition:"color .15s"}}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill={isSaved?"currentColor":"none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            {savingCasting?"Saving…":isSaved?"Saved Casting":"Save Casting"}
+            {savingCasting?L("Saving…","Guardando…"):isSaved?L("Saved Casting","Casting guardado"):L("Save Casting","Guardar casting")}
           </button>}
           <div ref={sendMenuRef} style={{position:"relative"}}>
             <button
@@ -17151,7 +17166,7 @@ Free submission used
               style={{display:"inline-flex",alignItems:"center",gap:5,background:"none",border:"none",padding:"10px 0",cursor:"pointer",fontSize:13,color:"var(--t2)",fontFamily:"inherit",fontWeight:500,transition:"color .15s"}}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              Send to a Friend
+              <Lx en="Send to a Friend" es="Enviar a un amigo"/>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{marginLeft:1,transition:"transform .15s",transform:showSendMenu?"rotate(180deg)":"rotate(0deg)"}}><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             {showSendMenu&&<div style={{position:"absolute",top:"calc(100% + 6px)",left:0,minWidth:160,background:"var(--bg)",border:"1px solid var(--bdr)",borderRadius:10,boxShadow:"0 4px 20px rgba(0,0,0,0.14)",zIndex:200,overflow:"hidden"}}>
@@ -17163,7 +17178,7 @@ Free submission used
                 onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                Email Friend
+                <Lx en="Email Friend" es="Enviar por correo"/>
               </a>
               {isDbCasting&&casting?.slug&&<button
                 onClick={()=>{const url=`${window.location.origin}/casting/${encodeURIComponent(casting.slug)}`;try{navigator.clipboard.writeText(url).then(()=>{setCopyLinkOk(true);setTimeout(()=>setCopyLinkOk(false),2200);});}catch(_){}finally{setShowSendMenu(false);}}}
@@ -17172,7 +17187,7 @@ Free submission used
                 onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                {copyLinkOk?"Link Copied":"Copy Link"}
+                {copyLinkOk?L("Link Copied","Enlace copiado"):L("Copy Link","Copiar enlace")}
               </button>}
             </div>}
           </div>
@@ -17227,14 +17242,14 @@ Free submission used
             };
             return(
               <span className="cs-share">
-                <span className="cs-share-pre">Share:</span>
+                <span className="cs-share-pre"><Lx en="Share:" es="Compartir:"/></span>
                 <a className="cs-share-btn fb" href={fbHref} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook" onClick={e=>openShare(e,fbHref,"fb")}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3V22.5H14V12.5h3.3l.4-4z"/></svg>
-                  <span className="cs-share-lbl">Share</span>
+                  <span className="cs-share-lbl"><Lx en="Share" es="Compartir"/></span>
                 </a>
                 <a className="cs-share-btn x" href={xHref} target="_blank" rel="noopener noreferrer" aria-label="Post on X" onClick={e=>openShare(e,xHref,"x")}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.5h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.5h7.6l5.2 6.9 6.1-6.9zm-1.3 19.4h2L6.5 3.6H4.3l13.3 17.3z"/></svg>
-                  <span className="cs-share-lbl">Post</span>
+                  <span className="cs-share-lbl"><Lx en="Post" es="Publicar"/></span>
                 </a>
                 {fbSharePreview&&<BodyPortal>
                   <div className="fbsp-dim" onClick={()=>setFbSharePreview(false)}/>
@@ -17242,9 +17257,9 @@ Free submission used
                     <div className="fbsp-grab"/>
                     <div className="fbsp-top">
                       <span className="fbsp-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3V22.5H14V12.5h3.3l.4-4z"/></svg></span>
-                      <h3>Share on Facebook</h3>
+                      <h3><Lx en="Share on Facebook" es="Compartir en Facebook"/></h3>
                     </div>
-                    <p className="fbsp-sub">This is how your post will look. The casting card is attached automatically.</p>
+                    <p className="fbsp-sub"><Lx en="This is how your post will look. The casting card is attached automatically." es="Así se verá tu publicación. La tarjeta del casting se adjunta automáticamente."/></p>
                     <div className="fbsp-post">
                       <div className="fbsp-img" style={{backgroundImage:`url("${previewImg}")`}} role="img" aria-label={`${c.title} casting card`}/>
                       <div className="fbsp-meta">
@@ -17257,7 +17272,7 @@ Free submission used
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3V22.5H14V12.5h3.3l.4-4z"/></svg>
                       Continue to Facebook
                     </button>
-                    <button className="fbsp-cancel" onClick={()=>setFbSharePreview(false)}>Cancel</button>
+                    <button className="fbsp-cancel" onClick={()=>setFbSharePreview(false)}><Lx en="Cancel" es="Cancelar"/></button>
                   </div>
                 </BodyPortal>}
               </span>);
@@ -17283,7 +17298,7 @@ Free submission used
       if(!who&&!crew)return <div style={{marginBottom:getCastingImages(c).length?28:16}}/>;
       return(
         <section style={{margin:`18px 0 ${getCastingImages(c).length?28:16}px`}}>
-          <div className="section-label" style={{marginBottom:8}}>Company Details</div>
+          <div className="section-label" style={{marginBottom:8}}><Lx en="Company Details" es="Datos de la empresa"/></div>
           {who&&<div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
             <p style={{color:"var(--t1)",fontSize:15,margin:0,fontWeight:600}}>{who}</p>
             {badges}
@@ -17293,8 +17308,8 @@ Free submission used
     })()}
 
     {(castingArchived||castingExpired)&&<div style={{display:"flex",alignItems:"center",gap:14,padding:"14px 18px",marginBottom:20,marginTop:-4,background:"rgba(192,57,43,0.06)",border:"1px solid rgba(192,57,43,0.3)",borderRadius:12}}>
-      {castingArchived&&<span className="cs-archived-stamp" style={{position:"static",transform:"rotate(-6deg)",fontSize:18,padding:"3px 13px 5px",opacity:1,flex:"none"}} aria-hidden="true">Archived</span>}
-      <div style={{fontSize:13,color:"#c0392b",fontWeight:600,lineHeight:1.5}}>{castingArchived?"This role has been filled and is no longer accepting submissions.":"This casting has expired and is no longer accepting applications."}</div>
+      {castingArchived&&<span className="cs-archived-stamp" style={{position:"static",transform:"rotate(-6deg)",fontSize:18,padding:"3px 13px 5px",opacity:1,flex:"none"}} aria-hidden="true"><Lx en="Archived" es="Archivado"/></span>}
+      <div style={{fontSize:13,color:"#c0392b",fontWeight:600,lineHeight:1.5}}>{castingArchived?L("This role has been filled and is no longer accepting submissions.","Este papel ya se cubrió y no acepta más postulaciones."):L("This casting has expired and is no longer accepting applications.","Este casting venció y ya no acepta postulaciones.")}</div>
     </div>}
 
     {/* The still leads now: it sells the project before the paperwork. It used
@@ -17308,7 +17323,7 @@ Free submission used
         past tense once the casting has finished. */}
     {fmtCastingDate(c.deadline)&&<div className="cd-deadline-row">
       <span className={"cd-deadline"+(applicationsClosed?"":castingCountdownIsSoon(c)?" soon":"")}>
-        <Ico n="calendar-event" s={14}/>{applicationsClosed?"Closed ":"Closes "}{fmtCastingDate(c.deadline)}
+        <Ico n="calendar-event" s={14}/>{applicationsClosed?L("Closed ","Cerró el "):L("Closes ","Cierra el ")}{esCard(fmtCastingDate(c.deadline),lang)}
       </span>
     </div>}
 
@@ -17349,39 +17364,39 @@ Free submission used
               {/* A RATE, never a multi-day total: "up to $1,300" on a $50/day
                   job read as the fee. Totals live on each role row, labelled. */}
               {(()=>{const tr=roleTopRate(c.roles);return tr?<span className="cd-money">
-                <Ico n="coin" s={20}/><span className="lb">Paid roles up to</span><span className="vl">{fmtTopRate(tr)}</span>
+                <Ico n="coin" s={20}/><span className="lb"><Lx en="Paid roles up to" es="Papeles pagados hasta"/></span><span className="vl">{fmtTopRate(tr)}</span>
               </span>:null;})()}
-              <span className="cd-stat"><Ico n="masks-theater" s={20}/><span className="sub">{roleCount} {roleCount===1?"role":"roles"} {applicationsClosed?"listed":"open"}</span></span>
+              <span className="cd-stat"><Ico n="masks-theater" s={20}/><span className="sub">{roleCount} {L(roleCount===1?"role":"roles",roleCount===1?"papel":"papeles")} {applicationsClosed?L("listed","publicados"):L("open",roleCount===1?"abierto":"abiertos")}</span></span>
               {/* The countdown waits for the last few days — above that a number
                   teaches an actor nothing and just starts a clock on them. The
                   closing DATE is stated once, quietly, above this card; this is
                   the urgency, so it carries no date of its own. */}
               {applicationsClosed
-                ?<span className="cd-stat" style={{color:"#c0392b"}}><Ico n="calendar-event" s={20}/>Applications closed</span>
+                ?<span className="cd-stat" style={{color:"#c0392b"}}><Ico n="calendar-event" s={20}/><Lx en="Applications closed" es="Postulaciones cerradas"/></span>
                 :castingCountdownIsSoon(c)
                   ?<span style={{fontSize:14}}><CastingCountdown deadline={c.deadline} emoji={true} showDate={false}/></span>
                   :null}
             </div>
             <div className="cd-rows">
-              {fact("union","file-text",t('casting.union'),c.union)}
+              {fact("union","file-text",t('casting.union'),esCard(c.union,lang))}
               {fact("loc","map-pin",t('casting.location'),c.location)}
               {/* No DEADLINE row: the closing date is stated once, above this
                   card. It used to appear three times on this page — here, in the
                   countdown line, and under the Apply button. */}
-              {fact("nud",c.has_nudity?"alert-triangle":"circle-check","Nudity / Intimate content",
-                    c.has_nudity?"Yes — this project involves nudity or intimate content":"None",
+              {fact("nud",c.has_nudity?"alert-triangle":"circle-check",L("Nudity / Intimate content","Desnudos / contenido íntimo"),
+                    c.has_nudity?L("Yes — this project involves nudity or intimate content","Sí: este proyecto incluye desnudos o contenido íntimo"):L("None","Ninguno"),
                     false,c.has_nudity?"warn":"good")}
               {fact("pay","coin",t('casting.pay'),cdEmph(payText,"pay"),true)}
               {fact("shoots","movie",t('casting.shoots'),c.shoots)}
               {fact("reh","clock",t('casting.rehearsal'),c.rehearsal)}
               {fact("af","video",t('casting.auditionFormat'),c.auditionFormat||PV_MODE_LABEL[c.audition_mode],true)}
               {/* Who's making it — from the creator's project verification. */}
-              {fact("madeby",PV_PATHS[c.creator_path]?.icon||"movie","Made by",PV_PATHS[c.creator_path]?.seen,true)}
-              {fact("ww","calendar","Where & When",cdEmph(wwLine,"date"),true)}
+              {fact("madeby",PV_PATHS[c.creator_path]?.icon||"movie",L("Made by","Hecho por"),PV_PATHS[c.creator_path]?.seen,true)}
+              {fact("ww","calendar",L("Where & When","Dónde y cuándo"),cdEmph(esCard(wwLine,lang),"date"),true)}
               {/* The note is status, not an address - on the end of the
                   Where & When sentence it read as part of the location. */}
-              {fact("wwnote","clock","Schedule note",wwNote,true)}
-              {fact("scope","map-pin","Open to talent from",c.talent_scope,true)}
+              {fact("wwnote","clock",L("Schedule note","Nota de horario"),wwNote,true)}
+              {fact("scope","map-pin",L("Open to talent from","Abierto a talento de"),c.talent_scope,true)}
             </div>
             {c.casting_website_url&&<div style={{marginTop:16,paddingTop:16,borderTop:"1px solid var(--bdr)"}}>
               <a href={c.casting_website_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm" style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:13,textDecoration:"none"}}>
@@ -17390,29 +17405,29 @@ Free submission used
             </div>}
             {showTrust&&<div className="cd-trust">
               {verified&&<span style={{display:"inline-flex",alignItems:"center",gap:6}}><span style={{color:"#1d7b44"}}><Ico n="shield-check" s={22}/></span><span style={{color:"var(--t1)",fontWeight:600}}>Verified casting director</span></span>}
-              <span style={{display:"inline-flex",alignItems:"center",gap:6}}><span style={{color:"var(--t3)"}}><Ico n="eye" s={22}/></span>Reviews every submission personally</span>
+              <span style={{display:"inline-flex",alignItems:"center",gap:6}}><span style={{color:"var(--t3)"}}><Ico n="eye" s={22}/></span><Lx en="Reviews every submission personally" es="Revisa cada postulación personalmente"/></span>
               {bgChecked&&<span style={{display:"inline-flex",alignItems:"center",gap:6}}><span style={{color:"#1d7b44"}}><Ico n="check" s={24}/></span><span style={{color:"var(--t1)",fontWeight:600}}>Background-checked</span></span>}
             </div>}
           </div>
           {canApply&&<div className="cd-side">
-            <h3>Ready to apply?</h3>
+            <h3><Lx en="Ready to apply?" es="¿Listo para postular?"/></h3>
             {/* Count and top rate only: the closing date is stated once, above the card. */}
-            {(()=>{const tr=roleTopRate(c.roles);return <p className="cd-side-sum">{roleCount} {roleCount===1?"role":"roles"}{tr?<> · up to <b>{fmtTopRate(tr)}</b></>:null}</p>;})()}
+            {(()=>{const tr=roleTopRate(c.roles);return <p className="cd-side-sum">{roleCount} {L(roleCount===1?"role":"roles",roleCount===1?"papel":"papeles")}{tr?<> · {L("up to","hasta")} <b>{fmtTopRate(tr)}</b></>:null}</p>;})()}
             {(()=>{
               // Roles already submitted to are marked and can't be picked; with
               // nothing picked, Apply goes to the first role still open to them.
               const firstOpen=sortedRoles.findIndex((_,i)=>!applied.has(i));
               const idx=applyPickIdx===""?firstOpen:parseInt(applyPickIdx,10);
-              if(firstOpen<0)return <span className="role-applied big">Applied to every role<Ico n="check" s={16}/></span>;
+              if(firstOpen<0)return <span className="role-applied big"><Lx en="Applied to every role" es="Postulaste a todos los papeles"/><Ico n="check" s={16}/></span>;
               return(<>
                 <select className="select" value={applyPickIdx} onChange={e=>setApplyPickIdx(e.target.value)} style={{width:"100%"}}>
-                  <option value="">Select a role…</option>
+                  <option value=""><Lx en="Select a role…" es="Elige un papel…"/></option>
                   {sortedRoles.map((r,i)=><option key={i} value={i} disabled={applied.has(i)}>{applied.has(i)?"✓ ":""}{r.name}{r.type?` — ${r.type}`:""}{applied.has(i)?" (Applied)":""}</option>)}
                 </select>
                 {applied.has(idx)
-                  ?<span className="role-applied big">Applied<Ico n="check" s={16}/></span>
-                  :<button className="btn-teal apply-cta" onClick={()=>handleApply(sortedRoles[idx],idx)}>{"Apply now"}</button>}
-                {!applied.has(idx)&&<p className="cd-side-note">Your profile is sent with your application.</p>}
+                  ?<span className="role-applied big"><Lx en="Applied" es="Postulado"/><Ico n="check" s={16}/></span>
+                  :<button className="btn-teal apply-cta" onClick={()=>handleApply(sortedRoles[idx],idx)}>{L("Apply now","Postular ahora")}</button>}
+                {!applied.has(idx)&&<p className="cd-side-note"><Lx en="Your profile is sent with your application." es="Tu perfil se envía con tu postulación."/></p>}
               </>);
             })()}
             {/* The closing date is above the card, said once. */}
@@ -17424,7 +17439,7 @@ Free submission used
     <div className="cd-merged">
     {c.has_nudity&&<div style={{display:"flex",gap:12,padding:"14px 18px",marginBottom:24,background:"rgba(192,57,43,0.06)",border:"1px solid rgba(192,57,43,0.3)",borderRadius:12,alignItems:"flex-start"}}>
       <span style={{fontSize:18,lineHeight:1.2}}><Ico n="alert-triangle" s={22}/></span>
-      <div style={{fontSize:13,color:"var(--t2)",lineHeight:1.6}}><strong style={{color:"#c0392b"}}>Contains nudity / intimate content.</strong>{c.nudity_details?<> {c.nudity_details}</>:<> This project involves nudity or intimate scenes. Please make sure you're comfortable with this before applying.</>}</div>
+      <div style={{fontSize:13,color:"var(--t2)",lineHeight:1.6}}><strong style={{color:"#c0392b"}}>{L("Contains nudity / intimate content.","Incluye desnudos / contenido íntimo.")}</strong>{c.nudity_details?<> {c.nudity_details}</>:<> {L("This project involves nudity or intimate scenes. Please make sure you're comfortable with this before applying.","Este proyecto incluye desnudos o escenas íntimas. Asegúrate de sentirte cómodo con esto antes de postular.")}</>}</div>
     </div>}
 
     <section style={{marginBottom:40}}>
@@ -17440,7 +17455,7 @@ Free submission used
           {(!applicationsClosed&&(c.roles?.length||0)>1&&(c.roles?.length||0)<ROLE_BOARD_MIN)
             ?<><h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{t('casting.chooseRole')}</h2>
               <p style={{margin:"4px 0 0",fontSize:14.5,color:"var(--t2)"}}>{t('casting.chooseSub').replace('{n}',c.roles.length)}</p></>
-            :<h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{c.roles?.length||0} {(c.roles?.length||0)===1?t('search.role'):t('search.roles')} {applicationsClosed?"Listed":"Open"}</h2>}
+            :<h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{c.roles?.length||0} {(c.roles?.length||0)===1?t('search.role'):t('search.roles')} {applicationsClosed?L("Listed","publicados"):L("Open","abiertos")}</h2>}
         </div>
       </div>
       {(()=>{
@@ -17453,14 +17468,14 @@ Free submission used
         };
         const unitSfx=(u,long)=>u==="flat"?" flat":u==="week"?(long?" / week":"/wk"):u==="hour"?(long?" / hour":"/hr"):(long?" / day":"/day");
         const applyCtl=(r,i,hasInstructions,big,named)=>applicationsClosed
-          ? <span className="tag" style={{fontSize:12,fontWeight:700,padding:"8px 14px",background:"rgba(192,57,43,0.08)",color:"#c0392b",border:"1px solid rgba(192,57,43,0.25)"}}>{castingArchived?"Filled":"Applications closed"}</span>
+          ? <span className="tag" style={{fontSize:12,fontWeight:700,padding:"8px 14px",background:"rgba(192,57,43,0.08)",color:"#c0392b",border:"1px solid rgba(192,57,43,0.25)"}}>{castingArchived?L("Filled","Cubierto"):L("Applications closed","Postulaciones cerradas")}</span>
           : applied.has(i)
-            ? <span className={"role-applied"+(big?" big":"")}>{hasInstructions?"Audition Submitted":"Applied"}<Ico n="check" s={big?16:14}/></span>
+            ? <span className={"role-applied"+(big?" big":"")}>{hasInstructions?L("Audition Submitted","Audición enviada"):L("Applied","Postulado")}<Ico n="check" s={big?16:14}/></span>
             : big
               ? (named
                 ? <button className="btn-teal apply-cta apply-named" onClick={()=>handleApply(r,i)}>{t(hasInstructions?'casting.auditionFor':'casting.applyFor')} {r.name}<Tri/></button>
-                : <button className="btn-teal apply-cta" onClick={()=>handleApply(r,i)}>{hasInstructions?"Audition now":"Apply now"}</button>)
-              : <button className="btn-teal btn-sm" onClick={()=>handleApply(r,i)}>{hasInstructions?"Audition":"Apply"}</button>;
+                : <button className="btn-teal apply-cta" onClick={()=>handleApply(r,i)}>{hasInstructions?L("Audition now","Audicionar ahora"):L("Apply now","Postular ahora")}</button>)
+              : <button className="btn-teal btn-sm" onClick={()=>handleApply(r,i)}>{hasInstructions?L("Audition","Audicionar"):L("Apply","Postular")}</button>;
         const submitChips=(r,hasInstructions)=>{
           const media=Array.isArray(r.required_media)?r.required_media.filter(Boolean):[];
           const pre=prescreenLabel(r.prescreen);
@@ -17468,7 +17483,7 @@ Free submission used
           return(<>
             {media.map(m=><span key={m} className="badge badge-media"><Ico n={requiredMediaIcon(m)} s={17}/>{requiredMediaLabel(m)}</span>)}
             {pre&&<span className="badge badge-tape"><Ico n="video" s={17}/>First look: {pre}</span>}
-            {hasInstructions&&<span className="badge" style={{background:"rgba(99,60,180,0.1)",color:"var(--acc)",border:"1px solid rgba(99,60,180,0.25)"}}><Ico n="movie" s={18}/> Self-Tape Required</span>}
+            {hasInstructions&&<span className="badge" style={{background:"rgba(99,60,180,0.1)",color:"var(--acc)",border:"1px solid rgba(99,60,180,0.25)"}}><Ico n="movie" s={18}/> <Lx en="Self-Tape Required" es="Se requiere self-tape"/></span>}
           </>);
         };
         // Named for what they are — things that go with the role — rather than
@@ -17479,25 +17494,25 @@ Free submission used
           const pre=prescreenLabel(r.prescreen);
           if(!media.length&&!pre&&!hasInstructions)return null;
           return(<>
-            <div className="rl-lead">Goes with this role</div>
+            <div className="rl-lead"><Lx en="Goes with this role" es="Va con este papel"/></div>
             <div className="rl-pills">
               {media.map(m=><span key={m} className="badge badge-media"><Ico n={requiredMediaIcon(m)} s={17}/>{requiredMediaLabel(m)}</span>)}
               {pre&&<span className="badge badge-tape"><Ico n="video" s={17}/>{pre}</span>}
-              {!pre&&hasInstructions&&<span className="badge badge-tape"><Ico n="movie" s={17}/>Self-tape</span>}
+              {!pre&&hasInstructions&&<span className="badge badge-tape"><Ico n="movie" s={17}/><Lx en="Self-tape" es="Self-tape"/></span>}
             </div>
           </>);
         };
         const auditionBlock=(instr,hasInstructions)=>!hasInstructions?null:(
           <div style={{marginTop:14,background:"rgba(99,60,180,0.05)",border:"1px solid rgba(99,60,180,0.18)",borderRadius:10,padding:"16px 18px"}}>
-            <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:1.2,color:"var(--acc)",marginBottom:12}}>Audition Instructions</div>
+            <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:1.2,color:"var(--acc)",marginBottom:12}}><Lx en="Audition Instructions" es="Instrucciones de audición"/></div>
             {instr.sides_pdf_url&&<div style={{marginBottom:12}}>
-              <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",marginBottom:6,textTransform:"uppercase",letterSpacing:.8}}>Audition Sides</div>
+              <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",marginBottom:6,textTransform:"uppercase",letterSpacing:.8}}><Lx en="Audition Sides" es="Escenas de audición"/></div>
               <a href={instr.sides_pdf_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"10px 14px",borderRadius:8,border:"1px solid rgba(99,60,180,0.3)",background:"rgba(99,60,180,0.06)",color:"var(--acc)",fontWeight:700,fontSize:13,textDecoration:"none"}}>
                 <span style={{fontSize:18}}><Ico n="file-text" s={22}/></span> Open / Download Sides PDF
               </a>
             </div>}
             {instr.direction_notes&&<div style={{marginBottom:10}}>
-              <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",marginBottom:4,textTransform:"uppercase",letterSpacing:.8}}>Direction</div>
+              <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",marginBottom:4,textTransform:"uppercase",letterSpacing:.8}}><Lx en="Direction" es="Dirección"/></div>
               <p style={{fontSize:13,color:"var(--t1)",lineHeight:1.65,margin:0}}>{instr.direction_notes}</p>
             </div>}
             <div style={{display:"flex",gap:16,flexWrap:"wrap",marginTop:instr.direction_notes?8:0}}>
@@ -17547,7 +17562,7 @@ Free submission used
                 </div>
                 {r.desc&&<p style={{fontSize:13.5,color:"#41565b",lineHeight:1.75,marginBottom:15}}>{r.desc}</p>}
                 {(()=>{const chips=submitChips(r,hasInstructions);return chips?(<>
-                  <div style={{fontSize:10,fontWeight:800,letterSpacing:1.5,textTransform:"uppercase",color:"#8ba4a4",marginBottom:7}}>Submit with</div>
+                  <div style={{fontSize:10,fontWeight:800,letterSpacing:1.5,textTransform:"uppercase",color:"#8ba4a4",marginBottom:7}}><Lx en="Submit with" es="Envía con"/></div>
                   <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>{chips}</div></>):null;})()}
                 <div className="rb-actions">
                   {applyCtl(r,sel,hasInstructions)}
@@ -17615,7 +17630,7 @@ Free submission used
                 onKeyDown:(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}}}:{})}>
               {picking&&foldable&&<span className={"rl-radio"+(applied.has(i)?" done":"")} aria-hidden="true">{applied.has(i)&&<Ico n="check" s={13}/>}</span>}
               <div style={{minWidth:0}}>
-                {(r.type||appliedClosed)&&<div className="rl-kind">{r.type}{appliedClosed&&<span className="rl-ap-tag">✓ Submitted</span>}</div>}
+                {(r.type||appliedClosed)&&<div className="rl-kind">{r.type}{appliedClosed&&<span className="rl-ap-tag">✓ {L("Submitted","Enviado")}</span>}</div>}
                 <div className="rl-nm">{r.name}</div>
                 <div className="rl-mt">
                   {facets.map((f,fi)=>(<React.Fragment key={fi}>
@@ -17676,22 +17691,22 @@ Free submission used
         instead — ranked, not filtered, so a thin market still fills the row. */}
     {!isLoggedIn
       ?<section className="cfoot cfoot-join">
-        <h3>You've seen the roles. Now make it possible to submit.</h3>
+        <h3><Lx en="You've seen the roles. Now make it possible to submit." es="Ya viste los papeles. Ahora prepárate para postular."/></h3>
         <p className="cfoot-sub">A free profile takes about two minutes and lets you submit to this casting &mdash; and every other one on CastSlate.</p>
         <div className="cfoot-steps">
-          <div className="cfoot-step done"><div className="dot" aria-hidden="true">&#10003;</div><div className="lab">Found a role</div><div className="sm">You're here</div></div>
-          <div className="cfoot-step now"><div className="dot" aria-hidden="true">2</div><div className="lab">Create your profile</div><div className="sm">~2 min &middot; free</div></div>
-          <div className="cfoot-step"><div className="dot" aria-hidden="true">3</div><div className="lab">Submit</div><div className="sm">Reviewed one by one</div></div>
+          <div className="cfoot-step done"><div className="dot" aria-hidden="true">&#10003;</div><div className="lab"><Lx en="Found a role" es="Encontraste un papel"/></div><div className="sm"><Lx en="You're here" es="Estás aquí"/></div></div>
+          <div className="cfoot-step now"><div className="dot" aria-hidden="true">2</div><div className="lab"><Lx en="Create your profile" es="Crea tu perfil"/></div><div className="sm"><Lx en="~2 min · free" es="~2 min · gratis"/></div></div>
+          <div className="cfoot-step"><div className="dot" aria-hidden="true">3</div><div className="lab"><Lx en="Submit" es="Postula"/></div><div className="sm"><Lx en="Reviewed one by one" es="Revisado uno por uno"/></div></div>
         </div>
         <div className="cfoot-cta">
-          <button className="btn-teal" onClick={()=>onRequireAuth?.()}>Create my free profile</button>
-          <button className="btn-s btn-sm" onClick={()=>onNavigate("login")}>I already have one</button>
+          <button className="btn-teal" onClick={()=>onRequireAuth?.()}><Lx en="Create my free profile" es="Crear mi perfil gratis"/></button>
+          <button className="btn-s btn-sm" onClick={()=>onNavigate("login")}><Lx en="I already have one" es="Ya tengo uno"/></button>
         </div>
-        <div className="cfoot-foot"><b>Free to join</b></div>
+        <div className="cfoot-foot"><b><Lx en="Free to join" es="Gratis para unirse"/></b></div>
       </section>
       :simCastings.length>0&&<section className="cfoot cfoot-more">
         <div className="cfoot-more-hd">
-          <h3>More roles</h3>
+          <h3><Lx en="More roles" es="Más papeles"/></h3>
           <button className="cfoot-all" onClick={()=>onNavigate("search")}>Browse all castings <Tri/></button>
         </div>
         <div className="cfoot-grid">
@@ -17730,15 +17745,15 @@ Free submission used
         {applyOk?
           <div style={{textAlign:"center",padding:"32px 8px"}}>
             <div style={{width:72,height:72,borderRadius:"50%",background:"rgba(80,200,120,0.15)",color:"#27ae60",display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,fontWeight:800,margin:"0 auto 20px"}}><Ico n="check" s={24}/></div>
-            <h2 style={{marginBottom:8,fontSize:22}}>{(()=>{const rn=niceRoleName(applyRole.name);return rn&&rn.length<=26?`Submitted for ${rn}`:"Submission sent";})()}</h2>
-            <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.65}}>Your {videoNoteUrl?"audition":"submission"} for <strong>{applyRole.name}</strong> is with the casting director. They review every submission and will reach out if they want to see more.</p>
+            <h2 style={{marginBottom:8,fontSize:22}}>{(()=>{const rn=niceRoleName(applyRole.name);return rn&&rn.length<=26?L(`Submitted for ${rn}`,`Enviado para ${rn}`):L("Submission sent","Postulación enviada");})()}</h2>
+            <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.65}}>{L(<>Your {videoNoteUrl?"audition":"submission"} for <strong>{applyRole.name}</strong> is with the casting director. They review every submission and will reach out if they want to see more.</>,<>Tu {videoNoteUrl?"audición":"postulación"} para <strong>{applyRole.name}</strong> ya está con el director de casting. Revisa cada postulación y te contactará si quiere ver más.</>)}</p>
           </div>:
           <>
             <div style={{marginBottom:4,display:"flex",alignItems:"center",gap:8}}>
               <span style={{fontSize:20}}><Ico n="movie" s={22}/></span>
               {/* Project in the title, role on the card and the button (owner 2026-10-21):
                   the role name was in the title, the card, the placeholder AND the button. */}
-              <h2 style={{margin:0,fontSize:20,fontWeight:800}}>{videoNoteUrl?"Audition for":(c.title?"Submit to":"Submit for")} {c.title||applyRole.name}</h2>
+              <h2 style={{margin:0,fontSize:20,fontWeight:800}}>{videoNoteUrl?L("Audition for","Audición para"):(c.title?L("Submit to","Postular a"):L("Submit for","Postular para"))} {c.title||applyRole.name}</h2>
             </div>
             <p style={{color:"var(--t3)",fontSize:12,marginBottom:16}}>{c.title?(c.prod||"\u00a0"):[c.title,c.prod].filter(Boolean).join(" · ")}</p>
 
@@ -17761,7 +17776,7 @@ Free submission used
               const long=String(r.desc||"").length>150||story.length>170;
               const clamp=(lines)=>long&&!roleBriefOpen?{display:"-webkit-box",WebkitLineClamp:lines,WebkitBoxOrient:"vertical",overflow:"hidden"}:{};
               return <div style={{marginBottom:20}}>
-                <label className="label">The role</label>
+                <label className="label"><Lx en="The role" es="El papel"/></label>
                 <div style={{border:"1px solid var(--bdr)",background:"#fff",borderRadius:14,padding:"14px 16px"}}>
                   <div style={{fontSize:17,fontWeight:800,letterSpacing:-.3}}>{r.name}</div>
                   {(facets.length>0||pay)&&<div style={{display:"flex",gap:6,flexWrap:"wrap",margin:"8px 0 10px"}}>
@@ -17769,7 +17784,7 @@ Free submission used
                   </div>}
                   {r.desc&&<p style={{fontSize:14.5,lineHeight:1.6,color:"var(--t1)",margin:0,...clamp(2)}}>{r.desc}</p>}
                   {(story||shoots)&&<div style={{marginTop:12,paddingTop:12,borderTop:"1px dashed var(--bdr)",fontSize:13.5,lineHeight:1.55,color:"var(--t2)",...clamp(3)}}>
-                    <b style={{color:"var(--t1)"}}>The project:</b> <i>{c.title}</i>{c.type?`, ${String(c.type).toLowerCase()}`:""}.{story?` ${story}`:""}{story&&!/[.!?]$/.test(story)?".":""}{shoots?` ${shoots}.`:""}
+                    <b style={{color:"var(--t1)"}}>{L("The project:","El proyecto:")}</b> <i>{c.title}</i>{c.type?`, ${String(c.type).toLowerCase()}`:""}.{story?` ${story}`:""}{story&&!/[.!?]$/.test(story)?".":""}{shoots?` ${shoots}.`:""}
                   </div>}
                   {long&&<button type="button" onClick={()=>setRoleBriefOpen(v=>!v)} style={{background:"none",border:0,padding:0,marginTop:8,fontFamily:"inherit",fontSize:13,fontWeight:700,color:"var(--teal-dk)",cursor:"pointer",display:"inline-flex",alignItems:"center",gap:4}}>{roleBriefOpen?"Show less":"Read more"} <Ico n={roleBriefOpen?"chevron-up":"chevron-down"} s={14}/></button>}
                 </div>
@@ -17778,9 +17793,9 @@ Free submission used
 
             {/* Audition Instructions */}
             {hasInstr&&<div style={{background:"rgba(99,60,180,0.05)",border:"1px solid rgba(99,60,180,0.2)",borderRadius:12,padding:"14px 16px",marginBottom:20}}>
-              <div style={{fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:1.2,color:"var(--acc)",marginBottom:10}}>Audition Instructions</div>
+              <div style={{fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:1.2,color:"var(--acc)",marginBottom:10}}><Lx en="Audition Instructions" es="Instrucciones de audición"/></div>
               {instr.sides_pdf_url&&<div style={{marginBottom:10}}>
-                <div style={{fontSize:10,fontWeight:700,color:"var(--t3)",textTransform:"uppercase",letterSpacing:.8,marginBottom:5}}>Audition Sides</div>
+                <div style={{fontSize:10,fontWeight:700,color:"var(--t3)",textTransform:"uppercase",letterSpacing:.8,marginBottom:5}}><Lx en="Audition Sides" es="Escenas de audición"/></div>
                 <a href={instr.sides_pdf_url} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 12px",borderRadius:8,border:"1px solid rgba(99,60,180,0.3)",background:"rgba(99,60,180,0.06)",color:"var(--acc)",fontWeight:700,fontSize:12,textDecoration:"none"}}>
                   <span style={{fontSize:16}}><Ico n="file-text" s={22}/></span> Open / Download Sides PDF
                 </a>
@@ -17808,7 +17823,7 @@ Free submission used
             {isPremium&&<div className="form-group">
               <label className="label" style={{marginBottom:8,display:"flex",alignItems:"center",gap:6}}>
                 Your Audition Video
-                {!hasInstr&&<span style={{fontWeight:400,color:"var(--t3)",fontSize:11}}>(recommended)</span>}
+                {!hasInstr&&<span style={{fontWeight:400,color:"var(--t3)",fontSize:11}}><Lx en="(recommended)" es="(recomendado)"/></span>}
               </label>
               {videoNoteUrl?(
                 <div style={{background:"var(--s2)",borderRadius:12,padding:14}}>
@@ -17848,20 +17863,20 @@ Free submission used
                   {!allowRecord&&!allowUpload&&(!isPremium
                     ?<div style={{background:"rgba(99,60,180,0.05)",border:"1px solid rgba(99,60,180,0.25)",borderRadius:10,padding:"12px 14px"}}>
                       <div style={{fontSize:13,color:"var(--t2)",lineHeight:1.55,marginBottom:10}}><span style={{marginRight:6}}><Ico n="lock" s={22}/></span>Video auditions are a <strong style={{color:"var(--t1)"}}>Premium</strong> feature. Free members apply with a headshot below — upgrade to record or upload an audition video.</div>
-                      <button className="btn-p btn-sm" style={{fontSize:12}} onClick={()=>leaveApplyFor("membership")}>Upgrade to Premium</button>
+                      <button className="btn-p btn-sm" style={{fontSize:12}} onClick={()=>leaveApplyFor("membership")}><Lx en="Upgrade to Premium" es="Mejora a Premium"/></button>
                     </div>
-                    :<p style={{fontSize:13,color:"var(--t3)"}}>No submission format available.</p>)}
+                    :<p style={{fontSize:13,color:"var(--t3)"}}><Lx en="No submission format available." es="No hay formato de envío disponible."/></p>)}
                 </div>
               )}
             </div>}
 
             {/* Headshot selector */}
             <div className="form-group">
-              <label className="label">Your Headshot / Photo</label>
+              <label className="label"><Lx en="Your Headshot / Photo" es="Tu headshot / foto"/></label>
               {myPhotos.length===0?
                 <div style={{background:"rgba(232,144,42,0.07)",border:"1px solid rgba(232,144,42,0.35)",borderRadius:10,padding:16,textAlign:"center"}}>
                   <div style={{fontSize:13,color:"var(--t2)",lineHeight:1.55,marginBottom:12}}>A headshot is required to apply — it's the first thing the casting director sees. Add one to your profile, then come back to submit.</div>
-                  <button className="btn-p btn-sm" style={{fontSize:12}} onClick={()=>{try{window.dispatchEvent(new CustomEvent("sc:add-headshot"));}catch(_){}}}>Add a headshot</button>
+                  <button className="btn-p btn-sm" style={{fontSize:12}} onClick={()=>{try{window.dispatchEvent(new CustomEvent("sc:add-headshot"));}catch(_){}}}><Lx en="Add a headshot" es="Agregar un headshot"/></button>
                 </div>:
                 <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(80px,1fr))",gap:8}}>
                   {myPhotos.map((u,pi)=>
@@ -17874,20 +17889,20 @@ Free submission used
 
             {/* Cover note — optional, secondary */}
             <div className="form-group" style={{marginBottom:0}}>
-              <label className="label">{t('search.coverNote')} <span style={{fontWeight:400,color:"var(--t3)",fontSize:11}}>(2 sentences max)</span></label>
-              <textarea className="textarea" placeholder="One thing about this role you connect with." value={coverNote} onChange={e=>{const v=e.target.value;setCoverNote(v);writeApplyDraft(casting.id,applyRole,v);}}/>
-              {draftRestored&&coverNote&&<div style={{fontSize:12,color:"var(--t3)",marginTop:6}}>Draft restored — your note was saved.</div>}
+              <label className="label">{t('search.coverNote')} <span style={{fontWeight:400,color:"var(--t3)",fontSize:11}}><Lx en="(2 sentences max)" es="(máx. 2 oraciones)"/></span></label>
+              <textarea className="textarea" placeholder={L("One thing about this role you connect with.","Algo de este papel con lo que conectas.")} value={coverNote} onChange={e=>{const v=e.target.value;setCoverNote(v);writeApplyDraft(casting.id,applyRole,v);}}/>
+              {draftRestored&&coverNote&&<div style={{fontSize:12,color:"var(--t3)",marginTop:6}}><Lx en="Draft restored — your note was saved." es="Borrador recuperado: tu nota se guardó."/></div>}
             </div>
             {!isPremium&&<div style={{display:"flex",alignItems:"center",gap:10,justifyContent:"space-between",flexWrap:"wrap",marginTop:16,padding:"11px 14px",border:"1px dashed var(--bdr)",borderRadius:10,fontSize:13.5,color:"var(--t2)"}}>
-              <span style={{display:"flex",alignItems:"flex-start",gap:6,flex:"1 1 260px",minWidth:0,lineHeight:1.45}}><span style={{flexShrink:0,marginTop:1}}><Ico n="video" s={16}/></span><span><strong style={{fontWeight:700,color:"var(--t1)"}}>Premium members can add a self-tape here</strong> — so the casting director sees you act, not just your headshot.</span></span>
-              <button type="button" onClick={()=>leaveApplyFor("membership")} style={{background:"none",border:0,padding:0,fontFamily:"inherit",fontSize:13.5,fontWeight:700,color:"var(--teal-dk)",cursor:"pointer",whiteSpace:"nowrap"}}>Learn more ▸</button>
+              <span style={{display:"flex",alignItems:"flex-start",gap:6,flex:"1 1 260px",minWidth:0,lineHeight:1.45}}><span style={{flexShrink:0,marginTop:1}}><Ico n="video" s={16}/></span><span>{L(<><strong style={{fontWeight:700,color:"var(--t1)"}}>Premium members can add a self-tape here</strong> — so the casting director sees you act, not just your headshot.</>,<><strong style={{fontWeight:700,color:"var(--t1)"}}>Los miembros Premium pueden agregar un self-tape aquí</strong>, para que el director de casting te vea actuar, no solo tu headshot.</>)}</span></span>
+              <button type="button" onClick={()=>leaveApplyFor("membership")} style={{background:"none",border:0,padding:0,fontFamily:"inherit",fontSize:13.5,fontWeight:700,color:"var(--teal-dk)",cursor:"pointer",whiteSpace:"nowrap"}}>{L("Learn more ▸","Más información ▸")}</button>
             </div>}
 
             <div style={{display:"flex",gap:12,marginTop:20}}>
-              <button className="btn-teal" style={{flex:1,opacity:myPhotos.length===0?0.5:1}} onClick={submitApp} disabled={submitting||myPhotos.length===0}>{submitting?"Submitting…":myPhotos.length===0?"Add a headshot to apply":(()=>{
+              <button className="btn-teal" style={{flex:1,opacity:myPhotos.length===0?0.5:1}} onClick={submitApp} disabled={submitting||myPhotos.length===0}>{submitting?L("Submitting…","Enviando…"):myPhotos.length===0?L("Add a headshot to apply","Agrega un headshot para postular"):(()=>{
                 // Free members send a headshot + note, so "audition" only when a video is attached.
                 const rn=niceRoleName(applyRole.name);const who=rn&&rn.length<=26?rn:"this role";
-                return <>{videoNoteUrl?`Submit my audition for ${who}`:`Submit for ${who}`} <Tri/></>;})()}</button>
+                return <>{videoNoteUrl?L(`Submit my audition for ${who}`,`Enviar mi audición para ${who}`):L(`Submit for ${who}`,`Postular para ${who}`)} <Tri/></>;})()}</button>
               <button className="btn-s" onClick={()=>setApplyRole(null)} disabled={submitting}>{t('cancel')}</button>
             </div>
           </>
@@ -21576,7 +21591,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
       <div className={"cs-sheet-dim"+(sheetClosing?" closing":"")} onClick={closeSheet} aria-hidden="true"/>
       <div ref={sheetElRef} className={"cs-sheet"+(sheetClosing?" closing":"")} role="dialog" aria-modal="true">
         <div className="cs-sheet-bar">
-          <button className="cs-sheet-x" onClick={closeSheet} aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>Close</button>
+          <button className="cs-sheet-x" onClick={closeSheet} aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg><Lx en="Close" es="Cerrar"/></button>
         </div>
         {(isLoggedIn||sheetCasting.featured===true)
           ? <CastingDetailPage key={sheetCasting.id} casting={sheetCasting} onBack={closeSheet} onNavigate={(p)=>{setSheetCasting(null);onNavigate(p);}} isLoggedIn={isLoggedIn} onRequireAuth={onRequireAuth} myProfile={myProfile} session={session} inSheet={true} autoApplyRole={sheetRole} onAutoApplyConsumed={()=>setSheetRole(null)} focusRole={sheetFocus} onOpenCasting={(sc)=>{const full=allCastings.find(x=>String(x.id)===String(sc.id));if(full){openSheet(full,null,{replace:true});}else{setSheetCasting(null);onNavigate("search");}}}/>
@@ -28635,6 +28650,7 @@ function StatusInfoTip({status,label,color="var(--t2)",width=300}){
 //     that an older post does NOT mean the role is filled. Used on Browse cards,
 //     the featured slider, and the casting detail page.
 function LiveCastingBadge({text="Casting now — apply today",infoColor="#0F6E56"}){
+  if(text==="Casting now — apply today"&&useLanguage().lang==="es")text="En casting ahora: postula hoy";
   return(<span style={{display:"inline-flex",alignItems:"center",gap:6}}>
     <span className="cs-live-badge"><span className="cs-live-dot"><span className="core"/></span>{text}</span>
     <InfoTip color={infoColor} width={300} label="Why this casting is still active">
