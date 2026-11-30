@@ -18923,10 +18923,10 @@ function MakePageYoursCard({profile,onNavigate}){
     </div></div>
   </div>);
   return(<div className="card" style={{padding:24,marginBottom:16}}>
-    <h3 style={{fontSize:16,fontWeight:700,margin:0}}>Make your page yours <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
-    <p style={{fontSize:14,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Turn your page into your personal actor website, at your own name.</p>
+    <h3 style={{fontSize:16,fontWeight:700,margin:0}}>Make your website yours <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
+    <p style={{fontSize:14,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Turn it into your personal actor website, at your own name.</p>
     <div className="mpy-cmp">
-      <div className="mpy-col"><div className="mpy-k">Your page now</div>{mini(false)}</div>
+      <div className="mpy-col"><div className="mpy-k">Your website now</div>{mini(false)}</div>
       <div className="mpy-arrow" aria-hidden="true">▸</div>
       <div className="mpy-col"><div className="mpy-k p">With Premium</div>{mini(true)}</div>
     </div>
@@ -19060,7 +19060,7 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
     {row===undefined?<div className="cdm-note">Loading…</div>:!row?(<div className="cdm-empty">
       {/* Compact row (owner 2026-11-29): text left, a domain-sized box + Connect right. */}
       <div className="cdm-empty-tx">
-        <p style={{fontSize:13.5,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Optional: open your page at your own name, like <b>ninaross.com</b>.</p>
+        <p style={{fontSize:13.5,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Optional: open your website at your own name, like <b>ninaross.com</b>.</p>
         {/* Two steps (owner 2026-11-29): buy first, then come back and connect. */}
         <ol className="cdm-steps">
           <li>Buy your name at <a href="https://www.godaddy.com/domainsearch/find" target="_blank" rel="noopener noreferrer">GoDaddy</a> or <a href="https://www.namecheap.com/domains/" target="_blank" rel="noopener noreferrer">Namecheap</a>, usually about $10 a year.</li>
@@ -19121,7 +19121,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
   if(!isPremium)return(<div className="card" style={{padding:24,marginBottom:16}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
       <div style={{minWidth:0}}>
-        <h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your page look <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
+        <h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your website look <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
         <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Your page opens with a big headshot header. Premium lets you add a one-line description, show your social links, and pick a theme — Classic, Cinematic dark or Editorial — and an accent color.</p>
       </div>
       <button type="button" className="btn-teal" onClick={()=>onNavigate&&onNavigate("membership")} style={{padding:"10px 18px",fontSize:13}}>Unlock with Premium</button>
@@ -19130,10 +19130,10 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
   return(<div className="card" style={{padding:24,marginBottom:16}}>
     <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
       <div style={{minWidth:0}}>
-        <h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your page look <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
-        <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>How your public profile looks to casting and anyone you share it with.</p>
+        <h3 style={{fontSize:15,fontWeight:700,margin:0}}>Your website look <span className="badge" style={{background:"#FBF0DA",color:"#8A5A12",marginLeft:6,fontSize:10}}>Premium</span></h3>
+        <p style={{fontSize:13,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>How your website looks to casting and anyone you share it with.</p>
       </div>
-      {slug&&<a className="btn-s btn-sm" href={"/talent/"+encodeURIComponent(slug)} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>View my page <Tri/></a>}
+      {/* "View my page" removed (owner 2026-11-29): "View my website" above the tabs does the same. */}
     </div>
     <div className="plk-grid"><div className="plk-opts">
     {lab("Top of page")}
@@ -19219,7 +19219,7 @@ function PublicProfileButtons({slug,beforeOpen,domain}){
   };
   return(<>
     <button style={{background:"var(--s2)",color:"var(--t2)",border:"1px solid var(--bdr)",borderRadius:7,padding:"8px 14px",fontSize:12,fontWeight:600,cursor:"pointer",transition:"color .15s"}} onClick={copy}>
-      {copied?"Link copied!":"Copy Profile Link"}
+      {copied?"Link copied!":"Copy link"}
     </button>
     <button style={{background:"#111",color:"#fff",border:"1px solid #333",borderRadius:7,padding:"8px 18px",fontSize:13,fontWeight:700,cursor:"pointer",letterSpacing:"0.02em"}} onClick={async()=>{const url=domain?`https://www.${domain}`:`/talent/${encodeURIComponent(slug)}`;
       // Unsaved edits must be on the page the actor is about to look at. The tab
@@ -19228,7 +19228,7 @@ function PublicProfileButtons({slug,beforeOpen,domain}){
       const w=window.open("about:blank","_blank");
       const ok=await beforeOpen();
       if(!ok){if(w)w.close();return;}
-      if(w)w.location.href=url;else window.location.href=url;}}><Ico n="eye" s={22}/> View Public Profile <Tri/></button>
+      if(w)w.location.href=url;else window.location.href=url;}}><Ico n="eye" s={22}/> View my website <Tri/></button>
   </>);
 }
 
