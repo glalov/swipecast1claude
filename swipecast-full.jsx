@@ -6232,6 +6232,13 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .cs-member-foot a{color:var(--t3);text-decoration:none;}
 .cs-member-foot a b{color:var(--acc);}
 .cs-member-foot a:hover b{text-decoration:underline;text-underline-offset:3px;}
+.cs-member-site .site-footer,.cs-member-site .site-footer-spacer{display:none!important;}
+.cs-member-site .pp-uni{padding-bottom:40px;}
+html.pl-body-cinematic .cs-member-site{background:#171615;}
+html.pl-body-cinematic .cs-member-foot{color:#A8A39C;border-top-color:rgba(244,241,236,.14);}
+html.pl-body-cinematic .cs-member-foot a{color:#A8A39C;}
+html.pl-body-cinematic .cs-member-foot a b{color:#F4F1EC;}
+html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-card-end{display:flex;align-items:center;justify-content:center;background:#FFFFFF;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 /* Content is taken out of flow so the end card can never set the carousel height (the track
    pins every card to the tallest one; a tall end card stretched all casting cards, 2026-11-28). */
