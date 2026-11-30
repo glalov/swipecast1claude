@@ -3005,17 +3005,28 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-hero.pl-lay-cinematic .pl-hero-img{order:2;background:transparent;align-self:stretch;display:flex;align-items:center;}
 .pl-hero.pl-lay-cinematic .pl-hero-img img{box-shadow:0 30px 60px -20px rgba(0,0,0,.7);}
 .pl-hero.pl-lay-cinematic .pl-hero-txt{order:1;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0));}
-.pl-hero.pl-lay-cinematic .pl-hero-nm{color:#fff;font-family:'Fraunces',serif;font-weight:500;font-size:clamp(40px,6vw,76px);letter-spacing:-1.5px;}
+.pl-hero.pl-lay-cinematic .pl-hero-nm{color:#fff;font-family:'Fraunces',serif;font-weight:400;font-size:clamp(46px,6.6vw,88px);line-height:.95;letter-spacing:-2px;}
 .pl-hero.pl-lay-cinematic .pl-hero-line{color:rgba(255,255,255,.9);}
 .pl-hero.pl-lay-cinematic .pl-hero-meta,.pl-hero.pl-lay-cinematic .pl-pronouns{color:rgba(255,255,255,.75);}
 .pl-hero.pl-lay-cinematic .tag:not(.tag-acc){background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;}
 .pl-hero.pl-lay-cinematic .pl-btn.ghost{color:#fff;border-color:#fff;background:transparent;}
-/* Editorial: no card, name very large like a magazine cover, headshot on the right, rule underneath. */
-.pl-hero.pl-lay-editorial{background:transparent;border:0;border-radius:0;border-bottom:2px solid var(--t1);grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);padding-bottom:22px;margin-bottom:22px;}
-.pl-hero.pl-lay-editorial .pl-hero-img{order:2;background:transparent;}
-.pl-hero.pl-lay-editorial .pl-hero-txt{order:1;padding-left:0;}
-.pl-hero.pl-lay-editorial .pl-hero-nm{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(52px,8.5vw,118px);line-height:.92;letter-spacing:-3px;}
-.pl-hero.pl-lay-editorial .pl-hero-nm em{font-style:italic;color:var(--pl-acc-ink,var(--teal));}
+/* Editorial (matches demo): masthead, then headshot beside About + Selected credits. */
+.pl-ed{margin-bottom:12px;}
+.pl-ed-mast{padding:8px 0 22px;border-bottom:2px solid var(--t1);}
+.pl-ed-kick{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--pl-acc-ink,var(--teal));}
+.pl-hero-nm.pl-ed-nm{font-family:'Fraunces',serif!important;font-weight:400!important;font-size:clamp(56px,9.5vw,132px);line-height:.9;letter-spacing:-3px!important;margin:10px 0 16px;color:var(--t1);}
+.pl-ed-nm em{font-style:italic;color:var(--pl-acc-ink,var(--teal));}
+.pl-ed-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+.pl-ed-row .pl-hero-btns{margin-bottom:0;}
+.pl-ed-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;padding:28px 0 8px;align-items:start;}
+.pl-ed-body.solo{grid-template-columns:minmax(0,560px);}
+.pl-ed-img{cursor:zoom-in;}
+.pl-ed-img img{width:100%;height:auto;display:block;}
+.pl-ed-sh{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--pl-acc-ink,var(--teal));margin:0 0 10px;}
+.pl-ed-about{font-family:'Fraunces',serif;font-size:20px;line-height:1.5;color:var(--t2);margin:0 0 26px;}
+.pl-ed-cred>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--bdr);font-size:15px;}
+.pl-ed-cred b{color:var(--t1);}
+.pl-ed-cred span{color:var(--t3);text-align:right;}
 @media(max-width:767px){
   .pl-hero.pl-lay-cinematic{grid-template-columns:minmax(0,1fr);background:var(--s1);border-color:var(--bdr);}
   .pl-hero.pl-lay-cinematic .pl-hero-bgb{display:none;}
@@ -3027,10 +3038,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   .pl-hero.pl-lay-cinematic .pl-hero-meta,.pl-hero.pl-lay-cinematic .pl-pronouns{color:var(--t3);}
   .pl-hero.pl-lay-cinematic .tag:not(.tag-acc){background:var(--s2);border-color:transparent;color:var(--t2);}
   .pl-hero.pl-lay-cinematic .pl-btn.ghost{color:var(--pl-acc-ink,var(--teal));border-color:var(--pl-acc,var(--teal));}
-  .pl-hero.pl-lay-editorial{grid-template-columns:minmax(0,1fr);}
-  .pl-hero.pl-lay-editorial .pl-hero-img{order:2;}
-  .pl-hero.pl-lay-editorial .pl-hero-txt{order:1;padding:8px 0 18px;}
-  .pl-hero.pl-lay-editorial .pl-hero-nm{font-size:clamp(48px,15vw,72px);letter-spacing:-2px;}
+  .pl-hero-nm.pl-ed-nm{font-size:clamp(46px,15vw,72px);letter-spacing:-2px!important;}
+  .pl-ed-body{grid-template-columns:minmax(0,1fr);gap:24px;}
+  .pl-ed-about{font-size:18px;}
 }
 /* Layout thumbnails in My Profile */
 .pl-lay-sw{position:relative;display:block;width:100%;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);background:#F7F5F0;}
@@ -18268,6 +18278,41 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
       {/* Backstage-style showcase: equal 1fr/1fr columns so tiles are consistent portrait
           cards (3:4) that drive container height — headshot fills that same height. */}
       {useHero?<>
+        {look&&look.layout==="editorial"?(()=>{
+          // Editorial (owner 2026-11-29, matches demo website-layouts.html): full-width masthead with a
+          // very large name, then the headshot at its own shape beside About and Selected credits.
+          const nm=String(heroName||"").trim();const parts=nm.split(/\s+/);
+          const last=parts.length>1?parts.pop():"";const first=parts.join(" ");
+          const tl=look.tagline&&look.tagline.trim().toLowerCase()!==String(locationText||"").trim().toLowerCase()?look.tagline:"";
+          const bio=String(bioText||"").trim();const bioShort=bio.length>320?bio.slice(0,320).replace(/\s+\S*$/,"")+"…":bio;
+          const top=(dbCredits||[]).filter(c=>c&&c.production_title).slice(0,3);
+          return(<div className="pl-ed">
+            <div className="pl-ed-mast">
+              <div className="pl-ed-kick">{[talent.type||"Actor",unionText||"Non-Union"].filter(Boolean).join(" · ")}</div>
+              <h1 className="pl-hero-nm pl-ed-nm">{last?<>{first} <em>{last}</em></>:nm}</h1>
+              <div className="pl-ed-row">
+                <div style={{minWidth:0}}>
+                  {tl&&<p className="pl-hero-line">{tl}</p>}
+                  {pronounsOn()&&freshProfile?.pronouns&&<p className="pl-pronouns">{freshProfile.pronouns}</p>}
+                  {(locationText||agentOrRep)&&<p className="pl-hero-meta" style={{marginBottom:0}}>{[locationText,agentOrRep?"Rep: "+agentOrRep:""].filter(Boolean).join(" · ")}</p>}
+                </div>
+                <div className="pl-hero-btns">
+                  {firstVideoIdx>=0&&<button type="button" className="pl-btn" onClick={()=>openMedia(firstVideoIdx)}><Ico n="player-play" s={16}/> Watch reel</button>}
+                  {canMessage&&<button type="button" className="pl-btn ghost" onClick={heroMessage}>Message</button>}
+                  {isOwnProfile&&<button type="button" className="pl-btn ghost" onClick={()=>setOwnMsgNote(v=>!v)}>Message</button>}
+                </div>
+              </div>
+              {isOwnProfile&&ownMsgNote&&<p className="pl-own-note" role="status">This is the button casting directors use to message you. Nothing is sent from your own preview.</p>}
+            </div>
+            <div className={"pl-ed-body"+((bioShort||top.length)?"":" solo")}>
+              <div className="pl-ed-img" onClick={()=>openMedia(0)}><img src={freshHeadshot||talent.img} alt={heroName}/></div>
+              {(bioShort||top.length>0)&&<div className="pl-ed-side">
+                {bioShort&&<><div className="pl-ed-sh">About</div><p className="pl-ed-about">{bioShort}</p></>}
+                {top.length>0&&<><div className="pl-ed-sh">Selected credits</div><div className="pl-ed-cred">{top.map((c,i)=><div key={c.id||i}><b>{c.production_title}</b><span>{[c.role,c.category].filter(Boolean).join(" · ")}</span></div>)}</div></>}
+              </div>}
+            </div>
+          </div>);
+        })():
         <div className={"pl-hero pl-lay-"+((look&&look.layout)||"classic")}>
           {look&&look.layout==="cinematic"&&<img className="pl-hero-bgb" src={freshHeadshot||talent.img} alt="" aria-hidden="true"/>}
           <div className="pl-hero-img" onClick={()=>openMedia(0)}><img src={freshHeadshot||talent.img} alt={heroName}/></div>
@@ -18290,7 +18335,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
             </div>
             {isOwnProfile&&ownMsgNote&&<p className="pl-own-note" role="status">This is the button casting directors use to message you. Nothing is sent from your own preview.</p>}
           </div>
-        </div>
+        </div>}
         {hasShowcase&&<div className="pl-strip">
           {showcaseTiles.map((tile,i)=>(
             tile._tile==="video"
