@@ -6097,6 +6097,9 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 .cdm-row{display:flex;gap:10px;margin-top:16px;}
 .cdm-empty{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;}
 .cdm-empty-tx{flex:1 1 360px;min-width:0;}
+.cdm-steps{margin:8px 0 0;padding-left:20px;font-size:13px;color:var(--t2);line-height:1.55;}
+.cdm-steps li{margin:2px 0;}
+.cdm-steps a{color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px;}
 .cdm-empty .cdm-row{margin-top:0;flex:0 0 auto;}
 .cdm-empty .cdm-in{width:280px;flex:none;}
 .cdm-in{flex:1;min-width:0;height:44px;border:1.5px solid var(--bdr);border-radius:10px;padding:0 14px;font:500 15px 'DM Sans',sans-serif;color:var(--t1);background:#fff;}
@@ -19055,7 +19058,11 @@ function CustomDomainCard({profile,isPremium,onNavigate}){
       {/* Compact row (owner 2026-11-29): text left, a domain-sized box + Connect right. */}
       <div className="cdm-empty-tx">
         <p style={{fontSize:13.5,color:"var(--t2)",margin:"6px 0 0",lineHeight:1.5}}>Optional: open your page at your own name, like <b>ninaross.com</b>.</p>
-        <div className="cdm-note" style={{marginTop:6}}>A domain usually costs about $10, paid once a year. We walk you through it, about 5 minutes.</div>
+        {/* Two steps (owner 2026-11-29): buy first, then come back and connect. */}
+        <ol className="cdm-steps">
+          <li>Buy your name at <a href="https://www.godaddy.com/domainsearch/find" target="_blank" rel="noopener noreferrer">GoDaddy</a> or <a href="https://www.namecheap.com/domains/" target="_blank" rel="noopener noreferrer">Namecheap</a>, usually about $10 a year.</li>
+          <li>Come back, type it here and press Connect. We'll walk you through the rest, about 5 minutes.</li>
+        </ol>
       </div>
       <form className="cdm-row" onSubmit={e=>{e.preventDefault();if(input.trim())run("connect",{domain:input});}}>
         <input className="cdm-in" value={input} onChange={e=>setInput(e.target.value)} placeholder="yourname.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Your domain"/>
