@@ -6146,6 +6146,8 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
 @media (max-width:560px){.cdg-f{grid-template-columns:1fr auto;}.cdg-f .k{grid-column:1/-1;}.cdg-stuck{font-size:12px;}.cdg-b h2{font-size:23px;}}
 @media (max-width:700px){.cdm-empty .cdm-row{flex:1 1 100%;}.cdm-empty .cdm-in{flex:1;width:auto;}}
 @media (max-width:560px){.cdm-row{flex-direction:column;}.cdm-btn{justify-content:center;}}
+.mp-narrow{display:flex;flex-direction:column;width:100%;max-width:960px;margin-left:auto;margin-right:auto;min-width:0;}
+.mp-narrow-card{width:100%;max-width:960px;margin-left:auto;margin-right:auto;}
 .cs-member-site{min-height:100vh;display:flex;flex-direction:column;}
 .cs-member-site>main{flex:1;}
 .cs-member-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;width:100%;max-width:1100px;margin:0 auto;padding:22px 24px 30px;font-size:13px;color:var(--t3);border-top:1px solid var(--bdr);}
@@ -33943,7 +33945,8 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     </div>
 
     {/* ── PROFILE TAB ── */}
-    {tab==="profile"&&<>
+    {/* Editing tabs are capped at ~960px (owner 2026-11-29): full-width fields and one-line bios were hard to read. */}
+    {tab==="profile"&&<div className="mp-narrow">
       {/* Free members see one merged Premium card (owner 2026-11-29, demo free-merged.html v1);
           Premium members get the two working cards. */}
       {!isCD&&!isPremium&&<MakePageYoursCard profile={profile} onNavigate={onNavigate}/>}
@@ -34175,7 +34178,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
         </div>
       </>}
       <button className="btn-p" onClick={save} disabled={saving} style={{padding:"10px 22px",alignSelf:"center"}}>{saving?"Saving…":"Save Profile"}</button>
-    </>}
+    </div>}
 
     {/* ── PHOTOS TAB ── */}
     {tab==="photos"&&!isCD&&<>
@@ -34461,7 +34464,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     </>}
 
     {/* ── SKILLS TAB ── */}
-    {tab==="skills"&&!isCD&&<div className="card" style={{padding:24}}>
+    {tab==="skills"&&!isCD&&<div className="card mp-narrow-card" style={{padding:24}}>
       <h3 style={{fontSize:15,fontWeight:700,marginBottom:4}}>Skills</h3>
       <p style={{fontSize:12,color:"var(--t3)",marginBottom:12}}>Tap everything you can do on camera. Casting directors search by these, and they show on your public profile.</p>
       <input className="input" style={{marginBottom:10}} placeholder="Search skills — e.g. piano, fencing, tap" value={skillQ} onChange={e=>setSkillQ(e.target.value)}/>
@@ -34530,7 +34533,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     </>}
 
     {/* ── DISABILITIES TAB ── optional; profile_private, CDs-only via get_disabilities */}
-    {tab==="disabilities"&&!isCD&&<div className="card" style={{padding:24,marginBottom:16}}>
+    {tab==="disabilities"&&!isCD&&<div className="card mp-narrow-card" style={{padding:24,marginBottom:16}}>
       <h3 style={{fontSize:15,fontWeight:700,marginBottom:4}}>Disabilities <span style={{fontSize:10,fontWeight:800,letterSpacing:".8px",textTransform:"uppercase",padding:"2px 7px",borderRadius:99,background:"#E8E6F7",color:"#4A45A0",marginLeft:6,verticalAlign:"middle"}}>Casting directors only</span></h3>
       <p style={{fontSize:12.5,color:"var(--t3)",marginBottom:18,lineHeight:1.55}}>Completely optional. Adding this helps casting directors find you for authentic casting. It's never on your public profile — only signed-in casting directors can see it, and you can change or remove it any time.</p>
       <label className="label">Disability</label>
@@ -34652,7 +34655,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     </>}
 
     {/* ── SOCIAL LINKS TAB ── (Premium only) */}
-    {tab==="social"&&!isCD&&!isPremium&&<div className="card" style={{padding:24}}>
+    {tab==="social"&&!isCD&&!isPremium&&<div className="card mp-narrow-card" style={{padding:24}}>
       <div style={{textAlign:"center",padding:"32px 24px",border:"1.5px solid #33826A",borderRadius:10,background:"var(--s1)"}}>
         <span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:40,height:40,borderRadius:999,background:"#276551",color:"#fff",marginBottom:12}}><Ico n="link" s={19}/></span>
         <div style={{fontSize:9.5,fontWeight:800,letterSpacing:"0.07em",textTransform:"uppercase",color:"#fff",background:"#276551",padding:"3px 9px",borderRadius:999,display:"inline-block",marginBottom:10}}>Premium</div>
@@ -34660,7 +34663,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
         <button onClick={()=>onNavigate&&onNavigate("membership")} style={{background:"#33826A",color:"#fff",border:"none",padding:"9px 18px",borderRadius:8,fontWeight:700,fontSize:12.5,cursor:"pointer"}}>Upgrade to Premium — {PREMIUM_PRICE}</button>
       </div>
     </div>}
-    {tab==="social"&&!isCD&&isPremium&&<div className="card" style={{padding:24}}>
+    {tab==="social"&&!isCD&&isPremium&&<div className="card mp-narrow-card" style={{padding:24}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:4,flexWrap:"wrap",gap:8}}>
         <h3 style={{fontSize:15,fontWeight:700}}>Websites & Social Media</h3>
         {(()=>{const count=SOCIAL_LINK_FIELDS.filter(({key})=>(socialLinks[key]||"").trim()).length;return count>0&&<span style={{fontSize:12,color:"var(--t3)"}}>{count} social link{count!==1?"s":""} added</span>;})()}
@@ -34697,7 +34700,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     </div>}
 
     {/* ── CAST ME AS TAB ── */}
-    {tab==="cast-me-as"&&!isCD&&<div className="card" style={{padding:24}}>
+    {tab==="cast-me-as"&&!isCD&&<div className="card mp-narrow-card" style={{padding:24}}>
       <div style={{marginBottom:16}}>
         <h3 style={{fontSize:15,fontWeight:700,marginBottom:4}}>Cast Me As — Casting Fit DNA</h3>
         <p style={{fontSize:13,color:"var(--t3)",lineHeight:1.6}}>Choose the archetypes and energies you're best cast as. These appear as visual cards on your public profile so casting directors can instantly see your range. Free plan: up to {FREE_PLAN.castingTypes} types. Premium: unlimited types with mood clips and supporting photos.</p>
