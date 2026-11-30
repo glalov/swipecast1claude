@@ -3343,13 +3343,14 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 .nl-toast button{flex:none;border:0;background:none;color:#B8AEA2;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;margin-left:4px;}
 @keyframes nlToastIn{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
 @media (prefers-reduced-motion:reduce){.nl-toast{animation:none;}}
-.site-footer-heading{font-family:inherit;color:#D6D0C4;font-size:12px;font-weight:500;line-height:16.8px;letter-spacing:normal;text-transform:uppercase;margin:4px 0 16px;}
+/* Footer type (owner 2026-11-30, Raycast-style demo): white headings in normal case, dimmed links that light up on hover, roomier rows. */
+.site-footer-heading{font-family:inherit;color:#FFFFFF;font-size:15px;font-weight:600;line-height:20px;letter-spacing:.1px;text-transform:none;margin:4px 0 34px;}
 /* Apple-style hover (owner 2026-10-23): no slide, an underline appears under the words.
    width:fit-content keeps each link on its own line but limits the hover zone and the
    underline to the text itself, not the whole column. */
-.site-footer-link{display:block;width:fit-content;max-width:100%;color:#F3EBE0;font-size:14px;font-weight:500;line-height:24px;padding:0;cursor:pointer;font-family:inherit;text-decoration:none;text-underline-offset:3px;text-decoration-thickness:1px;}
+.site-footer-link{display:block;width:fit-content;max-width:100%;color:#A39C94;font-size:15px;font-weight:500;line-height:22px;letter-spacing:.2px;margin:0 0 15px;padding:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:color .15s ease;}
 a.site-footer-link{text-decoration:none;}
-.site-footer-link:hover,a.site-footer-link:hover{color:#F3EBE0;text-decoration:underline;}
+.site-footer-link:hover,a.site-footer-link:hover{color:#FFFFFF;text-decoration:none;}
 .nyc-guide{margin:48px 0 0;padding:32px 0 0;border-top:1px solid var(--bdr);min-width:0;}
 .nyc-guide h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(22px,2.4vw,28px);font-weight:700;color:var(--t1);margin:0 0 20px;line-height:1.2;}
 .nyc-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 36px;min-width:0;}
@@ -3411,13 +3412,13 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-plain-links{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center;justify-content:center;flex-basis:100%;}
 .site-footer-bottom-links span{cursor:pointer;transition:color .18s ease;}
 .site-footer-bottom-links span:hover{color:#F3EBE0;}
-.site-footer-plain-links a{color:#F3EBE0;font-weight:500;text-decoration:none;cursor:pointer;text-underline-offset:3px;text-decoration-thickness:1px;}
-.site-footer-plain-links a:hover{color:#F3EBE0;text-decoration:underline;}
+.site-footer-plain-links a{color:#8F887F;font-weight:500;letter-spacing:.2px;text-decoration:none;cursor:pointer;transition:color .15s ease;}
+.site-footer-plain-links a:hover{color:#F3EBE0;text-decoration:none;}
 /* Cookie Preferences + language switch, quiet version (owner 2026-10-23, demo A). The old
    gradient card and navy pill floated nonstop and were off-palette; now Cookie Preferences
    is one more text link and the language switch is a slim, still, outlined pill. */
-.site-footer-plain-links .footer-cookie-link{font:inherit;font-weight:500;color:#F3EBE0;background:none;border:0;padding:0;cursor:pointer;text-underline-offset:3px;text-decoration-thickness:1px;-webkit-tap-highlight-color:transparent;}
-.site-footer-plain-links .footer-cookie-link:hover{color:#F3EBE0;text-decoration:underline;}
+.site-footer-plain-links .footer-cookie-link{font:inherit;font-weight:500;letter-spacing:.2px;color:#8F887F;background:none;border:0;padding:0;cursor:pointer;transition:color .15s ease;-webkit-tap-highlight-color:transparent;}
+.site-footer-plain-links .footer-cookie-link:hover{color:#F3EBE0;text-decoration:none;}
 /* Your Privacy Choices + California's official privacy-options toggle icon (as on Sony Pictures). */
 .site-footer-plain-links a.footer-privacy-choices{display:inline-flex;align-items:center;gap:7px;}
 .site-footer-plain-links a.footer-privacy-choices svg{flex-shrink:0;width:38px;height:18px;}
@@ -3425,8 +3426,8 @@ a.site-footer-link{text-decoration:none;}
 .footer-lang-pill:hover{border-color:rgba(243,235,224,.4);color:#F3EBE0;}
 .footer-lang-pill svg{flex-shrink:0;width:14px;height:14px;}
 .footer-flag-es{position:relative;overflow:hidden;flex:0 0 auto;width:24px;height:17px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);background:linear-gradient(180deg,#c61f32 0 25%,#f4c13d 25% 75%,#c61f32 75% 100%);}
-.site-footer-plain-links .footer-lang-link{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:500;color:#F3EBE0;background:none;border:0;padding:0;cursor:pointer;text-underline-offset:3px;text-decoration-thickness:1px;-webkit-tap-highlight-color:transparent;}
-.site-footer-plain-links .footer-lang-link:hover{text-decoration:underline;}
+.site-footer-plain-links .footer-lang-link{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:500;letter-spacing:.2px;color:#8F887F;background:none;border:0;padding:0;cursor:pointer;transition:color .15s ease;-webkit-tap-highlight-color:transparent;}
+.site-footer-plain-links .footer-lang-link:hover{color:#F3EBE0;text-decoration:none;}
 .footer-lang-link svg{flex-shrink:0;width:15px;height:15px;}
 .footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}
 @media (max-width:600px){.footer-lang-sep{display:none;}}
@@ -3585,6 +3586,8 @@ a.site-footer-link{text-decoration:none;}
 }
 @media (max-width:520px){
   .site-footer-grid{grid-template-columns:1fr;gap:28px;}
+  .site-footer-heading{margin-bottom:20px;}
+  .site-footer-link{margin-bottom:12px;}
   /* Mobile: centered stack — Facebook, then © line, then Privacy/Terms/Contact,
      then the Cookie + language badges, all centered under one another. */
   .site-footer-brand .site-footer-social-row{justify-content:flex-start;}
