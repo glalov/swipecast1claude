@@ -3346,11 +3346,11 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 @keyframes nlToastIn{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
 @media (prefers-reduced-motion:reduce){.nl-toast{animation:none;}}
 /* Footer type (owner 2026-11-30, Raycast-style demo): white headings in normal case, dimmed links that light up on hover, roomier rows. */
-.site-footer-heading{font-family:inherit;color:#FFFFFF;font-size:15px;font-weight:600;line-height:20px;letter-spacing:.1px;text-transform:none;margin:4px 0 34px;}
+.site-footer-heading{font-family:inherit;color:#FFFFFF;font-size:15px;font-weight:600;line-height:20px;letter-spacing:.1px;text-transform:none;margin:4px 0 21px;}
 /* Apple-style hover (owner 2026-10-23): no slide, an underline appears under the words.
    width:fit-content keeps each link on its own line but limits the hover zone and the
    underline to the text itself, not the whole column. */
-.site-footer-link{display:block;width:fit-content;max-width:100%;color:#A39C94;font-size:15px;font-weight:500;line-height:22px;letter-spacing:.2px;margin:0 0 15px;padding:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:color .15s ease;}
+.site-footer-link{display:block;width:fit-content;max-width:100%;color:#A39C94;font-size:15px;font-weight:500;line-height:22px;letter-spacing:.2px;margin:0 0 11px;padding:0;cursor:pointer;font-family:inherit;text-decoration:none;transition:color .15s ease;}
 a.site-footer-link{text-decoration:none;}
 .site-footer-link:hover,a.site-footer-link:hover{color:#FFFFFF;text-decoration:none;}
 .nyc-guide{margin:48px 0 0;padding:32px 0 0;border-top:1px solid var(--bdr);min-width:0;}
