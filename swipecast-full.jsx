@@ -2998,6 +2998,57 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pl-sw-cinematic i:first-child{background:#171615;}.pl-sw-cinematic i:last-child{background:#262422;}
 .pl-sw-editorial i:first-child{background:#FFFFFF;}.pl-sw-editorial i:last-child{background:#F4F1EB;}
 @media(max-width:560px){.pl-pick{grid-template-columns:minmax(0,1fr);}.pl-pick-th{flex-direction:row;align-items:center;}.pl-pick-sw{width:64px;height:32px;flex:none;}}
+/* ── Hero layouts (2026-11-29). Faces are never cropped in any layout. ── */
+/* Cinematic: headshot at its own shape on the right, a blurred copy of it fills the width, text left in white. */
+.pl-hero.pl-lay-cinematic{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,44%);background:#111;border-color:#111;isolation:isolate;}
+.pl-hero.pl-lay-cinematic .pl-hero-bgb{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(34px) brightness(.5) saturate(1.1);z-index:-1;pointer-events:none;}
+.pl-hero.pl-lay-cinematic .pl-hero-img{order:2;background:transparent;align-self:stretch;display:flex;align-items:center;}
+.pl-hero.pl-lay-cinematic .pl-hero-img img{box-shadow:0 30px 60px -20px rgba(0,0,0,.7);}
+.pl-hero.pl-lay-cinematic .pl-hero-txt{order:1;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0));}
+.pl-hero.pl-lay-cinematic .pl-hero-nm{color:#fff;font-family:'Fraunces',serif;font-weight:500;font-size:clamp(40px,6vw,76px);letter-spacing:-1.5px;}
+.pl-hero.pl-lay-cinematic .pl-hero-line{color:rgba(255,255,255,.9);}
+.pl-hero.pl-lay-cinematic .pl-hero-meta,.pl-hero.pl-lay-cinematic .pl-pronouns{color:rgba(255,255,255,.75);}
+.pl-hero.pl-lay-cinematic .tag:not(.tag-acc){background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;}
+.pl-hero.pl-lay-cinematic .pl-btn.ghost{color:#fff;border-color:#fff;background:transparent;}
+/* Editorial: no card, name very large like a magazine cover, headshot on the right, rule underneath. */
+.pl-hero.pl-lay-editorial{background:transparent;border:0;border-radius:0;border-bottom:2px solid var(--t1);grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);padding-bottom:22px;margin-bottom:22px;}
+.pl-hero.pl-lay-editorial .pl-hero-img{order:2;background:transparent;}
+.pl-hero.pl-lay-editorial .pl-hero-txt{order:1;padding-left:0;}
+.pl-hero.pl-lay-editorial .pl-hero-nm{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(52px,8.5vw,118px);line-height:.92;letter-spacing:-3px;}
+.pl-hero.pl-lay-editorial .pl-hero-nm em{font-style:italic;color:var(--pl-acc-ink,var(--teal));}
+@media(max-width:767px){
+  .pl-hero.pl-lay-cinematic{grid-template-columns:minmax(0,1fr);background:var(--s1);border-color:var(--bdr);}
+  .pl-hero.pl-lay-cinematic .pl-hero-bgb{display:none;}
+  .pl-hero.pl-lay-cinematic .pl-hero-img{order:1;}
+  .pl-hero.pl-lay-cinematic .pl-hero-img img{box-shadow:none;}
+  .pl-hero.pl-lay-cinematic .pl-hero-txt{order:2;background:none;}
+  .pl-hero.pl-lay-cinematic .pl-hero-nm{color:var(--t1);font-size:clamp(36px,11vw,52px);}
+  .pl-hero.pl-lay-cinematic .pl-hero-line{color:var(--t2);}
+  .pl-hero.pl-lay-cinematic .pl-hero-meta,.pl-hero.pl-lay-cinematic .pl-pronouns{color:var(--t3);}
+  .pl-hero.pl-lay-cinematic .tag:not(.tag-acc){background:var(--s2);border-color:transparent;color:var(--t2);}
+  .pl-hero.pl-lay-cinematic .pl-btn.ghost{color:var(--pl-acc-ink,var(--teal));border-color:var(--pl-acc,var(--teal));}
+  .pl-hero.pl-lay-editorial{grid-template-columns:minmax(0,1fr);}
+  .pl-hero.pl-lay-editorial .pl-hero-img{order:2;}
+  .pl-hero.pl-lay-editorial .pl-hero-txt{order:1;padding:8px 0 18px;}
+  .pl-hero.pl-lay-editorial .pl-hero-nm{font-size:clamp(48px,15vw,72px);letter-spacing:-2px;}
+}
+/* Layout thumbnails in My Profile */
+.pl-lay-sw{position:relative;display:block;width:100%;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);background:#F7F5F0;}
+.pl-lay-sw b{position:absolute;display:block;background:#C9BBA3;border-radius:3px;}
+.pl-lay-sw i{position:absolute;display:block;height:4px;border-radius:2px;background:#B9AE9C;}
+.pl-lay-sw-classic b{left:6px;top:6px;bottom:6px;width:26px;}.pl-lay-sw-classic i{left:40px;top:14px;width:40%;}.pl-lay-sw-classic i+i{top:24px;width:28%;}
+.pl-lay-sw-cinematic{background:linear-gradient(90deg,#2a2622,#4a3f35);}.pl-lay-sw-cinematic b{right:10px;top:4px;bottom:4px;width:28px;background:#8a7a68;}.pl-lay-sw-cinematic i{left:8px;top:16px;width:38%;background:#E8E2D8;}.pl-lay-sw-cinematic i+i{top:26px;width:24%;}
+.pl-lay-sw-editorial{background:#fff;}.pl-lay-sw-editorial b{right:8px;top:6px;bottom:8px;width:22px;}.pl-lay-sw-editorial i{left:7px;top:10px;width:52%;height:9px;background:#3A322A;border-radius:2px;}.pl-lay-sw-editorial i+i{top:26px;width:44%;height:3px;}
+/* Live preview sketch variants */
+.plk-hero.plk-lay-cinematic{background:linear-gradient(90deg,#1d1a17,#3a312a);border-radius:8px;}
+.plk-hero.plk-lay-cinematic .plk-ph{order:2;}
+.plk-hero.plk-lay-cinematic .plk-htx{order:1;}
+.plk-hero.plk-lay-cinematic .plk-nm{color:#fff;}
+.plk-hero.plk-lay-cinematic .plk-meta,.plk-hero.plk-lay-cinematic .plk-line{color:rgba(255,255,255,.8);}
+.plk-hero.plk-lay-editorial{background:transparent;border-bottom:2px solid var(--t1);border-radius:0;}
+.plk-hero.plk-lay-editorial .plk-ph{order:2;}
+.plk-hero.plk-lay-editorial .plk-htx{order:1;}
+.plk-hero.plk-lay-editorial .plk-nm{font-family:'Fraunces',serif;font-weight:500;font-size:1.6em;line-height:.95;}
 .pl-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:var(--s1);border:1px solid var(--bdr);border-radius:18px;overflow:hidden;margin-bottom:10px;}
 .pl-hero-img{cursor:zoom-in;background:#111;}
 .pl-hero-img img{width:100%;height:auto;display:block;}
@@ -17941,9 +17992,12 @@ function PlaysChips({types}){
 const PL_THEMES=[["classic","Classic"],["cinematic","Cinematic dark"],["editorial","Editorial"]];
 const PL_ACCENTS={teal:"#33826A",navy:"#464A73",gold:"#C9A24A",terracotta:"#B4574B"};
 const PL_TAGLINE_MAX=90;
+// Hero layouts (owner 2026-11-29, demo custom-domain-demo/website-layouts.html). Rule for all three:
+// a face is never cropped (headshots keep their own shape; gallery tiles stay portrait).
+const PL_LAYOUTS=[["classic","Classic"],["cinematic","Cinematic"],["editorial","Editorial"]];
 function profileLook(p){
   const l=p&&p.profile_look&&typeof p.profile_look==="object"?p.profile_look:{};
-  return{hero:l.hero!==false,theme:PL_THEMES.some(t=>t[0]===l.theme)?l.theme:"classic",accent:PL_ACCENTS[l.accent]?l.accent:"teal",tagline:String(l.tagline||"").slice(0,PL_TAGLINE_MAX)};
+  return{hero:l.hero!==false,layout:PL_LAYOUTS.some(t=>t[0]===l.layout)?l.layout:"classic",theme:PL_THEMES.some(t=>t[0]===l.theme)?l.theme:"classic",accent:PL_ACCENTS[l.accent]?l.accent:"teal",tagline:String(l.tagline||"").slice(0,PL_TAGLINE_MAX)};
 }
 function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
   const vpw=useViewportWidth();
@@ -18214,14 +18268,15 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
       {/* Backstage-style showcase: equal 1fr/1fr columns so tiles are consistent portrait
           cards (3:4) that drive container height — headshot fills that same height. */}
       {useHero?<>
-        <div className="pl-hero">
+        <div className={"pl-hero pl-lay-"+((look&&look.layout)||"classic")}>
+          {look&&look.layout==="cinematic"&&<img className="pl-hero-bgb" src={freshHeadshot||talent.img} alt="" aria-hidden="true"/>}
           <div className="pl-hero-img" onClick={()=>openMedia(0)}><img src={freshHeadshot||talent.img} alt={heroName}/></div>
           <div className="pl-hero-txt">
             <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
               <span className="tag tag-acc" style={{fontSize:11}}>{unionText||"Non-Union"}</span>
               {talent.type&&<span className="tag" style={{fontSize:11}}>{talent.type}</span>}
             </div>
-            <h1 className="pl-hero-nm">{heroName}</h1>
+            <h1 className="pl-hero-nm">{look&&look.layout==="editorial"&&String(heroName||"").trim().includes(" ")?<>{String(heroName).trim().replace(/\s+\S+$/,"")} <em>{String(heroName).trim().split(/\s+/).pop()}</em></>:heroName}</h1>
             {look&&<div className="pl-nm-line" aria-hidden="true"/>}
             {pronounsOn()&&freshProfile?.pronouns&&<p className="pl-pronouns">{freshProfile.pronouns}</p>}
             {/* A one-liner that only repeats the location would show the city twice. */}
@@ -19139,6 +19194,10 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
     {lab("Top of page")}
     <div className="otrg-row">{[[true,"Hero header"],[false,"Photo grid"]].map(([v,l])=><button key={l} type="button" className={"otrg-chip"+(look.hero===v?" on":"")} onClick={()=>set("hero",v)}>{l}{v&&<span style={{marginLeft:7,fontSize:10,fontWeight:800,letterSpacing:".04em",textTransform:"uppercase",background:"#FBF0DA",color:"#8A5A12",borderRadius:99,padding:"2px 7px",verticalAlign:"1px"}}>Recommended</span>}</button>)}</div>
     <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{look.hero?<><b style={{color:"var(--t1)"}}>Recommended, it makes your page the most cinematic and stylish.</b> A large headshot at the top, next to your name, one-liner and buttons.</>:<>Your headshot and photos sit at the top in a grid, with your name and details underneath. Your theme and accent colour still apply.</>}</p>
+    {look.hero&&<>{lab("Layout")}
+    <div className="pl-pick">{PL_LAYOUTS.map(([k,l])=><button key={k} type="button" className={"pl-pick-th"+(look.layout===k?" on":"")} onClick={()=>set("layout",k)} aria-pressed={look.layout===k}>
+      <span className={"pl-lay-sw pl-lay-sw-"+k} aria-hidden="true"><b/><i/><i/></span>{l}</button>)}</div>
+    <p style={{fontSize:12.5,color:"var(--t3)",margin:"8px 0 0",lineHeight:1.5}}>{look.layout==="cinematic"?"Your headshot large beside your name, over a soft blurred backdrop of the same photo, like a film poster.":look.layout==="editorial"?"Your name set very large like a magazine cover, with your headshot beside it.":"Your headshot beside your name, one-liner and buttons."} Your headshot is never cropped.</p></>}
     {lab("One-line description")}
     <input className="input" value={look.tagline} maxLength={PL_TAGLINE_MAX} disabled={!look.hero} placeholder="e.g. Grounded dramatic lead · Los Angeles & New York" onChange={e=>set("tagline",e.target.value)} style={!look.hero?{background:"var(--s2)",color:"#A99C88"}:undefined}/>
     <div style={{display:"flex",justifyContent:"space-between",gap:14,fontSize:12,color:"var(--t3)",marginTop:6}}>{!look.hero?<span style={{color:"#8A5A12",fontWeight:700}}>Only shown with Hero header.</span>:<span>{hasHs?"Shown under your name in the hero header.":"Shows once you add a headshot."} No links, emails or phone numbers.</span>}<span>{look.tagline.length}/{PL_TAGLINE_MAX}</span></div>
@@ -19179,7 +19238,7 @@ function ProfileLookCard({profile,isPremium,onNavigate,extraPhotos=0,videoCount=
         <div className="plk-pvl"><span>Live preview</span><em>{dirty?"Not saved yet":"Your page"}</em></div>
         <div className={"plk-pv plk-"+(look.theme||"classic")}>
           {heroOn?<>
-            <div className="plk-hero">{head}<div className="plk-htx">
+            <div className={"plk-hero plk-lay-"+(look.layout||"classic")}>{head}<div className="plk-htx">
               <span className="plk-tg" style={{background:c,color:onFill}}>{union}</span>
               <p className="plk-nm">{name}</p><div className="plk-ln" style={{background:c}}/>
               {tl&&tl.toLowerCase()!==loc.trim().toLowerCase()&&<p className="plk-line">{tl}</p>}
