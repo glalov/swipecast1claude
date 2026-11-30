@@ -67,6 +67,32 @@ const useT = () => {
   const { lang } = useContext(LanguageContext);
   return (key) => (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || (TRANSLATIONS.en[key]) || key;
 };
+// Inline English/Spanish pairs (owner 2026-11-30: public pages in Spanish). English is always the
+// first argument and is what shows unless the visitor picked Español, so the English site is unchanged.
+//   const L=useL();  L("English","Español")   — for strings, arrays and attributes
+//   <Lx en="English" es="Español"/>            — for plain text inside JSX
+const useL=()=>{const {lang}=useContext(LanguageContext);return (en,es)=>(lang==='es'&&es!=null)?es:en;};
+function Lx({en,es}){const {lang}=useContext(LanguageContext);return (lang==='es'&&es!=null)?es:en;}
+const ES_MON={Jan:"ene",Feb:"feb",Mar:"mar",Apr:"abr",May:"may",Jun:"jun",Jul:"jul",Aug:"ago",Sep:"sep",Oct:"oct",Nov:"nov",Dec:"dic"};
+const ES_DAY={Monday:"lunes",Tuesday:"martes",Wednesday:"miércoles",Thursday:"jueves",Friday:"viernes",Saturday:"sábado",Sunday:"domingo"};
+const ES_WORD={Lead:"Protagonista",Supporting:"Secundario",Principal:"Principal",Featured:"Destacado",Background:"Extra","Series Regular":"Regular de serie",Recurring:"Recurrente","Guest Star":"Invitado especial","Co-Star":"Coprotagonista",Host:"Presentador",Role:"Papel",Male:"Hombre",Female:"Mujer","Non-binary":"No binario","Non-Binary":"No binario","Any gender":"Cualquier género","All genders":"Todos los géneros",Any:"Cualquiera","Non-Union":"Sin sindicato","Copy & credit":"Copia y crédito"};
+// Card labels built in English by the casting helpers (pay, posted, deadline, shoot dates),
+// shown in Spanish only when lang is "es". Casting titles and descriptions are left as written.
+function esCard(s,lang){
+  if(lang!=='es'||!s||typeof s!=='string')return s;
+  if(ES_WORD[s])return ES_WORD[s];
+  let x=s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:, (\d{4}))?/g,(m,mo,d,y)=>d+" "+ES_MON[mo]+(y?" "+y:""));
+  const R=[[/^Apply by (.+)$/,"Postula antes del $1"],[/^Accepting submissions$/,"Recibiendo postulaciones"],[/^Posted just now$/,"Publicado hace un momento"],[/^Posted 1 minute ago$/,"Publicado hace 1 minuto"],[/^Posted (\d+) minutes ago$/,"Publicado hace $1 minutos"],[/^Posted 1 hour ago$/,"Publicado hace 1 hora"],[/^Posted (\d+) hours ago$/,"Publicado hace $1 horas"],[/^Posted today$/,"Publicado hoy"],[/^Posted yesterday$/,"Publicado ayer"],[/^Posted last (\w+)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)+" pasado"],[/^Posted on (\w+day)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)],[/^Posted on (.+)$/,"Publicado el $1"],[/^Applications closed$/,"Postulaciones cerradas"],[/^Closes today — apply now$/,"Cierra hoy, postula ya"],[/^1 day left to apply$/,"Queda 1 día para postular"],[/^(\d+) days left to apply$/,"Quedan $1 días para postular"],[/^Closes today$/,"Cierra hoy"],[/^Closes tomorrow$/,"Cierra mañana"],[/^Closes in (\d+) days$/,"Cierra en $1 días"],[/^Shoots /,"Rodaje: "]];
+  for(const [re,to] of R){if(re.test(x)){x=x.replace(re,to);break;}}
+  return x.replace(/^Up to /,"Hasta ").replace(/\/day\b/g,"/día").replace(/\/week\b/g,"/semana").replace(/\/hour\b/g,"/hora").replace(/\/session\b/g,"/sesión").replace(/\/episode\b/g,"/episodio").replace(/ flat\b/g," fijo");
+}
+// "Lead · Male · 25–35 · $375/day" chip lists, one chip at a time.
+const esChips=(arr,lang)=>lang==='es'?arr.map(x=>esCard(x,lang)):arr;
+// Spanish button text for casting cards ("See all 6 roles" etc.).
+function esCardBtn(n,rest,soon,lang){
+  if(lang!=='es')return null;
+  return (soon?"Cierra pronto · ":"")+(rest>0?`Ver los ${n} papeles`:n>1?"Leer el desglose completo":"Leer el desglose");
+}
 
 // ─── UI Translation Dictionary ───────────────────────────────────────────────
 const TRANSLATIONS = {
@@ -643,6 +669,18 @@ function translateCastingType(type, lang) {
     'Film': 'Película', 'TV': 'Serie de TV', 'Commercial': 'Comercial',
     'Theater': 'Teatro', 'Broadway': 'Broadway', 'Short Film': 'Cortometraje',
     'Modeling': 'Modelaje', 'Indie Film': 'Película independiente', 'Web Series': 'Serie web',
+    // Every canonical project type (2026-11-30, public pages in Spanish)
+    'Feature Film':'Largometraje','Student Film':'Película estudiantil','Independent Film':'Película independiente','Documentary':'Documental',
+    'Experimental Film':'Película experimental','TV Series':'Serie de TV','TV Pilot':'Piloto de TV','Streaming Series':'Serie de streaming',
+    'Limited Series':'Serie limitada','Miniseries':'Miniserie','Vertical Series':'Serie vertical','Pilot Presentation':'Presentación de piloto',
+    'Social Media Ad':'Anuncio para redes','Branded Content':'Contenido de marca','Spec Commercial':'Comercial spec','Ad Campaign':'Campaña publicitaria',
+    'Promo Video':'Video promocional','Product Demo':'Demo de producto','Corporate Video':'Video corporativo','Industrial / Training Video':'Video de capacitación',
+    'Educational Video':'Video educativo','Public Service Announcement':'Anuncio de servicio público','Music Video':'Video musical','Voiceover':'Locución',
+    'Podcast / Audio Drama':'Podcast / radioteatro','Animation':'Animación','Video Game':'Videojuego','Off-Broadway Theater':'Teatro Off-Broadway',
+    'Off-Off-Broadway Theater':'Teatro Off-Off-Broadway','Musical Theater':'Teatro musical','Workshop / Staged Reading':'Taller / lectura dramatizada',
+    'Table Read':'Lectura de guion','Dance Project':'Proyecto de danza','Performance Art':'Performance','Live Event':'Evento en vivo',
+    'Hosting / Presenter':'Presentador','Reality / Docu-Series':'Reality / docuserie','Lifestyle / Unscripted':'Estilo de vida / no guionado',
+    'Print Campaign':'Campaña impresa','Photo Shoot':'Sesión de fotos',
   };
   return map[type] || type;
 }
@@ -5522,6 +5560,8 @@ body.fbsp-open #castoria-root{display:none!important;}
 /* 315x48 since 2026-11-21 (owner, demo castslate-footer-pill-size-demo.html): right edge lines up with the end of the tagline. */
 .sf-signup form{position:relative;display:block;width:315px;max-width:calc(100% + 15px);margin-left:-15px;}
 .sf-signup input{display:block;width:100%;min-width:0;height:48px;padding:0 104px 0 12px;border-radius:999px;font:inherit;font-size:14px;outline:none;color:#1A1A2E;background:#fff;border:3px solid #fff;}
+/* Spanish button ("ENVÍAME PAPELES") is ~165px wide; keep typed email clear of it (2026-11-30). */
+html[lang=es] .sf-signup input{padding-right:176px;}
 .sf-signup input::placeholder{color:#8A8B99;}
 .sf-signup input.sf-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;}
 .sf-signup button{position:absolute;right:5px;top:5px;bottom:5px;width:92px;padding:0;border-radius:999px;border:0;background:#1A1A2E;color:#fff;font-family:inherit;font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .18s ease;}
@@ -9055,27 +9095,27 @@ function FeaturedClassBanner({onNavigate}){
       <div className="fcs-vid" aria-hidden="true" ref={vidHostRef}/>
       {/* Desktop: sharp HTML overlay over the dark left of the artwork (scrim hides baked-in text). */}
       <div className="fcs-overlay">
-        <span className="fcs-ov-label">Casting Calls</span>
-        <span className="fcs-ov-title">Find Roles.<br/>Get Seen.</span>
-        <button type="button" className="fcs-ov-btn" onClick={go}>Browse Castings <Tri/></button>
+        <span className="fcs-ov-label"><Lx en="Casting Calls" es="Convocatorias"/></span>
+        <span className="fcs-ov-title"><Lx en="Find Roles." es="Encuentra papeles."/><br/><Lx en="Get Seen." es="Hazte ver."/></span>
+        <button type="button" className="fcs-ov-btn" onClick={go}><Lx en="Browse Castings" es="Ver castings"/> <Tri/></button>
       </div>
       {/* Mobile: live, readable title + button over the cover-cropped photo. */}
       <div className="fcs-mobile">
-        <span className="fcs-m-label">Casting Calls</span>
+        <span className="fcs-m-label"><Lx en="Casting Calls" es="Convocatorias"/></span>
         {/* Two lines (2026-10-22, owner-approved demo D): one line ran "Get Seen." across
             the astronaut. Stacked it ends at ~119px, left of him at ~165-200px. */}
-        <span className="fcs-m-title"><span className="fcs-m-l1">Find Roles.</span><span className="fcs-m-l2">Get Seen.</span></span>
-        <button type="button" className="fcs-m-btn" onClick={go}>Browse Castings <Tri/></button>
+        <span className="fcs-m-title"><span className="fcs-m-l1"><Lx en="Find Roles." es="Encuentra papeles."/></span><span className="fcs-m-l2"><Lx en="Get Seen." es="Hazte ver."/></span></span>
+        <button type="button" className="fcs-m-btn" onClick={go}><Lx en="Browse Castings" es="Ver castings"/> <Tri/></button>
       </div>
       {introOn&&<BannerCodeIntro onDone={()=>setIntroOn(false)}/>}
     </div>
     {/* Compact state — purpose-built thin strip shown once scrolled. */}
     <div className="fcs-compact" aria-hidden={!collapsed}>
       <div className="fcs-compact-text">
-        <span className="fcs-compact-label">Casting Calls</span>
-        <span className="fcs-compact-title">Find Roles. Get Seen.</span>
+        <span className="fcs-compact-label"><Lx en="Casting Calls" es="Convocatorias"/></span>
+        <span className="fcs-compact-title"><Lx en="Find Roles. Get Seen." es="Encuentra papeles. Hazte ver."/></span>
       </div>
-      <button type="button" className="fcs-compact-btn" onClick={go} tabIndex={collapsed?0:-1}>Browse Castings <Tri/></button>
+      <button type="button" className="fcs-compact-btn" onClick={go} tabIndex={collapsed?0:-1}><Lx en="Browse Castings" es="Ver castings"/> <Tri/></button>
     </div>
     {/* Intro veil — last child so it paints over both banner states, and
         aria-hidden + pointer-events:none so it is invisible to screen readers
@@ -9098,6 +9138,7 @@ function FeaturedClassBanner({onNavigate}){
 // banner) so the two fold away together. Text is duplicated into two identical
 // groups; the 0→-50% keyframe gives a seamless right→left loop with no jump.
 function MarqueeStripe({onNavigate,onViewCastingById}){
+  const L=useL();const lng=useLanguage().lang;
   const [collapsed,setCollapsed]=useState(false);
   const trackRef=useRef(null);
   // Live castings (owner 2026-11-17): the strip shows the newest open castings instead of
@@ -9177,13 +9218,19 @@ function MarqueeStripe({onNavigate,onViewCastingById}){
   // classes), kept short because they are set in capitals. No money talk
   // (price, credit card) up here; the owner wants benefits only (2026-10-20).
   // [before, gold word, after, page to open, link href if not "/"+page].
-  const ITEMS=[
+  const ITEMS=L([
     ["Built so every submission ","gets a real look",""],
     ["","Free"," actor account","register-talent"],
     ["Reviewed ","one profile"," at a time"],
     ["","650+"," talent agencies & managers directory"],
     ["","Browse"," castings","search","/browse-castings"]
-  ];
+  ],[
+    ["Hecho para que cada postulación ","reciba una revisión real",""],
+    ["Cuenta de actor ","gratis","","register-talent"],
+    ["Revisión de ","un perfil"," a la vez"],
+    ["Directorio de ","más de 650"," agencias y mánagers"],
+    ["","Ver"," castings","search","/browse-castings"]
+  ]);
   const go=(e,page)=>{e.preventDefault();if(typeof onNavigate==="function")onNavigate(page);};
   // Repeat the sequence enough times per group that one group is wider than any
   // viewport, so the seamless -50% loop never shows a gap.
@@ -9191,7 +9238,7 @@ function MarqueeStripe({onNavigate,onViewCastingById}){
   // NEW tag marks castings live for under 3 days. The place shows only when it is outside New York City (12 of 14
   // were "New York", which just repeated); NYC boroughs count as the city. Day-only stamps (no go_live_at,
   // created_at exactly noon UTC) are judged by calendar day, never by hours - see fmtPostedAgo's same rule.
-  const sex=g=>/^m/i.test(g||"")?"M":/^f/i.test(g||"")?"F":"All genders";
+  const sex=g=>/^m/i.test(g||"")?L("M","H"):/^f/i.test(g||"")?L("F","M"):L("All genders","Todos los géneros");
   const isNewCasting=c=>{
     const t=new Date(c.go_live_at||c.created_at).getTime();
     if(!isFinite(t))return false;
@@ -9207,11 +9254,11 @@ function MarqueeStripe({onNavigate,onViewCastingById}){
   const renderLive=(gk,hidden)=>live.map(c=>{
     const r=(c.roles||[])[0]||{};
     const fresh=isNewCasting(c);
-    const role=[r.role_type,sex(r.gender)+(r.age_range?" "+String(r.age_range).replace("-","\u2013"):"")].filter(Boolean).join(", ");
-    const bits=[c.type,role,placeOutsideNYC(c.location)].filter(Boolean).join(" \u00b7 ");
+    const role=[esCard(r.role_type,lng),sex(r.gender)+(r.age_range?" "+String(r.age_range).replace("-","\u2013"):"")].filter(Boolean).join(", ");
+    const bits=[translateCastingType(c.type,lng),role,placeOutsideNYC(c.location)].filter(Boolean).join(" \u00b7 ");
     return <a key={gk+"-"+c.id} className="mq-item mq-live" href={"/casting/"+encodeURIComponent(c.slug||c.id)} tabIndex={hidden?-1:undefined}
       onClick={e=>{if(typeof onViewCastingById!=="function")return;e.preventDefault();onViewCastingById(c.id);}}>
-      {fresh&&<b className="mq-new">New</b>}<span className="mq-txt"><em>{c.title}</em>{bits?" \u00b7 "+bits:""}</span></a>;
+      {fresh&&<b className="mq-new">{L("New","Nuevo")}</b>}<span className="mq-txt"><em>{c.title}</em>{bits?" \u00b7 "+bits:""}</span></a>;
   });
   const renderGroup=(gk,hidden)=>{
     if(mode==="live")return renderLive(gk,hidden);
@@ -10504,17 +10551,17 @@ function FooterSignup({onNavigate,variant="footer"}={}){
       {/* Owner 2026-11-21: Kathairos-style white pill + navy SUBMIT, underlined label; the pill hangs 15px left so the
           email text and label share the tagline's edge. No logo (nav + big wordmark already show it) — demo castslate-footer-subscribe-nologo-demo.html opt 2. */}
       {state==="done"?(
-        <div className="sf-signup-ok" role="status"><em aria-hidden="true">✓</em><div><b>Check your inbox to confirm.</b><span>We sent a link to {sentTo}.</span></div></div>
+        <div className="sf-signup-ok" role="status"><em aria-hidden="true">✓</em><div><b><Lx en="Check your inbox to confirm." es="Revisa tu correo para confirmar."/></b><span><Lx en="We sent a link to " es="Enviamos un enlace a "/>{sentTo}.</span></div></div>
       ):(<>
         <form onSubmit={submit} noValidate>
           <input type="email" inputMode="email" autoComplete="email" placeholder="name@email.com" aria-label="Your email" value={email} onChange={e=>{setEmail(e.target.value);if(state==="error")setState("idle");}} disabled={state==="sending"}/>
           <input className="sf-hp" type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={e=>setHp(e.target.value)}/>
-          <button type="submit" disabled={state==="sending"}>{state==="sending"?"Sending…":"Send me roles"}</button>
+          <button type="submit" disabled={state==="sending"}>{state==="sending"?<Lx en="Sending…" es="Enviando…"/>:<Lx en="Send me roles" es="Envíame papeles"/>}</button>
         </form>
         {state==="error"&&<p className="sf-signup-err" role="alert">{err}</p>}
         {variant==="page"
           ?<p className="nlp-fine">Free. Unsubscribe with one click. We'll email you a link to confirm. <a href="/privacy" onClick={e=>{if(!onNavigate||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();onNavigate("privacy");}}>Privacy</a></p>
-          :<a className="sf-signup-under" href="/newsletter" onClick={e=>{if(!onNavigate||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();onNavigate("newsletter");}}>See a sample email</a>}
+          :<a className="sf-signup-under" href="/newsletter" onClick={e=>{if(!onNavigate||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;e.preventDefault();onNavigate("newsletter");}}><Lx en="See a sample email" es="Ver un correo de ejemplo"/></a>}
       </>)}
     </div>
   );
@@ -11010,6 +11057,7 @@ function ConfirmEmailCard({email,finalStep,line,stub,resentOk,err,cooldown,onRes
 function AgreeLine({onNavigate,btn,google=true,adult=true,style,quiet}){
   // quiet: one short grey line, no bold button names (owner 2026-10-30, Backstage-style talent forms).
   if(quiet){const Q=(to,txt)=><span onClick={()=>onNavigate&&onNavigate(to)} style={{color:"inherit",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2}}>{txt}</span>;
+    if(useLanguage().lang==="es")return <p style={{textAlign:"center",color:"#8A8278",fontSize:12,lineHeight:1.5,margin:"12px 0 0",...style}}>Al {quiet==="start"?"registrarte":"crear una cuenta"} aceptas nuestros {Q("terms","Términos")} y la {Q("privacy","Política de privacidad")}{adult?" y confirmas que tienes 18 años o más":""}.</p>;
     return <p style={{textAlign:"center",color:"#8A8278",fontSize:12,lineHeight:1.5,margin:"12px 0 0",...style}}>By {quiet==="start"?"signing up":"creating an account"} you agree to our {Q("terms","Terms")} and {Q("privacy","Privacy Policy")}{adult?" and confirm you're 18 or older":""}.</p>;}
   const L=(to,txt)=><span onClick={()=>onNavigate&&onNavigate(to)} style={{color:"var(--t1)",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2}}>{txt}</span>;
   const B=(t)=><b style={{color:"var(--t1)",fontWeight:700}}>{t}</b>;
@@ -11021,6 +11069,7 @@ function dupEmailMsg(kind){
   return "An account with this email already exists. If you never received the verification email, resend it below — otherwise log in.";
 }
 function RegisterTalent({onNavigate}){
+  const L=useL();
   const [emStep,setEmStep]=useState(false); // two-step email signup (owner, 2026-10-30)
   const tr=useT();
   const [step,setStep]=useState(1);
@@ -11176,36 +11225,36 @@ function RegisterTalent({onNavigate}){
       setErr(`${name} sign-up failed. Please try again.`);
     }
   };
-  if(done)return(<div className="page" style={{maxWidth:680,margin:"0 auto"}}><ConfirmEmailCard email={f.email} finalStep="Browse castings" line="Your free actor profile is ready. Confirm, log in, and start applying." resentOk={resentOk} err={err} cooldown={resendCooldown} onResend={resendConfirmation} onLogin={()=>onNavigate("login")} backLabel="Home" onBack={()=>onNavigate("home")}/><Footer onNavigate={onNavigate}/></div>);
+  if(done)return(<div className="page" style={{maxWidth:680,margin:"0 auto"}}><ConfirmEmailCard email={f.email} finalStep={L("Browse castings","Ver castings")} line={L("Your free actor profile is ready. Confirm, log in, and start applying.","Tu perfil de actor gratis está listo. Confirma tu correo, inicia sesión y empieza a postular.")} resentOk={resentOk} err={err} cooldown={resendCooldown} onResend={resendConfirmation} onLogin={()=>onNavigate("login")} backLabel="Home" onBack={()=>onNavigate("home")}/><Footer onNavigate={onNavigate}/></div>);
   if(step===1)return(
     <div className="page"><div className="login-shell"><div className="login-split">
       {/* LEFT: hero */}
       <div className="login-hero">
         <div className="lh-ph lh-him has-mirror"><LoginFogVideo clip="mirror"/><div className="lh-fade"/></div>
         <div className="login-hero-copy">
-          <div className="eye">For actors</div>
-          <h3>Get seen.<br/>Get booked.</h3>
-          <p>Join over a thousand actors getting reviewed one profile at a time.</p>
+          <div className="eye"><Lx en="For actors" es="Para actores"/></div>
+          <h3><Lx en="Get seen." es="Hazte ver."/><br/><Lx en="Get booked." es="Consigue papeles."/></h3>
+          <p><Lx en="Join over a thousand actors getting reviewed one profile at a time." es="Únete a más de mil actores que reciben una revisión de un perfil a la vez."/></p>
           <div className="lh-checks">
-            {["Castings posted by casting directors","Every submission reviewed individually"].map(b=><div key={b}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33826A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{b}</div>)}
+            {(useLanguage().lang==="es"?["Castings publicados por directores de casting","Cada postulación revisada individualmente"]:["Castings posted by casting directors","Every submission reviewed individually"]).map(b=><div key={b}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33826A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{b}</div>)}
           </div>
         </div>
       </div>
       {/* RIGHT: form */}
       <div className="login-form-side"><div style={{maxWidth:440,width:"100%"}}>
-          <h2 style={{fontSize:28,fontWeight:800,letterSpacing:-1,marginBottom:28}}>Create your free actor account</h2>
+          <h2 style={{fontSize:28,fontWeight:800,letterSpacing:-1,marginBottom:28}}><Lx en="Create your free actor account" es="Crea tu cuenta de actor gratis"/></h2>
                     <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:16}}>
-            <button type="button" className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button>          </div>
+            <button type="button" className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><Lx en="Continue with Google" es="Continuar con Google"/></button>          </div>
           <div style={{display:"flex",alignItems:"center",gap:12,margin:"16px 0",color:"var(--t3)",fontSize:12}}>
-            <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span>or sign up with email</span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
+            <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span><Lx en="or sign up with email" es="o regístrate con tu correo"/></span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
           </div>
           {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14}}>{err}{dupEmail&&<div style={{marginTop:10,display:"flex",gap:8,flexWrap:"wrap"}}>{dupKind==="oauth"?<button type="button" className="btn-s btn-sm" onClick={()=>handleSocialAuth("google")}>Continue with Google</button>:dupKind==="confirmed"?null:<button type="button" className="btn-s btn-sm" onClick={resendConfirmation}>Resend verification email</button>}<button type="button" className="btn-s btn-sm" onClick={()=>onNavigate("login")}>Go to Login</button></div>}{resentOk&&<div style={{marginTop:8,color:"var(--grn)",fontWeight:600}}><Ico n="check" s={24}/> Verification email re-sent — check your inbox.</div>}</div>}
           {!emStep?<>
           <div className="form-group"><label className="label">{tr('reg.t.email')}</label><input className="input" type="email" placeholder="you@email.com" value={f.email} onChange={e=>up("email",e.target.value)}/></div>
-          <button className="btn-p auth-main" style={{width:"100%",marginTop:8}} onClick={()=>{const pr=emailProblem(f.email);if(pr){setErr(pr);return;}setErr("");setEmStep(true);}}>Next <Tri/></button>
+          <button className="btn-p auth-main" style={{width:"100%",marginTop:8}} onClick={()=>{const pr=emailProblem(f.email);if(pr){setErr(pr);return;}setErr("");setEmStep(true);}}><Lx en="Next" es="Siguiente"/> <Tri/></button>
           <AgreeLine onNavigate={onNavigate} quiet="start" adult={false}/>
           </>:<>
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,fontSize:14}}><b>{f.email}</b><span onClick={()=>setEmStep(false)} style={{color:"var(--t3)",fontSize:12,cursor:"pointer",textDecoration:"underline"}}>Change</span></div>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,fontSize:14}}><b>{f.email}</b><span onClick={()=>setEmStep(false)} style={{color:"var(--t3)",fontSize:12,cursor:"pointer",textDecoration:"underline"}}><Lx en="Change" es="Cambiar"/></span></div>
           <div className="form-row"><div className="form-group"><label className="label">{tr('reg.t.firstName')}</label><input className="input" placeholder={tr('reg.t.firstName')} value={f.first} onChange={e=>up("first",e.target.value)}/></div><div className="form-group"><label className="label">{tr('reg.t.lastName')}</label><input className="input" placeholder={tr('reg.t.lastName')} value={f.last} onChange={e=>up("last",e.target.value)}/></div></div>
           <div className="form-group"><label className="label">{tr('reg.t.password')}</label><input className="input" type="password" placeholder={tr('reg.t.password')} value={f.password} onChange={e=>up("password",e.target.value)}/></div>
           <div className="form-group"><label className="label">{tr('reg.t.location')} <span style={{color:"var(--red)"}}>*</span></label><select className="select" style={{width:"100%"}} value={f.location} onChange={e=>up("location",e.target.value)}><option value="">Select your state</option>{CASTING_MARKETS.map(s=><option key={s} value={s}>{s}</option>)}</select></div>
@@ -11213,7 +11262,7 @@ function RegisterTalent({onNavigate}){
           {/* Agreement under the button, naming both ways in (owner 2026-10-26: same place and wording as the CD form). */}
           <AgreeLine onNavigate={onNavigate} quiet/>
           </>}
-          <p style={{textAlign:"center",color:"var(--t3)",fontSize:12,marginTop:20}}>Already have an account? <span onClick={()=>onNavigate("login")} style={{color:"var(--t1)",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2,fontWeight:600}}>Log in</span></p>
+          <p style={{textAlign:"center",color:"var(--t3)",fontSize:12,marginTop:20}}><Lx en="Already have an account? " es="¿Ya tienes una cuenta? "/><span onClick={()=>onNavigate("login")} style={{color:"var(--t1)",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2,fontWeight:600}}><Lx en="Log in" es="Inicia sesión"/></span></p>
         </div></div>
       </div></div>
       <Footer onNavigate={onNavigate}/>
@@ -11226,7 +11275,7 @@ function RegisterTalent({onNavigate}){
 
       {step===2&&<><h3 style={{fontSize:18,fontWeight:700,marginBottom:20}}>2 / 3 — {tr('reg.t.step2')}</h3>
         <div className="form-row"><div className="form-group"><label className="label">{tr('reg.t.gender')}</label><select className="select" style={{width:"100%"}} value={genderCustom?"__custom":f.gender} onChange={e=>{const v=e.target.value;if(v==="__custom"){setGenderCustom(true);up("gender","");}else{setGenderCustom(false);up("gender",v);}}}><option value="">Select</option>{GENDER_IDENTITY_OPTS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}<option value="__custom">Custom / Other…</option></select>{genderCustom&&<input className="input" style={{marginTop:8}} placeholder="Describe your gender identity" value={f.gender} onChange={e=>up("gender",e.target.value)}/>}</div><div className="form-group"><label className="label">{tr('reg.t.age')} <span style={{color:"var(--red)"}}>*</span></label><input className="input" type="number" placeholder={tr('reg.t.age')} value={f.age} onChange={e=>up("age",e.target.value)}/>
-          <div style={{fontSize:11.5,color:"var(--t3)",marginTop:5,lineHeight:1.45}}>Required so we can confirm you're 18 or over. You choose later whether casting sees your exact age or just a range.</div>
+          <div style={{fontSize:11.5,color:"var(--t3)",marginTop:5,lineHeight:1.45}}><Lx en="Required so we can confirm you're 18 or over. You choose later whether casting sees your exact age or just a range." es="Lo pedimos para confirmar que tienes 18 años o más. Más adelante eliges si casting ve tu edad exacta o solo un rango."/></div>
         </div></div>
         <div className="form-row"><div className="form-group"><label className="label">{tr('reg.t.height')}</label><select className="select" style={{width:"100%"}} value={f.height} onChange={e=>up("height",e.target.value)}><option value="">Select</option>{HEIGHTS.map(h=><option key={h} value={h}>{h}</option>)}</select></div><div className="form-group"><label className="label">{tr('reg.t.weight')}</label><select className="select" style={{width:"100%"}} value={f.weight} onChange={e=>up("weight",e.target.value)}><option value="">Select</option>{WEIGHTS.map(w=><option key={w} value={w}>{w}</option>)}</select></div></div>
         <div className="form-row"><div className="form-group"><label className="label">{tr('reg.t.hairColor')}</label><select className="select" style={{width:"100%"}} value={f.hair} onChange={e=>up("hair",e.target.value)}><option value="">Select</option>{HAIR_COLORS.map(h=><option key={h} value={h}>{h}</option>)}</select></div><div className="form-group"><label className="label">{tr('reg.t.eyeColor')}</label><select className="select" style={{width:"100%"}} value={f.eyes} onChange={e=>up("eyes",e.target.value)}><option value="">Select</option>{EYE_COLORS.map(ec=><option key={ec} value={ec}>{ec}</option>)}</select></div></div>
@@ -11236,11 +11285,11 @@ function RegisterTalent({onNavigate}){
             We require both name and email so the admin team can contact the
             guardian if there's any safety question about the minor's account. */}
         {f.age&&parseInt(f.age,10)<18&&parseInt(f.age,10)>0&&<div style={{background:"var(--s2)",border:"1px solid var(--bdr)",borderRadius:10,padding:18,marginTop:12}}>
-          <div style={{fontSize:11,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"var(--acc)",marginBottom:8}}>Parent / Legal Guardian Required</div>
-          <p style={{color:"var(--t2)",fontSize:13,lineHeight:1.5,marginBottom:14}}>Talent under 18 must register a parent or legal guardian. Their email will be on file for safety follow-ups; we don't display it publicly.</p>
+          <div style={{fontSize:11,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"var(--acc)",marginBottom:8}}><Lx en="Parent / Legal Guardian Required" es="Se requiere padre, madre o tutor legal"/></div>
+          <p style={{color:"var(--t2)",fontSize:13,lineHeight:1.5,marginBottom:14}}><Lx en="Talent under 18 must register a parent or legal guardian. Their email will be on file for safety follow-ups; we don't display it publicly." es="Los menores de 18 años deben registrar a un padre, madre o tutor legal. Guardamos su correo para seguimientos de seguridad; no lo mostramos públicamente."/></p>
           <div className="form-row">
-            <div className="form-group"><label className="label">Guardian's Name</label><input className="input" placeholder="Full legal name" value={f.guardian_name} onChange={e=>up("guardian_name",e.target.value)}/></div>
-            <div className="form-group"><label className="label">Guardian's Email</label><input className="input" type="email" placeholder="parent@email.com" value={f.guardian_email} onChange={e=>up("guardian_email",e.target.value)}/></div>
+            <div className="form-group"><label className="label"><Lx en="Guardian's Name" es="Nombre del tutor"/></label><input className="input" placeholder="Full legal name" value={f.guardian_name} onChange={e=>up("guardian_name",e.target.value)}/></div>
+            <div className="form-group"><label className="label"><Lx en="Guardian's Email" es="Correo del tutor"/></label><input className="input" type="email" placeholder="parent@email.com" value={f.guardian_email} onChange={e=>up("guardian_email",e.target.value)}/></div>
           </div>
         </div>}
         <div style={{display:"flex",gap:12,marginTop:8}}><button className="btn-s" onClick={()=>setStep(1)}>{tr('reg.t.back')}</button><button className="btn-p" style={{flex:1}} onClick={()=>{
@@ -11771,9 +11820,9 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
       <LoginFogVideo/>
       <div className="login-hero-overlay"/>
       <div className="login-hero-copy">
-        <div className="eye">For actors</div>
-        <h3>Get seen.<br/>Get booked.</h3>
-        <p>Join over a thousand actors getting reviewed one profile at a time.</p>
+        <div className="eye"><Lx en="For actors" es="Para actores"/></div>
+        <h3><Lx en="Get seen." es="Hazte ver."/><br/><Lx en="Get booked." es="Consigue papeles."/></h3>
+        <p><Lx en="Join over a thousand actors getting reviewed one profile at a time." es="Únete a más de mil actores que reciben una revisión de un perfil a la vez."/></p>
       </div>
     </div>
     <div className="login-form-side"><form onSubmit={submit} style={{maxWidth:420,width:"100%"}}>
@@ -11784,10 +11833,10 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
       </div>
       {!forgot&&<>
         <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:16}}>
-          <button type="button" className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button>
+          <button type="button" className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><Lx en="Continue with Google" es="Continuar con Google"/></button>
         </div>
         <div style={{display:"flex",alignItems:"center",gap:12,margin:"16px 0",color:"var(--t3)",fontSize:12}}>
-          <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span>or log in with email</span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
+          <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span><Lx en="or log in with email" es="o inicia sesión con tu correo"/></span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
         </div>
       </>}
       {authNotice&&!forgot&&<div style={{background:"rgba(255,176,32,0.12)",border:"1px solid rgba(255,176,32,0.45)",color:"#8a5a00",padding:"12px 14px",borderRadius:8,fontSize:13,marginBottom:16,lineHeight:1.55}}><strong>{authNotice==="expired"?"Your confirmation link has expired.":"That confirmation link didn't work."}</strong><br/>Enter your email below and tap <b>Resend confirmation email</b> for a fresh link. New links stay valid for 24 hours.</div>}
@@ -15652,60 +15701,60 @@ function AuthGate({pending,onComplete,onNavigate,onCancel,embedded}){
         {/* Same centered logo header as the Sign In page (owner 2026-11-11). Not on the embedded casting-page form. */}
         {!embedded&&<div className="ag-head"><div className="logo"><div className="logo-i"><LogoMark/></div>CastSlate</div></div>}
         <div className="tabs" style={{marginBottom:24}}>
-          <button className={`tab ${mode==="signup"?"active":""}`} onClick={()=>{setMode("signup");setErr("");}}>Sign Up</button>
-          <button className={`tab ${mode==="login"?"active":""}`} onClick={()=>{setMode("login");setErr("");}}>Log In</button>
+          <button className={`tab ${mode==="signup"?"active":""}`} onClick={()=>{setMode("signup");setErr("");}}><Lx en="Sign Up" es="Regístrate"/></button>
+          <button className={`tab ${mode==="login"?"active":""}`} onClick={()=>{setMode("login");setErr("");}}><Lx en="Log In" es="Inicia sesión"/></button>
         </div>
 
         {mode==="signup"?<>
           <h2 style={{fontSize:28,fontWeight:800,letterSpacing:-1,marginBottom:embedded&&c?8:28}}>{embedded&&r?<>Apply for {r.name}{rPay?<> <span className="cg-rpay">— {rPay}</span></>:null}</>:embedded&&c?<>Apply to {c.title} free</>:"Create your free actor account"}</h2>
-          {embedded&&c&&<p style={{color:"var(--t2)",fontSize:14,marginBottom:24}}>Make your free actor account and your application goes straight to this casting.</p>}
+          {embedded&&c&&<p style={{color:"var(--t2)",fontSize:14,marginBottom:24}}><Lx en="Make your free actor account and your application goes straight to this casting." es="Crea tu cuenta de actor gratis y tu postulación irá directo a este casting."/></p>}
 
 
           {/* Social OAuth buttons */}
           <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:16}}>
-            <button className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button>          </div>
+            <button className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><Lx en="Continue with Google" es="Continuar con Google"/></button>          </div>
 
           <div style={{display:"flex",alignItems:"center",gap:12,margin:"16px 0",color:"var(--t3)",fontSize:12}}>
-            <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span>sign up with email</span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
+            <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span><Lx en="sign up with email" es="regístrate con tu correo"/></span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
           </div>
 
           {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14}}>{err}</div>}
 
           {!emStep?<>
-          <div className="form-group"><label className="label">Email</label><input className="input" type="email" placeholder="you@email.com" value={suEmail} onChange={e=>setSuEmail(e.target.value)}/></div>
-          <button className="btn-p auth-main" style={{width:"100%",marginTop:8}} onClick={()=>{const pr=emailProblem(suEmail);if(pr){setErr(pr);return;}setErr("");setEmStep(true);}}>Next <Tri/></button>
+          <div className="form-group"><label className="label"><Lx en="Email" es="Correo"/></label><input className="input" type="email" placeholder="you@email.com" value={suEmail} onChange={e=>setSuEmail(e.target.value)}/></div>
+          <button className="btn-p auth-main" style={{width:"100%",marginTop:8}} onClick={()=>{const pr=emailProblem(suEmail);if(pr){setErr(pr);return;}setErr("");setEmStep(true);}}><Lx en="Next" es="Siguiente"/> <Tri/></button>
           <AgreeLine onNavigate={onNavigate} quiet="start" adult={false}/>
           </>:<>
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,fontSize:14}}><b>{suEmail}</b><span onClick={()=>setEmStep(false)} style={{color:"var(--t3)",fontSize:12,cursor:"pointer",textDecoration:"underline"}}>Change</span></div>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,fontSize:14}}><b>{suEmail}</b><span onClick={()=>setEmStep(false)} style={{color:"var(--t3)",fontSize:12,cursor:"pointer",textDecoration:"underline"}}><Lx en="Change" es="Cambiar"/></span></div>
           <div className="form-row">
-            <div className="form-group"><label className="label">First Name</label><input className="input" placeholder="Your first name" value={firstName} onChange={e=>setFirstName(e.target.value)}/></div>
-            <div className="form-group"><label className="label">Last Name</label><input className="input" placeholder="Your last name" value={lastName} onChange={e=>setLastName(e.target.value)}/></div>
+            <div className="form-group"><label className="label"><Lx en="First Name" es="Nombre"/></label><input className="input" placeholder="Your first name" value={firstName} onChange={e=>setFirstName(e.target.value)}/></div>
+            <div className="form-group"><label className="label"><Lx en="Last Name" es="Apellido"/></label><input className="input" placeholder="Your last name" value={lastName} onChange={e=>setLastName(e.target.value)}/></div>
           </div>
-          <div className="form-group"><label className="label">Password</label><input className="input" type="password" placeholder="At least 8 characters" value={suPass} onChange={e=>setSuPass(e.target.value)}/></div>
+          <div className="form-group"><label className="label"><Lx en="Password" es="Contraseña"/></label><input className="input" type="password" placeholder="At least 8 characters" value={suPass} onChange={e=>setSuPass(e.target.value)}/></div>
 
           <button className="btn-p auth-main" style={{width:"100%",marginTop:8}} onClick={handleSignUp} disabled={loading}>{loading?"Creating account…":<>{signupBtn} <Tri/></>}</button>
           <AgreeLine onNavigate={onNavigate} quiet/>
           </>}
 
-          <p style={{textAlign:"center",color:"var(--t3)",fontSize:12,marginTop:20}}>Already have an account? <span onClick={()=>{setMode("login");setErr("");}} style={{color:"var(--t1)",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2,fontWeight:600}}>Log in</span></p>
+          <p style={{textAlign:"center",color:"var(--t3)",fontSize:12,marginTop:20}}><Lx en="Already have an account? " es="¿Ya tienes una cuenta? "/><span onClick={()=>{setMode("login");setErr("");}} style={{color:"var(--t1)",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2,fontWeight:600}}><Lx en="Log in" es="Inicia sesión"/></span></p>
         </>:<>
-          <h2 style={{fontSize:28,fontWeight:800,letterSpacing:-1,marginBottom:28}}>Welcome back</h2>
+          <h2 style={{fontSize:28,fontWeight:800,letterSpacing:-1,marginBottom:28}}><Lx en="Welcome back" es="Bienvenido de nuevo"/></h2>
           <p style={{color:"var(--t2)",fontSize:14,marginBottom:24}}>{c?"Log in to continue your application.":"Log in to your CastSlate account."}</p>
 
           {/* Social OAuth buttons */}
           <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:16}}>
-            <button className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button>          </div>
+            <button className="social-btn-dark" onClick={()=>handleSocialAuth("google")}><svg viewBox="0 0 24 24" width="18" height="18" style={{flexShrink:0}}><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><Lx en="Continue with Google" es="Continuar con Google"/></button>          </div>
 
           <div style={{display:"flex",alignItems:"center",gap:12,margin:"16px 0",color:"var(--t3)",fontSize:12}}>
-            <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span>log in with email</span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
+            <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span><Lx en="log in with email" es="inicia sesión con tu correo"/></span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
           </div>
 
           {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14}}>{err}</div>}
 
-          <div className="form-group"><label className="label">Email</label><input className="input" type="email" placeholder="you@email.com" value={liEmail} onChange={e=>setLiEmail(e.target.value)}/></div>
-          <div className="form-group"><label className="label">Password</label><input className="input" type="password" placeholder="••••••••" value={liPass} onChange={e=>setLiPass(e.target.value)}/></div>
+          <div className="form-group"><label className="label"><Lx en="Email" es="Correo"/></label><input className="input" type="email" placeholder="you@email.com" value={liEmail} onChange={e=>setLiEmail(e.target.value)}/></div>
+          <div className="form-group"><label className="label"><Lx en="Password" es="Contraseña"/></label><input className="input" type="password" placeholder="••••••••" value={liPass} onChange={e=>setLiPass(e.target.value)}/></div>
           <div style={{display:"flex",justifyContent:"flex-end",alignItems:"center",fontSize:12,marginBottom:20,color:"var(--t2)"}}>
-            <span style={{color:"var(--blu)",cursor:"pointer"}} onClick={()=>onNavigate("login")}>Forgot password?</span>
+            <span style={{color:"var(--blu)",cursor:"pointer"}} onClick={()=>onNavigate("login")}><Lx en="Forgot password?" es="¿Olvidaste tu contraseña?"/></span>
           </div>
 
           <button className="btn-p auth-main" style={{width:"100%"}} onClick={handleSignIn} disabled={loading}>{loading?"Logging in…":c?<>Log In & Continue to Apply <Tri/></>:<>Log In <Tri/></>}</button>
@@ -15724,19 +15773,19 @@ function AuthGate({pending,onComplete,onNavigate,onCancel,embedded}){
         <div className={"lh-ph lh-him has-mirror"+(mode==="signup"?(switchedRef.current?" lh-in":""):" off")}><LoginFogVideo clip="mirror" defer={mode!=="signup"}/><div className="lh-fade"/></div>
         <div className={"lh-ph lh-him has-fog"+(mode==="login"?(switchedRef.current?" lh-in":""):" off")}><LoginFogVideo clip="fog" defer={mode!=="login"}/><div className="lh-fade"/></div>
         <div className="login-hero-copy">
-          <div className="eye">For actors</div>
-          <h3>{c?"You're one step away.":<>Get seen.<br/>Get booked.</>}</h3>
-          {!c&&<p>Join over a thousand actors getting reviewed one profile at a time.</p>}
+          <div className="eye"><Lx en="For actors" es="Para actores"/></div>
+          <h3>{c?<Lx en="You're one step away." es="Estás a un paso."/>:<><Lx en="Get seen." es="Hazte ver."/><br/><Lx en="Get booked." es="Consigue papeles."/></>}</h3>
+          {!c&&<p><Lx en="Join over a thousand actors getting reviewed one profile at a time." es="Únete a más de mil actores que reciben una revisión de un perfil a la vez."/></p>}
           {c?(
             <div className="lh-casting" style={{background:"#F3EEE4",borderRadius:10,padding:"12px 14px"}}>
-              <div style={{fontSize:10.5,letterSpacing:1.4,textTransform:"uppercase",fontWeight:700,color:"#33826A",marginBottom:5}}>You're applying to</div>
+              <div style={{fontSize:10.5,letterSpacing:1.4,textTransform:"uppercase",fontWeight:700,color:"#33826A",marginBottom:5}}><Lx en="You're applying to" es="Estás postulando a"/></div>
               <div style={{fontWeight:700,fontSize:14.5,color:"#1A1A2E",marginBottom:2}}>{c.title}</div>
               <div style={{fontSize:12,color:"#3A322A"}}>{c.tagline} · {c.prod}</div>
-              {r&&<div style={{fontSize:12,color:"#3A322A",marginTop:5}}>Role: <strong style={{color:"#1A1A2E"}}>{r.name}</strong></div>}
+              {r&&<div style={{fontSize:12,color:"#3A322A",marginTop:5}}><Lx en="Role: " es="Papel: "/><strong style={{color:"#1A1A2E"}}>{r.name}</strong></div>}
             </div>
           ):(
             <div className="lh-checks">
-              {["Castings posted by casting directors","Every submission reviewed individually"].map(b=><div key={b}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33826A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{b}</div>)}
+              {(useLanguage().lang==="es"?["Castings publicados por directores de casting","Cada postulación revisada individualmente"]:["Castings posted by casting directors","Every submission reviewed individually"]).map(b=><div key={b}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33826A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{b}</div>)}
             </div>
           )}
         </div>
@@ -19318,6 +19367,7 @@ function LhSiteUrl({go}){
 // Reduced motion: final address at once, no tour.
 const LH_LOOKS=[["classic","Classic","#33826A"],["cinematic","Cinematic","#C9A24A"],["editorial","Editorial","#B4574B"]];
 function LhSiteShot(){
+  const L=useL();const lng=useLanguage().lang;
   const ref=useRef(null);const timers=useRef([]);
   const [go,setGo]=useState(false);const [look,setLook]=useState("classic");
   useEffect(()=>{
@@ -19364,8 +19414,8 @@ function LhSiteShot(){
         </div>
       </div>
     </div>
-    <div className="lh-site-pick"><span>Try a look:</span>{LH_LOOKS.map(([k,l,c])=><button key={k} type="button" className={look===k?"on":""} aria-pressed={look===k} onClick={()=>pick(k)}><i style={{background:c}}/>{l}</button>)}</div>
-    <div className="lh-site-cap">3 of 8 layouts. Same page, your look.</div>
+    <div className="lh-site-pick"><span>{L("Try a look:","Prueba un estilo:")}</span>{LH_LOOKS.map(([k,l,c])=><button key={k} type="button" className={look===k?"on":""} aria-pressed={look===k} onClick={()=>pick(k)}><i style={{background:c}}/>{L(l,{Classic:"Clásico",Cinematic:"Cinematográfico",Editorial:"Editorial"}[l])}</button>)}</div>
+    <div className="lh-site-cap">{L("3 of 8 layouts. Same page, your look.","3 de 8 diseños. La misma página, tu estilo.")}</div>
   </div>);
 }
 
@@ -20668,7 +20718,7 @@ function FilmEventCard({ev,compact}){
       <h3 className="fev-h">{ev.title}</h3>
       {ev.why&&<p className="fev-why">{ev.why}</p>}
       {lines.length>0&&<div className="fev-when">{lines.map((w,i)=><span key={i}><i className={"ti ti-"+String((w&&w[0])||"calendar-event").replace(/[^a-z0-9-]/g,"")} aria-hidden="true"/>{w&&w[1]}</span>)}</div>}
-      <span className="fev-cta">See the event<i className="ti ti-external-link" aria-hidden="true"/></span>
+      <span className="fev-cta"><Lx en="See the event" es="Ver el evento"/><i className="ti ti-external-link" aria-hidden="true"/></span>
     </div>
     <div className="fev-art" aria-hidden="true">
       {style==="marquee"
@@ -20705,10 +20755,10 @@ function distinctPalette(p,avoid){
 // One sentence for everyone (owner, 2026-11-18: no separate NYC version).
 function BookshopTip(){
   return(<div className="dbs-tip">
-    <div className="dbs-tip-kick">For your craft</div>
+    <div className="dbs-tip-kick"><Lx en="For your craft" es="Para tu oficio"/></div>
     <div className="dbs-tip-wm" aria-hidden="true"><small>The</small>Drama Book Shop</div>
-    <p><b>Looking for scenes to work on?</b> The Drama Book Shop on West 39th Street in New York has served actors since 1917: plays, scene books and acting guides. Stop by, or order online.</p>
-    <a href="https://www.dramabookshop.com" target="_blank" rel="noopener">Browse the shop <Tri/></a>
+    <p><Lx en={<><b>Looking for scenes to work on?</b> The Drama Book Shop on West 39th Street in New York has served actors since 1917: plays, scene books and acting guides. Stop by, or order online.</>} es={<><b>¿Buscas escenas para trabajar?</b> The Drama Book Shop, en la calle 39 Oeste de Nueva York, atiende a actores desde 1917: obras, libros de escenas y guías de actuación. Pasa por la tienda o pide en línea.</>}/></p>
+    <a href="https://www.dramabookshop.com" target="_blank" rel="noopener"><Lx en="Browse the shop" es="Ver la tienda"/> <Tri/></a>
   </div>);
 }
 function FilmEventStrip(){
@@ -20732,7 +20782,7 @@ function EventStripe({ev}){
       <span className="evs-t">{ev.title}</span>
       {when&&<span className="evs-w">{when}</span>}
     </span>
-    <span className="evs-go">See the event<i className="ti ti-external-link" aria-hidden="true"/></span>
+    <span className="evs-go"><Lx en="See the event" es="Ver el evento"/><i className="ti ti-external-link" aria-hidden="true"/></span>
     <span className="evs-art" aria-hidden="true">
       {noArt?<span className="evs-word">{word}</span>
         :a.row?<span className="evs-row">{a.row.slice(0,3).map(u=><img key={u} src={u} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";}}/>)}</span>
@@ -20857,7 +20907,7 @@ function IevCard({ev}){
       <h3 className="iev-h">{ev.title}</h3>
       {ev.why&&<p className="iev-why">{ev.why}</p>}
       {lines.length>0&&<div className="fev-when">{lines.map((w,i)=><span key={i}><i className={"ti ti-"+String((w&&w[0])||"calendar-event").replace(/[^a-z0-9-]/g,"")} aria-hidden="true"/>{w&&w[1]}</span>)}</div>}
-      <span className="iev-cta">See the event<i className="ti ti-external-link" aria-hidden="true"/></span>
+      <span className="iev-cta"><Lx en="See the event" es="Ver el evento"/><i className="ti ti-external-link" aria-hidden="true"/></span>
     </div>
     {host&&<span className="iev-src">{host}</span>}
   </a>);
@@ -20915,6 +20965,11 @@ function IndustryEventsPage({onNavigate,session,myProfile}){
 // it can't flash for them while their session is still loading.
 function ClapperBreak({passed,onNavigate}){
   const roles=passed===1?"role":"roles";
+  if(useLanguage().lang==="es")return <section className="clap" aria-label="Crea tu perfil gratis">
+    <p className="clap-h">{passed>0&&<>Acabas de ver {passed} {passed===1?"papel":"papeles"}.<br className="clap-br"/> </>}Tu primera postulación es gratis.</p>
+    <p className="clap-p">Crea tu perfil en un minuto y postula.</p>
+    <button type="button" className="clap-btn" onClick={()=>onNavigate("register-talent")}>Crear mi perfil gratis<Tri/></button>
+  </section>;
   return <section className="clap" aria-label="Create your free profile">
     <p className="clap-h">{passed>0&&<>You just passed {passed} {roles}.<br className="clap-br"/> </>}Your first submission is free.</p>
     <p className="clap-p">Set up your profile in about a minute and apply.</p>
@@ -21334,15 +21389,15 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   const brwPhone=typeof window!=="undefined"&&window.innerWidth<=760;
   return(<div className="page page-wide page-browse">
     {landingKey
-      ?<div className="section-label">{landingKey?<>{landingDef(landingKey)?.label||t('search.title')}<a href="/browse-castings" onClick={e=>{e.preventDefault();onNavigate&&onNavigate("search");}} style={{marginLeft:12,fontWeight:600,letterSpacing:0,textTransform:"none",color:"var(--teal)",textDecoration:"underline",textUnderlineOffset:"3px"}}>See all castings</a></>:null}</div>
+      ?<div className="section-label">{landingKey?<>{landingDef(landingKey)?.label||t('search.title')}<a href="/browse-castings" onClick={e=>{e.preventDefault();onNavigate&&onNavigate("search");}} style={{marginLeft:12,fontWeight:600,letterSpacing:0,textTransform:"none",color:"var(--teal)",textDecoration:"underline",textUnderlineOffset:"3px"}}><Lx en="See all castings" es="Ver todos los castings"/></a></>:null}</div>
       :<h1 className="brw-h1">{loading&&fc.length===0?t('search.title'):hasDrop?(f.location?t('search.callsIn').replace('{city}',f.location):t('search.callsPlain')):q?t('search.callsPlain'):t('search.titleMain')}</h1>}
     {!landingKey&&!(loading&&fc.length===0)&&!hasDrop&&!q&&openRoles>=30&&<div className="brw-live"><b>{t('search.rolesOpen').replace('{n}',openRoles)}</b><span>· {t('search.updatedLive')}</span></div>}
     {/* One bar for search and filters (owner, 2026-11-08). */}
     <div className="brw-bar">
       <label className="brw-q"><i className="ti ti-search" aria-hidden="true"/><input placeholder={t('search.placeholderCastings')} value={q} onChange={e=>setQ(e.target.value)}/></label>
-      <div className="brw-f"><select aria-label="Type" value={f.type} onChange={e=>setF(x=>({...x,type:e.target.value}))}><option value="">{brwPhone?t('search.typeShort'):t('search.allTypes')}</option><option>Film</option><option>TV</option><option>Theater</option><option>Commercial</option><option>Modeling</option></select></div>
+      <div className="brw-f"><select aria-label="Type" value={f.type} onChange={e=>setF(x=>({...x,type:e.target.value}))}><option value="">{brwPhone?t('search.typeShort'):t('search.allTypes')}</option>{["Film","TV","Theater","Commercial","Modeling"].map(o=><option key={o} value={o}>{translateCastingType(o,lang)}</option>)}</select></div>
       <div className="brw-f"><select aria-label="Location" value={f.location} onChange={e=>setF(x=>({...x,location:e.target.value}))}><option value="">{brwPhone?t('search.locationShort'):t('search.allLocations')}</option>{locOptions.map(([city])=><option key={city} value={city}>{city}</option>)}</select></div>
-      <div className="brw-f"><select aria-label="Union" value={f.union} onChange={e=>setF(x=>({...x,union:e.target.value}))}><option value="">{brwPhone?t('search.unionShort'):t('search.allUnion')}</option><option value="SAG-AFTRA">SAG-AFTRA</option><option value="AEA">AEA</option><option value="Non-Union">Non-Union</option></select></div>
+      <div className="brw-f"><select aria-label="Union" value={f.union} onChange={e=>setF(x=>({...x,union:e.target.value}))}><option value="">{brwPhone?t('search.unionShort'):t('search.allUnion')}</option><option value="SAG-AFTRA">SAG-AFTRA</option><option value="AEA">AEA</option><option value="Non-Union">{esCard("Non-Union",lang)}</option></select></div>
       <button className="brw-go">{t('search.searchBtn')}</button>
     </div>
     {landingKey==="new-york"&&<NycChips f={f} setF={setF} wk={wk} setWk={setWk}/>}
@@ -21398,7 +21453,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const roleCount=c.roles?.length||0;
             const isSaved=savedIds.has(c.id);
             const btnBase=pick.rest>0?`See all ${roleCount} roles`:roleCount>1?"Read the full breakdown":"Read the breakdown";
-            const btnLabel=(cdn&&!cdn.expired&&cdn.days<=3?"Closing soon · ":"")+btnBase;
+            const btnLabel=esCardBtn(roleCount,pick.rest,!!(cdn&&!cdn.expired&&cdn.days<=3),lang)||((cdn&&!cdn.expired&&cdn.days<=3?"Closing soon · ":"")+btnBase);
             /* Picks sort first (castingFeaturedRank). The "All castings" label that used to sit
                after the last Pick was removed (owner, 2026-11-06): it made the castings below it
                look older than the ones above. */
@@ -21409,7 +21464,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
               onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="0 6px 22px -8px rgba(26,26,46,.16),0 1px 2px rgba(26,26,46,.05)";}}
               onMouseLeave={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow=restShadow;}}
               onClick={()=>{if(isClosedCard)return;if(window.innerWidth<=768)return;openSheet(rawC);}}>
-              {isArchived&&<div className="cs-archived-stamp" aria-hidden="true">Archived</div>}
+              {isArchived&&<div className="cs-archived-stamp" aria-hidden="true"><Lx en="Archived" es="Archivado"/></div>}
               <div className={"b5-grid"+(isArchived?" cs-archived-dim":"")}>
                 <div className="b5-main">
                   {isFeat&&<span className="b5-ptab"><i className="ti ti-star-filled" aria-hidden="true"/>CastSlate Pick</span>}
@@ -21425,28 +21480,28 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                           onKeyDown:(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openSheet(rawC);}}
                         })}>{c.title}</h3>
                     <TicketTypeTag type={c.type} lang={lang}/>
-                    {soon&&<span className="b5-urgent">{cdn.label}</span>}
-                    {isExpiredCasting&&!isArchived&&<span className="b5-urgent">Expired</span>}
+                    {soon&&<span className="b5-urgent">{esCard(cdn.label,lang)}</span>}
+                    {isExpiredCasting&&!isArchived&&<span className="b5-urgent"><Lx en="Expired" es="Vencido"/></span>}
                     {/* Verification badges live inside the casting (owner, 2026-11-07), not on the card. */}
                   </div>
-                  {facts.length>0&&<div className="b5-meta">{facts.map((x,i)=><span key={i} className={i===0&&rateLine&&rateLine.money?"pay":(x===posted&&posted&&!posted.startsWith("Posted"))?"open":undefined}>{x}</span>)}</div>}
+                  {facts.length>0&&<div className="b5-meta">{facts.map((x,i)=><span key={i} className={i===0&&rateLine&&rateLine.money?"pay":(x===posted&&posted&&!posted.startsWith("Posted"))?"open":undefined}>{esCard(x,lang)}</span>)}</div>}
                   {(c.tagline&&c.tagline!==c.prod)?<p className="b5-sum">{c.tagline}</p>:null}
                   {story&&<div className="b5-story-wrap">
                     <p className="b5-story">{story}</p>
                   </div>}
                   {(shootTxt||whereTxt)&&<div className="b5-when">
-                    {shootTxt&&<span><b>Shoots</b>{shootTxt.replace(/^Shoots\s+/,"")}</span>}
-                    {whereTxt&&<span><b>Where</b>{whereTxt}</span>}
+                    {shootTxt&&<span><b><Lx en="Shoots" es="Rodaje"/></b>{esCard(shootTxt.replace(/^Shoots\s+/,""),lang)}</span>}
+                    {whereTxt&&<span><b><Lx en="Where" es="Dónde"/></b>{whereTxt}</span>}
                   </div>}
                   {closeTags.get(rawC.id)&&closeTags.get(rawC.id).length>0&&<span className="brw-match">{t('search.matches')}: {closeTags.get(rawC.id).join(", ")}</span>}
                   <div className="b5-actions">
                     {isArchived||isExpiredCasting
-                      ?<><span className="brw-closed">{isArchived?"Position filled":t('search.closedTag')}</span><button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();seeSimilar(rawC);}}>{withTri(t('search.similar'))}</button></>
+                      ?<><span className="brw-closed">{isArchived?<Lx en="Position filled" es="Puesto cubierto"/>:t('search.closedTag')}</span><button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();seeSimilar(rawC);}}>{withTri(t('search.similar'))}</button></>
                       :<button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();openSheet(rawC);}}>{withTri(btnLabel)}</button>}
                     {/* One Save per casting (owner, 2026-10-27): saved_castings is per casting, so the old
                         per-role bookmarks all lit up together and looked broken. */}
                     {!isClosedCard&&<button type="button" className={"b5-save"+(isSaved?" on":"")} aria-pressed={isSaved} aria-label={isSaved?"Saved. Remove from saved castings":"Save this casting"} onClick={e=>{e.stopPropagation();toggleSaveCasting(rawC);}}>
-                      <svg viewBox="0 0 24 24" fill={isSaved?"currentColor":"none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>{isSaved?"Saved":"Save"}
+                      <svg viewBox="0 0 24 24" fill={isSaved?"currentColor":"none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>{isSaved?<Lx en="Saved" es="Guardado"/>:<Lx en="Save" es="Guardar"/>}
                     </button>}
                     {applied.has(c.id)?<span className="tag tag-grn" style={{fontSize:11,fontWeight:700}}>{t('search.applied')}</span>:null}
                   </div>
@@ -21460,20 +21515,20 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                       <span className="b5-bar" aria-hidden="true"/>
                       <div style={{minWidth:0}}>
                         {isClosedCard
-                          ?<div className="b5-rname">{r.name||label}</div>
+                          ?<div className="b5-rname">{r.name||esCard(label,lang)}</div>
                           :<div className="b5-rname b5-rname-link" role="link" tabIndex={0}
                             onClick={e=>{e.stopPropagation();openSheet(rawC,null,{focus:r});}}
-                            onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openSheet(rawC,null,{focus:r});}}}>{r.name||label}</div>}
-                        <div className="b5-rspec">{[label].concat(spec?spec.split(" · "):[]).map((x,k)=><React.Fragment key={k}>{k?" · ":""}<span className="b5-pay">{x}</span></React.Fragment>)}</div>
+                            onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openSheet(rawC,null,{focus:r});}}}>{r.name||esCard(label,lang)}</div>}
+                        <div className="b5-rspec">{esChips([label].concat(spec?spec.split(" · "):[]),lang).map((x,k)=><React.Fragment key={k}>{k?" · ":""}<span className="b5-pay">{x}</span></React.Fragment>)}</div>
                       </div>
                       {!isClosedCard&&<div className="b5-racts">
                         {r.id&&appliedRoleIds.has(r.id)
-                          ?<span className="role-applied">Applied<Ico n="check" s={14}/></span>
-                          :<button type="button" className="b5-apply" onClick={e=>{e.stopPropagation();openSheet(rawC,null,{focus:r});}}>{withTri("Apply")}</button>}
+                          ?<span className="role-applied"><Lx en="Applied" es="Postulado"/><Ico n="check" s={14}/></span>
+                          :<button type="button" className="b5-apply" onClick={e=>{e.stopPropagation();openSheet(rawC,null,{focus:r});}}>{withTri(lang==="es"?"Postular":"Apply")}</button>}
                       </div>}
                     </div>);
                   })}
-                  {pick.rest>0&&<span className="b5-more">+{pick.rest} more {pick.rest===1?"role":"roles"}</span>}
+                  {pick.rest>0&&<span className="b5-more">{lang==="es"?`+${pick.rest} ${pick.rest===1?"papel":"papeles"} más`:`+${pick.rest} more ${pick.rest===1?"role":"roles"}`}</span>}
                 </div>}
               </div>
             </div>
@@ -21509,7 +21564,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     </>
     {landingKey==="new-york"&&<NycGuide isLoggedIn={isLoggedIn} onNavigate={onNavigate}/>}
     {landingKey==="student-films"&&!isLoggedIn&&<StudentFilmGuide isLoggedIn={isLoggedIn} onNavigate={onNavigate}/>}
-    {!landingKey&&<p className="nyc-crosslink">Looking for work in New York? <a href="/casting-calls/new-york" onClick={e=>{e.preventDefault();setPg(1);openNycLanding(onNavigate);}}>Casting calls in NYC <Tri/></a></p>}
+    {!landingKey&&<p className="nyc-crosslink"><Lx en="Looking for work in New York? " es="¿Buscas trabajo en Nueva York? "/><a href="/casting-calls/new-york" onClick={e=>{e.preventDefault();setPg(1);openNycLanding(onNavigate);}}><Lx en="Casting calls in NYC" es="Convocatorias en NYC"/> <Tri/></a></p>}
     {applyTo&&<div className="modal-overlay" onClick={()=>setApplyTo(null)}><div className="modal" onClick={e=>e.stopPropagation()}><h2>{t('search.submitForRole')}</h2><div style={{background:"var(--s2)",borderRadius:10,padding:16,marginBottom:20}}><h4 style={{fontSize:14,fontWeight:700}}>{applyTo.title}</h4><p style={{color:"var(--t2)",fontSize:12,marginTop:2}}>{applyTo.prod} · {applyTo.location}</p></div><div className="form-group"><label className="label">{t('search.coverNote')}</label><textarea className="textarea" placeholder={t('search.coverNotePlaceholder')}></textarea></div><div className="form-group"><label className="label">{t('search.whichHeadshot')}</label><div style={{display:"flex",gap:10,marginTop:8}}><div style={{width:70,height:90,borderRadius:8,background:"var(--s3)",border:"2px solid var(--acc)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"var(--t2)",textAlign:"center",padding:4}}>{t('search.primary')}</div><div style={{width:70,height:90,borderRadius:8,background:"var(--s3)",border:"1px solid var(--bdr)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"var(--t3)",textAlign:"center",padding:4,cursor:"pointer"}}>{t('search.addPhoto')}</div></div></div><div style={{display:"flex",gap:12,marginTop:24}}><button className="btn-p" style={{flex:1}} onClick={()=>{setApplied(p=>new Set([...p,applyTo.id]));setApplyTo(null);}}>{t('search.submitApp')}</button><button className="btn-s" onClick={()=>setApplyTo(null)}>{t('cancel')}</button></div></div></div>}
     <div className="page-foot-gap" aria-hidden="true"/>
     {/* Portalled to <body> on purpose. The sheet is position:fixed, and the page push
@@ -30214,6 +30269,7 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
 // more open castings with their real deadlines + Browse all). Was 12 cards with dots.
 const FCS_SHOW=6;
 function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
+  const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=useState([]);
   const [more,setMore]=useState([]); // the next few live castings, listed on the end card
   const [idx,setIdx]=useState(0);
@@ -30461,7 +30517,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   // ─── Render states: loading skeleton, empty, error, or the active card ───
   if(loading&&castings.length===0){
     return(<section className="fcs-section">
-      <div className="section-label">Featured Castings</div>
+      <div className="section-label"><Lx en="Featured Castings" es="Castings destacados"/></div>
       <div className="fcs-card" style={{cursor:"default",display:"flex",alignItems:"center",justifyContent:"center"}}>
         <CastSlateLoader size="inline" text="Loading active casting calls…"/>
       </div>
@@ -30469,14 +30525,14 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   }
   if(castings.length===0){
     return(<section className="fcs-section">
-      <div className="section-label">Featured Castings</div>
+      <div className="section-label"><Lx en="Featured Castings" es="Castings destacados"/></div>
       <div className="fcs-card" style={{textAlign:"center",cursor:"default"}}>
         {err?(
           <>
             <h3 style={{fontSize:17,fontWeight:700,marginBottom:8,color:"var(--red,#c0392b)"}}>Could not load castings</h3>
             <p style={{color:"var(--t2)",fontSize:13,maxWidth:420,margin:"0 auto 6px",wordBreak:"break-word"}}>{err}</p>
             <p style={{color:"var(--t3)",fontSize:11,marginBottom:14}}>Filters: status=open, published=true</p>
-            <button className="btn-s btn-sm" onClick={fetchCastings}>Retry</button>
+            <button className="btn-s btn-sm" onClick={fetchCastings}><Lx en="Retry" es="Reintentar"/></button>
           </>
         ):(
           <>
@@ -30525,17 +30581,17 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
     {/* Owner 2026-11-26 (Option A, featured-align-demo): heading + Browse all share the centre card's edges on desktop. */}
     <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,marginBottom:18,flexWrap:"wrap",...(isMobileVpw?{}:{maxWidth:cardWidth,marginLeft:"auto",marginRight:"auto"})}}>
       <div style={{flex:1,minWidth:0}}>
-        <div className="section-label">Featured Castings</div>
-        <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}>Roles open right now.</h2>
-        {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}>Updated live — same listings as Browse Castings. Tap any card to view full role breakdown and apply.</p>}
+        <div className="section-label"><Lx en="Featured Castings" es="Castings destacados"/></div>
+        <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}><Lx en="Roles open right now." es="Papeles abiertos ahora mismo."/></h2>
+        {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}><Lx en="Updated live — same listings as Browse Castings. Tap any card to view full role breakdown and apply." es="Actualizado en vivo, con los mismos anuncios que Convocatorias. Toca cualquier tarjeta para ver los papeles y postular."/></p>}
       </div>
       {/* Teal button again (owner 2026-11-29): the header is what everyone sees; the end card button is a navy outline. */}
-      {onNavigate&&<button className="btn-teal" style={{flexShrink:0,padding:"11px 22px",fontSize:14}} onClick={()=>onNavigate("search")}>Browse all <Tri/></button>}
+      {onNavigate&&<button className="btn-teal" style={{flexShrink:0,padding:"11px 22px",fontSize:14}} onClick={()=>onNavigate("search")}><Lx en="Browse all" es="Ver todos"/> <Tri/></button>}
     </div>
 
     {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
       <span>Couldn't refresh featured castings: {err}{castings.length>0?" — showing last loaded list.":""}</span>
-      <button className="btn-s btn-sm" onClick={fetchCastings}>Retry</button>
+      <button className="btn-s btn-sm" onClick={fetchCastings}><Lx en="Retry" es="Reintentar"/></button>
     </div>}
 
     {/* Track-translate carousel: every casting is rendered in a single flex track,
@@ -30584,20 +30640,20 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
               const whereTxt=(shootLocationForLine(sc)||sc.location||"").trim();
               const soon=!closed&&sCdn&&sCdn.days<=5;
               const n=sRoles.length;const pk=isMobileVpw?castingCardRoles(sc,2):sPick;
-              const btn=(sCdn&&!closed&&sCdn.days<=3?"Closing soon · ":"")+(pk.rest>0?`See all ${n} roles`:n>1?"Read the full breakdown":"Read the breakdown");
+              const btn=esCardBtn(n,pk.rest,!!(sCdn&&!closed&&sCdn.days<=3),lng)||((sCdn&&!closed&&sCdn.days<=3?"Closing soon · ":"")+(pk.rest>0?`See all ${n} roles`:n>1?"Read the full breakdown":"Read the breakdown"));
               const go=(e)=>{e.stopPropagation();if(isCenter)onViewCasting&&onViewCasting(sc);else setIdx(i);};
               return(<div className="b5-grid fcs-b5">
                 <div className="b5-main">
                   <div className="b5-head">
                     <h3 className="cc-title">{sc.title}</h3>
-                    <TicketTypeTag type={sc.type} lang="en"/>
-                    {soon&&<span className="b5-urgent">{sCdn.label}</span>}
+                    <TicketTypeTag type={sc.type} lang={lng}/>
+                    {soon&&<span className="b5-urgent">{esCard(sCdn.label,lng)}</span>}
                   </div>
-                  {facts.length>0&&<div className="b5-meta">{facts.map((x,k)=><span key={k} className={k===0&&sRate&&sRate.money?"pay":(x===posted&&posted&&!posted.startsWith("Posted"))?"open":undefined}>{x}</span>)}</div>}
+                  {facts.length>0&&<div className="b5-meta">{facts.map((x,k)=><span key={k} className={k===0&&sRate&&sRate.money?"pay":(x===posted&&posted&&!posted.startsWith("Posted"))?"open":undefined}>{esCard(x,lng)}</span>)}</div>}
                   {(sc.tagline&&sc.tagline!==sc.prod)?<p className="b5-sum">{sc.tagline}</p>:null}
                   {(shootTxt||whereTxt)&&<div className="b5-when">
-                    {shootTxt&&<span><b>Shoots</b>{shootTxt.replace(/^Shoots\s+/,"")}</span>}
-                    {whereTxt&&<span><b>Where</b>{whereTxt}</span>}
+                    {shootTxt&&<span><b><Lx en="Shoots" es="Rodaje"/></b>{esCard(shootTxt.replace(/^Shoots\s+/,""),lng)}</span>}
+                    {whereTxt&&<span><b><Lx en="Where" es="Dónde"/></b>{whereTxt}</span>}
                   </div>}
                   <div className="b5-actions fcs-b5-actions">
                     <button type="button" className="b5-ghost" tabIndex={isCenter?0:-1} onClick={go}>{withTri(btn)}</button>
@@ -30611,15 +30667,15 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
                     return(<button type="button" key={r.id||ri} className={"fcs-row"+(lead?" lead":sup?" sup":"")} tabIndex={isCenter?0:-1} onClick={go} aria-label={(r.name||label)+", open this casting"}>
                       <span className="b5-bar" aria-hidden="true"/>
                       <span className="fcs-row-tx">
-                        <span className="b5-rname">{r.name||label}</span>
-                        <span className="b5-rspec">{[label].concat(spec?spec.split(" · "):[]).join(" · ")}</span>
+                        <span className="b5-rname">{r.name||esCard(label,lng)}</span>
+                        <span className="b5-rspec">{esChips([label].concat(spec?spec.split(" · "):[]),lng).join(" · ")}</span>
                       </span>
                       <span className="fcs-row-go" aria-hidden="true"><Tri/></span>
                     </button>);
                   })}
                   {pk.rest>0&&<button type="button" className="fcs-row fcs-row-more" tabIndex={isCenter?0:-1} onClick={go}>
                     <span className="b5-bar" aria-hidden="true"/>
-                    <span className="fcs-row-tx"><span className="b5-rname">+{pk.rest} more {pk.rest===1?"role":"roles"}</span><span className="b5-rspec">View all</span></span>
+                    <span className="fcs-row-tx"><span className="b5-rname">{L(`+${pk.rest} more ${pk.rest===1?"role":"roles"}`,`+${pk.rest} ${pk.rest===1?"papel":"papeles"} más`)}</span><span className="b5-rspec"><Lx en="View all" es="Ver todos"/></span></span>
                     <span className="fcs-row-go" aria-hidden="true"><Tri/></span>
                   </button>}
                 </div>}
@@ -30639,21 +30695,22 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
             onClick={browse} aria-hidden={!isCenter} tabIndex={ti}>
             <div className="fce-a">
               <div className="fce-a-l">
-                <div className="fce-label">More casting calls</div>
-                <h3 className="fce-big">Find the role that fits you.</h3>
-                <p className="fce-sub">Film, TV, theater and commercials. Updated live.</p>
-                <button type="button" className="b5-ghost fcs-end-btn" tabIndex={ti} onClick={browse}>Browse all casting calls <Tri/></button>
+                <div className="fce-label"><Lx en="More casting calls" es="Más convocatorias"/></div>
+                <h3 className="fce-big"><Lx en="Find the role that fits you." es="Encuentra el papel ideal para ti."/></h3>
+                <p className="fce-sub"><Lx en="Film, TV, theater and commercials. Updated live." es="Cine, TV, teatro y comerciales. Actualizado en vivo."/></p>
+                <button type="button" className="b5-ghost fcs-end-btn" tabIndex={ti} onClick={browse}><Lx en="Browse all casting calls" es="Ver todas las convocatorias"/> <Tri/></button>
               </div>
               {pk.length>0&&<div className="fce-a-r">
-                <div className="fce-mini">Also open</div>
+                <div className="fce-mini"><Lx en="Also open" es="También abiertos"/></div>
                 {pk.map(sc=>{
                   const r=castingTopRate(sc);const city=canonCastingCity(sc.location)||"";
-                  const specBase=[sc.type,r&&r.money?r.text:""].filter(Boolean);
+                  const specBase=[translateCastingType(sc.type,lng),r&&r.money?esCard(r.text,lng):""].filter(Boolean);
                   const cd=castingCountdown(sc.deadline);let due="";
                   if(cd&&!cd.expired&&sc.deadline){if(cd.days<=0)due="Closes today";else if(cd.days===1)due="Closes tomorrow";else if(cd.days<=3)due=`Closes in ${cd.days} days`;else{const d=(typeof sc.deadline==="string"&&sc.deadline.length===10)?new Date(sc.deadline+"T12:00:00"):new Date(sc.deadline);if(!isNaN(d))due="Apply by "+d.toLocaleDateString("en-US",{month:"short",day:"numeric"});}}
+                  const dueTx=esCard(due,lng);
                   return <button type="button" key={sc.id} className="fcs-row" tabIndex={ti} onClick={(e)=>{e.stopPropagation();if(!isCenter){setIdx(i);return;}onViewCasting&&onViewCasting(sc);}}>
                     <span className="b5-bar" aria-hidden="true"/>
-                    <span className="fcs-row-tx"><span className="b5-rname">{sc.title}</span><span className="b5-rspec fce-spec">{due&&<b className={"fce-due"+(/^Closes/.test(due)?" soon":"")}>{due}</b>}{specBase.join(" · ")}</span></span>
+                    <span className="fcs-row-tx"><span className="b5-rname">{sc.title}</span><span className="b5-rspec fce-spec">{due&&<b className={"fce-due"+(/^Closes/.test(due)?" soon":"")}>{dueTx}</b>}{specBase.join(" · ")}</span></span>
                     <span className="fcs-row-go" aria-hidden="true"><Tri/></span>
                   </button>;})}
               </div>}
@@ -30670,9 +30727,9 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         No dots, no counter. */}
     {slides>1&&(()=>{
       const last=slides-1;
-      const nxt=idx>=last?"Back to the first":idx+1<castings.length?("Next: "+(castings[idx+1].title||"")):"Next: More casting calls";
+      const NX=L("Next: ","Siguiente: ");const nxt=idx>=last?L("Back to the first","Volver al primero"):idx+1<castings.length?(NX+(castings[idx+1].title||"")):NX+L("More casting calls","Más convocatorias");
       // No "01 / 07" counter (owner 2026-11-28): "/ 07" read as "only 7 castings on the site".
-      if(!isMobileVpw)return <div className="fcs-upnext"><button type="button" title={nxt} onClick={next}>{idx>=last?<><span className="k">Back to the start</span><span className="t">{(castings[0]&&castings[0].title)||"First casting"}</span></>:<><span className="k">Up next</span><span className="t">{nxt.replace(/^Next: /,"")}</span></>}<Tri/></button></div>;
+      if(!isMobileVpw)return <div className="fcs-upnext"><button type="button" title={nxt} onClick={next}>{idx>=last?<><span className="k"><Lx en="Back to the start" es="Volver al inicio"/></span><span className="t">{(castings[0]&&castings[0].title)||L("First casting","Primer casting")}</span></>:<><span className="k"><Lx en="Up next" es="A continuación"/></span><span className="t">{nxt.slice(NX.length)}</span></>}<Tri/></button></div>;
       return <div className="fcs-ctrl" aria-label="Casting navigation">
         <button type="button" className="fcs-ctrl-prev" aria-label="Previous" onClick={prev}><Tri/></button>
         <button type="button" className="fcs-ctrl-next" title={nxt} aria-label={nxt} onClick={next}><span className="t">{nxt}</span><Tri/></button>
@@ -30948,7 +31005,7 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
           onPointerMove={e=>{if(!dragging.current||animating)return;const d=e.clientX-startX.current;dxRef.current=d;setDx(d);}}
           onPointerUp={e=>{if(!dragging.current)return;const d=e.clientX-startX.current;const dt=Date.now()-startT.current;const v=Math.abs(d)/Math.max(dt,1);dragging.current=false;const go=Math.abs(d)>55||(Math.abs(d)>24&&v>0.4);if(go&&d>0)advance(1);else if(go&&d<0)advance(-1);else setDx(0);}}
           onPointerCancel={()=>{if(!dragging.current){setDx(0);return;}const d=dxRef.current;dragging.current=false;if(d>50)advance(1);else if(d<-50)advance(-1);else setDx(0);}}>
-          <div className="sw-overlay" style={{color:"var(--red)",opacity:ac==="pass"?Math.min(1,Math.abs(dx)/70):0,transition:"opacity .1s"}}>PASS</div>
+          <div className="sw-overlay" style={{color:"var(--red)",opacity:ac==="pass"?Math.min(1,Math.abs(dx)/70):0,transition:"opacity .1s"}}><Lx en="PASS" es="DESCARTAR"/></div>
           <div className="sw-overlay" style={{color:"var(--grn)",opacity:ac==="yes"?Math.min(1,Math.abs(dx)/70):0,transition:"opacity .1s"}}>CALLBACK <Ico n="check" s={24}/></div>
           <SwipeCardPhoto t={t} alt={t.name} draggable="false" pri="high"/>
           <div className="s-card-info">
@@ -30962,15 +31019,15 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
         {/* Variant A "arrow line" (owner 2026-11-17): a thin navy two-way arrow right beside the words; the old dark
             square kept the room it needed when it slid, which read as a gap. */}
         <svg className="sw-hint-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/><path d="M3 12h18"/></svg>
-        <span className="sw-hint-text">Swipe or tap to review talent</span>
-        <span className="sw-hint-text-mobile">Swipe the card or tap below</span>
+        <span className="sw-hint-text"><Lx en="Swipe or tap to review talent" es="Desliza o toca para revisar talento"/></span>
+        <span className="sw-hint-text-mobile"><Lx en="Swipe the card or tap below" es="Desliza la tarjeta o toca abajo"/></span>
       </div>
       {/* Owner 2026-11-26: "Example profiles" so visitors know the stock-photo cards (fictional names) are a demo. */}
       <div style={{fontSize:11,color:"var(--t3)",margin:"0 0 10px",letterSpacing:.5}}>{idx+1} / {total} · Example profiles</div>
       <div className="swipe-btns">
         <div className="sw-btn-wrap">
           <button className="sw-btn pass" title="Pass" disabled={animating} onClick={()=>advance(-1)}><Ico n="x" s={24}/></button>
-          <span className="sw-btn-label">Skip</span>
+          <span className="sw-btn-label"><Lx en="Skip" es="Saltar"/></span>
         </div>
         <div className="sw-btn-wrap">
           <button className={"sw-btn save sw-still"+(superFly?" on":"")} title="Shortlist" disabled={animating} onClick={()=>shortlist()}>
@@ -30979,14 +31036,14 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
               <span className="sw-star-fill"><Ico n="star-filled" s={24}/></span>
             </span>
           </button>
-          <span className="sw-btn-label">{superFly?"Shortlisted":"Shortlist"}</span>
+          <span className="sw-btn-label">{superFly?<Lx en="Shortlisted" es="Preseleccionado"/>:<Lx en="Shortlist" es="Preseleccionar"/>}</span>
         </div>
         <div className="sw-btn-wrap">
           <button className="sw-btn yes" title="Callback" disabled={animating} onClick={()=>advance(1)}><Ico n="check" s={24}/></button>
-          <span className="sw-btn-label">Select</span>
+          <span className="sw-btn-label"><Lx en="Select" es="Elegir"/></span>
         </div>
       </div>
-      <p className="sw-tagline">Review actors one profile at a time. No crowded grids.</p>
+      <p className="sw-tagline"><Lx en="Review actors one profile at a time. No crowded grids." es="Revisa actores un perfil a la vez. Sin cuadrículas llenas."/></p>
     </div>
   );
 }
@@ -31000,11 +31057,13 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
 // News Controls (show/hide, refresh now, optional 1–2 week auto-refresh).
 // ═══════════════════════════════════════════
 const NEWS_CATS={Casting:"#B0894F",Film:"#3E6B8C",Theater:"#9C5A8E",Industry:"#5C7A5C",Actors:"#B06A4F"};
+const NEWS_CATS_ES={Casting:"Casting",Film:"Cine",Theater:"Teatro",Industry:"Industria",Actors:"Actores"};
 function newsDate(s){try{return new Date(s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}catch(_){return"";}}
 
 // Compact 4-card news strip on the landing page. Renders nothing when the
 // section is toggled off in Super Admin or when there are no published articles.
 function NewsSection({onNavigate}){
+  const L=useL();const lng=useLanguage().lang;
   const[items,setItems]=React.useState(null); // null = loading, [] = empty
   const[enabled,setEnabled]=React.useState(true);
   React.useEffect(()=>{
@@ -31035,8 +31094,8 @@ function NewsSection({onNavigate}){
   if(!enabled||items===null||shown.length===0)return null;
   // Three labeled blocks of up to 4 cards each (Backstage-style sections).
   const SECTIONS=[
-    {label:"Latest Industry News & Casting Updates",desc:"Fresh casting, film, television, and theater headlines — curated by CastSlate Staff.",lead:true},
-    {label:"More From the Industry",desc:"Continuing coverage across film, TV, stage, and the business of casting."},
+    {label:L("Latest Industry News & Casting Updates","Noticias de la industria y novedades de casting"),desc:L("Fresh casting, film, television, and theater headlines — curated by CastSlate Staff.","Titulares recientes de casting, cine, televisión y teatro, seleccionados por el equipo de CastSlate."),lead:true},
+    {label:L("More From the Industry","Más de la industria"),desc:L("Continuing coverage across film, TV, stage, and the business of casting.","Cobertura de cine, TV, teatro y el negocio del casting.")},
   ];
   const blocks=SECTIONS.map((s,i)=>({...s,cards:shown.slice(i*4,i*4+4)})).filter(b=>b.cards.length>0);
   // Lead section = CastSlate's own articles (open the internal /news/<slug> page).
@@ -31044,7 +31103,7 @@ function NewsSection({onNavigate}){
     <button key={a.slug} className="news-card" onClick={()=>onNavigate("news-article",{slug:a.slug})}>
       <div className="news-thumb">
         {a.image_url&&<CsImg src={a.image_url} w={640} eager={!csSlowNet()} onGone={()=>dropBroken(a.slug)}/>}
-        <span className="news-cat" style={{background:NEWS_CATS[a.category]||"#5C7A5C"}}>{a.category}</span>
+        <span className="news-cat" style={{background:NEWS_CATS[a.category]||"#5C7A5C"}}><Lx en={a.category} es={NEWS_CATS_ES[a.category]}/></span>
       </div>
       <div className="news-body">
         <h3>{a.headline}</h3>
@@ -31061,7 +31120,7 @@ function NewsSection({onNavigate}){
       <a key={a.slug} className="news-card" href={a.source_url} target="_blank" rel="noopener noreferrer nofollow">
         <div className="news-thumb">
           {img&&<CsImg src={img} w={640} eager={!csSlowNet()} referrerPolicy="no-referrer" onGone={()=>dropBroken(a.slug)}/>}
-          <span className="news-cat" style={{background:NEWS_CATS[a.category]||"#5C7A5C"}}>{a.category}</span>
+          <span className="news-cat" style={{background:NEWS_CATS[a.category]||"#5C7A5C"}}><Lx en={a.category} es={NEWS_CATS_ES[a.category]}/></span>
         </div>
         <div className="news-body">
           <h3>{head}</h3>
@@ -31084,7 +31143,7 @@ function NewsSection({onNavigate}){
                 <p className="news-block-desc">{b.desc}</p>
               </div>
               {/* Owner 2026-11-25 (see-all-news-options-demo.html): top right of the news, filled navy. */}
-              {b.lead&&<button type="button" className="news-all-btn" onClick={()=>onNavigate("news")}>See All News <Tri/></button>}
+              {b.lead&&<button type="button" className="news-all-btn" onClick={()=>onNavigate("news")}><Lx en="See All News" es="Ver todas las noticias"/> <Tri/></button>}
             </div>
             <div className="news-grid">{b.cards.map(a=>renderCard(a))}</div>
           </div>
@@ -31284,6 +31343,7 @@ const FORMAT_CARDS=[
   // opening view on desktop (centre-right) and on phones (one of the first two cards).
   {cat:"Musical Theater",desc:"Live performance.",file:"musical4s70",icon:"music"},
 ];
+const FORMAT_CARDS_ES={"Feature Films":["Largometrajes","Grandes historias."],"Commercials":["Comerciales","Marcas. Campañas."],"Theater":["Teatro","Actuación. Estilo. Historia."],"Student Films":["Cine estudiantil","Donde se descubre el talento emergente."],"Indie Projects":["Proyectos independientes","Historias independientes. Posibilidades ilimitadas."],"Voiceover":["Doblaje y locución","Da vida a las palabras."],"Musical Theater":["Teatro musical","Actuación en vivo."]};
 const FORMAT_ICONS={
   clapper:'<path d="M3 7h18v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z"/><path d="M3 7 6 3l3 4M9 7l3-4 3 4M15 7l3-4 3 4"/>',
   masks:'<path d="M3 4s1.5 1 4 1 4-1 4-1v6a4 4 0 0 1-8 0V4Z"/><path d="M13 8s1.5 1 4 1 4-1 4-1v6a4 4 0 0 1-8 0"/><path d="M5 8.5h.01M9 8.5h.01M15 12h.01M19 12h.01"/>',
@@ -31879,7 +31939,7 @@ function HomeEcho({onNavigate}){
           <div className="he-covers" aria-hidden="true"><canvas className="he-cover"/><canvas className="he-cover" style={{opacity:0}}/></div>
           <div className="he-after">
             {/* Owner 2026-11-19: no button here. The statement stands alone; Browse is in the banner and nav. */}
-            <h2>Seen full-screen.</h2>
+            <h2><Lx en="Seen full-screen." es="Visto a pantalla completa."/></h2>
           </div>
         </div>
       </div>
@@ -32099,8 +32159,8 @@ function FormatReel(){
               <div className="fmt-shade"/>
               <div className="fmt-body">
                 <span className="fmt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="22" height="22" dangerouslySetInnerHTML={{__html:FORMAT_ICONS[c.icon]}}/></span>
-                <h3 className="fmt-title">{c.cat}</h3>
-                <p className="fmt-desc">{c.desc}</p>
+                <h3 className="fmt-title"><Lx en={c.cat} es={(FORMAT_CARDS_ES[c.cat]||[])[0]}/></h3>
+                <p className="fmt-desc"><Lx en={c.desc} es={(FORMAT_CARDS_ES[c.cat]||[])[1]}/></p>
               </div>
             </article>
           ); })}
@@ -32272,7 +32332,23 @@ const ADX_SLIDES=[
    cta:"See the School Directory",meta:["273 acting schools","78 film programs","Hand-checked · active in 2026"],to:"school-directory",
    fields:[["Teaches Meisner","Tagged"],["Method (Strasberg)","Tagged"],["On-camera classes","Tagged"],["Audition & self-tape","Tagged"],["Free audit or trial","Yes"],["Teachers","Named"],["Kids & teens","Yes"],["Online classes","Yes"],["Full-time program","Yes"],["Degree program","BFA / MFA"],["Improv & sketch","Tagged"],["Shakespeare & classical","Tagged"],["Voice-over","Tagged"],["Neighbourhood","On file"],["Website","On file"],["2026 classes","Confirmed"],["Closed schools","Removed"],["Film school casts actors","Yes"],["Graduate thesis films","Flagged"],["Community college","Low cost"],["Los Angeles area","215"],["New York area","136"]]}
 ];
+const ADX_SLIDES_ES={
+  Agencies:{tab:"Agencias",eyebrow:"Premium: Directorio de agencias y mánagers",cap:"Agencias y mánagers · Los Ángeles y Nueva York",
+    h:["Aprende en una tarde","lo que a otros","les tomó años."],
+    lede:"De cada empresa: la dirección postal, el sitio web, la división a la que escribir, su tamaño y si acepta envíos no solicitados. Además, las que cobran una tarifa, marcadas para que las evites.",
+    meta:["354 agencias","309 empresas de management","Revisado cada pocos meses"]},
+  Casting:{tab:"Casting",eyebrow:"Premium: Directorio de empresas de casting",cap:"Oficinas de casting activas · Los Ángeles y Nueva York",
+    h:["Descubre qué oficinas de casting","quieren tu headshot","y cuáles no."],
+    lede:"De cada oficina: si acepta headshots, su política de envíos, el sitio web y una dirección postal. Las que solo aceptan envíos a través de agentes están marcadas para que no gastes un sello.",
+    cta:"Ver el directorio de casting",meta:["131 oficinas activas","Los Ángeles y Nueva York","Revisado cada mes"]},
+  Schools:{tab:"Escuelas",eyebrow:"Nuevo: Directorio de escuelas de actuación y cine",cap:"Escuelas de actuación y programas de cine · LA y Nueva York",
+    h:["Encuentra dónde formarte","y las escuelas de cine","que buscan actores."],
+    lede:"Cada escuela está elegida y revisada una por una, así que solo ves las que dan clases ahora mismo, sin estudios cerrados ni sitios web caídos. Estudios Meisner, escuelas de improvisación, talleres de audición, conservatorios y programas de cine cuyos estudiantes necesitan actores cada semestre.",
+    cta:"Ver el directorio de escuelas",meta:["273 escuelas de actuación","78 programas de cine","Revisado a mano · activas en 2026"]}
+};
 function AgencyDirectoryStripe({onNavigate,isPremium=false}){
+  const lng=useLanguage().lang;
+  const tx=(s)=>lng==='es'&&ADX_SLIDES_ES[s.tab]?{...s,...ADX_SLIDES_ES[s.tab],_k:s.tab}:{...s,_k:s.tab};
   const secRef=React.useRef(null);
   const numRefs=React.useRef([]);
   const still=React.useMemo(()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches),[]);
@@ -32370,10 +32446,10 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
       onTouchStart={e=>{x0.current=e.touches[0].clientX;}}
       onTouchEnd={e=>{if(x0.current==null)return;const dx=e.changedTouches[0].clientX-x0.current;x0.current=null;if(Math.abs(dx)>45)go((cur+(dx<0?1:ADX_SLIDES.length-1))%ADX_SLIDES.length);}}>
       <div className="adx-stack">
-        {ADX_SLIDES.map((s,k)=>{
+        {ADX_SLIDES.map(tx).map((s,k)=>{
           const st=k===cur?" is-cur":k===prev?" is-prev":" is-wait";
           return(
-          <div key={s.tab} className={"adx-slide"+st} role="tabpanel" aria-label={s.tab} aria-hidden={k!==cur}>
+          <div key={s._k} className={"adx-slide"+st} role="tabpanel" aria-label={s.tab} aria-hidden={k!==cur}>
             <div className="adx-grid">
               <div>
                 <div className="adx-eyebrow"><span className="dot"/>{s.eyebrow}</div>
@@ -32382,7 +32458,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
                 <h3 className="adx-h">{s.h[0]}<br/>{s.h[1]}<br/>{s.h[2]}</h3>
                 <p className="adx-lede">{s.lede}</p>
                 <button className="adx-cta" tabIndex={k===cur?0:-1} onClick={()=>onNavigate(s.to||(isPremium?"dashboard":"membership"))}>
-                  <span>{s.to?<>{s.cta} <Tri/></>:(isPremium?<>Open the Directory <Tri/></>:<>See What's Inside <Tri/></>)}</span>
+                  <span>{s.to?<>{s.cta} <Tri/></>:(isPremium?<><Lx en="Open the Directory" es="Abrir el directorio"/> <Tri/></>:<><Lx en="See What's Inside" es="Mira lo que incluye"/> <Tri/></>)}</span>
                 </button>
                 <div className="adx-meta">{s.meta.map(m=><div key={m}>{m}</div>)}</div>
               </div>
@@ -32397,8 +32473,8 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
         })}
       </div>
       <div className="adx-tabs" role="tablist" aria-label="Directories">
-        {ADX_SLIDES.map((s,k)=>(
-          <button key={s.tab} role="tab" aria-selected={k===cur} className={"adx-tab"+(k===cur?" on":"")} onClick={()=>go(k)}>
+        {ADX_SLIDES.map(tx).map((s,k)=>(
+          <button key={s._k} role="tab" aria-selected={k===cur} className={"adx-tab"+(k===cur?" on":"")} onClick={()=>go(k)}>
             <span className="bar"><i key={k===cur?"run-"+cur:"idle"}/></span>{s.tab}
           </button>
         ))}
@@ -32431,6 +32507,7 @@ function FaqShell({open,children}){
 }
 function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,myProfile=null}){
   const tr=useT();
+  const L=useL();const lng=useLanguage().lang;
   // Tagline-under-marquee visibility. Defaults ON; admins flip it via Admin → Toggles,
   // which writes site_settings.tagline_under_marquee (publicly readable).
   const[taglineOn,setTaglineOn]=React.useState(true);
@@ -32559,7 +32636,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
       {/* Tagline under the marquee — toggleable from Admin → Toggles (site_settings.tagline_under_marquee). */}
       {taglineOn && (
         <div className="scale-tagline" ref={taglineRef}>
-          <p className="st-lead">From indie films to</p>
+          <p className="st-lead">{L("From indie films to","Del cine independiente a proyectos al nivel de")}</p>
           <div className="st-logos" role="img" aria-label="A24, Neon, Netflix">
             {/* Owner 2026-11-19: real black-and-white logos, all three as tall as A24. */}
             <img className="st-lg st-lg-a24" src="/assets/studios/a24.png" alt="" width="416" height="170" decoding="async"/>
@@ -32568,7 +32645,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             <span className="st-ldot" aria-hidden="true"/>
             <img className="st-lg st-lg-netflix" src="/assets/studios/netflix.png" alt="" width="353" height="92" decoding="async"/>
           </div>
-          <span className="st-trail">level projects</span>
+          {lng!=="es"&&<span className="st-trail">level projects</span>}
         </div>
       )}
     </div>
@@ -32595,12 +32672,12 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             {[["1","Create your actor profile."],["2","Submit to roles."],["3","Get reviewed full-screen."]].map(([n,t])=>(
               <div key={n} className="hiw-card-step">
                 <span className="hiw-step-num">{n}</span>
-                <span><strong style={{color:"var(--t1)"}}>Step {n}:</strong> {t}</span>
+                <span><strong style={{color:"var(--t1)"}}>{L("Step","Paso")} {n}:</strong> {t}</span>
               </div>
             ))}
           </div>
           <div>
-            <button className="btn-teal" style={{padding:"13px 22px",fontSize:14}} onClick={()=>onNavigate("register-talent")}>Create My Free Profile <Tri/></button>
+            <button className="btn-teal" style={{padding:"13px 22px",fontSize:14}} onClick={()=>onNavigate("register-talent")}>{L("Create My Free Profile","Crear mi perfil gratis")} <Tri/></button>
           </div>
         </div>
       </div>
@@ -32612,8 +32689,8 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <div ref={guaranteeRef} className="guarantee-construct" style={{maxWidth:880,margin:"72px auto 0",padding:"0 24px"}}>
       <div className="guarantee-card-construct" style={{position:"relative",overflow:"hidden",padding:"24px clamp(24px,5vw,52px)",textAlign:"center"}}>
         {/* Owner 2026-11-26 (Option A, demo guarantee-card-demo): no card, no glow blobs; statement sits on cream so casting cards stay the only white boxes. Fonts unchanged. */}
-        <div className="guarantee-badge" style={{position:"relative",fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",marginBottom:18}}>How CastSlate works</div>
-        <h3 className="guarantee-title" style={{position:"relative",fontFamily:"'Source Serif 4',serif",fontWeight:700,fontSize:"clamp(30px,4.8vw,48px)",letterSpacing:-0.5,lineHeight:1.08,margin:0}}>Not one face <span style={{color:"var(--teal)"}}>in eighty.</span></h3>
+        <div className="guarantee-badge" style={{position:"relative",fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",marginBottom:18}}>{L("How CastSlate works","Cómo funciona CastSlate")}</div>
+        <h3 className="guarantee-title" style={{position:"relative",fontFamily:"'Source Serif 4',serif",fontWeight:700,fontSize:"clamp(30px,4.8vw,48px)",letterSpacing:-0.5,lineHeight:1.08,margin:0}}>{L("Not one face","No eres una cara")} <span style={{color:"var(--teal)"}}>{L("in eighty.","entre ochenta.")}</span></h3>
         <div className="guarantee-rule" style={{position:"relative",display:"flex",alignItems:"center",justifyContent:"center",gap:14,maxWidth:520,margin:"26px auto 24px"}}>
           <span style={{flex:1,height:2,borderRadius:2,background:"linear-gradient(90deg,rgba(79,139,127,0) 0%,rgba(79,139,127,.55) 100%)"}}/>
           <span style={{flexShrink:0,display:"inline-flex"}}>
@@ -32621,7 +32698,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
           </span>
           <span style={{flex:1,height:2,borderRadius:2,background:"linear-gradient(90deg,rgba(79,139,127,.55) 0%,rgba(79,139,127,0) 100%)"}}/>
         </div>
-        <p className="guarantee-copy" style={{position:"relative",color:"var(--t2)",fontSize:"clamp(15px,1.7vw,17.5px)",lineHeight:1.65,maxWidth:660,margin:"0 auto"}}>Elsewhere, your submission is a thumbnail in a grid that directors scan in seconds. On CastSlate, every submission opens <strong style={{color:"var(--teal)"}}>full-screen, one at a time</strong>, with your whole profile in one view.</p>
+        <p className="guarantee-copy" style={{position:"relative",color:"var(--t2)",fontSize:"clamp(15px,1.7vw,17.5px)",lineHeight:1.65,maxWidth:660,margin:"0 auto"}}>{L(<>Elsewhere, your submission is a thumbnail in a grid that directors scan in seconds. On CastSlate, every submission opens <strong style={{color:"var(--teal)"}}>full-screen, one at a time</strong>, with your whole profile in one view.</>,<>En otros sitios, tu postulación es una miniatura en una cuadrícula que los directores recorren en segundos. En CastSlate, cada postulación se abre <strong style={{color:"var(--teal)"}}>a pantalla completa, una a la vez</strong>, con todo tu perfil a la vista.</>)}</p>
       </div>
     </div>
 
@@ -32635,20 +32712,20 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <section className="lh-site">
       <div className="lh-site-inner">
         <div className="lh-site-copy">
-          <p className="lh-site-eyebrow">Your profile, your website</p>
-          <h2>Skip the website builder.</h2>
-          <p className="lh-site-lede">Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colours, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</p>
+          <p className="lh-site-eyebrow">{L("Your profile, your website","Tu perfil, tu sitio web")}</p>
+          <h2>{L("Skip the website builder.","Olvídate de crear un sitio web.")}</h2>
+          <p className="lh-site-lede">{L(<>Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colours, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</>,<>Tu perfil de CastSlate es tu sitio web de actor. Con Premium, <b>dale tu estilo</b>: elige un diseño y colores y, si quieres, ábrelo con tu propio nombre, como ninaross.com. Sin creadores de sitios web, nada que configurar.</>)}</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
             {/* 2026-11-29: own domain added. 2026-11-30 (owner): + Your look (layouts/themes/accents) and QR actor card; gallery + reel merged. 5 Free + 6 Premium. Keep counts true to PL_LAYOUTS (+Photo grid) / PL_THEMES. */}
-            <div><p className="lh-site-tl">Free</p><ul className="lh-site-ck">{[["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"].map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
-            <div><p className="lh-site-tl pm">Premium adds</p><ul className="lh-site-ck pmk">{[["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 colour themes, accent colours"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"].map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">New</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 colour themes, accent colours"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
-            <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>Create my free profile <Tri/></button>
-            <span className="lh-site-note">The full website is Premium, from $10.75/mo — less than a website builder. Want your own name too? A domain usually costs about $10, paid once a year to the domain company, and we walk you through connecting it.</span>
+            <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>{L("Create my free profile","Crear mi perfil gratis")} <Tri/></button>
+            <span className="lh-site-note">{L("The full website is Premium, from $10.75/mo — less than a website builder. Want your own name too? A domain usually costs about $10, paid once a year to the domain company, and we walk you through connecting it.","El sitio web completo es Premium, desde $10.75/mes, menos que un creador de sitios web. ¿Quieres también tu propio nombre? Un dominio suele costar unos $10, que pagas una vez al año a la empresa del dominio, y te guiamos para conectarlo.")}</span>
           </div>
         </div>
         <LhSiteShot/>
@@ -32656,9 +32733,12 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
       <div className="lh-site-bens">
         {/* Each text is exactly 3 lines in the ~271px desktop column (owner wants the three even);
             re-measure on the live page if the wording changes. */}
-        {[["tools-off","Nothing to build or maintain","No templates, no hosting, no plug-ins, no broken pages. Add a headshot and your page is ready to share."],
+        {L([["tools-off","Nothing to build or maintain","No templates, no hosting, no plug-ins, no broken pages. Add a headshot and your page is ready to share."],
           ["refresh","Edit once, updated everywhere","A new credit shows right away, everywhere your page lives. With Premium, your résumé and QR card update too."],
-          ["eye","Already in front of casting","When you submit, casting directors open your CastSlate profile. A personal website just sits there until someone finds it."]].map(([ic,t,d])=>(
+          ["eye","Already in front of casting","When you submit, casting directors open your CastSlate profile. A personal website just sits there until someone finds it."]],
+          [["tools-off","Nada que construir ni mantener","Sin plantillas, sin hosting, sin plug-ins, sin páginas rotas. Agrega un headshot y tu página está lista para compartir."],
+          ["refresh","Editas una vez, se actualiza en todas partes","Un crédito nuevo aparece al instante, dondequiera que esté tu página. Con Premium, tu currículum y tu tarjeta QR también se actualizan."],
+          ["eye","Ya frente a los directores de casting","Cuando postulas, los directores de casting abren tu perfil de CastSlate. Un sitio web personal solo espera a que alguien lo encuentre."]]).map(([ic,t,d])=>(
           <div key={t} className="lh-site-ben"><span className="lh-site-bi"><Ico n={ic} s={20}/></span><div><b>{t}</b><p>{d}</p></div></div>))}
       </div>
     </section>
@@ -32670,28 +32750,28 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
           <BufferedLoopVideo src="/assets/video/casting-director-set-v4c.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
         </div>
         <div className="hiw-card-body">
-          <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",margin:0}}>For Casting Directors</p>
+          <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",margin:0}}>{L("For Casting Directors","Para directores de casting")}</p>
           <h2 style={{fontWeight:800,fontSize:"clamp(22px,2.8vw,30px)",letterSpacing:-0.8,lineHeight:1.15,margin:0}}>{/* Kept to 2 lines on purpose: a 3rd line makes this
             card ~35px taller than the actor-journey card, and since the grid centres the
             video that extra height became uneven white space above/below it (57px vs 75px).
             Keep any future wording short enough to wrap at 2 lines in a ~280px column. */}
-            Review one actor at a time.</h2>
-          <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.7,margin:0}}>Instead of burying actors in crowded thumbnail grids, CastSlate presents each profile clearly — headshots, credits, skills, résumé, and reels organized for faster decisions.</p>
+            {L("Review one actor at a time.","Revisa un actor a la vez.")}</h2>
+          <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.7,margin:0}}>{L("Instead of burying actors in crowded thumbnail grids, CastSlate presents each profile clearly — headshots, credits, skills, résumé, and reels organized for faster decisions.","En lugar de enterrar a los actores en cuadrículas llenas de miniaturas, CastSlate presenta cada perfil con claridad: headshots, créditos, habilidades, currículum y reels organizados para decidir más rápido.")}</p>
           <div className="hiw-card-steps">
             {/* Step labels stay short enough to hold ONE line at the narrowest desktop
                 copy column (280px at 1001-1100px). "Shortlist and message faster." wrapped
                 to two lines there, making this card 18px taller than the actor-journey card
                 and re-introducing the uneven white space around the video. Keep each label
                 at or under ~26 characters. */}
-            {[["1","Review full-screen profiles."],["2","Compare actors visually."],["3","Shortlist and message."]].map(([n,t])=>(
+            {L([["1","Review full-screen profiles."],["2","Compare actors visually."],["3","Shortlist and message."]],[["1","Revisa perfiles a pantalla completa."],["2","Compara actores visualmente."],["3","Preselecciona y envía mensajes."]]).map(([n,t])=>(
               <div key={n} className="hiw-card-step">
                 <span className="hiw-step-num">{n}</span>
-                <span><strong style={{color:"var(--t1)"}}>Step {n}:</strong> {t}</span>
+                <span><strong style={{color:"var(--t1)"}}>{L("Step","Paso")} {n}:</strong> {t}</span>
               </div>
             ))}
           </div>
           <div style={{marginTop:4}}>
-            <button className="btn-teal" style={{padding:"13px 22px",fontSize:14}} onClick={()=>onNavigate("register-cd")}>Create CD Account <Tri/></button>
+            <button className="btn-teal" style={{padding:"13px 22px",fontSize:14}} onClick={()=>onNavigate("register-cd")}>{L("Create CD Account","Crear cuenta de director")} <Tri/></button>
           </div>
         </div>
       </div>
@@ -32734,23 +32814,23 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <section ref={homeCtaRef} className="home-cta home-cta-construct">
       <div className="home-cta-inner">
         {/* Owner 2026-11-26: flat brand teal #33826A (no shade: white small text stays AA-readable), glow blobs removed; fonts unchanged. */}
-        <p className="home-cta-eyebrow">For actors</p>
-        <h2>Built for working actors.</h2>
-        <p className="home-cta-lede">Build your profile, submit to roles casting right now, and get reviewed one actor at a time. Free to start.</p>
-        <button className="home-cta-primary" onClick={()=>onNavigate("register-talent")}>Create My Free Profile <Tri/></button>
+        <p className="home-cta-eyebrow">{L("For actors","Para actores")}</p>
+        <h2>{L("Built for working actors.","Hecho para actores que trabajan.")}</h2>
+        <p className="home-cta-lede">{L("Build your profile, submit to roles casting right now, and get reviewed one actor at a time. Free to start.","Crea tu perfil, postula a papeles que están en casting ahora mismo y recibe una revisión de un actor a la vez. Gratis para empezar.")}</p>
+        <button className="home-cta-primary" onClick={()=>onNavigate("register-talent")}>{L("Create My Free Profile","Crear mi perfil gratis")} <Tri/></button>
         <div className="home-cta-sub">
-          <div className="txt"><b>For Casting Directors</b><span>Post a project and review submissions for free</span></div>
-          <button className="home-cta-outline" onClick={()=>onNavigate("register-cd")}>Post a Project</button>
+          <div className="txt"><b>{L("For Casting Directors","Para directores de casting")}</b><span>{L("Post a project and review submissions for free","Publica un proyecto y revisa postulaciones gratis")}</span></div>
+          <button className="home-cta-outline" onClick={()=>onNavigate("register-cd")}>{L("Post a Project","Publicar un proyecto")}</button>
         </div>
       </div>
     </section>
 
     {/* ───────── FAQ ───────── */}
     <section style={{padding:"40px 40px 60px",maxWidth:800,margin:"0 auto"}}>
-      <div className="section-label" style={{textAlign:"center"}}>FAQ</div>
-      <div className="section-title" style={{textAlign:"center",marginBottom:32}}>Everything you want to know.</div>
+      <div className="section-label" style={{textAlign:"center"}}>{L("FAQ","Preguntas frecuentes")}</div>
+      <div className="section-title" style={{textAlign:"center",marginBottom:32}}>{L("Everything you want to know.","Todo lo que quieres saber.")}</div>
       <div className="faq-lines">
-        {[
+        {L([
           {q:"How much does CastSlate cost for actors?",a:<div className="fq-new">
             <p><b>Free to start.</b> Your first headshot and first casting submission are free.</p>
             <p><b>Premium: $129 a year</b> ($10.75/month), and it stays $129 every year. Or <b>$79</b> for 6 months ($13.17/month), or <b>$17.99</b> month to month.</p>
@@ -32769,7 +32849,26 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
           {q:"How does CastSlate work?",a:<div className="fq-new">
             <ol className="fq-steps"><li><b>Create a free profile</b> with your headshot and details.</li><li><b>Browse open castings</b> and filter by role, location and union status.</li><li><b>Apply</b> to the roles that fit. Your first submission is free.</li></ol>
             <p>Casting directors review every submission individually. For plans and what Premium includes, see the first question above.</p></div>}
-        ].map((f,i)=>
+        ],[
+          {q:"¿Cuánto cuesta CastSlate para actores?",a:<div className="fq-new">
+            <p><b>Gratis para empezar.</b> Tu primer headshot y tu primera postulación a un casting son gratis.</p>
+            <p><b>Premium: $129 al año</b> ($10.75/mes), y se mantiene en $129 cada año. O <b>$79</b> por 6 meses ($13.17/mes), o <b>$17.99</b> mes a mes.</p>
+            <div className="fq-k">Todos los planes Premium incluyen</div>
+            <ul><li>Postulaciones y archivos ilimitados</li><li>Actor Slate Video y tarjeta de presentación con código QR</li><li>Manager Mode: seguimiento mensual de tu carrera</li><li>Eventos mensuales de la industria en Nueva York y LA</li><li>Directorios: más de 650 agencias y mánagers, 131 oficinas de casting, 351 escuelas</li></ul>
+            <p className="fq-foot">Sin niveles ocultos. Sin cargos por postulación. Sin precio de entrada que suba después.</p></div>},
+          {q:"¿En qué se diferencia CastSlate de los sitios de casting tradicionales?",a:<div className="fq-new">
+            <p><b>Cada postulación se ve a pantalla completa, una a la vez.</b></p>
+            <p>En las plataformas antiguas, tu postulación cae en una cuadrícula donde un director de casting puede recorrer 80 caras en 20 segundos. En CastSlate, los directores de casting revisan a cada actor individualmente y deciden sobre ti, así que nadie se queda sin revisar.</p></div>},
+          {q:"¿Pueden registrarse menores de 18 años?",a:<div className="fq-new">
+            <p><b>Sí, con un padre, madre o tutor legal que administre la cuenta.</b></p>
+            <p>Pedimos la verificación del tutor y cumplimos con COPPA y las leyes estatales sobre artistas menores de edad.</p></div>},
+          {q:"¿Es compatible con SAG-AFTRA?",a:<div className="fq-new">
+            <p><b>Sí.</b> Se admiten castings de SAG-AFTRA, AEA y sin sindicato.</p>
+            <p>El estado sindical aparece en cada casting y se puede filtrar.</p></div>},
+          {q:"¿Cómo funciona CastSlate?",a:<div className="fq-new">
+            <ol className="fq-steps"><li><b>Crea un perfil gratis</b> con tu headshot y tus datos.</li><li><b>Explora los castings abiertos</b> y filtra por papel, ubicación y estado sindical.</li><li><b>Postula</b> a los papeles que te queden. Tu primera postulación es gratis.</li></ol>
+            <p>Los directores de casting revisan cada postulación individualmente. Para ver los planes y lo que incluye Premium, consulta la primera pregunta.</p></div>}
+        ]).map((f,i)=>
           <div key={i} className="faq-row" onClick={()=>setOpenFaq(openFaq===i?-1:i)}>
             <div className="faq-q">
               <h4>{f.q}</h4>
@@ -32798,15 +32897,15 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
       <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div style={{flex:"1 1 320px",minWidth:280}}>
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#E8C27E",margin:"0 0 16px"}}>
-            New — Manager Mode
+            {L("New — Manager Mode","Nuevo: Manager Mode")}
           </p>
-          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#fff"}}>CastSlate becomes your <span style={{background:"linear-gradient(transparent 64%,rgba(240,184,96,0.40) 64%)"}}>talent manager</span> before you have a talent manager.</h2>
-          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(255,255,255,0.9)",marginBottom:28,maxWidth:520}}>A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — week by week.</p>
+          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#fff"}}>{L(<>CastSlate becomes your <span style={{background:"linear-gradient(transparent 64%,rgba(240,184,96,0.40) 64%)"}}>talent manager</span> before you have a talent manager.</>,<>CastSlate se convierte en tu <span style={{background:"linear-gradient(transparent 64%,rgba(240,184,96,0.40) 64%)"}}>mánager</span> antes de que tengas un mánager.</>)}</h2>
+          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(255,255,255,0.9)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — week by week.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, semana a semana.")}</p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-            <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>Learn About Manager Mode<Tri/></button>
+            <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
           </div>
           <div style={{display:"flex",gap:20,marginTop:22,flexWrap:"wrap"}}>
-            {["Monthly career check-ins","Profile improvement guidance","One focused task per month"].map(f=>(
+            {L(["Monthly career check-ins","Profile improvement guidance","One focused task per month"],["Seguimiento mensual de tu carrera","Consejos para mejorar tu perfil","Una tarea concreta al mes"]).map(f=>(
               <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(255,255,255,0.9)"}}>
                 <span style={{color:"#F0B860",fontWeight:800}}><Ico n="check" s={24}/></span>{f}
               </div>
@@ -32823,16 +32922,16 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
               (approved 2026-09-13, stack "B" + seal "paper stamp"). The stamp sits above the
               letter's top edge so it never touches the "From your CastSlate" line. */}
           <div className="mm-stk">
-            <div className="mm-sheet mm-sheet-2"><span>Week 10</span></div>
-            <div className="mm-sheet mm-sheet-1"><span>Week 11</span></div>
+            <div className="mm-sheet mm-sheet-2"><span>{L("Week 10","Semana 10")}</span></div>
+            <div className="mm-sheet mm-sheet-1"><span>{L("Week 11","Semana 11")}</span></div>
             <div className="mm-stamp" aria-hidden="true"><span>WK</span><b>12</b></div>
             <div className="mm-letter" style={{background:"#FFFAF2",borderRadius:14,padding:"26px 26px 22px",boxShadow:"0 6px 14px -4px rgba(30,20,8,0.38),0 1px 3px rgba(30,20,8,0.16)",width:"100%",minWidth:0,maxWidth:340,boxSizing:"border-box",color:"#3A3128"}}>
-              <div style={{fontSize:11,letterSpacing:0.3,color:"#7A6A55",marginBottom:12}}>From your CastSlate Career Team · <span style={{color:"#8A5A12",fontWeight:700}}>This month</span></div>
-              <p style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:16,lineHeight:1.55,color:"#3A3128",margin:"0 0 16px"}}>Hi Riley, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.</p>
+              <div style={{fontSize:11,letterSpacing:0.3,color:"#7A6A55",marginBottom:12}}>{L("From your CastSlate Career Team · ","De tu equipo de carrera de CastSlate · ")}<span style={{color:"#8A5A12",fontWeight:700}}>{L("This month","Este mes")}</span></div>
+              <p style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:16,lineHeight:1.55,color:"#3A3128",margin:"0 0 16px"}}>{L("Hi Riley, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.","Hola Riley, tu perfil va por buen camino. Tu headshot causa una gran primera impresión, pero un video slate lo haría mucho más fuerte.")}</p>
               <div style={{width:40,height:2,background:"#E0A93F",margin:"0 0 14px"}}/>
-              <div style={{fontSize:13.5,fontWeight:600,color:"#2B2419",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#8A5A12",marginRight:8}}>Your task</span>Record a 7-second slate video.</div>
-              <div style={{fontSize:12,color:"#7A6A55",marginBottom:14}}>Casting lane: young professional / commercial friend</div>
-              <button onClick={()=>onNavigate("manager-mode")} style={{background:"none",border:"none",padding:"0 0 1px",cursor:"pointer",fontFamily:"inherit",fontSize:12.5,fontWeight:700,color:"#8A5A12",borderBottom:"1.5px solid #E0A93F"}}>Open my check-in <Tri/></button>
+              <div style={{fontSize:13.5,fontWeight:600,color:"#2B2419",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#8A5A12",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Record a 7-second slate video.","Graba un video slate de 7 segundos.")}</div>
+              <div style={{fontSize:12,color:"#7A6A55",marginBottom:14}}>{L("Casting lane: young professional / commercial friend","Tu tipo de papel: joven profesional / amigo en comerciales")}</div>
+              <button onClick={()=>onNavigate("manager-mode")} style={{background:"none",border:"none",padding:"0 0 1px",cursor:"pointer",fontFamily:"inherit",fontSize:12.5,fontWeight:700,color:"#8A5A12",borderBottom:"1.5px solid #E0A93F"}}>{L("Open my check-in","Abrir mi seguimiento")} <Tri/></button>
             </div>
           </div>
         </div>
@@ -64048,6 +64147,8 @@ function App(){
   // Logged-in users: localStorage key 'castslate_lang_<uid>' — isolated per account
   const getLangKey=(uid)=>uid?`castslate_lang_${uid}`:'castslate_lang';
   const [lang,setLangRaw]=useState(()=>{try{return localStorage.getItem('castslate_lang')||'en';}catch(_){return'en';}});
+  // Browsers, screen readers and translators read <html lang>; keep it in step with the switch (2026-11-30).
+  useEffect(()=>{try{document.documentElement.lang=lang==='es'?'es':'en';}catch(_){}},[lang]);
   const setLang=useCallback((valOrFn)=>{
     setLangRaw(prev=>{
       const next=typeof valOrFn==='function'?valOrFn(prev):valOrFn;
