@@ -10517,8 +10517,26 @@ function makeB2tGL(lib,host,label,btn,onDone){
 // is fitted to the word's real measured box (left edge to right edge, top to baseline), so it
 // fills the width exactly in every browser and whatever font actually loaded.
 function FooterWordmark(){
-  const svgRef=useRef(null),txtRef=useRef(null);
+  const svgRef=useRef(null),txtRef=useRef(null),litRef=useRef(null),gradRef=useRef(null);
   const [vb,setVb]=useState(null);
+  // Cursor light (owner 2026-11-30, "2 · Smoother + darker" demo): the wordmark brightens in its own cream
+  // where the mouse is, glides after it (lerp .045) and fades out when the mouse leaves the footer.
+  // Desktop mouse only; nothing moves by itself (calm-motion rule). Own gradient id per footer, since a
+  // hidden second footer can be in the page and must not steal the light.
+  const [lightId]=useState(()=>"sfwmlt"+Math.random().toString(36).slice(2,8));
+  useEffect(()=>{
+    let mq=false,rm=false;try{mq=window.matchMedia("(hover:hover) and (pointer:fine)").matches;rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+    const svg=svgRef.current,lit=litRef.current,g=gradRef.current;if(!mq||rm||!svg||!lit||!g)return;
+    const foot=svg.closest(".site-footer")||svg.closest("footer");if(!foot)return;
+    let tx=600,ty=-150,x=600,y=-150,raf=0;
+    const step=()=>{x+=(tx-x)*.045;y+=(ty-y)*.045;g.setAttribute("cx",x.toFixed(1));g.setAttribute("cy",y.toFixed(1));raf=(Math.abs(tx-x)+Math.abs(ty-y)>.3)?requestAnimationFrame(step):0;};
+    const move=e=>{const r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;if(!v||!v.width||!r.width)return;
+      const k=Math.min(r.width/v.width,r.height/v.height),ox=r.left+(r.width-v.width*k)/2,oy=r.top+(r.height-v.height*k);
+      tx=v.x+(e.clientX-ox)/k;ty=v.y+(e.clientY-oy)/k;lit.style.opacity="1";if(!raf)raf=requestAnimationFrame(step);};
+    const leave=()=>{lit.style.opacity="0";};
+    foot.addEventListener("mousemove",move,{passive:true});foot.addEventListener("mouseleave",leave);
+    return()=>{foot.removeEventListener("mousemove",move);foot.removeEventListener("mouseleave",leave);cancelAnimationFrame(raf);};
+  },[]);
   useLayoutEffect(()=>{
     let alive=true;
     const fit=()=>{try{const t=txtRef.current;if(!t||!alive)return;const b=t.getBBox();if(!b||!b.width)return;
@@ -10530,8 +10548,10 @@ function FooterWordmark(){
   },[]);
   return(<div className="site-footer-wm" aria-hidden="true">
     <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox={vb||"0 -210 1250 210"} preserveAspectRatio="xMidYMax meet" focusable="false" style={vb?undefined:{visibility:"hidden"}}>
-      <defs><linearGradient id="sfwmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3EBE0" stopOpacity=".17"/><stop offset="1" stopColor="#F3EBE0" stopOpacity=".03"/></linearGradient></defs>
+      <defs><linearGradient id="sfwmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3EBE0" stopOpacity=".17"/><stop offset="1" stopColor="#F3EBE0" stopOpacity=".03"/></linearGradient>
+        <radialGradient ref={gradRef} id={lightId} gradientUnits="userSpaceOnUse" cx="600" cy="-150" r="340"><stop offset="0" stopColor="#F3EBE0" stopOpacity=".18"/><stop offset=".25" stopColor="#F3EBE0" stopOpacity=".12"/><stop offset=".5" stopColor="#F3EBE0" stopOpacity=".06"/><stop offset=".75" stopColor="#F3EBE0" stopOpacity=".02"/><stop offset="1" stopColor="#F3EBE0" stopOpacity="0"/></radialGradient></defs>
       <text ref={txtRef} x="0" y="0" fontSize="290" fill="url(#sfwmg)">CastSlate</text>
+      <text ref={litRef} x="0" y="0" fontSize="290" fill={"url(#"+lightId+")"} style={{opacity:0,transition:"opacity .9s ease"}}>CastSlate</text>
     </svg>
   </div>);
 }
