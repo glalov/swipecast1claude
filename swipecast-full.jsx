@@ -10524,18 +10524,37 @@ function FooterWordmark(){
   // Desktop mouse only; nothing moves by itself (calm-motion rule). Own gradient id per footer, since a
   // hidden second footer can be in the page and must not steal the light.
   const [lightId]=useState(()=>"sfwmlt"+Math.random().toString(36).slice(2,8));
+  // One-time sweep (owner 2026-11-30, "smoother" demo at 2.4s): the first time the wordmark is fully on screen in a
+  // visit, the same cream light drifts across it once, left to right, fading in and out as it moves. Phones too
+  // (their only chance to see the light). Once per visit (sessionStorage), never for reduced motion.
   useEffect(()=>{
     let mq=false,rm=false;try{mq=window.matchMedia("(hover:hover) and (pointer:fine)").matches;rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
-    const svg=svgRef.current,lit=litRef.current,g=gradRef.current;if(!mq||rm||!svg||!lit||!g)return;
-    const foot=svg.closest(".site-footer")||svg.closest("footer");if(!foot)return;
-    let tx=600,ty=-150,x=600,y=-150,raf=0;
+    const svg=svgRef.current,lit=litRef.current,g=gradRef.current;if(rm||!svg||!lit||!g)return;
+    const foot=svg.closest(".site-footer")||svg.closest("footer");
+    let tx=600,ty=-150,x=600,y=-150,raf=0,sweeping=false,inFoot=false,sraf=0,io=null;
     const step=()=>{x+=(tx-x)*.045;y+=(ty-y)*.045;g.setAttribute("cx",x.toFixed(1));g.setAttribute("cy",y.toFixed(1));raf=(Math.abs(tx-x)+Math.abs(ty-y)>.3)?requestAnimationFrame(step):0;};
-    const move=e=>{const r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;if(!v||!v.width||!r.width)return;
+    const sweep=()=>{const v=svg.viewBox.baseVal;if(!v||!v.width)return;sweeping=true;const r0=g.getAttribute("r");g.setAttribute("r","440");
+      const x0=v.x-300,x1=v.x+v.width+300,cy=v.y+v.height*.5,ms=2400,t0=performance.now(),ease=t=>-(Math.cos(Math.PI*t)-1)/2;
+      lit.style.transition="none";
+      const f=now=>{const p=Math.min(1,(now-t0)/ms),cx=x0+(x1-x0)*ease(p);g.setAttribute("cx",cx.toFixed(1));g.setAttribute("cy",cy.toFixed(1));
+        lit.style.opacity=(p<.2?ease(p/.2):p>.67?ease((1-p)/.33):1).toFixed(3);
+        if(p<1){sraf=requestAnimationFrame(f);return;}
+        g.setAttribute("r",r0);x=cx;y=cy;sweeping=false;lit.style.transition="opacity .9s ease";
+        if(inFoot){lit.style.opacity="1";if(!raf)raf=requestAnimationFrame(step);}else lit.style.opacity="0";};
+      sraf=requestAnimationFrame(f);};
+    let seen=false;try{seen=sessionStorage.getItem("cs_wm_sweep")==="1";}catch(_){}
+    if(!seen&&typeof IntersectionObserver!=="undefined"){
+      io=new IntersectionObserver(es=>{const e=es[0];if(e.isIntersecting&&e.intersectionRatio>=.95){io.disconnect();io=null;
+        try{if(sessionStorage.getItem("cs_wm_sweep")==="1")return;sessionStorage.setItem("cs_wm_sweep","1");}catch(_){}
+        setTimeout(sweep,250);}},{threshold:[.95]});
+      io.observe(svg);}
+    // Cursor light: desktop mouse only.
+    const move=e=>{inFoot=true;const r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal;if(!v||!v.width||!r.width)return;
       const k=Math.min(r.width/v.width,r.height/v.height),ox=r.left+(r.width-v.width*k)/2,oy=r.top+(r.height-v.height*k);
-      tx=v.x+(e.clientX-ox)/k;ty=v.y+(e.clientY-oy)/k;lit.style.opacity="1";if(!raf)raf=requestAnimationFrame(step);};
-    const leave=()=>{lit.style.opacity="0";};
-    foot.addEventListener("mousemove",move,{passive:true});foot.addEventListener("mouseleave",leave);
-    return()=>{foot.removeEventListener("mousemove",move);foot.removeEventListener("mouseleave",leave);cancelAnimationFrame(raf);};
+      tx=v.x+(e.clientX-ox)/k;ty=v.y+(e.clientY-oy)/k;if(sweeping)return;lit.style.opacity="1";if(!raf)raf=requestAnimationFrame(step);};
+    const leave=()=>{inFoot=false;if(!sweeping)lit.style.opacity="0";};
+    if(mq&&foot){foot.addEventListener("mousemove",move,{passive:true});foot.addEventListener("mouseleave",leave);}
+    return()=>{if(io)io.disconnect();if(mq&&foot){foot.removeEventListener("mousemove",move);foot.removeEventListener("mouseleave",leave);}cancelAnimationFrame(raf);cancelAnimationFrame(sraf);};
   },[]);
   useLayoutEffect(()=>{
     let alive=true;
