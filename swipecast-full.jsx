@@ -19398,7 +19398,7 @@ function MakePageYoursCard({profile,onNavigate}){
       <div className="mpy-arrow" aria-hidden="true">▸</div>
       <div className="mpy-col"><div className="mpy-k p">With Premium</div>{mini(true)}</div>
     </div>
-    <div className="mpy-checks"><span>Your own domain</span><span>3 themes</span><span>Accent colour</span><span>One-liner + socials</span></div>
+    <div className="mpy-checks"><span>Your own domain</span><span>8 layouts, 8 themes</span><span>Accent colours</span><span>One-liner + socials</span></div>
     <div className="mpy-foot">
       <div className="mpy-small">The domain is yours to buy, about $10–20 a year at GoDaddy, Namecheap or Squarespace. We walk you through connecting it, about 5 minutes.</div>
       <button type="button" className="btn-teal" onClick={()=>onNavigate&&onNavigate("membership")} style={{padding:"12px 20px",fontSize:14,display:"inline-flex",alignItems:"center",gap:8,whiteSpace:"nowrap"}}>Unlock with Premium <Tri/></button>
