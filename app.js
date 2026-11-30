@@ -3435,6 +3435,12 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-plain-links .footer-lang-link{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:500;letter-spacing:.2px;color:#8F887F;background:none;border:0;padding:0;cursor:pointer;transition:color .15s ease;-webkit-tap-highlight-color:transparent;}
 .site-footer-plain-links .footer-lang-link:hover{color:#F3EBE0;text-decoration:none;}
 .footer-lang-link svg{flex-shrink:0;width:15px;height:15px;}
+/* Footer hover underline (owner 2026-11-30, from etq-amsterdam.com): a 1px line in the text colour draws in left to right
+   as the link lights up, and retracts to the left on leave. Footer only; phones never see it (no hover). */
+.site-footer-link,.site-footer-plain-links a,.site-footer-plain-links .footer-cookie-link,.site-footer-plain-links .footer-lang-link,.sf-signup-under{position:relative;}
+.site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.19,1,.22,1);pointer-events:none;}
+.site-footer-link:hover::after,.site-footer-plain-links a:hover::after,.site-footer-plain-links .footer-cookie-link:hover::after,.site-footer-plain-links .footer-lang-link:hover::after,.sf-signup-under:hover::after{transform:scaleX(1);}
+@media (prefers-reduced-motion:reduce){.site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{transition:none;}}
 .footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}
 @media (max-width:600px){.footer-lang-sep{display:none;}}
 /* ─── Cookie consent panel — "Amber Block": a cinematic bottom drawer that rises
