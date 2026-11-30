@@ -18266,9 +18266,35 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
   const canViewBuiltResume=!resumeUrl&&ownerIsPremium&&!!freshProfile&&dbCredits!==null;
   const heroName=freshProfile?.display_name||talent.name||talent.display_name||"—";
   const canMessage=!isOwnProfile&&!!talentDbId&&talentDbId!==session?.user?.id;
-  const heroMessage=()=>{if(viewerIsCd||session){setCdAction("dm");return;}try{sessionStorage.setItem("sc_return_to",window.location.pathname+window.location.search);}catch(_){}onNavigate("register-cd");};
+  // On a member's own domain nobody is signed in (sign-ins don't cross domains), so every action opens the
+  // actor's castslate.com page in a new tab with ?act=; that page signs them in / up and opens the action.
+  const slugForAct=talent.public_slug||talent.slug||"";
+  const openOnCs=a=>{try{window.open(CS_SITE+"/talent/"+encodeURIComponent(slugForAct)+"?act="+a,"_blank","noopener");}catch(_){}};
+  const heroMessage=()=>{if(CS_MEMBER_HOST){openOnCs("dm");return;}if(viewerIsCd||session){setCdAction("dm");return;}try{sessionStorage.setItem("sc_return_to",window.location.pathname+window.location.search);}catch(_){}onNavigate("register-cd");};
   // One-page layout (owner, 2026-10-25): sections flow on the page; CD/visitor actions sit in a sticky right column.
-  const showActionPanel=!isOwnProfile&&!!talentDbId&&talentDbId!==session?.user?.id;  // CD / visitor / other actor
+  const showActionPanel=!isOwnProfile&&!!talentDbId&&talentDbId!==session?.user?.id;
+  // ?act=dm|invite|selftape|save (from the actor's own domain, or back from sign-up): open that action.
+  const actDone=useRef(false);
+  useEffect(()=>{
+    if(CS_MEMBER_HOST||actDone.current||!talentDbId)return;
+    let act=null;try{act=new URLSearchParams(window.location.search).get("act");}catch(_){}
+    if(!["dm","invite","selftape","save"].includes(act))return;
+    const clear=()=>{actDone.current=true;try{const u=new URL(window.location.href);u.searchParams.delete("act");window.history.replaceState(window.history.state,"",u.pathname+u.search+u.hash);}catch(_){}};
+    if(session){
+      if(!myProfile)return; // wait for the profile to know CD vs actor
+      clear();
+      if(talentDbId===session.user?.id)return;
+      if(viewerIsCd)setCdAction(act);else if(act==="dm")setCdAction("dm");
+      return;
+    }
+    let live=true;
+    (async()=>{let s0=null;try{const r=await window.sb.auth.getSession();s0=r&&r.data&&r.data.session;}catch(_){}
+      if(!live||s0)return; // signed in: the session prop arrives and the branch above runs
+      clear();
+      try{sessionStorage.setItem("sc_return_to",window.location.pathname+"?act="+act);}catch(_){}
+      onNavigate("register-cd");})();
+    return()=>{live=false;};
+  },[session,myProfile,talentDbId]);  // CD / visitor / other actor
   return(<div className={"page pp-uni"+(slidingBack?" cs-slide-out":"")+(look?" pl-look pl-"+look.theme+" pl-acc-"+look.accent:"")} style={look?{"--pl-acc":(look.theme==="cinematic"&&look.accent==="gold")?"#D6AE5C":PL_ACCENTS[look.accent]}:undefined}><div className="pp-frame">
     {isOwnProfile&&(
       <div style={{background:"#111",border:"1px solid #333",borderRadius:10,padding:"10px 16px",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
@@ -18658,8 +18684,8 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
           casting account (return path kept); the actor's own preview shows what CDs see and sends nothing. */}
       {(showActionPanel||isOwnProfile)&&(()=>{
         const talentFirst=(talent.name||talent.display_name||"this actor").split(" ")[0];
-        const toSignup=()=>{try{sessionStorage.setItem("sc_return_to",window.location.pathname+window.location.search);}catch(_){}onNavigate("register-cd");};
-        const go=a=>isOwnProfile?()=>setOwnMsgNote(true):viewerIsCd?()=>setCdAction(a):toSignup;
+        const toSignup=a=>{try{sessionStorage.setItem("sc_return_to",window.location.pathname+"?act="+a);}catch(_){}onNavigate("register-cd");};
+        const go=a=>isOwnProfile?()=>setOwnMsgNote(true):CS_MEMBER_HOST?()=>openOnCs(a):viewerIsCd?()=>setCdAction(a):()=>toSignup(a);
         return(<div className="pp-act">
           {viewerIsCd||!session||isOwnProfile?<>
             <button className="btn-p btn-sm" onClick={go("invite")}><Ico n="mail" s={20}/> Invite to a Casting</button>
@@ -18667,6 +18693,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
             <button className="btn-s btn-sm" onClick={go("dm")}><Ico n="message-circle" s={20}/> Message</button>
             <button className="btn-s btn-sm" onClick={go("save")}><Ico n="star" s={20}/> Save</button>
             {isOwnProfile?<p className="pp-act-hint">{ownMsgNote?"Nothing is sent from your own preview.":"Casting directors see these buttons on your profile."}</p>
+              :CS_MEMBER_HOST?<p className="pp-act-hint">Opens on CastSlate in a new tab. Free casting account needed to contact {talentFirst}.</p>
               :!session&&<p className="pp-act-hint">Free casting account needed to contact {talentFirst}.</p>}
           </>:<button className="btn-s btn-sm" onClick={()=>setCdAction("dm")}><Ico n="message-circle" s={20}/> Message {talentFirst}</button>}
         </div>);
@@ -18994,6 +19021,7 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
       <button className="btn-p btn-sm" onClick={()=>onNavigate("home")}>Back to Home</button>
     </div>
   );
+  if(!talent.public_slug)talent.public_slug=slug; // kept on the same object so TalentProfile effects keyed on talent don't re-run
   return <TalentProfile talent={talent} onBack={()=>window.history.back()} onNavigate={onNavigate} session={session} myProfile={myProfile} hideBack/>;
 }
 
