@@ -159,6 +159,9 @@
         },
         "api/casting-card.js": {
             "includeFiles": "api/{_fonts,_vendor}/**"
+        },
+        "api/member-site.js": {
+            "includeFiles": "index.html"
         }
     },
     "headers": [
