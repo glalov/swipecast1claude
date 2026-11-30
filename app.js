@@ -3261,7 +3261,9 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 .sf-signup button{width:auto;padding:0 16px;}
 .sf-signup input{padding-right:150px;}
 .sf-signup button:disabled{opacity:.7;cursor:default;}
-.sf-signup-under{display:inline-block;text-decoration:none;margin-top:14px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#F3EBE0;border-bottom:1px solid currentColor;padding-bottom:2px;cursor:pointer;}
+/* Quiet link like the footer columns (owner 2026-11-30): normal case, grey, lights up on hover. */
+.sf-signup-under{display:inline-block;text-decoration:none;margin-top:14px;font-size:14px;font-weight:500;letter-spacing:.2px;text-transform:none;color:#A39C94;border-bottom:0;padding-bottom:0;cursor:pointer;transition:color .15s ease;}
+.sf-signup-under:hover{color:#FFFFFF;}
 .sf-signup p.sf-signup-err{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#F0A08F;}
 @media(max-width:900px){.sf-signup form{margin-left:-12px;max-width:calc(100% + 12px);}.sf-signup input{padding-left:9px;}}
 .sf-signup-ok{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:9px;background:rgba(51,130,106,.16);border:1px solid rgba(91,224,176,.28);color:#F3EBE0;font-size:13.5px;line-height:1.45;}
@@ -3397,6 +3399,8 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-brand .site-footer-social-row{justify-content:flex-start;padding:22px 0 0;}
 .site-footer-b2t-dock{height:18px;}
 .site-footer.has-b2t .site-footer-b2t-dock{height:130px;}
+/* Desktop: cube tucks under the shorter middle columns, 76px less dead space (owner 2026-11-30). */
+@media(min-width:901px){.site-footer-grid{margin-bottom:8px;}.site-footer.has-b2t .site-footer-b2t-dock{margin-top:-40px;}}
 @media(max-width:640px){.site-footer.has-b2t .site-footer-b2t-dock{height:110px;}}
 /* pull scales with the letters' size: -64px on desktop, ~-12px on a phone (the empty band
    above the letters is ~30% of their box, so it shrinks with screen width) */
@@ -3407,7 +3411,9 @@ a.site-footer-link{text-decoration:none;}
 /* One-colour warm near-black footer (owner 2026-10-23, one-color demo A, replacing the
    two-step version): #0E0C0B top to bottom, the divider above the copyright line is the
    only separation. html,body share this colour so overscroll below the footer matches. */
-.site-footer-tm{display:block;margin-top:-16px;max-width:100%;}
+.site-footer-tm{display:block;margin-top:-14px;max-width:100%;}
+/* Copyright + trademark lines sit one step under the Privacy/Terms row (owner 2026-11-30). */
+.site-footer-bottom>span{font-size:13px;line-height:20px;color:#847D74;}
 .site-footer-bottom-links{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;width:100%;margin-left:0;}
 .site-footer-plain-links{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center;justify-content:center;flex-basis:100%;}
 .site-footer-bottom-links span{cursor:pointer;transition:color .18s ease;}
