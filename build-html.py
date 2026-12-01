@@ -799,9 +799,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       var EXTRA=csFirst?(csPenW?1000:1300):0;
       var flashed=false;
       function csFlash(){{ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash');
-        /* first page of a visit (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
+        /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        if(csFirst)setTimeout(function(){{ if(appReady())go(); }},700); }}
+        setTimeout(function(){{ if(appReady())go(); }},700); }}
       function csReady(){{
         if(el.classList.contains('cs-ready'))return;
         el.classList.add('cs-ready');
