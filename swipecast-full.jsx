@@ -31648,7 +31648,7 @@ const CS_VID2=(function(){
   const q=(location.search.match(/[?&]light=(0|1)\b/)||[])[1];
   // TEST PHASE (owner 2026-12-01): only castslate.com/?light=1 turns it on until the owner has tried it on his phone;
   // then set LIGHT_AUTO=true to enable the automatic weak-phone / slow-line detection below.
-  const LIGHT_AUTO=false;
+  const LIGHT_AUTO=true; // on for everyone since 2026-12-01 (owner: option 2, after desktop ?light=1 test)
   if(q) on=q==="1"; else if(LIGHT_AUTO) {
     const n=navigator, mem=n.deviceMemory||0, cores=n.hardwareConcurrency||0, android=/Android/i.test(n.userAgent||"");
     on=(mem>0&&mem<=2)||(android&&((mem>0&&mem<=3)||(cores>0&&cores<=4)));
