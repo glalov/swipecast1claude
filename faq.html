@@ -187,18 +187,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261201-211545"/>
+  <link rel="preload" as="script" href="/app.js?v=20261201-211936"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261201-211545 -->
-  <meta name="build-version" content="20261201-211545"/>
+  <!-- BUILD: 20261201-211936 -->
+  <meta name="build-version" content="20261201-211936"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261201-211545";
+        var B="20261201-211936";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -424,7 +424,7 @@
         var csKbps=function(re){var best=0;try{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){var k=e.transferSize*8/ms;if(k>best)best=k;}});}catch(e){}return best;};
         var csGo=function(){if(v.getAttribute("src"))return;v.src=pick();try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
-        window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
+        window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         var csDecide=function(){
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;
@@ -762,7 +762,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261201-211545"
+        "/app.js?v=20261201-211936"
       ];
       function step(){
         var it=STEPS.shift();
@@ -804,7 +804,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261201-211545';
+      s.src='/castoria.js?v=20261201-211936';
       s.async=true;
       document.body.appendChild(s);
     }
