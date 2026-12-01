@@ -1079,6 +1079,7 @@ ROUTES = [
     ("faq.html",              "/faq",             "FAQ — How CastSlate Works for Actors & Casting Directors", "Frequently asked questions about CastSlate — how it works, account types, submissions, and pricing."),
     ("terms.html",            "/terms",           "Terms of Service | CastSlate", "CastSlate Terms of Service — the rules and guidelines for using the CastSlate casting platform."),
     ("privacy.html",          "/privacy",         "Privacy Policy | CastSlate", "CastSlate Privacy Policy — how we collect, use, and protect your personal information."),
+    ("accessibility.html",    "/accessibility",   "Accessibility | CastSlate", "How CastSlate works to be usable by everyone: the WCAG 2.2 AA standard we aim to meet, what works today, where we are still improving, and how to get help."),
     ("fair-casting.html",     "/fair-casting",    "Fair Casting & Inclusion | CastSlate", "CastSlate has zero tolerance for discrimination and harassment. How role requirements work, how your personal details stay private, and how to report a problem."),
     ("news.html",             "/news",            "Film, TV & Theater News for Actors | CastSlate", "Industry news for actors from the trades: film, TV, theater and casting headlines, updated daily and archived by month."),
     ("events.html",           "/events",          "Industry Events for Actors in New York and Los Angeles | CastSlate", "Film festivals, screenings, panels and mixers in New York and Los Angeles, curated every month to help actors and filmmakers meet in person."),

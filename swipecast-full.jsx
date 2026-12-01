@@ -11067,6 +11067,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
             <div className="site-footer-plain-links">
               <a href="/privacy" onClick={go("privacy")}>{t('footer.privacyLink')}</a>
               <a href="/terms" onClick={go("terms")}>{t('footer.termsLink')}</a>
+              <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
                 <svg viewBox="0 0 30 14" aria-hidden="true"><rect x=".5" y=".5" width="29" height="13" rx="6.5" fill="#fff" stroke="#0066FF"/><path d="M7 .5h9.5L13 13.5H7a6.5 6.5 0 0 1 0-13z" fill="#0066FF"/><path d="M5.2 7.2l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" stroke="#0066FF" strokeWidth="1.4" strokeLinecap="round"/></svg></a>
@@ -15313,6 +15314,8 @@ const LEGAL_HEROES={
   about:{title:"About CastSlate",kick:"Our Story",pos:"center 45%",src:"/assets/legal/safety-hero-1200.jpg",srcSet:"/assets/legal/safety-hero-1200.jpg 1200w, /assets/legal/safety-hero-2400.jpg 2400w"},
   // Hollywood (2020): the Hollywood sign letters at sunset, no faces.
   blog:{title:"CastSlate Journal",kick:"Blog",pos:"center 55%",src:"/assets/legal/blog-hero-1200.jpg",srcSet:"/assets/legal/blog-hero-1200.jpg 1200w, /assets/legal/blog-hero-2048.jpg 2048w"},
+  // CODA (2021): the family on the pickup by the harbour lighthouse at sunset; title sits over the truck, not faces (owner 2026-12-01, option A).
+  accessibility:{title:"Accessibility",kick:"For Everyone",pos:"center 40%",src:"/assets/legal/accessibility-hero-1200.jpg",srcSet:"/assets/legal/accessibility-hero-1200.jpg 1200w, /assets/legal/accessibility-hero-1920.jpg 1920w"},
   inclusion:{title:"Fair Casting & Inclusion",kick:"Our Commitment",cls:"lgl-bright",pos:"center 40%",src:"/assets/legal/inclusion-hero-1200.jpg",srcSet:"/assets/legal/inclusion-hero-1200.jpg 1200w, /assets/legal/inclusion-hero-2400.jpg 2400w"},
 };
 function LegalHero({kind}){
@@ -15566,6 +15569,34 @@ function PrivacyPage({onNavigate}){
 // Copy must match the Terms + Privacy Policy and what the site really does
 // (ethnicity optional, age hidden by default, get_disabilities CD-only,
 // report-alert emails every report). Change those and this page must change too.
+// Accessibility statement (owner 2026-12-01, modelled on aman.com/digital-accessibility but shorter and more honest:
+// "aims to meet", never "fully compliant"; lists what still falls short).
+function AccessibilityPage({onNavigate}){
+  const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
+  return(<><LegalHero kind="accessibility"/><div className="page lgl-page">
+    <p className="lgl-date">Last reviewed December 1, 2026</p>
+    <div className="lgl-doc">
+      <p><strong>Talent comes in every form.</strong> We want every actor and casting director to be able to find roles, submit and review on CastSlate without barriers.</p>
+      <h2>Our standard</h2>
+      <p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, the standard referenced by the Americans with Disabilities Act and the European Accessibility Act. We check new features against it before they go live and review the site regularly.</p>
+      <h2>What we do today</h2>
+      <ul>
+        <li>If your device is set to reduce motion, our intro animations and moving effects are switched off.</li>
+        <li>Pages are built to work with a keyboard and with screen readers, and to stay readable when you zoom in.</li>
+        <li>We use clear type sizes and strong text contrast, including darker text for low-vision readers.</li>
+        <li>Actors can list disabilities privately on their profile and choose what casting directors see.</li>
+      </ul>
+      <h2>Where we are still improving</h2>
+      <ul>
+        <li>Some showcase and profile videos do not have captions yet.</li>
+        <li>A few older pages and third-party tools, such as payment and video players, may not fully meet the standard.</li>
+      </ul>
+      <p>We would rather tell you than leave you guessing, and we fix problems as we find them.</p>
+      <h2>Need help or another format?</h2>
+      <p>If anything on CastSlate is hard to use, or you need information in another format, email <a href="mailto:team@castslate.com?subject=Accessibility">team@castslate.com</a> with &ldquo;Accessibility&rdquo; in the subject. A person reads every message, and we reply within 5 business days. You can also <a href="/contact" onClick={go("contact")}>contact us here</a>.</p>
+    </div>
+  </div></>);
+}
 function FairCastingPage({onNavigate}){
   const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
   const C=({c,h,children})=><div className={"card fci-"+c}><h3>{h}</h3><p>{children}</p></div>;
@@ -64229,7 +64260,7 @@ const PAGE_PATH={
   "classes":"/classes","contact":"/contact","resources":"/resources","trust-safety":"/trust-safety",
   "faq":"/faq","studios":"/studios",
   "api-info":"/api-info","terms":"/terms","privacy":"/privacy","careers":"/careers",
-  "fair-casting":"/fair-casting",
+  "fair-casting":"/fair-casting","accessibility":"/accessibility",
   "auth-gate":"/auth-gate","account-settings":"/account-settings",
   "pay-talent":"/pay-talent",
   "actor-toolkit":"/actor-toolkit",
@@ -64266,6 +64297,7 @@ const PAGE_SEO={
   "faq":{title:"FAQ — How CastSlate Works for Actors & Casting Directors",desc:"Frequently asked questions about CastSlate — how it works, account types, submissions, and pricing."},
   "terms":{title:"Terms of Service | CastSlate",desc:"CastSlate Terms of Service — the rules and guidelines for using the CastSlate casting platform."},
   "privacy":{title:"Privacy Policy | CastSlate",desc:"CastSlate Privacy Policy — how we collect, use, and protect your personal information."},
+  "accessibility":{title:"Accessibility | CastSlate",desc:"How CastSlate works to be usable by everyone: the WCAG 2.2 AA standard we aim to meet, what works today, where we are still improving, and how to get help."},
   "fair-casting":{title:"Fair Casting & Inclusion | CastSlate",desc:"CastSlate has zero tolerance for discrimination and harassment. How role requirements work, how your personal details stay private, and how to report a problem."},
   "studios":{title:"For Studios & Production Companies | CastSlate",desc:"CastSlate for studios and production companies. Post castings, review talent, and hire fast."},
   "news":{title:"Film, TV & Theater News for Actors | CastSlate",desc:"Industry news for actors from the trades: film, TV, theater and casting headlines, updated daily and archived by month."},
@@ -66255,6 +66287,7 @@ function App(){
         {page==="terms"&&<TermsPage onNavigate={navigate}/>}
         {page==="privacy"&&<PrivacyPage onNavigate={navigate}/>}
         {page==="fair-casting"&&<FairCastingPage onNavigate={navigate}/>}
+        {page==="accessibility"&&<AccessibilityPage onNavigate={navigate}/>}
         {page==="careers"&&<CareersPage onNavigate={navigate}/>}
         {page==="pay-talent"&&<PayTalentPage onNavigate={navigate}/>}
         {page==="actor-toolkit"&&<ActorToolkitPage session={session} myProfile={myProfile} onNavigate={navigate}/>}
