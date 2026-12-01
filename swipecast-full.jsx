@@ -11088,8 +11088,8 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           <span className="site-footer-tm">{t('footer.trademarks')}</span>
           <div className="site-footer-bottom-links">
             <div className="site-footer-plain-links">
-              <a href="/privacy" onClick={go("privacy")}>{t('footer.privacyLink')}</a>
-              <a href="/terms" onClick={go("terms")}>{t('footer.termsLink')}</a>
+              <a href="/privacy" onClick={go("privacy")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.privacyLink')}</a>
+              <a href="/terms" onClick={go("terms")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.termsLink')}</a>
               <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
@@ -15348,6 +15348,19 @@ function LegalHero({kind}){
     <div className="lgl-hero-in"><div className="lgl-kick">{h.kick||"Legal"}</div><h1>{h.title}</h1></div>
   </header>);
 }
+// Legal text cache (owner 2026-12-01: Terms/Privacy must open with the text already there, not blank for a second).
+// Memory + localStorage copy shows instantly; a fresh copy is fetched in the background and swapped in if it changed.
+const LEGAL_MEM={};const LEGAL_INFLIGHT={};
+function legalCached(slug){ if(LEGAL_MEM[slug])return LEGAL_MEM[slug]; try{const v=localStorage.getItem("cs_legal_"+slug);if(v){const d=JSON.parse(v);LEGAL_MEM[slug]=d;return d;}}catch(_){} return null; }
+function legalFetch(slug){
+  if(LEGAL_INFLIGHT[slug])return LEGAL_INFLIGHT[slug];
+  const p=(async()=>{ try{ if(!window.sb)return null;
+    const {data,error}=await window.sb.from("legal_pages").select("title,content,updated_at").eq("slug",slug).maybeSingle();
+    if(error||!data)return null; LEGAL_MEM[slug]=data; try{localStorage.setItem("cs_legal_"+slug,JSON.stringify(data));}catch(_){} return data;
+  }catch(_){return null;} finally{ setTimeout(()=>{delete LEGAL_INFLIGHT[slug];},0); } })();
+  LEGAL_INFLIGHT[slug]=p; return p;
+}
+function legalPrefetch(){ ["terms-of-use","privacy-policy"].forEach(sl=>{ if(!LEGAL_MEM[sl])legalFetch(sl); }); }
 // Splits DB legal HTML at each <h2> into a collapsible section (Cartier-style), keeping every word in the DOM.
 function LegalAccordion({html,active,date,intro,onNavigate}){
   const parts=String(html||"").split(/(<h2[^>]*>[\s\S]*?<\/h2>)/);
@@ -15373,16 +15386,13 @@ function LegalAccordion({html,active,date,intro,onNavigate}){
   </div>);
 }
 function TermsPage({onNavigate}){
-  const [dbPage,setDbPage]=useState(null);
+  const [dbPage,setDbPage]=useState(()=>legalCached("terms-of-use"));
   const [loadErr,setLoadErr]=useState(false);
   useEffect(()=>{
-    (async()=>{
-      try{
-        const {data,error}=await window.sb.from("legal_pages").select("title,content,updated_at").eq("slug","terms-of-use").maybeSingle();
-        if(!error&&data)setDbPage(data);
-        else if(error)setLoadErr(true);
-      }catch(_){setLoadErr(true);}
-    })();
+    let live=true;
+    legalFetch("terms-of-use").then(d=>{ if(!live)return; if(d)setDbPage(p=>(p&&p.updated_at===d.updated_at&&p.content===d.content)?p:d); else setDbPage(p=>{ if(!p)setLoadErr(true); return p; }); });
+    legalPrefetch();
+    return ()=>{live=false;};
   },[]);
   const S=({n,t,children})=><section style={{marginBottom:32}}><h3 style={{fontSize:18,fontWeight:700,marginBottom:10,color:"var(--t1)"}}>{n}. {t}</h3><div style={{color:"var(--t2)",fontSize:14,lineHeight:1.75}}>{children}</div></section>;
   const fmtDate=(iso)=>{try{return new Date(iso).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});}catch(_){return iso;}};
@@ -15473,16 +15483,13 @@ function TermsPage({onNavigate}){
 // PAGE: PRIVACY POLICY
 // ═══════════════════════════════════════════
 function PrivacyPage({onNavigate}){
-  const [dbPage,setDbPage]=useState(null);
+  const [dbPage,setDbPage]=useState(()=>legalCached("privacy-policy"));
   const [loadErr,setLoadErr]=useState(false);
   useEffect(()=>{
-    (async()=>{
-      try{
-        const {data,error}=await window.sb.from("legal_pages").select("title,content,updated_at").eq("slug","privacy-policy").maybeSingle();
-        if(!error&&data)setDbPage(data);
-        else if(error)setLoadErr(true);
-      }catch(_){setLoadErr(true);}
-    })();
+    let live=true;
+    legalFetch("privacy-policy").then(d=>{ if(!live)return; if(d)setDbPage(p=>(p&&p.updated_at===d.updated_at&&p.content===d.content)?p:d); else setDbPage(p=>{ if(!p)setLoadErr(true); return p; }); });
+    legalPrefetch();
+    return ()=>{live=false;};
   },[]);
   const S=({n,t,children})=><section style={{marginBottom:32}}><h3 style={{fontSize:18,fontWeight:700,marginBottom:10,color:"var(--t1)"}}>{n}. {t}</h3><div style={{color:"var(--t2)",fontSize:14,lineHeight:1.75}}>{children}</div></section>;
   const B=({children})=><ul style={{margin:"10px 0 10px 20px",color:"var(--t2)",fontSize:14,lineHeight:1.75}}>{children}</ul>;
