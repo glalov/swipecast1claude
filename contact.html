@@ -186,19 +186,19 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261201-194132"/>
+  <link rel="preload" as="script" href="/app.js?v=20261201-211545"/>
   <link rel="preload" as="image" href="/assets/contact/contact-map-z16.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261201-194132 -->
-  <meta name="build-version" content="20261201-194132"/>
+  <!-- BUILD: 20261201-211545 -->
+  <meta name="build-version" content="20261201-211545"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261201-194132";
+        var B="20261201-211545";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -423,12 +423,14 @@
         try{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}catch(e){}
         var csKbps=function(re){var best=0;try{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){var k=e.transferSize*8/ms;if(k>best)best=k;}});}catch(e){}return best;};
         var csGo=function(){if(v.getAttribute("src"))return;v.src=pick();try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
+        /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
+        window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         var csDecide=function(){
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;
           if(!slow){csGo();return;}
           window.__csMoonWait=true;
-          window.addEventListener("load",function(){setTimeout(function(){var a=csKbps(/app\.js/);if(a>=2500)csGo();},1500);});
+          window.addEventListener("load",function(){setTimeout(function(){var a=csKbps(/app\.js/);if(a>=2500)csGo();else window.__csMoonGoLite();},1500);});
         };
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){if(document.readyState!=="loading"){document.removeEventListener("readystatechange",f);csDecide();}});
@@ -760,7 +762,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261201-194132"
+        "/app.js?v=20261201-211545"
       ];
       function step(){
         var it=STEPS.shift();
@@ -802,7 +804,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261201-194132';
+      s.src='/castoria.js?v=20261201-211545';
       s.async=true;
       document.body.appendChild(s);
     }

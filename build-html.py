@@ -628,12 +628,14 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         try{{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}}catch(e){{}}
         var csKbps=function(re){{var best=0;try{{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){{if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){{var k=e.transferSize*8/ms;if(k>best)best=k;}}}});}}catch(e){{}}return best;}};
         var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
+        window.__csMoonGoLite=function(){{var L="/assets/banner/moon-set-v5-lite.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
         var csDecide=function(){{
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;
           if(!slow){{csGo();return;}}
           window.__csMoonWait=true;
-          window.addEventListener("load",function(){{setTimeout(function(){{var a=csKbps(/app\.js/);if(a>=2500)csGo();}},1500);}});
+          window.addEventListener("load",function(){{setTimeout(function(){{var a=csKbps(/app\.js/);if(a>=2500)csGo();else window.__csMoonGoLite();}},1500);}});
         }};
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){{if(document.readyState!=="loading"){{document.removeEventListener("readystatechange",f);csDecide();}}}});

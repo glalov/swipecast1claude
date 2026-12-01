@@ -31607,32 +31607,38 @@ function csMeasureKbps(){
   }catch(_){}
   return best;
 }
+// Recent real throughput from big downloads in the last 90s (video included): used to leave lite when the wifi recovers.
+function csRecentKbps(){ let best=0; try{ const now=performance.now(); performance.getEntriesByType('resource').forEach(function(e){ if(e.startTime<now-90000||e.transferSize<150000) return; const ms=e.responseEnd-e.responseStart; if(ms>50){ const k=e.transferSize*8/ms; if(k>best) best=k; } }); }catch(_){} return best; }
+let csLiteAt=0;
 function csVideoMode(){
+  // wifi got better: after 3 minutes in lite, a fast recent download puts newly shown clips back on HD
+  if(csVidMode==='lite'&&csLiteAt&&Date.now()-csLiteAt>180000&&csRecentKbps()>CS_VID_LITE_KBPS*2.5){ csVidMode=null; csLiteAt=0; try{ sessionStorage.removeItem('cs_vid_mode'); }catch(_){} }
   if(csVidMode) return csVidMode;
   let m=null;
   try{ const q=new URLSearchParams(location.search).get('vid'); if(q==='lite'||q==='hd') m=q; }catch(_){}
-  try{ if(!m){ const st=sessionStorage.getItem('cs_vid_mode'); if(st==='lite') m='lite'; } }catch(_){}
+  // lite remembered for 10 minutes only (owner 2026-12-01: it used to stick for the whole visit after one slow minute)
+  try{ if(!m){ const st=sessionStorage.getItem('cs_vid_mode'),at=+sessionStorage.getItem('cs_vid_lite_at')||0; if(st==='lite'&&Date.now()-at<600000) m='lite'; } }catch(_){}
   const c=navigator.connection;
   if(!m&&c&&(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))) m='lite';
   // SLOW-MODE: the page shell already measured the HTML download (window.__csSlowNet), so lite is known from the first clip.
   if(!m){ const k=csMeasureKbps(); if(k>0) m=k<CS_VID_LITE_KBPS?'lite':'hd'; }
   try{ if(!m&&window.__csSlowNet===true) m='lite'; }catch(_){} // no reliable reading yet: use the shell's early guess
   if(!m&&c&&typeof c.downlink==='number'&&c.downlink>0) m=c.downlink*1000<CS_VID_LITE_KBPS?'lite':'hd';
-  csVidMode=m||'hd';
+  csVidMode=m||'hd'; if(csVidMode==='lite'&&!csLiteAt) csLiteAt=Date.now();
   // SLOW-MODE safety net: the shell judged the line fast enough and started the 6 MB banner, but app.js says
   // otherwise. If the banner isn't actually playing yet, drop it back to its still so it stops eating the line.
-  try{ if(csVidMode==='lite'){ const mv=window.__csMoonVid; if(mv&&mv.getAttribute('src')&&mv.readyState<3){ mv.removeAttribute('src'); mv.load(); window.__csMoonWait=true; } } }catch(_){}
+  try{ if(csVidMode==='lite'){ const mv=window.__csMoonVid; if(mv&&mv.getAttribute('src')&&mv.readyState<3&&window.__csMoonGoLite) window.__csMoonGoLite(); } }catch(_){}
   return csVidMode;
 }
 // Full-quality clip stalled anyway (wifi got worse, or we guessed wrong):
 // switch the whole page to lite for the rest of the visit.
 function csVideoGoLite(){
   if(csVidMode==='lite') return;
-  csVidMode='lite';
-  try{ sessionStorage.setItem('cs_vid_mode','lite'); }catch(_){}
+  csVidMode='lite'; csLiteAt=Date.now();
+  try{ sessionStorage.setItem('cs_vid_mode','lite'); sessionStorage.setItem('cs_vid_lite_at',String(Date.now())); }catch(_){}
   // The line got slower mid-visit (owner 2026-12-01, Starbucks): an HD banner that isn't fully downloaded goes back
   // to its still (poster) so it stops competing with the clips; a fully downloaded one keeps playing.
-  try{ const mv=window.__csMoonVid; if(mv&&mv.getAttribute('src')){ const d=mv.duration,b=mv.buffered; const full=d>0&&b&&b.length&&b.end(b.length-1)>=d-0.3; if(!full){ mv.removeAttribute('src'); mv.load(); window.__csMoonWait=true; } } }catch(_){}
+  try{ const mv=window.__csMoonVid; if(mv&&mv.getAttribute('src')){ const d=mv.duration,b=mv.buffered; const full=d>0&&b&&b.length&&b.end(b.length-1)>=d-0.3; if(!full&&window.__csMoonGoLite) window.__csMoonGoLite(); } }catch(_){}
   try{ window.dispatchEvent(new Event('cs:vid-lite')); }catch(_){}
 }
 function csLiteUrl(src){
@@ -31740,7 +31746,10 @@ const CS_VID2=(function(){
     on=(mem>0&&mem<=2)||(android&&((mem>0&&mem<=3)||(cores>0&&cores<=4)));
   }
   window.__csLight=on;
-  const slowNow=function(){ try{ return LIGHT_AUTO&&csVidMode==="lite"; }catch(_){ return false; } };
+  // Owner 2026-12-01 (Starbucks, laptop): on a slow line alone, resting every clip but one looked "frozen". Now a slow
+  // line only limits PHONES (2 clips at once); laptops play all lite clips; the banner never rests unless the device is weak.
+  const phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")||(navigator.maxTouchPoints>1&&innerWidth<1100);
+  const slowNow=function(){ try{ return LIGHT_AUTO&&phone&&csVidMode==="lite"; }catch(_){ return false; } };
   const realPlay=HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play=function(){ if(this.__csRest) return Promise.resolve(); return realPlay.apply(this,arguments); };
   let main=null, cand=null, candN=0;
@@ -31760,9 +31769,12 @@ const CS_VID2=(function(){
       const hx=Math.min(Math.max((Math.max(r.left,0)+Math.min(r.right,W))/2,1),W-1), hy=Math.min(Math.max((Math.max(r.top,0)+Math.min(r.bottom,H))/2,1),H-1);
       const hit=document.elementFromPoint(hx,hy); let ok=false,a=v; for(let i=0;i<3&&a&&a!==document.body;i++){ if(a===hit||a.contains(hit)){ ok=true; break; } a=a.parentElement; }
       if(!ok) return;
-      const score=vis/(1+Math.hypot(cx,cy)/200); if(v===main) ms=score; if(score>bs){ bs=score; best=v; } });
+      const score=vis/(1+Math.hypot(cx,cy)/200); v.__csScore=score; if(v===main) ms=score; if(score>bs){ bs=score; best=v; } });
     if(best!==main){ if(best===cand) candN++; else { cand=best; candN=1; } if(candN>=2||main===null||!main.isConnected||ms===0||ms<bs*0.35) main=best; }
-    vids.forEach(function(v){ if(v===main) { if(v.__csRest) wake(v); } else rest(v); });
+    // weak device: one clip; slow line on a phone: the main clip plus the next most visible one
+    let second=null; if(!on){ let s2=0; vids.forEach(function(v){ if(v!==main&&(v.__csScore||0)>s2&&v.getBoundingClientRect().width>=40){ s2=v.__csScore; second=v; } }); }
+    vids.forEach(function(v){ v.__csScore=0; });
+    vids.forEach(function(v){ const keep=v===main||v===second||(!on&&v.classList.contains("fcs-video")); if(keep) { if(v.__csRest) wake(v); } else rest(v); });
   };
   setInterval(tick,600); window.addEventListener("cs:scroll-idle",tick);
 }catch(_){} })();
