@@ -8923,6 +8923,14 @@ function FeaturedClassBanner({onNavigate}){
       });
     };
     tryPlay();
+    // Never frozen (2026-12-01): if the banner runs dry for ~1s it fades to its still (the poster/background
+    // underneath) and fades back once it moves again; 2.5s dry on an HD line = the line is too slow -> lite.
+    let bStill=0,bLite=0;
+    try{ v.style.transition='opacity .5s ease'; }catch(_){}
+    const bWait=()=>{clearTimeout(bStill);bStill=setTimeout(()=>{if(!gone&&v.readyState<3)v.style.opacity='0';},1000);
+      if(csVidMode!=='lite'&&!bLite)bLite=setTimeout(()=>{bLite=0;if(!gone&&v.readyState<3&&v.getAttribute('src'))csVideoGoLite();},2500);};
+    const bMove=()=>{clearTimeout(bStill);clearTimeout(bLite);bLite=0;if(v.currentTime>0&&!v.paused)v.style.opacity='';};
+    v.addEventListener('waiting',bWait);v.addEventListener('timeupdate',bMove);v.addEventListener('emptied',bMove);
     // Moved out of the page-shell holder: drop the empty holder.
     try{const hold=document.getElementById("cs-moon-hold");if(hold&&!hold.firstChild)hold.remove();}catch(_){}
     // Coming back to the tab: browsers drop the video track while a tab is in the
@@ -31536,6 +31544,9 @@ function csVideoGoLite(){
   if(csVidMode==='lite') return;
   csVidMode='lite';
   try{ sessionStorage.setItem('cs_vid_mode','lite'); }catch(_){}
+  // The line got slower mid-visit (owner 2026-12-01, Starbucks): an HD banner that isn't fully downloaded goes back
+  // to its still (poster) so it stops competing with the clips; a fully downloaded one keeps playing.
+  try{ const mv=window.__csMoonVid; if(mv&&mv.getAttribute('src')){ const d=mv.duration,b=mv.buffered; const full=d>0&&b&&b.length&&b.end(b.length-1)>=d-0.3; if(!full){ mv.removeAttribute('src'); mv.load(); window.__csMoonWait=true; } } }catch(_){}
   try{ window.dispatchEvent(new Event('cs:vid-lite')); }catch(_){}
 }
 function csLiteUrl(src){
@@ -31606,6 +31617,27 @@ const CS_VID2=(function(){
     return sessionStorage.getItem("cs_videos")==="new";
   }catch(_){return false;}
 })();
+// VIDEO CACHE FOR EVERYONE (owner 2026-12-01): /sw-video.js keeps the homepage clips on the device so return visits
+// play them instantly, even on bad wifi. It saves nothing by itself: once the homepage has loaded and been idle
+// 8s on a FAST line (not lite, no Save-Data), the page hands it the clips that are on this page. Slow lines never
+// pay for an extra download.
+(function(){ try{
+  if(typeof window==="undefined"||!("serviceWorker" in navigator)||window.__CS_MEMBER_HOST) return;
+  navigator.serviceWorker.register("/sw-video.js",{scope:"/"}).catch(function(){});
+  const save=function(){
+    try{
+      if(location.pathname!=="/"&&location.pathname!=="/index.html") return;
+      const c=navigator.connection; if(c&&c.saveData) return;
+      if(csVideoMode()==="lite") return;
+      const urls=Array.from(document.querySelectorAll("video")).map(function(v){ return v.currentSrc||v.getAttribute("src")||""; })
+        .filter(function(u){ return /\/(video-formats\/reel5(-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
+      if(!urls.length) return;
+      navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({type:"cs-save",urls:Array.from(new Set(urls))}); });
+    }catch(_){}
+  };
+  const later=function(){ setTimeout(function(){ if(typeof requestIdleCallback==="function") requestIdleCallback(save,{timeout:4000}); else save(); },8000); };
+  if(document.readyState==="complete") later(); else window.addEventListener("load",later,{once:true});
+}catch(_){} })();
 if(CS_VID2&&typeof window!=="undefined"&&!window.__csVid2){
   window.__csVid2=true;
   try{ if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw-video.js",{scope:"/"}).catch(function(){}); }catch(_){}
@@ -31649,7 +31681,19 @@ const csResumeQ=(function(){
 function csArmLoopVideo(v){
   let visible=true, gone=false;
   try{ v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); }catch(_){}
+  // NEVER A FROZEN CLIP (owner 2026-12-01, weak café wifi / hotspot): on a slow line (lite mode) a clip keeps its
+  // first-frame still until it can play to the end without stopping (canplaythrough; 25s safety), and if it runs
+  // dry later it fades back to its still instead of freezing on a half-drawn frame. Fast lines start as before.
+  let ready4=false, readyT=0;
+  const markReady=function(){ if(ready4) return; ready4=true; clearTimeout(readyT); kick(true); };
+  const onLoadStart=function(){ ready4=v.readyState>=4||String(v.src).indexOf('blob:')===0; clearTimeout(readyT);
+    if(csVidMode==='lite'&&!ready4){ try{ v.autoplay=false; v.removeAttribute('autoplay'); }catch(_){} readyT=setTimeout(markReady,25000); } };
+  const gated=function(){ return csVidMode==='lite'&&!ready4&&v.readyState<4; };
+  const onPlayEarly=function(){ if(gated()){ try{ v.pause(); }catch(_){} } };
+  let stillT=0;
+  const toStill=function(){ clearTimeout(stillT); stillT=setTimeout(function(){ if(!gone&&v.readyState<3&&v.classList.contains('is-on')) v.classList.remove('is-on'); },900); };
   const kick=function(force){
+    if(gated()) return;
     if(gone||document.hidden||!v.getAttribute('src')||!v.paused||v.isConnected===false)return;
     if(!force&&window.__csScrolling)return; // resumed on cs:scroll-idle
     const p=v.play(); if(p&&p.catch)p.catch(function(){});
@@ -31664,6 +31708,7 @@ function csArmLoopVideo(v){
   // for full quality; csVideoGoLite swaps every unfinished clip to lite.
   let stallT=0, armedAt=0;
   const onWaiting=function(){
+    toStill();
     if(csVidMode==='lite'||stallT) return;
     stallT=setTimeout(function(){ stallT=0; if(!gone&&!v.paused&&v.readyState<3&&String(v.src).indexOf('blob:')!==0) csVideoGoLite(); },2500);
   };
@@ -31714,6 +31759,9 @@ function csArmLoopVideo(v){
   v.addEventListener('canplay',onReady);
   v.addEventListener('pause',onPause);
   v.addEventListener('waiting',onWaiting);
+  v.addEventListener('loadstart',onLoadStart);
+  v.addEventListener('canplaythrough',markReady);
+  v.addEventListener('play',onPlayEarly);
   document.addEventListener('visibilitychange',onVis);
   window.addEventListener('pageshow',onResume);
   window.addEventListener('focus',onResume);
@@ -31754,6 +31802,7 @@ function csArmLoopVideo(v){
     v.removeEventListener('playing',onPlaying); v.removeEventListener('timeupdate',onTime);
     v.removeEventListener('loadeddata',onReady); v.removeEventListener('canplay',onReady);
     v.removeEventListener('pause',onPause); v.removeEventListener('waiting',onWaiting); clearTimeout(stallT);
+    v.removeEventListener('loadstart',onLoadStart); v.removeEventListener('canplaythrough',markReady); v.removeEventListener('play',onPlayEarly); clearTimeout(readyT); clearTimeout(stillT);
     document.removeEventListener('visibilitychange',onVis);
     window.removeEventListener('cs:scroll-idle',onIdle); window.removeEventListener('sc:glide-end',onIdle);
     GESTURES.forEach(function(t){ document.removeEventListener(t,unlock,{capture:true}); });
@@ -31827,11 +31876,20 @@ function HomeEcho({onNavigate}){
     const useSD=HE_SD&&!still&&!(typeof location!=="undefined"&&/[?&]hejs=1/.test(location.search));
     // film: loads only as the section gets close; portrait cut on phones
     let vio=null;
-    if(vid){vid.addEventListener('playing',()=>{const p=r.querySelector('.he-poster');if(p)p.style.visibility='hidden';},{once:true});
+    // Never frozen (2026-12-01): the film's still (.he-poster) stays until the film really moves; it comes back if the
+    // film runs dry for ~1s; on a slow line playback only starts once the film can play through (25s safety).
+    let heSlow=false,heReady=false,heStillT=0;
+    const hePoster=()=>r.querySelector('.he-poster');
+    if(vid){vid.addEventListener('timeupdate',()=>{if(vid.currentTime>0.05&&!vid.paused){clearTimeout(heStillT);const p=hePoster();if(p)p.style.visibility='hidden';}});
+      vid.addEventListener('waiting',()=>{clearTimeout(heStillT);heStillT=setTimeout(()=>{if(vid.readyState<3){const p=hePoster();if(p)p.style.visibility='';}},1000);});
+      vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
+      vid.addEventListener('play',()=>{if(heSlow&&!heReady&&vid.readyState<4){try{vid.pause();}catch(_){}}});
+      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
       const go=()=>{if(!vid.src){const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
         // Film quality by line speed (owner 2026-11-22: the small copy looked blurry): full HD normally, 720p below
         // 2.5 Mbit/s, the small copy only on a one-bar line (<1 Mbit/s, or the shell's early guess with no reading).
-        vid.src=((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u;vid.preload='auto';}try{vid.play().catch(()=>{});}catch(_){}};
+        heSlow=(k>0&&k<2500)||(k===0&&early)||csVidMode==='lite';if(heSlow)setTimeout(()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}},25000);
+        vid.src=((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u;vid.preload='auto';}if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}};
       try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'200px 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),seg=(p,a,b)=>clamp((p-a)/(b-a),0,1),ease=t=>t*t*(3-2*t);
     // FLY (default since 2026-11-15, owner): instead of fading the cream, the camera flies into a letter — the cream stays

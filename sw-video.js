@@ -1,4 +1,7 @@
-/* CastSlate video cache (2026-11-17). Registered ONLY for visitors who opened the hidden ?videos=new switch;
+/* 2026-12-01: on for every visitor. It no longer downloads anything by itself: the homepage posts
+   {type:'cs-save', urls:[...]} once it has loaded and been idle on a FAST line, and the clips are saved one at a
+   time. Slow lines never pay for an extra download; any later visit plays saved clips from the device.
+   CastSlate video cache (2026-11-17). Registered ONLY for visitors who opened the hidden ?videos=new switch;
    ?videos=old unregisters it. It touches nothing but the homepage's .mp4 clips: everything else passes
    straight to the network untouched.
    First time a clip is requested it goes to the network as normal (nothing waits) and the WHOLE file is
@@ -33,8 +36,27 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (hit) {
       if (hit) return req.headers.get('range') ? rangeFrom(hit, req.headers.get('range')) : hit;
-      saveWhole(key);
       return fetch(req);
     });
   }));
+});
+
+var saveQ = [], saving = false;
+function saveNext() {
+  if (saving || !saveQ.length) return;
+  saving = true;
+  var u = saveQ.shift();
+  caches.open(CACHE).then(function (c) { return c.match(u).then(function (hit) {
+    if (hit) return;
+    return fetch(u, { credentials: 'omit' }).then(function (r) { if (r.ok && r.status === 200) return c.put(u, r); });
+  }); }).catch(function () {}).then(function () { saving = false; saveNext(); });
+}
+self.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type !== 'cs-save' || !Array.isArray(d.urls)) return;
+  d.urls.forEach(function (u) {
+    var key = String(u).split('?')[0];
+    if (/\/(video-formats\/reel5(-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4$/.test(key) && saveQ.indexOf(key) < 0) saveQ.push(key);
+  });
+  saveNext();
 });
