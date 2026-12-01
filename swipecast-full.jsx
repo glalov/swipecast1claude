@@ -5768,8 +5768,8 @@ a.site-footer-link{text-decoration:none;}
 /* Footer link light (2026-11-30). Only with .fl-on (desktop mouse, motion allowed). Hover keeps text-clip painting,
    just solid, so there is never a transparent frame (that caused a blink). Underlines get explicit colours because
    currentColor is transparent here. */
-.site-footer.fl-on .site-footer-link,.site-footer.fl-on .sf-signup-under{background:radial-gradient(ellipse 170px 82px at var(--rx,-999px) var(--ry,-999px),color-mix(in srgb,#FFFBF4 calc(var(--li,0)*100%),#A39C94) 0%,color-mix(in srgb,#E2DBD1 calc(var(--li,0)*100%),#A39C94) 50%,#A39C94 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:none;}
-.site-footer.fl-on .site-footer-plain-links a,.site-footer.fl-on .site-footer-plain-links .footer-cookie-link,.site-footer.fl-on .site-footer-plain-links .footer-lang-link{background:radial-gradient(ellipse 170px 82px at var(--rx,-999px) var(--ry,-999px),color-mix(in srgb,#F3EBE0 calc(var(--li,0)*100%),#8F887F) 0%,color-mix(in srgb,#CFC8BE calc(var(--li,0)*100%),#8F887F) 50%,#8F887F 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:none;}
+.site-footer.fl-on .site-footer-link,.site-footer.fl-on .sf-signup-under{background:radial-gradient(ellipse 220px 82px at var(--rx,-999px) var(--ry,-999px),color-mix(in srgb,#FFFBF4 calc(var(--li,0)*100%),#A39C94) 0%,color-mix(in srgb,#E2DBD1 calc(var(--li,0)*100%),#A39C94) 50%,#A39C94 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:none;}
+.site-footer.fl-on .site-footer-plain-links a,.site-footer.fl-on .site-footer-plain-links .footer-cookie-link,.site-footer.fl-on .site-footer-plain-links .footer-lang-link{background:radial-gradient(ellipse 220px 82px at var(--rx,-999px) var(--ry,-999px),color-mix(in srgb,#F3EBE0 calc(var(--li,0)*100%),#8F887F) 0%,color-mix(in srgb,#CFC8BE calc(var(--li,0)*100%),#8F887F) 50%,#8F887F 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:none;}
 .site-footer.fl-on .site-footer-link:hover,.site-footer.fl-on .sf-signup-under:hover{background:#FFFFFF;-webkit-background-clip:text;background-clip:text;}
 .site-footer.fl-on .site-footer-plain-links a:hover,.site-footer.fl-on .site-footer-plain-links .footer-cookie-link:hover,.site-footer.fl-on .site-footer-plain-links .footer-lang-link:hover{background:#F3EBE0;-webkit-background-clip:text;background-clip:text;}
 .site-footer.fl-on .site-footer-link::after,.site-footer.fl-on .sf-signup-under::after{background:#FFFFFF;}
@@ -10721,7 +10721,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   const {lang,setLang}=useLanguage();
   // Footer link light (owner 2026-11-30, demo "6 · 3 links"): the same soft light as the wordmark glides after the
   // mouse and brightens the link text it passes, before the cursor reaches a link. It is a wide, short oval
-  // (170 x 82px half-axes) so it lights about 3 links: the one at the cursor plus the one above and below.
+  // (220 x 82px half-axes; quicker glide .1 since 12-01) so it lights about 3 links: the one at the cursor plus the one above and below.
   // Text is painted with a radial gradient clipped to the letters, centred per link (--rx/--ry); --li fades it.
   // Desktop mouse only; off for reduced motion (links keep the plain grey -> white hover).
   const footRef=useRef(null);
@@ -10732,7 +10732,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     const SEL=".site-footer-link,.sf-signup-under,.site-footer-plain-links a,.site-footer-plain-links .footer-cookie-link,.site-footer-plain-links .footer-lang-link";
     let tx=0,ty=0,x=0,y=0,li=0,tli=0,raf=0,started=false;
     const paint=()=>{foot.style.setProperty("--li",li.toFixed(3));foot.querySelectorAll(SEL).forEach(a=>{const r=a.getBoundingClientRect();if(!r.width)return;a.style.setProperty("--rx",(x-r.left).toFixed(1)+"px");a.style.setProperty("--ry",(y-r.top).toFixed(1)+"px");});};
-    const step=()=>{x+=(tx-x)*.06;y+=(ty-y)*.06;li+=(tli-li)*.06;paint();raf=(Math.abs(tx-x)+Math.abs(ty-y)>.3||Math.abs(tli-li)>.003)?requestAnimationFrame(step):0;};
+    const step=()=>{x+=(tx-x)*.1;y+=(ty-y)*.1;li+=(tli-li)*.1;paint();raf=(Math.abs(tx-x)+Math.abs(ty-y)>.3||Math.abs(tli-li)>.003)?requestAnimationFrame(step):0;};
     const move=e=>{tx=e.clientX;ty=e.clientY;if(!started){x=tx;y=ty;started=true;}tli=1;if(!raf)raf=requestAnimationFrame(step);};
     const leave=()=>{tli=0;started=false;if(!raf)raf=requestAnimationFrame(step);};
     const scroll=()=>{if(li>.003)paint();};
