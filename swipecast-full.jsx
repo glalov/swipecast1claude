@@ -31638,6 +31638,48 @@ const CS_VID2=(function(){
   const later=function(){ setTimeout(function(){ if(typeof requestIdleCallback==="function") requestIdleCallback(save,{timeout:4000}); else save(); },8000); };
   if(document.readyState==="complete") later(); else window.addEventListener("load",later,{once:true});
 }catch(_){} })();
+// LIGHT MODE (owner 2026-12-01: "work smooth even on a low-end phone on weak wifi"). On a weak phone (Android with
+// <=3 GB memory or <=4 cores, or any device reporting <=2 GB) or a slow line (lite videos), only ONE video plays: the
+// one most on screen. Every other clip rests on its own full-quality first-frame still and starts when it becomes the
+// main one. Same picture quality; far less work for a cheap phone (16 decoders at once -> 1). ?light=1 / ?light=0 force.
+(function(){ try{
+  if(typeof window==="undefined"||window.__csLight!==undefined) return;
+  let on=false;
+  const q=(location.search.match(/[?&]light=(0|1)\b/)||[])[1];
+  // TEST PHASE (owner 2026-12-01): only castslate.com/?light=1 turns it on until the owner has tried it on his phone;
+  // then set LIGHT_AUTO=true to enable the automatic weak-phone / slow-line detection below.
+  const LIGHT_AUTO=false;
+  if(q) on=q==="1"; else if(LIGHT_AUTO) {
+    const n=navigator, mem=n.deviceMemory||0, cores=n.hardwareConcurrency||0, android=/Android/i.test(n.userAgent||"");
+    on=(mem>0&&mem<=2)||(android&&((mem>0&&mem<=3)||(cores>0&&cores<=4)));
+  }
+  window.__csLight=on;
+  const slowNow=function(){ try{ return LIGHT_AUTO&&csVidMode==="lite"; }catch(_){ return false; } };
+  const realPlay=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){ if(this.__csRest) return Promise.resolve(); return realPlay.apply(this,arguments); };
+  let main=null, cand=null, candN=0;
+  const rest=function(v){ if(v.__csRest) return; v.__csRest=true; try{ v.pause(); }catch(_){}
+    v.classList.remove("is-on"); if(v.classList.contains("fcs-video")) v.style.opacity="0";
+    const he=v.closest(".he-box"); if(he){ const p=he.querySelector(".he-poster"); if(p) p.style.visibility=""; } };
+  const wake=function(v){ v.__csRest=false; if(v.getAttribute("src")){ const p=realPlay.call(v); if(p&&p.catch) p.catch(function(){}); } };
+  const tick=function(){
+    if(!(on||slowNow())||document.hidden) { if(main===null&&!on) return; }
+    const active=on||slowNow(); const vids=Array.from(document.querySelectorAll("video"));
+    if(!active){ vids.forEach(function(v){ if(v.__csRest) wake(v); }); main=null; return; }
+    const H=innerHeight,W=innerWidth; let best=null,bs=0,ms=0;
+    vids.forEach(function(v){ const r=v.getBoundingClientRect(); if(r.width<40||r.height<40) return;
+      const vis=Math.max(0,Math.min(r.bottom,H)-Math.max(r.top,0))*Math.max(0,Math.min(r.right,W)-Math.max(r.left,0));
+      if(vis<=0) return; const cx=(r.left+r.right)/2-W/2, cy=(r.top+r.bottom)/2-H/2;
+      // must really be what's visible there (a box hidden behind other content doesn't count)
+      const hx=Math.min(Math.max((Math.max(r.left,0)+Math.min(r.right,W))/2,1),W-1), hy=Math.min(Math.max((Math.max(r.top,0)+Math.min(r.bottom,H))/2,1),H-1);
+      const hit=document.elementFromPoint(hx,hy); let ok=false,a=v; for(let i=0;i<3&&a&&a!==document.body;i++){ if(a===hit||a.contains(hit)){ ok=true; break; } a=a.parentElement; }
+      if(!ok) return;
+      const score=vis/(1+Math.hypot(cx,cy)/200); if(v===main) ms=score; if(score>bs){ bs=score; best=v; } });
+    if(best!==main){ if(best===cand) candN++; else { cand=best; candN=1; } if(candN>=2||main===null||!main.isConnected||ms===0||ms<bs*0.35) main=best; }
+    vids.forEach(function(v){ if(v===main) { if(v.__csRest) wake(v); } else rest(v); });
+  };
+  setInterval(tick,600); window.addEventListener("cs:scroll-idle",tick);
+}catch(_){} })();
 if(CS_VID2&&typeof window!=="undefined"&&!window.__csVid2){
   window.__csVid2=true;
   try{ if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw-video.js",{scope:"/"}).catch(function(){}); }catch(_){}
