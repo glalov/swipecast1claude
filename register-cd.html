@@ -186,18 +186,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261201-214513"/>
+  <link rel="preload" as="script" href="/app.js?v=20261201-224035"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261201-214513 -->
-  <meta name="build-version" content="20261201-214513"/>
+  <!-- BUILD: 20261201-224035 -->
+  <meta name="build-version" content="20261201-224035"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261201-214513";
+        var B="20261201-224035";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -375,6 +375,17 @@
     #cs-intro.cs-draw.cs-ready .cs-draw-bg,#cs-intro.cs-draw.cs-ready .cs-intro-box>svg.cs-arrow{-webkit-animation:csd-in .25s ease 1.5s forwards;animation:csd-in .25s ease 1.5s forwards;}
     /* the four edges hand over to the full rounded outline once traced, so they fade as it appears */
     #cs-intro.cs-draw.cs-ready .cs-de.ll{-webkit-animation:csd-sy .15s linear .6s forwards,csd-out .12s ease .78s forwards;animation:csd-sy .15s linear .6s forwards,csd-out .12s ease .78s forwards;}
+
+    /* PEN (owner 2026-12-01, demo B2 "Light pen"): a point of light draws the box, the arrows and every letter, then it
+       ignites. The drawing runs in a Web Worker on an OffscreenCanvas, i.e. NOT on the main thread, so it cannot stutter
+       while app.js loads. Browsers without OffscreenCanvas/Worker keep the compositor-only version above (.cs-draw only). */
+    #cs-intro.cs-pen .cs-intro-mark{position:relative;}
+    #cs-intro.cs-pen .cs-de,#cs-intro.cs-pen .cs-dh,#cs-intro.cs-pen .cs-draw-rect,#cs-intro.cs-pen .cs-draw-ol,#cs-intro.cs-pen .cs-draw-nc{display:none;}
+    #cs-intro.cs-pen .cs-intro-name>svg{opacity:0;will-change:opacity;}
+    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{-webkit-animation:csd-in .15s ease 2.32s forwards;animation:csd-in .15s ease 2.32s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{-webkit-animation:csd-in .15s ease 2.3s forwards;animation:csd-in .15s ease 2.3s forwards;}
+    #cs-intro .cs-pen-cv{will-change:opacity;}
+    #cs-intro.cs-pen.cs-ready .cs-pen-cv{-webkit-animation:csd-out .3s ease 2.42s forwards;animation:csd-out .3s ease 2.42s forwards;}
     @-webkit-keyframes csd-sx{to{-webkit-transform:scaleX(1);transform:scaleX(1);}}@keyframes csd-sx{to{-webkit-transform:scaleX(1);transform:scaleX(1);}}
     @-webkit-keyframes csd-sy{to{-webkit-transform:scaleY(1);transform:scaleY(1);}}@keyframes csd-sy{to{-webkit-transform:scaleY(1);transform:scaleY(1);}}
     @-webkit-keyframes csd-offr{to{-webkit-transform:translate3d(101%,0,0);transform:translate3d(101%,0,0);}}@keyframes csd-offr{to{-webkit-transform:translate3d(101%,0,0);transform:translate3d(101%,0,0);}}
@@ -540,12 +551,45 @@
       var csFirst=false;
       try{ if(!sessionStorage.getItem('cs_open_draw')){ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); } }catch(e){}
       if(csFirst)el.classList.add('cs-draw');
-      var EXTRA=csFirst?1300:0;
+      /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
+         false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
+      function csPenSetup(){
+        try{
+          if(!(window.Worker&&window.OffscreenCanvas&&window.Path2D&&HTMLCanvasElement.prototype.transferControlToOffscreen))return false;
+          try{if(navigator.deviceMemory&&navigator.deviceMemory<=2)return false;}catch(e){} /* very weak phones: the compositor-only drawing instead */
+          var mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
+          if(!mark||!box||!nm||!wm)return false;
+          el.classList.add('cs-pen');
+          var mw=mark.offsetWidth,mh=mark.offsetHeight;if(!mw||!mh){el.classList.remove('cs-pen');return false;}
+          var pad=Math.round(mh*.6),dpr=Math.min(window.devicePixelRatio||1,2);
+          var bx=box.offsetLeft+pad,by=box.offsetTop+pad,bs=box.offsetWidth/32,nx=nm.offsetLeft+pad,ny=nm.offsetTop+pad,ns=nm.offsetWidth/4564;
+          var NS='http://www.w3.org/2000/svg',tmp=document.createElementNS(NS,'svg');tmp.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(tmp);
+          var len=function(d){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);tmp.appendChild(p);return p.getTotalLength();};
+          var R='M7,0.35 H25 Q31.65,0.35 31.65,7 V25 Q31.65,31.65 25,31.65 H7 Q0.35,31.65 0.35,25 V7 Q0.35,0.35 7,0.35 Z';
+          var A1='M16,12 L12,12 L12,9 L4,16 L12,23 L12,20 L16,20',A2='M16,12 L20,12 L20,9 L28,16 L20,23 L20,20 L16,20';
+          var B=function(d){return {d:d,len:len(d),x:bx,y:by,s:bs,lw:.75,hw:1.9,hl:5.4};};
+          var hlN=5.4*bs/ns,items=wm.getAttribute('d').split(/(?=M)/).filter(function(x){return x.replace(/\s/g,'');}).map(function(d){return {d:d,len:len(d),x:nx,y:ny-(-992*ns)*0,s:ns,lw:33,hw:84,hl:hlN};});
+          items.forEach(function(it){it.y=ny+992*ns;});
+          tmp.parentNode.removeChild(tmp);
+          var groups=[{t0:.25,t1:.95,items:[B(R)]},{t0:.9,t1:1.25,items:[B(A1)]},{t0:1.18,t1:1.53,items:[B(A2)]},{t0:1.35,t1:2.3,items:items}];
+          var cv=document.createElement('canvas');cv.className='cs-pen-cv';cv.setAttribute('aria-hidden','true');
+          cv.width=Math.round((mw+pad*2)*dpr);cv.height=Math.round((mh+pad*2)*dpr);
+          cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
+          mark.appendChild(cv);
+          var off=cv.transferControlToOffscreen();
+          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,G,F,t0=0,on=false;function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,dash,off,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.setLineDash(dash);ctx.lineDashOffset=off;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D;ctx.stroke(it.p);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,[],0,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,[q,it.len*2],0,it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,[h,it.len*3],-(head.q-h),it.hw,9,'rgba(190,225,255,.95)');} if(T>=F){var k=Math.min(1,(T-F)/.15);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalCompositeOperation='lighter';X.globalAlpha=.9*k;X.drawImage(K,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';} if(T<3.2)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);gr.total+=it.len;});});return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
+          w.postMessage({c:off,dpr:dpr,flare:2.22,groups:groups},[off]);
+          return w;
+        }catch(e){try{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}catch(_){} return false;}
+      }
+      var csPenW=csFirst?csPenSetup():false;
+      var EXTRA=csFirst?(csPenW?1850:1300):0;
       var flashed=false;
       function csFlash(){ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash'); }
       function csReady(){
         if(el.classList.contains('cs-ready'))return;
         el.classList.add('cs-ready');
+        if(csPenW){try{csPenW.postMessage({go:1});}catch(e){}}
         setTimeout(csFlash,1000+EXTRA);
       }
       raf(function(){raf(csReady);});
@@ -819,7 +863,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261201-214513"
+        "/app.js?v=20261201-224035"
       ];
       function step(){
         var it=STEPS.shift();
@@ -861,7 +905,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261201-214513';
+      s.src='/castoria.js?v=20261201-224035';
       s.async=true;
       document.body.appendChild(s);
     }
