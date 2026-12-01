@@ -7953,6 +7953,11 @@ button:disabled:hover .cs-tri{transform:none;}
 .faq-lines{display:flex;flex-direction:column;border-top:1px solid #D9D0BE;}
 .faq-row{border-bottom:1px solid #D9D0BE;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .faq-q{padding:22px 4px;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.faq-cmp{flex:none;width:26px;height:26px;color:#1F2A44;display:block;}
+.faq-cmp svg{width:100%;height:100%;display:block;overflow:visible;}
+.faq-cmp-n{transform-origin:12px 12px;transition:transform .7s cubic-bezier(.34,1.56,.64,1);}
+.faq-cmp.on .faq-cmp-n{transform:rotate(90deg);}
+@media(prefers-reduced-motion:reduce){.faq-cmp-n{transition:none;}}
 .faq-q h4{font-size:16px;font-weight:700;color:var(--t1);margin:0;}
 .faq-a{padding:0 4px 22px;color:var(--t2);}
 /* NYC page chips + Q&A (owner 2026-11-26). */
@@ -12264,7 +12269,7 @@ function FaqPage({onNavigate}){
                   <div style={{fontSize:10,fontWeight:700,letterSpacing:1.2,textTransform:"uppercase",color:"var(--t3)",marginBottom:4}}>{it._cat}</div>
                   <h4>{it.q}</h4>
                 </div>
-                <span style={{fontSize:22,color:"var(--acc)",transform:openItem===i?"rotate(45deg)":"none",transition:"transform .32s cubic-bezier(.4,0,.2,1)",fontWeight:300,flexShrink:0}}>+</span>
+                <FaqCompass open={openItem===i}/>
               </div>
               <FaqShell open={openItem===i}><div className="faq-a" style={{fontSize:14,lineHeight:1.7,whiteSpace:"pre-line"}}>{it.a}</div></FaqShell>
             </div>)}
@@ -12289,7 +12294,7 @@ function FaqPage({onNavigate}){
             {cat.items.map((it,i)=><div key={cat.id+"-"+i} className="faq-row" onClick={()=>setOpenItem(openItem===i?-1:i)}>
               <div className="faq-q">
                 <h4>{it.q}</h4>
-                <span style={{fontSize:22,color:"var(--acc)",transform:openItem===i?"rotate(45deg)":"none",transition:"transform .32s cubic-bezier(.4,0,.2,1)",fontWeight:300,flexShrink:0}}>+</span>
+                <FaqCompass open={openItem===i}/>
               </div>
               <FaqShell open={openItem===i}><div className="faq-a" style={{fontSize:14,lineHeight:1.75,whiteSpace:"pre-line"}}>{it.a}</div></FaqShell>
             </div>)}
@@ -20853,7 +20858,7 @@ function NycGuide({isLoggedIn,onNavigate}){
   return(<section className="nyc-guide nyc-qa" aria-labelledby="nyc-guide-h">
     <h2 id="nyc-guide-h">How to find casting calls in New York City</h2>
     <div className="faq-lines">{NYC_QA.map(([q,a,href,text],i)=><div key={q} className="faq-row" onClick={e=>{if(e.target.closest("a"))return;setOpen(open===i?-1:i);}}>
-      <div className="faq-q"><h3>{q}</h3><span className="nyc-qa-pl" style={{transform:open===i?"rotate(45deg)":"none"}}>+</span></div>
+      <div className="faq-q"><h3>{q}</h3><FaqCompass open={open===i}/></div>
       <FaqShell open={open===i}><div className="faq-a"><p>{a}</p>{href&&<GuideLink href={href} text={text} onNavigate={onNavigate}/>}</div></FaqShell>
     </div>)}</div>
     {!isLoggedIn&&<div className="nyc-guide-close">
@@ -32789,6 +32794,11 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
 // Homepage FAQ answer (owner 2026-11-26, faq-smooth-demo): the open answer folds shut WHILE the clicked one
 // unfolds (0.32s, both at once). Measured-height animation, not grid-template-rows, so older iPhone Safari
 // animates too. Reduced-motion users get the instant open/close.
+// FAQ open/close icon (owner 2026-12-01, option D from faq-icon-demo): a compass needle points at the question and
+// swings down to the answer with a small settle; swings back on close. Moves only on click (calm-motion rule).
+function FaqCompass({open}){
+  return(<span className={"faq-cmp"+(open?" on":"")} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><g className="faq-cmp-n"><path d="M5.5 12 L12 9.6 L19.5 12 L12 14.4 Z"/><path d="M12 9.6 L19.5 12 L12 14.4 Z" fill="currentColor" stroke="none"/></g><circle cx="12" cy="12" r="1.2" fill="var(--bg,#F7F5F0)" strokeWidth="1"/></svg></span>);
+}
 function FaqShell({open,children}){
   const ref=useRef(null),first=useRef(true);
   useLayoutEffect(()=>{
@@ -33172,7 +33182,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
           <div key={i} className="faq-row" onClick={()=>setOpenFaq(openFaq===i?-1:i)}>
             <div className="faq-q">
               <h4>{f.q}</h4>
-              <span style={{fontSize:22,color:"var(--acc)",transform:openFaq===i?"rotate(45deg)":"none",transition:"transform .32s cubic-bezier(.4,0,.2,1)",fontWeight:300}}>+</span>
+              <FaqCompass open={openFaq===i}/>
             </div>
             <FaqShell open={openFaq===i}><div className="faq-a">{f.a}</div></FaqShell>
           </div>
