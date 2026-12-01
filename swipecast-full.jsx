@@ -6086,7 +6086,7 @@ a.site-footer-link{text-decoration:none;}
    Do NOT write a rule inside this comment: CSS comments do not nest and the
    next rule gets swallowed (see the .fcs-section note further down). */
 .fci-veil{position:absolute;inset:0;z-index:6;overflow:hidden;line-height:normal;pointer-events:none;}
-.fci-half{position:absolute;top:0;bottom:0;width:50.5%;background:#0F2A30;}
+.fci-half{position:absolute;top:0;bottom:0;width:50.5%;background:#000;}
 .fci-half.l{left:0;}
 .fci-half.r{right:0;}
 .fci-row{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.7vw,10px);}
