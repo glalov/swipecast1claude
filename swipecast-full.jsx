@@ -2578,6 +2578,9 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .page.lgl-page{max-width:1000px;padding-top:72px;}
 /* Cartier-style legal layout (owner 2026-12-01): side menu + collapsible sections. */
 .page.lgl-page.lgx{max-width:1160px;}
+/* Accessibility page links must look like links (owner 2026-12-01: "contact us here... but where?"). */
+.lgx-acc a{color:var(--teal-dk,#276551);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;font-weight:600;}
+.lgx-acc a:hover{color:#1F2A44;}
 .lgx-lay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px;align-items:start;}
 .lgx-side{position:sticky;top:110px;display:flex;flex-direction:column;gap:14px;}
 .lgx-side .lgx-sh{font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy,#1F2A44);margin:0 0 8px;}
@@ -15628,7 +15631,7 @@ function AccessibilityPage({onNavigate}){
   return(<><LegalHero kind="accessibility"/><div className="page lgl-page lgx">
     <div className="lgx-lay"><LegalSideNav active="accessibility" onNavigate={onNavigate}/><div className="lgx-doc">
     <div className="lgx-top"><p className="lgl-date">Last reviewed December 1, 2026</p></div>
-    <div className="lgl-doc">
+    <div className="lgl-doc lgx-acc">
       <p><strong>Talent comes in every form.</strong> We want every actor and casting director to be able to find roles, submit and review on CastSlate without barriers.</p>
       <h2>Our standard</h2>
       <p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, the standard referenced by the Americans with Disabilities Act and the European Accessibility Act. We check new features against it before they go live and review the site regularly.</p>
@@ -15646,7 +15649,7 @@ function AccessibilityPage({onNavigate}){
       </ul>
       <p>We would rather tell you than leave you guessing, and we fix problems as we find them.</p>
       <h2>Need help or another format?</h2>
-      <p>If anything on CastSlate is hard to use, or you need information in another format, email <a href="mailto:team@castslate.com?subject=Accessibility">team@castslate.com</a> with &ldquo;Accessibility&rdquo; in the subject. A person reads every message, and we reply within 5 business days. You can also <a href="/contact" onClick={go("contact")}>contact us here</a>.</p>
+      <p>If anything on CastSlate is hard to use, or you need information in another format, email <a href="mailto:team@castslate.com?subject=Accessibility">team@castslate.com</a> with &ldquo;Accessibility&rdquo; in the subject. A person reads every message, and we reply within 5 business days. You can also reach us through our <a href="/contact" onClick={go("contact")}>contact page</a>.</p>
     </div>
     </div></div>
     <Footer onNavigate={onNavigate}/>
