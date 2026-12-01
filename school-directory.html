@@ -15,10 +15,14 @@
       if(local)m=(new URLSearchParams(location.search).get('cs_member_host')||'').toLowerCase().replace(/^www\./,'')||null;
       else if(!/(^|\.)castslate\.com$|\.vercel\.app$/.test(h))m=h.replace(/^www\./,'');
       if(m){window.__CS_MEMBER_HOST=m;window.__CS_CASTORIA_OFF=true;document.documentElement.className+=' cs-member';}
+      /* No-flash (owner 2026-12-01, Google clicks): paint the page black from the very first frame, before the
+         black intro curtain exists, so there is never a white/other-colour blink. Removed the moment the curtain
+         starts falling (go) or the intro is skipped (csIntroDone). */
+      else{var rm=false;try{rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}if(!rm)document.documentElement.className+=' cs-pre';}
     }catch(e){}
   })();
   </script>
-  <style>.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
+  <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>Acting & Film School Directory — Acting Schools, Studios & Film Programs in LA & NYC</title>
   <meta name="description" content="Free to browse: every active acting school, studio, conservatory and film program in Los Angeles and New York, checked by hand, with the techniques and classes each one teaches. A free account unlocks one school in each city; Premium unlocks them all."/>
   <meta name="robots" content="index, follow"/>
@@ -186,18 +190,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261201-232049"/>
+  <link rel="preload" as="script" href="/app.js?v=20261201-232441"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261201-232049 -->
-  <meta name="build-version" content="20261201-232049"/>
+  <!-- BUILD: 20261201-232441 -->
+  <meta name="build-version" content="20261201-232441"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261201-232049";
+        var B="20261201-232441";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -534,6 +538,7 @@
        of guessing a timeout. Castoria's launcher uses it to drop in. */
     window.__CS_INTRO_DONE=false;
     function csIntroDone(){
+      try{document.documentElement.classList.remove('cs-pre');}catch(e){}
       if(window.__CS_INTRO_DONE)return;
       window.__CS_INTRO_DONE=true;
       try{document.documentElement.classList.add('cs-lf-go');}catch(e){}
@@ -644,6 +649,7 @@
       }
       function go(){
         if(gone)return;
+        try{document.documentElement.classList.remove('cs-pre');}catch(e){}
         gone=true;goAt=Date.now();
         el.classList.add('cs-go');
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
@@ -873,7 +879,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261201-232049"
+        "/app.js?v=20261201-232441"
       ];
       function step(){
         var it=STEPS.shift();
@@ -915,7 +921,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261201-232049';
+      s.src='/castoria.js?v=20261201-232441';
       s.async=true;
       document.body.appendChild(s);
     }

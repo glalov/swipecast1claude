@@ -262,10 +262,14 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       if(local)m=(new URLSearchParams(location.search).get('cs_member_host')||'').toLowerCase().replace(/^www\\./,'')||null;
       else if(!/(^|\.)castslate\.com$|\.vercel\.app$/.test(h))m=h.replace(/^www\./,'');
       if(m){{window.__CS_MEMBER_HOST=m;window.__CS_CASTORIA_OFF=true;document.documentElement.className+=' cs-member';}}
+      /* No-flash (owner 2026-12-01, Google clicks): paint the page black from the very first frame, before the
+         black intro curtain exists, so there is never a white/other-colour blink. Removed the moment the curtain
+         starts falling (go) or the intro is skipped (csIntroDone). */
+      else{{var rm=false;try{{rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}}catch(e){{}}if(!rm)document.documentElement.className+=' cs-pre';}}
     }}catch(e){{}}
   }})();
   </script>
-  <style>.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
+  <style>html.cs-pre,html.cs-pre body{{background:#0A0A0A}}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
   <title>{title}</title>
   <meta name="description" content="{desc}"/>
   <meta name="robots" content="index, follow"/>
@@ -740,6 +744,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        of guessing a timeout. Castoria's launcher uses it to drop in. */
     window.__CS_INTRO_DONE=false;
     function csIntroDone(){{
+      try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
       if(window.__CS_INTRO_DONE)return;
       window.__CS_INTRO_DONE=true;
       try{{document.documentElement.classList.add('cs-lf-go');}}catch(e){{}}
@@ -850,6 +855,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       }}
       function go(){{
         if(gone)return;
+        try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
         gone=true;goAt=Date.now();
         el.classList.add('cs-go');
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
