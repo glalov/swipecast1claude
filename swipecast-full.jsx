@@ -5765,6 +5765,17 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-plain-links .footer-lang-link{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:500;letter-spacing:.2px;color:#8F887F;background:none;border:0;padding:0;cursor:pointer;transition:color .15s ease;-webkit-tap-highlight-color:transparent;}
 .site-footer-plain-links .footer-lang-link:hover{color:#F3EBE0;text-decoration:none;}
 .footer-lang-link svg{flex-shrink:0;width:15px;height:15px;}
+/* Footer link light (2026-11-30). Only with .fl-on (desktop mouse, motion allowed). Hover keeps text-clip painting,
+   just solid, so there is never a transparent frame (that caused a blink). Underlines get explicit colours because
+   currentColor is transparent here. */
+.site-footer.fl-on .site-footer-link,.site-footer.fl-on .sf-signup-under{background:radial-gradient(ellipse 170px 82px at var(--rx,-999px) var(--ry,-999px),color-mix(in srgb,#FFFBF4 calc(var(--li,0)*100%),#A39C94) 0%,color-mix(in srgb,#E2DBD1 calc(var(--li,0)*100%),#A39C94) 50%,#A39C94 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:none;}
+.site-footer.fl-on .site-footer-plain-links a,.site-footer.fl-on .site-footer-plain-links .footer-cookie-link,.site-footer.fl-on .site-footer-plain-links .footer-lang-link{background:radial-gradient(ellipse 170px 82px at var(--rx,-999px) var(--ry,-999px),color-mix(in srgb,#F3EBE0 calc(var(--li,0)*100%),#8F887F) 0%,color-mix(in srgb,#CFC8BE calc(var(--li,0)*100%),#8F887F) 50%,#8F887F 92%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:none;}
+.site-footer.fl-on .site-footer-link:hover,.site-footer.fl-on .sf-signup-under:hover{background:#FFFFFF;-webkit-background-clip:text;background-clip:text;}
+.site-footer.fl-on .site-footer-plain-links a:hover,.site-footer.fl-on .site-footer-plain-links .footer-cookie-link:hover,.site-footer.fl-on .site-footer-plain-links .footer-lang-link:hover{background:#F3EBE0;-webkit-background-clip:text;background-clip:text;}
+.site-footer.fl-on .site-footer-link::after,.site-footer.fl-on .sf-signup-under::after{background:#FFFFFF;}
+.site-footer.fl-on .site-footer-plain-links a::after,.site-footer.fl-on .site-footer-plain-links .footer-cookie-link::after,.site-footer.fl-on .site-footer-plain-links .footer-lang-link::after{background:#F3EBE0;}
+.site-footer.fl-on .footer-lang-link svg{color:#8F887F;}
+.site-footer.fl-on .footer-lang-link:hover svg{color:#F3EBE0;}
 /* Footer hover underline (owner 2026-11-30, from etq-amsterdam.com): a 1px line in the text colour draws in left to right
    as the link lights up, and retracts to the left on leave. Footer only; phones never see it (no hover). */
 .site-footer-link,.site-footer-plain-links a,.site-footer-plain-links .footer-cookie-link,.site-footer-plain-links .footer-lang-link,.sf-signup-under{position:relative;}
@@ -10708,6 +10719,26 @@ const B2T_GL=false;
 function Footer({onNavigate,noSpacer,backToTop=false}){
   const t=useT();
   const {lang,setLang}=useLanguage();
+  // Footer link light (owner 2026-11-30, demo "6 · 3 links"): the same soft light as the wordmark glides after the
+  // mouse and brightens the link text it passes, before the cursor reaches a link. It is a wide, short oval
+  // (170 x 82px half-axes) so it lights about 3 links: the one at the cursor plus the one above and below.
+  // Text is painted with a radial gradient clipped to the letters, centred per link (--rx/--ry); --li fades it.
+  // Desktop mouse only; off for reduced motion (links keep the plain grey -> white hover).
+  const footRef=useRef(null);
+  useEffect(()=>{
+    let ok=false;try{ok=window.matchMedia("(hover:hover) and (pointer:fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+    const foot=footRef.current;if(!ok||!foot)return;
+    foot.classList.add("fl-on");
+    const SEL=".site-footer-link,.sf-signup-under,.site-footer-plain-links a,.site-footer-plain-links .footer-cookie-link,.site-footer-plain-links .footer-lang-link";
+    let tx=0,ty=0,x=0,y=0,li=0,tli=0,raf=0,started=false;
+    const paint=()=>{foot.style.setProperty("--li",li.toFixed(3));foot.querySelectorAll(SEL).forEach(a=>{const r=a.getBoundingClientRect();if(!r.width)return;a.style.setProperty("--rx",(x-r.left).toFixed(1)+"px");a.style.setProperty("--ry",(y-r.top).toFixed(1)+"px");});};
+    const step=()=>{x+=(tx-x)*.06;y+=(ty-y)*.06;li+=(tli-li)*.06;paint();raf=(Math.abs(tx-x)+Math.abs(ty-y)>.3||Math.abs(tli-li)>.003)?requestAnimationFrame(step):0;};
+    const move=e=>{tx=e.clientX;ty=e.clientY;if(!started){x=tx;y=ty;started=true;}tli=1;if(!raf)raf=requestAnimationFrame(step);};
+    const leave=()=>{tli=0;started=false;if(!raf)raf=requestAnimationFrame(step);};
+    const scroll=()=>{if(li>.003)paint();};
+    foot.addEventListener("mousemove",move,{passive:true});foot.addEventListener("mouseleave",leave);window.addEventListener("scroll",scroll,{passive:true});
+    return()=>{foot.removeEventListener("mousemove",move);foot.removeEventListener("mouseleave",leave);window.removeEventListener("scroll",scroll);cancelAnimationFrame(raf);foot.classList.remove("fl-on");};
+  },[]);
   // Reusable footer link — every link inherits the same hover treatment via .site-footer-link.
   // Real <a href> (owner 2026-10-23): Safari made the old onClick spans flicker on hover while
   // the one <a> link (Casting Calls in NYC) stayed still. Anchors also give crawlers real links
@@ -10965,7 +10996,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
       </span></span>
       <span>{t('footer.backToTop')}</span>
     </button>}
-    <footer className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
+    <footer ref={footRef} className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
       <div className="site-footer-inner">
         <div className="site-footer-grid">
           {/* Owner 2026-11-13 (demo castslate-footer-logo-demo.html): no small logo here. The big wordmark at the
