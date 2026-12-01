@@ -2576,6 +2576,29 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 @keyframes lglUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion:reduce){.lgl-hero img,.lgl-kick,.lgl-hero h1{animation:none;opacity:1;transform:none;}}
 .page.lgl-page{max-width:1000px;padding-top:72px;}
+/* Cartier-style legal layout (owner 2026-12-01): side menu + collapsible sections. */
+.page.lgl-page.lgx{max-width:1160px;}
+.lgx-lay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px;align-items:start;}
+.lgx-side{position:sticky;top:110px;display:flex;flex-direction:column;gap:14px;}
+.lgx-side .lgx-sh{font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy,#1F2A44);margin:0 0 8px;}
+.lgx-side a{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);text-decoration:none;padding-left:12px;width:max-content;max-width:100%;}
+.lgx-side a:hover{color:#1F2A44;}
+.lgx-side a.on{color:#1F2A44;font-weight:600;box-shadow:inset 0 -1.5px 0 #1F2A44;}
+.lgx-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:22px;}
+.lgx-top .lgl-date{margin:0;font-size:15px;}
+.lgx-all{margin-left:auto;background:none;border:0;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-dk,#276551);cursor:pointer;padding:0;}
+.lgx-doc .lgl-caps{font-size:15px;}
+.lgx-ac{border-top:1px solid var(--bdr);}
+.lgx-ac:last-of-type{border-bottom:1px solid var(--bdr);}
+.lgx-ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13.5px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;color:#1F2A44;}
+.lgx-ac>summary::-webkit-details-marker{display:none;}
+.lgx-ac>summary:hover span{color:var(--teal-dk,#276551);}
+.lgx-ac>summary i{flex:none;width:9px;height:9px;border-right:1.5px solid #1F2A44;border-bottom:1.5px solid #1F2A44;transform:rotate(45deg) translateY(-3px);transition:transform .25s;}
+.lgx-ac[open]>summary i{transform:rotate(-135deg) translateY(-2px);}
+.lgx-ac .lgl-doc{padding:0 0 22px;}
+.lgx-ac .lgl-doc h3:first-child{margin-top:4px;}
+.lgx-intro{margin-bottom:18px;}
+@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}.lgx-side{position:static;flex-direction:row;flex-wrap:wrap;gap:10px 20px;}.lgx-side .lgx-sh{width:100%;margin:0;}.lgx-side a{padding-left:0;}}
 .lgl-date{font-family:'DM Sans',sans-serif;font-size:19px;color:var(--t3);margin:0 0 56px;}
 .lgl-caps{font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.75;text-transform:uppercase;letter-spacing:.035em;color:var(--t2);margin:0 0 30px;}
 .lgl-doc h2{font-family:'Poppins',sans-serif;font-weight:600;font-size:24px;line-height:1.3;color:var(--t1);margin:48px 0 16px;}
@@ -15325,6 +15348,30 @@ function LegalHero({kind}){
     <div className="lgl-hero-in"><div className="lgl-kick">{h.kick||"Legal"}</div><h1>{h.title}</h1></div>
   </header>);
 }
+// Splits DB legal HTML at each <h2> into a collapsible section (Cartier-style), keeping every word in the DOM.
+function LegalAccordion({html,active,date,intro,onNavigate}){
+  const parts=String(html||"").split(/(<h2[^>]*>[\s\S]*?<\/h2>)/);
+  const lead=parts[0]||"";
+  const secs=[];
+  for(let i=1;i<parts.length;i+=2)secs.push({t:parts[i].replace(/<[^>]+>/g,"").trim(),b:parts[i+1]||""});
+  const docRef=useRef(null);
+  const [allOpen,setAllOpen]=useState(false);
+  const toggleAll=()=>{const v=!allOpen;setAllOpen(v);if(docRef.current)docRef.current.querySelectorAll("details").forEach(d=>{d.open=v;});};
+  const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
+  return(<div className="lgx-lay">
+    <nav className="lgx-side" aria-label="Legal and privacy">
+      <p className="lgx-sh">Legal &amp; Privacy</p>
+      <a href="/terms" className={active==="terms"?"on":""} aria-current={active==="terms"?"page":undefined} onClick={go("terms")}>Terms of Service</a>
+      <a href="/privacy" className={active==="privacy"?"on":""} aria-current={active==="privacy"?"page":undefined} onClick={go("privacy")}>Privacy Policy</a>
+    </nav>
+    <div className="lgx-doc" ref={docRef}>
+      <div className="lgx-top"><p className="lgl-date">Last updated {date}</p><button type="button" className="lgx-all" onClick={toggleAll}>{allOpen?"Collapse all":"Expand all"}</button></div>
+      {intro&&<p className="lgl-caps">{intro}</p>}
+      {lead.replace(/<[^>]+>|\s/g,"")&&<div className="lgl-doc lgx-intro" dangerouslySetInnerHTML={{__html:lead}}/>}
+      {secs.map((x,i)=><details className="lgx-ac" key={i}><summary><span>{x.t}</span><i aria-hidden="true"/></summary><div className="lgl-doc" dangerouslySetInnerHTML={{__html:x.b}}/></details>)}
+    </div>
+  </div>);
+}
 function TermsPage({onNavigate}){
   const [dbPage,setDbPage]=useState(null);
   const [loadErr,setLoadErr]=useState(false);
@@ -15341,13 +15388,8 @@ function TermsPage({onNavigate}){
   const fmtDate=(iso)=>{try{return new Date(iso).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});}catch(_){return iso;}};
   if(dbPage===null&&!loadErr)return(<><LegalHero kind="terms"/><div className="page lgl-page"><CastSlateLoader size="inline" text="Loading…"/></div></>);
   if(dbPage){
-    return(<><LegalHero kind="terms"/><div className="page lgl-page">
-      <p className="lgl-date">Last updated {fmtDate(dbPage.updated_at)}</p>
-      <div className="lgl-doc" dangerouslySetInnerHTML={{__html:dbPage.content}}/>
-      <div style={{borderTop:"1px solid var(--bdr)",paddingTop:24,marginTop:24,display:"flex",gap:12}}>
-        <button className="btn-s" onClick={()=>onNavigate("privacy")}>Privacy Policy</button>
-        <button className="btn-s" onClick={()=>onNavigate("contact")}>Contact Legal</button>
-      </div>
+    return(<><LegalHero kind="terms"/><div className="page lgl-page lgx">
+      <LegalAccordion html={dbPage.content} active="terms" date={fmtDate(dbPage.updated_at)} onNavigate={onNavigate}/>
       <Footer onNavigate={onNavigate}/>
     </div></>);
   }
@@ -15447,14 +15489,8 @@ function PrivacyPage({onNavigate}){
   const fmtDate=(iso)=>{try{return new Date(iso).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});}catch(_){return iso;}};
   if(dbPage===null&&!loadErr)return(<><LegalHero kind="privacy"/><div className="page lgl-page"><CastSlateLoader size="inline" text="Loading…"/></div></>);
   if(dbPage){
-    return(<><LegalHero kind="privacy"/><div className="page lgl-page">
-      <p className="lgl-date">Last updated {fmtDate(dbPage.updated_at)}</p>
-      <p className="lgl-caps">{LEGAL_HEROES.privacy.intro}</p>
-      <div className="lgl-doc" dangerouslySetInnerHTML={{__html:dbPage.content}}/>
-      <div style={{borderTop:"1px solid var(--bdr)",paddingTop:24,marginTop:24,display:"flex",gap:12}}>
-        <button className="btn-s" onClick={()=>onNavigate("terms")}>Terms of Service</button>
-        <button className="btn-s" onClick={()=>onNavigate("contact")}>Contact Privacy Team</button>
-      </div>
+    return(<><LegalHero kind="privacy"/><div className="page lgl-page lgx">
+      <LegalAccordion html={dbPage.content} active="privacy" date={fmtDate(dbPage.updated_at)} intro={LEGAL_HEROES.privacy.intro} onNavigate={onNavigate}/>
       <Footer onNavigate={onNavigate}/>
     </div></>);
   }
