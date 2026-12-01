@@ -457,7 +457,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
     }}
     #cs-intro-bg{{
-      position:absolute;top:0;right:0;bottom:0;left:0;background:#0A0A0A;z-index:1;overflow:hidden;
+      position:absolute;top:0;right:0;bottom:0;left:0;background:#141C2E;z-index:1;overflow:hidden;
       display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;
       will-change:transform;
     }}
