@@ -15595,6 +15595,7 @@ function AccessibilityPage({onNavigate}){
       <h2>Need help or another format?</h2>
       <p>If anything on CastSlate is hard to use, or you need information in another format, email <a href="mailto:team@castslate.com?subject=Accessibility">team@castslate.com</a> with &ldquo;Accessibility&rdquo; in the subject. A person reads every message, and we reply within 5 business days. You can also <a href="/contact" onClick={go("contact")}>contact us here</a>.</p>
     </div>
+    <Footer onNavigate={onNavigate}/>
   </div></>);
 }
 function FairCastingPage({onNavigate}){
