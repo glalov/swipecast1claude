@@ -927,15 +927,21 @@ interface DecisionTone {
   badge: string;    // filename of the hexagon badge PNG
   bell: string;     // filename of the footer bell PNG, tinted to match
   por?: string;     // portrait shadow tint; unset = the terracotta the shortlist shipped with
+  // polished (owner 2026-12-01, shortlist only): flat header, no glow stripe, no "Casting update" label,
+  // white submission card with a thin band-colour edge, no star badge. logo = header tile image file.
+  polished?: boolean; logo?: string;
 }
 // Terracotta (2026-09-12, replaced sapphire, which read cold for the best news
 // an actor gets). Warm and celebratory, matches the noon upsell's sunset tones,
 // and still clearly apart from the emerald hold.
+// Shortlist = WARM BLACK & GOLD since 2026-12-01 (owner: terracotta "felt wrong"; black & gold reads as
+// prestige / "you made the cut" and is the colour of the site's intro and footer). Was terracotta #9A4127.
 const SHORTLIST_TONE: DecisionTone = {
-  band: "#9A4127", band2: "#C4623F", foot: "#7A321E",
-  onDark: "#FFD2B8", onCream: "#A8472A", rule: "#D9774F", rule0: "rgba(154,65,39,0)",
-  kicker: "#A8472A", card: "#FBEEE7", cardBd: "#F1D6C8", cta: "#9A4127",
-  badge: "email-shortlist-badge-terracotta.png", bell: "email-bell-sapphire.png",
+  band: "#14110F", band2: "#24201C", foot: "#0E0C0B",
+  onDark: "#E8C877", onCream: "#A87B22", rule: "#C9A24A", rule0: "rgba(20,17,15,0)",
+  kicker: "#A87B22", card: "#F6EFDF", cardBd: "#E8DCC0", cta: "#14110F",
+  badge: "email-shortlist-badge-terracotta.png", bell: "email-bell-sapphire.png", por: "rgba(14,12,11,0.25)",
+  polished: true, logo: "logo-email-tile-white-v2.png",
 };
 const HOLD_TONE: DecisionTone = {
   band: "#0F5A3C", band2: "#17805A", foot: "#0B4A31",
@@ -977,8 +983,8 @@ function decisionEmail(a: DecisionArgs): string {
   const card = a.title ? `
         <tr><td class="cs-pad" style="padding:24px 30px 0">
           <table width="100%" cellpadding="0" cellspacing="0"><tr>
-            <td style="background:${t.card};border:1px solid ${t.cardBd};border-radius:12px;padding:18px 20px">
-              <div style="font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${t.kicker};margin:0 0 8px">Your submission</div>
+            <td style="${t.polished ? `background:#FFFFFF;border:1px solid #EAE2D1;border-left:3px solid ${t.band};border-radius:10px` : `background:${t.card};border:1px solid ${t.cardBd};border-radius:12px`};padding:18px 20px">
+              <div style="font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${t.polished ? "#8A7F72" : t.kicker};margin:0 0 8px">Your submission</div>
               <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;color:#1A1A2E;line-height:1.3">${a.title}</div>
             </td></tr></table>
         </td></tr>` : "";
@@ -1008,17 +1014,17 @@ function decisionEmail(a: DecisionArgs): string {
   <!--[if mso]><table width="560" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
     <table width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#FCFAF7;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 #EAE2D1">
 
-      <tr><td class="cs-pad" style="background:${t.band};background:linear-gradient(115deg,${t.band2} 0%,${t.band} 62%,${t.band2} 100%);padding:22px 30px">
+      <tr><td class="cs-pad" style="background:${t.band};${t.polished ? "" : `background:linear-gradient(115deg,${t.band2} 0%,${t.band} 62%,${t.band2} 100%);`}padding:22px 30px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
           <td style="vertical-align:middle"><table cellpadding="0" cellspacing="0"><tr>
-            <td style="vertical-align:middle;padding-right:14px"><img class="cs-mark" src="${APP_URL}/logo-email-tile.png" width="46" height="46" alt="CastSlate" style="display:block;border-radius:11px"/></td>
+            <td style="vertical-align:middle;padding-right:14px"><img class="cs-mark" src="${APP_URL}/${t.logo ?? "logo-email-tile.png"}" width="46" height="46" alt="CastSlate" style="display:block;border-radius:11px"/></td>
             <td style="vertical-align:middle"><span class="cs-word" style="font-size:24px;font-weight:800;letter-spacing:1.7px;color:#FFFFFF;white-space:nowrap">CASTSLATE</span></td>
           </tr></table></td>
-          <td class="cs-kicker" align="right" style="vertical-align:middle;padding-left:18px"><span style="font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:${t.onDark}">${a.kicker ?? "Casting update"}</span></td>
+          ${t.polished ? "" : `<td class="cs-kicker" align="right" style="vertical-align:middle;padding-left:18px"><span style="font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:${t.onDark}">${a.kicker ?? "Casting update"}</span></td>`}
         </tr></table>
       </td></tr>
 
-      <tr><td style="height:4px;line-height:4px;font-size:0;background:${t.rule};background:linear-gradient(90deg,${t.onDark},${t.rule} 52%,${t.rule0})">&nbsp;</td></tr>
+      ${t.polished ? "" : `<tr><td style="height:4px;line-height:4px;font-size:0;background:${t.rule};background:linear-gradient(90deg,${t.onDark},${t.rule} 52%,${t.rule0})">&nbsp;</td></tr>`}
 
       ${a.portrait ? `<tr><td class="cs-pad" style="padding:30px 30px 0">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -1034,9 +1040,9 @@ function decisionEmail(a: DecisionArgs): string {
           <td style="vertical-align:top">
             <h1 class="cs-h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:31px;font-weight:700;color:#1A1A2E;letter-spacing:-0.5px;line-height:1.22">${a.headTop}<br/><span style="color:${t.onCream}">${a.headAccent}</span></h1>
           </td>
-          <td class="cs-badge-cell" align="right" style="vertical-align:top;width:112px">
+          ${t.polished ? "" : `<td class="cs-badge-cell" align="right" style="vertical-align:top;width:112px">
             <img class="cs-badge" src="${APP_URL}/${t.badge}" width="104" height="80" alt="" style="display:block;border:0"/>
-          </td>
+          </td>`}
         </tr></table>
       </td></tr>`}
 
