@@ -15361,6 +15361,14 @@ function legalFetch(slug){
   LEGAL_INFLIGHT[slug]=p; return p;
 }
 function legalPrefetch(){ ["terms-of-use","privacy-policy"].forEach(sl=>{ if(!LEGAL_MEM[sl])legalFetch(sl); }); }
+function LegalSideNav({active,onNavigate}){
+  const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
+  const L=(p,label)=><a href={"/"+p} className={active===p?"on":""} aria-current={active===p?"page":undefined} onClick={go(p)} onPointerEnter={legalPrefetch}>{label}</a>;
+  return(<nav className="lgx-side" aria-label="Legal and privacy">
+    <p className="lgx-sh">Legal &amp; Privacy</p>
+    {L("terms","Terms of Service")}{L("privacy","Privacy Policy")}{L("accessibility","Accessibility")}
+  </nav>);
+}
 // Splits DB legal HTML at each <h2> into a collapsible section (Cartier-style), keeping every word in the DOM.
 function LegalAccordion({html,active,date,intro,onNavigate}){
   const parts=String(html||"").split(/(<h2[^>]*>[\s\S]*?<\/h2>)/);
@@ -15372,11 +15380,7 @@ function LegalAccordion({html,active,date,intro,onNavigate}){
   const toggleAll=()=>{const v=!allOpen;setAllOpen(v);if(docRef.current)docRef.current.querySelectorAll("details").forEach(d=>{d.open=v;});};
   const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
   return(<div className="lgx-lay">
-    <nav className="lgx-side" aria-label="Legal and privacy">
-      <p className="lgx-sh">Legal &amp; Privacy</p>
-      <a href="/terms" className={active==="terms"?"on":""} aria-current={active==="terms"?"page":undefined} onClick={go("terms")}>Terms of Service</a>
-      <a href="/privacy" className={active==="privacy"?"on":""} aria-current={active==="privacy"?"page":undefined} onClick={go("privacy")}>Privacy Policy</a>
-    </nav>
+    <LegalSideNav active={active} onNavigate={onNavigate}/>
     <div className="lgx-doc" ref={docRef}>
       <div className="lgx-top"><p className="lgl-date">Last updated {date}</p><button type="button" className="lgx-all" onClick={toggleAll}>{allOpen?"Collapse all":"Expand all"}</button></div>
       {intro&&<p className="lgl-caps">{intro}</p>}
@@ -15616,8 +15620,9 @@ function PrivacyPage({onNavigate}){
 // "aims to meet", never "fully compliant"; lists what still falls short).
 function AccessibilityPage({onNavigate}){
   const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
-  return(<><LegalHero kind="accessibility"/><div className="page lgl-page">
-    <p className="lgl-date">Last reviewed December 1, 2026</p>
+  return(<><LegalHero kind="accessibility"/><div className="page lgl-page lgx">
+    <div className="lgx-lay"><LegalSideNav active="accessibility" onNavigate={onNavigate}/><div className="lgx-doc">
+    <div className="lgx-top"><p className="lgl-date">Last reviewed December 1, 2026</p></div>
     <div className="lgl-doc">
       <p><strong>Talent comes in every form.</strong> We want every actor and casting director to be able to find roles, submit and review on CastSlate without barriers.</p>
       <h2>Our standard</h2>
@@ -15638,6 +15643,7 @@ function AccessibilityPage({onNavigate}){
       <h2>Need help or another format?</h2>
       <p>If anything on CastSlate is hard to use, or you need information in another format, email <a href="mailto:team@castslate.com?subject=Accessibility">team@castslate.com</a> with &ldquo;Accessibility&rdquo; in the subject. A person reads every message, and we reply within 5 business days. You can also <a href="/contact" onClick={go("contact")}>contact us here</a>.</p>
     </div>
+    </div></div>
     <Footer onNavigate={onNavigate}/>
   </div></>);
 }
