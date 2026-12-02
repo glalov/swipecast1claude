@@ -5661,10 +5661,10 @@ button:disabled:hover .cs-tri{transform:none;}
 /* Homepage FAQ as divider lines, no boxes (owner 2026-11-26, faq-style-demo Option 2). */
 .faq-lines{display:flex;flex-direction:column;border-top:1px solid #D9D0BE;}
 .faq-row{border-bottom:1px solid #D9D0BE;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-/* /faq only (owner 2026-12-02): softer lines, more air; editorial closing instead of the beige box */
-.faq-pg .faq-lines{border-top-color:rgba(60,50,40,.10);}
-.faq-pg .faq-row{border-bottom-color:rgba(60,50,40,.10);}
-.faq-pg .faq-row .faq-q{padding-top:26px;padding-bottom:26px;}
+/* every FAQ list (owner 2026-12-02: /faq first, then homepage to match): softer lines, more air */
+.faq-lines{border-top-color:rgba(60,50,40,.10);}
+.faq-row{border-bottom-color:rgba(60,50,40,.10);}
+.faq-row .faq-q{padding-top:26px;padding-bottom:26px;}
 .fq-close{max-width:1100px;margin:80px auto 20px;padding:40px 0 0;border-top:1px solid rgba(60,50,40,.14);display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start;}
 .fq-close h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.5px;line-height:1.1;color:#1d1a16;margin:0 0 12px;}
 .fq-close p{color:#5c5248;font-size:16px;line-height:1.7;margin:0;max-width:440px;}
