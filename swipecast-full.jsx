@@ -11018,7 +11018,13 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     let restW=window.innerWidth;
     const onRestResize=()=>{if(window.innerWidth!==restW){restW=window.innerWidth;setRest();}};
     window.addEventListener('resize',onRestResize);
-    return()=>{clearTimeout(t);window.removeEventListener('resize',onRestResize);};
+    // Owner 2026-12-01: on Browse the cube parked over the footer links. The rest spot was measured once,
+    // but the page keeps growing after that (castings load, pages change, banners appear), so the stored
+    // distance went stale. Re-measure whenever the page's height changes (rAF-throttled, cheap).
+    let roRaf=0,lastH=document.documentElement.scrollHeight;
+    const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>{const h=document.documentElement.scrollHeight;if(h===lastH||roRaf)return;lastH=h;roRaf=requestAnimationFrame(()=>{roRaf=0;setRest();});}):null;
+    if(ro)ro.observe(document.body);
+    return()=>{clearTimeout(t);cancelAnimationFrame(roRaf);if(ro)ro.disconnect();window.removeEventListener('resize',onRestResize);};
   },[backToTop]);
   return(<>
     {/* Global breathing room above the footer on EVERY page. Carries margin-top:auto
