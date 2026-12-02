@@ -5324,8 +5324,12 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.leaving .mark{animation:b2tMarkOut .7s cubic-bezier(.5,0,.75,.45) both;}
 @keyframes b2tMarkOut{0%{transform:none;opacity:1;}100%{transform:rotate(90deg) scale(.9);opacity:.7;}}
 .b2t-cube .pyramid{width:24px;height:20px;position:relative;transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.7,.2,1);} /* owner 2026-11-17: still black up-triangle, lifts 2px on hover only */
-.b2t-cube .pyramid .face.white{display:none;}
-.b2t-cube:hover .pyramid{transform:translateY(-2px);}
+.b2t-cube .pyramid .face.white svg path{fill:#1A1A2E;stroke:#1A1A2E;} /* owner 2026-12-01: both faces the same black triangle */
+.b2t-cube .pyramid .face svg{transition:transform .25s cubic-bezier(.2,.7,.2,1);}
+.b2t-cube:hover .pyramid .face svg{transform:translateY(-2px);}
+/* owner 2026-12-01: the black pyramid makes one smooth 3D turn every 10s while the card rests (was still since 11-17) */
+.b2t-cube.show .pyramid{animation:b2tPyramidEvery10 10s cubic-bezier(.45,0,.25,1) 1.5s infinite;}
+@keyframes b2tPyramidEvery10{0%,91%{transform:rotateY(0deg);}100%{transform:rotateY(-360deg);}}
 .b2t-cube .pyramid .face{position:absolute;inset:0;backface-visibility:hidden;}
 .b2t-cube .pyramid .face svg{display:block;width:24px;height:20px;}
 .b2t-cube .pyramid .face.black{transform:rotateY(0deg) translateZ(7px);}
@@ -5357,7 +5361,7 @@ body.fbsp-open #castoria-root{display:none!important;}
   0%{transform:rotate(360deg) scale(1);opacity:1;}
   100%{transform:rotate(-170deg) scale(.76);opacity:.7;}
 }
-@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .mark{animation:none!important;}.b2t-cube .pyramid{animation:none!important;}}
+@media(prefers-reduced-motion:reduce){.b2t-cube .pyramid{animation:none!important;}.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .mark{animation:none!important;}.b2t-cube .pyramid{animation:none!important;}}
 /* ── Mobile: lift the cube clear of the footer's bottom links/buttons. It now lands
    in open space above the "© … all rights reserved" line and never covers the
    Privacy / Terms / Contact / Cookie or language buttons. A matching gap is opened
