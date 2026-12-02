@@ -190,19 +190,19 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261201-235954"/>
+  <link rel="preload" as="script" href="/app.js?v=20261202-001118"/>
   <link rel="preload" as="image" href="/assets/contact/contact-map-z16.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261201-235954 -->
-  <meta name="build-version" content="20261201-235954"/>
+  <!-- BUILD: 20261202-001118 -->
+  <meta name="build-version" content="20261202-001118"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261201-235954";
+        var B="20261202-001118";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -601,7 +601,7 @@
       function csFlash(){ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash');
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        setTimeout(function(){ if(appReady())go(); },700); }
+        setTimeout(function(){ if(appReady())go(); },850); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       function csReady(){
         if(el.classList.contains('cs-ready'))return;
         el.classList.add('cs-ready');
@@ -880,7 +880,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261201-235954"
+        "/app.js?v=20261202-001118"
       ];
       function step(){
         var it=STEPS.shift();
@@ -922,7 +922,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261201-235954';
+      s.src='/castoria.js?v=20261202-001118';
       s.async=true;
       document.body.appendChild(s);
     }
