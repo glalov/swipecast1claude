@@ -7975,6 +7975,20 @@ button:disabled:hover .cs-tri{transform:none;}
 /* Homepage FAQ as divider lines, no boxes (owner 2026-11-26, faq-style-demo Option 2). */
 .faq-lines{display:flex;flex-direction:column;border-top:1px solid #D9D0BE;}
 .faq-row{border-bottom:1px solid #D9D0BE;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+/* /faq only (owner 2026-12-02): softer lines, more air; editorial closing instead of the beige box */
+.faq-pg .faq-lines{border-top-color:rgba(60,50,40,.10);}
+.faq-pg .faq-row{border-bottom-color:rgba(60,50,40,.10);}
+.faq-pg .faq-row .faq-q{padding-top:26px;padding-bottom:26px;}
+.fq-close{max-width:1100px;margin:80px auto 20px;padding:40px 0 0;border-top:1px solid rgba(60,50,40,.14);display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start;}
+.fq-close h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.5px;line-height:1.1;color:#1d1a16;margin:0 0 12px;}
+.fq-close p{color:#5c5248;font-size:16px;line-height:1.7;margin:0;max-width:440px;}
+.fq-opts{display:grid;grid-template-columns:1fr 1fr;gap:30px;}
+.fq-opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:4px 0 0;cursor:pointer;font:inherit;color:inherit;}
+.fq-opt .l{font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1F2A44;margin:0 0 8px;}
+.fq-opt .t{font-size:15px;color:#433B32;line-height:1.6;margin:0 0 12px;}
+.fq-opt .a{font-weight:700;color:#276551;font-size:15px;display:inline-flex;align-items:center;gap:7px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
+.fq-opt:hover .a{color:#1F2A44;}
+@media(max-width:760px){.fq-close{grid-template-columns:1fr;gap:28px;margin-top:56px;}.fq-opts{grid-template-columns:1fr;gap:24px;}.fq-close h3{font-size:28px;}}
 .faq-q{padding:22px 4px;display:flex;justify-content:space-between;align-items:center;gap:16px;}
 .faq-dl{flex:none;width:24px;height:24px;color:#1F2A44;display:block;}
 .faq-dl svg{width:100%;height:100%;display:block;}
@@ -12268,6 +12282,23 @@ const FAQ_CATEGORIES=[
     {q:"How do I change my email or password?",a:"My Profile → Account. Changes require re-verification by email for security."},
     {q:"What's your stance on cookies and tracking?",a:"Necessary cookies (login, session, security) are always on. Analytics and marketing cookies are off by default and you can manage them anytime via the 'Cookie Preferences' link in the footer."}
   ]}
+  // Owner 2026-12-02: two more cards for a 3 x 3 grid. Answers follow how the features work today.
+  {id:"classes-events",label:"Classes & Events",icon:"calendar-event",blurb:"Booking acting classes and finding industry events near you.",items:[
+    {q:"How do I book a class?",a:"Open the class, choose a date and send a booking request. The instructor approves it, and then you get a link to pay and confirm your place."},
+    {q:"When do I pay for a class?",a:"Only after the instructor approves your request. We email you a secure payment link, and your place is confirmed once it is paid."},
+    {q:"What are Industry Events?",a:"Screenings, panels, workshops and networking nights for actors and filmmakers, collected from venues and event sites and checked every day."},
+    {q:"Which cities do you list events in?",a:"New York and Los Angeles for now. More cities will follow."},
+    {q:"Can free members see events?",a:"Yes. Free members see one event per city; Premium members see the full list."},
+    {q:"What happens when an event sells out?",a:"We check every day and take sold-out events down, so the list only shows events you can still attend."},
+  ]},
+  {id:"directories-tools",label:"Directories & Tools",icon:"folders",blurb:"Agency, casting and school directories, plus your Premium career tools.",items:[
+    {q:"What is in the directories?",a:"Talent agencies and managers, casting directors and casting companies, and acting and film schools, checked by hand and re-checked every month."},
+    {q:"Do I need Premium to use the directories?",a:"Anyone can browse them. Premium unlocks the full details, and a free account also unlocks a couple of schools in the School Directory."},
+    {q:"What is Manager Mode?",a:"A Premium tool that works like a personal manager: each month you get notes on how to strengthen your profile and which roles to go after."},
+    {q:"What is TapeLink?",a:"CastSlate's self-tape workflow: a simple way to prepare your self-tapes and send them to casting directors as one clean link."},
+    {q:"Can I build my résumé on CastSlate?",a:"Yes. Turn your profile into an industry-standard acting résumé and download it."},
+    {q:"Can I use my own website address?",a:"Premium members can connect their own domain, so their CastSlate page becomes their personal actor website."},
+  ]},
 ];
 // /faq Help Center (owner 2026-11-26): question lists match the homepage FAQ: divider lines, smooth fold (FaqShell), all closed.
 function FaqPage({onNavigate}){
@@ -12279,7 +12310,7 @@ function FaqPage({onNavigate}){
   const matches=search.trim().length>1
     ? FAQ_CATEGORIES.flatMap(c=>c.items.filter(it=>(it.q+" "+it.a).toLowerCase().includes(search.toLowerCase())).map(it=>({...it,_cat:c.label})))
     : null;
-  return(<div className="page">
+  return(<div className="page faq-pg">
     <div className="info-hero" style={{paddingBottom:24}}>
       <div className="section-label">Help Center</div>
       <h1>Frequently asked questions.</h1>
@@ -12332,11 +12363,15 @@ function FaqPage({onNavigate}){
             </div>)}
           </div>
         </div>
-        {/* Bottom contact CTA */}
-        <div style={{maxWidth:680,margin:"60px auto 0",padding:28,background:"var(--s2)",borderRadius:14,border:"1px solid var(--bdr)",textAlign:"center"}}>
-          <h3 style={{fontSize:18,fontWeight:800,marginBottom:6}}>Still need help?</h3>
-          <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.6,marginBottom:16}}>Our support team responds inside 24 hours, including weekends.</p>
-          <button className="btn-p" onClick={()=>onNavigate("contact")}>Contact Support <Tri/></button>
+        {/* Closing (owner 2026-12-02): editorial, no box. Two ways to get help. */}
+        <div className="fq-close">
+          <div><h3>Still have a question?</h3><p>Ask our assistant for an instant answer, or write to the team. A person reads every message.</p></div>
+          <div className="fq-opts">
+            <button type="button" className="fq-opt" onClick={()=>{try{if(window.Castoria&&window.Castoria.open){window.Castoria.open();return;}}catch(_){} onNavigate("contact");}}>
+              <span className="l">Ask CastSlate</span><span className="t">Instant answers about castings, your profile and Premium, any time.</span><span className="a">Ask a question <Tri/></span></button>
+            <button type="button" className="fq-opt" onClick={()=>onNavigate("contact")}>
+              <span className="l">Email the team</span><span className="t">team@castslate.com. We reply within 24 hours, including weekends.</span><span className="a">Contact us <Tri/></span></button>
+          </div>
         </div>
       </>
     }
