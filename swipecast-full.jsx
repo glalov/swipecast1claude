@@ -11130,7 +11130,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
               <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
-                <svg viewBox="0 0 30 14" aria-hidden="true" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="28.8" height="12.8" rx="6.4" strokeWidth="1.1"/><path d="M16.3 .6L12.8 13.4" strokeWidth="1.1"/><path d="M5.4 7.2l1.8 1.8 3.4-3.6" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" strokeWidth="1.3" strokeLinecap="round"/></svg></a>
+                <svg viewBox="0 0 30 14" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="12.8" rx="6.4" fill="none" stroke="currentColor" strokeWidth="1.1"/><path d="M7 .6h9.3L12.8 13.4H7a6.4 6.4 0 0 1 0-12.8z" fill="currentColor"/><path d="M5.4 7.2l1.8 1.8 3.4-3.6" fill="none" stroke="#0E0C0B" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg></a>
               {/* Owner 2026-11-26 (Option A, footer-lang-demo): globe + language as the last link in the legal row; no Spain flag (flags = countries, not languages). */}
               <span className="footer-lang-sep" aria-hidden="true"/>
               <button
