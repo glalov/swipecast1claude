@@ -191,7 +191,7 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261202-203947"/>
+  <link rel="preload" as="script" href="/app.js?v=20261202-220935"/>
   <link rel="preload" as="image" href="/logos/netflix.svg"/>
   <link rel="preload" as="image" href="/logos/hbo.svg"/>
   <link rel="preload" as="image" href="/logos/appletv.svg"/>
@@ -203,15 +203,15 @@
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261202-203947 -->
-  <meta name="build-version" content="20261202-203947"/>
+  <!-- BUILD: 20261202-220935 -->
+  <meta name="build-version" content="20261202-220935"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261202-203947";
+        var B="20261202-220935";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -396,17 +396,17 @@
     #cs-intro.cs-pen .cs-intro-mark{position:relative;}
     #cs-intro.cs-pen .cs-de,#cs-intro.cs-pen .cs-dh,#cs-intro.cs-pen .cs-draw-rect,#cs-intro.cs-pen .cs-draw-ol,#cs-intro.cs-pen .cs-draw-nc{display:none;}
     #cs-intro.cs-pen .cs-intro-name>svg{opacity:0;will-change:opacity;}
-    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{-webkit-animation:csd-in .15s ease 1.57s forwards;animation:csd-in .15s ease 1.57s forwards;}
-    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{-webkit-animation:csd-in .15s ease 1.55s forwards;animation:csd-in .15s ease 1.55s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{-webkit-animation:csd-in .18s ease 1.72s forwards;animation:csd-in .18s ease 1.72s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{-webkit-animation:csd-in .18s ease 1.70s forwards;animation:csd-in .18s ease 1.70s forwards;}
     #cs-intro .cs-pen-cv{will-change:opacity;}
     /* identical to demo B2: the logo appears in place (no rise, no breathing), lifts once when it ignites, and the turn
        has only the rake on the box (no hairline through the name) */
     #cs-intro.cs-pen .cs-intro-mark{-webkit-transform:none;transform:none;}
-    #cs-intro.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.52s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.52s;}
+    #cs-intro.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;}
     #cs-intro.cs-pen .cs-intro-glow{display:none;}
     @-webkit-keyframes csd-lift{0%{-webkit-transform:scale(1);transform:scale(1);}40%{-webkit-transform:scale(1.025);transform:scale(1.025);}100%{-webkit-transform:scale(1);transform:scale(1);}}
     @keyframes csd-lift{0%{-webkit-transform:scale(1);transform:scale(1);}40%{-webkit-transform:scale(1.025);transform:scale(1.025);}100%{-webkit-transform:scale(1);transform:scale(1);}}
-    #cs-intro.cs-pen.cs-ready .cs-pen-cv{-webkit-animation:csd-out .3s ease 1.66s forwards;animation:csd-out .3s ease 1.66s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-pen-cv{-webkit-animation:csd-out .42s ease 1.82s forwards;animation:csd-out .42s ease 1.82s forwards;}
     @-webkit-keyframes csd-sx{to{-webkit-transform:scaleX(1);transform:scaleX(1);}}@keyframes csd-sx{to{-webkit-transform:scaleX(1);transform:scaleX(1);}}
     @-webkit-keyframes csd-sy{to{-webkit-transform:scaleY(1);transform:scaleY(1);}}@keyframes csd-sy{to{-webkit-transform:scaleY(1);transform:scaleY(1);}}
     @-webkit-keyframes csd-offr{to{-webkit-transform:translate3d(101%,0,0);transform:translate3d(101%,0,0);}}@keyframes csd-offr{to{-webkit-transform:translate3d(101%,0,0);transform:translate3d(101%,0,0);}}
@@ -583,7 +583,7 @@
           if(!mark||!box||!nm||!wm)return false;
           el.classList.add('cs-pen');
           var mw=mark.offsetWidth,mh=mark.offsetHeight;if(!mw||!mh){el.classList.remove('cs-pen');return false;}
-          var pad=Math.round(mh*.6),dpr=Math.min(window.devicePixelRatio||1,2);
+          var pad=Math.round(mh*.9),dpr=Math.min(window.devicePixelRatio||1,2);
           var bx=box.offsetLeft+pad,by=box.offsetTop+pad,bs=box.offsetWidth/32,nx=nm.offsetLeft+pad,ny=nm.offsetTop+pad,ns=nm.offsetWidth/4564;
           var NS='http://www.w3.org/2000/svg',tmp=document.createElementNS(NS,'svg');tmp.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(tmp);
           var len=function(d){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);tmp.appendChild(p);return p.getTotalLength();};
@@ -593,33 +593,33 @@
           var hlN=5.4*bs/ns,items=wm.getAttribute('d').split(/(?=M)/).filter(function(x){return x.replace(/\s/g,'');}).map(function(d){return {d:d,len:len(d),x:nx,y:ny-(-992*ns)*0,s:ns,lw:33,hw:84,hl:hlN};});
           items.forEach(function(it){it.y=ny+992*ns;});
           tmp.parentNode.removeChild(tmp);
-          var groups=[{t0:.15,t1:.65,items:[B(R)]},{t0:.56,t1:.82,items:[B(A1)]},{t0:.74,t1:1.0,items:[B(A2)]},{t0:.86,t1:1.58,items:items}];
+          var groups=[{t0:.15,t1:.65,items:[B(R)]},{t0:.56,t1:.82,items:[B(A1)]},{t0:.74,t1:1.0,items:[B(A2)]},{t0:.86,t1:1.48,items:items}];
           var cv=document.createElement('canvas');cv.className='cs-pen-cv';cv.setAttribute('aria-hidden','true');
           cv.width=Math.round((mw+pad*2)*dpr);cv.height=Math.round((mh+pad*2)*dpr);
           cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
           mark.appendChild(cv);
           var off=cv.transferControlToOffscreen();
-          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,G,F,t0=0,on=false;function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,dash,off,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.setLineDash(dash);ctx.lineDashOffset=off;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D;ctx.stroke(it.p);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,[],0,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,[q,it.len*2],0,it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,[h,it.len*3],-(head.q-h),it.hw,9,'rgba(190,225,255,.95)');} if(T>=F){var k=Math.min(1,(T-F)/.15);X.setTransform(1,0,0,1,0,0);X.globalAlpha=k;X.shadowColor='rgba(255,255,255,1)';X.shadowBlur=7*D;X.drawImage(K,0,0);X.shadowColor='rgba(200,230,255,.8)';X.shadowBlur=16*D;X.drawImage(K,0,0);X.shadowBlur=0;X.globalAlpha=1;} if(T<3.2)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);gr.total+=it.len;});});return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
-          w.postMessage({c:off,dpr:dpr,flare:1.48,groups:groups},[off]);
+          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,G,F,t0=0,on=false;function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,dash,off,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.setLineDash(dash);ctx.lineDashOffset=off;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D;ctx.stroke(it.p);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,[],0,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,[q,it.len*2],0,it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,[h,it.len*3],-(head.q-h),it.hw,9,'rgba(190,225,255,.95)');} if(T>=F){var k=Math.min(1,(T-F)/.25);X.setTransform(1,0,0,1,0,0);X.globalAlpha=k;X.shadowColor='rgba(255,255,255,1)';X.shadowBlur=11*D;X.drawImage(K,0,0);X.shadowColor='rgba(200,230,255,.8)';X.shadowBlur=28*D;X.drawImage(K,0,0);X.shadowBlur=0;X.globalAlpha=1;} if(T<3.2)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);gr.total+=it.len;});});return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
+          w.postMessage({c:off,dpr:dpr,flare:1.52,groups:groups},[off]);
           return w;
         }catch(e){try{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}catch(_){} return false;}
       }
       var csPenW=csFirst?csPenSetup():false;
-      var EXTRA=csFirst?(csPenW?1400:1300):0; /* pen: +400ms hold on the white logo before the spin (owner 2026-12-01) */
+      var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
       var flashed=false;
       function csFlash(){ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash');
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        setTimeout(function(){ if(appReady())goWhenQuiet(); },850); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
+        setTimeout(function(){ if(appReady())goWhenQuiet(Date.now()+300); },550); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       function csReady(){
         if(el.classList.contains('cs-ready'))return;
         el.classList.add('cs-ready');
         if(csPenW){try{csPenW.postMessage({go:1});}catch(e){}}
-        setTimeout(csFlash,1000+EXTRA);
+        setTimeout(csFlash,820+EXTRA);
       }
       raf(function(){raf(csReady);});
       setTimeout(csReady,400);
-      setTimeout(csFlash,1060+EXTRA);
+      setTimeout(csFlash,880+EXTRA);
       /* The curtain falls only when BOTH are true: the minimum beat has
          played (logo rise, cube spin, flash, then a 500ms beat on the flare -
          MIN below, 1940ms; this comment used to say 2.9s, from before the
@@ -641,7 +641,7 @@
          2026-10-22: owner chose 1900 + a slow 1.6s fall on WME's own `ease`
          curve (tuned in castslate-curtain-speed-demo.html). The beat after
          the hairline is now ~100ms; the slower fall carries the moment. */
-      var t0=Date.now(),MIN=1900+EXTRA,CAP=15000,gone=false,goAt=0;
+      var t0=Date.now(),MIN=1720+EXTRA,CAP=15000,gone=false,goAt=0;
       function appReady(){
         if(window.__CS_REACT_MOUNTED)return true;
         var r=document.getElementById('root');
@@ -662,11 +662,11 @@
          wait for 3 smooth frames in a row (browser no longer busy, max 700ms) -> fall. The nav-logo flip
          waits until the curtain has finished, so the fall is the only thing moving. */
       var CS_CF=!/[?&]cf=0(&|$)/.test(location.search),cfWaiting=false; /* ON for everyone since 2026-12-01; ?cf=0 = old behaviour for comparison */
-      function goWhenQuiet(){
+      function goWhenQuiet(at){
         if(!CS_CF){go();return;}
         if(gone||cfWaiting)return;cfWaiting=true;
         try{document.documentElement.classList.remove('cs-pre');}catch(e){}
-        var fired=false,fire=function(){if(fired)return;fired=true;go();};
+        var fired=false,fire=function(){if(fired)return;fired=true;var w=(at||0)-Date.now();if(w>0)setTimeout(go,w);else go();};
         setTimeout(fire,700);
         var calm=0,last=0;
         var tick=function(now){ if(fired)return; if(last){ calm=(now-last)<20?calm+1:0; } last=now;
@@ -907,7 +907,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261202-203947"
+        "/app.js?v=20261202-220935"
       ];
       function step(){
         var it=STEPS.shift();
@@ -949,7 +949,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261202-203947';
+      s.src='/castoria.js?v=20261202-220935';
       s.async=true;
       document.body.appendChild(s);
     }
