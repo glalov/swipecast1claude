@@ -8526,6 +8526,18 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
 .rb-navbtn:hover:not(:disabled){border-color:#376A60;}
 @media (hover:none),(prefers-reduced-motion:reduce){
   .nav button.btn-s.nav-out,.lh-hero-ctas>button.lh-cd-btn,.fcs-arrow,.b5-ghost,.home-cta-outline,.rb-navbtn,.ct-again{transition-duration:0s;}}
+/* Same navy wipe on every member-facing outline button (owner 2026-12-02, demo
+   button-fill-hover-demo/other-outline-buttons.html). NOT on admin pages (.admin-shell), and not on
+   buttons whose inline style sets a background or colour (red Delete, white pills): a navy fill
+   would clash with them. Dark (.pl-dark) pages keep their own !important cream outline. */
+.btn-s:not(.admin-shell .btn-s):not(.nav-out):not(.lh-cd-btn):not([style*="background"]):not([style*="color"]){background-image:linear-gradient(#1A1A2E,#1A1A2E);background-repeat:no-repeat;
+  background-position:right center;background-size:0% 100%;background-origin:border-box;
+  transition:background-size .5s cubic-bezier(.19,1,.22,1),color .15s ease-out,border-color .15s ease-out,transform .2s,opacity .15s;}
+.btn-s:not(.admin-shell .btn-s):not(.nav-out):not(.lh-cd-btn):not([style*="background"]):not([style*="color"]):hover:not(:disabled){
+  background-image:linear-gradient(#1A1A2E,#1A1A2E);background-repeat:no-repeat;
+  background-position:right center;background-size:100% 100%;background-origin:border-box;
+  color:#fff;border-color:#1A1A2E;}
+@media (hover:none),(prefers-reduced-motion:reduce){.btn-s:not(.admin-shell .btn-s):not(.nav-out):not(.lh-cd-btn):not([style*="background"]):not([style*="color"]){transition-duration:0s;}}
 `;
 
 // ─── Membership plans. Single source of truth — used by MembershipPage,
