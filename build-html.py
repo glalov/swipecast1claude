@@ -806,7 +806,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       function csFlash(){{ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash');
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        setTimeout(function(){{ if(appReady())go(); }},850); }}  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
+        setTimeout(function(){{ if(appReady())goWhenQuiet(); }},850); }}  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       function csReady(){{
         if(el.classList.contains('cs-ready'))return;
         el.classList.add('cs-ready');
@@ -853,13 +853,30 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         if(el&&el.parentNode)el.parentNode.removeChild(el);
         csIntroDone();
       }}
+      /* TEST (owner 2026-12-01, only with ?cf=1 in the address): the curtain waits for a quiet moment.
+         The site behind is ready -> switch the background to cream while the curtain is still closed ->
+         wait for 3 smooth frames in a row (browser no longer busy, max 700ms) -> fall. The nav-logo flip
+         waits until the curtain has finished, so the fall is the only thing moving. */
+      var CS_CF=/[?&]cf=1(&|$)/.test(location.search),cfWaiting=false;
+      function goWhenQuiet(){{
+        if(!CS_CF){{go();return;}}
+        if(gone||cfWaiting)return;cfWaiting=true;
+        try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
+        var fired=false,fire=function(){{if(fired)return;fired=true;go();}};
+        setTimeout(fire,700);
+        var calm=0,last=0;
+        var tick=function(now){{ if(fired)return; if(last){{ calm=(now-last)<20?calm+1:0; }} last=now;
+          if(calm>=3){{ if(window.requestIdleCallback)requestIdleCallback(fire,{{timeout:250}}); else fire(); return; }}
+          raf(tick); }};
+        raf(tick);
+      }}
       function go(){{
         if(gone)return;
         try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
         gone=true;goAt=Date.now();
         el.classList.add('cs-go');
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
-        try{{document.documentElement.classList.add('cs-lf-go');}}catch(e){{}}
+        if(!CS_CF){{try{{document.documentElement.classList.add('cs-lf-go');}}catch(e){{}}}}
         /* 1600ms is the curtain's own fall duration (cs-bg-down), so this is
            the frame it is actually clear - not when the node is removed. */
         setTimeout(csIntroDone,1600);
@@ -882,12 +899,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* Fall already begun but frozen while hidden - if its 1600ms is long
            past in wall-clock terms, take the node out rather than resume. */
         if(gone){{ if(Date.now()-goAt>=1750)kill(); }}
-        else if(e>=MIN&&appReady())go();
+        else if(e>=MIN&&appReady())goWhenQuiet();
       }});
       (function poll(){{
         if(gone)return;
         var e=Date.now()-t0;
-        if((e>=MIN&&appReady())||e>=CAP){{go();return;}}
+        if(e>=CAP){{go();return;}}
+        if(e>=MIN&&appReady()){{goWhenQuiet();return;}}
         setTimeout(poll,120);
       }})();
     }})();
