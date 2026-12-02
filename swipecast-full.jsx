@@ -24262,6 +24262,7 @@ function SchoolDirectoryPage({onNavigate,session}){
     <div ref={rootRef} dangerouslySetInnerHTML={{__html:SCHOOL_DIR_HTML}}/>
     {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
     {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
+    <Footer onNavigate={onNavigate}/>
   </div>);
 }
 
