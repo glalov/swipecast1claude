@@ -15395,7 +15395,9 @@ function LegalAccordion({html,active,date,intro,onNavigate}){
   const parts=String(html||"").split(/(<h2[^>]*>[\s\S]*?<\/h2>)/);
   const lead=parts[0]||"";
   const secs=[];
-  for(let i=1;i<parts.length;i+=2)secs.push({t:parts[i].replace(/<[^>]+>/g,"").trim(),b:parts[i+1]||""});
+  // Owner 2026-12-02: no section numbers in the titles (Cartier style). Privacy's DB headings carry "1.", "2." and
+  // its text never refers to sections by number, so the number is dropped from the title only (text untouched).
+  for(let i=1;i<parts.length;i+=2){let t=parts[i].replace(/<[^>]+>/g,"").trim();if(active==="privacy")t=t.replace(/^\d+[A-Z]?\.\s*/,"");secs.push({t,b:parts[i+1]||""});}
   const docRef=useRef(null);
   const [allOpen,setAllOpen]=useState(false);
   const toggleAll=()=>{const v=!allOpen;setAllOpen(v);if(docRef.current)docRef.current.querySelectorAll("details").forEach(d=>{d.open=v;});};
