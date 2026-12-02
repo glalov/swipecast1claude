@@ -5801,6 +5801,9 @@ a.site-footer-link{text-decoration:none;}
 /* Your Privacy Choices + California's official privacy-options toggle icon (as on Sony Pictures). */
 .site-footer-plain-links a.footer-privacy-choices{display:inline-flex;align-items:center;gap:7px;}
 .site-footer-plain-links a.footer-privacy-choices svg{flex-shrink:0;width:38px;height:18px;}
+/* owner 2026-12-02: monochrome like Tiffany (was CCPA blue). Own colour so it stays visible when the footer link light clips the text. */
+.site-footer-plain-links a.footer-privacy-choices svg{color:rgba(243,235,224,.72);transition:color .25s ease;}
+.site-footer-plain-links a.footer-privacy-choices:hover svg{color:#F3EBE0;}
 .footer-lang-pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:1px solid rgba(243,235,224,.14);border-radius:999px;background:none;color:#F3EBE0;font-family:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0;}
 .footer-lang-pill:hover{border-color:rgba(243,235,224,.4);color:#F3EBE0;}
 .footer-lang-pill svg{flex-shrink:0;width:14px;height:14px;}
@@ -11127,7 +11130,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
               <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
-                <svg viewBox="0 0 30 14" aria-hidden="true"><rect x=".5" y=".5" width="29" height="13" rx="6.5" fill="#fff" stroke="#0066FF"/><path d="M7 .5h9.5L13 13.5H7a6.5 6.5 0 0 1 0-13z" fill="#0066FF"/><path d="M5.2 7.2l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" stroke="#0066FF" strokeWidth="1.4" strokeLinecap="round"/></svg></a>
+                <svg viewBox="0 0 30 14" aria-hidden="true" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="28.8" height="12.8" rx="6.4" strokeWidth="1.1"/><path d="M16.3 .6L12.8 13.4" strokeWidth="1.1"/><path d="M5.4 7.2l1.8 1.8 3.4-3.6" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" strokeWidth="1.3" strokeLinecap="round"/></svg></a>
               {/* Owner 2026-11-26 (Option A, footer-lang-demo): globe + language as the last link in the legal row; no Spain flag (flags = countries, not languages). */}
               <span className="footer-lang-sep" aria-hidden="true"/>
               <button
