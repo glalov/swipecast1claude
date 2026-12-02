@@ -8499,6 +8499,33 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
 .fsd-vslot{position:absolute;inset:0;}
 .fsd-vslot .slv-wrap{width:100%;height:100%;border-radius:0;background-color:#5b4a40;}
 .fsd-vslot video.slv{display:block;width:100%;height:100%;object-fit:cover;}
+/* Fantasy-style fill on hover (owner 2026-12-02, demo latest package 1/button-fill-hover-demo).
+   Outline buttons only: a solid colour wipes in from the right edge in .5s (expo-out), text flips.
+   Drawn as a background-image painted from the border edge (background-origin:border-box), so the
+   fill uses the button's own outer corner radius: no empty slivers in the four corners. Each
+   :hover rule restates every background longhand because older hover rules use the background
+   shorthand, which would wipe the gradient. Solid buttons (teal main, checkout) are left alone. */
+.nav button.btn-s.nav-out,.lh-hero-ctas>button.lh-cd-btn,.fcs-arrow,.b5-ghost,.home-cta-outline,.rb-navbtn,.ct-again{
+  --fill:#1A1A2E;--fill-ink:#fff;
+  background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
+  background-position:right center;background-size:0% 100%;background-origin:border-box;
+  transition:background-size .5s cubic-bezier(.19,1,.22,1),color .15s ease-out,border-color .15s ease-out,transform .2s,opacity .15s;}
+.lh-hero-ctas>button.lh-cd-btn{background-color:#fff;color:#1A1A2E;}
+.fcs-arrow{--fill:var(--t1);}
+.home-cta-outline{--fill:#fff;--fill-ink:var(--teal);}
+.rb-navbtn{--fill:#376A60;}
+.ct-again:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+.nav button.btn-s.nav-out:hover,.lh-hero-ctas>button.lh-cd-btn:hover,.fcs-arrow:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.rb-navbtn:hover:not(:disabled),.ct-again:hover,
+.b5-ghost:focus-visible,.ct-again:focus-visible{
+  background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
+  background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
+.nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
+.lh-hero-ctas>button.lh-cd-btn:hover,.rb-navbtn:hover:not(:disabled){background-color:#fff;}
+.fcs-arrow:hover{background-color:var(--s1);}
+.home-cta-outline:hover{border-color:#fff;}
+.rb-navbtn:hover:not(:disabled){border-color:#376A60;}
+@media (hover:none),(prefers-reduced-motion:reduce){
+  .nav button.btn-s.nav-out,.lh-hero-ctas>button.lh-cd-btn,.fcs-arrow,.b5-ghost,.home-cta-outline,.rb-navbtn,.ct-again{transition-duration:0s;}}
 `;
 
 // ─── Membership plans. Single source of truth — used by MembershipPage,
@@ -33010,7 +33037,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
       <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"var(--s2)",border:"1px solid var(--bdr)",padding:"6px 14px",borderRadius:100,fontSize:12,color:"var(--acc)",fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",marginBottom:20}}><span style={{width:6,height:6,borderRadius:"50%",background:"var(--grn)",boxShadow:"0 0 8px var(--grn)"}}/>{isLoggedIn?tr('landing.welcomeBack').replace('{name}',myProfile?.display_name?", "+myProfile.display_name.split(" ")[0]:""):tr('landing.liveNow')}</div>
       <h1 className="landing-hero-title" style={{fontFamily:"'Source Serif 4',serif",fontWeight:700,fontSize:58,lineHeight:1.12,letterSpacing:-0.1,marginBottom:20}}>{tr('landing.heroTitle')} <span style={{color:"var(--acc)"}}>{tr('landing.heroAccent')}</span></h1>
       <p className="landing-hero-desc">{tr('landing.heroDesc')}</p>
-      <div className="lh-hero-ctas" style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:24}}><button className="btn-p" style={{padding:"14px 24px",fontSize:14}} onClick={()=>onNavigate(heroPrimary.to)}>{heroPrimary.short?<><span className="lh-cta-full">{withTri(heroPrimary.label)}</span><span className="lh-cta-short">{withTri(heroPrimary.short)}</span></>:withTri(heroPrimary.label)}</button><button className="btn-s" style={{padding:"14px 24px",fontSize:14,background:"#fff",color:"#1A1A2E"}} onClick={()=>onNavigate(heroSecondary.to)}>{heroSecondary.label}</button></div>
+      <div className="lh-hero-ctas" style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:24}}><button className="btn-p" style={{padding:"14px 24px",fontSize:14}} onClick={()=>onNavigate(heroPrimary.to)}>{heroPrimary.short?<><span className="lh-cta-full">{withTri(heroPrimary.label)}</span><span className="lh-cta-short">{withTri(heroPrimary.short)}</span></>:withTri(heroPrimary.label)}</button><button className="btn-s lh-cd-btn" style={{padding:"14px 24px",fontSize:14}} onClick={()=>onNavigate(heroSecondary.to)}>{heroSecondary.label}</button></div>
       <div className="lh-hero-ticks" style={{display:"flex",gap:24,alignItems:"center",fontSize:12,color:"var(--t3)",flexWrap:"wrap"}}><span style={{display:"flex",alignItems:"center",gap:6}}><span style={{color:"var(--grn)",fontWeight:800}}><Ico n="check" s={24}/></span> {tr('landing.freeAccount')}</span><span style={{display:"flex",alignItems:"center",gap:6}}><span style={{color:"var(--grn)",fontWeight:800}}><Ico n="check" s={24}/></span> {tr('landing.quickSignup')}</span></div>
     </div>
     <div className="lh-hero-swipe" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:14}}>
