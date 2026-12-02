@@ -268,26 +268,33 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .lgx-acc a{color:var(--teal-dk,#276551);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;font-weight:600;}
 .lgx-acc a:hover{color:#1F2A44;}
 .lgx-lay{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px;align-items:start;}
-.lgx-side{position:sticky;top:110px;display:flex;flex-direction:column;gap:14px;}
-.lgx-side .lgx-sh{font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy,#1F2A44);margin:0 0 8px;}
-.lgx-side a{font-family:'DM Sans',sans-serif;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);text-decoration:none;padding-left:12px;width:max-content;max-width:100%;}
-.lgx-side a:hover{color:#1F2A44;}
-.lgx-side a.on{color:#1F2A44;font-weight:600;box-shadow:inset 0 -1.5px 0 #1F2A44;}
-.lgx-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:22px;}
-.lgx-top .lgl-date{margin:0;font-size:15px;}
+/* Cartier structure (owner 2026-12-02): no lines between sections, bigger light Tenor Sans titles, and only the
+   left menu carries a colour line: sage teal under the current page, drawing in left to right (like the footer). */
+.page.lgl-page.lgx{max-width:1240px;}
+.lgx-lay{grid-template-columns:250px minmax(0,1fr);gap:84px;}
+.lgx-side{position:sticky;top:110px;display:flex;flex-direction:column;gap:22px;padding-top:4px;}
+.lgx-side .lgx-sh{font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:#1d1a16;margin:0 0 6px;}
+.lgx-side a{position:relative;font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:13.5px;letter-spacing:.13em;text-transform:uppercase;color:#433B32;text-decoration:none;padding:0 0 7px 20px;width:max-content;max-width:100%;}
+.lgx-side a:after{content:"";position:absolute;left:20px;right:0;bottom:0;height:2px;background:#33826A;transform:scaleX(0);transform-origin:left center;transition:transform .45s cubic-bezier(.4,0,.2,1);}
+.lgx-side a:hover:after{transform:scaleX(1);}
+.lgx-side a.on{color:#1d1a16;}
+.lgx-side a.on:after{transform:scaleX(1);animation:lgxDraw .6s cubic-bezier(.4,0,.2,1) .15s both;}
+@keyframes lgxDraw{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+.lgx-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:36px;}
+.lgx-top .lgl-date{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:19px;color:#1d1a16;}
 .lgx-all{margin-left:auto;background:none;border:0;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-dk,#276551);cursor:pointer;padding:0;}
 .lgx-doc .lgl-caps{font-size:15px;}
-.lgx-ac{border-top:1px solid var(--bdr);}
-.lgx-ac:last-of-type{border-bottom:1px solid var(--bdr);}
-.lgx-ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13.5px;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;color:#1F2A44;}
+.lgx-ac{border:0;}
+.lgx-ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:15px 0;font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:19px;line-height:1.35;letter-spacing:.12em;text-transform:uppercase;color:#1d1a16;}
 .lgx-ac>summary::-webkit-details-marker{display:none;}
+.lgx-ac>summary span{transition:color .2s;}
 .lgx-ac>summary:hover span{color:var(--teal-dk,#276551);}
-.lgx-ac>summary i{flex:none;width:9px;height:9px;border-right:1.5px solid #1F2A44;border-bottom:1.5px solid #1F2A44;transform:rotate(45deg) translateY(-3px);transition:transform .25s;}
+.lgx-ac>summary i{flex:none;width:11px;height:11px;border-right:1.5px solid #1d1a16;border-bottom:1.5px solid #1d1a16;transform:rotate(45deg) translateY(-4px);transition:transform .3s;}
 .lgx-ac[open]>summary i{transform:rotate(-135deg) translateY(-2px);}
-.lgx-ac .lgl-doc{padding:0 0 22px;}
+.lgx-ac .lgl-doc{padding:4px 0 28px;}
 .lgx-ac .lgl-doc h3:first-child{margin-top:4px;}
-.lgx-intro{margin-bottom:18px;}
-@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}.lgx-side{position:static;flex-direction:row;flex-wrap:wrap;gap:10px 20px;}.lgx-side .lgx-sh{width:100%;margin:0;}.lgx-side a{padding-left:0;}}
+.lgx-intro{margin-bottom:30px;}
+@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}.lgx-side{position:static;flex-direction:row;flex-wrap:wrap;gap:10px 20px;}.lgx-side .lgx-sh{width:100%;margin:0;}.lgx-side a{padding-left:0;}.lgx-side a:after{left:0;}.lgx-ac>summary{font-size:15.5px;letter-spacing:.1em;padding:13px 0;}}
 .lgl-date{font-family:'DM Sans',sans-serif;font-size:19px;color:var(--t3);margin:0 0 56px;}
 .lgl-caps{font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.75;text-transform:uppercase;letter-spacing:.035em;color:var(--t2);margin:0 0 30px;}
 .lgl-doc h2{font-family:'Poppins',sans-serif;font-weight:600;font-size:24px;line-height:1.3;color:var(--t1);margin:48px 0 16px;}
