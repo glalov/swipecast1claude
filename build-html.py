@@ -466,6 +466,14 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       will-change:transform;
     }}
     #cs-intro.cs-go #cs-intro-bg{{-webkit-animation:cs-bg-down 1.6s ease forwards;animation:cs-bg-down 1.6s ease forwards;}}
+    /* 2026-12-02 soft film grain (owner): faint white specks on the black curtain only,
+       jittered ~10x a second like projected film. Transform-only, falls away with the curtain. */
+    #cs-intro .cs-grain{{position:absolute;top:-50%;left:-50%;width:200%;height:200%;z-index:20;pointer-events:none;opacity:.12;
+      background-image:url(/assets/intro/grain.png);background-size:128px 128px;will-change:transform;
+      -webkit-animation:cs-grain .7s steps(1) infinite;animation:cs-grain .7s steps(1) infinite;}}
+    @media (max-width:600px){{#cs-intro .cs-grain{{background-size:100px 100px;}}}}
+    @-webkit-keyframes cs-grain{{0%{{-webkit-transform:translate3d(0,0,0)}}14%{{-webkit-transform:translate3d(-7%,4%,0)}}28%{{-webkit-transform:translate3d(5%,-9%,0)}}42%{{-webkit-transform:translate3d(-11%,-3%,0)}}57%{{-webkit-transform:translate3d(9%,8%,0)}}71%{{-webkit-transform:translate3d(-4%,11%,0)}}85%{{-webkit-transform:translate3d(12%,-6%,0)}}}}
+    @keyframes cs-grain{{0%{{transform:translate3d(0,0,0)}}14%{{transform:translate3d(-7%,4%,0)}}28%{{transform:translate3d(5%,-9%,0)}}42%{{transform:translate3d(-11%,-3%,0)}}57%{{transform:translate3d(9%,8%,0)}}71%{{transform:translate3d(-4%,11%,0)}}85%{{transform:translate3d(12%,-6%,0)}}}}
     /* Counter-moving holder: it rises at the exact speed the curtain (#cs-intro-bg)
        falls, so the logo stays perfectly still on screen while the curtain's
        overflow:hidden edge cuts down through it. Logo never travels with the curtain. */
@@ -730,6 +738,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
     <div id="cs-intro-bg">
+      <div class="cs-grain"></div>
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
           <div class="cs-intro-box"><span class="cs-draw-bg"></span><svg class="cs-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="74" height="74" style="display:block;width:100%;height:100%"><path d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z" fill="#0A0A0A"/></svg><span class="cs-dh l"><i></i></span><span class="cs-dh r"><i></i></span><span class="cs-de t"></span><span class="cs-de rr"></span><span class="cs-de b"></span><span class="cs-de ll"></span><svg class="cs-draw-rect" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect x=".35" y=".35" width="31.3" height="31.3" rx="6.6"/></svg><svg class="cs-draw-ol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M4,16 L12,9 L12,12 L16,12"/><path d="M4,16 L12,23 L12,20 L16,20"/><path d="M28,16 L20,9 L20,12 L16,12"/><path d="M28,16 L20,23 L20,20 L16,20"/></svg></div>
