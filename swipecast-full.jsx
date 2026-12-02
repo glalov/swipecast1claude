@@ -10633,10 +10633,13 @@ function FooterWordmark(){
     fit();
     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);}catch(_){}
     const t2=setTimeout(fit,1500);
-    return()=>{alive=false;clearTimeout(t2);};
+    // Owner 2026-12-01 (Browse): if the footer wasn't laid out at those moments, every measure failed and the
+    // wordmark stayed hidden. Measure again whenever the footer actually comes into view.
+    let io=null;try{const el=txtRef.current&&txtRef.current.closest(".site-footer-wm");if(el&&typeof IntersectionObserver!=="undefined"){io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))fit();});io.observe(el);}}catch(_){}
+    return()=>{alive=false;clearTimeout(t2);if(io)io.disconnect();};
   },[]);
   return(<div className="site-footer-wm" aria-hidden="true">
-    <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox={vb||"0 -210 1250 210"} preserveAspectRatio="xMidYMax meet" focusable="false" style={vb?undefined:{visibility:"hidden"}}>
+    <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox={vb||"0 -287.64 1260.91 287.64"} preserveAspectRatio="xMidYMax meet" focusable="false">
       <defs><linearGradient id="sfwmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3EBE0" stopOpacity=".17"/><stop offset="1" stopColor="#F3EBE0" stopOpacity=".03"/></linearGradient>
         <radialGradient ref={gradRef} id={lightId} gradientUnits="userSpaceOnUse" cx="600" cy="-150" r="340"><stop offset="0" stopColor="#F3EBE0" stopOpacity=".18"/><stop offset=".25" stopColor="#F3EBE0" stopOpacity=".12"/><stop offset=".5" stopColor="#F3EBE0" stopOpacity=".06"/><stop offset=".75" stopColor="#F3EBE0" stopOpacity=".02"/><stop offset="1" stopColor="#F3EBE0" stopOpacity="0"/></radialGradient></defs>
       <text ref={txtRef} x="0" y="0" fontSize="290" fill="url(#sfwmg)">CastSlate</text>
