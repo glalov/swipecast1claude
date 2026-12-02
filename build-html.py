@@ -853,11 +853,11 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         if(el&&el.parentNode)el.parentNode.removeChild(el);
         csIntroDone();
       }}
-      /* TEST (owner 2026-12-01, only with ?cf=1 in the address): the curtain waits for a quiet moment.
+      /* Quiet-moment fall (owner 2026-12-01, live for everyone): the curtain waits for a quiet moment.
          The site behind is ready -> switch the background to cream while the curtain is still closed ->
          wait for 3 smooth frames in a row (browser no longer busy, max 700ms) -> fall. The nav-logo flip
          waits until the curtain has finished, so the fall is the only thing moving. */
-      var CS_CF=/[?&]cf=1(&|$)/.test(location.search),cfWaiting=false;
+      var CS_CF=!/[?&]cf=0(&|$)/.test(location.search),cfWaiting=false; /* ON for everyone since 2026-12-01; ?cf=0 = old behaviour for comparison */
       function goWhenQuiet(){{
         if(!CS_CF){{go();return;}}
         if(gone||cfWaiting)return;cfWaiting=true;

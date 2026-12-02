@@ -190,18 +190,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261202-020649"/>
+  <link rel="preload" as="script" href="/app.js?v=20261202-021003"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261202-020649 -->
-  <meta name="build-version" content="20261202-020649"/>
+  <!-- BUILD: 20261202-021003 -->
+  <meta name="build-version" content="20261202-021003"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261202-020649";
+        var B="20261202-021003";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -647,11 +647,11 @@
         if(el&&el.parentNode)el.parentNode.removeChild(el);
         csIntroDone();
       }
-      /* TEST (owner 2026-12-01, only with ?cf=1 in the address): the curtain waits for a quiet moment.
+      /* Quiet-moment fall (owner 2026-12-01, live for everyone): the curtain waits for a quiet moment.
          The site behind is ready -> switch the background to cream while the curtain is still closed ->
          wait for 3 smooth frames in a row (browser no longer busy, max 700ms) -> fall. The nav-logo flip
          waits until the curtain has finished, so the fall is the only thing moving. */
-      var CS_CF=/[?&]cf=1(&|$)/.test(location.search),cfWaiting=false;
+      var CS_CF=!/[?&]cf=0(&|$)/.test(location.search),cfWaiting=false; /* ON for everyone since 2026-12-01; ?cf=0 = old behaviour for comparison */
       function goWhenQuiet(){
         if(!CS_CF){go();return;}
         if(gone||cfWaiting)return;cfWaiting=true;
@@ -897,7 +897,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261202-020649"
+        "/app.js?v=20261202-021003"
       ];
       function step(){
         var it=STEPS.shift();
@@ -939,7 +939,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261202-020649';
+      s.src='/castoria.js?v=20261202-021003';
       s.async=true;
       document.body.appendChild(s);
     }
