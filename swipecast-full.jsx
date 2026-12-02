@@ -12281,7 +12281,7 @@ const FAQ_CATEGORIES=[
     {q:"Can I download a copy of my data?",a:"Yes. My Profile → Account → Export Data. We send a complete copy of your profile and submission history as a single file."},
     {q:"How do I change my email or password?",a:"My Profile → Account. Changes require re-verification by email for security."},
     {q:"What's your stance on cookies and tracking?",a:"Necessary cookies (login, session, security) are always on. Analytics and marketing cookies are off by default and you can manage them anytime via the 'Cookie Preferences' link in the footer."}
-  ]}
+  ]},
   // Owner 2026-12-02: two more cards for a 3 x 3 grid. Answers follow how the features work today.
   {id:"classes-events",label:"Classes & Events",icon:"calendar-event",blurb:"Booking acting classes and finding industry events near you.",items:[
     {q:"How do I book a class?",a:"Open the class, choose a date and send a booking request. The instructor approves it, and then you get a link to pay and confirm your place."},
