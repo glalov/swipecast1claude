@@ -6123,9 +6123,9 @@ a.site-footer-link{text-decoration:none;}
 .fci-word{font-family:'Anton',Impact,sans-serif;font-weight:400;color:#fff;text-transform:uppercase;letter-spacing:.012em;line-height:.92;white-space:nowrap;font-size:clamp(24px,5vw,90px);opacity:0;will-change:transform,opacity;}
 .fci-go .fci-w1{animation:fciWipeL .38s cubic-bezier(.16,1,.3,1) .08s both;}
 .fci-go .fci-w2{animation:fciWipeR .38s cubic-bezier(.16,1,.3,1) .30s both;}
-.fci-go .fci-row{animation:fciFade .26s ease 1.58s both;}
-.fci-go .fci-half.l{animation:fciPartL .52s cubic-bezier(.7,0,.25,1) 1.62s both;}
-.fci-go .fci-half.r{animation:fciPartR .52s cubic-bezier(.7,0,.25,1) 1.62s both;}
+.fci-go .fci-row{animation:fciFade .26s ease 1.98s both;} /* owner 2026-12-01: words readable 0.4s longer */
+.fci-go .fci-half.l{animation:fciPartL .52s cubic-bezier(.7,0,.25,1) 2.02s both;}
+.fci-go .fci-half.r{animation:fciPartR .52s cubic-bezier(.7,0,.25,1) 2.02s both;}
 /* Mobile only. The desktop size is 3.3vw, which collapses to the 17px floor on
    a phone — far too small for the whole point of this. Below 768px the banner
    becomes a fixed 148px band, so size the type off the viewport instead: 15.5vw
@@ -9106,7 +9106,7 @@ function FeaturedClassBanner({onNavigate}){
     // missed its beat, so we drop the veil without ever playing it rather than
     // starting a fresh 2.45s of black on a page the visitor is already reading.
     // HARD_CAP  — the veil is gone by this moment no matter what fired.
-    const START_CAP=4000,HARD_CAP=8000,VEIL_MS=2450;
+    const START_CAP=4000,HARD_CAP=8000,VEIL_MS=2850;
     const finish=()=>{ if(dead)return; dead=true; clearAll(); setInspireGo(false); setInspireOn(false); };
     // Pre-decode Anton so the first frame is never the Impact fallback.
     try{ if(document.fonts&&document.fonts.load)document.fonts.load("400 1em Anton"); }catch(e){}
