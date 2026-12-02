@@ -660,21 +660,35 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        version animated mask-position under a drop-shadow filter, which repaints every frame on the main
        thread and froze whenever app.js was executing (cached repeat visits). */
     #cs-intro .cs-intro-glow{{position:absolute;left:0;top:-.7em;width:100%;height:calc(100% + 1.4em);pointer-events:none;opacity:0;overflow:hidden;will-change:opacity;}}
-    #cs-intro .cs-glow-win{{position:absolute;top:0;bottom:0;left:0;width:16%;overflow:hidden;will-change:transform;
+    /* 2026-12-02 (owner, second-opening.html version B): the thin bright hairline looked amateur; now a wide, soft,
+       eased pass of light (40% window, fully soft edges, peak .6), then the same soft glow as the main opening. */
+    #cs-intro .cs-glow-win{{position:absolute;top:0;bottom:0;left:0;width:40%;overflow:hidden;will-change:transform;
       -webkit-transform:translateX(-100%);transform:translateX(-100%);
-      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%,#000 58%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 42%,#000 58%,transparent 100%);}}
-    #cs-intro .cs-glow-in{{position:absolute;top:0;bottom:0;left:0;width:625%;will-change:transform;-webkit-transform:translateX(16%);transform:translateX(16%);}}
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 50%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 50%,transparent 100%);}}
+    #cs-intro .cs-glow-in{{position:absolute;top:0;bottom:0;left:0;width:250%;will-change:transform;-webkit-transform:translateX(40%);transform:translateX(40%);}}
     #cs-intro .cs-glow-in svg{{position:absolute;left:0;top:.7em;width:100%;height:calc(100% - 1.4em);
-      -webkit-filter:drop-shadow(0 0 7px rgba(255,255,255,1)) drop-shadow(0 0 17px rgba(190,222,255,0.7));filter:drop-shadow(0 0 7px rgba(255,255,255,1)) drop-shadow(0 0 17px rgba(190,222,255,0.7));}}
-    #cs-intro.cs-flash .cs-intro-glow{{-webkit-animation:cs-hair-o .55s linear .22s forwards;animation:cs-hair-o .55s linear .22s forwards;}}
-    #cs-intro.cs-flash .cs-glow-win{{-webkit-animation:cs-hair-w .55s linear .22s forwards;animation:cs-hair-w .55s linear .22s forwards;}}
-    #cs-intro.cs-flash .cs-glow-in{{-webkit-animation:cs-hair-i .55s linear .22s forwards;animation:cs-hair-i .55s linear .22s forwards;}}
-    @-webkit-keyframes cs-hair-o{{0%{{opacity:0;}}12%{{opacity:1;}}88%{{opacity:1;}}100%{{opacity:0;}}}}
-    @keyframes cs-hair-o{{0%{{opacity:0;}}12%{{opacity:1;}}88%{{opacity:1;}}100%{{opacity:0;}}}}
-    @-webkit-keyframes cs-hair-w{{from{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}to{{-webkit-transform:translateX(625%);transform:translateX(625%);}}}}
-    @keyframes cs-hair-w{{from{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}to{{-webkit-transform:translateX(625%);transform:translateX(625%);}}}}
-    @-webkit-keyframes cs-hair-i{{from{{-webkit-transform:translateX(16%);transform:translateX(16%);}}to{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}}}
-    @keyframes cs-hair-i{{from{{-webkit-transform:translateX(16%);transform:translateX(16%);}}to{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}}}
+      -webkit-filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 16px rgba(200,230,255,.6));filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 16px rgba(200,230,255,.6));}}
+    #cs-intro.cs-flash .cs-intro-glow{{-webkit-animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) .12s forwards;animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) .12s forwards;}}
+    #cs-intro.cs-flash .cs-glow-win{{-webkit-animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) .12s forwards;animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) .12s forwards;}}
+    #cs-intro.cs-flash .cs-glow-in{{-webkit-animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) .12s forwards;animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) .12s forwards;}}
+    @-webkit-keyframes cs-hair-o{{0%{{opacity:0;}}25%{{opacity:.6;}}75%{{opacity:.6;}}100%{{opacity:0;}}}}
+    @keyframes cs-hair-o{{0%{{opacity:0;}}25%{{opacity:.6;}}75%{{opacity:.6;}}100%{{opacity:0;}}}}
+    @-webkit-keyframes cs-hair-w{{from{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}to{{-webkit-transform:translateX(250%);transform:translateX(250%);}}}}
+    @keyframes cs-hair-w{{from{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}to{{-webkit-transform:translateX(250%);transform:translateX(250%);}}}}
+    @-webkit-keyframes cs-hair-i{{from{{-webkit-transform:translateX(40%);transform:translateX(40%);}}to{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}}}
+    @keyframes cs-hair-i{{from{{-webkit-transform:translateX(40%);transform:translateX(40%);}}to{{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}}}
+    /* second opening (no pen): the same soft glow as the main opening settles in as the sweep passes, turns with the card, out with the curtain */
+    #cs-intro .cs-intro-mark{{position:relative;}}
+    #cs-intro:not(.cs-pen) .cs-intro-box{{z-index:1;}}
+    #cs-intro:not(.cs-pen) .cs-intro-name>svg{{position:relative;z-index:1;}}
+    #cs-intro:not(.cs-pen) .cs-intro-glow{{z-index:2;}}
+    #cs-intro:not(.cs-pen) .cs-box-halo{{display:block;position:absolute;z-index:0;pointer-events:none;background:#fff;opacity:0;will-change:transform,opacity;
+      box-shadow:0 0 11px rgba(255,255,255,.95),0 0 28px rgba(200,230,255,.75);}}
+    #cs-intro:not(.cs-pen) .cs-name-halo{{display:block;position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;will-change:opacity;}}
+    #cs-intro:not(.cs-pen).cs-flash .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease .45s forwards;animation:cs-halo-in .5s ease .45s forwards;}}
+    #cs-intro:not(.cs-pen).cs-flash .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease .45s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease .45s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
+    #cs-intro:not(.cs-pen).cs-flash.cs-go .cs-name-halo{{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}}
+    #cs-intro:not(.cs-pen).cs-flash.cs-go .cs-box-halo{{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}}
     @media (prefers-reduced-motion: reduce){{#cs-intro{{display:none;}}}}
   </style>
 </head>
@@ -820,6 +834,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
           return w;
         }}catch(e){{try{{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}}catch(_){{}} return false;}}
       }}
+      try{{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){{hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}}}catch(e){{}}
       var csPenW=csFirst?csPenSetup():false;
       var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
       var flashed=false;
