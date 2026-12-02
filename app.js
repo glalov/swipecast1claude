@@ -299,7 +299,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .lgx .lgl-doc h3{font-family:'DM Sans',sans-serif;font-weight:600;font-size:17px;letter-spacing:0;color:#1d1a16;margin:26px 0 10px;}
 .lgx .lgx-ac .lgl-doc h3:first-child{margin-top:4px;}
 .lgx-all{font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.14em;}
-.lgx-acc h2{font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:19px;line-height:1.35;letter-spacing:.12em;text-transform:uppercase;color:#1d1a16;margin:40px 0 14px;}
+.lgl-doc.lgx-acc h2{font-family:'Tenor Sans','DM Sans',sans-serif!important;font-weight:400!important;font-size:19px;line-height:1.35;letter-spacing:.12em!important;text-transform:uppercase;color:#1d1a16;margin:40px 0 14px;} /* !important: a site-wide rule forces Fraunces on every h2 */
 @media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}.lgx-side{position:static;flex-direction:row;flex-wrap:wrap;gap:10px 20px;}.lgx-side .lgx-sh{width:100%;margin:0;}.lgx-side a{padding-left:0;}.lgx-side a:after{left:0;}.lgx-ac>summary{font-size:15.5px;letter-spacing:.1em;padding:13px 0;}}
 .lgl-date{font-family:'DM Sans',sans-serif;font-size:19px;color:var(--t3);margin:0 0 56px;}
 .lgl-caps{font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.75;text-transform:uppercase;letter-spacing:.035em;color:var(--t2);margin:0 0 30px;}
