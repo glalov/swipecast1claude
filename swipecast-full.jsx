@@ -9137,7 +9137,7 @@ function FeaturedClassBanner({onNavigate}){
         const dropping=!!(el&&el.classList&&el.classList.contains("cs-go"));
         if(!el||dropping||since()>=START_CAP){
           window.clearInterval(poll);
-          T(play,dropping?200:0);
+          T(play,dropping?500:0); // owner 2026-12-01 "holds": +300ms rest before the words (was 200)
         }
       },40);
     }

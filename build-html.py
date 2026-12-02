@@ -801,7 +801,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         }}catch(e){{try{{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}}catch(_){{}} return false;}}
       }}
       var csPenW=csFirst?csPenSetup():false;
-      var EXTRA=csFirst?(csPenW?1000:1300):0;
+      var EXTRA=csFirst?(csPenW?1400:1300):0; /* pen: +400ms hold on the white logo before the spin (owner 2026-12-01) */
       var flashed=false;
       function csFlash(){{ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash');
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
