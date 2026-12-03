@@ -842,8 +842,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       try{{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){{hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}}}catch(e){{}}
       var csPenW=csFirst?csPenSetup():false;
       var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
-      var flashed=false;
-      function csFlash(){{ if(flashed||gone)return; flashed=true; el.classList.add('cs-flash');
+      var flashed=false,flashedAt=0;
+      function csFlash(){{ if(flashed||gone)return; flashed=true; flashedAt=Date.now(); el.classList.add('cs-flash');
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
         setTimeout(function(){{ if(appReady())goWhenQuiet(Date.now()+300); }},550); }}  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
@@ -855,7 +855,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       }}
       raf(function(){{raf(csReady);}});
       setTimeout(csReady,400);
-      setTimeout(csFlash,880+EXTRA);
+      /* 2026-12-02 fix (owner: "the curtain sometimes falls quicker"): this backstop used to call csFlash at t0+880+EXTRA. When the first frames came in late (busy first load) cs-ready landed ~1.4s in, so the backstop fired the turn ~1s after the logo appeared, mid pen drawing, and the curtain fell ~1.6s early. Now everything counts from cs-ready; this only makes sure cs-ready happens. */
+      setTimeout(function(){{ if(!el.classList.contains('cs-ready'))csReady(); }},880+EXTRA);
       /* The curtain falls only when BOTH are true: the minimum beat has
          played (logo rise, cube spin, flash, then a 500ms beat on the flare -
          MIN below, 1940ms; this comment used to say 2.9s, from before the
@@ -939,13 +940,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* Fall already begun but frozen while hidden - if its 1600ms is long
            past in wall-clock terms, take the node out rather than resume. */
         if(gone){{ if(Date.now()-goAt>=1750)kill(); }}
-        else if(e>=MIN&&appReady())goWhenQuiet();
+        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+850);
       }});
       (function poll(){{
         if(gone)return;
         var e=Date.now()-t0;
         if(e>=CAP){{go();return;}}
-        if(e>=MIN&&appReady()){{goWhenQuiet();return;}}
+        if(e>=MIN&&flashed&&appReady()){{goWhenQuiet(flashedAt+850);return;}} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       }})();
     }})();
