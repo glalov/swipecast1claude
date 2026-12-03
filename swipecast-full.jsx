@@ -31349,7 +31349,7 @@ const LANDING_SWIPE_DEMO=[
   // so he is not right after Malik. jordan-ellis-deck.jpg = 600x750 head-and-shoulders crop matching the deck
   // (new file name on purpose: an earlier tight About-card crop used jordan-ellis.jpg and browsers cache a day).
   {id:13,name:"Jordan Ellis",age:29,gender:"Male",height:"5'11\"",pos:"center 20%",img:"/assets/landing/jordan-ellis-deck.jpg",skills:["Commercial","Comedy","Improv"]},
-  {id:2,name:"Rafael Alcázar",age:46,gender:"Male",height:"6'0\"",pos:"center 55%",img:"/assets/landing/rafael-alcazar.jpg",skills:["Film & TV","Bilingual Spanish","Boxing"]},
+  {id:2,name:"Esteban Moreno",age:61,gender:"Male",height:"6'0\"",pos:"center 22%",img:"/assets/landing/esteban-moreno.jpg",skills:["Drama","Bilingual Spanish","Classical Guitar"]},
   {id:11,name:"Olivia Sterling",age:26,gender:"Female",height:"5'11\"",pos:"center 22%",img:"/assets/landing/olivia-sterling.jpg",skills:["Action","Commercial","Improv"]},
 ];
 // SLOW-MODE (2026-11-21): on a slow line the 12 deck photos (1.8 MB) starved everything else. Use 600px copies
