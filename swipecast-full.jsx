@@ -31343,7 +31343,7 @@ const LANDING_SWIPE_DEMO=[
   {id:14,name:"Kevin Tanaka",age:30,gender:"Male",height:"5'10\"",pos:"41% 64%",zoom:1.05,img:"/assets/landing/deck-kevin-tanaka.jpg",skills:["Film & TV","Japanese Fluent","Physical Theater"]},
   // Owner 2026-11-26: card 9 "Marisol Veyra" became "Valeria Montes" (fictional name; Pexels 37719868, straight-on studio
   // headshot). New person = new name (stock models never keep the old card's name). File name kept as marisol-veyra-v2.jpg.
-  {id:1,name:"Valeria Montes",age:26,gender:"Female",height:"5'6\"",pos:"center 20%",img:"/assets/landing/marisol-veyra-v2.jpg",skills:["Meisner Trained","Fluent Spanish","Stage Combat"]},
+  {id:1,name:"Isla Bennett",age:22,gender:"Female",height:"5'6\"",pos:"center 5%",img:"/assets/landing/isla-bennett.jpg",skills:["Meisner Trained","Stage Combat","Ballet"]},
   // Owner 2026-11-26: Zara Banks (not smiling) replaced by "Jordan Ellis" (fictional name, Pexels 8801041, warm smile;
   // the deck had almost no smiles). Zara's files are kept in assets/landing. Moved to card 10 (after Valeria, ex-Marisol)
   // so he is not right after Malik. jordan-ellis-deck.jpg = 600x750 head-and-shoulders crop matching the deck
