@@ -191,7 +191,7 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261203-022612"/>
+  <link rel="preload" as="script" href="/app.js?v=20261203-134930"/>
   <link rel="preload" as="image" href="/logos/netflix.svg"/>
   <link rel="preload" as="image" href="/logos/hbo.svg"/>
   <link rel="preload" as="image" href="/logos/appletv.svg"/>
@@ -203,15 +203,15 @@
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261203-022612 -->
-  <meta name="build-version" content="20261203-022612"/>
+  <!-- BUILD: 20261203-134930 -->
+  <meta name="build-version" content="20261203-134930"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261203-022612";
+        var B="20261203-134930";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -423,7 +423,9 @@
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}
     /* 2026-12-02 (owner, after barrymorgenstein.com): one faint full-screen strobe (10%) the moment the logo turns white. Opacity only, so it stays on the compositor. First visit (pen) only. */
-    #cs-intro .cs-camflash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;pointer-events:none;opacity:0;background:#fff;will-change:opacity;}
+    /* 2026-12-03 (owner): flash sits BEHIND the logo (z 0 under .cs-intro-hold z 1) so the white logo stays crisp at its peak */
+    #cs-intro .cs-intro-hold{z-index:1;}
+    #cs-intro .cs-camflash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;opacity:0;background:#fff;will-change:opacity;}
     /* smoothness fix (owner 12-02): the animation starts with cs-ready and holds at 0 until 1.70s, so it is already running on the compositor when the flash comes; a delayed start had to wait for the main thread, which is busy running app.js right then on live visits. Softer ~90ms rise, eased ~.65s fade. */
     #cs-intro.cs-pen.cs-ready .cs-camflash{-webkit-animation:cs-camflash 2.45s linear forwards;animation:cs-camflash 2.45s linear forwards;}
     @-webkit-keyframes cs-camflash{0%{opacity:0;}69.4%{opacity:0;-webkit-animation-timing-function:ease-in-out;}73.1%{opacity:.10;-webkit-animation-timing-function:cubic-bezier(.25,.6,.3,1);}100%{opacity:0;}}@keyframes cs-camflash{0%{opacity:0;}69.4%{opacity:0;animation-timing-function:ease-in-out;}73.1%{opacity:.10;animation-timing-function:cubic-bezier(.25,.6,.3,1);}100%{opacity:0;}}
@@ -948,7 +950,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261203-022612"
+        "/app.js?v=20261203-134930"
       ];
       function step(){
         var it=STEPS.shift();
@@ -990,7 +992,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261203-022612';
+      s.src='/castoria.js?v=20261203-134930';
       s.async=true;
       document.body.appendChild(s);
     }

@@ -619,7 +619,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}}
     /* 2026-12-02 (owner, after barrymorgenstein.com): one faint full-screen strobe (10%) the moment the logo turns white. Opacity only, so it stays on the compositor. First visit (pen) only. */
-    #cs-intro .cs-camflash{{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;pointer-events:none;opacity:0;background:#fff;will-change:opacity;}}
+    /* 2026-12-03 (owner): flash sits BEHIND the logo (z 0 under .cs-intro-hold z 1) so the white logo stays crisp at its peak */
+    #cs-intro .cs-intro-hold{{z-index:1;}}
+    #cs-intro .cs-camflash{{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;opacity:0;background:#fff;will-change:opacity;}}
     /* smoothness fix (owner 12-02): the animation starts with cs-ready and holds at 0 until 1.70s, so it is already running on the compositor when the flash comes; a delayed start had to wait for the main thread, which is busy running app.js right then on live visits. Softer ~90ms rise, eased ~.65s fade. */
     #cs-intro.cs-pen.cs-ready .cs-camflash{{-webkit-animation:cs-camflash 2.45s linear forwards;animation:cs-camflash 2.45s linear forwards;}}
     @-webkit-keyframes cs-camflash{{0%{{opacity:0;}}69.4%{{opacity:0;-webkit-animation-timing-function:ease-in-out;}}73.1%{{opacity:.10;-webkit-animation-timing-function:cubic-bezier(.25,.6,.3,1);}}100%{{opacity:0;}}}}@keyframes cs-camflash{{0%{{opacity:0;}}69.4%{{opacity:0;animation-timing-function:ease-in-out;}}73.1%{{opacity:.10;animation-timing-function:cubic-bezier(.25,.6,.3,1);}}100%{{opacity:0;}}}}
