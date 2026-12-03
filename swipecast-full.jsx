@@ -13120,17 +13120,17 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     const next=clsSlots.length>0?upcomingDates(clsSlots[0].day_of_week,1)[0]:null;
     const hasSale=cls.sale_price&&cls.price&&cls.sale_price!==cls.price;
     const displayDate=cls.start_date||(next?next.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):null);
-    const isFeatured=cls.is_featured||cls.is_highlighted;
+    const isFeatured=cls.is_featured||cls.is_highlighted; // 2026-12-03 owner: no animated glow (cls-featured-glow dropped); the gold border still marks it
     return(
       <div key={cls.id}
-        className={"cls-card-row"+(isFeatured?" cls-featured-glow":"")}
+        className="cls-card-row"
         style={{
           border:isFeatured?"2px solid #E7C98A":"1px solid var(--bdr)",
           background:"#FFFFFF", // pure white, same as the Browse casting cards (owner, 2026-10-27)
-          boxShadow:isFeatured?undefined:"0 1px 6px rgba(0,0,0,0.05)",
+          boxShadow:"0 1px 6px rgba(0,0,0,0.05)",
         }}
-        onMouseEnter={e=>{if(!isFeatured)e.currentTarget.style.boxShadow="0 6px 28px rgba(0,0,0,0.12)";e.currentTarget.style.transform="translateY(-1px)";}}
-        onMouseLeave={e=>{if(!isFeatured)e.currentTarget.style.boxShadow="0 1px 6px rgba(0,0,0,0.05)";e.currentTarget.style.transform="";}}
+        onMouseEnter={e=>{e.currentTarget.style.boxShadow="0 6px 28px rgba(0,0,0,0.12)";e.currentTarget.style.transform="translateY(-1px)";}}
+        onMouseLeave={e=>{e.currentTarget.style.boxShadow="0 1px 6px rgba(0,0,0,0.05)";e.currentTarget.style.transform="";}}
         onClick={()=>{setViewing(cls);window.scrollTo(0,0);}}
       >
         {/* Image / Collage */}
