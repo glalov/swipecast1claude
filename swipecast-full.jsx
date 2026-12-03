@@ -24301,7 +24301,7 @@ function FirstFramePage({onNavigate}){
     // into the letter stroke over the middle actor's face (the R of FIRST at her eye) until it fills the screen. The cream
     // stays solid and sharp: deeper zoom levels are painted once into stacked canvases (each shown at <=2.5x), and a
     // step only flips opacity, so nothing is redrawn while scrolling.
-    const FLY=typeof location!=='undefined'&&/[?&]ff=fly/.test(location.search),ZE=.62,ease=t=>t*t*(3-2*t);
+    const FLY=!(typeof location!=='undefined'&&/[?&]ff=fade/.test(location.search)),ZE=.62,ease=t=>t*t*(3-2*t);
     let FO=null,FSMAX=0,FZ=[1],FLV=[],FG=null;
     const ffBuildFly=(W,H,dpr)=>{try{
       const x=cover.getContext('2d'),cw=cover.width,ch=cover.height,al=(d,i)=>d[i*4+3]<128;
