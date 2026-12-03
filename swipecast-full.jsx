@@ -24292,21 +24292,60 @@ function FirstFramePage({onNavigate}){
     if(mono)mono.querySelectorAll('img').forEach(i=>{try{i.decode().catch(()=>{});}catch(_){}});
     // The cream layer with the letters cut out is painted once into a screen-sized canvas: every
     // browser zooms a flat bitmap on the GPU, while Safari re-draws SVG masks at each zoom step.
+    // The word, cut out of whatever x has painted: the 1600x900 design, fitted to cover the stage.
+    const ffWord=(x,W,H)=>{const k=Math.max(W/1600,H/900);x.translate((W-1600*k)/2,(H-900*k)/2);x.scale(k,k);
+      x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.font="500 372px Fraunces, Georgia, serif";x.textBaseline='alphabetic';
+      const line=(t,y)=>{const ch=[...t],ws=ch.map(c=>x.measureText(c).width),sp=-18,tot=ws.reduce((a,b)=>a+b,0)+sp*(ch.length-1);let cx=800-tot/2;ch.forEach((c,n)=>{x.fillText(c,cx,y);cx+=ws[n]+sp;});};
+      line('FIRST',438);line('FRAME',764);x.globalCompositeOperation='source-over';};
+    // TEST ?ff=fly (owner 2026-12-02, same idea as the homepage YOUR SHOT): instead of fading the cream, the camera flies
+    // into the letter stroke over the middle actor's face (the R of FIRST at her eye) until it fills the screen. The cream
+    // stays solid and sharp: deeper zoom levels are painted once into stacked canvases (each shown at <=2.5x), and a
+    // step only flips opacity, so nothing is redrawn while scrolling.
+    const FLY=typeof location!=='undefined'&&/[?&]ff=fly/.test(location.search),ZE=.62,ease=t=>t*t*(3-2*t);
+    let FO=null,FSMAX=0,FZ=[1],FLV=[],FG=null;
+    const ffBuildFly=(W,H,dpr)=>{try{
+      const x=cover.getContext('2d'),cw=cover.width,ch=cover.height,al=(d,i)=>d[i*4+3]<128;
+      const ty=Math.round(H*0.38*dpr),row=x.getImageData(0,ty,cw,1).data;let best=null,i=0;
+      while(i<cw){if(al(row,i)){let j=i;while(j<cw&&al(row,j))j++;const w=(j-i)/dpr,cx=(i+j)/2/dpr;if(w>=H*0.03){const sc=Math.abs(cx-W*0.43);if(!best||sc<best.sc)best={sc,cx,w};}i=j;}else i++;}
+      if(!best){FO=null;return;}
+      const col=x.getImageData(Math.round(best.cx*dpr),0,1,ch).data;let a=ty,b=ty;while(a>0&&al(col,a-1))a--;while(b<ch-1&&al(col,b+1))b++;
+      const ox=best.cx,oy=(a+b)/2/dpr;let hw=best.w/2,hh=(b-a)/2/dpr;
+      // shrink to a rectangle that is entirely letter-hole, so the last frame really is all photo
+      for(let n=0;n<24;n++){const rx=Math.round((ox-hw)*dpr),ry=Math.round((oy-hh)*dpr),rw=Math.max(1,Math.round(hw*2*dpr)),rh=Math.max(1,Math.round(hh*2*dpr));
+        const d=x.getImageData(rx,ry,rw,rh).data;let ok=true;for(let q=3;q<d.length;q+=4*3){if(d[q]>=128){ok=false;break;}}if(ok)break;hw*=.9;hh*=.9;}
+      FO={ox,oy};FSMAX=Math.max(Math.max(ox,W-ox)/hw,Math.max(oy,H-oy)/hh)*1.06;
+      const org=(ox/W*100).toFixed(3)+'% '+(oy/H*100).toFixed(3)+'%';cover.style.transformOrigin=org;
+      // small copy of the word's holes, for the colour under the stage's bottom row
+      const g=document.createElement('canvas');g.width=192;g.height=108;const gx=g.getContext('2d');gx.drawImage(cover,0,0,192,108);FG=gx.getImageData(0,0,192,108).data;
+      FZ=[1];for(let z=2.5;z<FSMAX;z*=2.5)FZ.push(z);
+      FZ.slice(1).forEach((z,n)=>{let c=FLV[n];if(!c){c=document.createElement('canvas');c.className='ff-mcover';c.setAttribute('aria-hidden','true');c.style.opacity='0';c.style.visibility='hidden';(n?FLV[n-1]:cover).after(c);FLV[n]=c;}
+        const dl=n===0?dpr:Math.min(dpr,1);c.width=Math.round(W*dl);c.height=Math.round(H*dl);c.style.transformOrigin=org;
+        const y=c.getContext('2d');y.setTransform(dl,0,0,dl,0,0);y.fillStyle='#F7F5F0';y.fillRect(0,0,W,H);y.translate(ox,oy);y.scale(z,z);y.translate(-ox,-oy);ffWord(y,W,H);});
+      FLV.slice(FZ.length-1).forEach(c=>{c.remove();});FLV.length=FZ.length-1;
+      for(const k in cache)if(/^l[otv]\d/.test(k))delete cache[k];
+    }catch(_){FO=null;}};
     const paintCover=()=>{if(!cover||!cover.getContext)return;const W=cover.clientWidth,H=cover.clientHeight;if(!W||!H)return;
       const dpr=Math.min(window.devicePixelRatio||1,2);const cw=Math.round(W*dpr),chh=Math.round(H*dpr);if(cover.__painted===cw+'x'+chh+(document.fonts&&document.fonts.check&&document.fonts.check('500 40px Fraunces')?'f':''))return;cover.__painted=cw+'x'+chh+(document.fonts&&document.fonts.check&&document.fonts.check('500 40px Fraunces')?'f':'');cover.width=cw;cover.height=chh;
       const x=cover.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.fillStyle='#F7F5F0';x.fillRect(0,0,W,H);
-      const k=Math.max(W/1600,H/900);x.translate((W-1600*k)/2,(H-900*k)/2);x.scale(k,k);
-      x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.font="500 372px Fraunces, Georgia, serif";x.textBaseline='alphabetic';
-      const line=(t,y)=>{const ch=[...t],ws=ch.map(c=>x.measureText(c).width),sp=-18,tot=ws.reduce((a,b)=>a+b,0)+sp*(ch.length-1);let cx=800-tot/2;ch.forEach((c,n)=>{x.fillText(c,cx,y);cx+=ws[n]+sp;});};
-      line('FIRST',438);line('FRAME',764);x.globalCompositeOperation='source-over';
+      ffWord(x,W,H);
       // how much of each lower-half row is cream (vs a letter hole), for the colour under the stage
-      try{x.setTransform(1,0,0,1,0,0);const fr=[];for(let n=0;n<=48;n++){const y=Math.min(chh-1,Math.round(chh/2+(chh/2-1)*n/48));const d=x.getImageData(0,y,cw,1).data;let c=0,t=0;for(let q=3;q<d.length;q+=32){t++;if(d[q]>127)c++;}fr.push(t?c/t:1);}cover.__fr=fr;}catch(_){cover.__fr=null;}};
+      try{x.setTransform(1,0,0,1,0,0);const fr=[];for(let n=0;n<=48;n++){const y=Math.min(chh-1,Math.round(chh/2+(chh/2-1)*n/48));const d=x.getImageData(0,y,cw,1).data;let c=0,t=0;for(let q=3;q<d.length;q+=32){t++;if(d[q]>127)c++;}fr.push(t?c/t:1);}cover.__fr=fr;}catch(_){cover.__fr=null;}
+      if(FLY)ffBuildFly(W,H,dpr);};
     // keep the section on whole pixels so pinned photos and the dark block below never part by a hairline
     const snap=()=>{if(!mono||!mono.offsetParent)return;mono.style.marginTop='0px';const t=mono.getBoundingClientRect().top+window.scrollY;const f=t-Math.floor(t);if(f>0.01&&f<0.99)mono.style.marginTop=(1-f).toFixed(3)+'px';};
     const prep=()=>{snap();paintCover();};
     if(mono){prep();try{document.fonts&&document.fonts.load('500 372px Fraunces').then(paintCover).catch(()=>{});document.fonts&&document.fonts.ready.then(prep);}catch(_){}}
     const target=()=>{if(still)return 1;const b=mono.getBoundingClientRect();const tot=mono.offsetHeight-innerHeight;return tot>0?clamp(-b.top/tot,0,1):1;};
-    const drawMono=p=>{const z=seg(p,.05,.62),sc=1+Math.pow(z,2.3)*16;
+    const drawFly=p=>{const W=cover.clientWidth,H=cover.clientHeight,vis=p<ZE,s=vis?Math.pow(FSMAX,ease(seg(p,.05,ZE))):FSMAX;
+      let li=0;for(let n=FZ.length-1;n>=0;n--)if(s>=FZ[n]){li=n;break;}
+      [cover,...FLV].forEach((c,n)=>{const on=vis&&n===li;setS(c,'lo'+n,'opacity',on?'1':'0');setS(c,'lv'+n,'visibility',on?'visible':'hidden');
+        if(on)setS(c,'lt'+n,'transform','translate3d(0,0,0) scale('+(s/FZ[n]).toFixed(4)+')');});
+      // colour under the stage = what its bottom row shows (cream or a letter hole), see the Safari note below
+      let m=0;if(vis&&FG&&W&&H){const ys=FO.oy+(H-1-FO.oy)/s,gy=Math.max(0,Math.min(107,Math.floor(ys/H*108))),x0=Math.max(0,Math.floor((FO.ox-FO.ox/s)/W*192)),x1=Math.min(191,Math.ceil((FO.ox+(W-FO.ox)/s)/W*192));
+        let c=0,t=0;for(let q=x0;q<=x1;q++){t++;if(FG[(gy*192+q)*4+3]>127)c++;}m=t&&c/t>=.5?1:0;}
+      setS(mono,'bg','backgroundColor','rgb('+[[11,247],[10,245],[9,240]].map(a=>Math.round(a[0]+(a[1]-a[0])*m)).join(',')+')');
+      const q=seg(p,.74,.9);setS(after,'ao','opacity',q.toFixed(3));setS(after,'at','transform','translate3d(0,'+(40-40*q).toFixed(1)+'px,0)');};
+    const drawMono=p=>{if(FLY&&FO)return drawFly(p);const z=seg(p,.05,.62),sc=1+Math.pow(z,2.3)*16;
       setS(cover,'ct','transform','translate3d(0,0,0) scale('+sc.toFixed(3)+')');
       const o=Math.round((1-seg(p,.44,.53))*1000)/1000;setS(cover,'co','opacity',String(o));setS(cover,'cv','visibility',o<=0.001?'hidden':'visible');
       // Safari can leave the screen's last pixel row of the pinned stage unpainted on fast scrolls, showing the
