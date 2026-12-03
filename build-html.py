@@ -715,7 +715,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
 </head>
 <body>
   <script>
-    window.__csV2=/[?&]intro=v2(&|$)/.test(location.search); /* intro stutter test link, see the cs-sched rules */
+    window.__csV2=!/[?&]intro=old(&|$)/.test(location.search); /* v2 intro LIVE for everyone since 2026-12-03 (owner): compositor-timed turn, app.js waits for the pen, videos wait for the curtain, soft lift. ?intro=old = previous intro for comparison */
     /* Home banner (moon-set) video starts downloading HERE, in the first bytes
        of the page, instead of after the 4 MB app bundle has loaded and run
        (that wait was the 3-20s frozen start on Safari). The React banner adopts
