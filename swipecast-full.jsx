@@ -13222,10 +13222,12 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     </div>
 
     {visible.length===0&&<p style={{textAlign:"center",color:"var(--t3)",marginTop:40}}>No classes in this category yet — new cohorts are added each month.</p>}
-    <div style={{maxWidth:680,margin:"60px auto 0",padding:28,background:"var(--s2)",borderRadius:14,border:"1px solid var(--bdr)",textAlign:"center"}}>
-      <h3 style={{fontSize:20,fontWeight:800,marginBottom:8}}>Teach on CastSlate</h3>
-      <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.6,marginBottom:18}}>Working casting directors, coaches, and professional actors with five or more years of teaching experience can apply to list a class. We curate carefully.</p>
-      <button className="btn-p" onClick={()=>onNavigate("contact")}>Apply to Teach <Tri/></button>
+    {/* 2026-12-03 owner picked A ("quiet ending"): no box; thin line, section label, serif heading, outline button (gets the navy fill on hover) */}
+    <div style={{maxWidth:1080,margin:"72px auto 0",padding:"56px 24px 64px",borderTop:"1px solid var(--bdr)",textAlign:"center"}}>
+      <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,lineHeight:1,fontWeight:700,letterSpacing:"1.5px",textTransform:"uppercase",color:"var(--acc)",marginBottom:14}}>For teachers</div>
+      <h3 style={{fontFamily:"'Fraunces',Georgia,serif",fontWeight:500,fontSize:34,letterSpacing:"-.01em",color:"var(--acc)",margin:"0 0 12px"}}>Teach on CastSlate</h3>
+      <p style={{maxWidth:560,margin:"0 auto 24px",color:"var(--t3)",fontSize:15,lineHeight:1.65}}>Working casting directors, coaches, and professional actors with five or more years of teaching experience can apply to list a class. We curate carefully.</p>
+      <button className="btn-s" onClick={()=>onNavigate("contact")}>Apply to Teach <Tri/></button>
     </div>
     <Footer onNavigate={onNavigate}/>
   </div>);
