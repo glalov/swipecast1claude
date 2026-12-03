@@ -31317,40 +31317,22 @@ function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
 // gets every deck photo from castslate.com in priority order instead of opening two more
 // photo services. The original source URL is kept in each card's comment history (git).
 const LANDING_SWIPE_DEMO=[
-  // Order (owner, 2026-11-10): Otis Langford first, then Killian (now Rhys Callahan, 2026-12-03), then Zara Banks; the rest
-  // keep their 2026-10-31 order. (Earlier advice was Otis third; the owner chose him as the opener.)
+  // Order (owner, 2026-12-03): Otis stays the opener (best premium/signup period so far), then women on
+  // every even card. First three = range (older Black man, young woman, young man); look-alikes kept apart
+  // (Otis/Marcus/Malik, Rhys/Alexander, Isla/Claire/Olivia, Otis/Esteban); ends on Esteban's smile.
+  // Older per-card notes (Nayara, Kira, Valeria, Jordan) are in git history before this commit.
   {id:8,name:"Otis Langford",age:62,gender:"Male",height:"6'3\"",pos:"center 35%",img:"/assets/landing/otis-langford.jpg",skills:["Military Background","Bass Vocals","Character Work"]},
+  {id:1,name:"Isla Bennett",age:22,gender:"Female",height:"5'6\"",pos:"center 5%",img:"/assets/landing/isla-bennett.jpg",skills:["Meisner Trained","Stage Combat","Ballet"]},
   {id:20,name:"Rhys Callahan",age:26,gender:"Male",height:"6'1\"",pos:"center 20%",img:"/assets/landing/rhys-callahan.jpg",skills:["Film & TV","Romantic Lead","Irish Accent"]},
   {id:21,name:"Simone Laurent",age:25,gender:"Female",height:"5'7\"",pos:"center 22%",img:"/assets/landing/simone-laurent.jpg",skills:["Film & TV","Shakespearean Performance","Dance"]},
-  // Nayara (led the deck 2026-09-24 to 2026-10-30). Framed by the owner in the
-  // fitter (castslate-nayara-fit-tool.html) against the ORIGINAL 4:5 photo:
-  // object-position 61% 11% + scale 1.95 with the origin at the same point
-  // (re-framed closer by the owner 2026-09-24; was 60% 20% x1.42).
-  // Self-hosted at 1000x1250 (retina for the 1.42 zoom) so no server-side crop can re-frame it.
-  // v3 = the owner's edited photo with grain removed from the BACKGROUND ONLY: her
-  // face, hair, hands, blazer and the table are untouched original pixels (v2 denoised
-  // the whole frame and read as changed lighting).
-  // v4 (2026-09-25, owner's pick of three) = v3 with a +10% face-only midtone lift
-  // (gamma .85 through a feathered ellipse on the face); background, hair, blazer untouched.
-  {id:22,name:"Claire Halvorsen",age:27,gender:"Female",height:"5'8\"",pos:"27% 17%",zoom:1.12,img:"/assets/landing/claire-halvorsen-v2.jpg",skills:["Drama","Period Pieces","Equestrian"]},
-  {id:19,name:"Malik Jensen",age:22,gender:"Male",height:"6'0\"",pos:"center 18%",img:"/assets/landing/deck-malik-jensen.jpg",skills:["Music Video","Indie","Dance"]},
-  // Kira's photo URL carries NO h=/fit=crop: the owner framed her against the
-  // ORIGINAL 3:2 photo in the fitter, and Pexels' server-side crop would re-frame
-  // the shot before object-position ever ran, throwing the crop away. w=1200 keeps
-  // the 3:2 source at retina size (86KB). Photo: Pexels #4668550 by Vlada Karpovich.
-  {id:3,name:"Alexander Dravik",age:28,gender:"Male",height:"6'0\"",pos:"center 38%",img:"/assets/landing/alexander-dravik-v2.jpg",skills:["Drama","Film & TV","Screen Acting"]},
-  {id:6,name:"Lidia Kovalenko",age:65,gender:"Female",height:"5'6\"",pos:"center 30%",img:"/assets/landing/lidia-kovalenko.jpg",skills:["Indie Film","Drama","Guitar"]},
-  {id:14,name:"Kevin Tanaka",age:30,gender:"Male",height:"5'10\"",pos:"41% 64%",zoom:1.05,img:"/assets/landing/deck-kevin-tanaka.jpg",skills:["Film & TV","Japanese Fluent","Physical Theater"]},
-  // Owner 2026-11-26: card 9 "Marisol Veyra" became "Valeria Montes" (fictional name; Pexels 37719868, straight-on studio
-  // headshot). New person = new name (stock models never keep the old card's name). File name kept as marisol-veyra-v2.jpg.
-  {id:1,name:"Isla Bennett",age:22,gender:"Female",height:"5'6\"",pos:"center 5%",img:"/assets/landing/isla-bennett.jpg",skills:["Meisner Trained","Stage Combat","Ballet"]},
-  // Owner 2026-11-26: Zara Banks (not smiling) replaced by "Jordan Ellis" (fictional name, Pexels 8801041, warm smile;
-  // the deck had almost no smiles). Zara's files are kept in assets/landing. Moved to card 10 (after Valeria, ex-Marisol)
-  // so he is not right after Malik. jordan-ellis-deck.jpg = 600x750 head-and-shoulders crop matching the deck
-  // (new file name on purpose: an earlier tight About-card crop used jordan-ellis.jpg and browsers cache a day).
   {id:13,name:"Marcus Bell",age:27,gender:"Male",height:"6'1\"",pos:"center 75%",img:"/assets/landing/marcus-bell.jpg",skills:["Commercial","Comedy","Improv"]},
-  {id:2,name:"Esteban Moreno",age:61,gender:"Male",height:"6'0\"",pos:"center 22%",img:"/assets/landing/esteban-moreno.jpg",skills:["Drama","Bilingual Spanish","Classical Guitar"]},
+  {id:22,name:"Claire Halvorsen",age:27,gender:"Female",height:"5'8\"",pos:"27% 17%",zoom:1.12,img:"/assets/landing/claire-halvorsen-v2.jpg",skills:["Drama","Period Pieces","Equestrian"]},
+  {id:14,name:"Kevin Tanaka",age:30,gender:"Male",height:"5'10\"",pos:"41% 64%",zoom:1.05,img:"/assets/landing/deck-kevin-tanaka.jpg",skills:["Film & TV","Japanese Fluent","Physical Theater"]},
+  {id:6,name:"Lidia Kovalenko",age:65,gender:"Female",height:"5'6\"",pos:"center 30%",img:"/assets/landing/lidia-kovalenko.jpg",skills:["Indie Film","Drama","Guitar"]},
+  {id:19,name:"Malik Jensen",age:22,gender:"Male",height:"6'0\"",pos:"center 18%",img:"/assets/landing/deck-malik-jensen.jpg",skills:["Music Video","Indie","Dance"]},
   {id:11,name:"Olivia Sterling",age:26,gender:"Female",height:"5'11\"",pos:"center 22%",img:"/assets/landing/olivia-sterling.jpg",skills:["Action","Commercial","Improv"]},
+  {id:3,name:"Alexander Dravik",age:28,gender:"Male",height:"6'0\"",pos:"center 38%",img:"/assets/landing/alexander-dravik-v2.jpg",skills:["Drama","Film & TV","Screen Acting"]},
+  {id:2,name:"Esteban Moreno",age:61,gender:"Male",height:"6'0\"",pos:"center 22%",img:"/assets/landing/esteban-moreno.jpg",skills:["Drama","Bilingual Spanish","Classical Guitar"]}
 ];
 // SLOW-MODE (2026-11-21): on a slow line the 12 deck photos (1.8 MB) starved everything else. Use 600px copies
 // (assets/landing/slow/, 0.5 MB in total); they look the same at card size.
