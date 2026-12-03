@@ -192,7 +192,7 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261203-170128"/>
+  <link rel="preload" as="script" href="/app.js?v=20261203-171057"/>
   <link rel="preload" as="image" href="/logos/warner.svg"/>
   <link rel="preload" as="image" href="/logos/universal.svg"/>
   <link rel="preload" as="image" href="/logos/disney.svg"/>
@@ -201,15 +201,15 @@
   <link rel="preload" as="image" href="/logos/marvel.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261203-170128 -->
-  <meta name="build-version" content="20261203-170128"/>
+  <!-- BUILD: 20261203-171057 -->
+  <meta name="build-version" content="20261203-171057"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261203-170128";
+        var B="20261203-171057";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -652,6 +652,7 @@
       }
       try{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}catch(e){}
       var csPenW=csFirst?csPenSetup():false;
+      window.__csPenOn=!!csPenW;
       var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
       var flashed=false,flashedAt=0;
       function csFlash(){ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash');
@@ -962,7 +963,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261203-170128"
+        "/app.js?v=20261203-171057"
       ];
       function step(){
         var it=STEPS.shift();
@@ -984,8 +985,11 @@
       try{noHold=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
       if(window.__CS_MEMBER_HOST)noHold=true;
       if(noHold||!document.getElementById('cs-intro')){once();return;}
-      requestAnimationFrame(function(){setTimeout(once,900);});
-      setTimeout(once,1600);   /* hidden tab: rAF never fires - boot anyway */
+      /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
+         first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
+      var hold=(window.__csV2&&window.__csPenOn)?1850:900;
+      requestAnimationFrame(function(){setTimeout(once,hold);});
+      setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
     })();
   </script>
   <!-- Castoria — the virtual assistant. Loaded lazily: it is a large, entirely
@@ -1004,7 +1008,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261203-170128';
+      s.src='/castoria.js?v=20261203-171057';
       s.async=true;
       document.body.appendChild(s);
     }

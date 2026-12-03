@@ -179,8 +179,11 @@ if not USE_BABEL_RUNTIME:
       try{noHold=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
       if(window.__CS_MEMBER_HOST)noHold=true;
       if(noHold||!document.getElementById('cs-intro')){once();return;}
-      requestAnimationFrame(function(){setTimeout(once,900);});
-      setTimeout(once,1600);   /* hidden tab: rAF never fires - boot anyway */
+      /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
+         first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
+      var hold=(window.__csV2&&window.__csPenOn)?1850:900;
+      requestAnimationFrame(function(){setTimeout(once,hold);});
+      setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
     })();
   </script>'''
     app_tag = BOOT_LOADER.replace("__APPSRC__", f"/app.js?v={BUILD_VERSION}")
@@ -850,6 +853,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       }}
       try{{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){{hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}}}catch(e){{}}
       var csPenW=csFirst?csPenSetup():false;
+      window.__csPenOn=!!csPenW;
       var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
       var flashed=false,flashedAt=0;
       function csFlash(){{ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash');
