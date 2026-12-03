@@ -289,7 +289,15 @@ const TRANSLATIONS = {
     'classes.filterAll':'All','classes.filterOnline':'Online','classes.filterInPerson':'In-Person',
     'classes.filterMorning':'Morning','classes.filterAfternoon':'Afternoon','classes.filterEvening':'Evening',
     'classes.selectedCredits':'Selected Credits','classes.featured':'Featured','classes.sale':'Sale',
-    'classes.with':'with','classes.enrollDesc':'Interested? Enrollment is handled directly by the teaching studio. Email us and we\'ll connect you with the instructor and confirm a seat.',
+    'classes.with':'with',
+    'classes.enrollNote':'Enrollment is handled directly by the teaching studio. We\'ll connect you with the instructor and confirm a seat.',
+    'classes.factTeacher':'Teacher','classes.factFormat':'Format','classes.factLocation':'Location','classes.online':'Online','classes.onlineClass':'Online class','classes.inPersonClass':'In-person class',
+    'classes.aboutInstructor':'About the instructor','classes.imdbCredits':'See {name}\u2019s full credits on IMDb',
+    'classes.howEnrolling':'How enrolling works','classes.step1':'Send a request','classes.step1d':'Tap Contact to Enroll and tell us which class you want.',
+    'classes.step2':'We introduce you','classes.step2d':'We pass your request to {name}\u2019s studio.','classes.step2dGeneric':'We pass your request to the teaching studio.',
+    'classes.step3':'Confirm your seat','classes.step3d':'The studio confirms your seat and the dates with you directly.',
+    'classes.moreClasses':'More classes','classes.seeAll':'See all classes',
+    'classes.enrollDesc':'Interested? Enrollment is handled directly by the teaching studio. Email us and we\'ll connect you with the instructor and confirm a seat.',
     'classes.heroTitle':'Training That Actually Moves Your Career.',
     'classes.heroDesc':'A curated directory of serious, working-actor classes — in New York and online. Taught by active casting directors, working VO actors, and veteran studio teachers. CastSlate does not run the classes directly; we vet the teachers and help students enroll.',
     // Pricing extended
@@ -541,7 +549,15 @@ const TRANSLATIONS = {
     'classes.filterAll':'Todos','classes.filterOnline':'En línea','classes.filterInPerson':'Presencial',
     'classes.filterMorning':'Mañana','classes.filterAfternoon':'Tarde','classes.filterEvening':'Noche',
     'classes.selectedCredits':'Créditos seleccionados','classes.featured':'Destacada','classes.sale':'Oferta',
-    'classes.with':'con','classes.enrollDesc':'¿Interesado? La inscripción se gestiona directamente con el estudio docente. Escríbenos y te conectaremos con el instructor para confirmar tu lugar.',
+    'classes.with':'con',
+    'classes.enrollNote':'La inscripción se gestiona directamente con el estudio docente. Te conectaremos con el instructor para confirmar tu lugar.',
+    'classes.factTeacher':'Profesor','classes.factFormat':'Formato','classes.factLocation':'Ubicación','classes.online':'En línea','classes.onlineClass':'Clase en línea','classes.inPersonClass':'Clase presencial',
+    'classes.aboutInstructor':'Sobre el instructor','classes.imdbCredits':'Ver todos los créditos de {name} en IMDb',
+    'classes.howEnrolling':'Cómo inscribirte','classes.step1':'Envía una solicitud','classes.step1d':'Toca Contactar para inscribirse y dinos qué clase quieres.',
+    'classes.step2':'Te presentamos','classes.step2d':'Enviamos tu solicitud al estudio de {name}.','classes.step2dGeneric':'Enviamos tu solicitud al estudio docente.',
+    'classes.step3':'Confirma tu lugar','classes.step3d':'El estudio confirma tu lugar y las fechas directamente contigo.',
+    'classes.moreClasses':'Más clases','classes.seeAll':'Ver todas las clases',
+    'classes.enrollDesc':'¿Interesado? La inscripción se gestiona directamente con el estudio docente. Escríbenos y te conectaremos con el instructor para confirmar tu lugar.',
     'classes.heroTitle':'Formación que realmente impulsa tu carrera.',
     'classes.heroDesc':'Un directorio curado de clases serias para actores en activo — en Nueva York y en línea. Impartidas por directores de casting activos, actores de doblaje en ejercicio y maestros veteranos de estudio. CastSlate no gestiona las clases directamente; evaluamos a los profesores y ayudamos a los estudiantes a inscribirse.',
     // Pricing extended
@@ -6986,6 +7002,69 @@ a.news-card{text-decoration:none;color:inherit;}
 html,body{overflow-x:hidden;overflow-x:clip;}
 .cls-detail-grid{display:grid;gap:24px;align-items:start;}
 .cls-credits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+/* Class page, shop style (owner 2026-12-03, modelled on Acting & Voice Studios): posters left, buy box right,
+   then description beside About the instructor + How enrolling works, then a More classes row. No boxes. */
+.cx-back{background:none !important;border:0 !important;padding:0 !important;font:600 14px 'DM Sans',sans-serif !important;color:#1A1A2E !important;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer;margin:0 0 22px;display:inline-block;}
+.cx-wrap{max-width:1120px;width:100%;margin:0 auto;text-align:left;}
+.cx-facts b{min-width:0;overflow-wrap:anywhere;}
+.cx-top{display:grid;grid-template-columns:1.2fr 1fr;gap:52px;align-items:start;}
+.cx-top.cx-nopics{grid-template-columns:1fr;max-width:640px;}
+.cx-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:0;}
+.cx-pics img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border-radius:8px;background:#E9E3D8;}
+.cx-pics.one{grid-template-columns:1fr;}.cx-pics.one img{aspect-ratio:3/2;border-radius:12px;}
+.cx-p{min-width:0;}
+.cx-k{font:700 12px/1.3 'DM Sans',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);margin:6px 0 14px;}
+.cx-p h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:38px;line-height:1.12;letter-spacing:-.01em;color:#1A1A2E;margin:0 0 10px;}
+.cx-by{font-size:17px;color:var(--t3);}.cx-by b{color:#1A1A2E;font-weight:600;}
+.cx-rule{height:1px;background:var(--bdr);margin:22px 0;}
+.cx-pr{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font:700 30px/1 'DM Sans',sans-serif;color:#1A1A2E;margin-bottom:20px;}
+.cx-pr s{font-size:18px;font-weight:500;color:var(--t3);}.cx-pr b.sale{color:#c0392b;}
+.cx-pr span{font-size:12px;font-weight:700;line-height:1.4;color:#854F0B;background:#FAEEDA;padding:4px 11px;border-radius:20px;border:1px solid #EFB867;}
+.cx-cta{width:100%;justify-content:center;display:flex !important;align-items:center;gap:8px;padding:15px 20px !important;font-size:15px !important;}
+.cx-note{font-size:13px;line-height:1.55;color:var(--t3);margin:12px 0 0;}
+.cx-facts{list-style:none;padding:0;margin:0;font-size:14px;color:var(--t2);}
+.cx-facts li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--bdr);}.cx-facts li:last-child{border-bottom:0;}
+.cx-facts b{color:#1A1A2E;font-weight:600;text-align:right;}
+.cx-two{display:grid;grid-template-columns:1.2fr 1fr;gap:52px;align-items:start;margin-top:40px;}
+.cx-two>*{min-width:0;}
+.cx-desc p{color:var(--t2);font-size:15px;line-height:1.75;margin:0;white-space:pre-line;}
+.cx-teach{border-top:1px solid var(--bdr);padding-top:28px;}
+.cx-lb{font:600 12px/1 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#1A1A2E;margin-bottom:14px;}
+.cx-teach img.cx-face{width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;margin-bottom:12px;}
+.cx-teach h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:28px;line-height:1.15;letter-spacing:-.01em;color:#1A1A2E;margin:0 0 14px;}
+.cx-teach p{font-size:15.5px;line-height:1.7;color:var(--t3);margin:0 0 18px;}
+.cx-imdb{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font:600 14px 'DM Sans',sans-serif;color:#1A1A2E;}
+.cx-imdb i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;background:#F5C518;color:#000;font-weight:800;font-size:13px;line-height:1;letter-spacing:-0.3px;padding:5px 7px;border-radius:4px;font-family:Arial,Helvetica,sans-serif;}
+.cx-imdb span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
+.cx-blk{border-top:1px solid var(--bdr);margin-top:34px;padding-top:28px;}
+.cx-blk .cx-lb{margin-bottom:18px;}
+.cx-steps{list-style:none;margin:0;padding:0;counter-reset:cxs;}
+.cx-steps li{counter-increment:cxs;display:grid;grid-template-columns:34px 1fr;gap:4px 12px;padding:0 0 16px;font-size:14.5px;line-height:1.55;color:var(--t3);}
+.cx-steps li::before{content:counter(cxs);grid-row:span 2;width:28px;height:28px;border-radius:50%;border:1px solid #1A1A2E;display:flex;align-items:center;justify-content:center;font:600 13px 'DM Sans',sans-serif;color:#1A1A2E;}
+.cx-steps b{color:#1A1A2E;font-weight:600;}
+.cx-more{max-width:1120px;margin:56px auto 0;border-top:1px solid var(--bdr);padding-top:34px;}
+.cx-hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:22px;}
+.cx-more h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:30px;color:#1A1A2E;margin:0;}
+.cx-all{background:none;border:0;padding:0;font:600 14px 'DM Sans',sans-serif;color:#1A1A2E;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer;white-space:nowrap;}
+.cx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.cx-row>button{display:block;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;min-width:0;}
+.cx-pic{display:grid;grid-template-columns:1fr 1fr;gap:4px;aspect-ratio:3/2;border-radius:10px;overflow:hidden;margin-bottom:14px;background:#E9E3D8;transition:opacity .2s;}
+.cx-pic.one{grid-template-columns:1fr;}.cx-row>button:hover .cx-pic{opacity:.9;}
+.cx-pic img{width:100%;height:100%;object-fit:cover;display:block;min-width:0;}
+.cx-bt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.cx-bt .t{font:600 17px/1.35 'DM Sans',sans-serif;color:#1A1A2E;margin-bottom:3px;}.cx-row>button:hover .t{text-decoration:underline;text-underline-offset:3px;}
+.cx-bt .w{font-size:14px;color:var(--t3);}.cx-bt .pr{font:700 17px 'DM Sans',sans-serif;color:#1A1A2E;white-space:nowrap;}
+@media (max-width:860px){
+  .cx-top,.cx-two{grid-template-columns:1fr;gap:28px;}
+  .cx-two{margin-top:32px;}
+  .cx-p h1{font-size:30px;}
+  .cx-pr{font-size:26px;}
+  .cx-row{grid-template-columns:1fr 1fr;gap:20px;}
+}
+@media (max-width:560px){
+  .cx-row{grid-template-columns:1fr;}
+  .cx-more h2{font-size:26px;}
+}
 .cls-slot-row{display:flex;align-items:center;gap:14px;padding:13px 18px;flex-wrap:wrap;}
 .cls-card-row{display:flex;align-items:stretch;border-radius:14px;overflow:hidden;cursor:pointer;margin-bottom:16px;position:relative;transition:box-shadow 0.15s,transform 0.1s;}
 /* Featured class card — soft amber pulse to draw the eye. */
@@ -12826,7 +12905,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     const hasLocation=!!(viewing.location_name||viewing.location_city_state||viewing.location_room||((isOnlineClass||viewing.online_note)&&viewing.online_note));
 
     return(<div className="page">
-      <button className="btn-s btn-sm mb-20" onClick={()=>{setViewing(null);setSessionFilter("all");setWeekOffset(0);window.scrollTo(0,0);}}>{t('classes.backToClasses')}</button>
+      <div className="cx-wrap"><button className="cx-back" onClick={()=>{setViewing(null);setSessionFilter("all");setWeekOffset(0);window.scrollTo(0,0);}}>{t('classes.backToClasses')}</button></div>
       {/* Complete Payment banner — shown when the user has an approved booking and the class has a price */}
       {myBookingRequest&&myBookingRequest.status==="approved"&&myBookingRequest.payment_status!=="paid"&&(viewing.price||viewing.sale_price)&&(
         <div style={{marginBottom:20,padding:20,background:"linear-gradient(135deg,rgba(26,107,66,0.10),rgba(30,128,80,0.05))",border:"1px solid rgba(26,107,66,0.30)",borderRadius:14,display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}}>
@@ -12849,99 +12928,75 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
         </div>
       )}
 
-      {/* ── Hero ── */}
-      <div style={{maxWidth:900,margin:"0 auto",marginBottom:36}}>
-        {hasHeroMedia?(
-          <div style={{position:"relative",borderRadius:16,overflow:"hidden",lineHeight:0,marginBottom:0}}>
-            <div className="cls-hero-inner" style={isNarrow?{height:300,position:"relative"}:{height:Math.round(Math.min(900,vpw-80)/2.25),position:"relative"}}>
-              <ClassPosterCollage posters={viewing.instructor_poster_urls} imageUrl={viewing.image_url} title={viewing.title} bg="#111322"/>
-              <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,rgba(10,12,24,0.9) 0%,rgba(10,12,24,0.35) 50%,rgba(10,12,24,0.05) 100%)",pointerEvents:"none"}}/>
-              <div className="cls-detail-hero" style={{position:"absolute",bottom:0,left:0,right:0,padding:isNarrow?"18px 16px":"28px 32px",lineHeight:"normal"}}>
-                {cm&&<div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"rgba(255,255,255,0.6)",marginBottom:8}}>{cm.name}</div>}
-                <h1 style={{fontWeight:800,fontSize:isNarrow?22:30,letterSpacing:"-0.6px",marginBottom:6,color:"#fff",lineHeight:isNarrow?1.15:1.2,textShadow:"0 1px 12px rgba(0,0,0,0.4)"}}>{viewing.title}</h1>
-                {viewing.instructor_name&&<div style={{color:"rgba(255,255,255,0.75)",fontSize:14,marginBottom:14}}>{t('classes.with')} {viewing.instructor_name}</div>}
-                <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-                  {hasSale?(
-                    <><span style={{fontSize:22,fontWeight:800,color:"#fff"}}>{viewing.sale_price}</span><span style={{fontSize:15,color:"rgba(255,255,255,0.45)",textDecoration:"line-through"}}>{viewing.price}</span></>
-                  ):(
-                    viewing.price&&<span style={{fontSize:22,fontWeight:800,color:"#fff"}}>{viewing.price}</span>
-                  )}
-                  {viewing.level&&<span style={{fontSize:12,padding:"3px 10px",borderRadius:20,background:"rgba(255,255,255,0.18)",color:"rgba(255,255,255,0.9)",border:"1px solid rgba(255,255,255,0.28)",fontWeight:600}}>{viewing.level}</span>}
-                  {clsSlots.length>0&&<button className="btn-p btn-sm" style={{marginLeft:4}} onClick={()=>document.getElementById("sessions-section")?.scrollIntoView({behavior:"smooth"})}>{t('classes.browseDown')}</button>}
-                </div>
+      {/* ── Shop-style class page (owner 2026-12-03, modelled on Acting & Voice Studios) ──
+          Posters left (shown once, nothing over them), buy box right with ONE call to action,
+          then the description beside About the instructor + How enrolling works. No boxes. */}
+      {(()=>{
+        const posters=(Array.isArray(viewing.instructor_poster_urls)?viewing.instructor_poster_urls:[]).map(p=>p&&(p.url||p)).filter(Boolean);
+        const pics=posters.length?posters:(viewing.image_url?[viewing.image_url]:[]);
+        const onePic=pics.length===1;
+        const kicker=[isOnlineClass?t('classes.onlineClass'):t('classes.inPersonClass'),cm&&cm.name].filter(Boolean).join(" · ");
+        const where=isOnlineClass?t('classes.online'):(viewing.location_name||viewing.location_city_state||"");
+        const facts=[[t('classes.factTeacher'),viewing.instructor_name],[t('classes.factFormat'),viewing.format],[t('classes.factLocation'),where]].filter(f=>f[1]);
+        const first=(viewing.instructor_name||"").replace(/^(Dr\.|Coach|Prof\.)\s+/,"").split(" ")[0];
+        const desc=viewing.full_description||viewing.short_description;
+        const enroll=clsSlots.length===0;
+        return(<div className="cx-wrap">
+          <div className={"cx-top"+(pics.length?"":" cx-nopics")}>
+            {pics.length>0&&(
+              <div className={"cx-pics"+(onePic?" one":"")}>
+                {pics.map((u,i)=><CsImg key={u+"-"+i} src={u} w={onePic?1100:600} q={82} eager={i<3} alt={onePic?viewing.title:`${viewing.instructor_name||viewing.title} credit ${i+1}`}/>)}
               </div>
-            </div>
-          </div>
-        ):(
-          <div className="cls-detail-no-media" style={{background:"var(--s2)",border:"1px solid var(--bdr)",borderRadius:16,padding:isNarrow?"24px 16px":"36px 32px",marginBottom:0}}>
-            {cm&&<div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"var(--acc)",marginBottom:8}}>{cm.name}</div>}
-            <h1 style={{fontWeight:800,fontSize:30,letterSpacing:"-0.8px",marginBottom:6,lineHeight:1.2}}>{viewing.title}</h1>
-            {viewing.instructor_name&&<div style={{color:"var(--t2)",fontSize:14,marginBottom:14}}>{t('classes.with')} {viewing.instructor_name}</div>}
-            <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-              {hasSale?(
-                <><span style={{fontSize:22,fontWeight:800,color:"var(--acc)"}}>{viewing.sale_price}</span><span style={{fontSize:15,color:"var(--t3)",textDecoration:"line-through"}}>{viewing.price}</span></>
+            )}
+            <div className="cx-p">
+              {kicker&&<div className="cx-k">{kicker}</div>}
+              <h1>{viewing.title}</h1>
+              {viewing.instructor_name&&<div className="cx-by">{t('classes.with')} <b>{viewing.instructor_name}</b></div>}
+              <div className="cx-rule"/>
+              <div className="cx-pr">
+                {hasSale?(<><b className="sale">{viewing.sale_price}</b><s>{viewing.price}</s></>):(viewing.price&&<b>{viewing.price}</b>)}
+                {viewing.level&&<span>{viewing.level}</span>}
+              </div>
+              {enroll?(
+                <button className="btn-p cx-cta" onClick={()=>onNavigate("contact")}>{withTri(t('classes.contactToEnroll'))}</button>
               ):(
-                viewing.price&&<span style={{fontSize:22,fontWeight:800}}>{viewing.price}</span>
+                <button className="btn-p cx-cta" onClick={()=>document.getElementById("sessions-section")?.scrollIntoView({behavior:"smooth"})}>{t('classes.browseDown')}</button>
               )}
-              {clsSlots.length>0&&<button className="btn-p btn-sm" onClick={()=>document.getElementById("sessions-section")?.scrollIntoView({behavior:"smooth"})}>{t('classes.browseDown')}</button>}
+              {enroll&&<p className="cx-note">{t('classes.enrollNote')}</p>}
+              {facts.length>0&&(<>
+                <div className="cx-rule"/>
+                <ul className="cx-facts">{facts.map(f=><li key={f[0]}><span>{f[0]}</span><b>{f[1]}</b></li>)}</ul>
+              </>)}
             </div>
           </div>
-        )}
-
-        {/* Description + Instructor sidebar */}
-        <div className="cls-detail-grid" style={{gridTemplateColumns:isMobile?"1fr":((viewing.instructor_name||hasLocation)?"1fr 260px":"1fr"),marginTop:28}}>
-          <div>
-            {(viewing.full_description||viewing.short_description)&&<p style={{color:"var(--t2)",fontSize:15,lineHeight:1.75,margin:0,whiteSpace:"pre-line"}}>{viewing.full_description||viewing.short_description}</p>}
-          </div>
-          {(viewing.instructor_name||hasLocation)&&(
-            <div style={{display:"flex",flexDirection:"column",gap:16}}>
-              {viewing.instructor_name&&(
-              <div className="card" style={{padding:20}}>
-                <div style={{fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:1,color:"var(--t3)",marginBottom:12}}>{t('classes.instructor')}</div>
-                {viewing.instructor_photo_url&&<img src={viewing.instructor_photo_url} alt={viewing.instructor_name} style={{width:52,height:52,borderRadius:"50%",objectFit:"cover",marginBottom:10,display:"block"}}/>}
-                <div style={{fontWeight:700,fontSize:14,marginBottom:4}}>{viewing.instructor_name}</div>
-                {viewing.instructor_bio&&<div style={{color:"var(--t2)",fontSize:12,lineHeight:1.55,marginBottom:8}}>{viewing.instructor_bio}</div>}
-                {viewing.instructor_imdb&&<a href={viewing.instructor_imdb} target="_blank" rel="noopener noreferrer" aria-label={`${viewing.instructor_name} on IMDb`} title="View IMDb profile" style={{display:"inline-flex",alignItems:"center",gap:7,textDecoration:"none",marginTop:2}}><span style={{display:"inline-flex",alignItems:"center",justifyContent:"center",background:"#F5C518",color:"#000000",fontWeight:800,fontSize:13,lineHeight:1,letterSpacing:-0.3,padding:"5px 7px",borderRadius:4,fontFamily:"Arial,Helvetica,sans-serif"}}>IMDb</span><span style={{color:"var(--t2)",fontSize:12,fontWeight:600}}>profile →</span></a>}
-              </div>
-              )}
-              {/* Location card — surfaces the venue/address admins set under Manager Mode →
-                  Classes. Sits directly under the instructor bio in the sidebar. */}
-              {hasLocation&&(
-              <div className="card" style={{padding:20}}>
-                <div style={{fontSize:10,fontWeight:800,textTransform:"uppercase",letterSpacing:1,color:"var(--t3)",marginBottom:12}}>{isOnlineClass?"Where · Online":"Location"}</div>
-                {isOnlineClass?(
-                  <>
-                    <div style={{display:"flex",alignItems:"center",gap:7,fontWeight:700,fontSize:14,marginBottom:viewing.online_note?6:0}}><span aria-hidden="true"><Ico n="device-laptop" s={22}/></span>Online class</div>
-                    {viewing.online_note&&<div style={{color:"var(--t2)",fontSize:12,lineHeight:1.55}}>{viewing.online_note}</div>}
-                  </>
-                ):(
-                  <>
-                    {viewing.location_name&&<div style={{display:"flex",alignItems:"flex-start",gap:7,fontWeight:700,fontSize:14,marginBottom:6,lineHeight:1.4}}><span aria-hidden="true" style={{marginTop:1}}><Ico n="map-pin" s={22}/></span><span>{viewing.location_name}</span></div>}
-                    {viewing.location_city_state&&<div style={{color:"var(--t2)",fontSize:12,lineHeight:1.5,marginLeft:viewing.location_name?20:0}}>{viewing.location_city_state}</div>}
-                    {viewing.location_room&&<div style={{color:"var(--t3)",fontSize:12,lineHeight:1.5,marginTop:6,marginLeft:viewing.location_name?20:0}}>{viewing.location_room}</div>}
-                    {viewing.online_note&&<div style={{color:"var(--t2)",fontSize:12,lineHeight:1.55,marginTop:8}}>{viewing.online_note}</div>}
-                  </>
+          {(desc||viewing.instructor_name||enroll)&&(
+            <div className="cx-two">
+              <div className="cx-desc">{desc&&<p>{desc}</p>}</div>
+              <div>
+                {viewing.instructor_name&&(
+                  <section className="cx-teach">
+                    <div className="cx-lb">{t('classes.aboutInstructor')}</div>
+                    {viewing.instructor_photo_url&&<img className="cx-face" src={viewing.instructor_photo_url} alt={viewing.instructor_name}/>}
+                    <h2>{viewing.instructor_name}</h2>
+                    {viewing.instructor_bio&&<p>{viewing.instructor_bio}</p>}
+                    {viewing.instructor_imdb&&<a className="cx-imdb" href={viewing.instructor_imdb} target="_blank" rel="noopener noreferrer"><i>IMDb</i><span>{t('classes.imdbCredits').replace('{name}',first||viewing.instructor_name)}</span></a>}
+                  </section>
+                )}
+                {enroll&&(
+                  <section className={viewing.instructor_name?"cx-blk":"cx-teach"}>
+                    <div className="cx-lb">{t('classes.howEnrolling')}</div>
+                    <ol className="cx-steps">
+                      <li><b>{t('classes.step1')}</b><span>{t('classes.step1d')}</span></li>
+                      <li><b>{t('classes.step2')}</b><span>{first?t('classes.step2d').replace('{name}',first):t('classes.step2dGeneric')}</span></li>
+                      <li><b>{t('classes.step3')}</b><span>{t('classes.step3d')}</span></li>
+                    </ol>
+                  </section>
                 )}
               </div>
-              )}
             </div>
           )}
-        </div>
-
-        {/* Selected Instructor Credits */}
-        {Array.isArray(viewing.instructor_poster_urls)&&viewing.instructor_poster_urls.length>0&&(
-          <div style={{marginTop:32}}>
-            <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"var(--t3)",marginBottom:14}}>{t('classes.selectedCredits')}</div>
-            <div className="cls-credits-grid" style={{gridTemplateColumns:isMobile?"repeat(2,1fr)":"repeat(3,1fr)"}}>
-              {viewing.instructor_poster_urls.map((p,i)=>(
-                <div key={i} style={{borderRadius:10,overflow:"hidden",lineHeight:0,boxShadow:"0 4px 16px rgba(0,0,0,0.15)"}}>
-                  <img src={sbImg(p.url||p,800,82)} alt={`Credit ${i+1}`} loading="lazy" decoding="async" style={{width:"100%",aspectRatio:"2/3",objectFit:"cover",display:"block"}}/>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+        </div>);
+      })()}
 
       {/* ── Available Sessions ── */}
       {clsSlots.length>0&&(
@@ -13095,14 +13150,33 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
         </div>
       )}
 
-      {clsSlots.length===0&&(
-        <div style={{maxWidth:900,margin:"0 auto",paddingBottom:40}}>
-          <div style={{padding:24,background:"var(--s2)",borderRadius:12,border:"1px solid var(--bdr)"}}>
-            <p style={{fontSize:14,color:"var(--t2)",lineHeight:1.65,marginBottom:12}}>{t('classes.enrollDesc')}</p>
-            <button className="btn-p" onClick={()=>onNavigate("contact")}>{withTri(t('classes.contactToEnroll'))}</button>
+      {/* No second "Contact to Enroll" box down here: the buy box button is the only one (owner 2026-12-03).
+          Instead the page ends on a row of other classes, the way shop pages keep selling to the end. */}
+      {(()=>{
+        const others=classes.filter(c=>c.id!==viewing.id).slice(0,3);
+        if(!others.length)return null;
+        const open=c=>{setViewing(c);setSessionFilter("all");setWeekOffset(0);window.scrollTo(0,0);};
+        return(<section className="cx-more">
+          <div className="cx-hd">
+            <h2>{t('classes.moreClasses')}</h2>
+            <button className="cx-all" onClick={()=>{setViewing(null);setSessionFilter("all");setWeekOffset(0);window.scrollTo(0,0);}}>{withTri(t('classes.seeAll'))}</button>
           </div>
-        </div>
-      )}
+          <div className="cx-row">
+            {others.map(c=>{
+              const ps=(Array.isArray(c.instructor_poster_urls)?c.instructor_poster_urls:[]).map(p=>p&&(p.url||p)).filter(Boolean);
+              const im=ps.length?ps.slice(0,2):(c.image_url?[c.image_url]:[]);
+              const sale=c.sale_price&&c.price&&c.sale_price!==c.price;
+              return(<button key={c.id} onClick={()=>open(c)}>
+                <div className={"cx-pic"+(im.length>1?"":" one")}>{im.map((u,i)=><CsImg key={i} src={u} w={im.length>1?400:700} q={78} alt=""/>)}</div>
+                <div className="cx-bt">
+                  <div><div className="t">{c.title}</div>{c.instructor_name&&<div className="w">{t('classes.with')} {c.instructor_name}</div>}</div>
+                  {(sale?c.sale_price:c.price)&&<div className="pr">{sale?c.sale_price:c.price}</div>}
+                </div>
+              </button>);
+            })}
+          </div>
+        </section>);
+      })()}
 
       {bookingTarget&&<BookingRequestModal target={bookingTarget} myProfile={myProfile} session={session} onClose={()=>setBookingTarget(null)} onSubmitted={()=>setBookingTarget(null)}/>}
       <div className="page-foot-gap" aria-hidden="true"/>
@@ -13135,7 +13209,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
       >
         {/* Image / Collage */}
         <div className="cls-card-img">
-          <ClassPosterCollage posters={cls.instructor_poster_urls} imageUrl={cls.image_url} title={cls.title} variant="card" bg="#111322"/>
+          <ClassPosterCollage posters={Array.isArray(cls.instructor_poster_urls)?cls.instructor_poster_urls.slice(0,3):cls.instructor_poster_urls} imageUrl={cls.image_url} title={cls.title} variant="card" bg="#111322"/>
           {hasSale&&(
             <div style={{position:"absolute",bottom:10,left:10,background:"#e74c3c",color:"#fff",fontSize:10,fontWeight:800,letterSpacing:0.6,padding:"3px 8px",borderRadius:20,lineHeight:1.4}}>{t('classes.sale')}</div>
           )}
@@ -13165,7 +13239,6 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
           <div style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:12,color:"var(--t2)",marginTop:"auto"}}>
             {cls.instructor_name&&<span><Ico n="user" s={22}/> {cls.instructor_name}</span>}
             {cls.format&&<span><Ico n="map-pin" s={22}/> {cls.format.split(" · ")[0]}</span>}
-            {cm&&!displayDate&&<span style={{color:"var(--acc)",fontWeight:600}}>{cm.name}</span>}
           </div>
         </div>
 
@@ -13174,10 +13247,6 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
           <button className="btn-teal btn-sm" style={{whiteSpace:"nowrap"}}
             onClick={e=>{e.stopPropagation();setViewing(cls);window.scrollTo(0,0);}}>
             {t('classes.viewClass')}
-          </button>
-          <button className="btn-s btn-sm" style={{whiteSpace:"nowrap"}}
-            onClick={e=>{e.stopPropagation();setViewing(cls);window.scrollTo(0,0);}}>
-            {withTri(t('classes.quickView'))}
           </button>
         </div>
       </div>
