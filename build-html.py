@@ -757,7 +757,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         var csC=navigator.connection,csConnSlow=false;
         try{{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}}catch(e){{}}
         var csKbps=function(re){{var best=0;try{{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){{if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){{var k=e.transferSize*8/ms;if(k>best)best=k;}}}});}}catch(e){{}}return best;}};
-        var csGo=function(){{if(window.__csV2&&!window.__CS_INTRO_DONE){{window.addEventListener("cs:intro-done",function(){{csGo();}});return;}}if(v.getAttribute("src"))return;v.src=pick();try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
+           from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
+           pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
+        var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         window.__csMoonGoLite=function(){{var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
         var csDecide=function(){{
@@ -861,13 +864,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       window.__csPenOn=!!csPenW;
       var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
       var flashed=false,flashedAt=0;
-      function csFlash(){{ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash');
+      function csFlash(){{ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash'); window.__csTurned=true; try{{window.dispatchEvent(new Event('cs:turn'));}}catch(e){{}}
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
         setTimeout(function(){{ if(appReady())goWhenQuiet(V2?flashedAt+850:Date.now()+300); }},550); }}  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       var V2=!!window.__csV2,TD=820+EXTRA,readyAt=0;
       if(V2){{ /* test link: any video that starts behind the curtain waits until it has fallen */
-        var held=[],onp=function(e){{var t=e.target;if(window.__CS_INTRO_DONE||!t||t.tagName!=='VIDEO')return;try{{t.pause();}}catch(_){{}}if(held.indexOf(t)<0)held.push(t);}};
+        var held=[],onp=function(e){{var t=e.target;if(window.__CS_INTRO_DONE||!t||t.tagName!=='VIDEO'||t===window.__csMoonVid)return;try{{t.pause();}}catch(_){{}}if(held.indexOf(t)<0)held.push(t);}};
         document.addEventListener('play',onp,true);
         window.addEventListener('cs:intro-done',function(){{document.removeEventListener('play',onp,true);held.forEach(function(v){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(_){{}}}});}});
       }}
