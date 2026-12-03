@@ -7058,6 +7058,40 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .cx-bt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
 .cx-bt .t{font:600 17px/1.35 'DM Sans',sans-serif;color:#1A1A2E;margin-bottom:3px;}.cx-row>button:hover .t{text-decoration:underline;text-underline-offset:3px;}
 .cx-bt .w{font-size:14px;color:var(--t3);}.cx-bt .pr{font:700 17px 'DM Sans',sans-serif;color:#1A1A2E;white-space:nowrap;}
+/* Class LIST as shop tiles (owner 2026-12-03, option A): featured class as one wide tile, the rest two across. */
+.cl-box{max-width:1120px;margin:0 auto;}
+.cl-feat{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;cursor:pointer;margin:6px 0 8px;}
+.cl-feat+.cl-feat{margin-top:40px;}
+.cl-feat .cl-fp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:0;}
+.cl-feat .cl-fp img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:block;background:#E9E3D8;}
+.cl-feat .cl-fp.one{grid-template-columns:1fr;}.cl-feat .cl-fp.one img{aspect-ratio:3/2;border-radius:12px;}
+.cl-feat>div{min-width:0;}
+.cl-k{font:700 12px/1.3 'DM Sans',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);margin:0 0 12px;}
+.cl-feat h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:34px;line-height:1.14;letter-spacing:-.01em;color:#1A1A2E;margin:0 0 10px;}
+.cl-feat:hover h2,.cl-t:hover h3{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;}
+.cl-by{font-size:16px;color:var(--t3);}.cl-by b{color:#1A1A2E;font-weight:600;}
+.cl-d{font-size:15px;line-height:1.65;color:var(--t2);margin:16px 0 20px;}
+.cl-pr{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font:700 22px/1 'DM Sans',sans-serif;color:#1A1A2E;}
+.cl-pr s{font-size:15px;font-weight:500;color:var(--t3);}.cl-pr b.sale{color:#c0392b;}
+.cl-pr span{font-size:12px;font-weight:700;line-height:1.4;color:#854F0B;background:#FAEEDA;padding:3px 10px;border-radius:20px;border:1px solid #EFB867;}
+.cl-feat .btn-p{margin-top:22px;}
+.cl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:48px 32px;}
+.cl-t{cursor:pointer;min-width:0;}
+.cl-pic{display:grid;grid-template-columns:1fr 1fr;gap:4px;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#E9E3D8;margin-bottom:16px;transition:opacity .2s;}
+.cl-pic.one{grid-template-columns:1fr;}.cl-t:hover .cl-pic{opacity:.92;}
+.cl-pic img{width:100%;height:100%;object-fit:cover;display:block;min-width:0;}
+.cl-t .cl-k{font-size:11px;margin-bottom:8px;}
+.cl-t h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:26px;line-height:1.2;color:#1A1A2E;margin:0 0 6px;}
+.cl-t .cl-by{font-size:14.5px;}
+.cl-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;}
+.cl-foot .cl-pr{font-size:17px;}
+.cl-go{font:600 14px 'DM Sans',sans-serif;color:#1A1A2E;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;white-space:nowrap;}
+@media (max-width:860px){
+  .cl-feat{grid-template-columns:1fr;gap:22px;}
+  .cl-feat h2{font-size:28px;}
+  .cl-grid{grid-template-columns:1fr;gap:40px;}
+  .cl-t h3{font-size:24px;}
+}
 @media (max-width:860px){
   .cx-top,.cx-two{grid-template-columns:1fr;gap:28px;}
   .cx-two{margin-top:32px;}
@@ -13259,6 +13293,48 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     );
   };
 
+  // Shop-style tiles (owner 2026-12-03, option A). The whole tile opens the class.
+  const tileBits=(cls)=>{
+    const ps=(Array.isArray(cls.instructor_poster_urls)?cls.instructor_poster_urls:[]).map(p=>p&&(p.url||p)).filter(Boolean);
+    const pics=ps.length?ps:(cls.image_url?[cls.image_url]:[]);
+    const clsSlots=slots[cls.id]||[];
+    const next=clsSlots.length>0?upcomingDates(clsSlots[0].day_of_week,1)[0]:null;
+    const displayDate=cls.start_date||(next?next.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):null);
+    const kicker=[cls.format?cls.format.split(" · ")[0]:"",displayDate?`${t('classes.starts')} ${displayDate}`:""].filter(Boolean).join(" · ");
+    const sale=cls.sale_price&&cls.price&&cls.sale_price!==cls.price;
+    const price=(cls.price||cls.sale_price)&&(<div className="cl-pr">
+      {sale?(<><b className="sale">{cls.sale_price}</b><s>{cls.price}</s></>):<b>{cls.price}</b>}
+      {cls.level&&<span>{cls.level}</span>}
+    </div>);
+    const open=()=>{setViewing(cls);window.scrollTo(0,0);};
+    const key=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
+    return{pics,kicker,price,open,key};
+  };
+  const renderFeaturedTile=(cls)=>{
+    const b=tileBits(cls);const one=b.pics.length===1;
+    return(<div key={cls.id} className="cl-feat" role="link" tabIndex={0} onClick={b.open} onKeyDown={b.key}>
+      {b.pics.length>0&&<div className={"cl-fp"+(one?" one":"")}>{b.pics.slice(0,one?1:3).map((u,i)=><CsImg key={i} src={u} w={one?1000:500} q={80} eager={true} alt=""/>)}</div>}
+      <div>
+        <div className="cl-k">{[b.kicker,"Featured"].filter(Boolean).join(" · ")}</div>
+        <h2>{cls.title}</h2>
+        {cls.instructor_name&&<div className="cl-by">{t('classes.with')} <b>{cls.instructor_name}</b></div>}
+        {cls.short_description&&<p className="cl-d">{cls.short_description}</p>}
+        {b.price}
+        <button className="btn-p" tabIndex={-1} onClick={e=>{e.stopPropagation();b.open();}}>{withTri(t('classes.viewClass'))}</button>
+      </div>
+    </div>);
+  };
+  const renderClassTile=(cls)=>{
+    const b=tileBits(cls);const im=b.pics.length>1?b.pics.slice(0,2):b.pics.slice(0,1);
+    return(<div key={cls.id} className="cl-t" role="link" tabIndex={0} onClick={b.open} onKeyDown={b.key}>
+      <div className={"cl-pic"+(im.length>1?"":" one")}>{im.map((u,i)=><CsImg key={i} src={u} w={im.length>1?500:900} q={78} alt=""/>)}</div>
+      {b.kicker&&<div className="cl-k">{b.kicker}</div>}
+      <h3>{cls.title}</h3>
+      {cls.instructor_name&&<div className="cl-by">{t('classes.with')} <b>{cls.instructor_name}</b></div>}
+      <div className="cl-foot">{b.price||<span/>}<span className="cl-go">{withTri(t('classes.viewClass'))}</span></div>
+    </div>);
+  };
+
   return(<div className="page">
     <div className="info-hero">
       <div className="section-label">{t('classes.title')}</div>
@@ -13267,7 +13343,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     </div>
     <div style={{marginBottom:40}}/>
 
-    <div style={{maxWidth:900,margin:"0 auto"}}>
+    <div className="cl-box">
       {/* Featured classes */}
       {featured.length>0&&filter==="all"&&(
         <div style={{marginBottom:32}}>
@@ -13275,7 +13351,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
             <div style={{fontSize:12,fontWeight:800,textTransform:"uppercase",letterSpacing:1,color:"var(--acc)"}}>Featured Classes</div>
             <div style={{flex:1,height:1,background:"var(--bdr)"}}/>
           </div>
-          {featured.map(renderClassRow)}
+          {featured.map(renderFeaturedTile)}
         </div>
       )}
 
@@ -13288,12 +13364,12 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
               <div style={{flex:1,height:1,background:"var(--bdr)"}}/>
             </div>
           )}
-          {regular.map(renderClassRow)}
+          <div className="cl-grid">{regular.map(renderClassTile)}</div>
         </div>
       )}
 
       {/* When filtering by category, show all matching (featured + regular) */}
-      {filter!=="all"&&visible.map(renderClassRow)}
+      {filter!=="all"&&<div className="cl-grid">{visible.map(renderClassTile)}</div>}
     </div>
 
     {visible.length===0&&<p style={{textAlign:"center",color:"var(--t3)",marginTop:40}}>No classes in this category yet — new cohorts are added each month.</p>}
