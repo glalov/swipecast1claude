@@ -7011,7 +7011,11 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .cx-top.cx-nopics{grid-template-columns:1fr;max-width:640px;}
 .cx-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-width:0;}
 .cx-pics img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;border-radius:8px;background:#E9E3D8;}
-.cx-pics.one{grid-template-columns:1fr;}.cx-pics.one img{aspect-ratio:3/2;border-radius:12px;}
+.cx-top{align-items:stretch;}.cx-p{align-self:start;}
+/* One photo (no posters): fill the full height of the buy box beside it, so no gap opens under it. */
+.cx-pics.one{grid-template-columns:1fr;position:relative;min-height:380px;}
+.cx-pics.one img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:12px;}
+@media (max-width:860px){.cx-pics.one{min-height:0;}.cx-pics.one img{position:static;height:auto;aspect-ratio:3/2;}}
 .cx-p{min-width:0;}
 .cx-k{font:700 12px/1.3 'DM Sans',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);margin:6px 0 14px;}
 .cx-p h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:38px;line-height:1.12;letter-spacing:-.01em;color:#1A1A2E;margin:0 0 10px;}
@@ -12782,6 +12786,8 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
         return new Date(a.created_at)-new Date(b.created_at);
       });
       setClasses(cls);_classesCache=cls;
+      // A class opened from the cached list keeps showing that old copy; swap in the fresh row.
+      setViewing(v=>v?(cls.find(c=>c.id===v.id)||v):v);
       // Deep-link: open a specific class directly (e.g. from recommendation card)
       if(openClassId){
         const target=cls.find(c=>c.id===openClassId);
