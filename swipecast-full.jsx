@@ -31348,7 +31348,7 @@ const LANDING_SWIPE_DEMO=[
   // the deck had almost no smiles). Zara's files are kept in assets/landing. Moved to card 10 (after Valeria, ex-Marisol)
   // so he is not right after Malik. jordan-ellis-deck.jpg = 600x750 head-and-shoulders crop matching the deck
   // (new file name on purpose: an earlier tight About-card crop used jordan-ellis.jpg and browsers cache a day).
-  {id:13,name:"Jordan Ellis",age:29,gender:"Male",height:"5'11\"",pos:"center 20%",img:"/assets/landing/jordan-ellis-deck.jpg",skills:["Commercial","Comedy","Improv"]},
+  {id:13,name:"Marcus Bell",age:27,gender:"Male",height:"6'1\"",pos:"center 75%",img:"/assets/landing/marcus-bell.jpg",skills:["Commercial","Comedy","Improv"]},
   {id:2,name:"Esteban Moreno",age:61,gender:"Male",height:"6'0\"",pos:"center 22%",img:"/assets/landing/esteban-moreno.jpg",skills:["Drama","Bilingual Spanish","Classical Guitar"]},
   {id:11,name:"Olivia Sterling",age:26,gender:"Female",height:"5'11\"",pos:"center 22%",img:"/assets/landing/olivia-sterling.jpg",skills:["Action","Commercial","Improv"]},
 ];
