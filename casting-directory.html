@@ -191,7 +191,7 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261203-002459"/>
+  <link rel="preload" as="script" href="/app.js?v=20261203-013907"/>
   <link rel="preload" as="image" href="/logos/netflix.svg"/>
   <link rel="preload" as="image" href="/logos/hbo.svg"/>
   <link rel="preload" as="image" href="/logos/appletv.svg"/>
@@ -203,15 +203,15 @@
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261203-002459 -->
-  <meta name="build-version" content="20261203-002459"/>
+  <!-- BUILD: 20261203-013907 -->
+  <meta name="build-version" content="20261203-013907"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261203-002459";
+        var B="20261203-013907";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -422,6 +422,10 @@
     #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}
+    /* 2026-12-02 (owner, after barrymorgenstein.com): one faint full-screen strobe (10%) the moment the logo turns white. Opacity only, so it stays on the compositor. First visit (pen) only. */
+    #cs-intro .cs-camflash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;pointer-events:none;opacity:0;background:#fff;}
+    #cs-intro.cs-pen.cs-ready .cs-camflash{will-change:opacity;-webkit-animation:cs-camflash .55s ease-out 1.70s forwards;animation:cs-camflash .55s ease-out 1.70s forwards;}
+    @-webkit-keyframes cs-camflash{0%{opacity:0;}7%{opacity:.10;}100%{opacity:0;}}@keyframes cs-camflash{0%{opacity:0;}7%{opacity:.10;}100%{opacity:0;}}
     @-webkit-keyframes cs-halo-in{from{opacity:0;}to{opacity:.4;}}@keyframes cs-halo-in{from{opacity:0;}to{opacity:.4;}}
     @-webkit-keyframes cs-halo-out{from{opacity:.4;}to{opacity:0;}}@keyframes cs-halo-out{from{opacity:.4;}to{opacity:0;}}
     @-webkit-keyframes cs-bhalo-in{from{opacity:0;}to{opacity:.2;}}@keyframes cs-bhalo-in{from{opacity:0;}to{opacity:.2;}}
@@ -566,7 +570,7 @@
        away top-down (no fade, no movement) while revealing the site (~4.0s). The whole
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
-    <div id="cs-intro-bg">
+    <div id="cs-intro-bg"><span class="cs-camflash"></span>
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
           <span class="cs-box-halo"></span><div class="cs-intro-box"><span class="cs-draw-bg"></span><svg class="cs-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="74" height="74" style="display:block;width:100%;height:100%"><path d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z" fill="#0A0A0A"/></svg><span class="cs-dh l"><i></i></span><span class="cs-dh r"><i></i></span><span class="cs-de t"></span><span class="cs-de rr"></span><span class="cs-de b"></span><span class="cs-de ll"></span><svg class="cs-draw-rect" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect x=".35" y=".35" width="31.3" height="31.3" rx="6.6"/></svg><svg class="cs-draw-ol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M4,16 L12,9 L12,12 L16,12"/><path d="M4,16 L12,23 L12,20 L16,20"/><path d="M28,16 L20,9 L20,12 L16,12"/><path d="M28,16 L20,23 L20,20 L16,20"/></svg></div>
@@ -942,7 +946,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261203-002459"
+        "/app.js?v=20261203-013907"
       ];
       function step(){
         var it=STEPS.shift();
@@ -984,7 +988,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261203-002459';
+      s.src='/castoria.js?v=20261203-013907';
       s.async=true;
       document.body.appendChild(s);
     }

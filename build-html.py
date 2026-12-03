@@ -618,6 +618,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}}
+    /* 2026-12-02 (owner, after barrymorgenstein.com): one faint full-screen strobe (10%) the moment the logo turns white. Opacity only, so it stays on the compositor. First visit (pen) only. */
+    #cs-intro .cs-camflash{{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;pointer-events:none;opacity:0;background:#fff;}}
+    #cs-intro.cs-pen.cs-ready .cs-camflash{{will-change:opacity;-webkit-animation:cs-camflash .55s ease-out 1.70s forwards;animation:cs-camflash .55s ease-out 1.70s forwards;}}
+    @-webkit-keyframes cs-camflash{{0%{{opacity:0;}}7%{{opacity:.10;}}100%{{opacity:0;}}}}@keyframes cs-camflash{{0%{{opacity:0;}}7%{{opacity:.10;}}100%{{opacity:0;}}}}
     @-webkit-keyframes cs-halo-in{{from{{opacity:0;}}to{{opacity:.4;}}}}@keyframes cs-halo-in{{from{{opacity:0;}}to{{opacity:.4;}}}}
     @-webkit-keyframes cs-halo-out{{from{{opacity:.4;}}to{{opacity:0;}}}}@keyframes cs-halo-out{{from{{opacity:.4;}}to{{opacity:0;}}}}
     @-webkit-keyframes cs-bhalo-in{{from{{opacity:0;}}to{{opacity:.2;}}}}@keyframes cs-bhalo-in{{from{{opacity:0;}}to{{opacity:.2;}}}}
@@ -762,7 +766,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        away top-down (no fade, no movement) while revealing the site (~4.0s). The whole
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
-    <div id="cs-intro-bg">
+    <div id="cs-intro-bg"><span class="cs-camflash"></span>
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
           <span class="cs-box-halo"></span><div class="cs-intro-box"><span class="cs-draw-bg"></span><svg class="cs-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="74" height="74" style="display:block;width:100%;height:100%"><path d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z" fill="#0A0A0A"/></svg><span class="cs-dh l"><i></i></span><span class="cs-dh r"><i></i></span><span class="cs-de t"></span><span class="cs-de rr"></span><span class="cs-de b"></span><span class="cs-de ll"></span><svg class="cs-draw-rect" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><rect x=".35" y=".35" width="31.3" height="31.3" rx="6.6"/></svg><svg class="cs-draw-ol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><path d="M4,16 L12,9 L12,12 L16,12"/><path d="M4,16 L12,23 L12,20 L16,20"/><path d="M28,16 L20,9 L20,12 L16,12"/><path d="M28,16 L20,23 L20,20 L16,20"/></svg></div>
