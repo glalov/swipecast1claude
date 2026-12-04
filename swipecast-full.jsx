@@ -24467,7 +24467,7 @@ function FirstFramePage({onNavigate}){
     // step only flips opacity, so nothing is redrawn while scrolling.
     const FLY=!(typeof location!=='undefined'&&/[?&]ff=fade/.test(location.search)),LONG=!(typeof location!=='undefined'&&/[?&]ffscroll=short/.test(location.search)),ZE=LONG?.72:.62,ZS=LONG?.03:.05,FA=LONG?.79:.74,FB=LONG?.93:.9,ease=t=>t*t*(3-2*t);
     // Slower opening (owner 2026-12-04): 4.5 screens of scroll on desktop / 5 on phones (was 3), the fly-through gets most of it, softer glide on desktop. ?ffscroll=short = old length
-    r.classList.toggle('ff-long',LONG);const SMO=!(typeof location!=='undefined'&&/[?&]scroll=prev/.test(location.search)); // smoother default (owner 2026-12-04); ?scroll=prev = the 4.5-screen versionr.classList.toggle('ff-smooth',SMO);
+    r.classList.toggle('ff-long',LONG);const SMO=!(typeof location!=='undefined'&&/[?&]scroll=prev/.test(location.search)); /* smoother default (owner 2026-12-04); ?scroll=prev = the 4.5-screen version */r.classList.toggle('ff-smooth',SMO);
     let FO=null,FSMAX=0,FZ=[1],FLV=[],FG=null;
     const ffBuildFly=(W,H,dpr)=>{try{
       const x=cover.getContext('2d'),cw=cover.width,ch=cover.height,al=(d,i)=>d[i*4+3]<128;
