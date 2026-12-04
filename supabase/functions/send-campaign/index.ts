@@ -296,7 +296,7 @@ serve(async (req) => {
           ? `<img src="${esc(c.image_url)}" width="140" alt="${esc(c.title)}" style="display:block;width:140px;height:96px;object-fit:cover;border:none;outline:none;" />`
           : `<table width="140" cellpadding="0" cellspacing="0" role="presentation" class="tile" style="width:140px;height:96px;background:#101014;"><tr><td class="tile-td" style="height:96px;text-align:center;vertical-align:middle;padding:0 8px;font-family:Helvetica,Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#ffffff;line-height:1.45;">${esc(c.ctype || "Casting")}</td></tr></table>`;
         const payLine = pay
-          ? `\n        <div style="margin-top:7px;font-family:Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:800;color:#0F6B33;line-height:1.5;"><img src="${APP_URL}/email/money-icon.png" width="20" height="20" alt="" style="display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:7px;border:none;outline:none;" />${pay}</div>`
+          ? `\n        <div style="margin-top:7px;font-family:Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:800;color:#0F6B33;line-height:1.5;">${pay}</div>`
           : "";
         return `  <tr><td class="pad" style="padding:14px 24px 0;">
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
@@ -329,7 +329,7 @@ serve(async (req) => {
         <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">&#128205;&nbsp;${esc(c.location || "")}</div>
         <div style="margin:0 0 10px;">${pill(c.ctype || "Casting", "#f0f0ff", "#4338ca")}${unionOf(c) ? pill(unionOf(c), "#f8fafc", "#475569") : ""}${pill("$ PAID", "#f0fdf4", "#15803d")}</div>
         <p style="margin:0 0 8px;font-size:13px;color:#64748b;line-height:1.65;">${clip(c.synopsis, 230)}</p>
-        ${pay ? `<div style="font-size:13px;color:#0f172a;margin:0 0 12px;"><img src="${APP_URL}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:6px;border:none;outline:none;" /><strong style="color:#15803d;">${pay}</strong></div>` : ""}
+        ${pay ? `<div style="font-size:13px;color:#0f172a;margin:0 0 12px;"><strong style="color:#15803d;">${pay}</strong></div>` : ""}
         <table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;margin:10px 0 14px;border-top:1px solid #f1f5f9;">
 ${roleRows}${more}
         </table>
@@ -357,7 +357,7 @@ ${roleRows}${more}
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="border-top:1px solid #26262f;margin-bottom:16px;">
 ${roleRows}${more}
         </table>
-        ${pay ? `<div style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#dedae8;margin-bottom:16px;"><img src="${APP_URL}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:7px;border:none;outline:none;" /><strong style="color:#5dcaa5;">${pay}</strong></div>` : ""}
+        ${pay ? `<div style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#dedae8;margin-bottom:16px;"><strong style="color:#5dcaa5;">${pay}</strong></div>` : ""}
         <a href="${urlOf(c)}" style="display:inline-block;background:#0F6B66;color:#ffffff;text-decoration:none;padding:13px 28px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;">View Casting &rarr;</a>
       </td></tr>
     </table>
@@ -375,7 +375,7 @@ ${roleRows}${more}
             <div style="font-family:Helvetica,Arial,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#F0B860;margin-bottom:6px;">${esc(c.ctype || "Casting")}${unionOf(c) ? " &bull; " + esc(unionOf(c)) : ""}</div>
             <div style="font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:700;color:#ffffff;line-height:1.3;margin-bottom:6px;">${esc(c.title)}</div>
             <p style="margin:0 0 10px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.65;color:#a9a4b6;">${clip(c.synopsis, 110)}</p>
-            ${pay ? `<div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;font-weight:800;color:#5dcaa5;margin-bottom:10px;"><img src="${APP_URL}/email/money-icon.png" width="16" height="16" alt="" style="display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px;border:none;outline:none;" />${pay}</div>` : ""}
+            ${pay ? `<div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;font-weight:800;color:#5dcaa5;margin-bottom:10px;">${pay}</div>` : ""}
             <a href="${urlOf(c)}" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;color:#5dcaa5;text-decoration:underline;">View Casting &rarr;</a>
           </td></tr>
         </table>
@@ -403,7 +403,7 @@ ${roleRows}${more}
         }
         const union = unionOf(c);
         const payHtml = pay
-          ? `<img src="${APP_URL}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;border:0;"/>Paid &mdash; ${pay}`
+          ? `Paid &mdash; ${pay}`
           : "Paid";
         return `
       <tr><td class="row-pad" style="padding:22px 40px;border-top:1px solid ${p.line};">
@@ -446,7 +446,7 @@ ${roleRows}${more}
         }
         const union = unionOf(c);
         const payHtml = pay
-          ? `<img src="${APP_URL}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;border:0;"/>Paid &mdash; ${pay}`
+          ? `Paid &mdash; ${pay}`
           : "Paid";
         return `
   <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">

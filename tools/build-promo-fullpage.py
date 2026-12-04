@@ -106,7 +106,7 @@ def wide_row(c, p):
     union = c.get("union_status") or ""
     if "not applicable" in union.lower(): union = ""
     href = f'{APP}/casting/{c["slug"]}'
-    pay_html = (f'<img src="{APP}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;border:0;"/>Paid &mdash; {pay}'
+    pay_html = (f'Paid &mdash; {pay}'
                 if pay else "Paid")
     return f"""
       <tr><td class="row-pad" style="padding:22px 40px;border-top:1px solid {p['line']};">
@@ -307,7 +307,7 @@ def clean_title(t):
     t=str(t or "Open casting").strip()
     t=re.sub(r"^['‘’\"“”]+|['‘’\"“”]+(?=,|\s|$)","",t).replace(",'",",")
     return t
-def card(c,p,i):
+def cine_card(c,p,i):
     lo,hi,unit=c.get("rate_lo"),c.get("rate_hi"),c.get("rate_unit")
     sfx={"flat":" flat","week":"/week","hour":"/hour"}.get(unit,"/day")
     pay=""
@@ -323,7 +323,7 @@ def card(c,p,i):
         if more: role_line+=f' &middot; <span style="color:{p["body"]}">+{more} more role{"s" if more!=1 else ""}</span>'
     union=c.get("union_status") or ""
     if "not applicable" in union.lower(): union=""
-    pay_html=(f'<img src="{APP}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;border:0;"/>Paid &mdash; {pay}' if pay else "Paid")
+    pay_html=(f'Paid &mdash; {pay}' if pay else "Paid")
     return f"""
   <tr><td class="card-out" style="padding:{'30' if i==0 else '0'}px 28px 16px;">
   <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;border:1px solid {p['line']};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
@@ -347,7 +347,7 @@ def card(c,p,i):
     </tr></table>
   </td></tr></table>
   </td></tr>"""
-def trust(p):
+def cine_trust(p):
     cols=[]
     for i,(t,s) in enumerate(TRUST):
         last=i==len(TRUST)-1; br="" if last else f"border-right:1px solid {p['hair']};"
@@ -362,7 +362,7 @@ def cine_template(key,castings=None):
     def logo(f,ratio,h,cls):
         w=round(ratio*h); return f'<img class="{cls}" src="{APP}/logos/{f}" width="{w}" height="{h}" alt="" style="width:{w}px;height:{h}px;vertical-align:middle;border:0;opacity:.88"/>'
     sep=f'<td class="sepm" style="padding:0 26px;vertical-align:middle;"><span style="display:inline-block;width:1px;height:18px;background:{p["hair"]};"></span></td>'
-    rows="{{CASTINGS_CINE}}" if castings is None else "".join(card(x,p,i) for i,x in enumerate(castings))
+    rows="{{CASTINGS_CINE}}" if castings is None else "".join(cine_card(x,p,i) for i,x in enumerate(castings))
     return f"""<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"/>
@@ -413,7 +413,7 @@ def cine_template(key,castings=None):
     <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:{p['accent']};margin-bottom:16px;">{c['kicker']}</div>
     <h1 class="hl" style="margin:0 0 16px;font-family:{SERIF};font-size:46px;font-weight:500;color:{p['cream']};letter-spacing:-.5px;line-height:1.1;max-width:760px;margin-left:auto;margin-right:auto;">{c['headline'].replace('<br/>','')}</h1>
     <p style="margin:0 auto;max-width:600px;font-size:16px;line-height:1.75;color:{p['sub']};">{c['lede']}</p>
-    {trust(p)}
+    {cine_trust(p)}
   </td></tr>
 {rows}
   <tr><td class="row-pad" style="padding:16px 40px 46px;text-align:center;">
