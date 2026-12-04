@@ -282,16 +282,20 @@ const PALETTES: Record<string, Palette> = {
   },
 };
 
+// Premium block (2026-12-04, owner-approved demo): what you pay for first,
+// then the directories as a smaller "Plus full access to" row of numbers.
 const PERKS = [
-  "Unlimited casting submissions",
-  "Unlimited photos, videos &amp; demo reels",
-  "Actor's Slate &amp; 'Cast Me As' videos",
-  "Actor Business Card + QR code",
-  "Manager Mode monthly check-ins",
-  "Industry Events — new NY &amp; LA events every month, 12 months a year",
-  "Agency &amp; Manager Directory — 650+ in LA &amp; NY",
-  "Casting Companies Directory — 131 active offices in LA &amp; NY",
-  "Acting &amp; Film School Directory — 351 schools &amp; film programs",
+  "Unlimited submissions",
+  "Unlimited photos &amp; reels",
+  "Slate &amp; &lsquo;Cast Me As&rsquo; videos",
+  "Business Card + QR code",
+  "Manager Mode check-ins",
+  "NY &amp; LA events every month",
+];
+const DIR_STATS: [string, string][] = [
+  ["650+", "Agencies &amp; managers"],
+  ["131", "Casting offices"],
+  ["351", "Acting &amp; film schools"],
 ];
 
 // ── Project-type icon tiles (approved 2026-09-12, demo "A") ─────────────────
@@ -546,7 +550,10 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
     : "New projects post every day. Take a look and submit to the ones that fit.";
 
   const rows  = castings.map((x, i) => castingRow(x, c as Palette, i)).join("");
-  const perks = PERKS.map((t) => `<tr><td style="padding:8px 0;text-align:center;color:${c.cream};font-size:15.5px;letter-spacing:.2px;">${t}</td></tr>`).join("");
+  const gold = slot === "evening" ? c.endCtaBg : c.accent;
+  const pk = (t: string) => `<td class="pk" width="50%" style="width:50%;padding:7px 10px 7px 32px;text-indent:-22px;vertical-align:top;font-size:15px;line-height:1.45;color:${c.cream};text-align:left;"><span style="color:${gold};font-weight:800;padding-right:8px;">&#10003;</span>${t}</td>`;
+  const perks = [0, 2, 4].map((i) => `<tr>${pk(PERKS[i])}${pk(PERKS[i + 1])}</tr>`).join("");
+  const stats = DIR_STATS.map(([n, l]) => `<td class="stat" width="33%" style="width:33%;padding:6px 8px;text-align:center;vertical-align:top;"><div style="font-family:${SERIF};font-size:34px;font-weight:500;line-height:1;color:${gold};">${n}</div><div style="margin-top:8px;font-size:13px;line-height:1.4;color:${c.sub};">${l}</div></td>`).join("");
   const logo = (f: string, ratio: number, h: number, cls: string) => {
     const w = Math.round(ratio * h);
     return `<img class="${cls}" src="${APP_URL}/logos/${f}" width="${w}" height="${h}" alt="" style="width:${w}px;height:${h}px;vertical-align:middle;border:0;opacity:.88"/>`;
@@ -575,10 +582,12 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   .lg img.la{height:21px!important;width:auto!important;}
   .lg img.ln{height:17px!important;width:auto!important;}
   .lg img.lx{height:18px!important;width:auto!important;}
+  .stat{display:block!important;width:100%!important;padding:12px 0!important;}
+  .pk{display:block!important;width:100%!important;padding:6px 4px 6px 26px!important;}
 }
 </style></head>
-<body style="margin:0;padding:0;background:${c.paper};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:${c.paper};"><tr><td align="center">
+<body style="margin:0;padding:0;background:${c.dark};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:${c.dark};"><tr><td align="center">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:1400px;width:100%;">
 
   <tr><td class="pad" style="background:${c.darkGlow};background-color:${c.dark};padding:34px 40px 26px;text-align:center;">
@@ -615,22 +624,26 @@ ${askUrl ? `
     </div></td></tr>` : ""}
 
   <tr><td class="row-pad" style="padding:${count ? "16" : "30"}px 40px 46px;text-align:center;">
-    <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${c.kicker};color:${c.kicker};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
+    <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${c.cream};color:${c.cream};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
   </td></tr>
 
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
   <tr><td class="pad" style="background:${c.endGlow};background-color:${c.dark};padding:52px 40px 50px;text-align:center;">
     <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:14px;">More roles. Unlimited submissions.</div>
     <h2 class="hl2" style="margin:0 0 12px;font-family:${SERIF};font-size:36px;font-weight:500;color:${c.cream};line-height:1.15;">Go Premium, and stop<br/>counting submissions.</h2>
     <p style="margin:0 auto 26px;max-width:520px;font-size:15.5px;line-height:1.7;color:${c.sub};">Free accounts get one submission, total. Premium members applied to every casting above the day it posted.</p>
-    <div style="margin:0 auto 14px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
-    <table cellpadding="0" cellspacing="0" role="presentation" align="center" style="margin:0 auto;">${perks}</table>
-    <div style="margin:14px auto 30px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <div style="margin:0 auto 18px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;margin:0 auto;">${perks}</table>
+    <div style="margin:26px auto 22px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <div style="margin:0 auto 14px;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${gold};">Plus full access to</div>
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;margin:4px auto 0;"><tr>${stats}</tr></table>
+    <div style="margin:12px auto 0;font-size:13px;color:${c.sub};">Directories covering LA &amp; NY.</div>
+    <div style="margin:24px auto 30px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
     <a href="${APP_URL}/membership" style="display:inline-block;background:${c.endCtaBg};background:${c.endCta};color:${c.endCtaInk};text-decoration:none;padding:17px 50px;border-radius:${c.radius};font-size:16px;font-weight:800;letter-spacing:.3px;">Unlock Premium &rarr;</a>
     <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:4px;color:${c.credit};">$129 A YEAR &nbsp;&middot;&nbsp; $17.99 A MONTH</div>
   </td></tr>
 
   <tr><td class="pad" style="background:${c.foot};padding:34px 40px;text-align:center;">
+    <img src="${APP_URL}/email/castslate-logo.png" width="38" height="38" alt="CastSlate" style="display:block;margin:0 auto 14px;width:38px;height:38px;border-radius:9px;border:0;"/>
     <div style="font-size:15px;font-weight:800;letter-spacing:5px;color:${c.cream};">CASTSLATE</div>
     <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:${c.credit};margin-top:8px;">Get seen. Get cast.</div>
     <div style="margin-top:18px;font-size:12px;line-height:1.8;color:${c.credit};">You're receiving this because you signed up for CastSlate casting recommendations.<br/>

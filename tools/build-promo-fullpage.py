@@ -390,9 +390,9 @@ def cine_template(key,castings=None):
   .tB-last{{border-bottom:0!important;}}
 }}
 </style></head>
-<body style="margin:0;padding:0;background:{p['paper']};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<body style="margin:0;padding:0;background:{p['dark']};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{c['preheader']}</div>
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:{p['paper']};"><tr><td align="center">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:{p['dark']};"><tr><td align="center">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:1400px;width:100%;">
   <tr><td class="pad" style="background:{p['darkGlow']};background-color:{p['dark']};padding:34px 40px 26px;text-align:center;">
     <a href="{APP}" style="text-decoration:none;">
@@ -417,9 +417,8 @@ def cine_template(key,castings=None):
   </td></tr>
 {rows}
   <tr><td class="row-pad" style="padding:16px 40px 46px;text-align:center;">
-    <a href="{APP}/browse-castings" style="display:inline-block;border:2px solid {p['kicker']};color:{p['kicker']};text-decoration:none;padding:13px 36px;border-radius:999px;font-size:14px;font-weight:800;">Browse all open castings</a>
+    <a href="{APP}/browse-castings" style="display:inline-block;border:2px solid {p['cream']};color:{p['cream']};text-decoration:none;padding:13px 36px;border-radius:999px;font-size:14px;font-weight:800;">Browse all open castings</a>
   </td></tr>
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
   <tr><td class="pad" style="background:{p['endGlow']};background-color:{p['dark']};padding:52px 40px 50px;text-align:center;">
     <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:{p['accent']};margin-bottom:14px;">How CastSlate works</div>
     <h2 class="hl2" style="margin:0 0 12px;font-family:{SERIF};font-size:36px;font-weight:500;color:{p['cream']};line-height:1.15;">Built so every submission <br/>gets a real look.</h2>
@@ -428,6 +427,7 @@ def cine_template(key,castings=None):
     <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:4px;color:{p['credit']};">FREE TO JOIN &nbsp;&middot;&nbsp; FIRST SUBMISSION FREE &nbsp;&middot;&nbsp; TAKES 2 MINUTES</div>
   </td></tr>
   <tr><td class="pad" style="background:{p['foot']};padding:34px 40px;text-align:center;">
+    <img src="{APP}/email/castslate-logo.png" width="38" height="38" alt="CastSlate" style="display:block;margin:0 auto 14px;width:38px;height:38px;border-radius:9px;border:0;"/>
     <div style="font-size:15px;font-weight:800;letter-spacing:5px;color:{p['cream']};">CASTSLATE</div>
     <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:{p['credit']};margin-top:8px;">Get seen. Get cast.</div>
     <div style="margin-top:18px;font-size:12px;line-height:1.8;color:{p['credit']};">You&rsquo;re getting this because you signed up for casting calls from CastSlate.<br/>
