@@ -52403,6 +52403,7 @@ const ACG = (()=>{
     r25Teach(item,h,res);
     r29NoQuestions(item);
     try{r30SubVary(item,h,res);r30PhraseGate(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r30 '+e);}
+    try{r35Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r35 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
@@ -52629,7 +52630,7 @@ const ACG = (()=>{
   // last (r21Final), rebuilds those four fields from the listing's own facts,
   // and keeps every shape out of recent listings. Nothing here is copied from
   // any breakdown; it is written fresh in the generator's plain style.
-  const R26_LEN_W={tiny:0.14,short:0.22,mid:0.26,long:0.24,xl:0.14};
+  const R26_LEN_W={tiny:0,short:0,mid:0.4,long:0.4,xl:0.2}; // r35: no tiny/short story summaries
   function r26LenOf(t){const S=v3Sentences(t);const w=String(t||"").split(/\s+/).filter(Boolean).length;
     return S.length<=1?(w<=26?"tiny":"short"):S.length===2?"short":S.length<=4?"mid":S.length<=7?"long":"xl";}
   function r26Weighted(W,ban){const ks=Object.keys(W).filter(k=>!ban.has(k));const pool=ks.length?ks:Object.keys(W);const tot=pool.reduce((a,k)=>a+W[k],0);let x=Math.random()*tot;for(const k of pool){x-=W[k];if(x<=0)return k;}return pool[0];}
@@ -52665,7 +52666,7 @@ const ACG = (()=>{
     const X=item._r26;if(!X||!X.seed)return;
     const type=String(item.type||"");
     if(V7_FN.test(type)||r8Kind(type)!=="narr")return;
-    const seed=X.seed,premise=String(seed.p||"").replace(/[.]+$/,"").trim();
+    const seed=X.seed,premise=r35Premise(seed).replace(/[.]+$/,"").trim();
     if(!premise||!/^(a|an|the|two|three|four|five|six|seven|eight|nine|ten|[a-z])/.test(premise))return;
     const turn=String(X.turn||"").replace(/[.]+$/,"").trim();
     const P=capFirst(premise),p=premise;
@@ -52697,7 +52698,7 @@ const ACG = (()=>{
       place:()=>town&&!stage&&!/\b(small town|village|island|rural|remote|farm|ranch|desert|mountain|lake|camp|ship|station far)\b/i.test(premise)?[`${town}, ${era?`the ${era.replace(/s?$/,"s")}`:pick(["present day","now","this winter","today"])}.`,`${P}.`]:null,
       wrote:()=>dir&&T?[`${wrt&&wrt.trim()!==dir.trim()?"Directed by":"Written and directed by"} ${dir.trim()}, ${T} is ${art} in which ${p}.`]:null,
       we:()=>[`We're ${stage?"staging":pick(["making","shooting"])} ${art}${town?` in ${town}`:""}, and here's the story: ${p}.`],
-      heart:()=>leadOk?[`At the heart of ${T||"this "+lenPh} is ${v3Aa(leadSlot)}.`,`${P}.`]:null,
+      heart:()=>false&&leadOk?[`At the heart of ${T||"this "+lenPh} is ${v3Aa(leadSlot)}.`,`${P}.`]:null,
       storyof:()=>[`This is a story about how ${p}.`,T?`${T} is ${art}.`:`It's ${art}${where}.`],
       seek:()=>nAct>=2&&nAct<=12?[`Seeking ${v3Words(nAct)} actors for ${T?T+", ":""}${art} in which ${p}.`]:null,
       now:()=>T?[`Now casting ${T}, ${art}${where}.`,`${P}.`]:null,
@@ -52709,7 +52710,7 @@ const ACG = (()=>{
       hi:()=>dir?[`Hi! I'm ${dir.trim()}, ${pick(["a director","a writer-director","an independent filmmaker"]).replace("filmmaker",stage?"theater maker":"filmmaker")} ${town?`based in ${town}`:"based in New York"}, casting ${T?T+", ":""}${art}.`,`The story: ${p}.`]:null,
       hello:()=>[`Hello! We're casting ${art}${where}, and here's what it's about: ${p}.`],
       pipe:()=>nAct>=1&&nAct<=8?[`Casting call | ${capFirst(stripArticle(lenPh))} | ${capFirst(v3Words(nAct))} speaking ${nAct===1?"part":"parts"}.`,`${P}.`]:null,
-      plain:()=>[`It's a pretty simple story: ${p}.`].concat(T?[`${T} is ${art}${where}.`]:[]),
+      plain:()=>false&&[`It's a pretty simple story: ${p}.`].concat(T?[`${T} is ${art}${where}.`]:[]),
       lookfor:()=>[`Looking for actors for ${T?T+", ":""}${art}${where}.`,`${P}.`],
       selffunded:()=>X.paid===false||Math.random()<0.5?[`${T?T+" is":"This is"} a small, self-funded ${stripArticle(lenPh)}, and here's the idea: ${p}.`]:null
     };
@@ -52717,7 +52718,7 @@ const ACG = (()=>{
     const keys=cgShuffle(Object.keys(fams));
     const order=keys.filter(k=>recentF.indexOf(k)<0).concat(keys.filter(k=>recentF.indexOf(k)>-1).sort((a,b)=>recentF.indexOf(b)-recentF.indexOf(a)));
     let fam="",open=null;
-    for(const k of order){const o=fams[k]();if(!o)continue;if(o.some(s=>s.split(/\s+/).length>44))continue;if(/^(A|An)\s/.test(o[0]))continue;fam=k;open=o;break;}
+    for(const k of order){const o=fams[k]();if(!o)continue;if(o.some(s=>s.split(/\s+/).length>30))continue;if(/^(A|An)\s/.test(o[0]))continue;fam=k;open=o;break;}
     if(!open)return;
     const lenRecent=((res&&res._r26Len)||[]).concat((h&&h.r26Len)||[]);
     let len=r26Weighted(R26_LEN_W,r26Ban(lenRecent,2));
@@ -53171,6 +53172,7 @@ const ACG = (()=>{
   // A summary that keeps the plot back, the way many creators post.
   const R33_HOLD=["The full story goes out with callback sides.","We'd rather not give the plot away here.","More about the story when we talk.","The script goes to the actors we call back.","Plot details stay quiet until callbacks.","We'll share the script with the shortlist.","There's a twist we're keeping to ourselves for now.","Sides come with the callback, and the story with them."];
   function r33Withhold(item,h,res){
+    return; // r35 (owner 2026-12-04): summaries tell the story; never held back
     const X=item._r26;if(!X||!X.seed||X.revived)return;
     const type=String(item.type||"");
     if(V7_FN.test(type)||r8Kind(type)!=="narr")return;
@@ -53231,6 +53233,206 @@ const ACG = (()=>{
     (item._roles||[]).forEach(r=>{r.description=String(r.description||"").replace(new RegExp(esc(q)+",?","g"),sub);});
     item.title=t;item._r8Bare=null;item._r8Untitled=true;
     if(res){(res._r34Forms=res._r34Forms||[]).unshift(r34Key(t));res.titles&&res.titles.add(clean(t));}
+  }
+  // ── Round 35 (owner, 2026-12-04) ─────────────────────────────────────────
+  // Owner read ten drafts plus 'One Viewer' and the two that went live today:
+  // premises tangled ("sees a viewer log in under the dead man's name"),
+  // summaries too short or holding the plot back, taglines that all open on
+  // the same frames ("Trouble finds…", "Be the face of…", "At the heart of…"),
+  // and role lines stitched from casting notes ("Plays the father. The hard
+  // part is staying fresh across 22 days."). Rules:
+  //  1. A premise is printed from its CLEAR form (R35_CLEAR) when the bank's
+  //     own wording buries the main verb behind a long "who…" clause. The bank
+  //     text stays as the dedup key.
+  //  2. Story summaries are never withheld, never tiny: setup, what goes
+  //     wrong, and two more lines (tone, world, cast, about), 300+ characters.
+  //  3. A story's tagline is a hook from the story itself (its turn), not a
+  //     frame around the format. Ads use one of their own approach lines.
+  //  4. Role text keeps the character: casting-side filler is removed.
+  const R35_CLEAR={
+    "r23-funeral-livestream":"a funeral home's stream technician sees someone join a service online under the dead man's name",
+    "r15-elevator-inspector":"a city elevator inspector learns that a building he passed has a floor that appears on no plan",
+    "v3-kids-soccer-coach":"a pro soccer player kicked off his team has to coach a kids' team as community service",
+    "v3-ferry-snack-bar":"the woman behind a commuter ferry's snack bar falls for a passenger she sees for twenty minutes a day",
+    "v3-wedding-dj":"a wedding DJ with three hundred weddings behind him gets booked for his ex-girlfriend's",
+    "v3-thrift-store-volunteers":"church thrift store volunteers sorting donations find a painting that might be worth a fortune",
+    "r15-pierogi-church-basement":"the church basement pierogi crew finds out the parish is being sold to a developer",
+    "r15-marriage-license-clerk":"a city marriage license clerk keeps seeing the same man come in with a different fiancée",
+    "r15-glass-eye-maker":"a glass eye maker takes on an apprentice the same year his own eyesight starts to go",
+    "r15-online-officiant":"a man ordained online to marry his best friend realizes the next day that he signed the wrong couple's license",
+    "r15-quiet-car-commuters":"two quiet-car regulars on a commuter train fall for each other without ever saying a word",
+    "r15-wake-up-call-hotel":"an old city hotel's night operator has made the same guests' wake-up calls for twenty years and knows their lives by their voices",
+    "r15-boxing-gym-mother":"a mother takes over as her daughter's boxing trainer, though she has never once watched her fight",
+    "r15-ham-trivia-night":"a four-person bar trivia team, unbeaten for six years, finally loses to a table of college kids",
+    "r15-adoption-reunion-diner":"a woman meets her birth mother for the first time in thirty years, at a diner halfway between their towns",
+    "r23-voicemail-mother":"a phone repair technician restores an old phone, and its voicemail keeps getting new messages from the owner's late mother",
+    "r23-lunch-debt":"a school cafeteria worker secretly pays off students' lunch debts, then gets caught taking money from the register",
+    "r23-prison-mailroom":"a prison mailroom clerk reads every letter for a living and starts quietly fixing the bad news before it goes in",
+    "r23-bake-sale-recipe-cards":"a widower who never cooked takes over his late wife's bake sale table with only her recipe cards, and the cards lie",
+    "r23-sister-city-fake":"a small-town mayor invented a sister city years ago and now has to fake its visiting delegation with the local theater group",
+    "r23-high-school-news":"the students behind a high school's morning announcements stumble onto a real story about their own school",
+    "r23-colony-seat-dinner":"a daughter has won a one-way seat on a colony ship and has one family dinner to tell them",
+    "r23-voice-archive":"a clerk at an archive that keeps the recorded voices of the dead finds that someone is changing the recordings"
+  };
+  function r35Premise(seed){return String((seed&&(R35_CLEAR[seed.k]||seed.p))||"");}
+  // Casting-side filler that made role text read as stitched.
+  const R35_ROLE_META=[
+    /^Plays the [\w'’ -]{2,30}\.$/i,
+    /^(The hard part is |What's tricky: |The challenge for .+? is )/,
+    /^Where .+? is [\w-]+, .+? is [\w-]+\.$/,/^.+? is [\w-]+; .+? is [\w-]+\.$/,/^Bring [a-z]/,/^For .+?, that's /,/^Next to .+ reads as /,
+    /\b(mostly plays against|scenes are with|You'll be working opposite|Chemistry with whoever plays|scenes are almost all with|The story keeps putting|share most of the story|Callbacks will pair|Nearly every scene has)\b/,
+    /\b(comes and goes through the|turns up across the|appears across the whole|is in nearly every scene)\b/,
+    /^(It's a comedy, but .+? doesn't know that|.+? is played for laughs, never for winks|Funny because .+? means it\.|Tense and quiet; |With .+?, the fear stays|.+? is scared the whole time and hides it well|Menace without volume)/,
+    /^(On set|In the room|In the booth): |^Plan on |^For .+?, expect |'s schedule: /,
+    /^(What .+? needs most is |.+? lives or dies on |Above all: |We're after .+ here\.$|The part asks for )/,
+    /is funny, but not only comic relief\.$|^Not just the joke in the room\.$|^Funny, but .+? is not the clown\.$/,
+    /^Don't push the [\w' -]+; the situation is enough\.$/
+  ];
+  function r35Roles(item){
+    (item._roles||[]).forEach(r=>{
+      const ss=v3Sentences(r.description);if(ss.length<2)return;
+      const lab=stripArticle(String(r._slot||"")).toLowerCase().trim();
+      const nm=String(r.name||"").toLowerCase().trim();
+      const keep=[];const seenS=new Set();
+      ss.forEach((s,i)=>{
+        const low=s.toLowerCase().replace(/[.!]+$/,"").trim();
+        if(seenS.has(low))return;
+        // "The raccoon." on a part already called Raccoon
+        if(lab&&(low===`the ${lab}`||low===lab)&&(nm===lab||nm===`the ${lab}`))return;
+        // "Ralph's grandson." twice in a row
+        if(i>0&&keep.length&&new RegExp("^"+low.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(keep[keep.length-1].toLowerCase()))return;
+        if(R35_ROLE_META.some(re=>re.test(s)))return;
+        keep.push(s);seenS.add(low);
+      });
+      // A sentence that starts with the label just removed ("Ralph's grandson comes…") is fine;
+      // never leave a part empty.
+      if(keep.length)r.description=keep.join(" ");
+    });
+  }
+  // Pronoun-free hook from a turn: leading he/she/his/her → the lead part.
+  function r35Hook(turn,leadSlot,g){
+    let t=String(turn||"").replace(/[.]+$/,"").trim();if(!t)return "";
+    const L=stripArticle(String(leadSlot||"")).toLowerCase();
+    const sexOf=w=>/^(he|him|his|himself)$/i.test(w)?"M":/^(she|her|hers|herself)$/i.test(w)?"F":"";
+    const G=/^m/i.test(String(g||""))?"M":/^f/i.test(String(g||""))?"F":"";
+    // The first he/she/him/her/his becomes the lead part; later pronouns of
+    // the same gender then have something to point at.
+    const m=t.match(/\b(he|she|him|her|his)\b/i);
+    if(m){
+      if(!L||!G||sexOf(m[1])!==G)return "";
+      const after=t.slice(m.index+m[1].length).trim().split(/\s+/)[0]||"";
+      const poss=/^his$/i.test(m[1])||(/^her$/i.test(m[1])&&after&&!/^(to|for|by|out|back|a|an|the|and|in|on|at|with|that|up|off|down|away|again|alone|first|before|after|,)$/i.test(after.replace(/[,.;]$/,"")));
+      t=t.slice(0,m.index)+(poss?`the ${L}'s`:`the ${L}`)+t.slice(m.index+m[1].length);
+      const rest=t.match(/\b(he|she|him|her|his|hers|himself|herself)\b/gi)||[];
+      if(rest.some(w=>sexOf(w)!==G))return "";
+    }
+    if(/\b(they|them|their|it|its)\b/i.test(t))return "";
+    if(/^(this|that|then|which|and|but|so)\b/i.test(t))return "";
+    if(/^(each|both|one|another|everyone|nobody|someone|all) (has|have|is|are|was|does|do)\b/i.test(t))return "";
+    const w=t.split(/\s+/).length;if(w<4||w>19)return "";
+    return capFirst(t)+".";
+  }
+  const R35_LS="cs_acg_r35_tags_v1";
+  // Wider pools for the longer summaries (owner 2026-12-04), so a closing
+  // line does not come round again within a few weeks.
+  const R35_TONE_MORE={
+    thriller:["Every scene is a conversation that could go wrong.","The danger is close and ordinary.","It's quiet until it isn't.","The audience should know one thing more than the characters, and no more.","Small rooms, short tempers, no way out that's easy."],
+    drama:["It's about people doing their best with what they have.","Nobody in it is a villain.","The big moments are small ones.","It lets scenes breathe.","It's warm, but it doesn't look away."],
+    comedy:["The laughs come from people, not jokes.","Everyone is right, from where they're standing.","It's kind, and it's still funny.","The comedy gets out of the way when it needs to.","Nobody plays it for laughs; the situation does that."],
+    horror:["The scares come from people you'd trust.","It stays in daylight longer than you'd expect.","The house, the farm, the street: all of it looks normal.","It's frightening because it's patient."],
+    "sci-fi":["The world is ours, with one rule changed.","It's science fiction about feelings, not machines.","The idea is big; the story stays small and personal."],
+    romance:["It's about two people deciding to be brave.","The romance is in the small things they notice."],
+    crime:["Nobody is a mastermind; everyone is improvising.","The crime is small; the consequences are not."],
+    mystery:["The answer is in plain sight the whole time.","Every clue is something a real person would leave."],
+    family:["It's funny and sore in equal parts.","Everybody loves everybody, which is the problem."],
+    period:["It's a period piece that feels like now.","The clothes are old; the people feel current."]
+  };
+  const R35_ABOUT_MORE={
+    screen:["We're a small crew and we look after our actors.","The director will talk through each scene with you before we shoot it.","We plan the days around the actors, not the other way round.","It's written, cast and ready to shoot.","Everyone gets fed, credited and a copy of their scenes.","We'd love actors who bring ideas to the table.","There's a short rehearsal before the shoot so nobody walks in cold.","It's a story we care about and want to get right.","The script is short, finished and ready to share with the shortlist.","Expect a calm set and a director who listens."],
+    stage:["Rehearsals are evenings and weekends.","We talk through the play together before anyone is on their feet.","The run is short, so every night counts.","It's a small company that treats new work seriously.","The writer is local and will be at rehearsals.","The house is small enough to hear every breath."]
+  };
+  const R35_FRAME=/^(Life gets complicated|Here's (a|an)|Pull up a chair|Our next|Filming soon|Step inside|Set almost entirely|The story of|Meet (a|an|the)|Limited series with|Small .+ big problem|Most of this|We're taking this|Everything in this|Trouble finds|Set work on|On deck|Nothing goes to plan|In this .+ gets in way too deep|Follow (a|an|the) .+ through one rough stretch)|(carries|carry) this [\w -]+\.$|at its center\.$|front and center\.$|takes? center stage|belongs to (a|an|the) /;
+  function r35TagRecent(res){
+    let ls=[];try{ls=JSON.parse(localStorage.getItem(R35_LS)||"[]");}catch(e){}
+    return ((res&&res._r35Tags)||[]).concat(ls).slice(0,20);
+  }
+  function r35TagKey(t){return clean(t).split(" ").slice(0,2).join(" ");}
+  function r35Teach(item,h,res){
+    const X=item._r26||{};const seed=X.seed;const type=String(item.type||"");
+    const fn=V7_FN.test(type);const narr=!fn&&r8Kind(type)==="narr";
+    r35Roles(item);
+    if(!seed)return;
+    // Every builder (stand-ins, body doubles, older paths) prints the clear premise too.
+    if(R35_CLEAR[seed.k]&&seed.p){const raw=String(seed.p);const i=String(item.synopsis||"").indexOf(raw);if(i>-1)item.synopsis=item.synopsis.slice(0,i)+R35_CLEAR[seed.k]+item.synopsis.slice(i+raw.length);
+      const I=String(item.synopsis||"").indexOf(capFirst(raw));if(I>-1)item.synopsis=item.synopsis.slice(0,I)+capFirst(R35_CLEAR[seed.k])+item.synopsis.slice(I+raw.length);}
+    const syn=String(item.synopsis||"").trim();
+    const has=s=>clean(syn+" "+String(item.synopsis||"")).indexOf(clean(s))>-1;
+    const recent=r35TagRecent(res);
+    const okTag=t=>t&&!/^(A|An)\s/.test(t)&&recent.indexOf(r35TagKey(t))<0&&!(h&&h.tags&&h.tags.has(clean(t)))&&!(res&&res.tags&&res.tags.has(clean(t)));
+    let tag="";
+    if(narr){
+      const leadR=(item._roles||[]).find(r=>/^Lead$/.test(r.role_type||""));
+      const leadSlot=leadR?String(leadR._slot||""):"";
+      const hook=r35Hook(X.turn,leadSlot,leadR&&leadR.gender);
+      const cands=[];
+      if(hook){
+        // Owner: taglines must not all begin the same way. If the last two
+        // opened on the same word, lead in with "Then"/"Until" instead.
+        const fw=x=>clean(x).split(" ")[0];
+        const recentW=recent.slice(0,2).map(k=>String(k).split(" ")[0]);
+        const low=hook.charAt(0).toLowerCase()+hook.slice(1);
+        const event=turnIsPastEvent(String(X.turn||""))&&!/\b(has|have|had|is|are|was|were|knew|already|can|could|will|would|must|may|might)\b/i.test(hook);
+        if(event&&recentW.indexOf(fw(hook))>-1)cands.push(`Then ${low}`);
+        cands.push(hook);
+      }
+      const p=r35Premise(seed).replace(/[.]+$/,"").trim();
+      const tooLong=p.split(/\s+/).length>22;
+      // Headline style: no tagline opens on A/An (round 12), so the article goes.
+      const pTag=capFirst(p.replace(/^(a|an)\s+/i,""))+".";
+      if(!tooLong&&R35_FRAME.test(String(item.tagline||""))&&!/\b(he|she|him|his|her|they|them|their)\b/i.test(p))cands.push(pTag);
+      tag=cands.find(okTag)||"";
+      // Never fall back to a frame around the format on a story.
+      if(!tag&&R35_FRAME.test(String(item.tagline||""))&&!tooLong)tag=pTag;
+      // Story summary floor: setup + turn + more, never a teaser.
+      let S=String(item.synopsis||"").trim();
+      const tagIsTurn=tag&&X.turn&&clean(tag).indexOf(clean(String(X.turn).replace(/^(he|she|his|her)\s+/i,"")))>-1;
+      if(tagIsTurn){
+        // The tagline carries the twist; the summary keeps the setup and does
+        // not print the same sentence again.
+        const ss=v3Sentences(S);const k=clean(X.turn);
+        const kept=ss.filter((x,i)=>i===0||clean(x)!==k);
+        if(kept.length<ss.length)S=kept.join(" ");
+      }else if(X.turn&&clean(S).indexOf(clean(X.turn))<0&&S.length<420)S+=` ${capFirst(String(X.turn).replace(/[.]+$/,""))}.`;
+      if(S.length<300){
+        const G=(v3Genre(seed)||"").split(" ").slice(-1)[0].toLowerCase();
+        const st=item._creatorKind==="stage";
+        const B=R26_ABOUT[st?"stage":type==="Student Film"?"student":/^(Feature Film|Independent Film)$/.test(type)?"feature":/pilot/i.test(type)?"pilot":/series/i.test(type)?"series":"short"]||R26_ABOUT.short;
+        const world=(X.world||[]).map(w=>String(w).trim()).filter(w=>/[.!?]$/.test(w)&&w.split(/\s+/).length<=30&&!/^(A|An)\s/.test(w));
+        const pool=world.concat(cgShuffle((R26_TONE[G]||[]).concat(R35_TONE_MORE[G]||[])),cgShuffle(B.concat(R35_ABOUT_MORE[st?"stage":"screen"])));
+        for(const x of pool){if(S.length>=300)break;if(clean(S).indexOf(clean(x))>-1)continue;if(v3SentUsed&&v3SentUsed(v3SentKey(x),h,res))continue;S+=" "+x;}
+      }
+      item.synopsis=S.replace(/\s{2,}/g," ").trim();
+    }else if(fn){
+      // Ads: approach lines from the seed fill a thin brief and give the tagline.
+      const turns=[X.turn].concat(seed.h?[seed.h]:[],seed.h2?[seed.h2]:[],Array.isArray(seed.turns)?seed.turns:[]).filter(t=>typeof t==="string"&&t.trim());
+      const photo=/Print|Photo|Modeling/i.test(type);
+      const uniq=[...new Set(turns.map(t=>t.replace(/[.]+$/,"").trim()))].filter(t=>!/[{}$]/.test(t))
+        .filter(t=>!(photo&&/\b(film|video|spot|dialogue|lines?|says?|voice|takes?)\b/i.test(t))&&!(!photo&&/\b(photographed|pictures|photos|catalog)\b/i.test(t))&&!(!/Film|Branded|Documentary/.test(type)&&/\b(films?|movie)\b/i.test(t)))
+        .filter(t=>!/\b(three|four|five|six|seven|eight|nine|ten) (people|friends|neighbors|strangers|coworkers|kids|women|men)\b/i.test(t));
+      let S=String(item.synopsis||"").trim();
+      const free=uniq.filter(t=>clean(S).indexOf(clean(t))<0);
+      const rw=recent.slice(0,2).map(k=>String(k).split(" ")[0]);
+      free.sort((a,b)=>(rw.indexOf(clean(a).split(" ")[0])>-1)-(rw.indexOf(clean(b).split(" ")[0])>-1));
+      const tagT=free.find(t=>!/^(they|them|their|it|its|he|she|his|her)\b/i.test(t)&&t.split(/\s+/).length>=4&&t.split(/\s+/).length<=14&&okTag(capFirst(t)+"."));
+      if(tagT)tag=capFirst(tagT)+".";
+      if(S.length<230){for(const t of free){if(S.length>=230)break;if(t===tagT)continue;S+=` ${capFirst(t)}.`;}}
+      item.synopsis=S.replace(/\s{2,}/g," ").trim();
+    }
+    if(tag){
+      item.tagline=tag;
+      if(res){(res._r35Tags=res._r35Tags||[]).unshift(r35TagKey(tag));res.tags&&res.tags.add(clean(tag));}
+      try{const ls=JSON.parse(localStorage.getItem(R35_LS)||"[]");ls.unshift(r35TagKey(tag));localStorage.setItem(R35_LS,JSON.stringify(ls.slice(0,40)));}catch(e){}
+    }
   }
   function r26Voice(item,h,res){
     try{r27FitPadding(item);r33PayTier(item,h,res);r27CapPay(item);r29Amounts(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r27 '+e);}
