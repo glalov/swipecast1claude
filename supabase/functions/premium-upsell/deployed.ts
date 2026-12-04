@@ -519,8 +519,8 @@ const CINE: Record<string, any> = {
     endGlow:"radial-gradient(ellipse 620px 340px at 50% 0%,rgba(0,111,127,.35) 0%,rgba(11,26,33,0) 70%),#0B1A21",
     cream:"#F3F8F8", sub:"#A7BCC2", accent:"#F0954A", rule:"#E07A2E", credit:"#7F979E", hair:"rgba(243,248,248,.14)",
     paper:"#F4F6F6", ink:"#13232B", body:"#55666D", line:"#DEE5E6", kicker:"#1E3F53", alert:"#C2560F",
-    cta:"#D9772B", ctaInk:"#1A0F05", radius:"10px",
-    endCta:"#E8833A", endCtaBg:"#E8833A", endCtaInk:"#1A0F05", foot:"#061015" },
+    cta:"#1E3F53", ctaInk:"#F3F8F8", radius:"999px",
+    endCta:"#EAC080", endCtaBg:"#EAC080", endCtaInk:"#1A1A2E", foot:"#061015" },
 };
 
 function buildEmail(firstName: string, castings: any[], userId: string, slot: string, hero: Hero | null = null, askUrl: string | null = null): string {
