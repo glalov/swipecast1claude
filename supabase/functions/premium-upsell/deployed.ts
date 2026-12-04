@@ -288,7 +288,7 @@ const PERKS = [
   "Actor's Slate &amp; 'Cast Me As' videos",
   "Actor Business Card + QR code",
   "Manager Mode monthly check-ins",
-  "Monthly industry events in New York &amp; LA",
+  "Industry Events — new NY &amp; LA events every month, 12 months a year",
   "Agency &amp; Manager Directory — 650+ in LA &amp; NY",
   "Casting Companies Directory — 131 active offices in LA &amp; NY",
   "Acting &amp; Film School Directory — 351 schools &amp; film programs",
@@ -375,7 +375,9 @@ function canonicalProjectType(raw: unknown): string {
 }
 function typeIconUrl(raw: unknown): string {
   const slug = canonicalProjectType(raw).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `${APP_URL}/email/type-icons/${slug}.png`;
+  // Cinematic look (owner 2026-12-04): graphite glyph on a warm grey tile.
+  // Colour originals stay in /email/type-icons/.
+  return `${APP_URL}/email/type-icons-bw/${slug}.png`;
 }
 
 // One casting = one wide row: category / pay / button on the left, the role
@@ -383,7 +385,7 @@ function typeIconUrl(raw: unknown): string {
 // Everything below is free text a casting director typed, so every field is
 // escaped, trimmed, length-clamped and given a fallback — this email builds
 // itself twice a day with no one watching.
-function castingRow(c: any, p: Palette): string {
+function castingRow(c: any, p: Palette, i = 0): string {
   const roles = c.roles || [];
   const r = roles[0];
   const extra = roles.length - 1;
@@ -394,7 +396,9 @@ function castingRow(c: any, p: Palette): string {
         .filter(Boolean).map((x) => esc(x)).join(" &middot; ")
       + (extra > 0 ? ` &middot; <span style="color:${p.body}">+${extra} more role${extra === 1 ? "" : "s"}</span>` : "")
     : "Open casting call";
-  const title = esc(String(c.title ?? "").trim()) || "Open casting";
+  // Titles that already carry quotes ('One Way,' Indie Feature) were printed
+  // inside a second pair of quotes. Strip them before we add our own.
+  const title = esc(String(c.title ?? "").trim().replace(/^['‘’"“”]+|['‘’"“”]+(?=,|\s|$)/g, "").replace(/,'/g, ",")) || "Open casting";
   const href  = c.slug ? `${APP_URL}/casting/${encodeURIComponent(String(c.slug))}` : `${APP_URL}/browse-castings`;
   const rawPay = String(c.pay ?? "").trim();
   // Only prefix "Paid —" when the value is an actual amount. Otherwise we print
@@ -416,18 +420,19 @@ function castingRow(c: any, p: Palette): string {
     }
   }
   return `
-      <tr><td class="row-pad" style="padding:22px 40px;border-top:1px solid ${p.line};">
+      <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
+      <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="44%" style="width:44%;vertical-align:top;padding-right:24px;">
             <table cellpadding="0" cellspacing="0" role="presentation"><tr>
               <td style="vertical-align:middle;padding-right:12px;"><img src="${typeIconUrl(c.type)}" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
               <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
             </tr></table>
-            <div style="font-family:Georgia,'Times New Roman',serif;font-size:17px;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
             <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a>
           </td>
           <td class="col" width="56%" style="width:56%;vertical-align:top;">
-            <div style="font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:700;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
+            <div style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
             <div style="font-size:14.5px;line-height:2;color:${p.body};">
               <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
               <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
@@ -435,6 +440,7 @@ function castingRow(c: any, p: Palette): string {
             </div>
           </td>
         </tr></table>
+      </td></tr></table>
       </td></tr>`;
 }
 
@@ -494,126 +500,140 @@ function addUtm(html: string, slot: string): string {
   });
 }
 
+// ── Cinematic look (owner-approved demo 2026-12-04) ─────────────────────────
+// Morning = "Golden Hour", evening = "Teal & Orange". Dark title band with the
+// studio line in white, letterboxed still + its caption, one white card per
+// casting, dark Premium band. Fraunces is the site's headline font; Gmail can't
+// load web fonts and falls back to Georgia (what everyone saw before).
+const SERIF = "'Fraunces',Georgia,'Times New Roman',serif";
+const CINE: Record<string, any> = {
+  noon: {
+    dark:"#12131D", darkGlow:"radial-gradient(ellipse 80% 120% at 50% 108%,rgba(245,158,11,.30) 0%,rgba(217,119,6,.10) 45%,rgba(18,19,29,0) 72%),linear-gradient(180deg,#0E0F17 0%,#171A2B 100%)",
+    endGlow:"radial-gradient(ellipse 620px 340px at 50% 0%,rgba(245,158,11,.20) 0%,rgba(18,19,29,0) 70%),#12131D",
+    cream:"#FFF6E6", sub:"#B9B2A6", accent:"#F2B45A", rule:"#D97706", credit:"#8E8778", hair:"rgba(255,246,230,.14)",
+    paper:"#F7F5F0", ink:"#1B1A24", body:"#5E5A66", line:"#E7E3DA", kicker:"#3B3D5E", alert:"#B45309",
+    cta:"#1B1E33", ctaInk:"#FFF6E6", radius:"999px",
+    endCta:"linear-gradient(90deg,#F8D08A,#E39A2D)", endCtaBg:"#ECA845", endCtaInk:"#1A1206", foot:"#0B0C12" },
+  evening: {
+    dark:"#0B1A21", darkGlow:"radial-gradient(ellipse 80% 120% at 50% 108%,rgba(232,131,58,.30) 0%,rgba(217,119,6,.10) 45%,rgba(11,26,33,0) 72%),linear-gradient(180deg,#081419 0%,#123241 100%)",
+    endGlow:"radial-gradient(ellipse 620px 340px at 50% 0%,rgba(0,111,127,.35) 0%,rgba(11,26,33,0) 70%),#0B1A21",
+    cream:"#F3F8F8", sub:"#A7BCC2", accent:"#F0954A", rule:"#E07A2E", credit:"#7F979E", hair:"rgba(243,248,248,.14)",
+    paper:"#F4F6F6", ink:"#13232B", body:"#55666D", line:"#DEE5E6", kicker:"#1E3F53", alert:"#C2560F",
+    cta:"#D9772B", ctaInk:"#1A0F05", radius:"10px",
+    endCta:"#E8833A", endCtaBg:"#E8833A", endCtaInk:"#1A0F05", foot:"#061015" },
+};
+
 function buildEmail(firstName: string, castings: any[], userId: string, slot: string, hero: Hero | null = null, askUrl: string | null = null): string {
   const p     = PALETTES[slot === "evening" ? "evening" : "noon"];
+  const c     = CINE[slot === "evening" ? "evening" : "noon"];
   const count = castings.length;
   const unsub = `${UNSUB_BASE}?action=unsubscribe&uid=${userId}&slot=${slot}`;
   const still = hero?.image_url || p.fallbackStill;
 
   const slotLabel = slot === "evening" ? "Evening castings" : "Morning castings";
   const kicker    = slot === "evening" ? "Before the day's out" : "Fresh for you today";
-  const headline  = slot === "evening"
-    ? (count ? "Still open tonight" : "Still open tonight")
-    : (count ? "The work is looking for you" : "New castings are waiting");
+  const headline  = slot === "evening" ? "Still open tonight" : (count ? "The work is looking for you" : "New castings are waiting");
   const lede = count
     ? (slot === "evening"
         ? `${count === 1 ? "A role is" : `${count} roles are`} taking submissions right now${firstName ? `, ${esc(firstName)}` : ""}. Ten minutes today beats a week of waiting.`
         : `${count === 1 ? "A role" : `${count} roles`} opened since yesterday${firstName ? `, ${esc(firstName)}` : ""}. Submit while they're still reading.`)
     : "New projects post every day. Take a look and submit to the ones that fit.";
 
-  const rows  = castings.map((c) => castingRow(c, p)).join("");
-  const perks = PERKS.map((t) => `
-          <tr><td style="padding:9px 0;color:${p.permInk};font-size:15.5px;">
-            <span style="color:${p.permAccent};font-weight:800;">&#10022;</span>&nbsp;&nbsp;${t}</td></tr>`).join("");
-
-  const caption = hero?.caption
-    ? `<tr><td class="row-pad" style="padding:18px 40px 0;text-align:center;">
-        <div style="font-size:10px;color:${p.stripInk};letter-spacing:.4px;margin-bottom:8px;">Still: <em>${esc(hero.title)}</em>${hero.year ? ` (${hero.year})` : ""}</div>
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.35;font-weight:700;color:${p.ink};">${esc(hero.caption)}</div>
-      </td></tr>` : "";
+  const rows  = castings.map((x, i) => castingRow(x, c as Palette, i)).join("");
+  const perks = PERKS.map((t) => `<tr><td style="padding:8px 0;text-align:center;color:${c.cream};font-size:15.5px;letter-spacing:.2px;">${t}</td></tr>`).join("");
+  const logo = (f: string, ratio: number, h: number, cls: string) => {
+    const w = Math.round(ratio * h);
+    return `<img class="${cls}" src="${APP_URL}/logos/${f}" width="${w}" height="${h}" alt="" style="width:${w}px;height:${h}px;vertical-align:middle;border:0;opacity:.88"/>`;
+  };
+  const sep = `<td class="sepm" style="padding:0 26px;vertical-align:middle;"><span style="display:inline-block;width:1px;height:18px;background:${c.hair};"></span></td>`;
 
   return `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="color-scheme" content="light"/>
+<meta name="color-scheme" content="light only"/>
 <title>${headline} &mdash; CastSlate</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet"/>
 <style>
 @media only screen and (max-width:620px){
   .col{display:block!important;width:100%!important;padding-right:0!important;}
   .col+.col{padding-top:14px!important;}
-  .row-pad,.prem-pad,.strip-pad{padding-left:18px!important;padding-right:18px!important;}
-  .mast{padding:26px 16px!important;}
-  .mast-logo{width:34px!important;height:34px!important;border-radius:8px!important;}
-  .mast-word{font-size:26px!important;letter-spacing:3px!important;margin-left:12px!important;}
-  .mast-sub{font-size:11px!important;letter-spacing:3px!important;margin-top:12px!important;}
-  .hl{font-size:28px!important;} .hl2{font-size:25px!important;}
-  .l-a24{width:38px!important;height:16px!important;}
-  .l-neon{width:56px!important;height:16px!important;}
-  .l-nflx{width:58px!important;height:16px!important;}
-  .sep{padding:0 11px!important;}
-  .strip-label{font-size:9.5px!important;letter-spacing:2.2px!important;padding:0 8px!important;}
-  .mq-desk{display:none!important;}
-  .mq-mob{display:table!important;}
-  .strip-pad{padding-top:16px!important;padding-bottom:14px!important;}
-  .mq-label{margin-bottom:10px!important;}
-  .mq-rule{width:44px!important;}
-  .mq-sub{margin-top:10px!important;}
+  .card-out{padding-left:12px!important;padding-right:12px!important;}
+  .card-in{padding:20px 18px!important;}
+  .row-pad,.pad{padding-left:18px!important;padding-right:18px!important;}
+  .hl{font-size:30px!important;} .hl2{font-size:26px!important;}
+  .bar{height:10px!important;}
+  .word{font-size:25px!important;letter-spacing:4px!important;margin-left:12px!important;}
+  .mlogo{width:36px!important;height:36px!important;border-radius:9px!important;}
+  .sepm{padding:0 12px!important;}
+  .lg img.la{height:21px!important;width:auto!important;}
+  .lg img.ln{height:17px!important;width:auto!important;}
+  .lg img.lx{height:18px!important;width:auto!important;}
 }
 </style></head>
-<body style="margin:0;padding:0;background:${p.paper};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:${p.paper};">
-  <tr><td align="center">
-  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:1400px;width:100%;">
+<body style="margin:0;padding:0;background:${c.paper};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:${c.paper};"><tr><td align="center">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:1400px;width:100%;">
 
-    <tr><td class="mast" style="background:${p.mastBg};padding:38px 40px 34px;text-align:center;">
-      <a href="${APP_URL}" style="text-decoration:none;">
-        <img class="mast-logo" src="${APP_URL}/email/castslate-logo.png" width="54" height="54" alt="CastSlate" style="width:54px;height:54px;vertical-align:middle;border-radius:13px;border:0;"/>
-        <span class="mast-word" style="vertical-align:middle;margin-left:18px;font-size:40px;font-weight:800;letter-spacing:5px;color:${p.mastInk};">CASTSLATE</span>
-      </a>
-      <div class="mast-sub" style="margin-top:16px;font-size:14px;font-weight:700;letter-spacing:4.5px;text-transform:uppercase;color:${p.mastSub};">${slotLabel}</div>
-    </td></tr>
-
-    ${marquee(p)}
-
-    <tr><td style="padding:0;line-height:0;"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
-    <tr><td style="height:5px;line-height:5px;font-size:0;background:${p.rule};">&nbsp;</td></tr>
-    ${caption}
-
-    <tr><td class="row-pad" style="padding:40px 40px 10px;text-align:center;">
-      <div style="font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:${p.kicker};margin-bottom:14px;">${kicker}</div>
-      <h1 class="hl" style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:40px;font-weight:700;color:${p.ink};letter-spacing:-.5px;line-height:1.12;">${headline}</h1>
-      <p style="margin:0 auto;max-width:560px;font-size:16px;line-height:1.75;color:${p.body};">${lede}</p>
-    </td></tr>
-
-    <tr><td style="height:22px;line-height:22px;font-size:0;">&nbsp;</td></tr>
-    <tr><td style="height:2px;line-height:2px;font-size:0;background:${p.rule};">&nbsp;</td></tr>
-    ${rows}
-${askUrl ? `
-    <tr><td class="row-pad" style="padding:28px 40px 0;text-align:center;border-top:1px solid ${p.line};">
-      <div style="display:inline-block;max-width:480px;background:#f6f2ea;border-radius:10px;padding:14px 22px;font-size:14.5px;line-height:1.6;color:#3A322A;">
-        Not seeing the right roles?&nbsp;
-        <a href="${askUrl}" style="color:#2A8472;font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to show you &rarr;</a>
-      </div></td></tr>` : ""}
-
-    <tr><td class="row-pad" style="padding:30px 40px 46px;text-align:center;${count && !askUrl ? `border-top:1px solid ${p.line};` : ""}">
-      <a href="${APP_URL}/browse-castings" style="display:inline-block;background:transparent;border:2px solid ${p.cta};color:${p.cta};text-decoration:none;padding:13px 36px;border-radius:${p.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
-    </td></tr>
-
-    <tr><td class="prem-pad" style="background:${p.permBg};padding:48px 40px;">
-      <div style="text-align:center;">
-        <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${p.permAccent};margin-bottom:14px;">More roles. Unlimited submissions.</div>
-        <h2 class="hl2" style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:34px;font-weight:700;color:${p.permInk};line-height:1.15;">Go Premium, and stop<br/>counting submissions.</h2>
-        <p style="margin:0 auto 26px;max-width:520px;font-size:15.5px;line-height:1.7;color:${p.permBody};">Free accounts get one submission, total. Premium members applied to every casting above the day it posted.</p>
-      </div>
-      <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;margin:0 auto;">${perks}</table>
-      <div style="text-align:center;margin-top:30px;">
-        <a href="${APP_URL}/membership" style="display:inline-block;background:${p.permCta};color:${p.permCtaInk};text-decoration:none;padding:17px 50px;border-radius:${p.radius};font-size:16px;font-weight:800;letter-spacing:.3px;">Unlock Premium &rarr;</a>
-        <div style="margin-top:16px;font-size:12.5px;letter-spacing:1px;color:${p.permBody};">$129 / YEAR &nbsp;&middot;&nbsp; $17.99 MONTHLY &nbsp;&middot;&nbsp; CANCEL ANYTIME</div>
-      </div>
-    </td></tr>
-
-    <tr><td class="row-pad" style="background:${p.foot};padding:34px 40px;text-align:center;">
-      <div style="font-size:17px;font-weight:800;letter-spacing:2.6px;color:${p.footInk};">CASTSLATE</div>
-      <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:${p.footSub};margin-top:8px;">Get seen. Get cast.</div>
-      <div style="margin-top:18px;font-size:12px;line-height:1.8;color:${p.footSub};">You're receiving this because you signed up for CastSlate casting recommendations.<br/>
-        <a href="${APP_URL}/account-settings" style="color:${p.footLink};">Choose what you receive</a> &nbsp;&middot;&nbsp; <a href="${unsub}" style="color:${p.footLink};">Unsubscribe</a></div>
-      <div style="margin-top:14px;font-size:11.5px;color:${p.footSub};">&copy; ${new Date().getFullYear()} CastSlate &middot; <a href="mailto:team@castslate.com" style="color:${p.footSub};text-decoration:none;">team@castslate.com</a></div>
-    </td></tr>
-
-  </table>
+  <tr><td class="pad" style="background:${c.darkGlow};background-color:${c.dark};padding:34px 40px 26px;text-align:center;">
+    <a href="${APP_URL}" style="text-decoration:none;">
+      <img class="mlogo" src="${APP_URL}/email/castslate-logo.png" width="50" height="50" alt="CastSlate" style="width:50px;height:50px;border-radius:12px;vertical-align:middle;border:0;"/>
+      <span class="word" style="vertical-align:middle;margin-left:16px;font-size:38px;font-weight:800;letter-spacing:7px;color:${c.cream};">CASTSLATE</span>
+    </a>
+    <div style="margin-top:12px;font-size:11.5px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:${c.accent};">${slotLabel}</div>
+    <table class="lg" cellpadding="0" cellspacing="0" role="presentation" align="center" style="margin:26px auto 0;"><tr>
+      <td style="vertical-align:middle">${logo("a24-white.png", 136/56, 30, "la")}</td>${sep}<td style="vertical-align:middle">${logo("neon-white.png", 199/56, 24, "ln")}</td>${sep}<td style="vertical-align:middle">${logo("netflix-white.png", 207/56, 26, "lx")}</td>
+    </tr></table>
+    <div style="margin-top:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${c.credit};">Casting across every format</div>
   </td></tr>
+
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td style="padding:0;line-height:0;background:#000;"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:14px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Now showing &nbsp;&middot;&nbsp; ${esc(hero.title)}${hero.year ? ` (${hero.year})` : ""}</td></tr>` : ""}
+${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:12px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-size:19px;line-height:1.4;font-weight:600;color:${c.cream};">${esc(hero.caption)}</div></td></tr>` : ""}
+
+  <tr><td class="pad" style="background:${c.dark};padding:34px 40px 46px;text-align:center;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:16px;">${kicker}</div>
+    <h1 class="hl" style="margin:0 0 16px;font-family:${SERIF};font-size:46px;font-weight:500;color:${c.cream};letter-spacing:-.5px;line-height:1.1;">${headline}</h1>
+    <p style="margin:0 auto;max-width:560px;font-size:16px;line-height:1.75;color:${c.sub};">${lede}</p>
+    <div style="margin:26px auto 0;width:64px;height:2px;background:${c.rule};font-size:0;line-height:0;">&nbsp;</div>
+  </td></tr>
+
+  ${rows}
+${askUrl ? `
+  <tr><td class="row-pad" style="padding:${count ? "12" : "30"}px 40px 0;text-align:center;">
+    <div style="display:inline-block;max-width:480px;background:#FFFFFF;border:1px solid ${c.line};border-radius:12px;padding:14px 22px;font-size:14.5px;line-height:1.6;color:${c.body};">
+      Not seeing the right roles?&nbsp;
+      <a href="${askUrl}" style="color:${c.kicker};font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to show you &rarr;</a>
+    </div></td></tr>` : ""}
+
+  <tr><td class="row-pad" style="padding:${count ? "16" : "30"}px 40px 46px;text-align:center;">
+    <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${c.kicker};color:${c.kicker};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
+  </td></tr>
+
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td class="pad" style="background:${c.endGlow};background-color:${c.dark};padding:52px 40px 50px;text-align:center;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:14px;">More roles. Unlimited submissions.</div>
+    <h2 class="hl2" style="margin:0 0 12px;font-family:${SERIF};font-size:36px;font-weight:500;color:${c.cream};line-height:1.15;">Go Premium, and stop<br/>counting submissions.</h2>
+    <p style="margin:0 auto 26px;max-width:520px;font-size:15.5px;line-height:1.7;color:${c.sub};">Free accounts get one submission, total. Premium members applied to every casting above the day it posted.</p>
+    <div style="margin:0 auto 14px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <table cellpadding="0" cellspacing="0" role="presentation" align="center" style="margin:0 auto;">${perks}</table>
+    <div style="margin:14px auto 30px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <a href="${APP_URL}/membership" style="display:inline-block;background:${c.endCtaBg};background:${c.endCta};color:${c.endCtaInk};text-decoration:none;padding:17px 50px;border-radius:${c.radius};font-size:16px;font-weight:800;letter-spacing:.3px;">Unlock Premium &rarr;</a>
+    <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:4px;color:${c.credit};">$129 A YEAR &nbsp;&middot;&nbsp; $17.99 A MONTH</div>
+  </td></tr>
+
+  <tr><td class="pad" style="background:${c.foot};padding:34px 40px;text-align:center;">
+    <div style="font-size:15px;font-weight:800;letter-spacing:5px;color:${c.cream};">CASTSLATE</div>
+    <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:${c.credit};margin-top:8px;">Get seen. Get cast.</div>
+    <div style="margin-top:18px;font-size:12px;line-height:1.8;color:${c.credit};">You're receiving this because you signed up for CastSlate casting recommendations.<br/>
+      <a href="${APP_URL}/account-settings" style="color:${c.accent};">Choose what you receive</a> &nbsp;&middot;&nbsp; <a href="${unsub}" style="color:${c.accent};">Unsubscribe</a></div>
+    <div style="margin-top:14px;font-size:11.5px;color:${c.credit};">&copy; ${new Date().getFullYear()} CastSlate &middot; <a href="mailto:team@castslate.com" style="color:${c.credit};text-decoration:none;">team@castslate.com</a></div>
+  </td></tr>
+
 </table>
+</td></tr></table>
 </body></html>`;
 }
 
