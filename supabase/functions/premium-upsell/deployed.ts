@@ -546,6 +546,15 @@ const CINE: Record<string, any> = {
     endCta:"#EAC080", endCtaBg:"#EAC080", endCtaInk:"#1A1A2E", foot:"#061015" },
 };
 
+// Halfway between two #RRGGBB colours (film-still caption: softer than cream,
+// brighter than the body grey). Owner-picked 2026-12-04, option B.
+const mixHex = (a: string, b: string) => {
+  const h = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+  if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return a;
+  const A = h(a), B = h(b);
+  return "#" + A.map((v, i) => Math.round((v + B[i]) / 2).toString(16).padStart(2, "0")).join("").toUpperCase();
+};
+
 function buildEmail(firstName: string, castings: any[], userId: string, slot: string, hero: Hero | null = null, askUrl: string | null = null): string {
   const p     = PALETTES[slot === "evening" ? "evening" : "noon"];
   const c     = CINE[slot === "evening" ? "evening" : "noon"];
@@ -620,8 +629,8 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
   <tr><td style="padding:0;line-height:0;background:#000;"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
   <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
-${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:14px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Now showing &nbsp;&middot;&nbsp; ${esc(hero.title)}${hero.year ? ` (${hero.year})` : ""}</td></tr>` : ""}
-${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:12px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-size:19px;line-height:1.4;font-weight:600;color:${c.cream};">${esc(hero.caption)}</div></td></tr>` : ""}
+${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:16px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Behind the scenes &nbsp;&middot;&nbsp; ${esc(hero.title)}${hero.year ? ` (${hero.year})` : ""}</td></tr>` : ""}
+${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:10px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-style:italic;font-size:16.5px;line-height:1.5;font-weight:400;color:${mixHex(c.cream, c.sub)};">${esc(hero.caption)}</div></td></tr>` : ""}
 
   <tr><td class="pad" style="background:${c.dark};padding:34px 40px 46px;text-align:center;">
     <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:16px;">${kicker}</div>
