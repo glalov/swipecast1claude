@@ -408,8 +408,19 @@ function castingRow(c: any, p: Palette, i = 0): string {
   // Only prefix "Paid —" when the value is an actual amount. Otherwise we print
   // "Paid — Paid." or, worse, "Paid — Unpaid" to every recipient.
   const isAmount = /[\d$]/.test(rawPay) && !/^(paid|unpaid|deferred|no pay|tfp)/i.test(rawPay);
-  const payFull = !rawPay
-    ? "Deferred / copy, credit & meals"
+  // Role rates first (2026-12-04): many listings keep the money on the roles
+  // and leave c.pay blank, which printed "Deferred" on a $200–$400/day job.
+  // Same "$lo–$hi/day" line the promo cards use.
+  const rated = roles.map((x: any) => ({ a: Number(x.rate_amount), u: String(x.rate_unit || "day") })).filter((x: any) => x.a > 0);
+  let rateTxt = "";
+  if (rated.length) {
+    const lo = Math.min(...rated.map((x: any) => x.a)), hi = Math.max(...rated.map((x: any) => x.a));
+    const u = rated[0].u, m = (n: number) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    const sfx = u === "flat" ? " flat" : u === "week" ? "/week" : u === "hour" ? "/hour" : "/day";
+    rateTxt = (lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`) + sfx;
+  }
+  const payFull = rateTxt ? `Paid — ${rateTxt}`
+    : !rawPay ? "Deferred / copy, credit & meals"
     : isAmount ? `Paid — ${rawPay}` : rawPay;
   // ONE LINE, always. Casting directors write anything from "Paid" to a
   // 180-character paragraph; letting it wrap made the left column taller on
@@ -425,7 +436,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
   }
   return `
       <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
-      <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
+      <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="44%" style="width:44%;vertical-align:top;padding-right:24px;">
             <table cellpadding="0" cellspacing="0" role="presentation"><tr>
@@ -746,7 +757,7 @@ serve(async (req) => {
       // what recipients actually get, which is the whole point of a test.
       const trb:Record<string,any[]>={};
       if(cs?.length){
-        const{data:troles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount").in("casting_id",cs.map((c:any)=>c.id));
+        const{data:troles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount,rate_unit").in("casting_id",cs.map((c:any)=>c.id));
         (troles||[]).forEach((r:any)=>{(trb[r.casting_id]??=[]).push(r);});
       }
       const preview=(cs||[]).map((c:any)=>({...c,posted_at:c.created_at,roles:trb[c.id]||[]})).filter(isPaidCasting).slice(0,3);
@@ -879,7 +890,7 @@ serve(async (req) => {
       const cids=castings.map((c:any)=>c.id);
       const rb:Record<string,any[]>={};
       for(let i=0;i<cids.length;i+=200){
-        const{data:roles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount").in("casting_id",cids.slice(i,i+200));
+        const{data:roles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount,rate_unit").in("casting_id",cids.slice(i,i+200));
         (roles||[]).forEach((r:any)=>{(rb[r.casting_id]??=[]).push(r);});
       }
       // Paid only, then the RECENT_POOL newest of those (we fetch 3x so skipping
