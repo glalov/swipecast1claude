@@ -95,6 +95,19 @@ function b64urlEncode(s: string): string { return btoa(s).replace(/\+/g,"-").rep
 function b64urlDecode(s: string): string { s = s.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; return atob(s); }
 function unsubUrl(email: string, campaignId: string): string { return `${FN_BASE}?action=unsubscribe&e=${encodeURIComponent(b64urlEncode(email))}&c=${encodeURIComponent(campaignId)}`; }
 
+// "Posted: Today / Yesterday / 3 days ago" for cards with no deadline
+// (owner-picked 2026-12-04). Calendar days in New York time.
+const postedAgo = (iso: unknown): string => {
+  const t = new Date(String(iso ?? ""));
+  if (!iso || isNaN(t.getTime())) return "";
+  const ny = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const days = Math.round((Date.parse(ny(new Date())) - Date.parse(ny(t))) / 86400000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 14) return `${days} days ago`;
+  return t.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
@@ -454,18 +467,18 @@ ${roleRows}${more}
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
       <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
         <table cellpadding="0" cellspacing="0" role="presentation"><tr>
-          <td style="vertical-align:middle;padding-right:12px;"><img src="${APP_URL}/email/type-icons-bw/${typeSlug(c.ctype)}.png" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
+          <td style="vertical-align:middle;padding-right:12px;"><img src="${APP_URL}/email/type-icons-plain/${typeSlug(c.ctype)}.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
           <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
         </tr></table>
         <div class="dk"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
         <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
       </td>
-      <td class="col" width="60%" style="width:60%;vertical-align:top;">
+      <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
         <div style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
         <div style="font-size:15.5px;line-height:2;color:${p.detail};">
           <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${union ? " &middot; " + esc(union) : ""}<br/>
           <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
-          <strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit
+          ${postedAgo(c.posted_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at)} &middot; free to submit` : `<strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit`}
         </div>
         <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
         <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>

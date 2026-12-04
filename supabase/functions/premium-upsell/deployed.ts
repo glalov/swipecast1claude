@@ -377,11 +377,25 @@ function canonicalProjectType(raw: unknown): string {
   if(has("feature")||has("film")) return "Feature Film";
   return "Other";
 }
+// "Posted: Today / Yesterday / 3 days ago" for cards with no deadline
+// (owner-picked 2026-12-04). Calendar days in New York time.
+const postedAgo = (iso: unknown): string => {
+  const t = new Date(String(iso ?? ""));
+  if (!iso || isNaN(t.getTime())) return "";
+  const ny = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const days = Math.round((Date.parse(ny(new Date())) - Date.parse(ny(t))) / 86400000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 14) return `${days} days ago`;
+  return t.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+};
+
 function typeIconUrl(raw: unknown): string {
   const slug = canonicalProjectType(raw).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   // Cinematic look (owner 2026-12-04): graphite glyph on a warm grey tile.
   // Colour originals stay in /email/type-icons/.
-  return `${APP_URL}/email/type-icons-bw/${slug}.png`;
+  // Since 2026-12-04 (owner): the glyph alone, no grey tile, shown at 36px.
+  return `${APP_URL}/email/type-icons-plain/${slug}.png`;
 }
 
 // One casting = one wide row: category / pay / button on the left, the role
@@ -442,18 +456,18 @@ function castingRow(c: any, p: Palette, i = 0): string {
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
             <table cellpadding="0" cellspacing="0" role="presentation"><tr>
-              <td style="vertical-align:middle;padding-right:12px;"><img src="${typeIconUrl(c.type)}" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
+              <td style="vertical-align:middle;padding-right:12px;"><img src="${typeIconUrl(c.type)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
               <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
             </tr></table>
             <div class="dk"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
             <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
           </td>
-          <td class="col" width="60%" style="width:60%;vertical-align:top;">
+          <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
             <div style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
             <div style="font-size:15.5px;line-height:2;color:${detail};">
               <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
               <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
-              ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : `<strong style="color:${p.ink};">Status:</strong> Open now`}
+              ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : (postedAgo(c.posted_at || c.created_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at || c.created_at)}` : `<strong style="color:${p.ink};">Status:</strong> Open now`)}
             </div>
             <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
             <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
@@ -609,6 +623,7 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   .stat{display:block!important;width:100%!important;padding:12px 0!important;}
   .pk{display:block!important;width:100%!important;padding:6px 4px 6px 26px!important;}
   /* phones: title first, pay + View Now under the details (2026-12-04) */
+  .colR{border-left:0!important;padding-left:0!important;padding-top:14px!important;}
   .dk{display:none!important;} .mb{display:block!important;max-height:none!important;overflow:visible!important;}
 }
 </style></head>
