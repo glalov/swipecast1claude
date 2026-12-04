@@ -457,8 +457,8 @@ ${roleRows}${more}
           <td style="vertical-align:middle;padding-right:12px;"><img src="${APP_URL}/email/type-icons-bw/${typeSlug(c.ctype)}.png" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
           <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
         </tr></table>
-        <div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
-        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a>
+        <div class="dk"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
+        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
       </td>
       <td class="col" width="56%" style="width:56%;vertical-align:top;">
         <div style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
@@ -467,6 +467,8 @@ ${roleRows}${more}
           <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
           <strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit
         </div>
+        <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
+        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
       </td>
     </tr></table>
   </td></tr></table>

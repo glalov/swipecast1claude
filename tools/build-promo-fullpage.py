@@ -388,6 +388,7 @@ def cine_template(key,castings=None):
   .lg img.lx{{height:18px!important;width:auto!important;}}
   .tB{{display:block!important;width:auto!important;border-right:0!important;border-bottom:1px solid {p['hair']}!important;padding:14px 0!important;}}
   .tB-last{{border-bottom:0!important;}}
+  .dk{{display:none!important;}} .mb{{display:block!important;max-height:none!important;overflow:visible!important;}}
 }}
 </style></head>
 <body style="margin:0;padding:0;background:{p['dark']};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">

@@ -432,8 +432,8 @@ function castingRow(c: any, p: Palette, i = 0): string {
               <td style="vertical-align:middle;padding-right:12px;"><img src="${typeIconUrl(c.type)}" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
               <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
             </tr></table>
-            <div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a>
+            <div class="dk"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
           </td>
           <td class="col" width="56%" style="width:56%;vertical-align:top;">
             <div style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
@@ -442,6 +442,8 @@ function castingRow(c: any, p: Palette, i = 0): string {
               <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
               ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : `<strong style="color:${p.ink};">Status:</strong> Open now`}
             </div>
+            <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
           </td>
         </tr></table>
       </td></tr></table>
@@ -584,6 +586,8 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   .lg img.lx{height:18px!important;width:auto!important;}
   .stat{display:block!important;width:100%!important;padding:12px 0!important;}
   .pk{display:block!important;width:100%!important;padding:6px 4px 6px 26px!important;}
+  /* phones: title first, pay + View Now under the details (2026-12-04) */
+  .dk{display:none!important;} .mb{display:block!important;max-height:none!important;overflow:visible!important;}
 }
 </style></head>
 <body style="margin:0;padding:0;background:${c.dark};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
