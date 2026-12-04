@@ -504,7 +504,7 @@ ${roleRows}${more}
           // Section heading over the cards (owner option D, 2026-12-04): reads as
           // casting calls at a glance, not a film listing.
           const castHead = rows.length ? `
-  <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#F2B45A;text-align:left;">Open casting calls <span style="color:#8E8778;font-weight:600;">&nbsp;&middot;&nbsp; ${rows.length} paid project${rows.length === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
+  <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td class="ch" style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#F2B45A;text-align:left;">Open casting calls <span style="color:#8E8778;font-weight:600;">&nbsp;&middot;&nbsp; ${rows.length} paid project${rows.length === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
           castingsBlock = castHead + rows.map((c, i) => cineCard(c, i)).join("");
         } else if (variant.startsWith("_WIDE_")) {
           castingsBlock = rows.map((c) => wideRow(c, WIDE[variant.slice(6)])).join("");

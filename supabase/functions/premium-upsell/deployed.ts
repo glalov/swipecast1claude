@@ -591,7 +591,7 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   // Section heading over the cards (owner-picked option D, 2026-12-04) so a
   // first-time reader sees at a glance these are casting calls, not films.
   const castHead = count ? `
-      <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${slot === "evening" ? c.endCtaBg : c.accent};text-align:left;">Open casting calls <span style="color:${c.credit};font-weight:600;">&nbsp;&middot;&nbsp; ${count} paid project${count === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
+      <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td class="ch" style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${slot === "evening" ? c.endCtaBg : c.accent};text-align:left;">Open casting calls <span style="color:${c.credit};font-weight:600;">&nbsp;&middot;&nbsp; ${count} paid project${count === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
   const gold = slot === "evening" ? c.endCtaBg : c.accent;
   const pk = (t: string) => `<td class="pk" width="50%" style="width:50%;padding:7px 10px 7px 32px;text-indent:-22px;vertical-align:top;font-size:15px;line-height:1.45;color:${c.cream};text-align:left;"><span style="color:${gold};font-weight:800;padding-right:8px;">&#10003;</span>${t}</td>`;
   const perks = [0, 2, 4].map((i) => `<tr>${pk(PERKS[i])}${pk(PERKS[i + 1])}</tr>`).join("");
@@ -628,6 +628,7 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   .pk{display:block!important;width:100%!important;padding:6px 4px 6px 26px!important;}
   /* phones: title first, pay + View Now under the details (2026-12-04) */
   .colR{border-left:0!important;padding-left:0!important;padding-top:14px!important;}
+  .ch{font-size:11px!important;letter-spacing:1.3px!important;white-space:nowrap!important;}
   .dk{display:none!important;} .mb{display:block!important;max-height:none!important;overflow:visible!important;}
 }
 </style></head>
