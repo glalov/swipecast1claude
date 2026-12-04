@@ -632,11 +632,9 @@ ${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:12p
 
   ${rows}
 ${askUrl ? `
-  <tr><td class="row-pad" style="padding:${count ? "12" : "30"}px 40px 0;text-align:center;">
-    <div style="display:inline-block;max-width:480px;background:#FFFFFF;border:1px solid ${c.line};border-radius:12px;padding:14px 22px;font-size:14.5px;line-height:1.6;color:${c.body};">
-      Not seeing the right roles?&nbsp;
-      <a href="${askUrl}" style="color:${c.kicker};font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to show you &rarr;</a>
-    </div></td></tr>` : ""}
+  <tr><td class="row-pad" style="padding:${count ? "14" : "30"}px 40px 0;text-align:center;font-size:14.5px;line-height:1.6;color:${c.sub};">
+    Not seeing the right roles?&nbsp; <a href="${askUrl}" style="color:${gold};font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to show you &rarr;</a>
+  </td></tr>` : ""}
 
   <tr><td class="row-pad" style="padding:${count ? "16" : "30"}px 40px 46px;text-align:center;">
     <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${c.cream};color:${c.cream};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
