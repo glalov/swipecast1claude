@@ -451,7 +451,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
     }
   }
   return `
-      <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
+      <tr><td class="card-out" style="padding:${i === 0 ? "18" : "0"}px 28px 16px;">
       <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
@@ -460,7 +460,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
               <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
             </tr></table>
             <div class="dk"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
+            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
           <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
             <div style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
@@ -470,7 +470,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
               ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : (postedAgo(c.posted_at || c.created_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at || c.created_at)}` : `<strong style="color:${p.ink};">Status:</strong> Open now`)}
             </div>
             <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
+            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
         </tr></table>
       </td></tr></table>
@@ -588,6 +588,10 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
     : "New projects post every day. Take a look and submit to the ones that fit.";
 
   const rows  = castings.map((x, i) => castingRow(x, c as Palette, i)).join("");
+  // Section heading over the cards (owner-picked option D, 2026-12-04) so a
+  // first-time reader sees at a glance these are casting calls, not films.
+  const castHead = count ? `
+      <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${slot === "evening" ? c.endCtaBg : c.accent};text-align:left;">Open casting calls <span style="color:${c.credit};font-weight:600;">&nbsp;&middot;&nbsp; ${count} paid project${count === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
   const gold = slot === "evening" ? c.endCtaBg : c.accent;
   const pk = (t: string) => `<td class="pk" width="50%" style="width:50%;padding:7px 10px 7px 32px;text-indent:-22px;vertical-align:top;font-size:15px;line-height:1.45;color:${c.cream};text-align:left;"><span style="color:${gold};font-weight:800;padding-right:8px;">&#10003;</span>${t}</td>`;
   const perks = [0, 2, 4].map((i) => `<tr>${pk(PERKS[i])}${pk(PERKS[i + 1])}</tr>`).join("");
@@ -656,7 +660,7 @@ ${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:10p
     <div style="margin:26px auto 0;width:64px;height:2px;background:${c.rule};font-size:0;line-height:0;">&nbsp;</div>
   </td></tr>
 
-  ${rows}
+  ${castHead}${rows}
 ${askUrl ? `
   <tr><td class="row-pad" style="padding:${count ? "14" : "30"}px 40px 0;text-align:center;font-size:14.5px;line-height:1.6;color:${c.sub};">
     Not seeing the right roles?&nbsp; <a href="${askUrl}" style="color:${gold};font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to show you &rarr;</a>

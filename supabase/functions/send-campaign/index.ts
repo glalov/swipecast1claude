@@ -462,7 +462,7 @@ ${roleRows}${more}
           ? `Paid &mdash; ${pay}`
           : "Paid";
         return `
-  <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
+  <tr><td class="card-out" style="padding:${i === 0 ? "18" : "0"}px 28px 16px;">
   <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
       <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
@@ -471,7 +471,7 @@ ${roleRows}${more}
           <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
         </tr></table>
         <div class="dk"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
-        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
+        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
       </td>
       <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
         <div style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
@@ -481,7 +481,7 @@ ${roleRows}${more}
           ${postedAgo(c.posted_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at)} &middot; free to submit` : `<strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit`}
         </div>
         <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
-        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
+        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
       </td>
     </tr></table>
   </td></tr></table>
@@ -501,7 +501,11 @@ ${roleRows}${more}
         if (variant === "_CARDS") {
           castingsBlock = rows.map(cardBlock).join("\n");
         } else if (variant === "_CINE") {
-          castingsBlock = rows.map((c, i) => cineCard(c, i)).join("");
+          // Section heading over the cards (owner option D, 2026-12-04): reads as
+          // casting calls at a glance, not a film listing.
+          const castHead = rows.length ? `
+  <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#F2B45A;text-align:left;">Open casting calls <span style="color:#8E8778;font-weight:600;">&nbsp;&middot;&nbsp; ${rows.length} paid project${rows.length === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
+          castingsBlock = castHead + rows.map((c, i) => cineCard(c, i)).join("");
         } else if (variant.startsWith("_WIDE_")) {
           castingsBlock = rows.map((c) => wideRow(c, WIDE[variant.slice(6)])).join("");
         } else if (variant === "_LATE") {
