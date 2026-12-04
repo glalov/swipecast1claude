@@ -628,9 +628,9 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
     <div style="margin-top:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${c.credit};">Casting across every format</div>
   </td></tr>
 
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
-  <tr><td style="padding:0;line-height:0;background:#000;"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${c.dark};">&nbsp;</td></tr>
+  <tr><td style="padding:0;line-height:0;background:${c.dark};"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${c.dark};">&nbsp;</td></tr>
 ${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:16px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Behind the scenes &nbsp;&middot;&nbsp; ${esc(hero.title)}${hero.year ? ` (${hero.year})` : ""}</td></tr>` : ""}
 ${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:10px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-style:italic;font-size:16.5px;line-height:1.5;font-weight:400;color:${mixHex(c.cream, c.sub)};">${esc(hero.caption)}</div></td></tr>` : ""}
 

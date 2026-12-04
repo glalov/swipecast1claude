@@ -406,9 +406,9 @@ def cine_template(key,castings=None):
     </tr></table>
     <div style="margin-top:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:{p['credit']};">Casting across every format</div>
   </td></tr>
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
-  <tr><td style="padding:0;line-height:0;background:#000;"><img src="{c['still']}" width="1400" alt="{c['alt']}" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:{p['dark']};">&nbsp;</td></tr>
+  <tr><td style="padding:0;line-height:0;background:{p['dark']};"><img src="{c['still']}" width="1400" alt="{c['alt']}" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:{p['dark']};">&nbsp;</td></tr>
   <tr><td class="pad" style="background:{p['dark']};padding:14px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:{p['credit']};">Film still &nbsp;&middot;&nbsp; {c['film']} ({c['year']})</td></tr>
   <tr><td class="pad" style="background:{p['dark']};padding:34px 40px 46px;text-align:center;">
     <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:{p['accent']};margin-bottom:16px;">{c['kicker']}</div>
