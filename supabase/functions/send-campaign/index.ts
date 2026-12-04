@@ -429,7 +429,7 @@ ${roleRows}${more}
       };
 
       // Cinematic card (owner-approved 2026-12-04, "Golden Hour" palette).
-      const CINE = { ink: "#1B1A24", body: "#5E5A66", line: "#E7E3DA", kicker: "#3B3D5E", cta: "#1B1E33", ctaInk: "#FFF6E6" };
+      const CINE = { ink: "#1B1A24", body: "#5E5A66", detail: "#36343E" /* charcoal card details, owner option C 2026-12-04 */, line: "#E7E3DA", kicker: "#3B3D5E", cta: "#1B1E33", ctaInk: "#FFF6E6" };
       const CINE_SERIF = "'Fraunces',Georgia,'Times New Roman',serif";
       const cleanTitle = (t: unknown) => String(t ?? "").trim().replace(/^['‘’"“”]+|['‘’"“”]+(?=,|\s|$)/g, "").replace(/,'/g, ",") || "Open casting";
       const cineCard = (c: any, i: number) => {
@@ -442,7 +442,7 @@ ${roleRows}${more}
           const bits = [esc(r.name || "Role")];
           if (r.age) bits.push(esc(r.age));
           if (r.gender && !/^(any|all genders)$/i.test(String(r.gender))) bits.push(esc(r.gender));
-          roleLine = bits.join(" &middot; ") + (more ? ` &middot; <span style="color:${p.body}">+${more} more role${more === 1 ? "" : "s"}</span>` : "");
+          roleLine = bits.join(" &middot; ") + (more ? ` &middot; <span style="color:${p.detail};font-weight:600">+${more} more role${more === 1 ? "" : "s"}</span>` : "");
         }
         const union = unionOf(c);
         const payHtml = pay
@@ -452,7 +452,7 @@ ${roleRows}${more}
   <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
   <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFDF9;border:1px solid #E8E4DC;border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
-      <td class="col" width="44%" style="width:44%;vertical-align:top;padding-right:24px;">
+      <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
         <table cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td style="vertical-align:middle;padding-right:12px;"><img src="${APP_URL}/email/type-icons-bw/${typeSlug(c.ctype)}.png" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
           <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
@@ -460,9 +460,9 @@ ${roleRows}${more}
         <div class="dk"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
         <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
       </td>
-      <td class="col" width="56%" style="width:56%;vertical-align:top;">
+      <td class="col" width="60%" style="width:60%;vertical-align:top;">
         <div style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
-        <div style="font-size:14.5px;line-height:2;color:${p.body};">
+        <div style="font-size:15.5px;line-height:2;color:${p.detail};">
           <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${union ? " &middot; " + esc(union) : ""}<br/>
           <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
           <strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit

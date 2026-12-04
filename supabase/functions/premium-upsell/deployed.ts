@@ -391,6 +391,8 @@ function typeIconUrl(raw: unknown): string {
 // itself twice a day with no one watching.
 function castingRow(c: any, p: Palette, i = 0): string {
   const roles = c.roles || [];
+  // Card details in charcoal, not mid-grey (owner-picked option C, 2026-12-04).
+  const detail = mixHex(p.ink, p.body, 0.4);
   const r = roles[0];
   const extra = roles.length - 1;
   const roleLine = c._neutralLead
@@ -398,7 +400,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
     : r
     ? [r.name || "Role", r.age_range, (r.gender && String(r.gender).toLowerCase() !== "any") ? r.gender : null]
         .filter(Boolean).map((x) => esc(x)).join(" &middot; ")
-      + (extra > 0 ? ` &middot; <span style="color:${p.body}">+${extra} more role${extra === 1 ? "" : "s"}</span>` : "")
+      + (extra > 0 ? ` &middot; <span style="color:${detail};font-weight:600">+${extra} more role${extra === 1 ? "" : "s"}</span>` : "")
     : "Open casting call";
   // Titles that already carry quotes ('One Way,' Indie Feature) were printed
   // inside a second pair of quotes. Strip them before we add our own.
@@ -438,7 +440,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
       <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
       <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFDF9;border:1px solid #E8E4DC;border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
-          <td class="col" width="44%" style="width:44%;vertical-align:top;padding-right:24px;">
+          <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
             <table cellpadding="0" cellspacing="0" role="presentation"><tr>
               <td style="vertical-align:middle;padding-right:12px;"><img src="${typeIconUrl(c.type)}" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
               <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
@@ -446,9 +448,9 @@ function castingRow(c: any, p: Palette, i = 0): string {
             <div class="dk"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
             <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:${p.radius};font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a></div>
           </td>
-          <td class="col" width="56%" style="width:56%;vertical-align:top;">
+          <td class="col" width="60%" style="width:60%;vertical-align:top;">
             <div style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
-            <div style="font-size:14.5px;line-height:2;color:${p.body};">
+            <div style="font-size:15.5px;line-height:2;color:${detail};">
               <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
               <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
               ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : `<strong style="color:${p.ink};">Status:</strong> Open now`}
@@ -548,11 +550,11 @@ const CINE: Record<string, any> = {
 
 // Halfway between two #RRGGBB colours (film-still caption: softer than cream,
 // brighter than the body grey). Owner-picked 2026-12-04, option B.
-const mixHex = (a: string, b: string) => {
+const mixHex = (a: string, b: string, w = 0.5) => {
   const h = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
   if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return a;
   const A = h(a), B = h(b);
-  return "#" + A.map((v, i) => Math.round((v + B[i]) / 2).toString(16).padStart(2, "0")).join("").toUpperCase();
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * w).toString(16).padStart(2, "0")).join("").toUpperCase();
 };
 
 function buildEmail(firstName: string, castings: any[], userId: string, slot: string, hero: Hero | null = null, askUrl: string | null = null): string {
