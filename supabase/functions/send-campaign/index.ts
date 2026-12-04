@@ -244,6 +244,9 @@ serve(async (req) => {
       //   {{CASTINGS}}        index rows      (The Marquee)
       //   {{CASTINGS_CARDS}}  full cards      (Classic Cards)
       //   {{CASTINGS_LATE}}   lead + two-up   (The Late Show)
+      //   {{CASTINGS_CINE}}   one white card per casting, B&W icons, Fraunces,
+      //                       navy pill — the cinematic promo (2026-12-04),
+      //                       same card as the premium-upsell emails
       //   {{CASTINGS_WIDE_NAVY}} / {{CASTINGS_WIDE_SAGE}}
       //                       wide two-column rows (full-page Obsession /
       //                       Backrooms promos, same shape as the noon/evening
@@ -425,7 +428,52 @@ ${roleRows}${more}
       </td></tr>`;
       };
 
-      const CASTINGS_TAG = /\{\{CASTINGS(_CARDS|_LATE|_WIDE_NAVY|_WIDE_SAGE)?(?::([a-z0-9-]+))?\}\}/i;
+      // Cinematic card (owner-approved 2026-12-04, "Golden Hour" palette).
+      const CINE = { ink: "#1B1A24", body: "#5E5A66", line: "#E7E3DA", kicker: "#3B3D5E", cta: "#1B1E33", ctaInk: "#FFF6E6" };
+      const CINE_SERIF = "'Fraunces',Georgia,'Times New Roman',serif";
+      const cleanTitle = (t: unknown) => String(t ?? "").trim().replace(/^['‘’"“”]+|['‘’"“”]+(?=,|\s|$)/g, "").replace(/,'/g, ",") || "Open casting";
+      const cineCard = (c: any, i: number) => {
+        const p = CINE;
+        const pay = payOf(c);
+        const r = rolesOf(c)[0];
+        const more = Math.max(0, (c.role_count || 0) - 1);
+        let roleLine = "Open casting call";
+        if (r) {
+          const bits = [esc(r.name || "Role")];
+          if (r.age) bits.push(esc(r.age));
+          if (r.gender && !/^(any|all genders)$/i.test(String(r.gender))) bits.push(esc(r.gender));
+          roleLine = bits.join(" &middot; ") + (more ? ` &middot; <span style="color:${p.body}">+${more} more role${more === 1 ? "" : "s"}</span>` : "");
+        }
+        const union = unionOf(c);
+        const payHtml = pay
+          ? `<img src="${APP_URL}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;border:0;"/>Paid &mdash; ${pay}`
+          : "Paid";
+        return `
+  <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
+      <td class="col" width="44%" style="width:44%;vertical-align:top;padding-right:24px;">
+        <table cellpadding="0" cellspacing="0" role="presentation"><tr>
+          <td style="vertical-align:middle;padding-right:12px;"><img src="${APP_URL}/email/type-icons-bw/${typeSlug(c.ctype)}.png" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
+          <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
+        </tr></table>
+        <div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
+        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a>
+      </td>
+      <td class="col" width="56%" style="width:56%;vertical-align:top;">
+        <div style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
+        <div style="font-size:14.5px;line-height:2;color:${p.body};">
+          <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${union ? " &middot; " + esc(union) : ""}<br/>
+          <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
+          <strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit
+        </div>
+      </td>
+    </tr></table>
+  </td></tr></table>
+  </td></tr>`;
+      };
+
+      const CASTINGS_TAG = /\{\{CASTINGS(_CARDS|_LATE|_CINE|_WIDE_NAVY|_WIDE_SAGE)?(?::([a-z0-9-]+))?\}\}/i;
       let castingsBlock: string | null = null;
       const tagMatch = (camp.html || "").match(CASTINGS_TAG);
       if (tagMatch) {
@@ -437,6 +485,8 @@ ${roleRows}${more}
         if (le || !rows.length) return res({ error: le ? `castings lookup failed: ${le.message}` : "no live castings to feature — refusing to send" }, 500);
         if (variant === "_CARDS") {
           castingsBlock = rows.map(cardBlock).join("\n");
+        } else if (variant === "_CINE") {
+          castingsBlock = rows.map((c, i) => cineCard(c, i)).join("");
         } else if (variant.startsWith("_WIDE_")) {
           castingsBlock = rows.map((c) => wideRow(c, WIDE[variant.slice(6)])).join("");
         } else if (variant === "_LATE") {

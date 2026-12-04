@@ -58619,13 +58619,13 @@ function AdminMemberAnnounce({session,SUPA}){
 // you can still edit it before creating the campaign.
 const PROMO_TEMPLATES=[
   {id:"fullpage-obsession",file:"/email/promo-fullpage-obsession.html",name:"Full Page · Obsession",
-   blurb:"Upsell-style full width, Navy Dawn. Obsession bed still, wide casting rows, dark closing band.",
+   blurb:"Cinematic (Golden Hour). Obsession bed still, white casting cards, dark closing band.",
    subject:"Can you do quiet dread? These paid roles need it.",
-   bg:"#33355A",fg:"#EAC080",mark:"CASTSLATE"},
+   bg:"#12131D",fg:"#F2B45A",mark:"CASTSLATE"},
   {id:"fullpage-backrooms",file:"/email/promo-fullpage-backrooms.html",name:"Full Page · Backrooms",
-   blurb:"Upsell-style full width, Sage & Clay. Backrooms still, wide casting rows, dark closing band.",
+   blurb:"Cinematic (Golden Hour). Backrooms still, white casting cards, dark closing band.",
    subject:"Stuck in the audition loop? Here's the way out",
-   bg:"#2F5B52",fg:"#E8A87C",mark:"CASTSLATE"},
+   bg:"#12131D",fg:"#F2B45A",mark:"CASTSLATE"},
   {id:"classic",file:"/email/promo-castings-campaign.html",name:"Classic Cards",
    blurb:"White shell, hero banner, three full casting cards with role tables.",
    subject:"Casting calls are live on CastSlate",

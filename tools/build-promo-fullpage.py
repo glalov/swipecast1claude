@@ -14,7 +14,7 @@ The {{CASTINGS_WIDE}} tag is filled by send-campaign at send time (same RPC as
 the other promo tags). The Python row renderer below exists ONLY for the demo —
 per the campaign-castings memory, a Python preview proves layout, never the JS.
 """
-import html, json, os, sys
+import html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = "https://www.castslate.com"
@@ -282,14 +282,169 @@ def template(key):
 """
 
 
+
+# ═══ Cinematic look (owner-approved 2026-12-04) ══════════════════════════════
+# ONE template for both promos: the "Golden Hour" palette of the morning
+# premium-upsell email. Dark title band with white studio logos, letterboxed
+# still, Fraunces headline, one white card per casting ({{CASTINGS_CINE}},
+# filled by send-campaign), dark closing band with a gold button.
+# The older template() above (Navy Dawn / Sage & Clay) is kept for reference.
+SERIF="'Fraunces',Georgia,'Times New Roman',serif"
+CINE={
+ "obsession":dict(dark="#12131D",darkGlow="radial-gradient(ellipse 80% 120% at 50% 108%,rgba(245,158,11,.30) 0%,rgba(217,119,6,.10) 45%,rgba(18,19,29,0) 72%),linear-gradient(180deg,#0E0F17 0%,#171A2B 100%)",
+   endGlow="radial-gradient(ellipse 620px 340px at 50% 0%,rgba(245,158,11,.20) 0%,rgba(18,19,29,0) 70%),#12131D",
+   cream="#FFF6E6",sub="#B9B2A6",accent="#F2B45A",rule="#D97706",credit="#8E8778",hair="rgba(255,246,230,.14)",
+   paper="#F7F5F0",ink="#1B1A24",body="#5E5A66",line="#E7E3DA",kicker="#3B3D5E",tile="#F1EEE7",
+   cta="#1B1E33",ctaInk="#FFF6E6",endCta="linear-gradient(90deg,#F8D08A,#E39A2D)",endCtaBg="#ECA845",endCtaInk="#1A1206",foot="#0B0C12"),
+ "backrooms":dict(dark="#0B1A21",darkGlow="radial-gradient(ellipse 80% 120% at 50% 108%,rgba(232,131,58,.30) 0%,rgba(217,119,6,.10) 45%,rgba(11,26,33,0) 72%),linear-gradient(180deg,#081419 0%,#123241 100%)",
+   endGlow="radial-gradient(ellipse 620px 340px at 50% 0%,rgba(0,111,127,.35) 0%,rgba(11,26,33,0) 70%),#0B1A21",
+   cream="#F3F8F8",sub="#A7BCC2",accent="#F0954A",rule="#E07A2E",credit="#7F979E",hair="rgba(243,248,248,.14)",
+   paper="#F4F6F6",ink="#13232B",body="#55666D",line="#DEE5E6",kicker="#1E3F53",tile="#EBF0F0",
+   cta="#1E3F53",ctaInk="#F3F8F8",endCta="#EAC080",endCtaBg="#EAC080",endCtaInk="#1A1A2E",foot="#061015"),
+}
+CINE["backrooms"]=CINE["obsession"]  # owner 2026-12-04: one template (Golden Hour) for both promos
+def clean_title(t):
+    t=str(t or "Open casting").strip()
+    t=re.sub(r"^['‘’\"“”]+|['‘’\"“”]+(?=,|\s|$)","",t).replace(",'",",")
+    return t
+def card(c,p,i):
+    lo,hi,unit=c.get("rate_lo"),c.get("rate_hi"),c.get("rate_unit")
+    sfx={"flat":" flat","week":"/week","hour":"/hour"}.get(unit,"/day")
+    pay=""
+    if lo is not None and hi is not None:
+        pay=(money(lo) if float(lo)==float(hi) else f"{money(lo)}&ndash;{money(hi)}")+sfx
+    roles=c.get("top_roles") or []; r=roles[0] if roles else None; more=max(0,(c.get("role_count") or 0)-1)
+    role_line="Open casting call"
+    if r:
+        bits=[esc(r.get("name") or "Role")]
+        if r.get("age"): bits.append(esc(r["age"]))
+        if r.get("gender") and str(r["gender"]).lower() not in ("any","all genders"): bits.append(esc(r["gender"]))
+        role_line=" &middot; ".join(bits)
+        if more: role_line+=f' &middot; <span style="color:{p["body"]}">+{more} more role{"s" if more!=1 else ""}</span>'
+    union=c.get("union_status") or ""
+    if "not applicable" in union.lower(): union=""
+    pay_html=(f'<img src="{APP}/email/money-icon.png" width="18" height="18" alt="" style="display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;border:0;"/>Paid &mdash; {pay}' if pay else "Paid")
+    return f"""
+  <tr><td class="card-out" style="padding:{'30' if i==0 else '0'}px 28px 16px;">
+  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;border:1px solid {p['line']};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
+      <td class="col" width="44%" style="width:44%;vertical-align:top;padding-right:24px;">
+        <table cellpadding="0" cellspacing="0" role="presentation"><tr>
+          <td style="vertical-align:middle;padding-right:12px;"><img src="{APP}/email/type-icons-bw/{type_slug(c.get('ctype'))}.png" width="46" height="46" alt="" style="display:block;width:46px;height:46px;border:0;"/></td>
+          <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:{p['kicker']};">{esc(c.get('ctype') or 'Casting').upper()}</td>
+        </tr></table>
+        <div style="font-family:{SERIF};font-size:17px;font-weight:600;color:{p['ink']};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">{pay_html}</div>
+        <a href="{APP}/casting/{c['slug']}" style="display:inline-block;background:{p['cta']};color:{p['ctaInk']};text-decoration:none;padding:13px 30px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Now</a>
+      </td>
+      <td class="col" width="56%" style="width:56%;vertical-align:top;">
+        <div style="font-family:{SERIF};font-size:23px;font-weight:600;color:{p['ink']};line-height:1.25;margin:0 0 10px;">&lsquo;{esc(clean_title(c.get('title')))}&rsquo;</div>
+        <div style="font-size:14.5px;line-height:2;color:{p['body']};">
+          <strong style="color:{p['ink']};">Location:</strong> {esc(c.get('location') or 'Location TBD')}{(' &middot; '+esc(union)) if union else ''}<br/>
+          <strong style="color:{p['ink']};">Role:</strong> {role_line}<br/>
+          <strong style="color:{p['ink']};">Status:</strong> Open now &middot; free to submit
+        </div>
+      </td>
+    </tr></table>
+  </td></tr></table>
+  </td></tr>"""
+def trust(p):
+    cols=[]
+    for i,(t,s) in enumerate(TRUST):
+        last=i==len(TRUST)-1; br="" if last else f"border-right:1px solid {p['hair']};"
+        cols.append(f"""<td class="{'tB tB-last' if last else 'tB'}" width="33%" style="width:33.33%;vertical-align:top;text-align:center;padding:4px 14px;{br}">
+          <div style="font-size:15px;line-height:15px;color:{p['accent']};margin-bottom:10px;">&#10003;</div>
+          <div class="tB-t" style="font-family:{SERIF};font-size:17px;font-weight:600;color:{p['cream']};line-height:1.25;">{t}</div>
+          <div style="font-size:12.5px;color:{p['sub']};margin-top:5px;line-height:1.5;">{s}</div></td>""")
+    return f"""<table class="trust-b" width="100%" cellpadding="0" cellspacing="0" role="presentation" align="center" style="margin:34px auto 0;width:100%;max-width:720px;border-top:1px solid {p['hair']};"><tr><td class="trust-b-in" style="padding:24px 0 0;">
+      <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>{''.join(cols)}</tr></table></td></tr></table>"""
+def cine_template(key,castings=None):
+    p=CINE[key]; c=COPY[key]
+    def logo(f,ratio,h,cls):
+        w=round(ratio*h); return f'<img class="{cls}" src="{APP}/logos/{f}" width="{w}" height="{h}" alt="" style="width:{w}px;height:{h}px;vertical-align:middle;border:0;opacity:.88"/>'
+    sep=f'<td class="sepm" style="padding:0 26px;vertical-align:middle;"><span style="display:inline-block;width:1px;height:18px;background:{p["hair"]};"></span></td>'
+    rows="{{CASTINGS_CINE}}" if castings is None else "".join(card(x,p,i) for i,x in enumerate(castings))
+    return f"""<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="light only"/>
+<title>{c['title']}</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet"/>
+<style>
+@media only screen and (max-width:620px){{
+  .col{{display:block!important;width:100%!important;padding-right:0!important;}}
+  .col+.col{{padding-top:14px!important;}}
+  .card-out{{padding-left:12px!important;padding-right:12px!important;}}
+  .card-in{{padding:20px 18px!important;}}
+  .row-pad,.pad{{padding-left:18px!important;padding-right:18px!important;}}
+  .hl{{font-size:30px!important;}} .hl2{{font-size:26px!important;}}
+  .hl br,.hl2 br{{display:none!important;}}
+  .bar{{height:10px!important;}}
+  .word{{font-size:25px!important;letter-spacing:4px!important;margin-left:12px!important;}}
+  .mlogo{{width:36px!important;height:36px!important;border-radius:9px!important;}}
+  .sepm{{padding:0 12px!important;}}
+  .lg img.la{{height:21px!important;width:auto!important;}}
+  .lg img.ln{{height:17px!important;width:auto!important;}}
+  .lg img.lx{{height:18px!important;width:auto!important;}}
+  .tB{{display:block!important;width:auto!important;border-right:0!important;border-bottom:1px solid {p['hair']}!important;padding:14px 0!important;}}
+  .tB-last{{border-bottom:0!important;}}
+}}
+</style></head>
+<body style="margin:0;padding:0;background:{p['paper']};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{c['preheader']}</div>
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:{p['paper']};"><tr><td align="center">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:1400px;width:100%;">
+  <tr><td class="pad" style="background:{p['darkGlow']};background-color:{p['dark']};padding:34px 40px 26px;text-align:center;">
+    <a href="{APP}" style="text-decoration:none;">
+      <img class="mlogo" src="{APP}/email/castslate-logo.png" width="50" height="50" alt="CastSlate" style="width:50px;height:50px;border-radius:12px;vertical-align:middle;border:0;"/>
+      <span class="word" style="vertical-align:middle;margin-left:16px;font-size:38px;font-weight:800;letter-spacing:7px;color:{p['cream']};">CASTSLATE</span>
+    </a>
+    <div style="margin-top:12px;font-size:11.5px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:{p['accent']};">{c['slot']}</div>
+    <table class="lg" cellpadding="0" cellspacing="0" role="presentation" align="center" style="margin:26px auto 0;"><tr>
+      <td style="vertical-align:middle">{logo("a24-white.png",136/56,30,"la")}</td>{sep}<td style="vertical-align:middle">{logo("neon-white.png",199/56,24,"ln")}</td>{sep}<td style="vertical-align:middle">{logo("netflix-white.png",207/56,26,"lx")}</td>
+    </tr></table>
+    <div style="margin-top:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:{p['credit']};">Casting across every format</div>
+  </td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td style="padding:0;line-height:0;background:#000;"><img src="{c['still']}" width="1400" alt="{c['alt']}" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td class="pad" style="background:{p['dark']};padding:14px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:{p['credit']};">Now showing &nbsp;&middot;&nbsp; {c['film']} ({c['year']})</td></tr>
+  <tr><td class="pad" style="background:{p['dark']};padding:34px 40px 46px;text-align:center;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:{p['accent']};margin-bottom:16px;">{c['kicker']}</div>
+    <h1 class="hl" style="margin:0 0 16px;font-family:{SERIF};font-size:46px;font-weight:500;color:{p['cream']};letter-spacing:-.5px;line-height:1.1;max-width:760px;margin-left:auto;margin-right:auto;">{c['headline'].replace('<br/>','')}</h1>
+    <p style="margin:0 auto;max-width:600px;font-size:16px;line-height:1.75;color:{p['sub']};">{c['lede']}</p>
+    {trust(p)}
+  </td></tr>
+{rows}
+  <tr><td class="row-pad" style="padding:16px 40px 46px;text-align:center;">
+    <a href="{APP}/browse-castings" style="display:inline-block;border:2px solid {p['kicker']};color:{p['kicker']};text-decoration:none;padding:13px 36px;border-radius:999px;font-size:14px;font-weight:800;">Browse all open castings</a>
+  </td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:#000;">&nbsp;</td></tr>
+  <tr><td class="pad" style="background:{p['endGlow']};background-color:{p['dark']};padding:52px 40px 50px;text-align:center;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:{p['accent']};margin-bottom:14px;">How CastSlate works</div>
+    <h2 class="hl2" style="margin:0 0 12px;font-family:{SERIF};font-size:36px;font-weight:500;color:{p['cream']};line-height:1.15;">Built so every submission <br/>gets a real look.</h2>
+    <p style="margin:0 auto 30px;max-width:520px;font-size:15.5px;line-height:1.7;color:{p['sub']};">Pick a role and your profile goes straight to the casting team behind it. Your first submission is free, and setting up takes two minutes.</p>
+    <a href="{APP}/signup" style="display:inline-block;background:{p['endCtaBg']};background:{p['endCta']};color:{p['endCtaInk']};text-decoration:none;padding:17px 50px;border-radius:999px;font-size:16px;font-weight:800;letter-spacing:.3px;">Create your free profile &rarr;</a>
+    <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:4px;color:{p['credit']};">FREE TO JOIN &nbsp;&middot;&nbsp; FIRST SUBMISSION FREE &nbsp;&middot;&nbsp; TAKES 2 MINUTES</div>
+  </td></tr>
+  <tr><td class="pad" style="background:{p['foot']};padding:34px 40px;text-align:center;">
+    <div style="font-size:15px;font-weight:800;letter-spacing:5px;color:{p['cream']};">CASTSLATE</div>
+    <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:{p['credit']};margin-top:8px;">Get seen. Get cast.</div>
+    <div style="margin-top:18px;font-size:12px;line-height:1.8;color:{p['credit']};">You&rsquo;re getting this because you signed up for casting calls from CastSlate.<br/>
+      Film still shown for editorial illustration; <em>{c['film']}</em> is not a CastSlate production and is not casting through this email.<br/>
+      <a href="{{{{UNSUB_URL}}}}" style="color:{p['accent']};">Unsubscribe</a></div>
+    <div style="margin-top:14px;font-size:11.5px;color:{p['credit']};">&copy; 2026 CastSlate &middot; <a href="mailto:team@castslate.com" style="color:{p['credit']};text-decoration:none;">team@castslate.com</a></div>
+  </td></tr>
+</table></td></tr></table>
+</body></html>"""
+
 def main():
     castings = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else []
     frames = []
     for key in ("obsession", "backrooms"):
-        t = template(key)
+        t = cine_template(key)
         open(os.path.join(ROOT, "email", f"promo-fullpage-{key}.html"), "w").write(t)
-        filled = t.replace("{{CASTINGS_WIDE_" + ("NAVY" if key == "obsession" else "SAGE") + "}}", "".join(wide_row(c, PALETTES[key]) for c in castings)) \
-                  .replace("{{UNSUB_URL}}", "#")
+        filled = cine_template(key, castings).replace("{{UNSUB_URL}}", "#")
         frames.append((key, filled))
     demo = ["""<!DOCTYPE html><html><head><meta charset="utf-8"/><title>Full-page promo demos</title>
 <style>body{margin:0;background:#e9e7e2;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#222}
