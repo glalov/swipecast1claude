@@ -485,6 +485,12 @@ function marquee(p: Palette): string {
     </td></tr>`;
 }
 
+// Owner 2026-12-04: these emails feature PAID castings only. An unpaid listing is
+// skipped even when it is the newest; an older paid one that is still live takes
+// its place. "Paid" = at least one role with rate_amount > 0 (same rule as
+// get_campaign_castings for the promo campaigns).
+const isPaidCasting = (c: any) => (c.roles || []).some((r: any) => Number(r.rate_amount) > 0);
+
 interface Hero { image_url: string; caption: string; subject_hook: string; style: string; accent: string; title: string; year: number | null; }
 
 // Stamps every link back to the site with UTM parameters. Without this a click
@@ -718,15 +724,15 @@ serve(async (req) => {
         }
       }catch(e){ console.error("[upsell] hero unavailable:", (e as Error).message); }
       const nowTest=new Date().toISOString();
-      const{data:cs}=await sb.from("castings").select("id,title,type,location,union_status,pay,synopsis,slug,created_at,deadline").eq("status","open").eq("published",true).or(`deadline.is.null,deadline.gte.${today}`).or(`expires_at.is.null,expires_at.gte.${today}`).or(`go_live_at.is.null,go_live_at.lte.${nowTest}`).order("created_at",{ascending:false}).limit(3);
+      const{data:cs}=await sb.from("castings").select("id,title,type,location,union_status,pay,synopsis,slug,created_at,deadline").eq("status","open").eq("published",true).or(`deadline.is.null,deadline.gte.${today}`).or(`expires_at.is.null,expires_at.gte.${today}`).or(`go_live_at.is.null,go_live_at.lte.${nowTest}`).order("created_at",{ascending:false}).limit(15);
       // Pull the real roles too — a test send with empty role rows does not show
       // what recipients actually get, which is the whole point of a test.
       const trb:Record<string,any[]>={};
       if(cs?.length){
-        const{data:troles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay").in("casting_id",cs.map((c:any)=>c.id));
+        const{data:troles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount").in("casting_id",cs.map((c:any)=>c.id));
         (troles||[]).forEach((r:any)=>{(trb[r.casting_id]??=[]).push(r);});
       }
-      const preview=(cs||[]).map((c:any)=>({...c,posted_at:c.created_at,roles:trb[c.id]||[]}));
+      const preview=(cs||[]).map((c:any)=>({...c,posted_at:c.created_at,roles:trb[c.id]||[]})).filter(isPaidCasting).slice(0,3);
       if(!preview.length) preview.push({id:"preview",title:'Indie Feature — "The Long Winter"',type:"Film",location:"New York, NY",union_status:"SAG-AFTRA",pay:"$2,500/week",synopsis:"A character-driven drama about a Brooklyn ceramicist navigating her first gallery show.",slug:"sample",posted_at:new Date().toISOString(),roles:[{name:"NADIA",age_range:"28–38",gender:"Female",pay:"$2,500/week"}]});
       let taskUrl:string|null=null;
       if(body.ask_uid){ const ts=await loadRolesLinkSecret(sb); if(ts) taskUrl=`${APP_URL}/set-roles?u=${body.ask_uid}&t=${await rolesLinkToken(ts,String(body.ask_uid))}`; }
@@ -850,16 +856,19 @@ serve(async (req) => {
     // already published=true and merely hidden by the site, so without this it
     // would be emailed before anyone could open it.
     const goLiveGate=new Date().toISOString();
-    const{data:castings}=await sb.from("castings").select("id,title,type,location,union_status,pay,synopsis,slug,created_at,deadline").eq("status","open").eq("published",true).or(`deadline.is.null,deadline.gte.${today}`).or(`expires_at.is.null,expires_at.gte.${today}`).or(`go_live_at.is.null,go_live_at.lte.${goLiveGate}`).gte("created_at",freshSince).order("created_at",{ascending:false}).limit(RECENT_POOL);
+    const{data:castings}=await sb.from("castings").select("id,title,type,location,union_status,pay,synopsis,slug,created_at,deadline").eq("status","open").eq("published",true).or(`deadline.is.null,deadline.gte.${today}`).or(`expires_at.is.null,expires_at.gte.${today}`).or(`go_live_at.is.null,go_live_at.lte.${goLiveGate}`).gte("created_at",freshSince).order("created_at",{ascending:false}).limit(RECENT_POOL*3);
     const cwr:any[]=[];
     if(castings?.length){
       const cids=castings.map((c:any)=>c.id);
       const rb:Record<string,any[]>={};
       for(let i=0;i<cids.length;i+=200){
-        const{data:roles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay").in("casting_id",cids.slice(i,i+200));
+        const{data:roles}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount").in("casting_id",cids.slice(i,i+200));
         (roles||[]).forEach((r:any)=>{(rb[r.casting_id]??=[]).push(r);});
       }
-      castings.forEach((c:any)=>cwr.push({...c,posted_at:c.created_at,roles:rb[c.id]||[]}));
+      // Paid only, then the RECENT_POOL newest of those (we fetch 3x so skipping
+      // unpaid listings still leaves a full pool of older paid ones).
+      castings.map((c:any)=>({...c,posted_at:c.created_at,roles:rb[c.id]||[]}))
+        .filter(isPaidCasting).slice(0,RECENT_POOL).forEach((c:any)=>cwr.push(c));
     }
     const shuffle=(arr:any[])=>{ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; };
     const JOB_CAP=3;
