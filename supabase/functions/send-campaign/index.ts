@@ -450,7 +450,7 @@ ${roleRows}${more}
           : "Paid";
         return `
   <tr><td class="card-out" style="padding:${i === 0 ? "30" : "0"}px 28px 16px;">
-  <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFDF9;border:1px solid #E8E4DC;border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
+  <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
       <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
         <table cellpadding="0" cellspacing="0" role="presentation"><tr>
