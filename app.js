@@ -3153,7 +3153,7 @@ body.fbsp-open #castoria-root{display:none!important;}
    visitor's hover/click (calm-motion rule). Engine: MmPeelLetter. */
 /* Plum melts into the dark Agency Directory band above and the footer below over long eased fades
    (owner 2026-12-04, option D: no visible line where one colour starts). */
-.lh-mm.mm-d2{background:radial-gradient(ellipse 34% 52% at 80% 36%,rgba(245,175,105,.16) 0%,rgba(245,175,105,.05) 50%,transparent 80%),radial-gradient(ellipse 45% 60% at 88% 10%,rgba(240,184,96,.12) 0%,transparent 70%),linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);color:#F1E6D4;}  /* 12-05 demo: soft navy, ivory letter, clean edge to footer */
+.lh-mm.mm-d2{background:linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);color:#F1E6D4;}  /* 12-05: plain soft navy (warm lamp glow removed, it tinted the navy), ivory letter, clean edges */
 .mm-d2 .mm-teaser-btn{color:#F1E6D4;box-shadow:inset 0 0 0 1.5px rgba(230,221,204,.6);}
 .mm-d2 .mm-teaser-btn:hover{background:rgba(241,230,212,.06);box-shadow:inset 0 0 0 1.5px rgba(230,221,204,.9);}
 .mm-d2 .mm-teaser-btn .cs-tri,.mm-d2 .mm-teaser-btn .ti{color:#E6DDCC;}
