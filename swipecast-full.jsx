@@ -33564,6 +33564,11 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         plum background and gold hairlines; styles .lh-mm.mm-d2 in the global CSS). Before: soft navy
         #3A3C62→#26273F with a cream letter. Checks sit above the button (owner: the button felt out
         of place under them). The letter turns like a page (MmPeelLetter). */}
+    {/* REMOVED from the homepage 2026-12-05 (owner picked "1 · Removed" after many colour/wording
+        rounds: a whole section with a prop letter for a monthly note read as overselling, and it was
+        the homepage's closing impression). Manager Mode stays in the nav and on /manager-mode.
+        Kept behind MM_HOME_TEASER so it can come back in one line. */}
+    {MM_HOME_TEASER&&(
     <section className="lh-mm mm-d2" style={{padding:"72px 40px 132px",position:"relative",overflow:"hidden"}}>
       <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div className="mm-copy" style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
@@ -33588,10 +33593,13 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         </div>
       </div>
     </section>
+    )}
 
     <Footer onNavigate={onNavigate} noSpacer backToTop/>
   </>);
 }
+
+const MM_HOME_TEASER=false;
 
 // ─── Manager Mode teaser letter that turns like a page (owner approved 2026-12-04).
 // Built after vercel.com/backends: the corner rests folded, a mouse hover lifts it at an angle,
