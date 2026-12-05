@@ -5912,7 +5912,7 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.19,1,.22,1);pointer-events:none;}
 .site-footer-link:hover::after,.site-footer-plain-links a:hover::after,.site-footer-plain-links .footer-cookie-link:hover::after,.site-footer-plain-links .footer-lang-link:hover::after,.sf-signup-under:hover::after{transform:scaleX(1);}
 @media (prefers-reduced-motion:reduce){.site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{transition:none;}}
-.footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}.footer-br{display:none;}
+.footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}.footer-br{display:none;}.site-footer-b2t-dock{position:relative;}.sf-ask{display:none;}@media (max-width:560px){.sf-ask{display:flex;position:absolute;top:50%;right:calc(14px - (100vw - 100%) / 2);width:52px;height:52px;margin-top:-26px;border-radius:999px;border:0;padding:0;align-items:center;justify-content:center;background:#1A1A2E;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 30px rgba(14,12,11,.22);cursor:pointer;opacity:0;visibility:hidden;-webkit-tap-highlight-color:transparent;}.sf-ask.on{opacity:1;visibility:visible;}.sf-ask svg{width:22px;height:22px;display:block;}}
 @media (max-width:600px){.footer-lang-sep{display:none;}/* phones (owner 2026-12-05, divider version 2 'Bigger'): centred 15px lines with thin dividers -- Terms | Casting Policy | Privacy / Accessibility | Cookie Preferences / Your Privacy Choices / Espanol. Copyright sits above, centred; 14px between the links and the wordmark. Dividers are ::before so the hover underline (::after) stays. */.site-footer .site-footer-bottom{padding-bottom:27px;}.site-footer .site-footer-bottom>.site-footer-bottom-links{margin-top:10px;}.site-footer .site-footer-bottom .site-footer-plain-links{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:21px!important;row-gap:16px!important;font-size:15px!important;text-align:center;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-br,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-sep{display:block!important;flex-basis:100%;height:0;width:auto;background:none;margin:0;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link::before{content:'';position:absolute;left:-11px;top:50%;height:12px;margin-top:-6px;width:1px;background:rgba(243,235,224,.22);}.site-footer .site-footer-bottom .site-footer-plain-links a.footer-privacy-choices svg{width:30px;height:14px;}}@media (max-width:360px){.site-footer .site-footer-bottom .site-footer-plain-links{font-size:14px!important;column-gap:17px!important;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link::before{left:-9px;}}
 /* ─── Cookie consent panel — "Amber Block": a cinematic bottom drawer that rises
       from the bottom edge on a dark espresso ground with a giant Anton headline.
@@ -11070,26 +11070,36 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   // Text is painted with a radial gradient clipped to the letters, centred per link (--rx/--ry); --li fades it.
   // Desktop mouse only; off for reduced motion (links keep the plain grey -> white hover).
   const footRef=useRef(null);
-  // Ask CastSlate launcher parks beside the Back to Top card at the page end, above the footer's bottom line,
-  // instead of covering the big wordmark (owner 2026-12-05). Only the launcher button moves (a 'translate' set through
-  // the --cs-lift custom property, which reaches into the castoria shadow root); the chat panel is never moved, so it
-  // always opens in its normal place. No lift while the chat is open.
+  // Ask CastSlate at the page end (phones, owner 2026-12-05): the footer has its own copy of the round launcher beside
+  // Back to Top (.sf-ask, in the page flow, so it scrolls natively). When that copy reaches the spot where the floating
+  // launcher sits, the two swap: floating one hidden (host class cs-docked), footer copy shown. Same size and position at
+  // the swap, so it reads as the button settling into the footer. No per-frame moving of fixed elements (that jittered on
+  // iPhone and misfired while the page was still loading). Tapping the copy opens the chat as usual.
+  const askRef=useRef(null);
   useEffect(()=>{
-    const dock=footRef.current&&footRef.current.querySelector('.site-footer-b2t-dock');if(!dock)return;
-    let raf=0,last=-1;
-    const run=()=>{raf=0;const host=document.getElementById('castoria-root');if(!host||!host.shadowRoot)return;
-      const sr=host.shadowRoot;const L=sr.getElementById('launch');if(!L)return;
-      if(!sr.getElementById('cs-lift-css')){const st=document.createElement('style');st.id='cs-lift-css';st.textContent='.launch{translate:0 calc(-1 * var(--cs-lift,0px));}';sr.appendChild(st);}
+    const ask=askRef.current;if(!ask)return;
+    let mq=null;try{mq=window.matchMedia('(max-width: 560px)');}catch(_){}
+    let raf=0,docked=false;
+    const ensureCss=(sr)=>{if(!sr.getElementById('cs-dock-css')){const st=document.createElement('style');st.id='cs-dock-css';st.textContent=':host(.cs-docked) .launch{opacity:0!important;visibility:hidden!important;transition:none!important;}';sr.appendChild(st);}};
+    const me={};const reg=(window.__csDocked=window.__csDocked||new Set());
+    const set=(on)=>{if(on===docked)return;docked=on;if(on)reg.add(me);else reg.delete(me);const host=document.getElementById('castoria-root');if(host)host.classList.toggle('cs-docked',reg.size>0);ask.classList.toggle('on',on);};
+    const run=()=>{raf=0;const host=document.getElementById('castoria-root');
+      if(!host||!host.shadowRoot||!(mq&&mq.matches)){set(false);return;}
+      const sr=host.shadowRoot;ensureCss(sr);const L=sr.getElementById('launch');
       let open=false;try{open=sr.getElementById('panel').classList.contains('open');}catch(_){}
-      const lr=L.getBoundingClientRect();if(!lr.height)return;
-      const natural=window.innerHeight-(parseFloat(getComputedStyle(L).bottom)||14)-lr.height/2;
-      const r=dock.getBoundingClientRect();const want=r.top+r.height/2;
-      const lift=open?0:Math.max(0,Math.round(natural-want));
-      if(lift===last)return;last=lift;if(lift)host.style.setProperty('--cs-lift',lift+'px');else host.style.removeProperty('--cs-lift');};
+      const de=document.documentElement;if(open||!L||de.scrollHeight<window.innerHeight*1.6){set(false);return;}
+      const lr=L.getBoundingClientRect();const lc=lr.height?lr.top+lr.height/2:window.innerHeight-40;
+      const ar=ask.getBoundingClientRect();if(!ar.height||ar.bottom<0){set(false);return;}set(ar.top+ar.height/2<=lc+1);};
     const on=()=>{if(!raf)raf=requestAnimationFrame(run);};
-    document.addEventListener('scroll',on,{passive:true,capture:true});window.addEventListener('resize',on);const onClick=()=>{on();setTimeout(on,80);setTimeout(on,450);};document.addEventListener('click',onClick,true);on();const t=setTimeout(on,1500);
-    return()=>{clearTimeout(t);document.removeEventListener('scroll',on,{capture:true});window.removeEventListener('resize',on);document.removeEventListener('click',onClick,true);if(raf)cancelAnimationFrame(raf);const h=document.getElementById('castoria-root');if(h)h.style.removeProperty('--cs-lift');};
+    const onClick=()=>{on();setTimeout(on,80);setTimeout(on,450);};
+    document.addEventListener('scroll',on,{passive:true,capture:true});window.addEventListener('resize',on);document.addEventListener('click',onClick,true);
+    let ro=null;try{ro=new ResizeObserver(on);ro.observe(document.body);}catch(_){}
+    let mo=null;const watch=()=>{const h=document.getElementById('castoria-root');const sr=h&&h.shadowRoot;if(!sr||mo)return;try{mo=new MutationObserver(()=>{on();setTimeout(on,350);});['panel','launch'].forEach(id=>{const el=sr.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class','style']});});}catch(_){}};
+    watch();const wt=setInterval(()=>{watch();if(mo)clearInterval(wt);},1000);
+    on();
+    return()=>{clearInterval(wt);if(mo)mo.disconnect();document.removeEventListener('scroll',on,{capture:true});window.removeEventListener('resize',on);document.removeEventListener('click',onClick,true);if(ro)ro.disconnect();if(raf)cancelAnimationFrame(raf);reg.delete(me);const h=document.getElementById('castoria-root');if(h)h.classList.toggle('cs-docked',reg.size>0);};
   },[]);
+  const openAsk=()=>{try{const h=document.getElementById('castoria-root');const L=h&&h.shadowRoot&&h.shadowRoot.getElementById('launch');if(L)L.click();}catch(_){}};
   useEffect(()=>{
     let ok=false;try{ok=window.matchMedia("(hover:hover) and (pointer:fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
     const foot=footRef.current;if(!ok||!foot)return;
@@ -11422,7 +11432,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
         </div>
         {/* Landing spot for the Back-to-top cube (owner 2026-11-26): Facebook moved under the tagline, so this
             empty band is sized to the cube on cube pages; the cube parks inside it, clear of every link. */}
-        <div className="site-footer-b2t-dock" aria-hidden="true"/>
+        <div className="site-footer-b2t-dock"><button ref={askRef} type="button" className="sf-ask" tabIndex={-1} aria-label="Ask CastSlate" onClick={openAsk}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.9L18.7 9.7 13.8 11.5 12 16.4 10.2 11.5 5.3 9.7 10.2 7.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></button></div>
         <div className="site-footer-bottom">
           <span>{t('footer.copyright').replace('{year}', year)}</span>
           <span className="site-footer-tm">{t('footer.trademarks')}</span>

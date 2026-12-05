@@ -779,12 +779,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
              >=1.5 Mbit/s (or from cache), the line is fine -> undo slow mode and start the banner now. Truly slow lines
              (connection API says so, or the poster is slow too) keep the old path. */
           var settled=false;
-          var slowPath=function(){{if(settled)return;settled=true;vt("slow path");var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};if(document.readyState==="complete")after();else window.addEventListener("load",after);}};
-          var probe=function(){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
-            vt("poster "+(cached?"cached":Math.round(kp)+"k"));
-            if(cached||kp>=1500){{settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}}else if(kp>0)slowPath();}};
+          var slowPath=function(){{if(settled)return;settled=true;vt("slow path");var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};var fired=false,once=function(){{if(fired)return;fired=true;after();}};if(document.readyState==="complete")once();else{{window.addEventListener("load",once);setTimeout(once,4500);}}}};
+          var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
+            if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
+            vt("poster "+(cached?"cached":Math.round(kp)+"k")+" dt="+dt);
+            if(cached||kp>=1500){{settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}}else slowPath();}};
           if(csConnSlow)slowPath();
-          else{{var im=new Image();im.onload=function(){{setTimeout(probe,0);}};im.src="/assets/banner/moon-set-v4.jpg";setTimeout(slowPath,4000);}}
+          else{{var im=new Image(),t0=performance.now();im.onload=function(){{var dt=Math.round(performance.now()-t0);setTimeout(function(){{probe(dt);}},0);}};im.src="/assets/banner/moon-set-v4.jpg";setTimeout(slowPath,4000);}}
         }};
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){{if(document.readyState!=="loading"){{document.removeEventListener("readystatechange",f);csDecide();}}}});
