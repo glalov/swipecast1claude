@@ -32963,7 +32963,9 @@ const ADX_FIELDS=[
 // soft join into the Manager Mode section below. Owner is tired of gold: never add it here.
 const ADX_SCHEMES=[
   ["#0F1012","#FDFBF7"],
-  ["#0F1012","#E7A9B8"]
+  ["#0F1012","#E7A9B8"],
+  ["#E7A9B8","#0F1012"],
+  ["#FDFBF7","#0F1012"]
 ];
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
