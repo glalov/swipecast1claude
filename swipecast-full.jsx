@@ -33579,7 +33579,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         the homepage's closing impression). Manager Mode stays in the nav and on /manager-mode.
         Kept behind MM_HOME_TEASER so it can come back in one line. */}
     {MM_HOME_TEASER&&(
-    <section className="lh-mm mm-d2" style={{padding:"72px 40px 132px",position:"relative",overflow:"hidden"}}>
+    <section className="lh-mm mm-d2" style={{padding:"80px 40px 80px",position:"relative",overflow:"hidden"}}>
       <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div className="mm-copy" style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#E6DDCC",margin:"0 0 16px"}}>
