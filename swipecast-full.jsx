@@ -5481,14 +5481,16 @@ body.fbsp-open #castoria-root{display:none!important;}
    the corner rests folded, hover lifts it, click turns it about halfway (like vercel.com/backends)
    and it stays open; underneath is the actor's headshot (Noah Fletcher). Motion only on the
    visitor's hover/click (calm-motion rule). Engine: MmPeelLetter. */
-.lh-mm.mm-d2{background:radial-gradient(ellipse 50% 70% at 80% 42%,rgba(232,194,126,.17) 0%,transparent 70%),linear-gradient(160deg,#352C3C 0%,#2A2331 100%);color:#F1E6D4;}
+/* Plum melts into the dark Agency Directory band above and the footer below over long eased fades
+   (owner 2026-12-04, option D: no visible line where one colour starts). */
+.lh-mm.mm-d2{background:linear-gradient(180deg,rgba(15,16,18,1) 0%,rgba(15,16,18,0.94) 5.8%,rgba(15,16,18,0.8) 12.0%,rgba(15,16,18,0.62) 18.2%,rgba(15,16,18,0.45) 24.0%,rgba(15,16,18,0.29) 29.8%,rgba(15,16,18,0.15) 36.0%,rgba(15,16,18,0.05) 41.8%,rgba(15,16,18,0) 48%),linear-gradient(0deg,rgba(14,12,11,1) 0%,rgba(14,12,11,0.94) 5.0%,rgba(14,12,11,0.8) 10.5%,rgba(14,12,11,0.62) 16.0%,rgba(14,12,11,0.45) 21.0%,rgba(14,12,11,0.29) 26.0%,rgba(14,12,11,0.15) 31.5%,rgba(14,12,11,0.05) 36.5%,rgba(14,12,11,0) 42%),radial-gradient(ellipse 50% 70% at 80% 42%,rgba(232,194,126,.15) 0%,rgba(232,194,126,.06) 40%,transparent 75%),linear-gradient(160deg,#352C3C 0%,#2A2331 100%);color:#F1E6D4;}
 .mm-d2 .mm-teaser-btn{color:#F1E6D4;box-shadow:inset 0 0 0 1.5px rgba(216,178,114,.75);}
 .mm-d2 .mm-teaser-btn:hover{background:rgba(216,178,114,.08);box-shadow:inset 0 0 0 1.5px rgba(216,178,114,.95);}
 .mm-d2 .mm-teaser-btn .cs-tri,.mm-d2 .mm-teaser-btn .ti{color:#D8B272;}
 .mm-d2 .mm-sheet{box-shadow:0 6px 14px -5px rgba(0,0,0,.5),inset 0 0 0 1px rgba(216,178,114,.12);}
 .mm-d2 .mm-sheet span{color:#B9A98E;}
-.mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#3C3442;}
-.mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#443B4A;}
+.mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#40374A;}
+.mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#4A4054;}
 .mm-d2 .mm-stamp{background:#2B2530;color:#D8B272;transition:opacity .3s;}
 .mm-d2 .mm-stamp-m b{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.6px;margin:0 0 2px;}
 .mm-d2 .mm-stamp-m span{font-size:7px;letter-spacing:1.2px;}
@@ -5500,7 +5502,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-peel.no-ring:focus-visible{box-shadow:none;}
 .mmp-shadow{position:absolute;inset:0;border-radius:14px;box-shadow:0 6px 14px -4px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.2);pointer-events:none;}
 .mmp-back{position:absolute;inset:0;border-radius:14px;overflow:hidden;z-index:0;background:#15111A;}
-.mmp-front{position:relative;z-index:1;border-radius:14px;background:#332C39;box-shadow:inset 0 0 0 1px rgba(216,178,114,.28);padding:26px 26px 40px;box-sizing:border-box;color:#EDE2CF;}
+.mmp-front{position:relative;z-index:1;border-radius:14px;background:#463C4D;box-shadow:inset 0 0 0 1px rgba(216,178,114,.34);padding:26px 26px 40px;box-sizing:border-box;color:#EDE2CF;}
 .mmp-flap{position:absolute;z-index:2;overflow:visible;pointer-events:none;filter:drop-shadow(-4px 6px 10px rgba(0,0,0,.32));}
 /* Photo: clean neutral black and white with only a light edge fade (owner 2026-12-04: the heavy
    dark halo + sepia read like an old family photograph). A little headroom above the hair.
@@ -33611,7 +33613,7 @@ function MmPeelLetter({onNavigate}){
     const svg=document.createElementNS(NS,"svg");svg.setAttribute("class","mmp-flap");svg.setAttribute("aria-hidden","true");
     const defs=document.createElementNS(NS,"defs"),g=document.createElementNS(NS,"linearGradient");
     g.setAttribute("id",gid);g.setAttribute("gradientUnits","userSpaceOnUse");
-    [[0,"#120F15"],[.025,"#3E3644"],[.1,"#2A2430"],[.42,"#332C39"],[1,"#3A333F"]].forEach(([o,c])=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",o);st.setAttribute("stop-color",c);g.appendChild(st);});
+    [[0,"#120F15"],[.025,"#52475A"],[.1,"#3A3141"],[.42,"#463C4D"],[1,"#4C4253"]].forEach(([o,c])=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",o);st.setAttribute("stop-color",c);g.appendChild(st);});
     defs.appendChild(g);svg.appendChild(defs);
     const poly=document.createElementNS(NS,"polygon");poly.setAttribute("fill","url(#"+gid+")");poly.setAttribute("stroke","url(#"+gid+")");poly.setAttribute("stroke-linejoin","round");svg.appendChild(poly);
     el.appendChild(svg);
