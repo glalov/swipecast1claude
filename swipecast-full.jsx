@@ -32957,11 +32957,13 @@ const ADX_FIELDS=[
 // instead of three. Keep an accent adjacent to its own background, not to the
 // opposite end of the scale.
 // Owner 2026-12-05: the panel stays black and only the letters, lines and button change
-// colour (cream <-> pink). The full-panel pink/cream flips were the loudest thing on the
-// homepage and broke the soft join into the Manager Mode section below.
+// colour (ivory -> rose -> steel blue, the neon-noir trio; steel blue added 2026-12-05).
+// The full-panel pink/cream flips were the loudest thing on the homepage and broke the
+// soft join into the Manager Mode section below. Owner is tired of gold: never add it here.
 const ADX_SCHEMES=[
   ["#0F1012","#FDFBF7"],
-  ["#0F1012","#E7A9B8"]
+  ["#0F1012","#E7A9B8"],
+  ["#0F1012","#A9C3E8"]
 ];
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
