@@ -5986,6 +5986,39 @@ a.site-footer-link{text-decoration:none;}
   .csp-drop p,.csp-drop ul{margin-left:39px;}
 }
 @media(prefers-reduced-motion:reduce){.csp-scrim,.csp-panel{animation:cspFade .2s ease both!important;}}
+/* Cinematic dark sheet (owner 2026-12-05): footer near-black, ivory type, coloured toggles.
+   Both choice buttons stay equally visible (CPRA: no dark pattern on "Necessary only"). */
+.csp-panel{background:linear-gradient(180deg,#1A1612 0%,#0E0C0B 100%);color:#F1E6D4;border-left:1px solid rgba(241,230,212,.12);box-shadow:-30px 0 80px -20px rgba(0,0,0,.6);}
+.csp-head{border-bottom-color:rgba(241,230,212,.10);}
+.csp-x{border-color:rgba(241,230,212,.18);color:rgba(241,230,212,.7);}
+.csp-x:hover{color:#F1E6D4;border-color:#F1E6D4;}
+.csp-head .logo{color:#F1E6D4;}
+.csp-head .logo-i{background:#F1E6D4;color:#0E0C0B;}
+.csp-kicker,.csp-sec{color:rgba(241,230,212,.55);}
+.csp-title{font-family:'Fraunces',Georgia,serif;font-weight:500;text-transform:none;font-size:38px;line-height:1.02;letter-spacing:-.01em;color:#F1E6D4;}
+.csp-intro{color:rgba(241,230,212,.68);}
+.csp-intro a{color:#F1E6D4;border-bottom-color:rgba(241,230,212,.4);}
+.csp-scroll::-webkit-scrollbar-thumb{background:rgba(241,230,212,.16);}
+.csp-dns{border-color:rgba(241,230,212,.16);background:rgba(241,230,212,.045);}
+.csp-dns h3,.csp-always,.csp-cat .bar>.csp-lbl,.csp-drop li b{color:#F1E6D4;}
+.csp-dns p,.csp-drop p,.csp-drop li{color:rgba(241,230,212,.62);}
+.csp-lawtag{color:rgba(241,230,212,.8);border-color:rgba(241,230,212,.25);}
+.csp-cat{background:rgba(241,230,212,.03);border-color:rgba(241,230,212,.10);}
+.csp-cat[data-open="1"]{border-color:rgba(241,230,212,.24);}
+.csp-chev{color:rgba(241,230,212,.55);}
+.csp-cat[data-open="1"] .csp-chev{color:#F1E6D4;}
+.csp-drop li::before{background:rgba(241,230,212,.6);}
+.csp-track{background:rgba(241,230,212,.10);box-shadow:inset 0 0 0 1px rgba(241,230,212,.24);transition:background .3s,box-shadow .3s;}
+.csp-track::after{background:#F1E6D4;box-shadow:0 2px 6px rgba(0,0,0,.5);}
+.csp-tgl[aria-pressed="true"] .csp-track{--on:#33826A;background:var(--on);box-shadow:inset 0 0 0 1px var(--on);}
+.csp-foot{background:#0E0C0B;border-top-color:rgba(241,230,212,.10);}
+.csp-primary{background:#F1E6D4;color:#0E0C0B;}
+.csp-primary:hover{background:#FFF6E6;}
+.csp-ghost{color:#F1E6D4;border-color:rgba(241,230,212,.42);}
+.csp-ghost:hover{border-color:#F1E6D4;background:rgba(241,230,212,.05);}
+.csp-saved{color:#F1E6D4;}
+/* Ask CastSlate pill sat on top of the sheet's buttons. */
+body.csp-open #castoria-root{display:none!important;}
 /* Actor Business Card (dashboard shortcut) — "Holo Sheen" premium motion: metallic light sweep, breathing glow, dot pulse, button shimmer */
 .abc-prem{box-shadow:0 18px 40px -22px rgba(26,26,46,.45);transition:box-shadow .5s cubic-bezier(.2,.7,.2,1),filter .5s ease;animation:abc-float 6s ease-in-out infinite;will-change:transform;}
 .abc-prem::after{content:"";position:absolute;inset:-40%;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 46%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.28) 54%,transparent 70%);transform:translateX(-120%);animation:abc-sheen 4.8s ease-in-out infinite;mix-blend-mode:screen;}
@@ -10406,6 +10439,11 @@ function CookieConsentModal({open,onClose,onNavigate}){
     setSaved(false);
     setClosing(false);
   },[open]);
+  useEffect(()=>{
+    if(!open)return;
+    document.body.classList.add("csp-open");
+    return()=>document.body.classList.remove("csp-open");
+  },[open]);
   if(!open)return null;
 
   const beginClose=()=>{
@@ -10464,7 +10502,7 @@ function CookieConsentModal({open,onClose,onNavigate}){
 
         <div className="csp-sec">Cookie preferences</div>
         {COOKIE_CATEGORIES.map(c=>(
-          <div className="csp-cat" data-open={openRows[c.key]?"1":"0"} key={c.key}>
+          <div className="csp-cat" data-key={c.key} data-open={openRows[c.key]?"1":"0"} key={c.key}>
             <div className="bar">
               <button type="button" className="csp-chev" onClick={()=>toggleRow(c.key)}
                       aria-expanded={!!openRows[c.key]} aria-label={"Details for "+c.name}>
