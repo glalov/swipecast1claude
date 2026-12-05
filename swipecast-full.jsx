@@ -32965,11 +32965,13 @@ const ADX_FIELDS=[
 // homepage cycle: black/white, green/white, black/pink, pink/black, then cinematic blue/white (owner swap for their white/green).
 const ADX_SCHEMES=[
   ["#000000","#FFFFFF"],
-  ["#629C3A","#FFFFFF"],
-  ["#000000","#FF85FC"],
   ["#FF85FC","#000000"],
-  ["#2B5D8C","#FFFFFF"]  // owner 12-05: cinematic blue + white instead of their white/green
+  ["#2B5D8C","#FFFFFF"],  // owner 12-05: cinematic blue + white instead of their white/green
+  ["#000000","#FF85FC"],
+  ["#629C3A","#FFFFFF"]
 ];
+// Order (12-05): every step changes BOTH background and letters except green -> black on the
+// loop restart, which is unavoidable with three white-letter stops and is still a big jump.
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
 // and it read as flickering rather than energetic. A LONG fade at a SLOW hold is
