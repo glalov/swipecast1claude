@@ -191,18 +191,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261205-213654"/>
+  <link rel="preload" as="script" href="/app.js?v=20261205-214820"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261205-213654 -->
-  <meta name="build-version" content="20261205-213654"/>
+  <!-- BUILD: 20261205-214820 -->
+  <meta name="build-version" content="20261205-214820"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261205-213654";
+        var B="20261205-214820";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -528,6 +528,11 @@
         if(window.__CS_MEMBER_HOST)return; /* actor's own domain: no CastSlate banner video */
         if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
         var v=document.createElement("video");
+        /* Banner timing log (2026-12-05): ?vdbg=1 shows it on screen so the owner can read it on a real phone. */
+        var VT=window.__csVT=[];var vt=function(m){try{VT.push([Math.round(performance.now()),m]);}catch(e){}};
+        ["loadstart","loadedmetadata","loadeddata","canplay","canplaythrough","playing","waiting","stalled","suspend","error"].forEach(function(n){v.addEventListener(n,function(){vt(n+" rs"+v.readyState);});});
+        var vtFirst=function(){if(v.currentTime>0){vt("moving t="+v.currentTime.toFixed(2));v.removeEventListener("timeupdate",vtFirst);}};v.addEventListener("timeupdate",vtFirst);
+        window.addEventListener("cs:turn",function(){vt("curtain turn");});window.addEventListener("cs:intro-done",function(){vt("intro done");});
         v.className="fcs-video";
         v.muted=true;v.defaultMuted=true;
         ["muted","playsinline","webkit-playsinline","loop","autoplay"].forEach(function(a){v.setAttribute(a,"");});
@@ -557,10 +562,21 @@
         window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         var csDecide=function(){
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
-          window.__csSlowNet=slow;
-          if(!slow){csGo();return;}
+          window.__csSlowNet=slow;vt("decide html="+Math.round(k)+"k conn="+(csC?(csC.effectiveType||"?")+"/"+(csC.downlink||"?"):"none")+" slow="+slow);
+          if(!slow){csGo();vt("src "+v.getAttribute("src"));return;}
           window.__csMoonWait=true;
-          window.addEventListener("load",function(){setTimeout(function(){var a=csKbps(/app\.js/);if(a>=2500)csGo();else window.__csMoonGoLite();},1500);});
+          /* 2026-12-05 (owner: banner started very late on good mobile): the ~30 KB HTML can read under 1 Mbit/s on a fine
+             phone line (first bytes of a new connection are slow), which held the banner until the whole page had loaded.
+             Second opinion from the 150 KB poster, which arrives in well under a second on a good line: if it came in at
+             >=1.5 Mbit/s (or from cache), the line is fine -> undo slow mode and start the banner now. Truly slow lines
+             (connection API says so, or the poster is slow too) keep the old path. */
+          var settled=false;
+          var slowPath=function(){if(settled)return;settled=true;vt("slow path");var after=function(){setTimeout(function(){var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));},1500);};if(document.readyState==="complete")after();else window.addEventListener("load",after);};
+          var probe=function(){if(settled||csConnSlow)return;var kp=0,cached=false;try{performance.getEntriesByType("resource").forEach(function(e){if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);});}catch(e){}
+            vt("poster "+(cached?"cached":Math.round(kp)+"k"));
+            if(cached||kp>=1500){settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}else if(kp>0)slowPath();};
+          if(csConnSlow)slowPath();
+          else{var im=new Image();im.onload=function(){setTimeout(probe,0);};im.src="/assets/banner/moon-set-v4.jpg";setTimeout(slowPath,4000);}
         };
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){if(document.readyState!=="loading"){document.removeEventListener("readystatechange",f);csDecide();}});
@@ -569,6 +585,10 @@
         h.style.cssText="position:fixed;left:0;top:0;width:4px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1;";
         h.appendChild(v);document.body.appendChild(h);
         window.__csMoonVid=v;
+        if(/[?&]vdbg=1/.test(location.search))setTimeout(function(){try{var r=performance.getEntriesByType("resource"),f=function(re){var e=r.filter(function(x){return re.test(x.name);})[0];return e?Math.round(e.responseStart)+"-"+Math.round(e.responseEnd)+"ms "+Math.round((e.transferSize||0)/1024)+"KB":"none";};
+          var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
+          bx.textContent=VT.map(function(x){return x[0]+"  "+x[1];}).join("\n")+"\napp.js "+f(/app\.js/)+"\nbanner "+f(/moon-set-v5/)+"\nposter "+f(/moon-set-v4/)+"\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\n"+navigator.userAgent.slice(0,90)+"\n(tap to close)";
+          bx.onclick=function(){bx.remove();};document.body.appendChild(bx);}catch(e){}},12000);
         try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}
       }catch(e){}
     })();
@@ -964,7 +984,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261205-213654"
+        "/app.js?v=20261205-214820"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1009,7 +1029,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261205-213654';
+      s.src='/castoria.js?v=20261205-214820';
       s.async=true;
       document.body.appendChild(s);
     }

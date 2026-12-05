@@ -5912,8 +5912,8 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.19,1,.22,1);pointer-events:none;}
 .site-footer-link:hover::after,.site-footer-plain-links a:hover::after,.site-footer-plain-links .footer-cookie-link:hover::after,.site-footer-plain-links .footer-lang-link:hover::after,.sf-signup-under:hover::after{transform:scaleX(1);}
 @media (prefers-reduced-motion:reduce){.site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{transition:none;}}
-.footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}.sfl-h2{display:none;}
-@media (max-width:600px){.footer-lang-sep{display:none;}/* phones (owner 2026-12-05, version I 'Harmony'): the legal links become a third pair of columns built like Industry / Company above: Legal (Terms, Casting Policy, Privacy, Accessibility) | Preferences (Cookie Preferences, Your Privacy Choices, Espanol), same 15px links and white headings, Preferences lined up with Company; copyright below as small print, 36px above it, 14px between it and the wordmark. Privacy Choices toggle icon hidden here (too wide for the column; desktop keeps it). */.site-footer .site-footer-bottom{align-items:stretch!important;text-align:left!important;padding-bottom:27px;}.site-footer .site-footer-bottom>span{order:3;text-align:left!important;align-self:stretch;font-size:12.5px;}.site-footer .site-footer-bottom>.site-footer-bottom-links{order:1;margin:6px 0 16px!important;}.site-footer .site-footer-bottom .site-footer-plain-links{display:grid!important;grid-template-columns:1fr 1fr;column-gap:20px!important;row-gap:12px!important;width:100%;font-size:15px!important;justify-items:start;text-align:left;}.site-footer .site-footer-bottom .site-footer-plain-links>.sfl-h2{display:block;font:600 15px/1.45 'DM Sans',sans-serif;color:#fff;margin-bottom:8px;}.site-footer .site-footer-bottom .site-footer-plain-links>.h2l{grid-area:1/1;}.site-footer .site-footer-bottom .site-footer-plain-links>.h2r{grid-area:1/2;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/terms']{grid-area:2/1;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']{grid-area:3/1;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']{grid-area:4/1;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/accessibility']{grid-area:5/1;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link{grid-area:2/2;}.site-footer .site-footer-bottom .site-footer-plain-links>a.footer-privacy-choices{grid-area:3/2;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-link{grid-area:4/2;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-sep{display:none!important;}.site-footer .site-footer-bottom .site-footer-plain-links>a.footer-privacy-choices svg{display:none;}.site-footer .site-footer-bottom .site-footer-plain-links a,.site-footer .site-footer-bottom .site-footer-plain-links button{line-height:1.45;}}@media (max-width:380px){.site-footer .site-footer-bottom .site-footer-plain-links{font-size:14px!important;}}
+.footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}.footer-br{display:none;}
+@media (max-width:600px){.footer-lang-sep{display:none;}/* phones (owner 2026-12-05, divider version 2 'Bigger'): centred 15px lines with thin dividers -- Terms | Casting Policy | Privacy / Accessibility | Cookie Preferences / Your Privacy Choices / Espanol. Copyright sits above, centred; 14px between the links and the wordmark. Dividers are ::before so the hover underline (::after) stays. */.site-footer .site-footer-bottom{padding-bottom:27px;}.site-footer .site-footer-bottom>.site-footer-bottom-links{margin-top:10px;}.site-footer .site-footer-bottom .site-footer-plain-links{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:21px!important;row-gap:16px!important;font-size:15px!important;text-align:center;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-br,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-sep{display:block!important;flex-basis:100%;height:0;width:auto;background:none;margin:0;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link::before{content:'';position:absolute;left:-11px;top:50%;height:12px;margin-top:-6px;width:1px;background:rgba(243,235,224,.22);}.site-footer .site-footer-bottom .site-footer-plain-links a.footer-privacy-choices svg{width:30px;height:14px;}}@media (max-width:360px){.site-footer .site-footer-bottom .site-footer-plain-links{font-size:14px!important;column-gap:17px!important;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link::before{left:-9px;}}
 /* ─── Cookie consent panel — "Amber Block": a cinematic bottom drawer that rises
       from the bottom edge on a dark espresso ground with a giant Anton headline.
       Committed single (dark) look on purpose — reads the same in light + dark. */
@@ -11071,20 +11071,24 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   // Desktop mouse only; off for reduced motion (links keep the plain grey -> white hover).
   const footRef=useRef(null);
   // Ask CastSlate launcher parks beside the Back to Top card at the page end, above the footer's bottom line,
-  // instead of covering the big wordmark (owner 2026-12-05). The castoria host is position:fixed inset:0, so moving
-  // the host moves the launcher; the transform is cleared whenever it isn't needed, and never applied with the chat open.
+  // instead of covering the big wordmark (owner 2026-12-05). Only the launcher button moves (a 'translate' set through
+  // the --cs-lift custom property, which reaches into the castoria shadow root); the chat panel is never moved, so it
+  // always opens in its normal place. No lift while the chat is open.
   useEffect(()=>{
     const dock=footRef.current&&footRef.current.querySelector('.site-footer-b2t-dock');if(!dock)return;
     let raf=0,last=-1;
-    const run=()=>{raf=0;const host=document.getElementById('castoria-root');if(!host)return;
-      let open=false,L=null;try{const sr=host.shadowRoot;open=sr.getElementById('panel').classList.contains('open');L=sr.getElementById('launch');}catch(_){}
-      const r=dock.getBoundingClientRect();const lh=(L&&L.offsetHeight)||52;
-      const natural=window.innerHeight-14-lh/2+(last>0?0:0);const want=r.top+r.height/2;
+    const run=()=>{raf=0;const host=document.getElementById('castoria-root');if(!host||!host.shadowRoot)return;
+      const sr=host.shadowRoot;const L=sr.getElementById('launch');if(!L)return;
+      if(!sr.getElementById('cs-lift-css')){const st=document.createElement('style');st.id='cs-lift-css';st.textContent='.launch{translate:0 calc(-1 * var(--cs-lift,0px));}';sr.appendChild(st);}
+      let open=false;try{open=sr.getElementById('panel').classList.contains('open');}catch(_){}
+      const lr=L.getBoundingClientRect();if(!lr.height)return;
+      const natural=window.innerHeight-(parseFloat(getComputedStyle(L).bottom)||14)-lr.height/2;
+      const r=dock.getBoundingClientRect();const want=r.top+r.height/2;
       const lift=open?0:Math.max(0,Math.round(natural-want));
-      if(lift===last)return;last=lift;host.style.transform=lift?'translateY(-'+lift+'px)':'';};
+      if(lift===last)return;last=lift;if(lift)host.style.setProperty('--cs-lift',lift+'px');else host.style.removeProperty('--cs-lift');};
     const on=()=>{if(!raf)raf=requestAnimationFrame(run);};
-    document.addEventListener('scroll',on,{passive:true,capture:true});window.addEventListener('resize',on);on();const t=setTimeout(on,1500);
-    return()=>{clearTimeout(t);document.removeEventListener('scroll',on,{capture:true});window.removeEventListener('resize',on);if(raf)cancelAnimationFrame(raf);const h=document.getElementById('castoria-root');if(h)h.style.transform='';};
+    document.addEventListener('scroll',on,{passive:true,capture:true});window.addEventListener('resize',on);const onClick=()=>{on();setTimeout(on,80);setTimeout(on,450);};document.addEventListener('click',onClick,true);on();const t=setTimeout(on,1500);
+    return()=>{clearTimeout(t);document.removeEventListener('scroll',on,{capture:true});window.removeEventListener('resize',on);document.removeEventListener('click',onClick,true);if(raf)cancelAnimationFrame(raf);const h=document.getElementById('castoria-root');if(h)h.style.removeProperty('--cs-lift');};
   },[]);
   useEffect(()=>{
     let ok=false;try{ok=window.matchMedia("(hover:hover) and (pointer:fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
@@ -11424,14 +11428,14 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           <span className="site-footer-tm">{t('footer.trademarks')}</span>
           <div className="site-footer-bottom-links">
             <div className="site-footer-plain-links">
-              <div className="sfl-h2 h2l" aria-hidden="true">Legal</div>
-              <div className="sfl-h2 h2r" aria-hidden="true">{lang==='es'?'Preferencias':'Preferences'}</div>
               {/* order = legal side menu (owner 2026-12-05): Terms, Casting Policy, Privacy, Accessibility */}
               <a href="/terms" onClick={go("terms")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.termsLink')}</a>
               <a href="/casting-policy" onClick={go("casting-policy")}>{lang==='es'?'Política de castings':'Casting Policy'}</a>
               <a href="/privacy" onClick={go("privacy")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.privacyLink')}</a>
+              <span className="footer-br" aria-hidden="true"/>
               <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
+              <span className="footer-br" aria-hidden="true"/>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
                 <svg viewBox="0 0 30 14" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="12.8" rx="6.4" fill="none" stroke="currentColor" strokeWidth="1.1"/><path d="M7 .6h9.3L12.8 13.4H7a6.4 6.4 0 0 1 0-12.8z" fill="currentColor"/><path d="M5.4 7.2l1.8 1.8 3.4-3.6" fill="none" stroke="#0E0C0B" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg></a>
               {/* Owner 2026-11-26 (Option A, footer-lang-demo): globe + language as the last link in the legal row; no Spain flag (flags = countries, not languages). */}
