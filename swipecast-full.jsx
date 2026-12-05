@@ -32968,7 +32968,7 @@ const ADX_SCHEMES=[
   ["#FF85FC","#000000"],
   ["#2B5D8C","#FFFFFF"],  // owner 12-05: cinematic blue + white instead of their white/green
   ["#000000","#FF85FC"],
-  ["#629C3A","#FFFFFF"]
+  ["#C2571A","#FFFFFF"]  // owner 12-05: cinematic orange + white instead of their green
 ];
 // Order (12-05): every step changes BOTH background and letters except green -> black on the
 // loop restart, which is unavoidable with three white-letter stops and is still a big jump.
