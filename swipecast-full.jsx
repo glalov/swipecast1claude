@@ -5481,7 +5481,7 @@ body.fbsp-open #castoria-root{display:none!important;}
    the corner rests folded, hover lifts it, click turns it about halfway (like vercel.com/backends)
    and it stays open; underneath is the actor's headshot (Noah Fletcher). Motion only on the
    visitor's hover/click (calm-motion rule). Engine: MmPeelLetter. */
-.lh-mm.mm-d2{background:radial-gradient(ellipse 50% 70% at 80% 42%,rgba(232,194,126,.17) 0%,transparent 70%),linear-gradient(160deg,#352C3C 0%,#2A2331 100%);border-top:1px solid rgba(216,178,114,.42);border-bottom:1px solid rgba(216,178,114,.42);color:#F1E6D4;}
+.lh-mm.mm-d2{background:radial-gradient(ellipse 50% 70% at 80% 42%,rgba(232,194,126,.17) 0%,transparent 70%),linear-gradient(160deg,#352C3C 0%,#2A2331 100%);color:#F1E6D4;}
 .mm-d2 .mm-teaser-btn{color:#F1E6D4;box-shadow:inset 0 0 0 1.5px rgba(216,178,114,.75);}
 .mm-d2 .mm-teaser-btn:hover{background:rgba(216,178,114,.08);box-shadow:inset 0 0 0 1.5px rgba(216,178,114,.95);}
 .mm-d2 .mm-teaser-btn .cs-tri,.mm-d2 .mm-teaser-btn .ti{color:#D8B272;}
@@ -5490,20 +5490,25 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#3C3442;}
 .mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#443B4A;}
 .mm-d2 .mm-stamp{background:#2B2530;color:#D8B272;transition:opacity .3s;}
+.mm-d2 .mm-stamp-m b{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.6px;margin:0 0 2px;}
+.mm-d2 .mm-stamp-m span{font-size:7px;letter-spacing:1.2px;}
+/* raise the back sheet so its month tab clears the front sheet (it showed as a clipped stub) */
+.mm-d2 .mm-sheet-2{transform:translate(26px,-16px) rotate(5.5deg);}
 .mm-d2 .mm-stk.opened .mm-stamp{opacity:0;}
 .mm-peel{position:relative;z-index:5;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;width:100%;max-width:340px;}
 .mm-peel:focus-visible{box-shadow:0 0 0 3px #D8B272;border-radius:14px;}
 .mm-peel.no-ring:focus-visible{box-shadow:none;}
 .mmp-shadow{position:absolute;inset:0;border-radius:14px;box-shadow:0 6px 14px -4px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.2);pointer-events:none;}
 .mmp-back{position:absolute;inset:0;border-radius:14px;overflow:hidden;z-index:0;background:#15111A;}
-.mmp-front{position:relative;z-index:1;border-radius:14px;background:#332C39;box-shadow:inset 0 0 0 1px rgba(216,178,114,.28);padding:26px 26px 22px;box-sizing:border-box;color:#EDE2CF;}
+.mmp-front{position:relative;z-index:1;border-radius:14px;background:#332C39;box-shadow:inset 0 0 0 1px rgba(216,178,114,.28);padding:26px 26px 40px;box-sizing:border-box;color:#EDE2CF;}
 .mmp-flap{position:absolute;z-index:2;overflow:visible;pointer-events:none;filter:drop-shadow(-4px 6px 10px rgba(0,0,0,.32));}
-.mmp-flap circle{stroke:rgba(216,178,114,.55);}
-.mmp-flap text{fill:rgba(216,178,114,.6);}
-.mmp-ph{position:absolute;top:0;right:0;width:60%;height:62%;background:url(/assets/landing/noah-fletcher.jpg) center 0%/cover no-repeat;filter:grayscale(1) sepia(.35) contrast(1.05) brightness(.96);}
-.mmp-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,17,26,.55) 0%,rgba(21,17,26,0) 22%);}
-.mmp-cap{position:absolute;top:62%;right:0;bottom:0;width:58%;padding:13px 18px 0 0;box-sizing:border-box;text-align:right;font-size:11.5px;line-height:1.4;color:rgba(255,246,230,.82);}
-.mmp-cap b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:17px;font-weight:700;color:#F1E6D4;letter-spacing:.1px;}
+/* Photo: clean neutral black and white with only a light edge fade (owner 2026-12-04: the heavy
+   dark halo + sepia read like an old family photograph). A little headroom above the hair.
+   Width follows --mmp-pw, the room right of the turned page. */
+.mmp-ph{position:absolute;top:0;right:0;width:min(60%,var(--mmp-pw,60%));height:62%;background:#15111A url(/assets/landing/noah-fletcher.jpg) center 14px/cover no-repeat;filter:grayscale(1) contrast(1.1) brightness(.9);}
+.mmp-ph::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 85% at 50% 45%,rgba(21,17,26,0) 60%,rgba(21,17,26,.38) 100%),linear-gradient(180deg,#15111A 0,rgba(21,17,26,0) 18px),linear-gradient(0deg,rgba(21,17,26,.55) 0%,rgba(21,17,26,0) 22%);}
+.mmp-cap{position:absolute;top:62%;right:0;bottom:0;width:min(58%,calc(var(--mmp-pw,58%) + 4px));padding:13px 18px 0 0;box-sizing:border-box;text-align:right;font-size:11.5px;line-height:1.4;color:rgba(255,246,230,.82);}
+.mmp-cap b{display:block;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:500;color:#F1E6D4;letter-spacing:.1px;}
 .mmp-cap .mmp-t{font-size:11.5px;color:rgba(255,246,230,.7);}
 .mmp-r{width:28px;height:1.5px;background:#D8B272;margin:8px 0 8px auto;opacity:0;transition:opacity .35s;}
 .mmp-l{display:flex;gap:7px;align-items:center;justify-content:flex-end;margin-bottom:4px;opacity:0;transform:translateY(5px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);}
@@ -5513,6 +5518,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-peel.is-open .mmp-r{transition-delay:.16s;}
 .mmp-cue{position:absolute;left:26px;bottom:-26px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#A3957F;transition:opacity .3s;white-space:nowrap;pointer-events:none;}
 .mm-stk.opened .mmp-cue{opacity:0;}
+@media (max-width:420px){.mmp-cap{padding-right:12px;}.mm-d2 .mm-sheet-2{transform:translate(9px,-15px) rotate(2.6deg);}.mm-d2 .mm-sheet-1{transform:translate(4px,-7px) rotate(1.2deg);}}
 @media (prefers-reduced-motion:reduce){.mmp-r,.mmp-l,.mmp-cue,.mm-d2 .mm-stamp{transition:none;}}
 /* Manager Mode: compact Actor Business Card section (approved 2026-09-13, soft navy). */
 .mm-bc{background:radial-gradient(ellipse 45% 60% at 88% 10%,rgba(240,184,96,.16) 0%,transparent 70%),linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);color:#fff;border-radius:24px;position:relative;overflow:hidden;padding:clamp(28px,4vw,44px) clamp(20px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,48px);align-items:center;}
@@ -33554,12 +33560,12 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         of place under them). The letter turns like a page (MmPeelLetter). */}
     <section className="lh-mm mm-d2" style={{padding:"72px 40px",position:"relative",overflow:"hidden"}}>
       <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
-        <div style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
+        <div className="mm-copy" style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#D8B272",margin:"0 0 16px"}}>
             {L("New — Manager Mode","Nuevo: Manager Mode")}
           </p>
           <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("CastSlate becomes your talent manager before you have a talent manager.","CastSlate se convierte en tu mánager antes de que tengas un mánager.")}</h2>
-          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — week by week.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, semana a semana.")}</p>
+          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — month by month.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, mes a mes.")}</p>
           <div style={{display:"flex",gap:20,margin:"0 0 30px",flexWrap:"wrap"}}>
             {L(["Monthly career check-ins","Profile improvement guidance","One focused task per month"],["Seguimiento mensual de tu carrera","Consejos para mejorar tu perfil","Una tarea concreta al mes"]).map(f=>(
               <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(241,230,212,0.86)"}}>
@@ -33588,7 +33594,13 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
 // half-plane (clip-path) and the folded-over part is drawn as an SVG polygon, mirrored across the
 // fold, with a crease gradient. Nothing moves unless the visitor acts (calm-motion rule).
 function MmPeelLetter({onNavigate}){
-  const L=useL();
+  const L=useL();const lng=useLanguage().lang;
+  // Monthly product, so the stack is labelled by month (owner 2026-12-04): stamp = this month,
+  // the two sheets behind = the two months before. Updates by itself every month.
+  const mmMonths=useMemo(()=>{const loc=lng==="es"?"es":"en",now=new Date();
+    const m=k=>new Date(now.getFullYear(),now.getMonth()-k,1);
+    return{cur:m(0).toLocaleString(loc,{month:"short"}).replace(".","").slice(0,3).toUpperCase(),year:now.getFullYear(),
+      p1:m(1).toLocaleString(loc,{month:"long"}),p2:m(2).toLocaleString(loc,{month:"long"})};},[lng]);
   const stkRef=useRef(null),elRef=useRef(null),frontRef=useRef(null);
   useEffect(()=>{
     const el=elRef.current,front=frontRef.current,stk=stkRef.current;if(!el||!front)return;
@@ -33601,9 +33613,7 @@ function MmPeelLetter({onNavigate}){
     [[0,"#120F15"],[.025,"#3E3644"],[.1,"#2A2430"],[.42,"#332C39"],[1,"#3A333F"]].forEach(([o,c])=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",o);st.setAttribute("stop-color",c);g.appendChild(st);});
     defs.appendChild(g);svg.appendChild(defs);
     const poly=document.createElementNS(NS,"polygon");poly.setAttribute("fill","url(#"+gid+")");poly.setAttribute("stroke","url(#"+gid+")");poly.setAttribute("stroke-linejoin","round");svg.appendChild(poly);
-    const seal=document.createElementNS(NS,"g");
-    seal.innerHTML='<circle r="30" fill="none" stroke-width="1.2"/><circle r="25" fill="none" stroke-width=".7"/><text y="5" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="15" letter-spacing="1" stroke="none">CS</text><text y="-12" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.4" stroke="none">CASTSLATE</text><text y="18" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.4" stroke="none">CAREER TEAM</text>';
-    svg.appendChild(seal);el.appendChild(svg);
+    el.appendChild(svg);
     const inset=(pl,d)=>{const n=pl.length;if(n<3)return pl;let ar=0;for(let i=0;i<n;i++){const a=pl[i],b=pl[(i+1)%n];ar+=a[0]*b[1]-b[0]*a[1];}
       const sg=ar>0?1:-1,Ls=[];
       for(let i=0;i<n;i++){const a=pl[i],b=pl[(i+1)%n];let ex=b[0]-a[0],ey=b[1]-a[1];const l=Math.hypot(ex,ey);if(l<1e-6)continue;ex/=l;ey/=l;Ls.push([a[0]-ey*sg*d,a[1]+ex*sg*d,ex,ey]);}
@@ -33611,8 +33621,25 @@ function MmPeelLetter({onNavigate}){
         const t=((q[0]-p[0])*q[3]-(q[1]-p[1])*q[2])/den;out.push([p[0]+p[2]*t,p[1]+p[3]*t]);}
       return out;};
     let s=0,v=0,target=0,raf=0,open=false,hover=false,last=0;
+    // Open as wide as the room LEFT of the letter allows. Phones have almost none, so the fold
+    // moves right and stands more upright until the turned page stays on screen (owner 2026-12-04:
+    // it was cut off at the left edge). Desktop keeps the wide Vercel-style open.
+    // Room = empty space left of the letter: up to the copy text when they share a row
+    // (never cover the paragraph), else up to the section edge. Measured on open/resize only.
+    let room=1e4;
+    const measure=()=>{const sec=el.closest(".lh-mm");if(!sec)return;const r=el.getBoundingClientRect(),sr=sec.getBoundingClientRect();
+      let edge=sr.left;const copy=sec.querySelector(".mm-copy");
+      if(copy){const cr=copy.getBoundingClientRect();if(cr.bottom>r.top+20&&cr.top<r.bottom){const rg=document.createRange();rg.selectNodeContents(copy);
+        [...rg.getClientRects()].forEach(q=>{if(q.width&&q.right<=r.left+4)edge=Math.max(edge,q.right);});}}
+      room=Math.max(0,r.left-edge-16);};
+    const openLine=(W,H)=>{const sl=room<60?.04:.14;let a=.24;
+      const mx=a=>{const P=[a*W,H],Q=[(a+sl)*W,0];let nx=-(Q[1]-P[1]),ny=Q[0]-P[0];const l=Math.hypot(nx,ny);nx/=l;ny/=l;if((W-P[0])*nx+(H-P[1])*ny<0){nx=-nx;ny=-ny;}
+        return Math.min(...[[W,H],[W,0]].map(c=>c[0]-2*((c[0]-P[0])*nx+(c[1]-P[1])*ny)*nx));};
+      while(mx(a)<-room&&a<.7)a+=.01;
+      el.style.setProperty("--mmp-pw",Math.round(W-(a+sl)*W-8)+"px");
+      return[[a*W,H],[(a+sl)*W,0]];};
     const lerp=(a,b,t)=>a+(b-a)*t;
-    const line=(W,H)=>{const rest=[[W-46,H],[W,H-46]],hov=[[W-78,H],[W,H-104]],opn=[[W*.24,H],[W*.38,0]];
+    const line=(W,H)=>{const rest=[[W-46,H],[W,H-46]],hov=[[W-64,H],[W,H-84]],opn=openLine(W,H);
       let A,B,t;if(s<=1){A=rest;B=hov;t=s;}else{A=hov;B=opn;t=s-1;}
       return[[lerp(A[0][0],B[0][0],t),lerp(A[0][1],B[0][1],t)],[lerp(A[1][0],B[1][0],t),lerp(A[1][1],B[1][1],t)]];};
     const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;
@@ -33631,8 +33658,6 @@ function MmPeelLetter({onNavigate}){
       let ar=0;for(let i=0;i<fl.length;i++){const p1=fl[i],p2=fl[(i+1)%fl.length];ar+=p1[0]*p2[1]-p2[0]*p1[1];}
       const r=Math.min(8,Math.sqrt(Math.abs(ar)/2)/10);poly.setAttribute("stroke-width",2*r);
       const ins=fl.length>2?inset(fl,r):[];poly.setAttribute("points",ins.length>2?ins.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" "):"");
-      if(fl.length>2){const cx=fl.reduce((a,q)=>a+q[0],0)/fl.length,cy=fl.reduce((a,q)=>a+q[1],0)/fl.length,ang=Math.atan2(Q[1]-P[1],Q[0]-P[0])*180/Math.PI+90;
-        seal.setAttribute("transform","translate("+cx.toFixed(1)+","+cy.toFixed(1)+") rotate("+ang.toFixed(1)+")");seal.setAttribute("opacity",Math.max(0,Math.min(.55,(s-1.3)*1.2)).toFixed(3));}
       front.style.opacity=s>1.55?Math.max(0,1-(s-1.55)/.35).toFixed(3):"1";
       let far=0;cut.forEach(q=>{far=Math.max(far,side(q));});
       const dc=side([W,H]),foot=[W-dc*nx,H-dc*ny];
@@ -33645,13 +33670,13 @@ function MmPeelLetter({onNavigate}){
     const setTarget=()=>{target=open?2:(hover?1:rest());if(reduce){s=target;v=0;draw();return;}if(!raf){last=performance.now();raf=requestAnimationFrame(step);}};
     const onEnter=e=>{if(e.pointerType==="mouse"){hover=true;setTarget();}};
     const onLeave=e=>{if(e.pointerType==="mouse"){hover=false;setTarget();}};
-    const toggle=()=>{open=!open;el.classList.toggle("is-open",open);stk&&stk.classList.toggle("opened",open);el.setAttribute("aria-pressed",open?"true":"false");setTarget();};
+    const toggle=()=>{measure();open=!open;el.classList.toggle("is-open",open);stk&&stk.classList.toggle("opened",open);el.setAttribute("aria-pressed",open?"true":"false");setTarget();};
     const onKey=e=>{el.classList.remove("no-ring");if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
     const onDown=()=>el.classList.add("no-ring");
     el.addEventListener("pointerenter",onEnter);el.addEventListener("pointerleave",onLeave);
     el.addEventListener("click",toggle);el.addEventListener("keydown",onKey);el.addEventListener("pointerdown",onDown);
     s=target=rest();draw();
-    const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>draw()):null;ro&&ro.observe(el);
+    measure();const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>{measure();draw();}):null;ro&&ro.observe(el);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
     return()=>{cancelAnimationFrame(raf);ro&&ro.disconnect();
       el.removeEventListener("pointerenter",onEnter);el.removeEventListener("pointerleave",onLeave);
@@ -33660,9 +33685,9 @@ function MmPeelLetter({onNavigate}){
   },[]);
   return(
     <div className="mm-stk" ref={stkRef}>
-      <div className="mm-sheet mm-sheet-2"><span>{L("Week 10","Semana 10")}</span></div>
-      <div className="mm-sheet mm-sheet-1"><span>{L("Week 11","Semana 11")}</span></div>
-      <div className="mm-stamp" aria-hidden="true"><span>WK</span><b>12</b></div>
+      <div className="mm-sheet mm-sheet-2"><span>{mmMonths.p2}</span></div>
+      <div className="mm-sheet mm-sheet-1"><span>{mmMonths.p1}</span></div>
+      <div className="mm-stamp mm-stamp-m" aria-hidden="true"><b>{mmMonths.cur}</b><span>{mmMonths.year}</span></div>
       <div className="mm-peel" ref={elRef} tabIndex={0} role="button" aria-pressed="false" aria-label={L("Turn the letter to see who it is for","Gira la carta para ver para quién es")}>
         <div className="mmp-shadow"/>
         <div className="mmp-back" aria-hidden="true">
@@ -33676,7 +33701,7 @@ function MmPeelLetter({onNavigate}){
         </div>
         <div className="mmp-front" ref={frontRef}>
           <div style={{fontSize:11,letterSpacing:0.3,color:"#A3957F",marginBottom:12}}>{L("From your CastSlate Career Team · ","De tu equipo de carrera de CastSlate · ")}<span style={{color:"#D8B272",fontWeight:700}}>{L("This month","Este mes")}</span></div>
-          <p style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:16,lineHeight:1.55,color:"#EDE2CF",margin:"0 0 16px"}}>{L("Hi Noah, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.","Hola Noah, tu perfil va por buen camino. Tu headshot causa una gran primera impresión, pero un video slate lo haría mucho más fuerte.")}</p>
+          <p style={{fontFamily:"'Fraunces',Georgia,serif",fontWeight:400,fontSize:16,lineHeight:1.55,color:"#EDE2CF",margin:"0 0 16px"}}>{L("Hi Noah, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.","Hola Noah, tu perfil va por buen camino. Tu headshot causa una gran primera impresión, pero un video slate lo haría mucho más fuerte.")}</p>
           <div style={{width:40,height:2,background:"#D8B272",margin:"0 0 14px"}}/>
           <div style={{fontSize:13.5,fontWeight:600,color:"#F1E6D4",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#D8B272",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Record a 7-second slate video.","Graba un video slate de 7 segundos.")}</div>
           <div style={{fontSize:12,color:"#A3957F",marginBottom:14}}>{L("Casting lane: young lead / indie drama","Tu tipo de papel: protagonista joven / drama independiente")}</div>
