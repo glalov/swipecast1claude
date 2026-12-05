@@ -33566,7 +33566,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             {L("New — Manager Mode","Nuevo: Manager Mode")}
           </p>
           <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("Your own career check-in, before you have a manager.","Tu propio seguimiento de carrera, antes de tener un mánager.")}</h2>
-          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — month by month.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, mes a mes.")}</p>
+          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("Once a month, in your inbox: one focused task, profile guidance and casting lane suggestions, to help you become more castable.","Una vez al mes, en tu correo: una tarea concreta, consejos para tu perfil y sugerencias sobre los papeles que mejor te quedan, para que te elijan más.")}</p>
           <div style={{display:"flex",gap:20,margin:"0 0 30px",flexWrap:"wrap"}}>
             {L(["Monthly career check-ins","Profile improvement guidance","One focused task per month"],["Seguimiento mensual de tu carrera","Consejos para mejorar tu perfil","Una tarea concreta al mes"]).map(f=>(
               <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(241,230,212,0.86)"}}>
@@ -33701,7 +33701,7 @@ function MmPeelLetter({onNavigate}){
           </div>
         </div>
         <div className="mmp-front" ref={frontRef}>
-          <div style={{fontSize:11,letterSpacing:0.3,color:"#A3957F",marginBottom:12}}>{L("From your CastSlate Career Team · ","De tu equipo de carrera de CastSlate · ")}<span style={{color:"#D8B272",fontWeight:700}}>{L("This month","Este mes")}</span></div>
+          <div style={{fontSize:11,letterSpacing:0.3,color:"#A3957F",marginBottom:12}}>{L("From CastSlate Manager Mode · ","De CastSlate Manager Mode · ")}<span style={{color:"#D8B272",fontWeight:700}}>{L("This month","Este mes")}</span></div>
           <p style={{fontFamily:"'Fraunces',Georgia,serif",fontWeight:400,fontSize:16,lineHeight:1.55,color:"#EDE2CF",margin:"0 0 16px"}}>{L("Hi Noah, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.","Hola Noah, tu perfil va por buen camino. Tu headshot causa una gran primera impresión, pero un video slate lo haría mucho más fuerte.")}</p>
           <div style={{width:40,height:2,background:"#D8B272",margin:"0 0 14px"}}/>
           <div style={{fontSize:13.5,fontWeight:600,color:"#F1E6D4",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#D8B272",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Record a 7-second slate video.","Graba un video slate de 7 segundos.")}</div>
