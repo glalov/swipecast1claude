@@ -5606,6 +5606,20 @@ body.fbsp-open #castoria-root{display:none!important;}
 .agdc.mm-bc-card{--agdcw:420px;max-width:100%;transform:rotate(-2.5deg);box-shadow:0 18px 40px -12px rgba(0,0,0,.45);}
 .mm-bc-note{font-size:11px;color:rgba(255,255,255,.5);text-align:center;line-height:1.5;margin:10px 0 0;}
 @media (max-width:860px){.mm-bc{grid-template-columns:1fr;}.agdc.mm-bc-card{--agdcw:340px;}}
+/* Cream version (owner demo 2026-12-05): no navy box; the section sits on the page itself. */
+.mm-bc.mm-bc-cream{background:none;color:#1A1A2E;border-radius:0;overflow:visible;padding-left:0;padding-right:0;}
+.mm-bc-cream .mm-bc-pill{background:rgba(26,26,46,.05);border-color:rgba(26,26,46,.18);color:#2E3050;}
+.mm-bc-cream .mm-bc-pill i{background:#C9962E;box-shadow:none;}
+.mm-bc-cream h2{color:#1A1A2E;}
+.mm-bc-cream h3{color:#3A322A;}
+.mm-bc-cream .mm-bc-lede,.mm-bc-cream .mm-bc-feat span{color:#433B32;}
+.mm-bc-cream .mm-bc-feat b{color:#1A1A2E;}
+.mm-bc-cream .mm-bc-tile{background:#fff;border-color:#E4DCCB;color:#2E3050;}
+.mm-bc-cream .mm-bc-btn{color:#1A1A2E;border-bottom-color:#33826A;}
+.mm-bc-cream .mm-bc-btn:hover{color:#276551;}
+.mm-bc-cream .mm-bc-btn .ti,.mm-bc-cream .mm-bc-btn .cs-tri{color:#33826A;}
+.mm-bc-cream .agdc.mm-bc-card{box-shadow:0 28px 56px -18px rgba(26,26,46,.38),0 4px 12px -4px rgba(26,26,46,.12);}
+.mm-bc-cream .mm-bc-note{color:#847D74;}
 /* Phones: the card is drawn at fixed type sizes, so squeezing its width below ~340px made it too
    short and pushed the profile link + QR out of the bottom. Keep its real proportions and scale
    the whole card down instead; the negative margin closes the gap the scale leaves below. */
@@ -14580,7 +14594,8 @@ function ManagerModePage({onNavigate,session,myProfile}){
         old square mockup. Styles: .mm-bc* next to .lh-mm in the global CSS. */}
     <section id="mm-card" style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}>
       <div style={{maxWidth:1140,margin:"0 auto"}}>
-        <div className="mm-bc">
+        {/* Owner 2026-12-05: on the cream page, no navy box (it doubled the navy band right below). */}
+        <div className="mm-bc mm-bc-cream">
           <div className="mm-bc-text">
             <span className="mm-bc-pill"><i/>Premium Benefit</span>
             <h2>Your Actor Business Card, Built Into CastSlate</h2>
