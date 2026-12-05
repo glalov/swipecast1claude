@@ -5507,7 +5507,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-cta span{color:var(--adx-bg,#0F1012);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-cta:hover{transform:translateY(-2px);}
 .adx-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;font-size:12px;font-weight:600;opacity:.5;}
-.adx-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:400px;overflow:hidden;position:relative;
+.adx-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:500px;overflow:hidden;position:relative;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);
           mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);}
 /* NO will-change here. These columns are ~2800px tall; promoting them to their
@@ -5566,7 +5566,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    width always clears the screen edge in both directions. */
 .adx-slide.is-prev{transform:translateX(-100vw);}
 .adx-slide.is-wait{transform:translateX(100vw);visibility:hidden;transition:none;}
-.adx-tabs{max-width:1100px;margin:34px auto 0;display:flex;gap:10px;position:relative;z-index:2;}
+.adx-tabs{max-width:1100px;margin:18px auto 0;display:flex;gap:10px;position:relative;z-index:2;}
 .adx-tab{flex:0 0 auto;width:150px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:0;font:800 11px 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.45;transition:opacity .3s;}
 .adx-tab.on,.adx-tab:hover{opacity:1;}
 .adx-tab .bar{display:block;height:3px;border-radius:3px;margin-bottom:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;}
