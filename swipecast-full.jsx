@@ -11404,6 +11404,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
               <a href="/privacy" onClick={go("privacy")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.privacyLink')}</a>
               <a href="/terms" onClick={go("terms")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.termsLink')}</a>
               <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
+              <a href="/casting-policy" onClick={go("casting-policy")}>{lang==='es'?'Política de castings':'Casting Policy'}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
                 <svg viewBox="0 0 30 14" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="12.8" rx="6.4" fill="none" stroke="currentColor" strokeWidth="1.1"/><path d="M7 .6h9.3L12.8 13.4H7a6.4 6.4 0 0 1 0-12.8z" fill="currentColor"/><path d="M5.4 7.2l1.8 1.8 3.4-3.6" fill="none" stroke="#0E0C0B" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg></a>
@@ -15707,6 +15708,8 @@ const LEGAL_HEROES={
   // La La Land's "Another Day of Sun" still: bright, so it gets the heavier floor (.lgl-bright).
   // Hail, Caesar! (2016) studio backlot: sound stages + water tower, no people, so the title never meets a face.
   safety:{title:"Casting Standards",kick:"Audition with Confidence",pos:"center 45%",src:"/assets/legal/safety-hero-1200.jpg",srcSet:"/assets/legal/safety-hero-1200.jpg 1200w, /assets/legal/safety-hero-2400.jpg 2400w"},
+  // Casting Policy (2026-12-05): Mank (2020) location shoot, camera crane and lights, crew small in frame (no faces).
+  policy:{title:"Casting Policy",kick:"What We Never Accept",pos:"center 50%",src:"/assets/legal/policy-hero-crane-1200.jpg",srcSet:"/assets/legal/policy-hero-crane-1200.jpg 1200w, /assets/legal/policy-hero-crane-1920.jpg 1920w"},
   about:{title:"About CastSlate",kick:"Our Story",pos:"center 45%",src:"/assets/legal/safety-hero-1200.jpg",srcSet:"/assets/legal/safety-hero-1200.jpg 1200w, /assets/legal/safety-hero-2400.jpg 2400w"},
   // Hollywood (2020): the Hollywood sign letters at sunset, no faces.
   blog:{title:"CastSlate Journal",kick:"Blog",pos:"center 55%",src:"/assets/legal/blog-hero-1200.jpg",srcSet:"/assets/legal/blog-hero-1200.jpg 1200w, /assets/legal/blog-hero-2048.jpg 2048w"},
@@ -15739,7 +15742,7 @@ function LegalSideNav({active,onNavigate}){
   const L=(p,label)=><a href={"/"+p} className={active===p?"on":""} aria-current={active===p?"page":undefined} onClick={go(p)} onPointerEnter={legalPrefetch}>{label}</a>;
   return(<nav className="lgx-side" aria-label="Legal and privacy">
     <p className="lgx-sh">Legal &amp; Privacy</p>
-    {L("terms","Terms of Service")}{L("privacy","Privacy Policy")}{L("accessibility","Accessibility")}
+    {L("terms","Terms of Service")}{L("privacy","Privacy Policy")}{L("accessibility","Accessibility")}{L("casting-policy","Casting Policy")}
   </nav>);
 }
 // Splits DB legal HTML at each <h2> into a collapsible section (Cartier-style), keeping every word in the DOM.
@@ -16017,6 +16020,41 @@ function AccessibilityPage({onNavigate}){
       <p>We would rather tell you than leave you guessing, and we fix problems as we find them.</p>
       <h2>Need help or another format?</h2>
       <p>If anything on CastSlate is hard to use, or you need information in another format, email <a href="mailto:team@castslate.com?subject=Accessibility">team@castslate.com</a> with &ldquo;Accessibility&rdquo; in the subject. A person reads every message, and we reply within 5 business days. You can also reach us through our <a href="/contact" onClick={go("contact")}>contact page</a>.</p>
+    </div>
+    </div></div>
+    <Footer onNavigate={onNavigate}/>
+  </div></>);
+}
+// Casting Policy (owner 2026-12-05, idea from Stripe's "Prohibited and Restricted Businesses"): a short, calm
+// rulebook of the few kinds of projects CastSlate never accepts. Only serious, real danger to people; stories
+// with violence, crime or drugs ON SCREEN are explicitly welcome. Tone: rulebook, not warnings (no "scam").
+function CastingPolicyPage({onNavigate}){
+  const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
+  return(<><LegalHero kind="policy"/><div className="page lgl-page lgx">
+    <div className="lgx-lay"><LegalSideNav active="casting-policy" onNavigate={onNavigate}/><div className="lgx-doc">
+    <div className="lgx-top"><p className="lgl-date">Last updated December 5, 2026</p></div>
+    <div className="lgl-doc lgx-acc">
+      <p><strong>Every casting on CastSlate is a chance at real work.</strong> This page lists the few kinds of projects we never accept, because they put real people in danger. It applies to everyone who posts a casting on CastSlate.</p>
+      <h2>Stories are welcome</h2>
+      <p>Film, television and theater tell every kind of story. Horror, crime, war, addiction and violence on screen are part of storytelling, and castings for them are welcome here. These rules are about what happens to real people, not what happens in a script.</p>
+      <h2>Never allowed on CastSlate</h2>
+      <h3>Sexual exploitation</h3>
+      <p>Pornography, paid sexual content, or &ldquo;private&rdquo; and adult shoots presented as acting work. Any request for sexual acts, or for nude or explicit images, as part of applying or auditioning.</p>
+      <h3>Any sexual content involving minors</h3>
+      <p>Any sexual or sexualized content involving anyone under 18, in any form. We remove it at once, close the account and report it to the authorities.</p>
+      <h3>Human trafficking and forced work</h3>
+      <p>Castings used to recruit people for trafficking, forced labor, or work they cannot freely leave, including holding on to a performer&rsquo;s passport or ID.</p>
+      <h3>Real violence and threats</h3>
+      <p>Projects that involve harming, threatening or intimidating real people, or that call for violence against a person or a group.</p>
+      <h3>Illegal drugs</h3>
+      <p>Projects or advertisements that sell or promote illegal drugs, or that ask performers to take them.</p>
+      <h3>Unsafe sets</h3>
+      <p>Asking performers to do dangerous stunts or physical risks without trained professionals and a safety plan in place.</p>
+      <h2>What happens</h2>
+      <p>If a casting breaks these rules, we take it down and may close the account that posted it. When someone may be in danger, we may share information with law enforcement.</p>
+      <h2>If you see something</h2>
+      <p>If a casting on CastSlate looks like any of the above, email <a href="mailto:team@castslate.com?subject=Casting%20Policy">team@castslate.com</a> with &ldquo;Casting Policy&rdquo; in the subject. A person reads every message.</p>
+      <p>You can read the rest of our rules in our <a href="/terms" onClick={go("terms")}>Terms of Service</a>.</p>
     </div>
     </div></div>
     <Footer onNavigate={onNavigate}/>
@@ -65062,7 +65100,7 @@ const PAGE_PATH={
   "classes":"/classes","contact":"/contact","resources":"/resources","trust-safety":"/trust-safety",
   "faq":"/faq","studios":"/studios",
   "api-info":"/api-info","terms":"/terms","privacy":"/privacy","careers":"/careers",
-  "fair-casting":"/fair-casting","accessibility":"/accessibility",
+  "fair-casting":"/fair-casting","accessibility":"/accessibility","casting-policy":"/casting-policy",
   "auth-gate":"/auth-gate","account-settings":"/account-settings",
   "pay-talent":"/pay-talent",
   "actor-toolkit":"/actor-toolkit",
@@ -65100,6 +65138,7 @@ const PAGE_SEO={
   "terms":{title:"Terms of Service | CastSlate",desc:"CastSlate Terms of Service — the rules and guidelines for using the CastSlate casting platform."},
   "privacy":{title:"Privacy Policy | CastSlate",desc:"CastSlate Privacy Policy — how we collect, use, and protect your personal information."},
   "accessibility":{title:"Accessibility | CastSlate",desc:"How CastSlate works to be usable by everyone: the WCAG 2.2 AA standard we aim to meet, what works today, where we are still improving, and how to get help."},
+  "casting-policy":{title:"Casting Policy | CastSlate",desc:"The few kinds of castings CastSlate never accepts because they put real people in danger, and what happens when a casting breaks these rules."},
   "fair-casting":{title:"Fair Casting & Inclusion | CastSlate",desc:"CastSlate has zero tolerance for discrimination and harassment. How role requirements work, how your personal details stay private, and how to report a problem."},
   "studios":{title:"For Studios & Production Companies | CastSlate",desc:"CastSlate for studios and production companies. Post castings, review talent, and hire fast."},
   "news":{title:"Film, TV & Theater News for Actors | CastSlate",desc:"Industry news for actors from the trades: film, TV, theater and casting headlines, updated daily and archived by month."},
@@ -67089,6 +67128,7 @@ function App(){
         {page==="terms"&&<TermsPage onNavigate={navigate}/>}
         {page==="privacy"&&<PrivacyPage onNavigate={navigate}/>}
         {page==="fair-casting"&&<FairCastingPage onNavigate={navigate}/>}
+        {page==="casting-policy"&&<CastingPolicyPage onNavigate={navigate}/>}
         {page==="accessibility"&&<AccessibilityPage onNavigate={navigate}/>}
         {page==="careers"&&<CareersPage onNavigate={navigate}/>}
         {page==="pay-talent"&&<PayTalentPage onNavigate={navigate}/>}

@@ -94,6 +94,10 @@
             "destination": "/accessibility.html"
         },
         {
+            "source": "/casting-policy",
+            "destination": "/casting-policy.html"
+        },
+        {
             "source": "/fair-casting",
             "destination": "/fair-casting.html"
         },
