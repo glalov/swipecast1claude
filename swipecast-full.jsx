@@ -5518,6 +5518,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-peel.is-open .mmp-r{transition-delay:.16s;}
 .mmp-cue{position:absolute;left:26px;bottom:-26px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#A3957F;transition:opacity .3s;white-space:nowrap;pointer-events:none;}
 .mm-stk.opened .mmp-cue{opacity:0;}
+.mmp-ex{position:absolute;right:14px;bottom:-26px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D8B272;white-space:nowrap;pointer-events:none;}
 @media (max-width:420px){.mmp-cap{padding-right:12px;}.mm-d2 .mm-sheet-2{transform:translate(9px,-15px) rotate(2.6deg);}.mm-d2 .mm-sheet-1{transform:translate(4px,-7px) rotate(1.2deg);}}
 @media (prefers-reduced-motion:reduce){.mmp-r,.mmp-l,.mmp-cue,.mm-d2 .mm-stamp{transition:none;}}
 /* Manager Mode: compact Actor Business Card section (approved 2026-09-13, soft navy). */
@@ -33564,7 +33565,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#D8B272",margin:"0 0 16px"}}>
             {L("New — Manager Mode","Nuevo: Manager Mode")}
           </p>
-          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("CastSlate becomes your talent manager before you have a talent manager.","CastSlate se convierte en tu mánager antes de que tengas un mánager.")}</h2>
+          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("Your own career check-in, before you have a manager.","Tu propio seguimiento de carrera, antes de tener un mánager.")}</h2>
           <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — month by month.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, mes a mes.")}</p>
           <div style={{display:"flex",gap:20,margin:"0 0 30px",flexWrap:"wrap"}}>
             {L(["Monthly career check-ins","Profile improvement guidance","One focused task per month"],["Seguimiento mensual de tu carrera","Consejos para mejorar tu perfil","Una tarea concreta al mes"]).map(f=>(
@@ -33709,6 +33710,9 @@ function MmPeelLetter({onNavigate}){
         </div>
       </div>
       <div className="mmp-cue" aria-hidden="true">{L("Turn the corner","Gira la esquina")}</div>
+      {/* Noah is an illustration, not a member (owner 2026-12-04: label it so it never reads as a
+          fake testimonial). Stays visible when the letter is open. */}
+      <div className="mmp-ex">{L("Example check-in","Ejemplo")}</div>
     </div>
   );
 }
