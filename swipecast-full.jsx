@@ -5476,6 +5476,44 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-stamp span{font-size:7.5px;font-weight:800;letter-spacing:1.4px;}
 .mm-stamp b{font-family:'Source Serif 4',Georgia,serif;font-size:17px;font-weight:800;margin-top:1px;}
 @media (max-width:420px){.mm-sheet-2{transform:translate(9px,-4px) rotate(2.6deg);}.mm-sheet-1{transform:translate(4px,-10px) rotate(1.2deg);}.mm-stamp{left:-6px;}}
+/* Manager Mode teaser, D2 "Black card, gold ink" + lifted plum + gold hairlines (owner picked
+   2026-12-04 from latest package 1/peel-demo/context.html). The letter is a page you can turn:
+   the corner rests folded, hover lifts it, click turns it about halfway (like vercel.com/backends)
+   and it stays open; underneath is the actor's headshot (Noah Fletcher). Motion only on the
+   visitor's hover/click (calm-motion rule). Engine: MmPeelLetter. */
+.lh-mm.mm-d2{background:radial-gradient(ellipse 50% 70% at 80% 42%,rgba(232,194,126,.17) 0%,transparent 70%),linear-gradient(160deg,#352C3C 0%,#2A2331 100%);border-top:1px solid rgba(216,178,114,.42);border-bottom:1px solid rgba(216,178,114,.42);color:#F1E6D4;}
+.mm-d2 .mm-teaser-btn{color:#F1E6D4;box-shadow:inset 0 0 0 1.5px rgba(216,178,114,.75);}
+.mm-d2 .mm-teaser-btn:hover{background:rgba(216,178,114,.08);box-shadow:inset 0 0 0 1.5px rgba(216,178,114,.95);}
+.mm-d2 .mm-teaser-btn .cs-tri,.mm-d2 .mm-teaser-btn .ti{color:#D8B272;}
+.mm-d2 .mm-sheet{box-shadow:0 6px 14px -5px rgba(0,0,0,.5),inset 0 0 0 1px rgba(216,178,114,.12);}
+.mm-d2 .mm-sheet span{color:#B9A98E;}
+.mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#3C3442;}
+.mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#443B4A;}
+.mm-d2 .mm-stamp{background:#2B2530;color:#D8B272;transition:opacity .3s;}
+.mm-d2 .mm-stk.opened .mm-stamp{opacity:0;}
+.mm-peel{position:relative;z-index:5;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;width:100%;max-width:340px;}
+.mm-peel:focus-visible{box-shadow:0 0 0 3px #D8B272;border-radius:14px;}
+.mm-peel.no-ring:focus-visible{box-shadow:none;}
+.mmp-shadow{position:absolute;inset:0;border-radius:14px;box-shadow:0 6px 14px -4px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.2);pointer-events:none;}
+.mmp-back{position:absolute;inset:0;border-radius:14px;overflow:hidden;z-index:0;background:#15111A;}
+.mmp-front{position:relative;z-index:1;border-radius:14px;background:#332C39;box-shadow:inset 0 0 0 1px rgba(216,178,114,.28);padding:26px 26px 22px;box-sizing:border-box;color:#EDE2CF;}
+.mmp-flap{position:absolute;z-index:2;overflow:visible;pointer-events:none;filter:drop-shadow(-4px 6px 10px rgba(0,0,0,.32));}
+.mmp-flap circle{stroke:rgba(216,178,114,.55);}
+.mmp-flap text{fill:rgba(216,178,114,.6);}
+.mmp-ph{position:absolute;top:0;right:0;width:60%;height:62%;background:url(/assets/landing/noah-fletcher.jpg) center 0%/cover no-repeat;filter:grayscale(1) sepia(.35) contrast(1.05) brightness(.96);}
+.mmp-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,17,26,.55) 0%,rgba(21,17,26,0) 22%);}
+.mmp-cap{position:absolute;top:62%;right:0;bottom:0;width:58%;padding:13px 18px 0 0;box-sizing:border-box;text-align:right;font-size:11.5px;line-height:1.4;color:rgba(255,246,230,.82);}
+.mmp-cap b{display:block;font-family:'Source Serif 4',Georgia,serif;font-size:17px;font-weight:700;color:#F1E6D4;letter-spacing:.1px;}
+.mmp-cap .mmp-t{font-size:11.5px;color:rgba(255,246,230,.7);}
+.mmp-r{width:28px;height:1.5px;background:#D8B272;margin:8px 0 8px auto;opacity:0;transition:opacity .35s;}
+.mmp-l{display:flex;gap:7px;align-items:center;justify-content:flex-end;margin-bottom:4px;opacity:0;transform:translateY(5px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);}
+.mmp-l i{font-style:normal;color:#D8B272;font-size:11px;}
+.mm-peel.is-open .mmp-r,.mm-peel.is-open .mmp-l{opacity:1;transform:none;}
+.mm-peel.is-open .mmp-l + .mmp-l{transition-delay:.08s;}
+.mm-peel.is-open .mmp-r{transition-delay:.16s;}
+.mmp-cue{position:absolute;left:26px;bottom:-26px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#A3957F;transition:opacity .3s;white-space:nowrap;pointer-events:none;}
+.mm-stk.opened .mmp-cue{opacity:0;}
+@media (prefers-reduced-motion:reduce){.mmp-r,.mmp-l,.mmp-cue,.mm-d2 .mm-stamp{transition:none;}}
 /* Manager Mode: compact Actor Business Card section (approved 2026-09-13, soft navy). */
 .mm-bc{background:radial-gradient(ellipse 45% 60% at 88% 10%,rgba(240,184,96,.16) 0%,transparent 70%),linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);color:#fff;border-radius:24px;position:relative;overflow:hidden;padding:clamp(28px,4vw,44px) clamp(20px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,48px);align-items:center;}
 .mm-bc-text{min-width:0;}
@@ -33510,59 +33548,144 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <AgencyDirectoryStripe onNavigate={onNavigate} isPremium={myProfile?.membership_status==="active"}/>
 
     {/* ───────── MANAGER MODE TEASER ───────── */}
-    <section className="lh-mm" style={{padding:"72px 40px",background:"radial-gradient(ellipse 45% 60% at 88% 10%,rgba(240,184,96,0.16) 0%,transparent 70%),linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%)",color:"#fff",position:"relative",overflow:"hidden"}}>
-      {/* SOFT NAVY since 2026-09-13 (owner: same colours + gold glow as the /manager-mode business card section, .mm-bc). Previously a Sage Velvet stripe: full-width sage gradient. Glow set by the owner
-          in the glow tuner: "Top-left · strength 24 · size 37 · warmth 17 · shade 23" (a soft muted-gold
-          glow top-left, off the letter, faint light bottom-left, gentle shade bottom-right). Originally an amber glow
-          top-right and soft light bottom-left, styled after the "It's time to get seen" card.
-          Replaced the Sage Mist cream band, which felt cut off between the pink stripe and the
-          dark section below. Text colours were checked at 4.5:1 across the whole copy column. */}
+    {/* D2 "Black card, gold ink" since 2026-12-04 (owner picked it in page context, with the lifted
+        plum background and gold hairlines; styles .lh-mm.mm-d2 in the global CSS). Before: soft navy
+        #3A3C62→#26273F with a cream letter. Checks sit above the button (owner: the button felt out
+        of place under them). The letter turns like a page (MmPeelLetter). */}
+    <section className="lh-mm mm-d2" style={{padding:"72px 40px",position:"relative",overflow:"hidden"}}>
       <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
-        <div style={{flex:"1 1 320px",minWidth:280}}>
-          <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#E8C27E",margin:"0 0 16px"}}>
+        <div style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
+          <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#D8B272",margin:"0 0 16px"}}>
             {L("New — Manager Mode","Nuevo: Manager Mode")}
           </p>
-          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#fff"}}>{L(<>CastSlate becomes your <span style={{background:"linear-gradient(transparent 64%,rgba(240,184,96,0.40) 64%)"}}>talent manager</span> before you have a talent manager.</>,<>CastSlate se convierte en tu <span style={{background:"linear-gradient(transparent 64%,rgba(240,184,96,0.40) 64%)"}}>mánager</span> antes de que tengas un mánager.</>)}</h2>
-          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(255,255,255,0.9)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — week by week.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, semana a semana.")}</p>
-          <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-            <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
-          </div>
-          <div style={{display:"flex",gap:20,marginTop:22,flexWrap:"wrap"}}>
+          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("CastSlate becomes your talent manager before you have a talent manager.","CastSlate se convierte en tu mánager antes de que tengas un mánager.")}</h2>
+          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("A private career check-in in your inbox, once a month. One focused task. Profile improvement guidance. Casting lane suggestions. Designed to help you become more castable — week by week.","Un seguimiento privado de tu carrera en tu correo, una vez al mes. Una tarea concreta. Consejos para mejorar tu perfil. Sugerencias sobre los papeles que mejor te quedan. Pensado para que te elijan más, semana a semana.")}</p>
+          <div style={{display:"flex",gap:20,margin:"0 0 30px",flexWrap:"wrap"}}>
             {L(["Monthly career check-ins","Profile improvement guidance","One focused task per month"],["Seguimiento mensual de tu carrera","Consejos para mejorar tu perfil","Una tarea concreta al mes"]).map(f=>(
-              <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(255,255,255,0.9)"}}>
-                <span style={{color:"#F0B860",fontWeight:800}}><Ico n="check" s={24}/></span>{f}
+              <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(241,230,212,0.86)"}}>
+                <span style={{color:"#D8B272",fontWeight:800}}><Ico n="check" s={24}/></span>{f}
               </div>
             ))}
           </div>
+          <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
         </div>
         {/* Card column may shrink: on a 375px phone the section leaves ~295px, and a fixed
             280–340px card overflowed and was clipped at the right edge. */}
-        <div style={{flex:"0 1 390px",minWidth:0,maxWidth:"100%",display:"flex",justifyContent:"center"}}>
-          {/* The check-in as a letter (approved 2026-09-13): warm paper, serif note, gold rule,
-              no avatar / grey boxes / chip. The old bright-white dashboard card competed with
-              the headline and read as a pasted-on screenshot. */}
-          {/* Last weeks' letters peek out behind this week's, with a paper "WK 12" stamp
-              (approved 2026-09-13, stack "B" + seal "paper stamp"). The stamp sits above the
-              letter's top edge so it never touches the "From your CastSlate" line. */}
-          <div className="mm-stk">
-            <div className="mm-sheet mm-sheet-2"><span>{L("Week 10","Semana 10")}</span></div>
-            <div className="mm-sheet mm-sheet-1"><span>{L("Week 11","Semana 11")}</span></div>
-            <div className="mm-stamp" aria-hidden="true"><span>WK</span><b>12</b></div>
-            <div className="mm-letter" style={{background:"#FFFAF2",borderRadius:14,padding:"26px 26px 22px",boxShadow:"0 6px 14px -4px rgba(30,20,8,0.38),0 1px 3px rgba(30,20,8,0.16)",width:"100%",minWidth:0,maxWidth:340,boxSizing:"border-box",color:"#3A3128"}}>
-              <div style={{fontSize:11,letterSpacing:0.3,color:"#7A6A55",marginBottom:12}}>{L("From your CastSlate Career Team · ","De tu equipo de carrera de CastSlate · ")}<span style={{color:"#8A5A12",fontWeight:700}}>{L("This month","Este mes")}</span></div>
-              <p style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:16,lineHeight:1.55,color:"#3A3128",margin:"0 0 16px"}}>{L("Hi Riley, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.","Hola Riley, tu perfil va por buen camino. Tu headshot causa una gran primera impresión, pero un video slate lo haría mucho más fuerte.")}</p>
-              <div style={{width:40,height:2,background:"#E0A93F",margin:"0 0 14px"}}/>
-              <div style={{fontSize:13.5,fontWeight:600,color:"#2B2419",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#8A5A12",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Record a 7-second slate video.","Graba un video slate de 7 segundos.")}</div>
-              <div style={{fontSize:12,color:"#7A6A55",marginBottom:14}}>{L("Casting lane: young professional / commercial friend","Tu tipo de papel: joven profesional / amigo en comerciales")}</div>
-              <button onClick={()=>onNavigate("manager-mode")} style={{background:"none",border:"none",padding:"0 0 1px",cursor:"pointer",fontFamily:"inherit",fontSize:12.5,fontWeight:700,color:"#8A5A12",borderBottom:"1.5px solid #E0A93F"}}>{L("Open my check-in","Abrir mi seguimiento")} <Tri/></button>
-            </div>
-          </div>
+        <div style={{flex:"0 1 390px",minWidth:0,maxWidth:"100%",display:"flex",justifyContent:"center",paddingBottom:30}}>
+          <MmPeelLetter onNavigate={onNavigate}/>
         </div>
       </div>
     </section>
 
     <Footer onNavigate={onNavigate} noSpacer backToTop/>
   </>);
+}
+
+// ─── Manager Mode teaser letter that turns like a page (owner approved 2026-12-04).
+// Built after vercel.com/backends: the corner rests folded, a mouse hover lifts it at an angle,
+// a click/tap/Enter turns the page about halfway and it stays open; again turns it back.
+// The fold line moves on a spring (s: 0 rest, 1 hover, 2 open). The front is clipped by the fold
+// half-plane (clip-path) and the folded-over part is drawn as an SVG polygon, mirrored across the
+// fold, with a crease gradient. Nothing moves unless the visitor acts (calm-motion rule).
+function MmPeelLetter({onNavigate}){
+  const L=useL();
+  const stkRef=useRef(null),elRef=useRef(null),frontRef=useRef(null);
+  useEffect(()=>{
+    const el=elRef.current,front=frontRef.current,stk=stkRef.current;if(!el||!front)return;
+    const NS="http://www.w3.org/2000/svg",gid="mmpg"+Math.random().toString(36).slice(2,8);
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse=()=>matchMedia("(hover: none)").matches;
+    const svg=document.createElementNS(NS,"svg");svg.setAttribute("class","mmp-flap");svg.setAttribute("aria-hidden","true");
+    const defs=document.createElementNS(NS,"defs"),g=document.createElementNS(NS,"linearGradient");
+    g.setAttribute("id",gid);g.setAttribute("gradientUnits","userSpaceOnUse");
+    [[0,"#120F15"],[.025,"#3E3644"],[.1,"#2A2430"],[.42,"#332C39"],[1,"#3A333F"]].forEach(([o,c])=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",o);st.setAttribute("stop-color",c);g.appendChild(st);});
+    defs.appendChild(g);svg.appendChild(defs);
+    const poly=document.createElementNS(NS,"polygon");poly.setAttribute("fill","url(#"+gid+")");poly.setAttribute("stroke","url(#"+gid+")");poly.setAttribute("stroke-linejoin","round");svg.appendChild(poly);
+    const seal=document.createElementNS(NS,"g");
+    seal.innerHTML='<circle r="30" fill="none" stroke-width="1.2"/><circle r="25" fill="none" stroke-width=".7"/><text y="5" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="15" letter-spacing="1" stroke="none">CS</text><text y="-12" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.4" stroke="none">CASTSLATE</text><text y="18" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="5" letter-spacing="1.4" stroke="none">CAREER TEAM</text>';
+    svg.appendChild(seal);el.appendChild(svg);
+    const inset=(pl,d)=>{const n=pl.length;if(n<3)return pl;let ar=0;for(let i=0;i<n;i++){const a=pl[i],b=pl[(i+1)%n];ar+=a[0]*b[1]-b[0]*a[1];}
+      const sg=ar>0?1:-1,Ls=[];
+      for(let i=0;i<n;i++){const a=pl[i],b=pl[(i+1)%n];let ex=b[0]-a[0],ey=b[1]-a[1];const l=Math.hypot(ex,ey);if(l<1e-6)continue;ex/=l;ey/=l;Ls.push([a[0]-ey*sg*d,a[1]+ex*sg*d,ex,ey]);}
+      const out=[];for(let i=0;i<Ls.length;i++){const p=Ls[(i+Ls.length-1)%Ls.length],q=Ls[i];const den=p[2]*q[3]-p[3]*q[2];if(Math.abs(den)<1e-6){out.push([q[0],q[1]]);continue;}
+        const t=((q[0]-p[0])*q[3]-(q[1]-p[1])*q[2])/den;out.push([p[0]+p[2]*t,p[1]+p[3]*t]);}
+      return out;};
+    let s=0,v=0,target=0,raf=0,open=false,hover=false,last=0;
+    const lerp=(a,b,t)=>a+(b-a)*t;
+    const line=(W,H)=>{const rest=[[W-46,H],[W,H-46]],hov=[[W-78,H],[W,H-104]],opn=[[W*.24,H],[W*.38,0]];
+      let A,B,t;if(s<=1){A=rest;B=hov;t=s;}else{A=hov;B=opn;t=s-1;}
+      return[[lerp(A[0][0],B[0][0],t),lerp(A[0][1],B[0][1],t)],[lerp(A[1][0],B[1][0],t),lerp(A[1][1],B[1][1],t)]];};
+    const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+      const[P,Q]=line(W,H);let nx=-(Q[1]-P[1]),ny=Q[0]-P[0];const Ln=Math.hypot(nx,ny)||1;nx/=Ln;ny/=Ln;
+      if((W-P[0])*nx+(H-P[1])*ny<0){nx=-nx;ny=-ny;}
+      const side=p=>(p[0]-P[0])*nx+(p[1]-P[1])*ny;
+      const pts=[[0,0],[W,0],[W,H],[0,H]],keep=[],cut=[];
+      for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4],fa=side(a),fb=side(b);
+        if(fa<=0)keep.push(a);if(fa>=0)cut.push(a);
+        if(fa*fb<0){const t=fa/(fa-fb),q=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];keep.push(q);cut.push(q);}}
+      front.style.clipPath=keep.length>2?"polygon("+keep.map(q=>q[0].toFixed(1)+"px "+q[1].toFixed(1)+"px").join(",")+")":"polygon(0 0,0 0,0 0)";
+      const fl=cut.map(q=>{const k=2*side(q);return[q[0]-k*nx,q[1]-k*ny];});
+      const xs=fl.map(q=>q[0]),ys=fl.map(q=>q[1]);
+      const minX=Math.min(0,...xs)-30,minY=Math.min(0,...ys)-30,maxX=Math.max(W,...xs)+30,maxY=Math.max(H,...ys)+30;
+      svg.style.left=minX+"px";svg.style.top=minY+"px";svg.setAttribute("width",maxX-minX);svg.setAttribute("height",maxY-minY);svg.setAttribute("viewBox",minX+" "+minY+" "+(maxX-minX)+" "+(maxY-minY));
+      let ar=0;for(let i=0;i<fl.length;i++){const p1=fl[i],p2=fl[(i+1)%fl.length];ar+=p1[0]*p2[1]-p2[0]*p1[1];}
+      const r=Math.min(8,Math.sqrt(Math.abs(ar)/2)/10);poly.setAttribute("stroke-width",2*r);
+      const ins=fl.length>2?inset(fl,r):[];poly.setAttribute("points",ins.length>2?ins.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" "):"");
+      if(fl.length>2){const cx=fl.reduce((a,q)=>a+q[0],0)/fl.length,cy=fl.reduce((a,q)=>a+q[1],0)/fl.length,ang=Math.atan2(Q[1]-P[1],Q[0]-P[0])*180/Math.PI+90;
+        seal.setAttribute("transform","translate("+cx.toFixed(1)+","+cy.toFixed(1)+") rotate("+ang.toFixed(1)+")");seal.setAttribute("opacity",Math.max(0,Math.min(.55,(s-1.3)*1.2)).toFixed(3));}
+      front.style.opacity=s>1.55?Math.max(0,1-(s-1.55)/.35).toFixed(3):"1";
+      let far=0;cut.forEach(q=>{far=Math.max(far,side(q));});
+      const dc=side([W,H]),foot=[W-dc*nx,H-dc*ny];
+      g.setAttribute("x1",foot[0]);g.setAttribute("y1",foot[1]);g.setAttribute("x2",foot[0]-far*nx);g.setAttribute("y2",foot[1]-far*ny);};
+    const step=now=>{const dt=Math.min(.032,(now-last)/1000);last=now;
+      const big=open||s>1.02,k=big?140:220,c=big?22:26;
+      v+=(-k*(s-target)-c*v)*dt;s+=v*dt;draw();
+      if(Math.abs(s-target)<.0008&&Math.abs(v)<.002){s=target;v=0;draw();raf=0;return;}raf=requestAnimationFrame(step);};
+    const rest=()=>coarse()?.35:0;
+    const setTarget=()=>{target=open?2:(hover?1:rest());if(reduce){s=target;v=0;draw();return;}if(!raf){last=performance.now();raf=requestAnimationFrame(step);}};
+    const onEnter=e=>{if(e.pointerType==="mouse"){hover=true;setTarget();}};
+    const onLeave=e=>{if(e.pointerType==="mouse"){hover=false;setTarget();}};
+    const toggle=()=>{open=!open;el.classList.toggle("is-open",open);stk&&stk.classList.toggle("opened",open);el.setAttribute("aria-pressed",open?"true":"false");setTarget();};
+    const onKey=e=>{el.classList.remove("no-ring");if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
+    const onDown=()=>el.classList.add("no-ring");
+    el.addEventListener("pointerenter",onEnter);el.addEventListener("pointerleave",onLeave);
+    el.addEventListener("click",toggle);el.addEventListener("keydown",onKey);el.addEventListener("pointerdown",onDown);
+    s=target=rest();draw();
+    const ro=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>draw()):null;ro&&ro.observe(el);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+    return()=>{cancelAnimationFrame(raf);ro&&ro.disconnect();
+      el.removeEventListener("pointerenter",onEnter);el.removeEventListener("pointerleave",onLeave);
+      el.removeEventListener("click",toggle);el.removeEventListener("keydown",onKey);el.removeEventListener("pointerdown",onDown);
+      svg.remove();front.style.clipPath="";front.style.opacity="";};
+  },[]);
+  return(
+    <div className="mm-stk" ref={stkRef}>
+      <div className="mm-sheet mm-sheet-2"><span>{L("Week 10","Semana 10")}</span></div>
+      <div className="mm-sheet mm-sheet-1"><span>{L("Week 11","Semana 11")}</span></div>
+      <div className="mm-stamp" aria-hidden="true"><span>WK</span><b>12</b></div>
+      <div className="mm-peel" ref={elRef} tabIndex={0} role="button" aria-pressed="false" aria-label={L("Turn the letter to see who it is for","Gira la carta para ver para quién es")}>
+        <div className="mmp-shadow"/>
+        <div className="mmp-back" aria-hidden="true">
+          <div className="mmp-ph"/>
+          <div className="mmp-cap">
+            <b>Noah Fletcher</b><span className="mmp-t">{L("Young lead · Indie drama","Protagonista joven · Drama independiente")}</span>
+            <div className="mmp-r"/>
+            <div className="mmp-l"><i>✓</i>{L("Headshot: strong","Headshot: sólido")}</div>
+            <div className="mmp-l"><i>▶</i>{L("Next: slate video","Siguiente: video slate")}</div>
+          </div>
+        </div>
+        <div className="mmp-front" ref={frontRef}>
+          <div style={{fontSize:11,letterSpacing:0.3,color:"#A3957F",marginBottom:12}}>{L("From your CastSlate Career Team · ","De tu equipo de carrera de CastSlate · ")}<span style={{color:"#D8B272",fontWeight:700}}>{L("This month","Este mes")}</span></div>
+          <p style={{fontFamily:"'Source Serif 4',Georgia,serif",fontSize:16,lineHeight:1.55,color:"#EDE2CF",margin:"0 0 16px"}}>{L("Hi Noah, your profile is moving in the right direction. Your headshot gives a strong first impression, but adding a slate video would make it significantly stronger.","Hola Noah, tu perfil va por buen camino. Tu headshot causa una gran primera impresión, pero un video slate lo haría mucho más fuerte.")}</p>
+          <div style={{width:40,height:2,background:"#D8B272",margin:"0 0 14px"}}/>
+          <div style={{fontSize:13.5,fontWeight:600,color:"#F1E6D4",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#D8B272",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Record a 7-second slate video.","Graba un video slate de 7 segundos.")}</div>
+          <div style={{fontSize:12,color:"#A3957F",marginBottom:14}}>{L("Casting lane: young lead / indie drama","Tu tipo de papel: protagonista joven / drama independiente")}</div>
+          <button onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}} style={{background:"none",border:"none",padding:"0 0 1px",cursor:"pointer",fontFamily:"inherit",fontSize:12.5,fontWeight:700,color:"#D8B272",borderBottom:"1.5px solid rgba(216,178,114,.6)"}}>{L("Open my check-in","Abrir mi seguimiento")} <Tri/></button>
+        </div>
+      </div>
+      <div className="mmp-cue" aria-hidden="true">{L("Turn the corner","Gira la esquina")}</div>
+    </div>
+  );
 }
 
 // ─── Helpers for video embeds
