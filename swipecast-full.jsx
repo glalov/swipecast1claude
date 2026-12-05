@@ -5491,9 +5491,10 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-d2 .mm-sheet span{color:#B9A98E;}
 .mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#1F4445;}
 .mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#2A5455;}
-.mm-d2 .mm-stamp{background:#102B2B;color:#D8B272;transition:opacity .3s;}
-.mm-d2 .mm-stamp-m b{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.6px;margin:0 0 2px;}
-.mm-d2 .mm-stamp-m span{font-size:7px;letter-spacing:1.2px;}
+/* Month = flat tab on the top letter, same shape as the two month tabs behind it (owner
+   2026-12-05: the round DEC badge felt pushy). */
+.mm-d2 .mm-stamp{top:19px;left:22px;width:auto;height:auto;border:0;box-shadow:none;border-radius:7px 7px 0 0;padding:3px 9px 4px;background:#234B4C;color:#E9DFCC;flex-direction:row;align-items:baseline;gap:5px;transition:opacity .3s;}
+.mm-d2 .mm-stamp-m b,.mm-d2 .mm-stamp-m span{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;margin:0;}
 /* raise the back sheet so its month tab clears the front sheet (it showed as a clipped stub) */
 .mm-d2 .mm-sheet-2{transform:translate(26px,-16px) rotate(5.5deg);}
 .mm-d2 .mm-stk.opened .mm-stamp{opacity:0;}
@@ -32957,13 +32958,12 @@ const ADX_FIELDS=[
 // instead of three. Keep an accent adjacent to its own background, not to the
 // opposite end of the scale.
 // Owner 2026-12-05: the panel stays black and only the letters, lines and button change
-// colour (ivory -> rose -> steel blue, the neon-noir trio; steel blue added 2026-12-05).
+// colour (ivory -> rose; steel blue was tried 2026-12-05 and removed the same day by the owner).
 // The full-panel pink/cream flips were the loudest thing on the homepage and broke the
 // soft join into the Manager Mode section below. Owner is tired of gold: never add it here.
 const ADX_SCHEMES=[
   ["#0F1012","#FDFBF7"],
-  ["#0F1012","#E7A9B8"],
-  ["#0F1012","#A9C3E8"]
+  ["#0F1012","#E7A9B8"]
 ];
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
