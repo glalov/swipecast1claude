@@ -2602,6 +2602,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
    left menu carries a colour line: sage teal under the current page, drawing in left to right (like the footer). */
 .page.lgl-page.lgx{max-width:1240px;}
 .lgx-lay{grid-template-columns:250px minmax(0,1fr);gap:84px;}
+.lgx-sidewrap{align-self:stretch;min-width:0;}.lgx-sidewrap.cap{align-self:start;}
 .lgx-side{position:sticky;top:110px;display:flex;flex-direction:column;gap:22px;padding-top:4px;}
 .lgx-side .lgx-sh{font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:#1d1a16;margin:0 0 6px;}
 .lgx-side a{position:relative;font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:13.5px;letter-spacing:.13em;text-transform:uppercase;color:#433B32;text-decoration:none;padding:0 0 7px 20px;width:max-content;max-width:100%;}
@@ -15818,10 +15819,24 @@ function legalPrefetch(){ ["terms-of-use","privacy-policy"].forEach(sl=>{ if(!LE
 function LegalSideNav({active,onNavigate}){
   const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
   const L=(p,label)=><a href={"/"+p} className={active===p?"on":""} aria-current={active===p?"page":undefined} onClick={go(p)} onPointerEnter={legalPrefetch}>{label}</a>;
-  return(<nav className="lgx-side" aria-label="Legal and privacy">
+  // Owner 2026-12-05: the sticky menu travels down no further than the last section's title row (e.g. "Contact
+  // Information"), even when that section or "Expand all" is open. The wrapper is the sticky's limit: its height is
+  // set to the last title row's bottom; pages without sections keep the full column (as before).
+  const wrapRef=useRef(null);
+  useEffect(()=>{
+    const w=wrapRef.current;const lay=w&&w.closest(".lgx-lay");if(!lay)return;
+    let raf=0;const fit=()=>{raf=0;const sums=lay.querySelectorAll(".lgx-doc summary");const last=sums[sums.length-1];
+      if(!last||window.innerWidth<=860){w.style.height="";w.classList.remove("cap");return;}
+      const h=Math.round(last.getBoundingClientRect().bottom-lay.getBoundingClientRect().top);w.style.height=h+"px";w.classList.add("cap");};
+    const on=()=>{if(!raf)raf=requestAnimationFrame(fit);};
+    let ro=null;try{ro=new ResizeObserver(on);ro.observe(lay);}catch(_){}
+    window.addEventListener("resize",on);fit();
+    return()=>{if(ro)ro.disconnect();window.removeEventListener("resize",on);cancelAnimationFrame(raf);};
+  },[]);
+  return(<div className="lgx-sidewrap" ref={wrapRef}><nav className="lgx-side" aria-label="Legal and privacy">
     <p className="lgx-sh">Legal &amp; Privacy</p>
     {L("terms","Terms of Service")}{L("casting-policy","Casting Policy")}{L("privacy","Privacy Policy")}{L("accessibility","Accessibility")}
-  </nav>);
+  </nav></div>);
 }
 // Splits DB legal HTML at each <h2> into a collapsible section (Cartier-style), keeping every word in the DOM.
 function LegalAccordion({html,active,date,intro,onNavigate}){
