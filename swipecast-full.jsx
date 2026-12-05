@@ -111,7 +111,7 @@ const TRANSLATIONS = {
     'nav.signIn':'Sign in','nav.accountSettings':'Account Settings',
     'nav.resources':'Resources','nav.successStories':'Success Stories',
     'nav.about':'About','nav.contact':'Contact','nav.joinAsTalent':'Join as Talent',
-    'nav.joinAsCD':'Join as Casting Director','nav.managerMode':'Manager Mode','nav.mmHead':'Included with Manager Mode','nav.mmHeadPrem':'Your Manager Mode','nav.mmCtaPrem':'Open Manager Mode','nav.dirFoot':'Included with Premium · updated every few months','nav.dirFootPrem':'Included in your membership','nav.dirCta':'See what Premium includes','nav.dirCtaPrem':'Open the directories','nav.mmCheckin':'Monthly check-in','nav.mmCheckinDesc':'A private note on your profile · one next step','nav.joinLabel':'Join CastSlate','nav.acctSignedIn':'Signed in as','nav.acctYourProfile':'Your profile','nav.acctAccount':'Account','nav.acctSession':'Session','nav.acctSettings':'Account settings','nav.acctMembership':'Membership','nav.acctProfileDesc':'How casting directors see you','nav.acctDashTalent':'Applications and saved castings','nav.acctDashCd':'Your castings and submissions','nav.acctSettingsDesc':'Email, notifications, privacy','nav.acctMembershipDesc':'Your plan and billing','nav.acctSignOutDesc':'See you soon','nav.acctPublic':'View public profile','nav.acctPublicDesc':'See what casting directors see','nav.acctCard':'Actor Business Card','nav.acctCardDesc':'Design and print your card','nav.acctEvents':'Industry Events','nav.acctEventsDesc':'This month in New York and LA','nav.acctPremium':'Premium member','nav.acctFree':'Free actor account','nav.acctCd':'Casting director account','nav.acctAdmin':'Admin account','nav.mmEvents':'Industry events','nav.mmCard':'QR actor card','nav.mmCta':'See how Manager Mode works','nav.mmEventsDesc':'New York and LA · picked for you each month','nav.mmCardDesc':'Design it, print it · the QR opens your profile','nav.mmSub':'Industry events and your QR actor card','nav.tapelink':'TapeLink','nav.agencyDirectory':'Agencies Directory','nav.castingDirectory':'Casting Directory','nav.schoolDirectory':'Acting & Film Schools','nav.directories':'Directories',
+    'nav.joinAsCD':'Join as Casting Director','nav.managerMode':'Manager Mode','nav.mmHead':'Included with Manager Mode','nav.mmHeadPrem':'Your Manager Mode','nav.mmCtaPrem':'Open Manager Mode','nav.dirFoot':'Included with Premium · updated every few months','nav.dirFootPrem':'Included in your membership','nav.dirCta':'See what Premium includes','nav.dirCtaPrem':'Open the directories','nav.mmCheckin':'Monthly check-in','nav.mmCheckinDesc':'A private note on your profile · one next step','nav.joinLabel':'Join CastSlate','nav.acctSignedIn':'Signed in as','nav.acctYourProfile':'Your profile','nav.acctAccount':'Account','nav.acctSession':'Session','nav.acctSettings':'Account settings','nav.acctMembership':'Membership','nav.acctProfileDesc':'How casting directors see you','nav.acctDashTalent':'Applications and saved castings','nav.acctDashCd':'Your castings and submissions','nav.acctSettingsDesc':'Email, notifications, privacy','nav.acctMembershipDesc':'Your plan and billing','nav.acctSignOutDesc':'See you soon','nav.acctPublic':'View public profile','nav.acctPublicDesc':'See what casting directors see','nav.acctCard':'Actor Business Card','nav.acctCardDesc':'Design and print your card','nav.acctEvents':'Industry Events','nav.acctEventsDesc':'This month in New York and LA','nav.acctPremium':'Premium member','nav.acctFree':'Free actor account','nav.acctCd':'Casting director account','nav.acctAdmin':'Admin account','nav.mmEvents':'Industry events','nav.mmCard':'QR actor card','nav.mmCta':'See how Manager Mode works','nav.mmEventsDesc':'New York and LA · picked for you each month','nav.mmCardDesc':'Design it, print it · the QR opens your profile','nav.mmSub':'Your monthly check-in, events and QR actor card','nav.tapelink':'TapeLink','nav.agencyDirectory':'Agencies Directory','nav.castingDirectory':'Casting Directory','nav.schoolDirectory':'Acting & Film Schools','nav.directories':'Directories',
     // Footer
     'footer.backToTop':'Back to top',
     'footer.blurb':'The casting platform for working actors. Built so every submission gets a real look.',
@@ -372,7 +372,7 @@ const TRANSLATIONS = {
     'nav.signIn':'Iniciar sesión','nav.accountSettings':'Configuración de cuenta',
     'nav.resources':'Recursos','nav.successStories':'Historias de éxito',
     'nav.about':'Acerca de','nav.contact':'Contacto','nav.joinAsTalent':'Unirse como Talento',
-    'nav.joinAsCD':'Unirse como Director de Casting','nav.managerMode':'Modo Manager','nav.mmHead':'Incluido en el Modo Manager','nav.mmHeadPrem':'Tu Modo Manager','nav.mmCtaPrem':'Abrir el Modo Manager','nav.dirFoot':'Incluido con Premium · actualizado cada pocos meses','nav.dirFootPrem':'Incluido en tu membresía','nav.dirCta':'Ver qué incluye Premium','nav.dirCtaPrem':'Abrir los directorios','nav.mmCheckin':'Revisión mensual','nav.mmCheckinDesc':'Una nota privada sobre tu perfil · un siguiente paso','nav.joinLabel':'Únete a CastSlate','nav.acctSignedIn':'Sesión iniciada como','nav.acctYourProfile':'Tu perfil','nav.acctAccount':'Cuenta','nav.acctSession':'Sesión','nav.acctSettings':'Configuración de la cuenta','nav.acctMembership':'Membresía','nav.acctProfileDesc':'Cómo te ven los directores de casting','nav.acctDashTalent':'Postulaciones y castings guardados','nav.acctDashCd':'Tus castings y postulaciones','nav.acctSettingsDesc':'Correo, notificaciones, privacidad','nav.acctMembershipDesc':'Tu plan y facturación','nav.acctSignOutDesc':'Hasta pronto','nav.acctPublic':'Ver perfil público','nav.acctPublicDesc':'Lo que ven los directores de casting','nav.acctCard':'Tarjeta de actor','nav.acctCardDesc':'Diseña e imprime tu tarjeta','nav.acctEvents':'Eventos de la industria','nav.acctEventsDesc':'Este mes en Nueva York y LA','nav.acctPremium':'Miembro Premium','nav.acctFree':'Cuenta de actor gratis','nav.acctCd':'Cuenta de director de casting','nav.acctAdmin':'Cuenta de administrador','nav.mmEvents':'Eventos de la industria','nav.mmCard':'Tarjeta de actor QR','nav.mmCta':'Cómo funciona el Modo Manager','nav.mmEventsDesc':'Nueva York y LA · elegidos para ti cada mes','nav.mmCardDesc':'Diséñala, imprímela · el QR abre tu perfil','nav.mmSub':'Eventos de la industria y tu tarjeta QR','nav.tapelink':'TapeLink','nav.agencyDirectory':'Directorio de Agencias','nav.castingDirectory':'Directorio de Casting','nav.schoolDirectory':'Escuelas de Actuación y Cine','nav.directories':'Directorios',
+    'nav.joinAsCD':'Unirse como Director de Casting','nav.managerMode':'Modo Manager','nav.mmHead':'Incluido en el Modo Manager','nav.mmHeadPrem':'Tu Modo Manager','nav.mmCtaPrem':'Abrir el Modo Manager','nav.dirFoot':'Incluido con Premium · actualizado cada pocos meses','nav.dirFootPrem':'Incluido en tu membresía','nav.dirCta':'Ver qué incluye Premium','nav.dirCtaPrem':'Abrir los directorios','nav.mmCheckin':'Revisión mensual','nav.mmCheckinDesc':'Una nota privada sobre tu perfil · un siguiente paso','nav.joinLabel':'Únete a CastSlate','nav.acctSignedIn':'Sesión iniciada como','nav.acctYourProfile':'Tu perfil','nav.acctAccount':'Cuenta','nav.acctSession':'Sesión','nav.acctSettings':'Configuración de la cuenta','nav.acctMembership':'Membresía','nav.acctProfileDesc':'Cómo te ven los directores de casting','nav.acctDashTalent':'Postulaciones y castings guardados','nav.acctDashCd':'Tus castings y postulaciones','nav.acctSettingsDesc':'Correo, notificaciones, privacidad','nav.acctMembershipDesc':'Tu plan y facturación','nav.acctSignOutDesc':'Hasta pronto','nav.acctPublic':'Ver perfil público','nav.acctPublicDesc':'Lo que ven los directores de casting','nav.acctCard':'Tarjeta de actor','nav.acctCardDesc':'Diseña e imprime tu tarjeta','nav.acctEvents':'Eventos de la industria','nav.acctEventsDesc':'Este mes en Nueva York y LA','nav.acctPremium':'Miembro Premium','nav.acctFree':'Cuenta de actor gratis','nav.acctCd':'Cuenta de director de casting','nav.acctAdmin':'Cuenta de administrador','nav.mmEvents':'Eventos de la industria','nav.mmCard':'Tarjeta de actor QR','nav.mmCta':'Cómo funciona el Modo Manager','nav.mmEventsDesc':'Nueva York y LA · elegidos para ti cada mes','nav.mmCardDesc':'Diséñala, imprímela · el QR abre tu perfil','nav.mmSub':'Tu revisión mensual, eventos y tarjeta QR','nav.tapelink':'TapeLink','nav.agencyDirectory':'Directorio de Agencias','nav.castingDirectory':'Directorio de Casting','nav.schoolDirectory':'Escuelas de Actuación y Cine','nav.directories':'Directorios',
     // Footer
     'footer.backToTop':'Volver arriba',
     'footer.blurb':'La plataforma de casting para actores que trabajan. Diseñada para que cada postulación reciba una mirada real.',
@@ -2630,7 +2630,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .lgx .lgx-ac .lgl-doc h3:first-child{margin-top:4px;}
 .lgx-all{font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.14em;}
 .lgl-doc.lgx-acc h2{font-family:'Tenor Sans','DM Sans',sans-serif!important;font-weight:400!important;font-size:19px;line-height:1.35;letter-spacing:.12em!important;text-transform:uppercase;color:#1d1a16;margin:40px 0 14px;} /* !important: a site-wide rule forces Fraunces on every h2 */
-@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}.lgx-side{position:static;flex-direction:row;flex-wrap:wrap;gap:10px 20px;}.lgx-side .lgx-sh{width:100%;margin:0;}.lgx-side a{padding-left:0;}.lgx-side a:after{left:0;}.lgx-ac>summary{font-size:15.5px;letter-spacing:.1em;padding:13px 0;}}
+@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}/* phones: same stacked list as desktop (owner 2026-12-05), hairline under it before the text */.lgx-side{position:static;flex-direction:column;gap:2px;padding-bottom:18px;border-bottom:1px solid rgba(29,26,22,.12);}.lgx-side .lgx-sh{font-size:15px;margin:0 0 6px;}.lgx-side a{font-size:13px;padding:8px 0 8px 20px;}.lgx-side a:after{bottom:3px;}.page.lgl-page.lgx{padding-top:32px;}.lgx-ac>summary{font-size:15.5px;letter-spacing:.1em;padding:13px 0;}}
 .lgl-date{font-family:'DM Sans',sans-serif;font-size:19px;color:var(--t3);margin:0 0 56px;}
 .lgl-caps{font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.75;text-transform:uppercase;letter-spacing:.035em;color:var(--t2);margin:0 0 30px;}
 .lgl-doc h2{font-family:'Poppins',sans-serif;font-weight:600;font-size:24px;line-height:1.3;color:var(--t1);margin:48px 0 16px;}
@@ -4037,7 +4037,7 @@ body.sheet-push .b2t-cube{display:none;}
 .nav-ddm.nav-mm .ic{grid-row:auto;}
 .nav-ddm.nav-mm button.nav-mm-cta{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:calc(100% - 32px);margin:8px 16px 16px;padding:0;background:#33826A;color:#FFFFFF;font-weight:800;font-size:15px;}
 .nav-ddm.nav-mm button.nav-mm-cta:hover{background:#276551;}
-.mm-link-sub{display:block;font-size:12.5px;font-weight:500;color:var(--t3);margin-top:2px;}
+.mm-link-sub{display:block;font-size:12.5px;font-weight:500;color:var(--t3);margin-top:2px;}.mm-sect{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc);opacity:.62;margin:14px 0 2px;padding-left:4px;}body.mm-open #castoria-root{display:none!important;}
 .nav-ddm small{font-size:11.5px;font-weight:500;color:var(--t3);margin-top:1px;}
 .success-msg .check{width:64px;height:64px;border-radius:50%;background:rgba(27,135,62,0.08);color:var(--grn);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;}
 .success-msg h3{font-size:22px;font-weight:800;margin-bottom:8px;}
@@ -5912,8 +5912,8 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.19,1,.22,1);pointer-events:none;}
 .site-footer-link:hover::after,.site-footer-plain-links a:hover::after,.site-footer-plain-links .footer-cookie-link:hover::after,.site-footer-plain-links .footer-lang-link:hover::after,.sf-signup-under:hover::after{transform:scaleX(1);}
 @media (prefers-reduced-motion:reduce){.site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{transition:none;}}
-.footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}
-@media (max-width:600px){.footer-lang-sep{display:none;}}
+.footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}.sfl-h2{display:none;}
+@media (max-width:600px){.footer-lang-sep{display:none;}/* phones (owner 2026-12-05, version I 'Harmony'): the legal links become a third pair of columns built like Industry / Company above: Legal (Terms, Casting Policy, Privacy, Accessibility) | Preferences (Cookie Preferences, Your Privacy Choices, Espanol), same 15px links and white headings, Preferences lined up with Company; copyright below as small print, 36px above it, 14px between it and the wordmark. Privacy Choices toggle icon hidden here (too wide for the column; desktop keeps it). */.site-footer .site-footer-bottom{align-items:stretch!important;text-align:left!important;padding-bottom:27px;}.site-footer .site-footer-bottom>span{order:3;text-align:left!important;align-self:stretch;font-size:12.5px;}.site-footer .site-footer-bottom>.site-footer-bottom-links{order:1;margin:6px 0 16px!important;}.site-footer .site-footer-bottom .site-footer-plain-links{display:grid!important;grid-template-columns:1fr 1fr;column-gap:20px!important;row-gap:12px!important;width:100%;font-size:15px!important;justify-items:start;text-align:left;}.site-footer .site-footer-bottom .site-footer-plain-links>.sfl-h2{display:block;font:600 15px/1.45 'DM Sans',sans-serif;color:#fff;margin-bottom:8px;}.site-footer .site-footer-bottom .site-footer-plain-links>.h2l{grid-area:1/1;}.site-footer .site-footer-bottom .site-footer-plain-links>.h2r{grid-area:1/2;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/terms']{grid-area:2/1;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']{grid-area:3/1;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']{grid-area:4/1;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/accessibility']{grid-area:5/1;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link{grid-area:2/2;}.site-footer .site-footer-bottom .site-footer-plain-links>a.footer-privacy-choices{grid-area:3/2;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-link{grid-area:4/2;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-sep{display:none!important;}.site-footer .site-footer-bottom .site-footer-plain-links>a.footer-privacy-choices svg{display:none;}.site-footer .site-footer-bottom .site-footer-plain-links a,.site-footer .site-footer-bottom .site-footer-plain-links button{line-height:1.45;}}@media (max-width:380px){.site-footer .site-footer-bottom .site-footer-plain-links{font-size:14px!important;}}
 /* ─── Cookie consent panel — "Amber Block": a cinematic bottom drawer that rises
       from the bottom edge on a dark espresso ground with a giant Anton headline.
       Committed single (dark) look on purpose — reads the same in light + dark. */
@@ -7199,6 +7199,13 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   .cx-p h1{font-size:30px;}
   .cx-pr{font-size:26px;}
   .cx-row{grid-template-columns:1fr 1fr;gap:20px;}
+  /* phones: same 32px above and 28px below every divider (owner 2026-12-05) */
+  .cx-blk{margin-top:32px;padding-top:28px;}
+  /* equal rows so circles 1, 2, 3 sit the same distance apart even when one step is a line shorter */
+  .cx-steps{display:grid;grid-auto-rows:1fr;row-gap:18px;}
+  .cx-steps li{padding-bottom:0;align-content:start;}
+  .cx-teach p:last-child{margin-bottom:0;}
+  .cx-more{margin-top:32px;padding-top:28px;}
 }
 @media (max-width:560px){
   .cx-row{grid-template-columns:1fr;}
@@ -11063,6 +11070,22 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   // Text is painted with a radial gradient clipped to the letters, centred per link (--rx/--ry); --li fades it.
   // Desktop mouse only; off for reduced motion (links keep the plain grey -> white hover).
   const footRef=useRef(null);
+  // Ask CastSlate launcher parks beside the Back to Top card at the page end, above the footer's bottom line,
+  // instead of covering the big wordmark (owner 2026-12-05). The castoria host is position:fixed inset:0, so moving
+  // the host moves the launcher; the transform is cleared whenever it isn't needed, and never applied with the chat open.
+  useEffect(()=>{
+    const dock=footRef.current&&footRef.current.querySelector('.site-footer-b2t-dock');if(!dock)return;
+    let raf=0,last=-1;
+    const run=()=>{raf=0;const host=document.getElementById('castoria-root');if(!host)return;
+      let open=false,L=null;try{const sr=host.shadowRoot;open=sr.getElementById('panel').classList.contains('open');L=sr.getElementById('launch');}catch(_){}
+      const r=dock.getBoundingClientRect();const lh=(L&&L.offsetHeight)||52;
+      const natural=window.innerHeight-14-lh/2+(last>0?0:0);const want=r.top+r.height/2;
+      const lift=open?0:Math.max(0,Math.round(natural-want));
+      if(lift===last)return;last=lift;host.style.transform=lift?'translateY(-'+lift+'px)':'';};
+    const on=()=>{if(!raf)raf=requestAnimationFrame(run);};
+    document.addEventListener('scroll',on,{passive:true,capture:true});window.addEventListener('resize',on);on();const t=setTimeout(on,1500);
+    return()=>{clearTimeout(t);document.removeEventListener('scroll',on,{capture:true});window.removeEventListener('resize',on);if(raf)cancelAnimationFrame(raf);const h=document.getElementById('castoria-root');if(h)h.style.transform='';};
+  },[]);
   useEffect(()=>{
     let ok=false;try{ok=window.matchMedia("(hover:hover) and (pointer:fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
     const foot=footRef.current;if(!ok||!foot)return;
@@ -11375,7 +11398,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           </div>
           <div className="sf-col sf-industry">
             <h4 className="site-footer-heading">{t('footer.industry')}</h4>
-            <L to="register-cd">{t('footer.postCasting')}</L>
+            <L to="register-cd">{t('nav.postJob')}</L>
             {(typeof window!=="undefined"&&window.__SC_PREMIUM===true)
               ?<L to="account-settings">{t('footer.manageMembership')}</L>
               :<L to="pricing">{t('footer.pricing')}</L>}
@@ -11401,10 +11424,13 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           <span className="site-footer-tm">{t('footer.trademarks')}</span>
           <div className="site-footer-bottom-links">
             <div className="site-footer-plain-links">
-              <a href="/privacy" onClick={go("privacy")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.privacyLink')}</a>
+              <div className="sfl-h2 h2l" aria-hidden="true">Legal</div>
+              <div className="sfl-h2 h2r" aria-hidden="true">{lang==='es'?'Preferencias':'Preferences'}</div>
+              {/* order = legal side menu (owner 2026-12-05): Terms, Casting Policy, Privacy, Accessibility */}
               <a href="/terms" onClick={go("terms")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.termsLink')}</a>
-              <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <a href="/casting-policy" onClick={go("casting-policy")}>{lang==='es'?'Política de castings':'Casting Policy'}</a>
+              <a href="/privacy" onClick={go("privacy")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.privacyLink')}</a>
+              <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
               <button className="footer-cookie-link" type="button" onClick={openCookies}>{t('footer.cookiePrefs')}</button>
               <a className="footer-privacy-choices" href="/privacy-choices" target="_blank" rel="noopener" title={t('footer.privacyChoices')+' (opens in a new window)'}>{t('footer.privacyChoices')}
                 <svg viewBox="0 0 30 14" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="12.8" rx="6.4" fill="none" stroke="currentColor" strokeWidth="1.1"/><path d="M7 .6h9.3L12.8 13.4H7a6.4 6.4 0 0 1 0-12.8z" fill="currentColor"/><path d="M5.4 7.2l1.8 1.8 3.4-3.6" fill="none" stroke="#0E0C0B" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M19.6 4.6l4.4 4.8M24 4.6l-4.4 4.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg></a>
@@ -15742,7 +15768,7 @@ function LegalSideNav({active,onNavigate}){
   const L=(p,label)=><a href={"/"+p} className={active===p?"on":""} aria-current={active===p?"page":undefined} onClick={go(p)} onPointerEnter={legalPrefetch}>{label}</a>;
   return(<nav className="lgx-side" aria-label="Legal and privacy">
     <p className="lgx-sh">Legal &amp; Privacy</p>
-    {L("terms","Terms of Service")}{L("privacy","Privacy Policy")}{L("accessibility","Accessibility")}{L("casting-policy","Casting Policy")}
+    {L("terms","Terms of Service")}{L("casting-policy","Casting Policy")}{L("privacy","Privacy Policy")}{L("accessibility","Accessibility")}
   </nav>);
 }
 // Splits DB legal HTML at each <h2> into a collapsible section (Cartier-style), keeping every word in the DOM.
@@ -18572,28 +18598,28 @@ function CareersPage({onNavigate}){
     {icon:"movie",t:"Industry access",d:"Tickets to Tribeca, SXSW, and other industry events. You're building for this world — we want you to live in it."}
   ];
 
-  return(<div className="page">
-    <section style={{padding:"60px 40px 40px",maxWidth:1000,margin:"0 auto",textAlign:"center"}}>
+  return(<div className="page crp"><style>{"@media(max-width:760px){.crp>section{min-width:0;max-width:100%!important;box-sizing:border-box;}.crp .crp-sec{padding-left:20px!important;padding-right:20px!important;padding-top:40px!important;padding-bottom:40px!important;}.crp .crp-hero{padding:36px 20px 8px!important;}.crp .crp-h1{font-size:38px!important;letter-spacing:-1.2px!important;}.crp .crp-lede{font-size:16px!important;margin-bottom:24px!important;}.crp .crp-btns{flex-direction:column;align-items:stretch;gap:10px!important;}.crp .crp-btns button{width:100%;min-height:48px;}.crp .crp-statsec{padding:24px 20px 32px!important;}.crp .crp-stats{grid-template-columns:1fr 1fr!important;gap:12px!important;}.crp .crp-stats>div{padding:18px 10px!important;min-width:0;}.crp .crp-stats .crp-n{font-size:32px!important;}.crp .crp-ben{grid-template-columns:1fr!important;gap:12px!important;}.crp .crp-ben>div{display:grid;grid-template-columns:36px 1fr;column-gap:14px;padding:18px 18px!important;}.crp .crp-ben>div>div{grid-row:span 2;margin:0!important;}.crp .crp-ben h3{margin-bottom:4px!important;}.crp .crp-depts{flex-wrap:nowrap!important;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:0 20px 4px;scrollbar-width:none;}.crp .crp-depts::-webkit-scrollbar{display:none;}.crp .crp-depts button{flex:0 0 auto;white-space:nowrap;}.crp .casting-row{flex-direction:column;align-items:stretch;gap:10px;}.crp .casting-row-right{display:none;}.crp .crp-cta{margin:8px 20px 0!important;padding:30px 22px!important;}.crp .crp-cta h3{font-size:23px!important;}.crp .crp-eeo{padding:32px 20px 56px!important;}}"}</style>
+    <section className="crp-hero" style={{padding:"60px 40px 40px",maxWidth:1000,margin:"0 auto",textAlign:"center"}}>
       <div className="section-label">Careers</div>
-      <h1 style={{fontWeight:800,fontSize:52,lineHeight:1.05,letterSpacing:-2,marginBottom:20,marginTop:8}}>Build the future of casting.</h1>
-      <p style={{color:"var(--t2)",fontSize:17,lineHeight:1.6,maxWidth:620,margin:"0 auto 32px"}}>CastSlate is reimagining how film, TV, theater, and commercial projects find their next stars — by building it so every submission gets a real look. Join us and help put fairness back into the audition process.</p>
-      <div style={{display:"flex",gap:12,justifyContent:"center"}}>
+      <h1 className="crp-h1" style={{fontWeight:800,fontSize:52,lineHeight:1.05,letterSpacing:-2,marginBottom:20,marginTop:8}}>Build the future of casting.</h1>
+      <p className="crp-lede" style={{color:"var(--t2)",fontSize:17,lineHeight:1.6,maxWidth:620,margin:"0 auto 32px"}}>CastSlate is reimagining how film, TV, theater, and commercial projects find their next stars — by building it so every submission gets a real look. Join us and help put fairness back into the audition process.</p>
+      <div className="crp-btns" style={{display:"flex",gap:12,justifyContent:"center"}}>
         <button className="btn-p" onClick={()=>document.getElementById('open-roles')?.scrollIntoView({behavior:'smooth'})}>See Open Roles</button>
         <button className="btn-s" onClick={()=>onNavigate("about")}>About CastSlate</button>
       </div>
     </section>
 
-    <section style={{maxWidth:1200,margin:"0 auto",padding:"40px 40px 60px"}}>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:24}}>
+    <section className="crp-statsec" style={{maxWidth:1200,margin:"0 auto",padding:"40px 40px 60px"}}>
+      <div className="crp-stats" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:24}}>
         {[["40","Team members"],["12","Open roles"],["3","Offices + remote"],["$10.75","One of the most affordable plans in casting"]].map(([n,l])=>
           <div key={l} style={{textAlign:"center",padding:"24px 12px",background:"var(--s1)",border:"1px solid var(--bdr)",borderRadius:12}}>
-            <div style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:38,color:"var(--acc)"}}>{n}</div>
+            <div className="crp-n" style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:38,color:"var(--acc)"}}>{n}</div>
             <div style={{color:"var(--t2)",fontSize:12,marginTop:4}}>{l}</div>
           </div>)}
       </div>
     </section>
 
-    <section style={{maxWidth:1200,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
+    <section className="crp-sec" style={{maxWidth:1200,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
       <div className="section-label">Our values</div>
       <h2 className="section-title">How we work.</h2>
       <div className="grid-3" style={{marginTop:8}}>
@@ -18605,11 +18631,11 @@ function CareersPage({onNavigate}){
       </div>
     </section>
 
-    <section style={{maxWidth:1200,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
+    <section className="crp-sec" style={{maxWidth:1200,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
       <div className="section-label">Benefits</div>
       <h2 className="section-title">Take care of yourself.</h2>
       <p style={{color:"var(--t2)",fontSize:15,lineHeight:1.6,marginBottom:32,maxWidth:580}}>We want CastSlate to be the best job you've ever had. Here's what that looks like in practice.</p>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:20}}>
+      <div className="crp-ben" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:20}}>
         {BENEFITS.map(b=>
           <div key={b.t} className="card" style={{padding:24}}>
             <div style={{marginBottom:10}}><Ico n={b.icon} s={28}/></div>
@@ -18619,10 +18645,10 @@ function CareersPage({onNavigate}){
       </div>
     </section>
 
-    <section id="open-roles" style={{maxWidth:1000,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
+    <section id="open-roles" className="crp-sec" style={{maxWidth:1000,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
       <div className="section-label">Open Roles</div>
       <h2 className="section-title">Come build with us.</h2>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:16,marginBottom:32}}>
+      <div className="crp-depts" style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:16,marginBottom:32}}>
         {depts.map(d=>
           <button key={d} className={dept===d?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setDept(d)}>
             {d==="all"?"All Departments":d} {d==="all"?`(${JOBS.length})`:`(${JOBS.filter(j=>j.dept===d).length})`}
@@ -18645,13 +18671,13 @@ function CareersPage({onNavigate}){
       </div>
     </section>
 
-    <section style={{maxWidth:820,margin:"60px auto",padding:"44px",background:"linear-gradient(135deg,rgba(26,26,46,.06),rgba(26,26,46,.02))",border:"1px solid var(--bdr)",borderRadius:16,textAlign:"center"}}>
+    <section className="crp-cta" style={{maxWidth:820,margin:"60px auto",padding:"44px",background:"linear-gradient(135deg,rgba(26,26,46,.06),rgba(26,26,46,.02))",border:"1px solid var(--bdr)",borderRadius:16,textAlign:"center"}}>
       <h3 style={{fontWeight:800,fontSize:26,marginBottom:10}}>Don't see your role?</h3>
       <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.6,maxWidth:520,margin:"0 auto 20px"}}>We're always looking for exceptional people. If you'd be a great fit at CastSlate, send us your story — even if we don't have a formal opening that matches your background.</p>
       <button className="btn-p" onClick={()=>onNavigate("contact")}>Get in Touch</button>
     </section>
 
-    <section style={{maxWidth:1000,margin:"0 auto",padding:"40px 40px 80px",textAlign:"center"}}>
+    <section className="crp-eeo" style={{maxWidth:1000,margin:"0 auto",padding:"40px 40px 80px",textAlign:"center"}}>
       <p style={{color:"var(--t3)",fontSize:12,lineHeight:1.7,maxWidth:720,margin:"0 auto"}}>CastSlate is an equal opportunity employer. We celebrate the diversity of voices, backgrounds, and experiences that make creative work great, and we prohibit discrimination or harassment on the basis of race, color, religion, sex, gender identity, sexual orientation, national origin, age, disability, veteran status, or any other legally protected characteristic. We encourage applications from candidates of all backgrounds.</p>
     </section>
 
@@ -66528,6 +66554,7 @@ function App(){
   const [menuClosing,setMenuClosing]=useState(false);
   // 400ms must stay in step with the .4s mmDropUp exit on .mobile-menu-inner —
   // if this is longer the drawer sits finished-but-mounted before it disappears.
+  useEffect(()=>{document.body.classList.toggle("mm-open",!!menuOpen);return()=>document.body.classList.remove("mm-open");},[menuOpen]);
   const closeMenu=useCallback(()=>{setMenuClosing(true);setTimeout(()=>{setMenuOpen(false);setMenuClosing(false);},400);},[]);
   const [joinOpen,setJoinOpen]=useState(false);
   // Stripe-style nav menus: while one is open, html.ddm-open turns the bar into the top of one white card
@@ -66974,10 +67001,11 @@ function App(){
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <button className="mm-link" onClick={()=>navThen("search")}>{navT('nav.browse')}</button>
             {classesOn&&<button className="mm-link" onClick={()=>navThen("classes")}>{navT('nav.classes')}</button>}
-            <button className="mm-link" style={{color:"var(--amber-dk)"}} onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
-            <button className="mm-link" style={{color:"var(--amber-dk)"}} onClick={()=>navThen("casting-directory")}>{navT('nav.castingDirectory')}</button>
-            <button className="mm-link" style={{color:"var(--amber-dk)"}} onClick={()=>navThen("school-directory")}>{navT('nav.schoolDirectory')}</button>
-            <button className="mm-link" onClick={()=>navThen("manager-mode")}>{navT('nav.managerMode')}<small className="mm-link-sub">{navT('nav.mmSub')}</small></button>
+            <div className="mm-sect">{navT('nav.directories')}</div>
+            <button className="mm-link" onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
+            <button className="mm-link" onClick={()=>navThen("casting-directory")}>{navT('nav.castingDirectory')}</button>
+            <button className="mm-link" onClick={()=>navThen("school-directory")}>{navT('nav.schoolDirectory')}</button>
+            <button className="mm-link" style={{marginTop:10}} onClick={()=>navThen("manager-mode")}>{navT('nav.managerMode')}<small className="mm-link-sub">{navT('nav.mmSub')}</small></button>
             <button className="mm-link" onClick={()=>navThen("about")}>{navT('nav.about')}</button>
             <button className="mm-link" onClick={()=>navThen("contact")}>{navT('nav.contact')}</button>
           </div>
@@ -67007,7 +67035,7 @@ function App(){
                   </button>
                 </div>}
               </div>
-              <button onClick={()=>navThen("register-cd")} style={{width:"100%",height:54,background:"#fff",color:"var(--t1)",border:"1.5px solid var(--t1)",borderRadius:12,fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:18,cursor:"pointer",boxShadow:"4px 5px 0 0 #0A0A0A"}}>{navT('nav.postCasting')}</button>
+              <button onClick={()=>navThen("register-cd")} style={{width:"100%",height:54,background:"#fff",color:"var(--t1)",border:"2px solid var(--acc)",color:"var(--acc)",borderRadius:12,fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:18,cursor:"pointer"}}>{navT('nav.postJob')}</button>
               <button onClick={()=>navThen("login")} style={{width:"100%",height:50,background:"none",border:"none",color:"var(--t1)",fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:17,cursor:"pointer"}}>{navT('nav.signIn')}</button>
             </>}
           </div>
