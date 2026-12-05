@@ -32962,13 +32962,13 @@ const ADX_FIELDS=[
 // The full-panel pink/cream flips were the loudest thing on the homepage and broke the
 // soft join into the Manager Mode section below. Owner is tired of gold: never add it here.
 // 3arts.com palette (owner 2026-12-05: "copy the same coloring they use"), read off their
-// homepage cycle: black/white, green/white, black/pink, pink/black, then white/black (owner swap for their white/green).
+// homepage cycle: black/white, green/white, black/pink, pink/black, then cinematic blue/white (owner swap for their white/green).
 const ADX_SCHEMES=[
   ["#000000","#FFFFFF"],
   ["#629C3A","#FFFFFF"],
   ["#000000","#FF85FC"],
   ["#FF85FC","#000000"],
-  ["#FFFFFF","#000000"]  // owner 12-05: white + black instead of their white/green
+  ["#2B5D8C","#FFFFFF"]  // owner 12-05: cinematic blue + white instead of their white/green
 ];
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
