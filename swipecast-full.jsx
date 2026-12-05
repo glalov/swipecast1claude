@@ -9252,6 +9252,13 @@ function FeaturedClassBanner({onNavigate}){
       });
     };
     tryPlay();
+    // iOS (2026-12-05, owner's iPhone 11: clock running, picture frozen ~20s): WebKit can keep painting the frame from the
+    // tiny page-shell holder after the move. Once it is really moving in the banner, re-insert it ONCE for a fresh video
+    // layer (still under the curtain, invisible), and once more when the curtain turns.
+    const ios=/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    let iosFresh=0;const iosRe=()=>{if(gone||!ios||iosFresh>=2||!v.isConnected)return;iosFresh++;try{const par=v.parentNode,nx=v.nextSibling;par.removeChild(v);par.insertBefore(v,nx);}catch(_){}tryPlay();};
+    const iosFirst=()=>{if(v.currentTime>0.05){v.removeEventListener('timeupdate',iosFirst);iosRe();}};
+    if(ios){v.addEventListener('timeupdate',iosFirst);window.addEventListener('cs:turn',iosRe,{once:true});}
     // Never frozen (2026-12-01): if the banner runs dry for ~1s it fades to its still (the poster/background
     // underneath) and fades back once it moves again; 2.5s dry on an HD line = the line is too slow -> lite.
     let bStill=0,bLite=0;
@@ -9328,7 +9335,7 @@ function FeaturedClassBanner({onNavigate}){
       }
     },1000);
     return()=>{
-      gone=true;window.clearTimeout(wt);window.clearInterval(dog);
+      gone=true;window.clearTimeout(wt);window.clearInterval(dog);v.removeEventListener('timeupdate',iosFirst);window.removeEventListener('cs:turn',iosRe);
       v.removeEventListener("progress",onProg);
       try{if(bio)bio.disconnect();}catch(_){}
       gestures.forEach(e=>window.removeEventListener(e,onGesture,true));

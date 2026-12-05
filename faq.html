@@ -192,18 +192,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261205-220247"/>
+  <link rel="preload" as="script" href="/app.js?v=20261205-221616"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261205-220247 -->
-  <meta name="build-version" content="20261205-220247"/>
+  <!-- BUILD: 20261205-221616 -->
+  <meta name="build-version" content="20261205-221616"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261205-220247";
+        var B="20261205-221616";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -558,9 +558,14 @@
         /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
            from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
            pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
-        var csGo=function(){if(v.getAttribute("src"))return;v.src=pick();var pl=function(){try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}else pl();};
+        /* 2026-12-05 (owner's iPhone 11 readout: clock running t=11s, picture frozen ~20s): on iOS the clip must not start
+           playing inside the 4x2 holder below; WebKit keeps the tiny box's frame after React moves it into the banner. iOS only
+           downloads here; the banner (FeaturedClassBanner) starts it once it is in place (~0.6s, still under the curtain). */
+        var csIOS=/iP(hone|ad|od)/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+        var csHeld=function(){return csIOS&&v.parentNode&&v.parentNode.id==="cs-moon-hold";};
+        var csGo=function(){if(v.getAttribute("src"))return;v.src=pick();var pl=function(){if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}else pl();};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
-        window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
+        window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         var csDecide=function(){
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;vt("decide html="+Math.round(k)+"k conn="+(csC?(csC.effectiveType||"?")+"/"+(csC.downlink||"?"):"none")+" slow="+slow);
@@ -591,7 +596,7 @@
           var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
           bx.textContent=VT.map(function(x){return x[0]+"  "+x[1];}).join("\n")+"\napp.js "+f(/app\.js/)+"\nbanner "+f(/moon-set-v5/)+"\nposter "+f(/moon-set-v4/)+"\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\n"+navigator.userAgent.slice(0,90)+"\n(tap to close)";
           bx.onclick=function(){bx.remove();};document.body.appendChild(bx);}catch(e){}},12000);
-        try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}
+        if(!csHeld())try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}
       }catch(e){}
     })();
   </script>
@@ -986,7 +991,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261205-220247"
+        "/app.js?v=20261205-221616"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1031,7 +1036,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261205-220247';
+      s.src='/castoria.js?v=20261205-221616';
       s.async=true;
       document.body.appendChild(s);
     }

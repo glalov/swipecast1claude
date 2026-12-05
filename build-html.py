@@ -765,9 +765,14 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
            from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
            pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
-        var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
+        /* 2026-12-05 (owner's iPhone 11 readout: clock running t=11s, picture frozen ~20s): on iOS the clip must not start
+           playing inside the 4x2 holder below; WebKit keeps the tiny box's frame after React moves it into the banner. iOS only
+           downloads here; the banner (FeaturedClassBanner) starts it once it is in place (~0.6s, still under the curtain). */
+        var csIOS=/iP(hone|ad|od)/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+        var csHeld=function(){{return csIOS&&v.parentNode&&v.parentNode.id==="cs-moon-hold";}};
+        var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
-        window.__csMoonGoLite=function(){{var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        window.__csMoonGoLite=function(){{var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
         var csDecide=function(){{
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;vt("decide html="+Math.round(k)+"k conn="+(csC?(csC.effectiveType||"?")+"/"+(csC.downlink||"?"):"none")+" slow="+slow);
@@ -798,7 +803,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
           var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
           bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-set-v5/)+"\\nposter "+f(/moon-set-v4/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
           bx.onclick=function(){{bx.remove();}};document.body.appendChild(bx);}}catch(e){{}}}},12000);
-        try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}
+        if(!csHeld())try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}
       }}catch(e){{}}
     }})();
   </script>
