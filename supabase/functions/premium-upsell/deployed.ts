@@ -456,21 +456,21 @@ function castingRow(c: any, p: Palette, i = 0): string {
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
             <table cellpadding="0" cellspacing="0" role="presentation"><tr>
-              <td style="vertical-align:middle;padding-right:12px;"><img src="${typeIconUrl(c.type)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
-              <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
+              <td style="vertical-align:middle;padding-right:12px;"><img class="cico" src="${typeIconUrl(c.type)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
+              <td class="ckind" style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
             </tr></table>
-            <div class="dk"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
+            <div class="dk"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <a class="cbtn" href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
           <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
-            <div style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
-            <div style="font-size:15.5px;line-height:2;color:${detail};">
+            <div class="ctitle" style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
+            <div class="cdet" style="font-size:15.5px;line-height:2;color:${detail};">
               <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
               <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
               ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : (postedAgo(c.posted_at || c.created_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at || c.created_at)}` : `<strong style="color:${p.ink};">Status:</strong> Open now`)}
             </div>
-            <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
+            <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <a class="cbtn" href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
         </tr></table>
       </td></tr></table>
@@ -625,11 +625,20 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   .lg img.ln{height:17px!important;width:auto!important;}
   .lg img.lx{height:18px!important;width:auto!important;}
   .stat{display:block!important;width:100%!important;padding:12px 0!important;}
-  .pk{display:block!important;width:100%!important;padding:6px 4px 6px 26px!important;}
+  .pk{display:block!important;width:auto!important;padding:6px 4px 6px 26px!important;}
   /* phones: title first, pay + View Now under the details (2026-12-04) */
   .colR{border-left:0!important;padding-left:0!important;padding-top:14px!important;}
   .ch{font-size:11px!important;letter-spacing:1.3px!important;white-space:nowrap!important;}
   .dk{display:none!important;} .mb{display:block!important;max-height:none!important;overflow:visible!important;}
+  /* phones: casting cards sized for a phone, not a desktop (2026-12-04) */
+  .card-in{padding:18px 16px!important;}
+  .ctitle{font-size:20px!important;}
+  .cdet{font-size:14px!important;line-height:1.7!important;}
+  .cico{width:28px!important;height:28px!important;}
+  .ckind{font-size:11px!important;letter-spacing:1.5px!important;}
+  .cpay{font-size:16px!important;margin:10px 0 12px!important;}
+  .cbtn{padding:11px 22px!important;font-size:13px!important;}
+  .hl{font-size:27px!important;} .hl2{font-size:24px!important;}
 }
 </style></head>
 <body style="margin:0;padding:0;background:${c.dark};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
