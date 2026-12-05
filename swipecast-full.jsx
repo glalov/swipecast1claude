@@ -5345,6 +5345,7 @@ body.fbsp-open #castoria-root{display:none!important;}
    (.dropping / .leaving), and cleared the moment the cube settles. */
 .b2t-cube.show{transform:translateX(-50%) translateY(0);pointer-events:auto;}
 .b2t-cube.dropping{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleDown 1.1s cubic-bezier(.18,.82,.26,1.02) both;} /* owner 2026-11-17: ONE turn (was 2.5 turns / 1.33s) */
+.b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
 .b2t-cube .mark{width:24px;height:20px;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;perspective:200px;}
 .b2t-cube .mark svg{display:block;width:24px;height:20px;}
@@ -11222,6 +11223,36 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   const b2tGLHost=React.useRef(null), b2tGL=React.useRef(null), b2tAnimRef=React.useRef(null), b2tOutMs=React.useRef(B2T_OUT_MS);
   const [b2tGLOn,setB2tGLOn]=React.useState(false);
   b2tAnimRef.current=b2tAnim;
+  // Smooth fall/rise (owner 2026-12-05: card stuttered coming down and going up on iPhone). The CSS keyframes
+  // use var(--b2t-away) (100vh), and Safari runs any keyframe with var() on the main thread, which iOS
+  // starves while the page scrolls. Same keyframes, easing and timing, played as a Web Animation with
+  // literal px so the compositor runs it. A direction flip mid-way starts from the current pose (no snap).
+  const b2tBtn=React.useRef(null), b2tWa=React.useRef(null);
+  const B2T_WA=typeof Element!=="undefined"&&typeof Element.prototype.animate==="function";
+  React.useLayoutEffect(()=>{ // layout effect: the animation starts in the same frame the class changes (no 1-frame jump)
+    const el=b2tBtn.current;
+    if(!B2T_WA||!el)return;
+    if(!b2tAnim){if(b2tWa.current){try{b2tWa.current.cancel();}catch(_){}b2tWa.current=null;}return;}
+    let reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+    if(reduce)return;
+    const away=Math.round(16-(window.innerHeight||800))+"px";
+    const T=(y,ry,rx,rz,sc)=>"translateX(-50%) translateY("+y+") perspective(780px) rotateY("+ry+"deg) rotateX("+rx+"deg) rotateZ("+rz+"deg) scale("+sc+")";
+    let from=null;
+    if(b2tWa.current){try{from=getComputedStyle(el).transform;}catch(_){}try{b2tWa.current.cancel();}catch(_){}b2tWa.current=null;if(from==="none")from=null;}
+    let kf,opt;
+    if(b2tAnim==="in"){
+      const E="cubic-bezier(.18,.82,.26,1.02)"; // per keyframe segment, exactly like the CSS animation-timing-function
+      kf=from?[{transform:from,easing:E},{transform:T("0px",0,0,0,1)}]
+        :[{transform:T(away,-360,4,-3,.92),offset:0,easing:E},{transform:T("6px",-30,1,-1,1.02),offset:.78,easing:E},{transform:T("0px",0,0,0,1),offset:1}];
+      opt={duration:from?760:1100,fill:"both"};
+    }else{
+      kf=[{transform:from||T("0px",0,0,0,1),easing:"cubic-bezier(.5,0,.75,.45)"},{transform:T(away,360,-3,3,.92)}];
+      opt={duration:from?700:1000,fill:"both"};
+    }
+    let a;try{a=el.animate(kf,opt);}catch(_){return;}
+    b2tWa.current=a;
+    a.onfinish=()=>{if(b2tWa.current===a)setB2tAnim(null);};
+  },[b2tAnim]);
   React.useEffect(()=>{
     if(!backToTop||!B2T_GL)return;
     let dead=false,io=null;
@@ -11377,7 +11408,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     {/* Floating back-to-top cube — only on long pages (home, browse castings,
         tapelink, manager mode). Short pages scroll up in one flick, so the
         drop-down button is just noise there. */}
-    {backToTop&&<button type="button" className={"b2t-cube"+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
+    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
       <span className="mark"><span className="pyramid">
         <span className="face black"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 2 L22 18 L2 18 Z" fill="#1A1A2E"/></svg></span>
         <span className="face white"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3.6 L20.6 17.2 L3.4 17.2 Z" fill="#FFFFFF" stroke="#1A1A2E" strokeWidth="1.8" strokeLinejoin="round"/></svg></span>
