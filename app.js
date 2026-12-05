@@ -3335,10 +3335,12 @@ body.fbsp-open #castoria-root{display:none!important;}
    purpose (no animation in the footer, see the Safari layer fix). The inner bottom padding moves
    to the wordmark; phones keep only the iPhone safe-area below it. */
 .site-footer.has-wm .site-footer-inner{padding-bottom:0;}
-.site-footer-wm{max-width:1200px;margin:6px auto 0;padding:0 40px;line-height:0;pointer-events:none;user-select:none;-webkit-user-select:none;}
+/* Edge to edge (owner 2026-12-05): wordmark runs nearly the full screen width; capped at 1720px so
+   big monitors don't get a 600px-tall footer. */
+.site-footer-wm{max-width:1720px;margin:6px auto 0;padding:0 8px;line-height:0;pointer-events:none;user-select:none;-webkit-user-select:none;}
 .site-footer-wm svg{display:block;width:100%;height:auto;overflow:hidden;}
 .site-footer-wm text{font-family:'DM Sans',sans-serif;font-weight:800;}
-@media(max-width:900px){.site-footer-wm{padding:0 24px;}.site-footer.has-wm{padding-bottom:env(safe-area-inset-bottom,0px) !important;}}
+@media(max-width:900px){.site-footer-wm{padding:0 6px;}.site-footer.has-wm{padding-bottom:env(safe-area-inset-bottom,0px) !important;}}
 .site-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px;margin-bottom:44px;}
 .site-footer-brand .logo{color:#F3EBE0;cursor:pointer;font-family:'DM Sans',sans-serif;}
 .site-footer-brand .logo .logo-i{background:#F3EBE0;color:#0E0C0B;}
