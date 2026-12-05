@@ -5440,7 +5440,7 @@ body.fbsp-open #castoria-root{display:none!important;}
    row of the chips' pale outlines leaked as a full-width light line (owner
    report 2026-10-23, Safari only). Paint 3px of the wall's own colour on top of
    the seam: an outer shadow is not clipped by .lh-mm's own overflow:hidden. */
-.adx-section + .lh-mm{box-shadow:0 -3px 0 0 #0F1012;position:relative;z-index:2;}
+.adx-section + .lh-mm{position:relative;z-index:2;}  /* 12-05: no black seam/top fade; directory cycles colours now */
 /* Safari stutter fix (owner 2026-10-23). In Safari, hovering a footer link made the
    whole footer AND the Manager Mode card above it shudder, but only while some looping
    animation was running anywhere on the page. No single animation was to blame
@@ -5483,17 +5483,17 @@ body.fbsp-open #castoria-root{display:none!important;}
    visitor's hover/click (calm-motion rule). Engine: MmPeelLetter. */
 /* Plum melts into the dark Agency Directory band above and the footer below over long eased fades
    (owner 2026-12-04, option D: no visible line where one colour starts). */
-.lh-mm.mm-d2{background:linear-gradient(180deg,rgba(15,16,18,1) 0%,rgba(15,16,18,0.94) 5.8%,rgba(15,16,18,0.8) 12.0%,rgba(15,16,18,0.62) 18.2%,rgba(15,16,18,0.45) 24.0%,rgba(15,16,18,0.29) 29.8%,rgba(15,16,18,0.15) 36.0%,rgba(15,16,18,0.05) 41.8%,rgba(15,16,18,0) 48%),linear-gradient(0deg,rgba(14,12,11,1) 0%,rgba(14,12,11,0.94) 5.0%,rgba(14,12,11,0.8) 10.5%,rgba(14,12,11,0.62) 16.0%,rgba(14,12,11,0.45) 21.0%,rgba(14,12,11,0.29) 26.0%,rgba(14,12,11,0.15) 31.5%,rgba(14,12,11,0.05) 36.5%,rgba(14,12,11,0) 42%),radial-gradient(ellipse 34% 52% at 80% 36%,rgba(245,175,105,.22) 0%,rgba(245,175,105,.073) 50%,transparent 80%),radial-gradient(ellipse 40% 60% at 28% 48%,rgba(240,170,100,.05) 0%,transparent 75%),linear-gradient(160deg,#183A3B 0%,#0F2828 100%);color:#F1E6D4;}
+.lh-mm.mm-d2{background:radial-gradient(ellipse 34% 52% at 80% 36%,rgba(245,175,105,.16) 0%,rgba(245,175,105,.05) 50%,transparent 80%),radial-gradient(ellipse 45% 60% at 88% 10%,rgba(240,184,96,.12) 0%,transparent 70%),linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);color:#F1E6D4;}  /* 12-05 demo: soft navy, ivory letter, clean edge to footer */
 .mm-d2 .mm-teaser-btn{color:#F1E6D4;box-shadow:inset 0 0 0 1.5px rgba(230,221,204,.6);}
 .mm-d2 .mm-teaser-btn:hover{background:rgba(241,230,212,.06);box-shadow:inset 0 0 0 1.5px rgba(230,221,204,.9);}
 .mm-d2 .mm-teaser-btn .cs-tri,.mm-d2 .mm-teaser-btn .ti{color:#E6DDCC;}
 .mm-d2 .mm-sheet{border-radius:4px;box-shadow:0 10px 20px -8px rgba(0,0,0,.55);}
-.mm-d2 .mm-sheet span{color:#A89B88;}
-.mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#25211D;}
-.mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#393431;}
+.mm-d2 .mm-sheet span{color:#7A6F60;}
+.mm-d2 .mm-sheet-1,.mm-d2 .mm-sheet-1 span{background:#D3C8B4;}
+.mm-d2 .mm-sheet-2,.mm-d2 .mm-sheet-2 span{background:#C4B8A2;}
 /* Month = flat tab on the top letter, same shape as the two month tabs behind it (owner
    2026-12-05: the round DEC badge felt pushy). */
-.mm-d2 .mm-stamp{top:19px;left:22px;width:auto;height:auto;border:0;box-shadow:none;border-radius:7px 7px 0 0;padding:3px 9px 4px;background:#342E29;color:#E9DFCC;flex-direction:row;align-items:baseline;gap:5px;transition:opacity .3s;}
+.mm-d2 .mm-stamp{top:19px;left:22px;width:auto;height:auto;border:0;box-shadow:none;border-radius:7px 7px 0 0;padding:3px 9px 4px;background:#E6DDCC;color:#2A2520;flex-direction:row;align-items:baseline;gap:5px;transition:opacity .3s;}
 .mm-d2 .mm-stamp-m b,.mm-d2 .mm-stamp-m span{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:800;letter-spacing:1px;margin:0;}
 /* raise the back sheet so its month tab clears the front sheet (it showed as a clipped stub) */
 .mm-d2 .mm-sheet-2{transform:translate(26px,-16px) rotate(5.5deg);}
@@ -5502,20 +5502,24 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-peel:focus-visible{box-shadow:0 0 0 3px #E6DDCC;border-radius:4px;}
 .mm-peel.no-ring:focus-visible{box-shadow:none;}
 .mmp-shadow{position:absolute;inset:0;border-radius:4px;box-shadow:0 26px 46px -18px rgba(0,0,0,.65),0 3px 8px rgba(0,0,0,.28);pointer-events:none;}
-.mmp-back{position:absolute;inset:0;border-radius:4px;overflow:hidden;z-index:0;background:#221E1A;}
-.mmp-front{position:relative;z-index:1;border-radius:4px;background:linear-gradient(205deg,#342E29 0%,#2A2521 60%,#221E1A 100%);box-shadow:inset 0 0 0 1px rgba(241,230,212,.10);padding:26px 26px 40px;box-sizing:border-box;color:#EDE2CF;}
+.mmp-back{position:absolute;inset:0;border-radius:4px;overflow:hidden;z-index:0;background:#CDC3AE;box-shadow:inset 0 0 18px rgba(0,0,0,.12);}
+.mmp-front{position:relative;z-index:1;border-radius:4px;background:#E6DDCC;padding:26px 26px 40px;box-sizing:border-box;color:#2A2520;}
 .mmp-flap{position:absolute;z-index:2;overflow:visible;pointer-events:none;filter:drop-shadow(-4px 6px 10px rgba(0,0,0,.32));}
 /* Photo: clean neutral black and white with only a light edge fade (owner 2026-12-04: the heavy
    dark halo + sepia read like an old family photograph). A little headroom above the hair.
    Width follows --mmp-pw, the room right of the turned page. */
-.mmp-ph{position:absolute;top:0;right:0;width:min(60%,var(--mmp-pw,60%));height:62%;background:#221E1A url(/assets/landing/noah-fletcher.jpg) center 14px/cover no-repeat;filter:grayscale(1) contrast(1.1) brightness(.9);}
-.mmp-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#221E1A 0,rgba(34,30,26,0) 18px),linear-gradient(0deg,rgba(34,30,26,.5) 0%,rgba(34,30,26,0) 22%);}
-.mmp-cap{position:absolute;top:62%;right:0;bottom:0;width:min(58%,calc(var(--mmp-pw,58%) + 4px));padding:13px 18px 0 0;box-sizing:border-box;text-align:right;font-size:11.5px;line-height:1.4;color:rgba(241,230,212,.75);}
-.mmp-cap b{display:block;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:500;color:#F1E6D4;letter-spacing:.1px;}
-.mmp-cap .mmp-t{font-size:11.5px;color:rgba(241,230,212,.65);}
-.mmp-r{width:28px;height:1.5px;background:#E9DFCC;margin:8px 0 8px auto;opacity:0;transition:opacity .35s;}
+.mmp-ph{position:absolute;top:0;right:0;width:min(60%,var(--mmp-pw,60%));height:55%;background:#CDC3AE url(/assets/landing/mm-example-actor.jpg?v=2) center 12%/cover no-repeat;}  /* owner 12-05: new Noah photo, in colour */
+.mmp-ph::after{content:none;}  /* 12-05: no top fade on the colour photo (it blurred the hair) */
+.mmp-cap{position:absolute;top:55%;right:0;bottom:0;width:min(58%,calc(var(--mmp-pw,58%) + 4px));padding:13px 18px 0 0;box-sizing:border-box;text-align:right;font-size:11.5px;line-height:1.4;color:#7A6F60;}
+.mmp-cap b{display:block;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:500;color:#2A2520;letter-spacing:.1px;}
+.mmp-cap .mmp-t{font-size:11.5px;color:#7A6F60;}
+.mmp-r{width:28px;height:1.5px;background:#1F4E4C;margin:8px 0 8px auto;opacity:0;transition:opacity .35s;}
 .mmp-l{display:flex;gap:7px;align-items:center;justify-content:flex-end;margin-bottom:4px;opacity:0;transform:translateY(5px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);}
-.mmp-l i{font-style:normal;color:#E9DFCC;font-size:11px;}
+.mmp-l i{font-style:normal;color:#1F4E4C;font-size:11px;}
+.mmp-k{display:block;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7A6F60;margin-bottom:5px;}
+.mmp-go{background:none;border:none;padding:0 0 1px;margin-top:6px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;color:#1F4E4C;border-bottom:1.5px solid rgba(31,78,76,.6);}
+.mm-peel:not(.is-open) .mmp-go{pointer-events:none;}
+.mmp-slot{display:inline-block;border:1.5px dashed rgba(31,78,76,.7);border-radius:6px;padding:5px 9px;color:#1F4E4C;font-weight:700;font-size:11px;white-space:nowrap;}
 .mm-peel.is-open .mmp-r,.mm-peel.is-open .mmp-l{opacity:1;transform:none;}
 .mm-peel.is-open .mmp-l + .mmp-l{transition-delay:.08s;}
 .mm-peel.is-open .mmp-r{transition-delay:.16s;}
@@ -33605,7 +33609,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
   </>);
 }
 
-const MM_HOME_TEASER=false;
+const MM_HOME_TEASER=true;
 
 // ─── Manager Mode teaser letter that turns like a page (owner approved 2026-12-04).
 // Built after vercel.com/backends: the corner rests folded, a mouse hover lifts it at an angle,
@@ -33630,7 +33634,7 @@ function MmPeelLetter({onNavigate}){
     const svg=document.createElementNS(NS,"svg");svg.setAttribute("class","mmp-flap");svg.setAttribute("aria-hidden","true");
     const defs=document.createElementNS(NS,"defs"),g=document.createElementNS(NS,"linearGradient");
     g.setAttribute("id",gid);g.setAttribute("gradientUnits","userSpaceOnUse");
-    [[0,"#110F0D"],[.025,"#4C4845"],[.1,"#201C19"],[.42,"#2A2521"],[1,"#35302C"]].forEach(([o,c])=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",o);st.setAttribute("stop-color",c);g.appendChild(st);});
+    [[0,"#14152A"],[.025,"#6B6E9E"],[.1,"#3A3C62"],[.42,"#46497A"],[1,"#3B3E69"]].forEach(([o,c])=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",o);st.setAttribute("stop-color",c);g.appendChild(st);});
     defs.appendChild(g);svg.appendChild(defs);
     const poly=document.createElementNS(NS,"polygon");poly.setAttribute("fill","url(#"+gid+")");poly.setAttribute("stroke","url(#"+gid+")");poly.setAttribute("stroke-linejoin","round");svg.appendChild(poly);
     el.appendChild(svg);
@@ -33676,7 +33680,7 @@ function MmPeelLetter({onNavigate}){
       const minX=Math.min(0,...xs)-30,minY=Math.min(0,...ys)-30,maxX=Math.max(W,...xs)+30,maxY=Math.max(H,...ys)+30;
       svg.style.left=minX+"px";svg.style.top=minY+"px";svg.setAttribute("width",maxX-minX);svg.setAttribute("height",maxY-minY);svg.setAttribute("viewBox",minX+" "+minY+" "+(maxX-minX)+" "+(maxY-minY));
       let ar=0;for(let i=0;i<fl.length;i++){const p1=fl[i],p2=fl[(i+1)%fl.length];ar+=p1[0]*p2[1]-p2[0]*p1[1];}
-      const r=Math.min(8,Math.sqrt(Math.abs(ar)/2)/10);poly.setAttribute("stroke-width",2*r);
+      const r=Math.min(1.5+6.5*Math.max(0,Math.min(1,s-1)),Math.sqrt(Math.abs(ar)/2)/10);poly.setAttribute("stroke-width",2*r);
       const ins=fl.length>2?inset(fl,r):[];poly.setAttribute("points",ins.length>2?ins.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" "):"");
       front.style.opacity=s>1.55?Math.max(0,1-(s-1.55)/.35).toFixed(3):"1";
       let far=0;cut.forEach(q=>{far=Math.max(far,side(q));});
@@ -33713,25 +33717,22 @@ function MmPeelLetter({onNavigate}){
         <div className="mmp-back" aria-hidden="true">
           <div className="mmp-ph"/>
           <div className="mmp-cap">
+            <span className="mmp-k">{L("As casting sees you","Como te ve casting")}</span>
             <b>Noah Fletcher</b><span className="mmp-t">{L("Young lead · Indie drama","Protagonista joven · Drama independiente")}</span>
             <div className="mmp-r"/>
-            <div className="mmp-l"><i>✓</i>{L("Shortlisted: Recall","Preseleccionado: Recall")}</div>
-            <div className="mmp-l"><i>▶</i>{L("Next: 30-second scene","Siguiente: escena de 30 s")}</div>
+            <div className="mmp-l"><span className="mmp-slot">+ {L("30-second scene","Escena de 30 s")}</span></div>
+            <div className="mmp-l"><button className="mmp-go" tabIndex={-1} onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}}>{L("See how it works","Ver cómo funciona")} <Tri/></button></div>
           </div>
         </div>
         <div className="mmp-front" ref={frontRef}>
-          <div style={{fontSize:11,letterSpacing:0.3,color:"#A89B88",marginBottom:12}}>{L("From CastSlate Manager Mode · ","De CastSlate Manager Mode · ")}<span style={{color:"#E9DFCC",fontWeight:700}}>{L("This month","Este mes")}</span></div>
-          <p style={{fontFamily:"'Fraunces',Georgia,serif",fontWeight:400,fontSize:16,lineHeight:1.55,color:"#EDE2CF",margin:"0 0 16px"}}>{L("Noah, nine submissions this month, and Recall shortlisted you. When their team opens your profile again, the one thing missing is a clip. Your photos show how you look; thirty seconds of a scene shows what you do with a line.","Noah, nueve envíos este mes, y Recall te preseleccionó. Cuando su equipo vuelva a abrir tu perfil, lo único que falta es un clip. Tus fotos muestran cómo te ves; treinta segundos de una escena muestran lo que haces con una línea.")}</p>
-          <div style={{width:40,height:2,background:"#E9DFCC",opacity:.5,margin:"0 0 14px"}}/>
-          <div style={{fontSize:13.5,fontWeight:600,color:"#F1E6D4",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#E9DFCC",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Add a 30-second scene to your profile.","Añade a tu perfil una escena de 30 segundos.")}</div>
-          <div style={{fontSize:12,color:"#A89B88",marginBottom:14}}>{L("Based on your submissions, shortlists and profile.","Basado en tus envíos, preselecciones y perfil.")}</div>
-          <button onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}} style={{background:"none",border:"none",padding:"0 0 1px",cursor:"pointer",fontFamily:"inherit",fontSize:12.5,fontWeight:700,color:"#E9DFCC",borderBottom:"1.5px solid rgba(233,223,204,.6)"}}>{L("Open my check-in","Abrir mi seguimiento")} <Tri/></button>
+          <div style={{fontSize:11,letterSpacing:0.3,color:"#7A6F60",marginBottom:12}}>{L("From CastSlate Manager Mode · ","De CastSlate Manager Mode · ")}<span style={{color:"#1F4E4C",fontWeight:700}}>{L("This month","Este mes")}</span></div>
+          <p style={{fontFamily:"'Fraunces',Georgia,serif",fontWeight:400,fontSize:16,lineHeight:1.55,color:"#2A2520",margin:"0 0 16px"}}>{L("Noah, nine submissions this month, and casting teams opened your profile 14 times. Each time, the one thing missing was a clip. Your photos show how you look; thirty seconds of a scene shows what you do with a line.","Noah, nueve envíos este mes, y los equipos de casting abrieron tu perfil 14 veces. En cada visita faltaba lo mismo: un clip. Tus fotos muestran cómo te ves; treinta segundos de una escena muestran lo que haces con una línea.")}</p>
+          <div style={{width:40,height:2,background:"#1F4E4C",opacity:.7,margin:"0 0 14px"}}/>
+          <div style={{fontSize:13.5,fontWeight:600,color:"#2A2520",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#1F4E4C",marginRight:8}}>{L("Your task","Tu tarea")}</span>{L("Add a 30-second scene to your profile.","Añade a tu perfil una escena de 30 segundos.")}</div>
+          <div style={{fontSize:13.5,fontWeight:600,color:"#2A2520",marginBottom:6}}><span style={{fontSize:10,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",color:"#1F4E4C",marginRight:8}}>{L("Roles","Papeles")}</span>{L("Two new ones fit your type this month.","Dos nuevos encajan con tu perfil este mes.")}</div>
+          <div style={{fontSize:12,color:"#7A6F60",marginBottom:14}}>{L("Based on your submissions, profile views and new castings.","Basado en tus envíos, las visitas a tu perfil y los nuevos castings.")}</div>
         </div>
       </div>
-      <div className="mmp-cue" aria-hidden="true">{L("Turn the corner","Gira la esquina")}</div>
-      {/* Noah is an illustration, not a member (owner 2026-12-04: label it so it never reads as a
-          fake testimonial). Stays visible when the letter is open. */}
-      <div className="mmp-ex">{L("Example check-in","Ejemplo")}</div>
     </div>
   );
 }
