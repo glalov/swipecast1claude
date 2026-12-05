@@ -467,21 +467,21 @@ ${roleRows}${more}
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
       <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
         <table cellpadding="0" cellspacing="0" role="presentation"><tr>
-          <td style="vertical-align:middle;padding-right:12px;"><img src="${APP_URL}/email/type-icons-plain/${typeSlug(c.ctype)}.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
-          <td style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
+          <td style="vertical-align:middle;padding-right:12px;"><img class="cico" src="${APP_URL}/email/type-icons-plain/${typeSlug(c.ctype)}.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
+          <td class="ckind" style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
         </tr></table>
-        <div class="dk"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
-        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
+        <div class="dk"><div class="cpay" style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
+        <a class="cbtn" href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
       </td>
       <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
-        <div style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
-        <div style="font-size:15.5px;line-height:2;color:${p.detail};">
+        <div class="ctitle" style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
+        <div class="cdet" style="font-size:15.5px;line-height:2;color:${p.detail};">
           <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${union ? " &middot; " + esc(union) : ""}<br/>
           <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
           ${postedAgo(c.posted_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at)} &middot; free to submit` : `<strong style="color:${p.ink};">Status:</strong> Open now &middot; free to submit`}
         </div>
-        <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
-        <a href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
+        <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div class="cpay" style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
+        <a class="cbtn" href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
       </td>
     </tr></table>
   </td></tr></table>
@@ -529,7 +529,18 @@ ${rest.map((c, i) => lateCell(c, i === 0 ? "left" : "right")).join("\n")}
       // "00", so a $100–$250/day rate mailed out as
       // "00–the-seventh-landing-8f89e67150/day". A function replacement takes
       // the text literally. Same reason the two below are functions.
-      const withCastings = (html: string) => castingsBlock == null ? html : html.replace(CASTINGS_TAG, () => castingsBlock as string);
+      // Phone sizing for the CINE cards (2026-12-04): the campaign HTML owns the
+      // <style> block, so the card rules are added into its 620px media query here
+      // (or as their own block if a template has none) — every CINE campaign gets them.
+      const CINE_PHONE_CSS = ".card-in{padding:18px 16px!important;} .ctitle{font-size:20px!important;} .cdet{font-size:14px!important;line-height:1.7!important;} .cico{width:28px!important;height:28px!important;} .ckind{font-size:11px!important;letter-spacing:1.5px!important;} .cpay{font-size:16px!important;margin:10px 0 12px!important;} .cbtn{padding:11px 22px!important;font-size:13px!important;}";
+      const withCinePhone = (html: string) => {
+        const mq = "@media only screen and (max-width:620px){";
+        if (html.includes(mq)) return html.replace(mq, () => mq + "\n  " + CINE_PHONE_CSS);
+        const style = "<style>" + mq + CINE_PHONE_CSS + "}</style>";
+        return html.includes("</head>") ? html.replace("</head>", () => style + "</head>") : style + html;
+      };
+      const withCastings = (html: string) => castingsBlock == null ? html
+        : (tagMatch && (tagMatch[1] || "").toUpperCase() === "_CINE" ? withCinePhone(html) : html).replace(CASTINGS_TAG, () => castingsBlock as string);
 
       // withCastings first, then addUtm — the injected listing links have to be
       // in the HTML before the UTM pass runs or they go out untagged.
