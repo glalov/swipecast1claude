@@ -7967,7 +7967,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-faq .a{padding:0 0 18px;font-size:14px;line-height:1.75;color:var(--t2);max-width:720px;}
 .agd-faq .a p{margin:0 0 12px;}
 .agd-faq .a p:last-child{margin:0;}
-.agd-faq .a b{color:var(--t1);}
+.agd-faq .a b{color:var(--t1);}.agd-faq details{transition:border-color .25s ease;}.agd-faq details.closing{border-color:var(--bdr);}.agd-faq details.closing>summary .faq-dl rect{transform:scaleX(.22);}
 .agd-faq-badge{display:inline-block;background:#EAC080;color:#1A1A2E;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:3px;white-space:nowrap;}
 .agd-card{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:22px;transition:transform .22s,border-color .22s;}
 .agd-card:hover{transform:translateY(-3px);border-color:var(--amber-dk);}
@@ -33467,6 +33467,28 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
 // a small navy dot stretches into a short line as the answer opens, shrinks back on close. Click-only motion.
 function FaqIcon({open}){
   return(<span className={"faq-dl"+(open?" on":"")} aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="9.5" width="18" height="5" rx="2.5" fill="currentColor"/></svg></span>);
+}
+// Owner 2026-12-06: the directory FAQs (agencies, casting directors, schools)
+// fold open and shut smoothly like the homepage FAQ instead of snapping. One
+// listener for every <details> inside .agd-faq, including the static schools
+// page. Only height moves; the text never fades (iPhone shimmer).
+if(typeof document!=="undefined"&&!window.__agdFold){window.__agdFold=true;
+  document.addEventListener("click",e=>{
+    const sm=e.target&&e.target.closest&&e.target.closest(".agd-faq details>summary");if(!sm)return;
+    const d=sm.parentElement;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!d.animate)return;
+    e.preventDefault();
+    const start=d.offsetHeight;
+    if(d._agdAnim){d._agdAnim.onfinish=null;d._agdAnim.cancel();d._agdAnim=null;}const opening=!d.open||d.classList.contains("closing");
+    d.classList.remove("closing");d.style.overflow="hidden";
+    let end;
+    if(opening){d.open=true;end=d.scrollHeight+(d.offsetHeight-d.clientHeight);}
+    else{d.classList.add("closing");const cs=getComputedStyle(d);end=sm.offsetHeight+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);}
+    const an=d.animate([{height:start+"px"},{height:end+"px"}],{duration:320,easing:"cubic-bezier(.4,0,.2,1)"});
+    d._agdAnim=an;
+    an.onfinish=()=>{d._agdAnim=null;if(!opening){d.open=false;d.classList.remove("closing");}d.style.overflow="";};
+  });
 }
 function FaqShell({open,children}){
   const ref=useRef(null),first=useRef(true);
