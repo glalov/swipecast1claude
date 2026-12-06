@@ -7677,7 +7677,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Pulled up by .page's own top padding so the tint starts flush under the nav —
    otherwise a 40px band of untinted background sits above it and reads as a
    pale stripe fading across the top of the page. Padding is re-added inside. */
-.agd-herobg{position:relative;width:100vw;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;margin-top:-40px;padding:40px 40px 0;background:radial-gradient(900px 480px at 78% 4%,rgba(232,144,42,.13),transparent);}
+.agd-herobg{position:relative;width:100vw;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;margin-top:-40px;padding:40px 40px 0;background:none;}/* owner 2026-12-06: flat cream, the peach wash read as a glow */
 @media(max-width:768px){.agd-herobg{margin-top:-24px;padding:24px 16px 0;}}
 @media(max-width:480px){.agd-herobg{margin-top:-18px;padding:18px 14px 0;}}
 .agd-hero{padding:clamp(30px,5vw,58px) 0 clamp(28px,4vw,44px);}
