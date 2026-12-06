@@ -962,6 +962,76 @@ function scheduleNoteHasDate(note){
   const raw=(note||"").trim();
   return !!raw&&raw!==scheduleNoteAddendum(raw);
 }
+// Owner 2026-12-05: every listing is checked for things that don't agree with
+// each other, and for typos, before it is published or republished. One
+// checker for the generator (fixes what it can), the Review & Edit panel and
+// the list's Publish button. Returns [{key,msg}]; empty when it reads clean.
+const LTP_STOCK=[/\bOne detail:/i,/\bGrounded and real\b/i,/does nothing big/i,/Be the face of/i,/Rate to be confirmed with the client/i,/\b(undefined|null|NaN)\b/,/[{}]/];
+const LTP_NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+function ltpNum(w){w=String(w||"").toLowerCase();return LTP_NUMW[w]||parseInt(w,10)||0;}
+function ltpRoleAmt(r){
+  const a=parseFloat(String(r&&r.rate_amount!=null&&r.rate_amount!==""?r.rate_amount:"").replace(/[$,]/g,""));
+  if(isFinite(a)&&a>0)return a;
+  const m=String(r&&r.pay||"").match(/\$\s*([\d,]+)/);return m?+m[1].replace(/,/g,""):0;
+}
+function listingTextProblems(f,rolesIn){
+  const out=[];const add=(key,msg)=>{if(!out.some(o=>o.key===key))out.push({key,msg});};
+  const roles=(rolesIn||[]).filter(r=>r&&String(r.name||"").trim());
+  const pay=String(f.pay||"");
+  const isBg=r=>/background/i.test(`${r.role_type||""} ${r.name||""}`);
+  // 1. Pay line vs the roles' pay.
+  const amts=roles.map(ltpRoleAmt).filter(Boolean);
+  const paidRoles=roles.filter(r=>ltpRoleAmt(r)>0&&!/stipend/i.test(r.pay||""));
+  const unpaidRoles=roles.filter(r=>/^(unpaid|deferred|volunteer)/i.test(String(r.pay||"").trim()));
+  if(pay){
+    const S=pay.match(/[^.!?]+[.!?]*/g)||[pay];
+    S.forEach(sen=>{
+      if(/usage|overtime|total|session|bonus|kit fee|travel|per diem|gas|parking|mileage|buyout|fitting|rehearsal/i.test(sen))return;
+      (sen.match(/\$\s*[\d,]+/g)||[]).forEach(m=>{const v=+m.replace(/[$,\s]/g,"");
+        if(v>=20&&amts.length&&amts.indexOf(v)<0)add("pay_amount",`The pay line says ${m.replace(/\s/g,"")}, but no role pays that. The roles pay ${[...new Set(amts)].sort((a,b)=>b-a).map(a=>"$"+a).join(", ")}.`);});
+    });
+    if(paidRoles.length&&/\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay)\b/i.test(pay))add("pay_kind",`The pay line says "${(pay.match(/\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay)\b/i)||[""])[0]}", but the roles pay a rate (${paidRoles.map(r=>r.pay).filter(Boolean).slice(0,2).join(", ")}).`);
+    if(unpaidRoles.length===roles.length&&roles.length&&/\$\s*\d/.test(pay)&&!/stipend|gas|parking|meal/i.test(pay))add("pay_kind2","The pay line names a rate, but every role is unpaid or deferred.");
+  }else if(paidRoles.length&&f.pay!==undefined&&!roles.length)add("pay_empty","The pay line is empty.");
+  // 2. Roles: duplicates, empty text, written ages that disagree.
+  const seen={};roles.forEach(r=>{const k=String(r.name).trim().toLowerCase();if(seen[k])add("role_dup:"+k,`"${r.name}" is listed twice.`);seen[k]=1;});
+  roles.forEach(r=>{
+    const d=String(r.description||"").trim();
+    if(!d)add("role_empty:"+r.name,`"${r.name}" has no description.`);
+    const ar=String(r.age_range||(r.age_min&&r.age_max?`${r.age_min}-${r.age_max}`:"")).match(/(\d+)\s*[-–]\s*(\d+)/);
+    const am=d.match(/\b(?:Ages?|Aged)\s+(\d+)\s*[-–]\s*(\d+)/);
+    if(ar&&am&&(ar[1]!==am[1]||ar[2]!==am[2]))add("role_age:"+r.name,`"${r.name}" says ages ${am[1]}–${am[2]} in the text but ${ar[1]}–${ar[2]} in the age range.`);
+    const lo=ar?+ar[1]:0;
+    if(lo&&lo<32&&!isBg(r)&&/\b(half (his|her|their) life|long[- ]married|for decades|retired|grown (kids|children)|grandkids|thirty years|twenty years)\b/i.test(d))add("role_old:"+r.name,`"${r.name}" is ${ar[1]}–${ar[2]}, but the text gives a backstory that needs someone older.`);
+  });
+  // 3. Counts the text promises vs the cast.
+  const story=`${f.tagline||""} ${f.synopsis||""}`;
+  const main=roles.filter(r=>!isBg(r));
+  const cm=story.match(/\b(one|two|three|four|five|six|seven|eight|\d+) (?:speaking |main |lead )?(?:parts?|roles?)\b/i);
+  if(cm&&main.length&&ltpNum(cm[1])&&ltpNum(cm[1])!==main.length&&!/lead/i.test(cm[0]))add("count",`The text says "${cm[0]}", but ${main.length} part${main.length>1?"s are":" is"} cast.`);
+  if(/\bevery (department head|one of them|member) gets\b/i.test(story)&&main.length<2)add("count2","The tagline promises lines for several people, but there is only one part.");
+  // 4. Days.
+  const days=Math.max(0,...roles.map(r=>+r.est_days||0));
+  const dn=String(f.schedule_note||"").match(/\b(one|a single|two|three|four|five|six|seven|eight|nine|ten|\d+)[- ]+(?:(?:shoot(?:ing)?|working|filming|production|consecutive)\s+)?days?\b(?!\s+(?:a|per|each)\s+week)/i);
+  if(dn&&days){const n=/single/i.test(dn[1])?1:ltpNum(dn[1]);if(n&&n<days)add("days",`The schedule says ${dn[0].trim()}, but a role works ${days} days.`);}
+  if(/^One day\b/i.test(String(f.schedule_note||""))&&days>1)add("days","The schedule says one day, but a role works "+days+" days.");
+  // 5. Scope vs local-only wording.
+  if(/Nationwide|Worldwide|US \+ Canada/i.test(f.talent_scope||"")&&/\b(local hire|locals? only|local only|locals preferred|please be local|nearby actors only|local talent only|within driving distance|must live in|hiring locally|commuting distance)\b/i.test(`${f.schedule_note||""} ${f.submission_requirements||""} ${pay}`))add("scope","The search is nationwide, but the text asks for local talent only.");
+  // 6. Typos and leftovers.
+  const fields=[["title",f.title],["tagline",f.tagline],["summary",f.synopsis],["pay",pay],["schedule",f.schedule_note],["submission",f.submission_requirements]].concat(roles.map(r=>[`"${r.name}"`,r.description]));
+  fields.forEach(([lab,t])=>{
+    const x=String(t||"");if(!x.trim())return;
+    const dw=x.match(/\b([A-Za-z]{2,})\s+\1\b/i);if(dw&&!/^(that|had|is|do|bye|no|very|so|tsk|ha|bla|knock|cha|go|yes|now|far|little|more|long|again|over|round|many|out|on|off|through|by)$/i.test(dw[1]))add("dw:"+lab,`Repeated word in the ${lab}: "${dw[0]}".`);
+    const an=x.match(/\ba\s+(HR|FBI|MRI|NBA|SUV|RV|LA[- ]|NYC|[aeiAEI][a-z]+|o(?!ne|nce)[a-z]+|u(?!ni|s[eu]|r[aei]|til|bi|ku|ro)[a-z]+)\b/);
+    if(an)add("an:"+lab,`"${an[0]}" in the ${lab} should be "an ${an[1]}".`);
+    if(/\s[,.;:]/.test(x)||/\.\.(?!\.)|,,|\s{2,}/.test(x))add("punct:"+lab,`Stray punctuation or spacing in the ${lab}.`);
+    if(/[.!?]\s+[a-z]/.test(x))add("case:"+lab,`A sentence in the ${lab} starts with a small letter.`);
+    if(/^[a-z]/.test(x.trim())&&lab!=="title")add("case0:"+lab,`The ${lab} starts with a small letter.`);
+    LTP_STOCK.forEach((re,i)=>{if(re.test(x))add("stock:"+lab+i,`Stock or leftover text in the ${lab}: "${(x.match(re)||[""])[0]}".`);});
+  });
+  if(/\b(Series|Video|Film|Short|Spot|Campaign|Promo)\b(?:\s+[\w-]+){0,3}\s+\1\b/.test(String(f.title||"")))add("title_rep","The title repeats a word (e.g. \"Series … Series\").");
+  return out;
+}
 // Round 7: dates that can't all be true, in plain words that say what to fix.
 // One checker for the generator (a draft never arrives with one of these), the
 // Review & Edit Draft panel and the casting edit form (live, as the admin
@@ -53240,11 +53310,11 @@ const ACG = (()=>{
     const C=(a,b,c)=>`${pick(a)} ${pick(b)}${c?pick(c):"."}`;
     const extra=[
       ()=>plan.leadRehearse?C(["The leads","Our two leads","Lead actors"],["rehearse once before day one","get a rehearsal before we roll","meet for a read and a walk-through first","have one paid rehearsal beforehand"]):null,
-      ()=>stage?null:C(["Calls","Call times","Most days","First call"],["start around","usually land near","tend to be about","are roughly"],[" 7am."," 7:30am."," 8am."," 8:30am."," 9am."," 10am."]),
+      ()=>stage?null:C(["Calls","Call times","First calls"],["start around","usually land near","tend to be about","are roughly"],[" 7am."," 7:30am."," 8am."," 8:30am."," 9am."," 10am."]),
       ()=>stage?null:C(["Days","Shoot days","Working days"],["run about ten hours","cap at twelve hours","stay under eleven hours","end by early evening","may run late once"]),
-      ()=>C(["Conflicts","A conflict or two","Scheduling clashes","Known conflicts"],["aren't a deal-breaker","can usually be worked around","should go in your submission","need flagging up front","are fine if we hear early"],["; just tell us.","."," — please say so."]),
+      ()=>C(["Conflicts","Small conflicts","Scheduling clashes","Known conflicts"],["aren't a deal-breaker","can usually be worked around","should go in your submission","need flagging up front","are fine if we hear early"],["; just tell us.","."," — please say so."]),
       ()=>local?C(["Please be local:","Local only:","Locals preferred:","Nearby actors only:"],["there's no travel or housing","we can't cover travel","you'll get yourself to set","set is easy to reach by train","no hotel on this one"]):null,
-      ()=>stage?null:C(["Wardrobe","Costume","Clothes"],["is mostly your own; we'll check in first","comes with one short fitting","gets sorted on a quick call","is pulled from your closet with our notes"]),
+      ()=>stage?null:C(["Wardrobe","Costume","Your outfit"],["is mostly your own; we'll check in first","comes with one short fitting","gets sorted on a quick call","is pulled from your closet with our notes"]),
       ()=>minors?C(["Young actors","Minors","Kids in the cast"],["work outside school hours","keep short days with a guardian on set","are scheduled around school"]):null
     ];
     const want=mode==="tiny"?1:mode==="short"?rand(1,2,1):mode==="mid"?rand(2,3,1):rand(4,5,1);
@@ -53908,10 +53978,10 @@ const ACG = (()=>{
           if(x.rate_unit==="week"||x.rate_unit==="hour")return;
           if(x.rate_unit==="flat"&&!/session/i.test(r.pay||"")){
             const d=Math.max(1,+r.est_days||1),per=x.rate_amount/d;
-            if(per<f){const nv=Math.round(f*d/25)*25;map[x.rate_amount]=nv;r.pay=String(r.pay).replace(/\$\s*[\d,]+/,"$"+nv);if("rate_amount" in r)r.rate_amount=nv;}
+            if(per<f){const nv=Math.round(f*d/25)*25;map[x.rate_amount]=nv;r.pay=String(r.pay).replace(/\$\s*[\d,]+/,()=>"$"+nv);if("rate_amount" in r)r.rate_amount=nv;}
             return;
           }
-          if(x.rate_amount<f){map[x.rate_amount]=f;r.pay=String(r.pay).replace(/\$\s*[\d,]+/,"$"+f);if("rate_amount" in r)r.rate_amount=f;}
+          if(x.rate_amount<f){map[x.rate_amount]=f;r.pay=String(r.pay).replace(/\$\s*[\d,]+/,()=>"$"+f);if("rate_amount" in r)r.rate_amount=f;}
         });
         if(conv){
           const amts=[...new Set(roles.filter(r=>!/background/i.test(r.role_type||"")).map(r=>(parseRoleRate(r.pay)||{}).rate_amount).filter(Boolean))].sort((a,b)=>b-a);
@@ -53934,6 +54004,56 @@ const ACG = (()=>{
       const key=/Los Angeles/.test(loc)?"LA":/San Francisco|Oakland|Bay Area/.test(loc)?"SF":/San Diego/.test(loc)?"SD":/Seattle/.test(loc)?"SEA":/Portland/.test(loc)?"PDX":"NYC";
       item.shoot_location=capFirst(R36_RURAL[key]);
     }
+  }
+  // r36c (owner 2026-12-05): the pay line always agrees with the roles' pay,
+  // and the listing passes the same publish check the admin panel runs.
+  function r36PayLine(roles,res,keep){
+    const isBg=r=>/background/i.test(`${r.role_type||""} ${r.name||""}`);
+    const paid=roles.filter(r=>/\$/.test(r.pay||"")&&!isBg(r)&&!/stipend/i.test(r.pay||""));
+    const amts=[...new Set(paid.map(r=>(parseRoleRate(r.pay)||{}).rate_amount).filter(Boolean))].sort((a,b)=>b-a);
+    const unit=paid.some(r=>/week/i.test(r.pay||""))?"week":paid.some(r=>/flat|total/i.test(r.pay||""))?"flat":"day";
+    const per=unit==="week"?" a week":unit==="flat"?" flat":" a day";
+    const bg=roles.find(r=>isBg(r)&&/\$/.test(r.pay||""));
+    const bgT=bg?` Background gets ${String(bg.pay).match(/\$[\d,]+/)[0]}${per}.`:"";
+    if(!amts.length){
+      const st=roles.find(r=>/stipend/i.test(r.pay||""));
+      const sm=st&&String(st.pay).match(/\$[\d,]+/);
+      if(st)return `${sm?sm[0]+" stipend per actor.":"A small stipend per actor."}${keep?" "+keep:""}`.trim();
+      return keep||null;
+    }
+    const forms=amts.length>1?[`$${amts[0]}${per} for the leads, $${amts[amts.length-1]} for the other parts.${bgT}`,`Leads are paid $${amts[0]}${per}; other parts $${amts[amts.length-1]}.${bgT}`]
+      :[`$${amts[0]}${per} for every part.${bgT}`,`Everyone is paid $${amts[0]}${per}.${bgT}`];
+    return `${r36Pick(forms,"_r36PayForm",res)}${keep?" "+keep:""}`.replace(/\s{2,}/g," ").trim();
+  }
+  function r36Check(item,h,res){
+    if(typeof listingTextProblems!=="function")return;
+    const roles=item._roles||[];
+    let P=listingTextProblems(item,roles);
+    if(P.some(p=>/^pay_/.test(p.key))){
+      const keep=v3Sentences(item.pay).filter(x=>!/\$|\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay|rate|per day|a day)\b/i.test(x)).join(" ");
+      item.pay=r36PayLine(roles,res,keep);
+    }
+    // "Three parts" when four are cast: the number follows the cast.
+    if(P.some(p=>p.key==="count")){
+      const main=roles.filter(r=>!/background/i.test(`${r.role_type||""} ${r.name||""}`)).length;
+      const re=/\b(one|two|three|four|five|six|seven|eight|\d+)( (?:speaking |main )?(?:parts?|roles?))\b/i;
+      ["tagline","synopsis"].forEach(k=>{if(item[k])item[k]=String(item[k]).replace(re,(m,n,rest)=>{const w=v3Words(main);return (/^[A-Z]/.test(n)?capFirst(w):w)+rest.replace(/s?$/,main>1?"s":"");});});
+    }
+    // Mechanical typos are fixed outright.
+    const fix=t=>t==null?t:String(t).replace(/\b([A-Za-z]{2,})\s+\1\b/gi,(m,w)=>/^(that|had)$/i.test(w)?m:w)
+      .replace(/\ba\s+(HR|FBI|MRI|SUV|RV)\b/g,"an $1").replace(/\ba\s+(?=[aeiAEI][a-z])/g,"an ").replace(/\bA\s+(?=[aeiAEI][a-z])/g,"An ")
+      .replace(/\s+([,.;:])/g,"$1").replace(/\.\.(?!\.)/g,".").replace(/,,/g,",").replace(/\s{2,}/g," ")
+      .replace(/([.!?]\s+)([a-z])/g,(m,p,c)=>p+c.toUpperCase()).trim().replace(/^[a-z]/,c=>c.toUpperCase());
+    ["title","tagline","synopsis","pay","schedule_note","submission_requirements"].forEach(k=>{if(item[k])item[k]=fix(item[k]);});
+    roles.forEach(r=>{if(r.description)r.description=fix(r.description);});
+    // A formula tagline ("Be the face of…") gives way to a line from this story.
+    if(/Be the face of|One detail:|Grounded and real|does nothing big/i.test(String(item.tagline||""))){
+      const alt=v3Sentences(item.synopsis).find(x=>x.split(/\s+/).length>=4&&x.split(/\s+/).length<=16&&!/^(A|An|Casting|Seeking|We|Our|Hi|Hey)\b/.test(x)&&!/\|/.test(x));
+      if(alt)item.tagline=alt;
+    }
+    P=listingTextProblems(item,roles);
+    item._r36Probs=P.map(p=>p.msg);
+    if(res&&P.length)(res._r36Probs=res._r36Probs||[]).push(...P.map(p=>p.key.split(":")[0]));
   }
   function r36Teach(item,h,res){
     const type=String(item.type||"");const fn=V7_FN.test(type);const narr=!fn&&r8Kind(type)==="narr";
@@ -53994,7 +54114,7 @@ const ACG = (()=>{
     const wide=/Nationwide|US \+ Canada|Worldwide/i.test(String(item.talent_scope||""));
     if(!wide&&!/^Local\b/i.test(String(item.title||""))&&Math.random()<(stage?0.4:0.82)){
       item.talent_scope="United States — Nationwide";
-      const LOC=/\b(local hire|local talent|locals? only|local to|hiring locally|commuting distance|driving distance|-area talent only|no travel|travel and lodging aren't|get yourself to|must live in|based in the area|live nearby)\b/i;
+      const LOC=/\b(please be local|local only|locals preferred|nearby actors only|no hotel|can't cover travel|local hire|local talent|locals? only|local to|hiring locally|commuting distance|driving distance|-area talent only|no travel|travel and lodging aren't|get yourself to|must live in|based in the area|live nearby)\b/i;
       const strip=t=>{if(!t)return t;const ss=v3Sentences(t).filter(x=>!LOC.test(x)&&!R22_LOCALNOTE.test(x));return ss.join(" ")||null;};
       item.schedule_note=strip(item.schedule_note);item.submission_requirements=strip(item.submission_requirements)||item.submission_requirements;
       if(!/self[- ]?tape|tape/i.test(String(item.submission_requirements||"")))item.submission_requirements=`${String(item.submission_requirements||"").trim()} ${r36Pick(R36_TAPE,"_r36Tape",res)}`.trim();
@@ -54020,6 +54140,7 @@ const ACG = (()=>{
         if(res&&res.titles)res.titles.add(clean(item.title));
       }
     }
+    r36Check(item,h,res);
   }
   function r26Voice(item,h,res){
     try{r27FitPadding(item);r33PayTier(item,h,res);r27CapPay(item);r29Amounts(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r27 '+e);}
@@ -57671,6 +57792,22 @@ function AdminCastingGenerator({session}){
     setGenerating(false);
   };
 
+  // Owner 2026-12-05: nothing goes live unchecked. The list's Publish button
+  // reads the full row and its roles first; if anything disagrees or reads
+  // wrong, the Review & Edit panel opens with the list instead of publishing.
+  const checkThenPublish=async(c)=>{
+    const key=c.id+":pub";setBusy(key);
+    try{
+      const [{data:row},{data:rr}]=await Promise.all([
+        window.sb.from("castings").select("*").eq("id",c.id).maybeSingle(),
+        window.sb.from("roles").select("name,description,age_range,pay,role_type,rate_amount,rate_unit,est_days").eq("casting_id",c.id)]);
+      const full={...c,...(row||{})};
+      const probs=listingTextProblems(full,rr||[]).concat(castingDateProblems({...full,roles:rr||[]},{}));
+      setBusy(null);
+      if(probs.length){showMsg(`Not published: ${probs.length} thing${probs.length>1?"s":""} to fix first. They're listed at the top of the draft.`,8000);setEditDraft(full);return;}
+    }catch(e){setBusy(null);}
+    publishListing(c);
+  };
   const publishListing=async(c)=>{
     const key=c.id+":pub";setBusy(key);
     const deadlineVal=c.expires_at?new Date(c.expires_at).toISOString().slice(0,10):null;
@@ -58030,7 +58167,7 @@ function AdminCastingGenerator({session}){
             <div style={{display:"flex",gap:5,flexWrap:"wrap",justifyContent:"flex-end",minWidth:200}}>
               {isDraft&&<>
                 <button className="btn-s btn-sm" onClick={()=>setEditDraft(c)}>Edit</button>
-                <button className="btn-s btn-sm" style={{color:"#fff",background:"#1d7b44",borderColor:"#1d7b44"}} disabled={busy===c.id+":pub"} onClick={()=>publishListing(c)}>{busy===c.id+":pub"?"…":"Publish"}</button>
+                <button className="btn-s btn-sm" style={{color:"#fff",background:"#1d7b44",borderColor:"#1d7b44"}} disabled={busy===c.id+":pub"} onClick={()=>checkThenPublish(c)}>{busy===c.id+":pub"?"…":"Publish"}</button>
                 <button className="btn-s btn-sm" disabled={busy===c.id+":regen"} onClick={()=>regenerateListing(c)}>{busy===c.id+":regen"?"…":"↺ Regen"}</button>
                 <button className="btn-s btn-sm" style={{color:"#fff",background:"#c0392b",borderColor:"#c0392b"}} disabled={busy===c.id+":del"} onClick={()=>deleteListing(c)}>{busy===c.id+":del"?"…":"Delete"}</button>
               </>}
@@ -58084,8 +58221,15 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
   // it on mount, keyed by listing id, so re-opening the same draft brings
   // every typed field back. Cleared only on a successful save/publish.
   const DRAFT_LS_KEY="acg_edit_draft_v2:"+listing.id;
+  // The snapshot remembers which version of the row it was typed over. If the
+  // row changed since (fixed in the database, regenerated, saved elsewhere),
+  // the old snapshot is stale and the fresh row wins (owner 2026-12-05: the
+  // edit panel showed a $25 stipend after the list already said $150).
+  const DRAFT_BASE=JSON.stringify(["title","pay","tagline","synopsis","location","shoot_location","deadline","shoot_start","shoot_end","schedule_note","submission_requirements","talent_scope","status","updated_at"].map(k=>listing[k]==null?"":String(listing[k])));
   const [savedDraft]=useState(()=>{
-    try{const r=localStorage.getItem(DRAFT_LS_KEY);return r?JSON.parse(r):null;}catch(_){return null;}
+    try{const r=localStorage.getItem(DRAFT_LS_KEY);const d=r?JSON.parse(r):null;
+      if(d&&d._base!==DRAFT_BASE){localStorage.removeItem(DRAFT_LS_KEY);return null;}
+      return d;}catch(_){return null;}
   });
   const clearSavedDraft=()=>{try{localStorage.removeItem(DRAFT_LS_KEY);}catch(_){}};
   // Backstop against the whole class of "my edits vanished" bugs: the modal is
@@ -58191,7 +58335,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
   // good restored/loaded draft.
   useEffect(()=>{
     if(rolesLoading)return;
-    try{localStorage.setItem(DRAFT_LS_KEY,JSON.stringify({form,castingImages,roles,_ts:Date.now()}));}catch(_){}
+    try{localStorage.setItem(DRAFT_LS_KEY,JSON.stringify({form,castingImages,roles,_ts:Date.now(),_base:DRAFT_BASE}));}catch(_){}
   },[form,castingImages,roles,rolesLoading,DRAFT_LS_KEY]);
 
   const BLANK_ROLE=()=>({_key:Date.now()+Math.random(),id:null,name:"",description:"",gender:"Any",role_type:"Supporting",age_preset:"Any age",age_min:"",age_max:"",ethnicity:"Any ethnicity",pay:"",sides_pdf_url:"",direction_notes:"",slate_instructions:"",video_length_limit:60,audition_deadline:"",wardrobe_notes:"",official_takes_allowed:2,submission_mode:"best_take",rate_amount:"",rate_unit:"day",est_days:"",required_media:[],prescreen:"none",_showAudInstr:false,_uploadingPdf:false});
@@ -58269,6 +58413,8 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
   const handleSave=async()=>{
     if(form.casting_website_url.trim()&&!/^https?:\/\//i.test(form.casting_website_url.trim())){setErr("Website URL must start with https:// or http://");return;}
     if(!checkGoLive())return;
+    // A live listing is republished on save: same check, second click saves anyway.
+    if(!isDraft&&textProbs.length&&!confirmDates){setConfirmDates(true);setErr("This listing is live. Fix the items above, or press Save again to save it as it is.");return;}
     setBusy(true);setErr("");
     await onSave(buildPayload());
     clearSavedDraft();
@@ -58277,7 +58423,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
   const handlePublish=async()=>{
     if(form.casting_website_url.trim()&&!/^https?:\/\//i.test(form.casting_website_url.trim())){setErr("Website URL must start with https:// or http://");return;}
     if(!checkGoLive())return;
-    if(dateProbs.length&&!confirmDates){setConfirmDates(true);setErr("");return;}
+    if((dateProbs.length||textProbs.length)&&!confirmDates){setConfirmDates(true);setErr("");return;}
     setBusy(true);setErr("");
     await onSave(buildPayload());
     await onPublish({id:form.id});
@@ -58290,8 +58436,10 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
   // explicit click; nothing is silently blocked, and the banner stays on the
   // draft afterwards because it is derived from the fields themselves.
   const dateProbs=castingDateProblems({...form,roles},{});
+  // Owner 2026-12-05: pay, counts, days, ages and typos are checked too.
+  const textProbs=rolesLoading?[]:listingTextProblems(form,roles);
   const [confirmDates,setConfirmDates]=useState(false);
-  useEffect(()=>{if(!dateProbs.length&&confirmDates)setConfirmDates(false);},[dateProbs.length]);
+  useEffect(()=>{if(!dateProbs.length&&!textProbs.length&&confirmDates)setConfirmDates(false);},[dateProbs.length,textProbs.length]);
 
   return(<div className="modal-overlay" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()} style={{maxWidth:700,maxHeight:"94vh",overflowY:"auto"}}>
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:18}}>
@@ -58309,6 +58457,12 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
       <strong style={{display:"block",marginBottom:4,color:"#7a4800"}}><Ico n="alert-triangle" s={14}/> {dateProbs.length===1?"Check this date":`Check these ${dateProbs.length} dates`}</strong>
       <ul style={{margin:0,paddingLeft:18}}>{dateProbs.map((p,i)=><li key={p.key+i} style={{marginBottom:2}}>{p.msg}</li>)}</ul>
       {confirmDates&&<div style={{marginTop:8,fontWeight:600}}>Press “Publish anyway” to publish with these dates.</div>}
+    </div>}
+
+    {textProbs.length>0&&<div style={{background:"rgba(214,141,0,0.10)",border:"1px solid rgba(214,141,0,0.45)",color:"#8a5200",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:16,lineHeight:1.55}}>
+      <strong style={{display:"block",marginBottom:4,color:"#7a4800"}}><Ico n="alert-triangle" s={14}/> {textProbs.length===1?"Fix this before publishing":`Fix these ${textProbs.length} things before publishing`}</strong>
+      <ul style={{margin:0,paddingLeft:18}}>{textProbs.map((p,i)=><li key={p.key+i} style={{marginBottom:2}}>{p.msg}</li>)}</ul>
+      {confirmDates&&<div style={{marginTop:8,fontWeight:600}}>Press “Publish anyway” to publish as it is.</div>}
     </div>}
 
     <div className="form-group"><label className="label">Project Title</label>

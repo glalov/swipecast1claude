@@ -28,7 +28,8 @@ function loadACG(){
   // Round 9: role ordering lives outside the ACG block but the generator sorts
   // with it, so the harness needs the same single source of truth.
   const rankConst=(src.match(/const ROLE_TYPE_RANK=\{[^}]*\};/)||[""])[0];
-  vm.runInContext(rankConst+"\n"+grabFunction(src,"roleTypeRank")+"\n"+grabFunction(src,"roleDays")+"\n"+grabFunction(src,"compareRoles")+"\n"+grabFunction(src,"fmtShootDay")+"\n"+grabFunction(src,"parseRoleRate")+"\n"+(src.indexOf("function castingDateProblems(")>-1?grabFunction(src,"castingDateProblems")+"\n":"")+block.replace("const ACG =","var ACG =")+"\nthis.ACG=ACG;",ctx,{filename:"acg-block.js"});
+  const ltpBlock=src.indexOf("const LTP_STOCK")>-1?src.slice(src.indexOf("const LTP_STOCK"),src.indexOf("// Round 7: dates that can't all be true")):"";
+  vm.runInContext(ltpBlock+"\n"+rankConst+"\n"+grabFunction(src,"roleTypeRank")+"\n"+grabFunction(src,"roleDays")+"\n"+grabFunction(src,"compareRoles")+"\n"+grabFunction(src,"fmtShootDay")+"\n"+grabFunction(src,"parseRoleRate")+"\n"+(src.indexOf("function castingDateProblems(")>-1?grabFunction(src,"castingDateProblems")+"\n":"")+block.replace("const ACG =","var ACG =")+"\nthis.ACG=ACG;",ctx,{filename:"acg-block.js"});
   return {ACG:ctx.ACG,ctx,store,parseRoleRate:ctx.parseRoleRate,src};
 }
 module.exports={loadACG};
