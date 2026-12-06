@@ -54169,7 +54169,57 @@ const ACG = (()=>{
     item._r36Probs=P.map(p=>p.msg);
     if(res&&P.length)(res._r36Probs=res._r36Probs||[]).push(...P.map(p=>p.key.split(":")[0]));
   }
+  // r37 (owner 2026-12-05): nothing already out there is told again. A draft
+  // whose story matches a live listing (or a recent draft) is thrown away, and
+  // a character-description sentence another live role already uses is cut.
+  // "The hour before the curtain goes up" ran on two promos; "strong listening
+  // is more important than a perfect line read" was on three listings.
+  const R37_LOGI=new Set("commercial product demo promo student horror thriller comedy drama dramatic music artist independent indie season local shoots shooting seeking lead leads supporting background minute minutes project production team york brooklyn queens bronx manhattan jersey angeles theater theatre stage musical workshop reading staged web vertical streaming pilot documentary experimental animation voiceover podcast audio campaign social media print photo modeling corporate training industrial branded content influencer created creator director producer writer casting cast actors performers talent people looking about follows following centers story character characters young older real shot filmed filming camera online runs grounded comic funny dark quiet small little short feature film films video series proof concept union nonunion well known usage months month sag aftra micro budget recurring host hosts single morning afternoon evening reel available please include hire submit submissions call pool roster based accept emerging filmmaker filmmakers educational reenactment period scenes segment model models headshot lifestyle comedic warm second dialogue light three four five eight psychological situation tension behavior genre group ongoing everything across channel public access cable required requires has have had will would can could should does did doing gets get got goes going makes make made takes take keeps keep finds find turns turn tries try wants want needs need knows know comes come begins begin starts start must said says tells tell asks ask".split(" "));
+  const r37Content=x=>x.length>=4&&!R36_PLAIN.has(x)&&!R37_LOGI.has(x);
+  function r37Fp(tag,syn){
+    const w=clean(`${tag||""} ${v3Sentences(syn).slice(0,3).join(" ")}`.replace(/[’']/g,"")).split(" ").filter(Boolean);
+    const stem=x=>x.replace(/(ing|ed|es|s)$/,"");
+    const content=new Set(w.filter(r37Content).map(stem));
+    const g=new Set();for(let i=0;i+3<w.length;i++){const q=w.slice(i,i+4);if(q.filter(r37Content).length>=3)g.add(q.join(" "));const q5=w.slice(i,i+5);if(q5.length===5&&q5.filter(r37Content).length>=2)g.add(q5.join(" "));}
+    return {content,g};
+  }
+  function r37Clash(a,b){
+    for(const x of a.g)if(b.g.has(x))return x;
+    let n=0;a.content.forEach(x=>{if(b.content.has(x))n++;});
+    return n>=5&&n/Math.max(1,Math.min(a.content.size,b.content.size))>=0.3?"same story":null;
+  }
+  const R37_ROLEGEN=new Set("role roles actor actors part lead supporting background featured principal speaking lines line natural comfortable camera scenes scene must able years old age ages range look looks type types person someone people character characters plays play playing ethnicity open gender male female nonbinary experience needed required preferred bring brings presence energy warm warmth".split(" "));
+  function r37RoleGrams(t){
+    const w=clean(String(t||"").replace(/[’']/g,"")).split(" ").filter(Boolean);const g=[];
+    for(let i=0;i+4<w.length;i++){const q=w.slice(i,i+5);if(q.filter(x=>x.length>=4&&!R36_PLAIN.has(x)&&!R37_ROLEGEN.has(x)).length>=2)g.push(q.join(" "));}
+    return g;
+  }
+  function r37BoardInit(h,existing){
+    const list=(existing||[]).filter(c=>c&&(!c.status||c.status==="open"||c.status==="scheduled"));
+    const drafts=(existing||[]).filter(c=>c&&c.status==="draft").sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,150);
+    const all=list.concat(drafts);
+    h.r37Board=all.map(c=>({t:c.title,f:r37Fp(c.tagline,c.synopsis)}));
+    h.r37Roles=new Set();all.forEach(c=>(c.roles||[]).forEach(r=>r37RoleGrams(r&&r.description).forEach(k=>h.r37Roles.add(k))));
+  }
+  function r37ConceptClash(item,h,res){
+    const f=r37Fp(item.tagline,item.synopsis);
+    for(const o of (h.r37Board||[]).concat((res&&res._r37Fp)||[])){const why=r37Clash(f,o.f);if(why)return `${o.t}: ${why}`;}
+    return null;
+  }
+  // Cut a character-description sentence that is already on the board.
+  function r37RoleScrub(item,h,res){
+    const used=h.r37Roles||new Set();const mine=res?(res._r37Roles=res._r37Roles||new Set()):new Set();
+    (item._roles||[]).forEach(r=>{
+      if(!r||!r.description)return;
+      const S=v3Sentences(r.description);
+      const keep=S.filter((x,i)=>!r37RoleGrams(x).some(k=>used.has(k)||mine.has(k)));
+      if(keep.length&&keep.length<S.length)r.description=keep.join(" ");
+      r37RoleGrams(r.description).forEach(k=>mine.add(k));
+    });
+    if(res)(res._r37Fp=res._r37Fp||[]).push({t:item.title,f:r37Fp(item.tagline,item.synopsis)});
+  }
   function r36Teach(item,h,res){
+    try{r37RoleScrub(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r37 '+e);}
     const type=String(item.type||"");const fn=V7_FN.test(type);const narr=!fn&&r8Kind(type)==="narr";
     const stage=item._creatorKind==="stage"||/Theater|Play|Musical|Reading|Table Read/i.test(type);
     let roles=item._roles||[];
@@ -56246,6 +56296,7 @@ const ACG = (()=>{
     // skeleton it backs up, so it starts empty and is filled from the board.
     const h={titles:localSet(LS_KEYS.titles),prods:localSet(LS_KEYS.prods),roles:localSet(LS_KEYS.roles),stories:localSet(LS_KEYS.stories),pays:localSet(LS_KEYS.pays),firsts:localSet(LS_KEYS.firsts),lasts:localSet(LS_KEYS.lasts),storyTexts:new Set(),traits:localSet(LS_KEYS.traits),ages:localSet(LS_KEYS.ages),roleCounts:localSet(LS_KEYS.roleCounts),creatorKinds:localSet(LS_KEYS.creatorKinds),tags:localSet(LS_KEYS.tags),lines:localSet(LS_KEYS.lines)};
     v3HistoryInit(h,existing,seenKeys);
+    r37BoardInit(h,existing);
     // r36d: the newest 80 headlines and opening lines, in order, for the hook-word gate.
     h.r36Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,80).map(c=>`${c.tagline||""} ¦ ${String(c.synopsis||"").split(/(?<=[.!?])\s/)[0]||""}`);
     (existing||[]).forEach(c=>{
@@ -57419,6 +57470,7 @@ const ACG = (()=>{
   function itemFreshEnough(item,h,res,strict){
     const storyText=item._storyTextKey||`${item.title||""} ${item.synopsis||""}`;
     if(h.stories.has(clean(item._storyKey))||h.traits.has(clean(item._traitKey)))return false;
+    {const c=r37ConceptClash(item,h,res);if(c){res._why=res._why||{};res._why.r37=(res._why.r37||0)+1;(res._r37Log=res._r37Log||[]).push(`${item.title} ~ ${c}`);return false;}}
     // No character description may repeat anything already on the board.
     const seen=new Set();
     for(const r of(item._roles||[])){
