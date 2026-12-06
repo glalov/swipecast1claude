@@ -15332,11 +15332,6 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
         <div>
           <div className="section-label agdx-label">Included with Premium</div>
           <h1 className="agd-h1">650+ talent agencies and managers, and how to reach each one.</h1>
-          <div className="agd-cities">
-            <span className="agd-city">Los Angeles</span>
-            <span className="agd-city">Beverly Hills</span>
-            <span className="agd-city">New York</span>
-          </div>
           <p className="agd-lede">Office addresses, websites, size, SAG-AFTRA status and how each company takes submissions: by post, email, web form or referral.</p>
           <div className="agd-ctas">
             <button className="agd-btn gold" onClick={go}>{cta}</button>
@@ -24352,7 +24347,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         <div>
           <div className="section-label agdx-label">Included with Premium</div>
           <h1 className="agd-h1">{n} active casting offices, and which ones want your headshot.</h1>
-          <p className="agd-lede">Every casting office in Los Angeles and New York that is casting now, with its submission policy, website and mailing address. The {acc} that accept headshots come first.</p>
+          <p className="agd-lede">Each office's submission policy, website and mailing address. The {acc} that accept headshots come first.</p>
           <div className="agd-ctas">
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("cdx-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
