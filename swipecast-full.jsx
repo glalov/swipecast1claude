@@ -962,6 +962,38 @@ function scheduleNoteHasDate(note){
   const raw=(note||"").trim();
   return !!raw&&raw!==scheduleNoteAddendum(raw);
 }
+// Owner 2026-12-05: crew titles must fit the kind of project ("Showrunner"
+// on a documentary is wrong). One fixer for the generator; the same rules
+// flag a mismatch in the publish check.
+const CREW_TITLE_OK=[
+  [/^Showrunner$/i,/^(TV Series|Streaming Series|Limited Series|Miniseries|Web Series|Vertical Series|Reality \/ Docu-Series|Lifestyle \/ Unscripted|TV Pilot|Pilot Presentation)$/],
+  [/^Creative Director$/i,/Commercial|Ad|Promo|Branded|Print|Modeling|Photo|Corporate|Industrial|Training|Product|Influencer|UGC|Social|Catalog|Infomercial|Music Video|Live Event/],
+  [/^Choreographer$/i,/Musical|Dance|Music Video|Performance Art|Motion Capture|Live Event/],
+  [/^(Photographer|Photo Director)$/i,/Photo|Print|Modeling|Catalog|Lookbook/],
+  [/^Voice Director$/i,/Voiceover|Animation|Podcast|Audio|Video Game|Radio/],
+  [/^Capture Director$/i,/Motion Capture|Video Game/],
+  [/^Show Director$/i,/Live Event|Theater|Musical|Performance|Hosting/],
+  [/^Music Director$/i,/Musical|Music Video|Theater|Live Event/],
+  [/^Copywriter$/i,/Commercial|Ad|Promo|Branded|Print|Social|Corporate|Radio/]
+];
+function crewCreditsFix(type,credits){
+  const t=String(type||"");const parts=String(credits||"").split(/\s*·\s*/).filter(Boolean);
+  const out=[];const probs=[];const used=new Set();
+  parts.forEach(p=>{
+    const m=p.match(/^([^:]+):\s*(.+)$/);if(!m){out.push(p);return;}
+    let title=m[1].trim();const who=m[2].trim();
+    const rule=CREW_TITLE_OK.find(([re])=>re.test(title));
+    if(rule&&!rule[1].test(t)){
+      const nt=used.has("director")?"Producer":"Director";
+      probs.push(`"${title}" isn't a credit on ${/^[aeiou]/i.test(t)?"an":"a"} ${t.toLowerCase()||"project like this"}; use "${nt}".`);
+      title=nt;
+    }
+    const k=title.toLowerCase();
+    if(used.has(k)&&!/^casting/i.test(title)){const nt=k==="producer"?"Writer":"Producer";probs.push(`Two people are credited as "${title}".`);title=nt;}
+    used.add(title.toLowerCase());out.push(`${title}: ${who}`);
+  });
+  return {credits:out.join(" · "),probs};
+}
 // Owner 2026-12-05: every listing is checked for things that don't agree with
 // each other, and for typos, before it is published or republished. One
 // checker for the generator (fixes what it can), the Review & Edit panel and
@@ -1029,6 +1061,7 @@ function listingTextProblems(f,rolesIn){
     if(/^[a-z]/.test(x.trim())&&lab!=="title")add("case0:"+lab,`The ${lab} starts with a small letter.`);
     LTP_STOCK.forEach((re,i)=>{if(re.test(x))add("stock:"+lab+i,`Stock or leftover text in the ${lab}: "${(x.match(re)||[""])[0]}".`);});
   });
+  if(f.crew_credits&&f.type)crewCreditsFix(f.type,f.crew_credits).probs.forEach((m,i)=>add("crew"+i,"Crew credits: "+m));
   if(/\b(Series|Video|Film|Short|Spot|Campaign|Promo)\b(?:\s+[\w-]+){0,3}\s+\1\b/.test(String(f.title||"")))add("title_rep","The title repeats a word (e.g. \"Series … Series\").");
   return out;
 }
@@ -48273,7 +48306,8 @@ const ACG = (()=>{
     if(fam==="audio"||fam==="anim")return ["Voice Director","Producer"];
     if(fam==="move")return type==="Motion Capture"?["Capture Director","Producer"]:["Choreographer","Director"];
     if(fam==="live")return ["Show Director","Producer"];
-    if(fam==="unscripted")return ["Showrunner","Producer"];
+    // Owner 2026-12-05: a documentary has a director, not a showrunner.
+    if(fam==="unscripted")return /^(Reality \/ Docu-Series|Lifestyle \/ Unscripted)$/.test(type)?["Showrunner","Producer"]:["Director","Producer"];
     if(fam==="ad"||fam==="corp")return ["Director","Producer","Creative Director"];
     return ["Director","Producer","Writer"];
   }
@@ -54107,6 +54141,7 @@ const ACG = (()=>{
       const alt=v3Sentences(item.synopsis).find(x=>x.split(/\s+/).length>=4&&x.split(/\s+/).length<=16&&!/^(A|An|Casting|Seeking|We|Our|Hi|Hey)\b/.test(x)&&!/\|/.test(x));
       if(alt)item.tagline=alt;
     }
+    if(item.crew_credits&&typeof crewCreditsFix==="function")item.crew_credits=crewCreditsFix(item.type,item.crew_credits).credits;
     r36HookGate(item,h,res);
     P=listingTextProblems(item,roles);
     item._r36Probs=P.map(p=>p.msg);
