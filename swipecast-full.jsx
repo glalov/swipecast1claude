@@ -53284,7 +53284,7 @@ const ACG = (()=>{
   // Owner: non-union work never pays an inflated number. Day-rate ceilings by
   // kind of job, from the New York board: students ~$150, shorts and web
   // ~$250, indie features and indie series ~$300, ads ~$500; stage ~$500/week.
-  const R27_DAY_CAP=[[/^Student Film$/,150],[/^(Short Film|Experimental Film|Proof of Concept|Pitch Trailer|Sizzle Reel|Music Video|Dance Project|Performance Art|Web Series|Vertical Series|Pilot Presentation)$/,250],[/^(Feature Film|Independent Film|TV Series|Streaming Series|TV Pilot|Limited Series|Miniseries|Documentary|Reality \/ Docu-Series|Lifestyle \/ Unscripted|Hosting \/ Presenter)$/,300],[/^(Podcast \/ Audio Drama|Animation|Video Game|Voiceover|Motion Capture)$/,300],[/./,500]];
+  const R27_DAY_CAP=[[/^Student Film$/,175],[/^(Short Film|Experimental Film|Proof of Concept|Pitch Trailer|Sizzle Reel|Music Video|Dance Project|Performance Art|Web Series|Vertical Series|Pilot Presentation)$/,350],[/^(Feature Film|Independent Film|TV Series|Streaming Series|TV Pilot|Limited Series|Miniseries|Documentary|Reality \/ Docu-Series|Lifestyle \/ Unscripted|Hosting \/ Presenter)$/,450],[/^(Podcast \/ Audio Drama|Animation|Video Game|Voiceover|Motion Capture)$/,300],[/./,500]];
   function r27CapPay(item){
     if(!/^Non-Union$/i.test(String(item.union_status||"")))return;
     const type=String(item.type||""),stage=item._creatorKind==="stage";
@@ -53831,6 +53831,111 @@ const ACG = (()=>{
   function r36Range(a){const m=String(a||"").match(/^(\d+)\s*([-–])\s*(\d+)/);return m?[+m[1],+m[3],m[2]]:null;}
   function r36SetMin(r,min){const g=r36Range(r.age_range);if(!g||g[0]>=min||g[0]<16)return false;const span=Math.max(8,Math.min(15,g[1]-g[0]));r.age_range=`${min}${g[2]}${min+span}`;return true;}
   function r36Pick(pool,key,res){const used=(res&&(res[key]=res[key]||[]))||[];const x=cgShuffle(pool).sort((a,b)=>(used.indexOf(a)>-1)-(used.indexOf(b)>-1))[0];if(res)res[key].unshift(x);return x;}
+  // ── Round 36b (owner 2026-12-05): days, pay and place must fit the project.
+  // A full story never shoots in one day; a lead works every day of a
+  // feature; six lessons are not one day; pay is never below what that kind
+  // of job really pays; a farm story shoots on a farm.
+  const R36_NUMW={one:1,a:1,single:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+  function r36Count(txt,re){const m=String(txt||"").match(re);if(!m)return 0;const w=m[1].toLowerCase();return R36_NUMW[w]||parseInt(w,10)||0;}
+  function r36MinDays(item){
+    const type=String(item.type||"");const syn=`${item.synopsis||""} ${item.tagline||""}`;
+    const eps=r36Count(syn,/\b(two|three|four|five|six|seven|eight|nine|ten|\d+)[- ](episode|part|lesson|video|installment)s?\b/i)||r36Count(syn,/\b(two|three|four|five|six|seven|eight|nine|ten|\d+) short (lessons|episodes|videos)\b/i);
+    const mins=r36Count(syn,/\b(\d+)-minute\b/i);
+    if(/^(Feature Film|Independent Film)$/.test(type))return 12;
+    if(/^(TV Series|Streaming Series|Limited Series|Miniseries)$/.test(type))return Math.max(10,Math.min(24,(eps||6)*2));
+    if(/^TV Pilot$/.test(type))return 5;
+    if(/^Vertical Series$/.test(type))return Math.max(4,Math.min(10,Math.ceil((eps||20)/5)));
+    if(/^Web Series$/.test(type))return Math.max(3,Math.min(10,eps||3));
+    if(/^Hosting \/ Presenter$/.test(type)&&eps)return Math.max(2,Math.min(10,eps));
+    if(/Educational|Training/.test(type)&&eps>2)return Math.min(5,Math.ceil(eps/2));
+    if(/^(Short Film|Student Film)$/.test(type))return mins?Math.max(2,Math.min(6,Math.ceil(mins/4))):2;
+    if(/^(Pilot Presentation|Proof of Concept)$/.test(type))return 2;
+    return 0;
+  }
+  const R36_FLOOR=[[/^Student Film$/,100],[/^Vertical Series$/,250],[/^(Short Film|Experimental Film|Proof of Concept|Pitch Trailer|Sizzle Reel|Music Video|Web Series|Pilot Presentation)$/,150],[/^(Feature Film|Independent Film)$/,175],[/^(TV Series|Streaming Series|TV Pilot|Limited Series|Miniseries)$/,300],[/^(Documentary|Reality \/ Docu-Series|Lifestyle \/ Unscripted)$/,150],[/^Hosting \/ Presenter$/,250],[/^Spec Commercial$/,175],[/Commercial|Ad Campaign|Social Media Ad|Promo|Branded|Print|Modeling|Infomercial|Product Demo|Influencer|UGC|Photo Shoot|Catalog|Fit Model/,300],[/Corporate|Training|Educational|Industrial|Public Service|^Other$|Medical|Role[- ]?Play/,250]];
+  const R36_RURAL={LA:"a ranch outside Ojai (Ventura County)",NYC:"a farm in the Hudson Valley",SF:"a farm in Sonoma County",SD:"a ranch near Ramona",SEA:"a farm in the Skagit Valley",PDX:"a farm in the Willamette Valley"};
+  function r36Fit(item,h,res){
+    const type=String(item.type||"");const roles=item._roles||[];
+    if(item._creatorKind==="stage"||/Theater|Play|Musical|Reading|Table Read/i.test(type))return;
+    // Days.
+    const min=r36MinDays(item);
+    if(min){
+      const lead=roles.filter(r=>/^(Lead|Host|Principal)$/i.test(r.role_type||""));
+      const top=Math.max(0,...roles.map(r=>+r.est_days||0));
+      if(top<min||roles.some(r=>r.est_days==null)){
+        roles.forEach(r=>{const d=+r.est_days||0;
+          if(lead.indexOf(r)>-1)r.est_days=Math.max(d,min);
+          else if(/background/i.test(r.role_type||""))r.est_days=Math.max(d,1);
+          else r.est_days=Math.max(d,Math.ceil(min/2));});
+      }
+      const days=Math.max(...roles.map(r=>+r.est_days||0));
+      if(item.shoot_start&&item.shoot_end){
+        const s=new Date(item.shoot_start+"T12:00:00Z"),e=new Date(item.shoot_end+"T12:00:00Z");
+        const span=Math.round((e-s)/864e5)+1;
+        const need=days<=3?days:Math.ceil(days*7/5);
+        if(span<need){e.setTime(s.getTime()+(need-1)*864e5);item.shoot_end=e.toISOString().slice(0,10);}
+      }
+      // A note that says fewer days than the job needs is rewritten.
+      const re=/\b(one|a single|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+((?:shoot(?:ing)?|working|filming|production|consecutive|weekend)\s+)?(days?|Saturdays|Sundays|nights|evenings)\b(?!\s+(?:a|per|each)\s+week)/i;
+      let note=String(item.schedule_note||"");
+      // Five or more days can't all be weekends inside the window.
+      if(days>=5&&/\b(Saturdays?|Sundays?|weekends?)\b/i.test(note)){const ss=v3Sentences(note).filter(x=>!/\b(Saturdays?|Sundays?|weekends?)\b/i.test(x));note=ss.join(" ");}
+      const said=r36Count(note.replace(/a single/i,"one"),re);
+      if(said&&said<days)note=note.replace(re,(m,n,q,noun)=>`${/^[A-Z]/.test(n)?capFirst(v3Words(days)):v3Words(days)} ${q||""}${/^day$/i.test(noun)?"days":noun}`);
+      else if(/^One day\b/i.test(note)&&days>1)note=note.replace(/^One day\b/i,`${capFirst(v3Words(days))} days`);
+      if(!r36Count(note,re)&&days>1)note=`${capFirst(v3Words(days))} shoot days${days>3?", spread over about "+v3Words(Math.max(1,Math.ceil(days/5)))+" week"+(days>5?"s":""):""}. ${note}`;
+      item.schedule_note=note.replace(/\s{2,}/g," ").trim()||null;
+      item._r36Days=days;
+    }
+    // Pay floors (owner: never "too low" for the kind of job).
+    if(/^Non-Union$/i.test(String(item.union_status||""))){
+      const fl=(R36_FLOOR.find(([re])=>re.test(type))||[0,0])[1];
+      const big=/\b(major|global|national|leading|flagship)\b/i.test(String(item.title||""))?1.2:1;
+      if(fl){
+        const map={};let conv=0;
+        const job=/Commercial|Ad|Promo|Branded|Print|Modeling|Infomercial|Product|Influencer|UGC|Photo|Catalog|Corporate|Training|Educational|Industrial|Public Service|^Other$|Medical/i.test(type);
+        const jobDays=item._r36Days||Math.max(1,...roles.map(r=>+r.est_days||0));
+        roles.forEach(r=>{
+          const k=/background/i.test(r.role_type||"")?0.45:/^(Lead|Host|Principal|Models?)$/i.test(r.role_type||"")?1:0.75;
+          const f=Math.round(fl*big*k/25)*25;
+          const x=parseRoleRate(r.pay);
+          // A token stipend is not pay on a job, or on a shoot of three days or more.
+          if(/stipend/i.test(r.pay||"")){
+            const amt=x?x.rate_amount:0,d=+r.est_days||1;
+            if(job||(jobDays>=3&&amt<50*d)){r.pay=`$${f}/day`;if("rate_amount" in r)r.rate_amount=f;if("rate_unit" in r)r.rate_unit="day";conv++;}
+            return;
+          }
+          if(!x||!/\$/.test(r.pay||""))return;
+          if(x.rate_unit==="week"||x.rate_unit==="hour")return;
+          if(x.rate_unit==="flat"&&!/session/i.test(r.pay||"")){
+            const d=Math.max(1,+r.est_days||1),per=x.rate_amount/d;
+            if(per<f){const nv=Math.round(f*d/25)*25;map[x.rate_amount]=nv;r.pay=String(r.pay).replace(/\$\s*[\d,]+/,"$"+nv);if("rate_amount" in r)r.rate_amount=nv;}
+            return;
+          }
+          if(x.rate_amount<f){map[x.rate_amount]=f;r.pay=String(r.pay).replace(/\$\s*[\d,]+/,"$"+f);if("rate_amount" in r)r.rate_amount=f;}
+        });
+        if(conv){
+          const amts=[...new Set(roles.filter(r=>!/background/i.test(r.role_type||"")).map(r=>(parseRoleRate(r.pay)||{}).rate_amount).filter(Boolean))].sort((a,b)=>b-a);
+          const bg=roles.find(r=>/background/i.test(r.role_type||"")&&/\$/.test(r.pay||""));
+          const bgT=bg?` Background gets ${String(bg.pay).match(/\$[\d,]+/)[0]} a day.`:"";
+          const forms=amts.length>1?[`$${amts[0]} a day for the leads, $${amts[amts.length-1]} for the other parts.${bgT}`,`Leads are paid $${amts[0]} a day; supporting parts $${amts[amts.length-1]}.${bgT}`,`Day rates: $${amts[0]} for the leads and $${amts[amts.length-1]} for supporting roles.${bgT}`]
+            :[`$${amts[0]||fl} a day for every part.${bgT}`,`Everyone is paid $${amts[0]||fl} a day.${bgT}`,`A flat $${amts[0]||fl} day rate across the cast.${bgT}`];
+          item.pay=r36Pick(forms,"_r36PayForm",res).replace(/\s{2,}/g," ").trim();
+        }else{
+          const ks=Object.keys(map);
+          if(ks.length&&item.pay)item.pay=String(item.pay).replace(/\$\s*([\d,]+)/g,(m,n)=>{const v=+String(n).replace(/,/g,"");return map[v]?"$"+map[v]:m;});
+        }
+      }
+    }
+    // Place: a farm, orchard or ranch story shoots on one.
+    const syn=String(item.synopsis||"");
+    const rural=syn.match(/\b(orchard|farm|ranch|vineyard|crop|harvest|barn|cornfield|frost)\b/i);
+    if(rural&&item.shoot_location&&!/\b(orchard|farm|ranch|vineyard|barn|valley|county|field|acre|rural)\b/i.test(item.shoot_location)){
+      const loc=String(item.location||"");
+      const key=/Los Angeles/.test(loc)?"LA":/San Francisco|Oakland|Bay Area/.test(loc)?"SF":/San Diego/.test(loc)?"SD":/Seattle/.test(loc)?"SEA":/Portland/.test(loc)?"PDX":"NYC";
+      item.shoot_location=capFirst(R36_RURAL[key]);
+    }
+  }
   function r36Teach(item,h,res){
     const type=String(item.type||"");const fn=V7_FN.test(type);const narr=!fn&&r8Kind(type)==="narr";
     const stage=item._creatorKind==="stage"||/Theater|Play|Musical|Reading|Table Read/i.test(type);
@@ -53885,6 +53990,7 @@ const ACG = (()=>{
         if(keep.length>=2&&keep.length<S.length)item.synopsis=keep.join(" ");
       }
     }
+    r36Fit(item,h,res);
     // 1. Nationwide search for most projects.
     const wide=/Nationwide|US \+ Canada|Worldwide/i.test(String(item.talent_scope||""));
     if(!wide&&!/^Local\b/i.test(String(item.title||""))&&Math.random()<(stage?0.4:0.82)){
