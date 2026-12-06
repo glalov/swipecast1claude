@@ -12751,6 +12751,9 @@ function FaqPage({onNavigate}){
   const [openItem,setOpenItem]=useState(-1);
   const [search,setSearch]=useState("");
   const cat=FAQ_CATEGORIES.find(c=>c.id===activeCat)||FAQ_CATEGORIES[0];
+  // Owner 2026-12-06: on phones the cards stack, so the answers sit far below.
+  // Picking a card glides down to its questions so nobody thinks nothing happened.
+  const faqToAnswers=()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;const calm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById("faq-answers");if(el)el.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});}));}catch(_){}};
   // If searching, flatten across all categories with a simple substring match
   const matches=search.trim().length>1
     ? FAQ_CATEGORIES.flatMap(c=>c.items.filter(it=>(it.q+" "+it.a).toLowerCase().includes(search.toLowerCase())).map(it=>({...it,_cat:c.label})))
@@ -12788,7 +12791,7 @@ function FaqPage({onNavigate}){
       <>
         {/* Category cards */}
         <div className="grid-3" style={{maxWidth:1100,margin:"0 auto 40px"}}>
-          {FAQ_CATEGORIES.map(c=><div key={c.id} className="card" style={{cursor:"pointer",padding:22,borderColor:activeCat===c.id?"var(--acc)":"var(--bdr)",background:activeCat===c.id?"var(--s1)":"var(--s1)",transition:"border-color .2s, transform .2s",transform:activeCat===c.id?"translateY(-2px)":"none"}} onClick={()=>{setActiveCat(c.id);setOpenItem(-1);}}>
+          {FAQ_CATEGORIES.map(c=><div key={c.id} className="card" style={{cursor:"pointer",padding:22,borderColor:activeCat===c.id?"var(--acc)":"var(--bdr)",background:activeCat===c.id?"var(--s1)":"var(--s1)",transition:"border-color .2s, transform .2s",transform:activeCat===c.id?"translateY(-2px)":"none"}} onClick={()=>{setActiveCat(c.id);setOpenItem(-1);faqToAnswers();}}>
             <div style={{marginBottom:10}}><Ico n={c.icon} s={24}/></div>
             <h3 style={{fontSize:16,fontWeight:700,marginBottom:6}}>{c.label}</h3>
             <p style={{color:"var(--t2)",fontSize:13,lineHeight:1.55,marginBottom:10}}>{c.blurb}</p>
@@ -12796,7 +12799,7 @@ function FaqPage({onNavigate}){
           </div>)}
         </div>
         {/* Active category Q&A */}
-        <div style={{maxWidth:760,margin:"0 auto"}}>
+        <div id="faq-answers" style={{maxWidth:760,margin:"0 auto",scrollMarginTop:"calc(var(--site-top-h,65px) + 16px)"}}>
           <h2 style={{fontSize:24,fontWeight:800,letterSpacing:"-0.6px",marginBottom:16,display:"flex",alignItems:"center",gap:10}}><Ico n={cat.icon} s={24}/>{cat.label}</h2>
           <div className="faq-lines">
             {cat.items.map((it,i)=><div key={cat.id+"-"+i} className="faq-row" onClick={()=>setOpenItem(openItem===i?-1:i)}>
