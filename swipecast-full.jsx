@@ -50976,7 +50976,7 @@ const ACG = (()=>{
       question:()=>{return null;const q=low?"hold a scene with almost no lines":skill?`do real ${skill}`:/comedy/.test(G)?"be funny without winking at the audience":null;
         return q?[`Can you ${q}?`,`Can you ${q}? Then this is yours to read for.`,`Question for you: can you ${q}?`]:null;},
       detail:()=>{const d=sk.filter(z=>z.split(/\s+/).length<=9&&z.split(/\s+/).length>=5).sort((a,b)=>a.length-b.length)[0];return d?[`__DETAIL__${d}`]:null;},
-      tone:()=>/comedy/.test(G)?[`It's a comedy, but ${F} doesn't know that.`,`${F} is played for laughs, never for winks.`,`Funny because ${F} means it.`]:/thriller|crime|horror|mystery/.test(G)?[`Tense and quiet; ${F} never shouts.`,`With ${F}, the fear stays below the lines.`,`${F} is scared the whole time and hides it well.`,`Menace without volume from ${F}.`]:/romantic/.test(G)?[`Warm, with real affection in how ${F} is played.`,`${F} is tender, never sappy.`]:/drama|family|period/.test(G)?[`Grounded and real; ${F} does nothing big.`,`Small and honest: ${F} is never showy.`,`Nothing big is asked of ${F}; the camera finds it.`,`Play ${F} low. The story does the work.`,`${F} shouldn't look like acting.`,`Keep ${F} quiet and let the scenes land.`,`No speeches, no tears on cue, just ${F} getting through the day.`]:[`Play it straight: ${F} believes every word.`,`${F} works best underplayed.`,`Don't push ${F}; the situation is enough.`],
+      tone:()=>/comedy/.test(G)?[`It's a comedy, but ${F} doesn't know that.`,`${F} is played for laughs, never for winks.`,`Funny because ${F} means it.`]:/thriller|crime|horror|mystery/.test(G)?[`Tense and quiet; ${F} never shouts.`,`With ${F}, the fear stays below the lines.`,`${F} is scared the whole time and hides it well.`,`Menace without volume from ${F}.`]:/romantic/.test(G)?[`Warm, with real affection in how ${F} is played.`,`${F} is tender, never sappy.`]:/drama|family|period/.test(G)?[`Small and honest: ${F} is never showy.`,`Nothing big is asked of ${F}; the camera finds it.`,`Play ${F} low. The story does the work.`,`${F} shouldn't look like acting.`,`Keep ${F} quiet and let the scenes land.`,`No speeches, no tears on cue, just ${F} getting through the day.`]:[`Play it straight: ${F} believes every word.`,`${F} works best underplayed.`,`Don't push ${F}; the situation is enough.`],
       hard:()=>{const x=low?"saying very little and still holding the scene":lead&&days>=5?`staying fresh across ${units(days)}`:skill?`doing real ${skill}`:/comedy/.test(G)?"being funny while taking it seriously":null;
         return x?[`The hard part is ${x}.`,`What's tricky: ${x}.`,`The challenge for ${F} is ${x}.`]:null;},
       physical:()=>skill&&/boxing|swimming|dance|climbing|skating|horse riding|stunt|driving/.test(skill)?[`Physically demanding: real ${skill}.`,`${F} needs to be fit enough for real ${skill}.`,`There's real ${skill} in this part.`]:null,
@@ -51215,7 +51215,7 @@ const ACG = (()=>{
               const det=ln.slice(10).replace(/[.!?]+$/,"");
               const rest=sk.filter(z=>z.indexOf(det)<0);
               const idc=idn.replace(/\.$/,"");
-              parts=place==="before"?[`${idc}: ${v5LowerFirst(det)}.`].concat(rest):[idn].concat(rest,[`One detail: ${v5LowerFirst(det)}.`]);
+              parts=place==="before"?[`${idc}: ${v5LowerFirst(det)}.`].concat(rest):[idn].concat(rest,[`${capFirst(det)}.`]);
             }else if(place==="middle"){if(sk.length<2||sk[0].split(/\s+/).length<7||sk[1].split(/\s+/).length<7||/^(Might|Maybe|And|But|So|Or|Then|Still|Every one|Mostly|Not|Never|Almost|Twice|Once)\b/.test(sk[1]))continue;parts=[idn,sk[0],ln].concat(sk.slice(1));}
             else parts=place==="before"?[idn,ln].concat(sk):[idn].concat(sk,[ln]);
             const text=parts.filter(Boolean).join(" ").replace(/\s{2,}/g," ").trim();
@@ -52767,6 +52767,7 @@ const ACG = (()=>{
     r29NoQuestions(item);
     try{r30SubVary(item,h,res);r30PhraseGate(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r30 '+e);}
     try{r35Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r35 '+e);}
+    try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
@@ -53499,13 +53500,15 @@ const ACG = (()=>{
   // ── Round 33 (2026-11-22): owner — non-union work mostly does not pay a day
   // rate. It offers nothing, a small stipend, deferred pay, or copy / credit /
   // meals / footage. And most creators don't spell out their story. ──────────
+  // Round 36 (owner 2026-12-05): most projects must be PAID now. Unpaid,
+  // deferred and "not specified" are the exception, not the rule.
   const R33_TIERS={
-    student:{unpaid:0.62,stipend:0.18,low:0.12,deferred:0,ns:0.08},
-    short:{unpaid:0.45,deferred:0.12,stipend:0.15,low:0.22,ns:0.06},
-    feature:{unpaid:0.28,deferred:0.17,stipend:0.1,low:0.35,ns:0.1},
-    stage:{unpaid:0.45,stipend:0.35,low:0.15,ns:0.05},
-    audio:{unpaid:0.3,stipend:0.2,low:0.4,ns:0.1},
-    ad:{unpaid:0.12,stipend:0.1,low:0.48,mid:0.25,ns:0.05}
+    student:{unpaid:0.2,stipend:0.25,low:0.5,ns:0.05},
+    short:{unpaid:0.1,deferred:0.04,stipend:0.14,low:0.57,mid:0.15},
+    feature:{unpaid:0.05,deferred:0.05,stipend:0.05,low:0.55,mid:0.3},
+    stage:{unpaid:0.12,stipend:0.3,low:0.53,ns:0.05},
+    audio:{unpaid:0.08,stipend:0.12,low:0.6,mid:0.2},
+    ad:{unpaid:0.03,stipend:0.05,low:0.5,mid:0.42}
   };
   const R33_LOW={student:[50,100],short:[50,150],feature:[75,200],stage:[100,250],audio:[75,200],ad:[100,250]};
   function r33PayTier(item,h,res){
@@ -53795,6 +53798,122 @@ const ACG = (()=>{
       item.tagline=tag;
       if(res){(res._r35Tags=res._r35Tags||[]).unshift(r35TagKey(tag));res.tags&&res.tags.add(clean(tag));}
       try{const ls=JSON.parse(localStorage.getItem(R35_LS)||"[]");ls.unshift(r35TagKey(tag));localStorage.setItem(R35_LS,JSON.stringify(ls.slice(0,40)));}catch(e){}
+    }
+  }
+  // ── Round 36 (owner 2026-12-05) ──────────────────────────────────────────
+  // The last word on every draft, after everything else has written:
+  // 1. Most projects search NATIONWIDE (Google campaign); first round self-tape.
+  // 2. No stock lines ("One detail:", "Grounded and real", "does nothing big").
+  // 3. Ages fit the story: "half his life", "long married", "for years",
+  //    "failed actor" never sit on a 20-something; spouses are close in age;
+  //    an age written in the text matches the age range.
+  // 4. No two parts with the same name.
+  // 5. A relative or helper the summary names is cast, or that sentence goes
+  //    (never one of the first two).
+  // 6. Some titles are a detail from one scene (like a ride the characters
+  //    take once) or a symbol, not a summary of the plot.
+  // 7. Narrative work never says "confirmed with the client".
+  const R36_STRONG=/\b(half (his|her|their) li(fe|ves)|long[- ]married|married (for )?(\w+ )?(years|decades)|decades|retired|retiree|widow(er|ed)?|grown (kids|children|sons?|daughters?)|grandkids|grandchildren|(twenty|thirty|forty|\d\d) years|since the (\d0s|seventies|eighties|nineties))\b/i;
+  const R36_WEAK=/\b(for years|for a long time|has always been|(ten|fifteen) years|veteran)\b/i;
+  const R36_FORMER=/\b(failed|washed[- ]up|former|once[- ]famous|ex-|one-time|faded)\s?(child )?(actor|actress|singer|athlete|cop|boxer|star|player|pro|dancer|musician|tour guide|guide)\b/i;
+  const R36_OTHER=/\b(his|her|their)\s+(father|mother|dad|mom|husband|wife|son|daughter|boss|brother|sister|grand\w+|parents?|uncle|aunt|neighbor|landlord)\b/i;
+  const R36_KIN={wife:/wife|spouse/,husband:/husband|spouse/,daughter:/daughter|girl|kid|child/,son:/\bson\b|boy|kid|child/,kid:/kid|child|son|daughter|boy|girl/,mother:/mother|mom|parent/,mom:/mother|mom|parent/,father:/father|dad|parent/,dad:/father|dad|parent/,sister:/sister|sibling/,brother:/brother|sibling/,grandmother:/grand/,grandfather:/grand/,assistant:/assistant/,fiance:/fianc/,boyfriend:/boyfriend|partner/,girlfriend:/girlfriend|partner/};
+  const R36_KIN_RE=/\b(his|her|their|a|the)\s+(kid\s+)?(wife|husband|daughter|son|kid|mother|mom|father|dad|sister|brother|grandmother|grandfather|assistant|fianc[ée]e?|boyfriend|girlfriend)\b/gi;
+  const R36_DETAIL=["rollercoaster","roller coaster","ferris wheel","carousel","lighthouse","kettle","jukebox","typewriter","porch light","weathervane","snow globe","pay phone","switchboard","water tower","drive-in","bowling alley","ice rink","pool table","slot machine","vending machine","tollbooth","night bus","ferry","freight train","fire escape","boathouse","greenhouse","orchard","quarry","levee","boardwalk","motel sign","neon sign","billboard","marquee","phone booth","bell tower","clock tower","foghorn","smudge pots","sparklers","fireworks","paper lanterns","wedding cake","casserole","cassette","mixtape","polaroid","postcard","love letter","spare key","dog tags","locket","wristwatch","pocketknife","red coat","raincoat","porch swing","hammock","station wagon","tow truck","ice cream truck","school bus","scoreboard","stopwatch","trophy","tackle box","aquarium","birdcage","beehive","scarecrow","snowplow","space heater","ceiling fan","pilot light","fuse box","answering machine","walkie-talkie","flashlight","matchbook","seashell","sandcastle","kite","swing set","trampoline","diving board","laundromat","car wash","diner booth","buzzer","intercom","dumbwaiter","metronome","music box","pinball machine","photo booth","tilt-a-whirl","bumper cars","zamboni","popcorn machine","radio tower"];
+  const R36_SYM_A=["Borrowed","Paper","Glass","Salt","Quiet","Late","Second","Small","Low","Cold","Slow","Thin","Spare","Still","Far","Hollow","Bright","Soft","Last","Plain","Kind","Short"];
+  const R36_SYM_N=["Light","Hours","Weather","Water","Rooms","Hands","Fires","Season","Ground","Ceiling","Winter","Harbor","Teeth","Country","Tide","Signal","Bones","Wake","Field","Static","Distance","Company","Hymn","Orbit","Ledger","Fever","Thaw"];
+  const R36_SYM_PH=["What the River Keeps","All the Lights On","The Long Way Down","Before the Thaw","Nobody's Weather","A Good Day for It","The Kind Ones","Every Other Sunday","Somewhere Warm","The Last Clean Shirt","Even the Dogs","High Water Mark","Lights Left On","The Easy Part","After the Rain Dance","Two Coats of Paint","The Quiet Car","Low Ceilings","Spare Room","Glass Half"];
+  const R36_KID_FILL=["A real kid, not a polished one.","Comfortable around a small crew.","Should be able to take simple direction.","Natural on camera; no experience needed."];
+  const R36_ADULT_FILL=["Natural, unforced delivery.","Takes direction well and keeps it simple.","Comfortable improvising inside a scene.","Listens on camera as well as talks."];
+  const R36_TAPE=["First round is by self-tape.","First auditions are self-tapes.","Self-tapes are welcome for the first round.","We start with self-tapes, so you can audition from anywhere."];
+  const R36_TRAVEL=["Out-of-town actors are welcome to submit.","Actors from outside the area are welcome.","Open to actors from anywhere in the US."];
+  const R36_PAY_NARR=["Pay is set when the offer goes out.","The rate comes with the offer.","Pay is agreed with each actor at offer."];
+  function r36Range(a){const m=String(a||"").match(/^(\d+)\s*([-–])\s*(\d+)/);return m?[+m[1],+m[3],m[2]]:null;}
+  function r36SetMin(r,min){const g=r36Range(r.age_range);if(!g||g[0]>=min||g[0]<16)return false;const span=Math.max(8,Math.min(15,g[1]-g[0]));r.age_range=`${min}${g[2]}${min+span}`;return true;}
+  function r36Pick(pool,key,res){const used=(res&&(res[key]=res[key]||[]))||[];const x=cgShuffle(pool).sort((a,b)=>(used.indexOf(a)>-1)-(used.indexOf(b)>-1))[0];if(res)res[key].unshift(x);return x;}
+  function r36Teach(item,h,res){
+    const type=String(item.type||"");const fn=V7_FN.test(type);const narr=!fn&&r8Kind(type)==="narr";
+    const stage=item._creatorKind==="stage"||/Theater|Play|Musical|Reading|Table Read/i.test(type);
+    let roles=item._roles||[];
+    // 4. Same part twice: keep the first.
+    {const seen=new Set();for(let i=0;i<roles.length;i++){const k=clean(roles[i].name);if(k&&seen.has(k)){roles.splice(i,1);i--;}else seen.add(k);}}
+    // 2. Stock lines out, everywhere.
+    const scrub=t=>{let x=String(t||"");x=x.replace(/\bOne detail:\s*([a-z])/g,(m,c)=>c.toUpperCase()).replace(/\bOne detail:\s*/g,"")
+      .replace(/\bGrounded and real[;,:]\s*/gi,"").replace(/\s*\b(the [a-z]+|[A-Z][a-z]+) does nothing big\.?/g,"")
+      .replace(/,\s*with\s*(?=$|[.;])/g,".").replace(/\s{2,}/g," ").replace(/\.\s*\./g,".").trim();
+      return x?capFirst(x):x;};
+    item.synopsis=scrub(item.synopsis);item.tagline=scrub(item.tagline);
+    roles.forEach(r=>{
+      let d=scrub(r.description);
+      // 3c. An age written in the text matches the range.
+      const g=r36Range(r.age_range);
+      if(g)d=d.replace(/\b(Ages?|Aged)\s+(\d+)\s*[-–]\s*(\d+)/g,(m,w)=>`${w} ${g[0]}${g[2]}${g[1]}`);
+      if(/^(Ages?|Aged)\s+\d+\s*[-–]\s*\d+[.,]?\s*$/.test(d)||d.split(/\s+/).length<4){
+        const kid=g&&g[0]<16;const slot=String(r._slot||"").trim();
+        d=[slot&&d.split(/\s+/).length<4?capFirst(slot.replace(/^(a|an)\s+/i,"the "))+".":d,r36Pick(kid?R36_KID_FILL:R36_ADULT_FILL,"_r36Fill",res)].filter(Boolean).join(" ");
+      }
+      r.description=d;
+    });
+    // 3a/b. Ages against the story.
+    const story=v3Sentences(`${item.tagline||""} ${item.synopsis||""}`);
+    roles.forEach(r=>{
+      if(/background/i.test(r.role_type||""))return;
+      const first=String(r.name||"").split(/\s+/)[0];const head=String(r._slot||"").trim().split(/\s+/).slice(-1)[0]||"";
+      const own=v3Sentences(r.description).filter(x=>!R36_OTHER.test(x));
+      const about=story.filter(x=>(first.length>2&&new RegExp(`\\b${first.replace(/[^A-Za-z]/g,"")}\\b`).test(x))||(head.length>2&&new RegExp(`\\bthe ${head.replace(/[^A-Za-z-]/g,"")}\\b`,"i").test(x)));
+      const t=own.concat(about).join(" ");
+      if(R36_STRONG.test(t))r36SetMin(r,38);
+      else if(R36_FORMER.test(t))r36SetMin(r,30);
+      else if(R36_WEAK.test(t))r36SetMin(r,30);
+    });
+    // Spouses stay close in age to the part they're married to.
+    const lead=roles.find(r=>/^Lead$/i.test(r.role_type||""));
+    roles.forEach(r=>{
+      if(!lead||r===lead||!/\b(wife|husband|spouse)\b/i.test(`${r.name||""} ${r._slot||""}`))return;
+      const a=r36Range(lead.age_range),b=r36Range(r.age_range);if(!a||!b)return;
+      if(a[0]-b[0]>10)r36SetMin(r,a[0]-6);else if(b[0]-a[0]>10)r36SetMin(lead,b[0]-6);
+    });
+    // 5. Everyone the summary names is cast.
+    if(narr){
+      const castTxt=roles.map(r=>`${r.name||""} ${r._slot||""} ${v3Sentences(r.description)[0]||""}`).join(" ").toLowerCase();
+      const S=v3Sentences(item.synopsis);
+      if(S.length>3){
+        const keep=S.filter((x,i)=>{
+          if(i<2)return true;
+          let bad=false;String(x).replace(R36_KIN_RE,(m,a,k,noun)=>{const n=noun.toLowerCase().replace(/[ée]+$/,"").replace(/fianc.*/,"fiance");const re=R36_KIN[n];if(re&&!re.test(castTxt)&&!/\b(late|dead|missing|absent|former)\s*$/i.test(x.slice(0,x.indexOf(m)+a.length+1)))bad=true;return m;});
+          return !bad;});
+        if(keep.length>=2&&keep.length<S.length)item.synopsis=keep.join(" ");
+      }
+    }
+    // 1. Nationwide search for most projects.
+    const wide=/Nationwide|US \+ Canada|Worldwide/i.test(String(item.talent_scope||""));
+    if(!wide&&!/^Local\b/i.test(String(item.title||""))&&Math.random()<(stage?0.4:0.82)){
+      item.talent_scope="United States — Nationwide";
+      const LOC=/\b(local hire|local talent|locals? only|local to|hiring locally|commuting distance|driving distance|-area talent only|no travel|travel and lodging aren't|get yourself to|must live in|based in the area|live nearby)\b/i;
+      const strip=t=>{if(!t)return t;const ss=v3Sentences(t).filter(x=>!LOC.test(x)&&!R22_LOCALNOTE.test(x));return ss.join(" ")||null;};
+      item.schedule_note=strip(item.schedule_note);item.submission_requirements=strip(item.submission_requirements)||item.submission_requirements;
+      if(!/self[- ]?tape|tape/i.test(String(item.submission_requirements||"")))item.submission_requirements=`${String(item.submission_requirements||"").trim()} ${r36Pick(R36_TAPE,"_r36Tape",res)}`.trim();
+      if(stage)item.schedule_note=`${String(item.schedule_note||"").trim()} ${r36Pick(R36_TRAVEL,"_r36Trav",res)}`.trim();
+    }
+    // 7. Client talk belongs to commercial work only.
+    if(!fn&&/\bclient\b/i.test(String(item.pay||"")))item.pay=r36Pick(R36_PAY_NARR,"_r36Pay",res);
+    // Title: the same format word twice ("Science Series Educational Series").
+    item.title=String(item.title||"").replace(/\b(Series|Video|Film|Short|Spot|Campaign|Promo)\s+(?=(?:[\w-]+\s+){0,3}\1\b)/,"");
+    // 6. Symbolic / one-scene titles on some stories.
+    const bare=item._r8Bare;
+    if(narr&&bare&&String(item.title).indexOf(bare)>-1&&!/untitled|title (tba|to come)/i.test(item.title)&&Math.random()<0.3){
+      const low=` ${clean(item.synopsis)} `;
+      const det=cgShuffle(R36_DETAIL).find(w=>low.indexOf(` ${clean(w)} `)>-1&&clean(bare).indexOf(clean(w))<0);
+      const tries=[];
+      if(det)tries.push(titleCase(det),`The ${titleCase(det)}`);
+      for(let i=0;i<8;i++)tries.push(Math.random()<0.55?`${pick(R36_SYM_A)} ${pick(R36_SYM_N)}`:pick(R36_SYM_PH));
+      const nb=tries.find(t=>{const nt=item.title.split(bare).join(t);return clean(t)!==clean(bare)&&r8Fresh(nt,h,res);});
+      if(nb){
+        item.title=item.title.split(bare).join(nb);
+        item.synopsis=String(item.synopsis||"").split(bare).join(nb);item.tagline=String(item.tagline||"").split(bare).join(nb);
+        item._r8Bare=nb;item._r36Sym=det&&nb.indexOf(titleCase(det))>-1?"detail":"symbol";
+        if(res&&res.titles)res.titles.add(clean(item.title));
+      }
     }
   }
   function r26Voice(item,h,res){
