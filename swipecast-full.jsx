@@ -7974,7 +7974,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-card h5{margin:0 0 6px;font-size:15px;font-weight:800;}
 .agd-card p{margin:0;font-size:13.5px;line-height:1.68;color:var(--t2);}
 .agd-card .ic{width:33px;height:33px;border-radius:9px;background:var(--s2);color:var(--amber-dk);display:grid;place-items:center;margin-bottom:11px;font-size:15px;}
-.agd-final{border-radius:20px;padding:clamp(30px,4vw,48px) clamp(20px,4vw,40px);text-align:center;background:radial-gradient(700px 300px at 50% 0,rgba(232,144,42,.14),transparent),var(--s1);border:1px solid rgba(232,144,42,.4);}
+.agd-final{text-align:center;padding:clamp(40px,5vw,56px) 0 clamp(8px,2vw,16px);border-top:1px solid var(--bdr);}/* owner 2026-12-06: no card; a hairline and a quiet label close the page (like the FAQ page's editorial close) */.agd-final::before{content:'Premium';display:block;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#1A1A2E;margin-bottom:14px;}
 .agd-final p{font-size:15px;line-height:1.7;color:var(--t2);max-width:580px;margin:0 auto 22px;}
 .agd-guarantee{font-size:12px;color:var(--t3);margin-top:14px;}
 .agd-coasts{font-size:13.5px;line-height:1.7;color:var(--t2);max-width:520px;margin:20px 0 0;padding-left:13px;border-left:2px solid rgba(232,144,42,.45);}
