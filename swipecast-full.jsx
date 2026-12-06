@@ -2716,6 +2716,29 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
 @media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
 @media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}}
+/* Agencies Directory page (2026-12-06 rework), scoped to .agdx so the Casting Directory page that shares agd-* is untouched. */
+.agdx .agdx-label{color:var(--amber-dk);margin-bottom:16px;}
+.agdx .agd-h1{font-weight:500;letter-spacing:-1.2px;line-height:1.07;}
+.agdx .agd-lede{margin:18px 0 26px;max-width:500px;}
+.agdx-coast{font-size:13.5px;line-height:1.6;color:var(--t3);margin:18px 0 0;max-width:480px;}
+.agdx .agd-studios img{filter:grayscale(1) brightness(.4) contrast(1.6);}
+.agdx .agd-studios img[alt^="Marvel"]{filter:grayscale(1) contrast(4);}
+.agdx .agd-studios img[alt^="Warner"]{filter:none;} /* own black-and-white file, logos/warner-mono.svg */
+.agdx .agd-studios img:hover{transform:none;}
+.agdx-head{max-width:760px;margin:0 0 28px;}
+.agdx .agd-h2,.agdx .agd-h1{text-wrap:balance;}
+.agdx-head .agd-sub{margin-bottom:18px;}
+.agdx-fields{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;font-weight:600;color:var(--t2);}
+.agdx-fields span{position:relative;padding-left:14px;}
+.agdx-fields span::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#33826A;}
+.agdx #agd-inside{padding-bottom:0;}
+.agdx .agd-step .n{background:#33826A;}
+.agdx .agd-card .ic{color:#33826A;}
+.agdx .agd-faq{gap:0;max-width:none;border-top:1px solid #D9D0BE;-webkit-font-smoothing:antialiased;}
+.agdx .agd-faq details,.agdx .agd-faq details[open],.agdx .agd-faq details.closing{background:transparent;border:0;border-bottom:1px solid #D9D0BE;border-radius:0;padding:0 4px;}
+.agdx .agd-faq summary{font-size:16px;font-weight:700;padding:20px 0;}
+.agdx .agd-faq .a{max-width:760px;font-size:15px;padding-bottom:22px;}
+.agdx .agd-final p{max-width:560px;margin-left:auto;margin-right:auto;}
 .section-title{font-family:'Source Serif 4',serif;font-weight:700;font-size:38px;letter-spacing:-0.5px;margin-bottom:40px;line-height:1.1;}
 /* Legal hero (Terms + Privacy, 2026-10-22): full-bleed film still, title low so it never sits on a face. */
 .lgl-hero{position:relative;flex:0 0 auto;width:100%;height:clamp(300px,52vw,max(560px,36vw));overflow:hidden;background:#0B0A09;}
@@ -15260,53 +15283,39 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
   const isNarrow=useViewportWidth()<560;
   const go=()=>{if(isPremium)window.dispatchEvent(new CustomEvent(DIR_OPEN_EVENT,{detail:"agd"}));else onNavigate("membership");};
   const cta=isPremium?"Open the directory":"Unlock the directory — $17.99/mo";
-  return(<div className="page">
+  return(<div className="page agdx">
     {isPremium&&<TalentAgencyDirectoryCard isPremium onNavigate={onNavigate} sheetOnly/>}
     <div className="agd-herobg"><div className="agd-wrap">
       <section className="agd-hero"><div className="agd-hero-grid">
         <div>
-          <div className="agd-eyebrow"><span className="d"/>Included with Premium</div>
-          <h1 className="agd-h1">650+ talent agencies and management companies, and how to reach each one.</h1>
+          <div className="section-label agdx-label">Included with Premium</div>
+          <h1 className="agd-h1">650+ talent agencies and managers, and how to reach each one.</h1>
           <div className="agd-cities">
             <span className="agd-city">Los Angeles</span>
             <span className="agd-city">Beverly Hills</span>
             <span className="agd-city">New York</span>
           </div>
-          <p className="agd-coasts">Write to either coast — where you live doesn't decide who you can approach. An actor in New York can mail a Beverly Hills office and an actor in LA can mail a New York one. If a company is interested enough, they arrange it: a paid trip to their office, or a video meeting first.</p>
-          <p className="agd-lede">Talent agencies are the companies that represent actors — the ones who put their clients in front of casting for studio and network productions. For every one: the mailing address of each office, the website, whether they're SAG-AFTRA franchised, how big they are, and how they actually take submissions, whether that's post, email, a web form, or only through a referral.</p>
+          <p className="agd-lede">Office addresses, websites, size, SAG-AFTRA status and how each company takes submissions: by post, email, web form or referral.</p>
           <div className="agd-ctas">
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("agd-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
           </div>
+          <p className="agdx-coast">Write to either coast. An actor in New York can mail a Beverly Hills office, and the other way round.</p>
         </div>
         <div className="agd-fan" ref={fanRef}>
           {AGD_CARDS.map((c,i)=><AgdCard key={c.slug} c={c} k={"k"+(i+1)}/>)}
         </div>
       </div>
-      <div className="agd-map">
-            <svg viewBox="0 0 420 132" role="img" aria-label="Talent agencies in Los Angeles, Beverly Hills and New York">
-              <path className="agd-route" d={AGD_ROUTE}/>
-              <circle className="agd-halo" cx="64" cy="96" r="12" fill="#4F8B7F" opacity=".38"/>
-              <circle cx="64" cy="96" r="6.5" fill="#4F8B7F"/>
-              <circle className="agd-halo b" cx="352" cy="66" r="12" fill="#1A1A2E" opacity=".28"/>
-              <circle cx="352" cy="66" r="6.5" fill="#1A1A2E"/>
-              <circle cx="92" cy="79" r="5.5" fill="#E8902A"/>
-              <path className="agd-plane" d="M13,0 L6.5,1.7 L2,1.7 L-3,9.5 L-5.8,9.5 L-3.6,1.7 L-8.4,1.7 L-11,5.2 L-12.6,5.2 L-11.4,1.5 L-13.6,0 L-11.4,-1.5 L-12.6,-5.2 L-11,-5.2 L-8.4,-1.7 L-3.6,-1.7 L-5.8,-9.5 L-3,-9.5 L2,-1.7 L6.5,-1.7 Z" fill="#1A1A2E" style={{offsetPath:`path('${AGD_ROUTE}')`}}/>
-              <text x="64" y="122" textAnchor="middle" fontFamily="DM Sans" fontSize="10.5" fontWeight="800" fill="#376A60">LOS ANGELES</text>
-              <text x="152" y="112" textAnchor="middle" fontFamily="DM Sans" fontSize="9.5" fontWeight="800" fill="#B96F16">BEVERLY HILLS</text>
-              <path d="M96 84 L 132 106" stroke="#B96F16" strokeWidth="1" opacity=".5"/>
-              <text x="352" y="93" textAnchor="middle" fontFamily="DM Sans" fontSize="10.5" fontWeight="800" fill="#1A1A2E">NEW YORK</text>
-            </svg>
-      </div></section>
+      </section>
     </div></div>
 
     <div className="agd-studios">
       <div className="k">The productions their clients are cast in</div>
       <div className="row">
         {AGD_STUDIOS.map(s=>(
-          <img key={s.f} src={s.f} alt={s.n}
+          <img key={s.f} src={s.f==="/logos/warner.svg"?"/logos/warner-mono.svg":s.f==="/logos/universal.svg"?"/logos/universal-pad.svg":s.f} alt={s.n}
                fetchpriority="high" decoding="async" loading="eager"
-               style={{height:(isNarrow?s.hm:s.h)+"px",aspectRatio:String(s.a)}}/>
+               style={{height:Math.round(isNarrow?s.hm*1.15:s.h*1.3)+"px",aspectRatio:String(s.f==="/logos/universal.svg"?1.967:s.a)}}/>
         ))}
       </div>
     </div>
@@ -15318,21 +15327,13 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
       <div className="agd-stat"><div className="v">LA + NY</div><div className="l">Both coasts</div></div>
     </div></div>
 
-    <div className="agd-wrap"><section className="agd-blk" id="agd-inside"><div className="agd-flow">
-      <div>
+    <div className="agd-wrap"><section className="agd-blk" id="agd-inside">
+      <div className="agdx-head">
         <div className="section-label">What's behind the lock</div>
         <h2 className="agd-h2">Every company, and how to actually approach it.</h2>
-        <p className="agd-sub">A list of names is worthless — you already know the big agencies. What you don't know is which of them will open an envelope from an actor they've never heard of. These are the fields held on all 663.</p>
-        <button className="agd-btn gold" onClick={go}>{cta}</button>
+        <p className="agd-sub">You already know the big names. What you don't know is which of them will open an envelope from an actor they've never heard of. This is what's on file for all 663.</p>
+        <div className="agdx-fields">{AGD_FIELDS.map(([m])=><span key={m}>{m}</span>)}</div>
       </div>
-      <div className="agd-marq"><div className="agd-marq-in">
-        {AGD_FIELDS.concat(AGD_FIELDS).map(([m,s],i)=>(
-          <div key={m+i} className="agd-field" aria-hidden={i>=AGD_FIELDS.length}><div className="m">{m}</div><div className="s">{s}</div></div>
-        ))}
-      </div></div>
-    </div></section></div>
-
-    <div className="agd-wrap"><section className="agd-blk" style={{paddingTop:0}}>
       <div className="agd-table agd-still">
         <div className="agd-row head"><div>Company</div><div>City</div><div>Submissions</div><div>Size</div></div>
         {AGD_SAMPLE.map(([city,sub,size,w,ok],i)=>(
@@ -15396,13 +15397,13 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
         <h2 className="agd-h2">Questions actors ask about agents and managers.</h2>
         <div className="agd-faq">
           {/* The first card starts open (no "Best answer" badge since 2026-11-19, owner); React only sets "open" on mount, so readers can still close it. */}
-          {AGD_FAQ.map(([q,a,badge],i)=><details key={i} open={i===0}><summary><span>{q}</span><FaqIcon/></summary>
+          {AGD_FAQ.map(([q,a,badge],i)=><details key={i} ><summary><span>{q}</span><FaqIcon/></summary>
             <div className="a">{a.split("\n\n").map((para,j)=><p key={j}>{para.split("**").map((t,k)=>k%2?<b key={k}>{t}</b>:t)}</p>)}</div></details>)}
         </div>
       </section>
       <section className="agd-blk" style={{paddingTop:0}}><div className="agd-final">
         <h2 className="agd-h2">{isPremium?"It's all included in your Premium.":"The list opens the moment you upgrade."}</h2>
-        <p>650+ talent agencies and management companies across Los Angeles, Beverly Hills and New York, plus {CASTING_OFFICES.length} active casting offices and all 351 acting schools and film programs, your Actor Business Card, unlimited submissions, Manager Mode and your Slate video.</p>
+        <p>All 650+ agencies and managers, plus {CASTING_OFFICES.length} casting offices, 351 acting schools, your Actor Business Card and unlimited submissions.</p>
         <button className="agd-btn gold" onClick={go}>{isPremium?"Open the directory":"Go Premium — $17.99/mo"}</button>
         {!isPremium&&<div className="agd-guarantee">$129/year if you'd rather pay once</div>}
       </div></section>
