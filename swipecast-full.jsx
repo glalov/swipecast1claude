@@ -54025,6 +54025,62 @@ const ACG = (()=>{
       :[`$${amts[0]}${per} for every part.${bgT}`,`Everyone is paid $${amts[0]}${per}.${bgT}`];
     return `${r36Pick(forms,"_r36PayForm",res)}${keep?" "+keep:""}`.replace(/\s{2,}/g," ").trim();
   }
+  // r36d (owner 2026-12-05): no two listings share a hook. "Follow a teacher
+  // through one rough stretch…" / "Follow a singer through one rough
+  // stretch…" and "Ninety feet down…" / "Ninety seconds later…" were on the
+  // board at the same time. A headline may not reuse a number word, its
+  // opening word, or a striking word from the newest 80 headlines and
+  // opening lines; it is swapped for another line from its own story.
+  const R36_NUMS=/^(three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|\d{2,})$/;
+  const R36_PLAIN=new Set("the a an and but or of in on at to for with from by as is are was were be been his her their its our your my this that these those one two who what when where which while into over after before until then than just only every each some all any no not nobody someone something nothing everyone there here they them she he it we you i me him us out up down off about again still never always first last next new old other another more most much many same own back away even ever also how why very really whole half long little small big night day days week year years home house room door time way life work world people family man woman men women girl boy kid kids mother father son daughter wife husband friend friends town city street car job story film short series feature video spot ad play scene casting shoot shooting cast part parts role roles actor actors brand company show episode".split(" "));
+  const R36_HOOK_LS="acg_r36_hooks_v1";
+  function r36Hooks(t){
+    const w=clean(t).split(" ").filter(Boolean);
+    const first=w.find(x=>!/^(the|a|an)$/.test(x))||"";
+    return {first,num:new Set(w.filter(x=>R36_NUMS.test(x))),rare:new Set(w.filter(x=>x.length>=5&&!R36_PLAIN.has(x)&&!R36_NUMS.test(x)))};
+  }
+  function r36HookHist(h,res){
+    let ls=[];try{ls=JSON.parse(localStorage.getItem(R36_HOOK_LS)||"[]");}catch(e){}
+    return ((res&&res._r36HookTxt)||[]).concat(ls,(h&&h.r36Recent)||[]).slice(0,100).map(t=>{const H=r36Hooks(t);return {first:H.first,all:new Set(clean(t).split(" "))};});
+  }
+  // How many recent listings this line clashes with: a shared number word,
+  // the same opening word, or two striking words shared with one listing.
+  function r36HookScore(t,hist){
+    const H=r36Hooks(t);let sc=0;
+    hist.forEach(o=>{
+      let rare=0;H.rare.forEach(w=>{if(o.all.has(w))rare++;});
+      let num=false;H.num.forEach(w=>{if(o.all.has(w))num=true;});
+      const fw=H.first&&H.first===o.first&&!/^(she|he|they|we|it|his|her|their)$/.test(H.first);
+      if(num||fw||rare>=2)sc++;
+    });
+    return sc;
+  }
+  // A swap must still be a hook from the story: concrete, not a set note.
+  const R36_NOTHOOK=/\b(set|crew|director|cast|casting|shoot|shooting|shot|filmed|script|callbacks?|rehearsals?|roles?|online|runs|budget|lunch|location|takes place|comedy is|tone|calm|we'll|we're|bring yourself|expect|festival|screening|sides|tape|audition|credit|paid|pay|rate|minute|episodes?|series|film|feature|short|spot|ad|video|campaign|commercial|play|production|project)\b/i;
+  const R36_TAGFRAME=/^(Next up for|Shooting (at|in|on)|New .+, friendly crew|'[^']+' \(|The (spot|ad|video|recording|shoot) (centers on|shows)|Synopsis:|Everyone in it is sincere|The (mystery|joke|comedy|tone) is|The wrong choice has to|Voices wanted|We've got (a|an) .+ to make|Now casting|At the center of|The story stays mostly|Real people wanted|Natural on camera|Lights up soon|Be the face|Easygoing|Steady set work|Long days, good people|Behind the scenes of|Get on set with|Step up to the mic|Clear, natural reads|Got a voice)|need the right people|seeks fresh faces|one rough stretch|the heart of our/i;
+  const R36_LOGISTIC=/\b(set|crew|director|casting|callbacks?|rehearsals?|budget|lunch|we'll|we're|expect|festival|screening|sides|audition|credit|paid|pay|rate|runs online|online for)\b/i;
+  function r36HookGate(item,h,res){
+    const hist=r36HookHist(h,res);
+    const cur=String(item.tagline||"").trim();
+    const frame=!cur||R35_FRAME.test(cur)||R36_TAGFRAME.test(cur);
+    let best=cur,bs=frame?99:r36HookScore(cur,hist);
+    if(bs>0){
+      const S=v3Sentences(item.synopsis);
+      const look=strict=>S.forEach((x,i)=>{
+        const n=x.split(/\s+/).length;
+        if(n<5||n>16||/\||^(A|An|Casting|Seeking|We|Our|Hi|Hey|This|It|It's|Set in|Quick|Production|Reenactment|Most|Nobody gives|Now casting)\b/.test(x)||R35_FRAME.test(x)||R36_TAGFRAME.test(x))return;
+        if((strict?R36_NOTHOOK:R36_LOGISTIC).test(x))return;
+        if(r36Hooks(x).rare.size<2)return;
+        const sc=r36HookScore(x,hist);
+        if(sc<bs){best=x;bs=sc;}
+      });
+      look(true);if(best===cur&&frame)look(false);
+      if(best!==cur)item.tagline=best;
+    }
+    const txt=`${item.tagline||""} ${v3Sentences(item.synopsis)[0]||""}`;
+    if(res)(res._r36HookTxt=res._r36HookTxt||[]).unshift(txt);
+    try{const ls=JSON.parse(localStorage.getItem(R36_HOOK_LS)||"[]");ls.unshift(txt);localStorage.setItem(R36_HOOK_LS,JSON.stringify(ls.slice(0,100)));}catch(e){}
+  }
   function r36Check(item,h,res){
     if(typeof listingTextProblems!=="function")return;
     const roles=item._roles||[];
@@ -54047,10 +54103,11 @@ const ACG = (()=>{
     ["title","tagline","synopsis","pay","schedule_note","submission_requirements"].forEach(k=>{if(item[k])item[k]=fix(item[k]);});
     roles.forEach(r=>{if(r.description)r.description=fix(r.description);});
     // A formula tagline ("Be the face of…") gives way to a line from this story.
-    if(/Be the face of|One detail:|Grounded and real|does nothing big/i.test(String(item.tagline||""))){
+    if(R35_FRAME.test(String(item.tagline||""))||/Be the face of|One detail:|Grounded and real|does nothing big|one rough stretch|the heart of our|Real people wanted|seeks fresh faces|Lights up soon|Easygoing, friendly types|Natural on camera|in front of a lens|right look matters/i.test(String(item.tagline||""))){
       const alt=v3Sentences(item.synopsis).find(x=>x.split(/\s+/).length>=4&&x.split(/\s+/).length<=16&&!/^(A|An|Casting|Seeking|We|Our|Hi|Hey)\b/.test(x)&&!/\|/.test(x));
       if(alt)item.tagline=alt;
     }
+    r36HookGate(item,h,res);
     P=listingTextProblems(item,roles);
     item._r36Probs=P.map(p=>p.msg);
     if(res&&P.length)(res._r36Probs=res._r36Probs||[]).push(...P.map(p=>p.key.split(":")[0]));
@@ -56132,6 +56189,8 @@ const ACG = (()=>{
     // skeleton it backs up, so it starts empty and is filled from the board.
     const h={titles:localSet(LS_KEYS.titles),prods:localSet(LS_KEYS.prods),roles:localSet(LS_KEYS.roles),stories:localSet(LS_KEYS.stories),pays:localSet(LS_KEYS.pays),firsts:localSet(LS_KEYS.firsts),lasts:localSet(LS_KEYS.lasts),storyTexts:new Set(),traits:localSet(LS_KEYS.traits),ages:localSet(LS_KEYS.ages),roleCounts:localSet(LS_KEYS.roleCounts),creatorKinds:localSet(LS_KEYS.creatorKinds),tags:localSet(LS_KEYS.tags),lines:localSet(LS_KEYS.lines)};
     v3HistoryInit(h,existing,seenKeys);
+    // r36d: the newest 80 headlines and opening lines, in order, for the hook-word gate.
+    h.r36Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,80).map(c=>`${c.tagline||""} ${String(c.synopsis||"").split(/(?<=[.!?])\s/)[0]||""}`);
     (existing||[]).forEach(c=>{
       addUsed(h.titles,c.title);addUsed(h.prods,c.prod);addUsed(h.prods,c.posted_by_label);addUsed(h.pays,c.pay);addUsed(h.tags,c.tagline);splitLines(c.synopsis).forEach(s=>addUsed(h.lines,s));(c.roles||[]).forEach(r=>{if(r&&r.description)addUsed(h.lines,r.description);});
       if(!h._recent150||h._recent150.has(c))addUsed(h.storyTexts,`${c.title||""} ${c.tagline||""} ${c.synopsis||""}`.slice(0,1200));
