@@ -6706,6 +6706,8 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-stage .fcs-arrow .cs-tri{width:15px;height:17px;}
 .fcs-card-b5{background:#FFFFFF;justify-content:stretch;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .fcs-card-b5 .fcs-b5{height:100%;width:100%;}
+.fcs-card-b5>.b5-ptab{border-top-left-radius:inherit;}
+@media(max-width:760px){.fcs-card-b5.fcs-pick{padding-top:44px;}}
 .fcs-card-b5 .b5-main{align-content:center;}
 .fcs-b5-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .fcs-b5-actions .fcs-count{margin-left:auto;}
@@ -31389,11 +31391,13 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
             else{e.stopPropagation();setIdx(i);}
           };
           return(<div key={sc.id||i}
-            className={`fcs-card fcs-card-v2 fcs-card-b5 ${isCenter?"fcs-card-center":"fcs-card-side"} ${dist>=2?"fcs-card-far":""}`}
+            className={`fcs-card fcs-card-v2 fcs-card-b5 ${castingIsPick(sc)?"fcs-pick":""} ${isCenter?"fcs-card-center":"fcs-card-side"} ${dist>=2?"fcs-card-far":""}`}
             style={{flex:`0 0 ${cardWidth}px`,visibility:visuallyHidden?"hidden":"visible"}}
             onClick={onSlotClick}
             aria-hidden={!isCenter}
             tabIndex={isCenter?0:-1}>
+            {/* Owner 2026-12-05: Picks carry the same quiet navy tab as on Browse. */}
+            {castingIsPick(sc)&&<span className="b5-ptab"><i className="ti ti-star-filled" aria-hidden="true"/>CastSlate Pick</span>}
             {/* Browse card design (owner, 2026-11-16, demo castslate-featured-cards-demo): same .b5-*
                 classes as Browse, minus the story preview (the carousel turns too fast to read it),
                 and roles as rows with a black play triangle instead of Apply buttons, like a
