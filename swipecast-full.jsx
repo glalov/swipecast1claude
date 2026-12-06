@@ -8497,6 +8497,11 @@ details[open]>summary .faq-dl rect{transform:scaleX(1);}
 .cd-panel{position:relative;overflow:hidden;background:linear-gradient(170deg,#1B1714 0%,#100D0B 100%);color:#fff;padding:clamp(32px,3.5vw,46px);display:flex;flex-direction:column;justify-content:center;}
 @media(max-width:820px){.cd-panel{padding:30px 24px;}}
 /* Post a Job review-screen glimpse (owner 2026-11-26, Option E): one straight card, quiet Pass/Shortlist, portrait photo. */
+.cdp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;line-height:1.4;color:var(--t3);margin:0 0 10px;}
+.cdp-crumbs a{color:#33826A;text-decoration:none;}
+.cdp-crumbs a:hover{color:#276551;text-decoration:underline;text-underline-offset:3px;}
+.cdp-crumb-sep{color:#b8afa3;}
+.cg-cast>.cdp-crumbs{padding:16px 24px 0;margin:0;}
 .cdp-rv{position:relative;border:1px solid rgba(243,235,224,.14);border-radius:14px;overflow:hidden;background:#1F1A16;margin:0 0 22px;box-shadow:0 24px 50px -24px rgba(0,0,0,.8);}
 .cdp-rv-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:10.5px;letter-spacing:.08em;color:rgba(243,235,224,.62);border-bottom:1px solid rgba(243,235,224,.1);white-space:nowrap;min-width:0;}
 .cdp-rv-proj{font-weight:700;color:#F3EBE0;letter-spacing:.14em;}
@@ -17403,6 +17408,16 @@ function readApplyResume(){
   try{const d=JSON.parse(localStorage.getItem(APPLY_RESUME_KEY)||"null");
     if(!d||Date.now()-(d.at||0)>APPLY_RESUME_TTL)return null;return d;}catch(_){return null;}
 }
+// Breadcrumb (owner 2026-12-06): Casting Calls › New York › Student Films. Links each
+// casting to its NYC / type landing page; same rules as crumbsFor() in api/casting-og.js.
+function CastingCrumbs({c,onNavigate}){
+  const cr=[["/browse-castings","Casting Calls",null]];
+  if(landingMatches(c,"new-york"))cr.push(["/casting-calls/new-york","New York","new-york"]);
+  const tp=[["student-films","Student Films"],["short-films","Short Films"],["commercials","Commercials"],["tv-and-streaming","TV & Streaming"],["theater","Theater"],["film","Film"]].find(([k])=>landingMatches(c,k));
+  if(tp)cr.push(["/casting-calls/"+tp[0],tp[1],tp[0]]);
+  const go=(e,key)=>{e.preventDefault();if(key==="new-york")openNycLanding(onNavigate);else if(key)openLandingKey(onNavigate,key);else onNavigate&&onNavigate("search");};
+  return <nav className="cdp-crumbs" aria-label="Breadcrumb">{cr.map(([href,lab,key],i)=><React.Fragment key={href}>{i>0&&<span className="cdp-crumb-sep" aria-hidden="true">›</span>}<a href={href} onClick={e=>go(e,key)}>{lab}</a></React.Fragment>)}</nav>;
+}
 function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,myProfile,session,autoApplyRole,onAutoApplyConsumed,inSheet=false,onOpenCasting,backKey,focusRole=null}){
   const t=useT();
   const {lang}=useLanguage();
@@ -18086,6 +18101,7 @@ Free submission used
         </div>
       );
     })()}
+    <CastingCrumbs c={c} onNavigate={onNavigate}/>
     <h1 style={{fontSize:42,fontWeight:800,letterSpacing:-1.5,marginBottom:8,color:"var(--t1)"}}>{c.title}</h1>
     <p style={{color:"var(--t2)",fontSize:17,marginBottom:4}}>{c.tagline}</p>
     {/* Company Details — replaces the old "Produced by {prod}" line, which read
@@ -20671,6 +20687,7 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
     {src&&src.src==="craigslist"&&<div className="cg-from">Coming from Craigslist? This is the casting you clicked. Applying is free.</div>}
     <div className="cg-main">
       <div className="cg-cast">
+        <CastingCrumbs c={casting} onNavigate={onNavigate}/>
         <div className={"cg-hero"+(img?"":" cg-noimg")} style={img?{backgroundImage:`url("${img}")`}:undefined}>
           <div className="cg-ttl">
             <div className="cg-chips">{castingIsPick(casting)&&<PickBadge/>}{casting.type&&<span className="cg-chip">{castingTypeLabel(casting.type)}</span>}{casting.location&&<span className="cg-chip">{casting.location}</span>}</div>
@@ -21311,9 +21328,9 @@ function canonCastingCity(loc){
 // crawler list of the matching live castings. KEEP THE TWO LISTS IN SYNC: same
 // keys, same labels, same match rules, or Google sees one list and people another.
 const LANDING_PAGES={
-  "new-york":{label:"Casting Calls in New York",title:"Casting Calls NYC — Open Auditions in New York City | CastSlate"},
+  "new-york":{label:"Casting Calls in New York",title:"Casting Calls NYC: Open Roles, Updated Daily | CastSlate"},
   "film":{label:"Film Casting Calls",title:"Film Casting Calls — Feature, Indie, Short & Student Films | CastSlate"},
-  "student-films":{label:"Student Film Casting Calls",title:"Student Film Casting Calls & Auditions | CastSlate"},
+  "student-films":{label:"Student Film Casting Calls",title:"Student Film Casting Calls & Auditions — New Every Week | CastSlate"},
   "short-films":{label:"Short Film Casting Calls",title:"Short Film Casting Calls & Auditions | CastSlate"},
   "commercials":{label:"Commercial Casting Calls",title:"Commercial Casting Calls — Ads, Branded & Print | CastSlate"},
   "tv-and-streaming":{label:"TV & Streaming Casting Calls",title:"TV & Streaming Series Casting Calls | CastSlate"},

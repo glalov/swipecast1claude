@@ -20,8 +20,8 @@ const PAGES = {
     desc: "Open casting calls and auditions in New York City for film, TV, theater and commercials, plus a guide to how NYC casting works. Free to join." },
   "film": { label: "Film Casting Calls", title: "Film Casting Calls — Feature, Indie, Short & Student Films | CastSlate",
     desc: "Open casting calls for feature, independent, short, student and experimental films. Browse roles and submit your actor profile free on CastSlate." },
-  "student-films": { label: "Student Film Casting Calls", title: "Student Film Casting Calls & Auditions | CastSlate",
-    desc: "Student film casting calls from film schools and emerging filmmakers. Build your reel and credits — submit your actor profile free on CastSlate." },
+  "student-films": { label: "Student Film Casting Calls", title: "Student Film Casting Calls & Auditions — New Every Week | CastSlate",
+    desc: "Updated daily. Student film casting calls from film students and new filmmakers. Get credits and reel footage. Free to apply." },
   "short-films": { label: "Short Film Casting Calls", title: "Short Film Casting Calls & Auditions | CastSlate",
     desc: "Open casting calls for short films. Find lead, supporting and featured roles and submit your actor profile free on CastSlate." },
   "commercials": { label: "Commercial Casting Calls", title: "Commercial Casting Calls — Ads, Branded & Print | CastSlate",
@@ -164,7 +164,7 @@ function readIndexHtml() {
 async function fetchLive() {
   const now = new Date().toISOString();
   const today = now.slice(0, 10);
-  const url = `${SUPABASE_URL}/rest/v1/castings?select=title,type,location,union_status,tagline,slug,pay` +
+  const url = `${SUPABASE_URL}/rest/v1/castings?select=title,type,location,union_status,tagline,slug,pay,roles(id)` +
     `&published=eq.true&status=eq.open` +
     `&or=(go_live_at.is.null,go_live_at.lte.${now})` +
     `&and=(or(expires_at.is.null,expires_at.gt.${now}),or(deadline.is.null,deadline.gte.${today}))` +
@@ -176,7 +176,20 @@ async function fetchLive() {
 }
 
 function inject(html, key, list, dyn) {
-  const P = PAGES[key] || { label: dyn.label, title: dyn.title, desc: dyn.description };
+  let P = PAGES[key] || { label: dyn.label, title: dyn.title, desc: dyn.description };
+  // Owner 2026-12-06: the NYC title carries the open-role count as a ROUNDED-DOWN
+  // floor (50+, 100+, 150+…). Google keeps its own copy of a title for weeks (it
+  // showed "199 casting calls posted" long after that line was gone), so the
+  // number must stay true even when Google's copy is old. Below 50: no number.
+  if (key === "new-york") {
+    const roleN = list.reduce((n, c) => n + (Array.isArray(c.roles) ? c.roles.length : 0), 0);
+    const floor = Math.floor(roleN / 50) * 50;
+    P = floor >= 50
+      ? { ...P, title: `Casting Calls NYC: ${floor}+ Open Roles, Updated Daily | CastSlate`,
+          desc: `${floor}+ open roles across New York City casting calls: student films, indie features, TV, theater and paid commercials. New castings every week. Free to apply.` }
+      : { ...P, title: "Casting Calls NYC: Open Auditions, Updated Daily | CastSlate",
+          desc: "Open roles across New York City casting calls: student films, indie features, TV, theater and paid commercials. New castings every week. Free to apply." };
+  }
   const url = `${ORIGIN}/casting-calls/${key}`;
   const T = esc(P.title), D = esc(P.desc), U = esc(url);
   let out = html

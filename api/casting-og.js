@@ -101,6 +101,27 @@ function fmtDate(d) {
   return t.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
+// Breadcrumb (owner 2026-12-06): Casting Calls › New York › Student Films. Every
+// NYC casting links to the one NYC landing page (and its type page), and Google
+// shows the path instead of the bare URL. Same match rules as api/landing.js.
+let LANDING = null;
+try { LANDING = require("./landing.js"); } catch (_) {}
+const CRUMB_TYPES = [["student-films", "Student Films"], ["short-films", "Short Films"], ["commercials", "Commercials"], ["tv-and-streaming", "TV & Streaming"], ["theater", "Theater"], ["film", "Film"]];
+function crumbsFor(c) {
+  const out = [{ name: "Casting Calls", url: `${ORIGIN}/browse-castings` }];
+  if (!LANDING || !LANDING.matches) return out;
+  if (LANDING.matches(c, "new-york")) out.push({ name: "New York", url: `${ORIGIN}/casting-calls/new-york` });
+  const t = CRUMB_TYPES.find(([k]) => LANDING.matches(c, k));
+  if (t) out.push({ name: t[1], url: `${ORIGIN}/casting-calls/${t[0]}` });
+  return out;
+}
+function breadcrumbLd(c, slug) {
+  const items = crumbsFor(c).concat([{ name: String(c.title || "Casting call"), url: `${ORIGIN}/casting/${encodeURIComponent(slug)}` }]);
+  const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, item: x.url })) };
+  return `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
+}
+
 // SEO text block (2026-09-30). The app is client-rendered, so the HTML crawlers
 // first receive had ~150 characters of text. This puts the casting's real
 // content (the same things the page shows — no company/producer names) into a
@@ -127,6 +148,7 @@ function buildSeoBlock(c, roles, slug) {
     .join("");
   return `<div id="cs-seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0;white-space:normal">
 <article>
+<nav>${crumbsFor(c).map((x) => `<a href="${x.url}">${e(x.name)}</a>`).join(" › ")}</nav>
 <h1>${e(c.title)}${c.type ? ` (${e(c.type)})` : ""} — Casting Call</h1>
 ${c.tagline ? `<p>${e(c.tagline)}</p>` : ""}
 <ul>${facts.map((f) => `<li>${e(f)}</li>`).join("")}</ul>
@@ -362,6 +384,7 @@ module.exports = async (req, res) => {
         const block = buildSeoBlock(casting, roles, slug);
         const job = expired ? "" : jobPostingLd(casting, roles, slug);
         if (job) finalHtml = finalHtml.replace("</head>", `  ${job}\n</head>`);
+        try { finalHtml = finalHtml.replace("</head>", `  ${breadcrumbLd(casting, slug)}\n</head>`); } catch (_) {}
         // Right after the empty #root, never inside it (see buildSeoBlock).
         // Drop the shell's generic page block first (h1 + p, no nested divs).
         finalHtml = finalHtml.replace(/\s*<div id="cs-seo"[^>]*><h1>[\s\S]*?<\/p><\/div>/, "");
