@@ -2683,6 +2683,39 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
    the column reads misaligned. Beats .page-wide on specificity, not order. */
 .page.page-browse{max-width:1140px;} /* cards 1060px max (owner, 2026-11-01; was 1100 → 1020px cards) */
 .section-label{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--acc);margin-bottom:12px;}
+/* TapeLink page (2026-12-06 redesign): navy + sage only, plain labels, Fraunces headings, no glows. */
+.tl-page .tl-wrap{max-width:1080px;margin:0 auto;}
+.tl-hero{background:#1A1A2E;color:#fff;padding:clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,84px);}
+.tl-page .tl-gold{color:#E8C27E;}
+.tl-page .tl-btn{height:44px;padding:0 24px;border-radius:10px;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:none;}
+.tl-page .tl-btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .2s,background .2s;}
+.tl-page .tl-btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.06);}
+.tl-sec{padding:clamp(56px,8vw,88px) clamp(16px,5vw,40px) 0;}
+.tl-sec-tight{padding-top:clamp(40px,6vw,64px);}
+.tl-sec:last-of-type{padding-bottom:clamp(48px,7vw,72px);}
+.tl-head{text-align:center;max-width:640px;margin:0 auto 40px;}
+.tl-page .tl-h2{font-size:clamp(26px,3.4vw,40px);line-height:1.1;letter-spacing:-.8px;margin:0;}
+.tl-lead{color:var(--t2);font-size:16px;line-height:1.65;margin:14px 0 0;}
+.tl-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;}
+.tl-step{border-top:1px solid var(--bdr);padding-top:20px;min-width:0;}
+.tl-num{font-family:'Fraunces',serif;font-weight:500;font-size:28px;color:#33826A;line-height:1;margin-bottom:14px;}
+.tl-step h3{font-family:'DM Sans',sans-serif;font-weight:700;font-size:16px;line-height:1.35;margin:0 0 8px;color:var(--t1);}
+.tl-step p{color:var(--t2);font-size:14px;line-height:1.6;margin:0;}
+.tl-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.tl-card{background:#fff;border:1px solid var(--bdr);border-radius:16px;padding:clamp(24px,3vw,34px);min-width:0;}
+.tl-page .tl-h3{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(21px,2.4vw,26px);line-height:1.2;letter-spacing:-.3px;margin:0 0 16px;color:var(--t1);}
+.tl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.tl-list li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.45;color:var(--t1);}
+.tl-chk{color:#33826A;flex-shrink:0;display:inline-flex;}
+.tl-mode{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#33826A;margin-bottom:10px;}
+.tl-p{color:var(--t2);font-size:15px;line-height:1.7;margin:0;}
+.tl-card-navy{background:#1A1A2E;border-color:#1A1A2E;}
+.tl-card-navy .tl-h3{color:#fff;}
+.tl-card-navy .tl-p{color:rgba(255,255,255,.74);}
+.tl-cta{background:#1A1A2E;border-radius:18px;padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center;}
+.tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
+@media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
+@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}}
 .section-title{font-family:'Source Serif 4',serif;font-weight:700;font-size:38px;letter-spacing:-0.5px;margin-bottom:40px;line-height:1.1;}
 /* Legal hero (Terms + Privacy, 2026-10-22): full-bleed film still, title low so it never sits on a face. */
 .lgl-hero{position:relative;flex:0 0 auto;width:100%;height:clamp(300px,52vw,max(560px,36vw));overflow:hidden;background:#0B0A09;}
@@ -14851,15 +14884,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
 function TapeLinkPage({onNavigate}){
   const TAPE_PHOTO="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=facearea&facepad=3&w=460&h=600&q=80";
 
-  // Small reusable Cast Slate logo mark (matches Manager Mode hero badge)
-  const CSLogo=({size=36})=>(
-    <div style={{width:size,height:size,background:"rgba(255,255,255,0.13)",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,border:"1px solid rgba(255,255,255,0.2)"}}>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width={Math.round(size*0.58)} height={Math.round(size*0.58)}>
-        <path d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z" fill="white"/>
-      </svg>
-    </div>
-  );
-
   // The "role page" the casting director sets up — sides PDF + instructions + take limit
   const RolePageMockup=()=>(
     <div style={{background:"#fff",border:"1px solid #E2E2E7",borderRadius:18,overflow:"hidden",boxShadow:"0 20px 56px rgba(26,26,46,0.18)",width:"100%",maxWidth:380,minWidth:0,flexShrink:1}}>
@@ -14869,20 +14893,20 @@ function TapeLinkPage({onNavigate}){
       </div>
       <div style={{padding:"16px 18px"}}>
         <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:6,flexWrap:"wrap"}}>
-          <span style={{background:"rgba(37,99,235,0.1)",border:"1px solid rgba(37,99,235,0.25)",color:"#2563EB",fontSize:9,fontWeight:800,padding:"2px 8px",borderRadius:100,letterSpacing:0.5,textTransform:"uppercase"}}>Self-tape</span>
+          <span style={{background:"rgba(51,130,106,0.1)",border:"1px solid rgba(51,130,106,0.28)",color:"#276551",fontSize:9,fontWeight:800,padding:"2px 8px",borderRadius:100,letterSpacing:0.5,textTransform:"uppercase"}}>Self-tape</span>
           <span style={{fontSize:11,color:"#8E8EA0",fontWeight:600}}>Indie Feature · Lead</span>
         </div>
         <h4 style={{fontSize:16,fontWeight:800,margin:"0 0 12px",letterSpacing:-0.4,color:"#1A1A2E"}}>"MARA" — Scene 14</h4>
         {/* Sides PDF attachment */}
         <div style={{display:"flex",alignItems:"center",gap:10,background:"rgba(26,26,46,0.035)",border:"1px solid #E8E2D6",borderRadius:10,padding:"10px 12px",marginBottom:12}}>
-          <div style={{width:30,height:36,borderRadius:5,background:"#D63B3B",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:"0 2px 6px rgba(214,59,59,0.25)"}}>
+          <div style={{width:30,height:36,borderRadius:5,background:"#D63B3B",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
             <span style={{color:"#fff",fontSize:8,fontWeight:800,letterSpacing:0.3}}>PDF</span>
           </div>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:12,fontWeight:700,color:"#1A1A2E"}}>Sides — Mara_Sc14.pdf</div>
             <div style={{fontSize:10,color:"#8E8EA0"}}>1 page · attached by casting</div>
           </div>
-          <span style={{fontSize:10,fontWeight:700,color:"#2563EB"}}>Download</span>
+          <span style={{fontSize:10,fontWeight:700,color:"#276551"}}>Download</span>
         </div>
         {/* Instructions */}
         {[
@@ -14895,7 +14919,7 @@ function TapeLinkPage({onNavigate}){
           </div>
         ))}
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}>
-          <span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(27,135,62,0.07)",border:"1px solid rgba(27,135,62,0.22)",borderRadius:6,padding:"4px 9px",fontSize:10.5,color:"#1B873E",fontWeight:700}}>1 official take</span>
+          <span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(51,130,106,0.08)",border:"1px solid rgba(51,130,106,0.25)",borderRadius:6,padding:"4px 9px",fontSize:10.5,color:"#276551",fontWeight:700}}>1 official take</span>
           <span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(26,26,46,0.05)",border:"1px solid #E5DFD2",borderRadius:6,padding:"4px 9px",fontSize:10.5,color:"#5A5A72",fontWeight:700}}>Due Fri 6pm</span>
         </div>
       </div>
@@ -14911,11 +14935,11 @@ function TapeLinkPage({onNavigate}){
         <div style={{width:"100%",height:280,background:"linear-gradient(135deg,#1A1A2E,#2D2D44)",display:"none",alignItems:"center",justifyContent:"center",fontSize:40}}><Ico n="masks-theater" s={22}/></div>
         {/* REC pill */}
         <div style={{position:"absolute",top:13,left:13,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
-          <span style={{width:7,height:7,borderRadius:"50%",background:"#FF4136",boxShadow:"0 0 8px #FF4136"}}/>
+          <span style={{width:7,height:7,borderRadius:"50%",background:"#FF4136"}}/>
           <span style={{color:"#fff",fontSize:9,fontWeight:800,letterSpacing:1}}>REC 00:07</span>
         </div>
         {/* Mode badge */}
-        <div style={{position:"absolute",top:13,right:13,background:"rgba(37,99,235,0.85)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
+        <div style={{position:"absolute",top:13,right:13,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
         {/* Framing guide */}
         <div style={{position:"absolute",inset:"30px 30px 74px",border:"1.5px dashed rgba(255,255,255,0.35)",borderRadius:8,pointerEvents:"none"}}/>
         {/* Bottom controls */}
@@ -14930,47 +14954,26 @@ function TapeLinkPage({onNavigate}){
     </div>
   );
 
-  return(<div className="page">
+  return(<div className="page tl-page">
 
-    {/* ══════ HERO ══════ */}
-    <section style={{background:"linear-gradient(155deg,#0D0D1A 0%,#1A1A2E 40%,#0f2347 100%)",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
-      <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundImage:"radial-gradient(ellipse at 15% 60%,rgba(99,102,241,0.18) 0%,transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(37,99,235,0.14) 0%,transparent 50%),radial-gradient(ellipse at 50% 100%,rgba(110,231,183,0.06) 0%,transparent 50%)",pointerEvents:"none"}}/>
-      <div className="mm-hero-row" style={{maxWidth:1160,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
+    {/* ══════ HERO ══════ (2026-12-06 redesign: flat navy, plain label, no glows) */}
+    <section className="tl-hero">
+      <div className="mm-hero-row tl-wrap" style={{display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div style={{flex:"1 1 300px",minWidth:0,width:"100%"}}>
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:24}}>
-            <CSLogo size={38}/>
-            <div>
-              <div style={{fontSize:13,fontWeight:800,color:"#fff",letterSpacing:0.3}}>CastSlate</div>
-              <div style={{fontSize:11,color:"rgba(255,255,255,0.5)",letterSpacing:0.2}}>castslate.com</div>
-            </div>
-          </div>
-          <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(110,231,183,0.1)",border:"1px solid rgba(110,231,183,0.3)",padding:"6px 16px",borderRadius:100,fontSize:11,color:"#6EE7B7",fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",marginBottom:24}}>
-            <span style={{width:6,height:6,borderRadius:"50%",background:"#6EE7B7",boxShadow:"0 0 10px #6EE7B7"}}/>TapeLink — Self-tape workflow
-          </div>
-          <h1 style={{fontWeight:800,fontSize:"clamp(30px,4.5vw,54px)",lineHeight:1.07,letterSpacing:-1.8,marginBottom:18,color:"#fff"}}>Self-tape auditions, directly inside CastSlate.</h1>
-          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.72)",marginBottom:32,maxWidth:540}}>Casting directors can attach sides, add recording instructions, set take limits, and receive actor tapes through the same role page. Actors can practice, record, upload, and submit without leaving the platform.</p>
+          <div className="section-label tl-gold">TapeLink · Self-tape auditions</div>
+          <h1 style={{fontSize:"clamp(32px,4.6vw,54px)",lineHeight:1.07,letterSpacing:-1.2,margin:"0 0 18px",color:"#fff"}}>Self-tape auditions, directly inside CastSlate.</h1>
+          <p style={{fontSize:"clamp(15px,1.9vw,18px)",lineHeight:1.65,color:"rgba(255,255,255,0.74)",margin:"0 0 30px",maxWidth:520}}>Casting directors attach the sides, write the tape notes and set the take limit on the role itself. Actors practice, record and send the tape from the same page.</p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-            <button className="btn-amber-hover" style={{padding:"14px 28px",fontSize:14,background:"#fff",color:"#1A1A2E",borderRadius:100,fontWeight:800,letterSpacing:0.3,border:"none",cursor:"pointer",boxShadow:"0 4px 20px rgba(255,255,255,0.2)"}} onClick={()=>onNavigate("search")}>Browse Castings</button>
-            <button style={{padding:"14px 28px",fontSize:14,background:"transparent",color:"rgba(255,255,255,0.82)",borderRadius:100,fontWeight:700,letterSpacing:0.3,border:"1px solid rgba(255,255,255,0.28)",cursor:"pointer"}} onClick={()=>onNavigate("register-cd")}>Post a Job</button>
-          </div>
-          <div style={{display:"flex",gap:20,marginTop:24,flexWrap:"wrap"}}>
-            {["Attach sides to a role","Practice & re-record","Submit through CastSlate"].map(f=>(
-              <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"rgba(255,255,255,0.6)"}}>
-                <span style={{color:"#6EE7B7",fontWeight:800,fontSize:13}}><Ico n="check" s={24}/></span>{f}
-              </div>
-            ))}
+            <button className="btn-teal tl-btn" onClick={()=>onNavigate("register-cd")}>Post a Job <Tri/></button>
+            <button className="tl-btn tl-btn-ghost" onClick={()=>onNavigate("search")}>Browse Castings</button>
           </div>
         </div>
         <div className="mm-show-desktop mm-inbox-wrap" style={{justifyContent:"center",flex:"1 1 300px",minWidth:0}}>
-          <div style={{position:"relative",width:"100%",display:"flex",alignItems:"flex-end",justifyContent:"center",gap:0}}>
-            <div style={{position:"absolute",inset:-1,background:"linear-gradient(135deg,rgba(110,231,183,0.3),rgba(99,102,241,0.2),transparent 60%)",borderRadius:22,filter:"blur(1px)"}}/>
-            <div style={{position:"relative",display:"flex",alignItems:"center",gap:0}}>
-              <RolePageMockup/>
-              <div style={{marginLeft:-34,marginBottom:-12,zIndex:2}}><PhoneTapeMockup/></div>
-            </div>
+          <div style={{position:"relative",display:"flex",alignItems:"center"}}>
+            <RolePageMockup/>
+            <div style={{marginLeft:-34,marginBottom:-12,zIndex:2}}><PhoneTapeMockup/></div>
           </div>
         </div>
-        {/* Mobile: same role card + phone, stacked so they fit a narrow screen. */}
         <div className="mm-hide-desktop" style={{width:"100%",flexDirection:"column",alignItems:"center",gap:20,marginTop:8}}>
           <div style={{width:"100%",maxWidth:340,display:"flex",justifyContent:"center"}}><RolePageMockup/></div>
           <div style={{marginTop:-6}}><PhoneTapeMockup/></div>
@@ -14978,145 +14981,90 @@ function TapeLinkPage({onNavigate}){
       </div>
     </section>
 
-    {/* ══════ WHAT IS TAPELINK ══════ */}
-    <section style={{padding:"clamp(48px,7vw,80px) clamp(16px,5vw,40px)",background:"var(--s1)",borderTop:"1px solid var(--bdr)",borderBottom:"1px solid var(--bdr)"}}>
-      <div style={{maxWidth:900,margin:"0 auto",display:"flex",alignItems:"flex-start",gap:"clamp(20px,4vw,48px)",flexWrap:"wrap",justifyContent:"center"}}>
-        <div style={{flexShrink:0,width:56,height:56,borderRadius:14,background:"#1A1A2E",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 8px 24px rgba(26,26,46,0.18)"}}>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        </div>
-        <div style={{flex:"1 1 260px",minWidth:0,textAlign:"left"}}>
-          <div className="section-label">What is TapeLink?</div>
-          <h3 style={{fontWeight:800,fontSize:"clamp(18px,2.5vw,26px)",letterSpacing:-0.8,marginBottom:10,lineHeight:1.2}}>A direct self-tape workflow built into the casting process.</h3>
-          <p style={{color:"var(--t2)",fontSize:"clamp(14px,1.6vw,16px)",lineHeight:1.7,margin:0}}>TapeLink is CastSlate's built-in self-tape workflow for roles that require an audition video. When a casting director posts a role, they can attach a short script or sides — usually a one-page PDF — plus clear self-tape instructions. Actors can view the role, download the sides, practice with their device camera, and submit their tape directly back to the casting director through CastSlate.</p>
-        </div>
-      </div>
-    </section>
-
     {/* ══════ HOW IT WORKS ══════ */}
-    <section style={{padding:"clamp(56px,8vw,88px) clamp(16px,5vw,40px)",maxWidth:1140,margin:"0 auto"}}>
-      <div style={{textAlign:"center",marginBottom:48}}>
-        <div className="section-label">How It Works</div>
-        <h2 style={{fontWeight:800,fontSize:"clamp(24px,3.2vw,38px)",letterSpacing:-1.2,lineHeight:1.08}}>From sides to submission,<br/>on one role page.</h2>
+    <section className="tl-sec">
+      <div className="tl-wrap">
+        <div className="tl-head">
+          <div className="section-label">How it works</div>
+          <h2 className="tl-h2">From sides to submission, on one role page.</h2>
+          <p className="tl-lead">No emailed PDFs, no outside links. Everything about the tape lives on the role.</p>
+        </div>
+        <ol className="tl-steps">
+          {[
+            ["Casting attaches the sides.","A short PDF script goes straight onto the role, so every actor reads the right pages."],
+            ["Actors read the notes.","Tape notes, framing, deadline and any special direction sit next to the sides."],
+            ["Actors practice on camera.","Practice mode records and re-records as often as they like. Nothing is sent."],
+            ["The take that counts is sent.","Submission follows the casting director's take limit, then lands with the role."]
+          ].map(([t,b],i)=>(
+            <li key={i} className="tl-step">
+              <div className="tl-num">{String(i+1).padStart(2,"0")}</div>
+              <h3>{t}</h3>
+              <p>{b}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div className="grid-2" style={{gap:20}}>
+    </section>
+
+    {/* ══════ FOR CASTING DIRECTORS + FOR ACTORS ══════ */}
+    <section className="tl-sec tl-sec-tight">
+      <div className="tl-wrap tl-two">
         {[
-          {step:"01",accent:"#2563EB",title:"Casting director attaches sides.",body:"Casting can upload a short PDF script or audition side directly to a specific role, so actors always read from the right material."},
-          {step:"02",accent:"#7C3AED",title:"Actors read the instructions.",body:"The role page shows the script, self-tape notes, deadline, framing instructions, and any special direction — all in one place."},
-          {step:"03",accent:"#1B873E",title:"Actors practice before submitting.",body:"Actors can open practice mode, turn on their camera, rehearse, and re-record as many times as they need before final submission."},
-          {step:"04",accent:"#D97706",title:"Final take is submitted.",body:"When the actor enters submission mode, CastSlate follows the casting director's take limit. One allowed take means one official attempt; if multiple takes are allowed, CastSlate follows that setting."}
-        ].map(({step,accent,title,body})=>(
-          <div key={step} className="card" style={{padding:"28px 26px",display:"flex",flexDirection:"column",gap:14,borderLeft:`3px solid ${accent}`,transition:"all 0.25s"}}>
-            <div style={{width:44,height:44,borderRadius:12,background:`${accent}12`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:800,color:accent,flexShrink:0}}>{step}</div>
-            <h3 style={{fontWeight:700,fontSize:16,letterSpacing:-0.3,margin:0,lineHeight:1.3}}>{title}</h3>
-            <p style={{color:"var(--t2)",fontSize:13.5,lineHeight:1.65,margin:0}}>{body}</p>
+          {tag:"For casting directors",title:"You set the rules.",items:["Attach sides to any role","Write the tape notes and framing","Set the deadline and how many takes count","Let actors record in CastSlate or upload a file"]},
+          {tag:"For actors",title:"Everything in one place.",items:["The role, the sides and the notes on one page","Practice on camera as often as you like","Record on a phone, tablet or laptop, or upload","No trip across town for a first round"]}
+        ].map(({tag,title,items})=>(
+          <div key={tag} className="tl-card">
+            <div className="section-label">{tag}</div>
+            <h3 className="tl-h3">{title}</h3>
+            <ul className="tl-list">
+              {items.map(it=><li key={it}><span className="tl-chk"><Ico n="check" s={18}/></span>{it}</li>)}
+            </ul>
           </div>
         ))}
       </div>
     </section>
 
-    {/* ══════ CASTING DIRECTOR CONTROL + ACTOR EXPERIENCE ══════ */}
-    <section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)",maxWidth:1140,margin:"0 auto"}}>
-      <div className="grid-2" style={{gap:20,alignItems:"stretch"}}>
-        {[
-          {tag:"For Casting Directors",accent:"#2563EB",title:"You stay in control.",lead:"Casting directors decide exactly how a role accepts tapes:",items:["Whether a role accepts self-tapes","Whether to attach a PDF script or sides","What self-tape instructions actors see","How many official takes are allowed","Whether actors upload a pre-recorded file or record directly in CastSlate","Submission deadline","Role-specific notes"]},
-          {tag:"For Actors",accent:"#1B873E",title:"Everything in one place.",lead:"Actors respond to a role without leaving the platform. They can:",items:["View the role","Download the attached sides","Read the tape instructions","Open practice mode","Record using their phone, tablet, or laptop camera","Re-record freely in practice mode","Submit their official tape through CastSlate","Avoid unnecessary travel for first-round auditions"]}
-        ].map(({tag,accent,title,lead,items})=>(
-          <div key={tag} className="card" style={{padding:"clamp(24px,3vw,34px)",borderTop:`3px solid ${accent}`}}>
-            <div style={{display:"inline-flex",alignItems:"center",gap:7,background:`${accent}10`,border:`1px solid ${accent}33`,color:accent,fontSize:10.5,fontWeight:800,padding:"4px 12px",borderRadius:100,letterSpacing:0.8,textTransform:"uppercase",marginBottom:16}}>{tag}</div>
-            <h3 style={{fontWeight:800,fontSize:"clamp(18px,2.4vw,24px)",letterSpacing:-0.6,margin:"0 0 8px",lineHeight:1.2}}>{title}</h3>
-            <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.6,margin:"0 0 18px"}}>{lead}</p>
-            <div style={{display:"flex",flexDirection:"column",gap:11}}>
-              {items.map(it=>(
-                <div key={it} style={{display:"flex",alignItems:"flex-start",gap:10}}>
-                  <span style={{color:accent,fontWeight:800,fontSize:13,flexShrink:0,marginTop:1}}><Ico n="check" s={24}/></span>
-                  <span style={{fontSize:14,color:"var(--t1)",lineHeight:1.45}}>{it}</span>
-                </div>
-              ))}
-            </div>
+    {/* ══════ PRACTICE VS SUBMISSION ══════ */}
+    <section className="tl-sec tl-sec-tight">
+      <div className="tl-wrap">
+        <div className="tl-head">
+          <div className="section-label">Practice and submission</div>
+          <h2 className="tl-h2">Rehearse freely. Submit with intention.</h2>
+        </div>
+        <div className="tl-two">
+          <div className="tl-card">
+            <div className="tl-mode">Practice mode</div>
+            <h3 className="tl-h3">Rehearse as much as you want.</h3>
+            <p className="tl-p">Camera on, re-record as often as you need. Nothing reaches casting. It's a private space to get the sides, framing and timing right.</p>
           </div>
-        ))}
-      </div>
-    </section>
-
-    {/* ══════ PRACTICE MODE VS SUBMISSION MODE ══════ */}
-    <section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)",maxWidth:1140,margin:"0 auto"}}>
-      <div style={{textAlign:"center",marginBottom:48}}>
-        <div className="section-label">Practice vs Submission</div>
-        <h2 style={{fontWeight:800,fontSize:"clamp(24px,3.2vw,38px)",letterSpacing:-1.2,lineHeight:1.08}}>Rehearse freely.<br/>Submit with intention.</h2>
-      </div>
-      <div className="grid-2" style={{gap:20,alignItems:"stretch"}}>
-        {/* Practice Mode */}
-        <div style={{background:"var(--s1)",border:"1px solid var(--bdr)",borderRadius:18,padding:"clamp(24px,3vw,34px)",boxShadow:"0 1px 2px rgba(26,26,46,0.03)"}}>
-          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
-            <div style={{width:44,height:44,borderRadius:12,background:"rgba(37,99,235,0.1)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}><Ico n="movie" s={22}/></div>
-            <div>
-              <div style={{fontSize:10,fontWeight:800,color:"#2563EB",letterSpacing:0.8,textTransform:"uppercase"}}>Practice Mode</div>
-              <h3 style={{fontWeight:800,fontSize:18,letterSpacing:-0.4,margin:0}}>Rehearse as much as you want.</h3>
-            </div>
-          </div>
-          <p style={{color:"var(--t2)",fontSize:14.5,lineHeight:1.7,margin:0}}>Actors can rehearse with their camera on and re-record multiple times. Nothing is sent to casting. It's a private space to get comfortable with the sides, framing, and timing before anything counts.</p>
-          <div style={{marginTop:18,display:"flex",gap:8,flexWrap:"wrap"}}>
-            {["Camera on","Unlimited re-records","Nothing sent to casting"].map(c=>(
-              <span key={c} style={{background:"rgba(37,99,235,0.06)",border:"1px solid rgba(37,99,235,0.18)",color:"#2563EB",fontSize:11.5,fontWeight:700,padding:"4px 11px",borderRadius:100}}>{c}</span>
-            ))}
+          <div className="tl-card tl-card-navy">
+            <div className="tl-mode tl-gold">Submission mode</div>
+            <h3 className="tl-h3">The take that counts.</h3>
+            <p className="tl-p">Record or upload the official tape for the casting director. If the role allows one take, you get one take, with no re-recording.</p>
           </div>
         </div>
-        {/* Submission Mode */}
-        <div style={{background:"var(--s1)",border:"1px solid var(--bdr)",borderRadius:18,padding:"clamp(24px,3vw,34px)",boxShadow:"0 1px 2px rgba(26,26,46,0.03)"}}>
-          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
-            <div style={{width:44,height:44,borderRadius:12,background:"rgba(27,135,62,0.1)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}><Ico n="send" s={22}/></div>
-            <div>
-              <div style={{fontSize:10,fontWeight:800,color:"#1B873E",letterSpacing:0.8,textTransform:"uppercase"}}>Submission Mode</div>
-              <h3 style={{fontWeight:800,fontSize:18,letterSpacing:-0.4,margin:0}}>The take that counts.</h3>
-            </div>
-          </div>
-          <p style={{color:"var(--t2)",fontSize:14.5,lineHeight:1.7,margin:0}}>The official tape is recorded or uploaded for the casting director. The number of final takes depends on the casting director's settings. If the role allows one take, the actor can submit only one official take with no re-recording.</p>
-          <div style={{marginTop:18,display:"flex",gap:8,flexWrap:"wrap"}}>
-            {["Goes to casting","Follows take limit","Record or upload"].map(c=>(
-              <span key={c} style={{background:"rgba(27,135,62,0.06)",border:"1px solid rgba(27,135,62,0.2)",color:"#1B873E",fontSize:11.5,fontWeight:700,padding:"4px 11px",borderRadius:100}}>{c}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {/* ══════ WHY IT MATTERS ══════ */}
-    <section style={{padding:"clamp(48px,7vw,80px) clamp(16px,5vw,40px)",background:"var(--s1)",borderTop:"1px solid var(--bdr)",borderBottom:"1px solid var(--bdr)"}}>
-      <div style={{maxWidth:760,margin:"0 auto",textAlign:"center"}}>
-        <div className="section-label" style={{textAlign:"center"}}>Why It Matters</div>
-        <h2 style={{fontWeight:800,fontSize:"clamp(22px,3vw,34px)",letterSpacing:-1,lineHeight:1.12,marginBottom:18}}>Designed to make self-tape casting faster and more direct.</h2>
-        <p style={{color:"var(--t2)",fontSize:"clamp(14px,1.7vw,17px)",lineHeight:1.75,margin:0}}>TapeLink helps casting move faster. It gives actors a simple way to respond to roles, gives casting directors cleaner submissions, and reduces the need for early in-person auditions when a self-tape is enough.</p>
       </div>
     </section>
 
     {/* ══════ FINAL CTA ══════ */}
-    <section style={{padding:"clamp(48px,7vw,80px) clamp(16px,5vw,40px) clamp(36px,6vw,64px)",maxWidth:860,margin:"0 auto",boxSizing:"border-box"}}>
-      <div style={{background:"linear-gradient(145deg,#1A1A2E,#16213e)",borderRadius:20,padding:"clamp(28px,5vw,56px) clamp(18px,4vw,48px)",textAlign:"center",position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundImage:"radial-gradient(ellipse at 50% 0%,rgba(99,102,241,0.18) 0%,transparent 60%)",pointerEvents:"none"}}/>
-        <div style={{position:"relative"}}>
-          <div style={{display:"flex",justifyContent:"center",marginBottom:20}}>
-            <div style={{width:52,height:52,background:"rgba(255,255,255,0.08)",borderRadius:14,display:"flex",alignItems:"center",justifyContent:"center",border:"1px solid rgba(255,255,255,0.14)"}}>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-            </div>
-          </div>
-          <h2 style={{fontWeight:800,fontSize:"clamp(22px,3.2vw,38px)",letterSpacing:-1.2,lineHeight:1.08,marginBottom:14,color:"#fff"}}>Post a role with self-tapes<br/>built in.</h2>
-          <p style={{fontSize:"clamp(13px,1.7vw,16px)",lineHeight:1.7,color:"rgba(255,255,255,0.65)",maxWidth:560,margin:"0 auto 28px"}}>A faster way to request, record, and receive self-tapes directly inside a casting platform.</p>
+    <section className="tl-sec tl-sec-tight">
+      <div className="tl-wrap">
+        <div className="tl-cta">
+          <h2 className="tl-h2" style={{color:"#fff",margin:"0 0 12px"}}>Post a role with self-tapes built in.</h2>
+          <p style={{fontSize:"clamp(14px,1.7vw,16px)",lineHeight:1.7,color:"rgba(255,255,255,0.7)",maxWidth:520,margin:"0 auto 26px"}}>Request, receive and review tapes without leaving the role page.</p>
           <div style={{display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap"}}>
-            <button className="btn-amber-hover" style={{padding:"15px 34px",borderRadius:100,background:"#fff",color:"#1A1A2E",fontSize:14,fontWeight:800,border:"none",cursor:"pointer",letterSpacing:0.3,boxShadow:"0 4px 20px rgba(255,255,255,0.2)"}} onClick={()=>onNavigate("register-cd")}>Post a Job</button>
-            <button style={{padding:"15px 34px",borderRadius:100,background:"transparent",color:"rgba(255,255,255,0.85)",fontSize:14,fontWeight:700,border:"1px solid rgba(255,255,255,0.3)",cursor:"pointer",letterSpacing:0.3}} onClick={()=>onNavigate("search")}>Browse Castings</button>
+            <button className="btn-teal tl-btn" onClick={()=>onNavigate("register-cd")}>Post a Job <Tri/></button>
+            <button className="tl-btn tl-btn-ghost" onClick={()=>onNavigate("search")}>Browse Castings</button>
           </div>
         </div>
+        <p className="tl-fine">Self-tape options, take limits, recording and upload depend on each casting director's settings for a role. CastSlate does not guarantee auditions, callbacks, bookings or career outcomes.</p>
       </div>
-    </section>
-
-    {/* ══════ TRUST / LEGAL ══════ */}
-    <section style={{padding:"0 clamp(16px,5vw,40px) clamp(48px,7vw,72px)",maxWidth:720,margin:"0 auto",textAlign:"center"}}>
-      <p style={{fontSize:12.5,color:"var(--t3)",lineHeight:1.75}}>TapeLink is designed to make self-tape casting faster and more direct. Available self-tape options, take limits, recording, and upload features depend on each casting director's settings for a given role. CastSlate does not guarantee auditions, callbacks, bookings, or career outcomes.</p>
     </section>
 
     <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
+
 
 // ═══════════════════════════════════════════
 // PAGE: TALENT AGENCY & MANAGEMENT DIRECTORY (/agency-directory)
