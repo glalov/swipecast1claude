@@ -2739,6 +2739,21 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx .agd-faq summary{font-size:16px;font-weight:700;padding:20px 0;}
 .agdx .agd-faq .a{max-width:760px;font-size:15px;padding-bottom:22px;}
 .agdx .agd-final p{max-width:560px;margin-left:auto;margin-right:auto;}
+/* Casting Directory page (2026-12-06 rework): builds on .agdx; .cdxx = this page only. */
+.cdxx #cdx-inside{padding-bottom:0;}
+.cdxx .agd-studios img[alt="NBC"]{filter:grayscale(1) brightness(.55) contrast(1.4);}
+.cdxx-lock{width:60px;height:60px;border-radius:50%;background:#1A1A2E;color:#fff;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(26,26,46,.18);}
+.cdxx .cdx-colors{flex-direction:column;align-items:flex-start;gap:12px;}
+.cdxx .cdx-colors-l{font-size:13px;font-weight:700;color:var(--t2);}
+.cdxx-cur{color:var(--t1);font-weight:700;margin-left:8px;padding-left:10px;border-left:1px solid #D9D0BE;}
+.cdxx .cdx-colors-row{grid-template-columns:repeat(12,minmax(0,1fr));max-width:504px;gap:10px 8px;}
+.cdxx .cdx-sw .nm{display:none;}
+.cdxx .cdx-sw .dot{width:32px;height:32px;}
+.cdxx .cdx-sw .dot .ti{font-size:13px !important;}
+@media (max-width:900px){.cdxx .cdx-colors-row{grid-template-columns:repeat(6,minmax(0,1fr));max-width:300px;}.cdxx .cdx-sw .dot{width:34px;height:34px;}}
+.cdxx-link{color:#1A1A2E;font-weight:700;text-decoration:underline;text-decoration-color:#D9D0BE;text-underline-offset:4px;white-space:nowrap;}
+.cdxx-link:hover{text-decoration-color:#1A1A2E;}
+@media (max-width:560px){.cdxx-link{white-space:normal;}}
 .section-title{font-family:'Source Serif 4',serif;font-weight:700;font-size:38px;letter-spacing:-0.5px;margin-bottom:40px;line-height:1.1;}
 /* Legal hero (Terms + Privacy, 2026-10-22): full-bleed film still, title low so it never sits on a face. */
 .lgl-hero{position:relative;flex:0 0 auto;width:100%;height:clamp(300px,52vw,max(560px,36vw));overflow:hidden;background:#0B0A09;}
@@ -7862,9 +7877,9 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    mid-cycle, at a translated pose. Handing off to that from a just-landed card
    teleported it ~10px. Different DURATIONS drift the cards out of phase the
    same way while every one still begins at its exact rest pose. */
-.agd-fan.settled .k1{animation:agdfan1 7s ease-in-out infinite;}
-.agd-fan.settled .k2{animation:agdfan2 8.3s ease-in-out infinite;}
-.agd-fan.settled .k3{animation:agdfan3 6.4s ease-in-out infinite;}
+.agd-fan.settled .k1{animation:none;}
+.agd-fan.settled .k2{animation:none;}
+.agd-fan.settled .k3{animation:none;}
 /* The 392px fan is ~584px wide — wider than the hero's right column, which is
    deliberate (the cards bleed toward the edge). Below ~1200px that bleed would
    run off the viewport and get clipped by overflow-x:clip, so the whole
@@ -7901,9 +7916,9 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   @keyframes agddealm1{0%{opacity:0;transform:translate(300px,-30px) rotate(18deg) scale(.86)}26%{opacity:1}100%{opacity:1;transform:rotate(-2.5deg) scale(.94)}}
   @keyframes agddealm2{0%{opacity:0;transform:translate(300px,-16px) rotate(16deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(1.5deg) scale(.97)}}
   @keyframes agddealm3{0%{opacity:0;transform:translate(300px,0) rotate(14deg) scale(.92)}26%{opacity:1}100%{opacity:1;transform:rotate(-.5deg) scale(1)}}
-  .agd-fan.settled .k1{animation:agdfanm1 6.4s ease-in-out infinite;}
-  .agd-fan.settled .k2{animation:agdfanm2 7.7s ease-in-out infinite;}
-  .agd-fan.settled .k3{animation:agdfanm3 5.6s ease-in-out infinite;}
+  .agd-fan.settled .k1{animation:none;}
+  .agd-fan.settled .k2{animation:none;}
+  .agd-fan.settled .k3{animation:none;}
   @keyframes agdfanm1{0%,100%{transform:rotate(-2.5deg) scale(.94) translateY(0)}50%{transform:rotate(-3.4deg) scale(.94) translateY(-7px)}}
   @keyframes agdfanm2{0%,100%{transform:rotate(1.5deg) scale(.97) translateY(0)}50%{transform:rotate(2.3deg) scale(.97) translateY(-9px)}}
   @keyframes agdfanm3{0%,100%{transform:rotate(-.5deg) translateY(0)}50%{transform:rotate(.4deg) translateY(-6px)}}
@@ -15232,7 +15247,11 @@ function useAgdDeal(){
     let tc=0;
     const waitForCurtain=(t0=>function w(){
       const curtain=!!document.getElementById("cs-intro")&&Date.now()-t0<=6000;
-      if(!curtain){ if(!tc) tc=Date.now(); if(photosIn()||Date.now()-tc>3000){ start(); return; } }
+      // 2026-12-06: also wait until the deck is on screen. On phones the hero text
+      // sits above it, so the deal used to finish before anyone scrolled down.
+      const r=fan.getBoundingClientRect(), vh=window.innerHeight||800;
+      const onScreen=r.top<vh*0.85&&r.bottom>0;
+      if(!curtain&&onScreen){ if(!tc) tc=Date.now(); if(photosIn()||Date.now()-tc>3000){ start(); return; } }
       poll=setTimeout(w,80);
     })(Date.now());
     poll=setTimeout(waitForCurtain,60);
@@ -24296,24 +24315,19 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
   const la=CASTING_OFFICES.filter(a=>a.c.includes("LA")).length;
   const ny=CASTING_OFFICES.filter(a=>a.c.includes("NY")).length;
   const sample=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).slice(0,5).map((a,i)=>[a.c.length>1?"LA + New York":a.c[0]==="LA"?"Los Angeles":"New York",(CDX_POL[a.p]||CDX_POL[""])[2].replace(" — don't post",""),a.w?"On file":"—",[134,152,120,146,128][i]]);
-  return(<div className="page">
+  return(<div className="page agdx cdxx">
     {isPremium&&<CastingDirectoryCard isPremium onNavigate={onNavigate} sheetOnly/>}
     <div className="agd-herobg"><div className="agd-wrap">
       <section className="agd-hero"><div className="agd-hero-grid">
         <div>
-          <div className="agd-eyebrow"><span className="d"/>Included with Premium</div>
-          <h1 className="agd-h1">{n} active casting offices in Los Angeles and New York, and which ones want your headshot.</h1>
-          <div className="agd-cities">
-            <span className="agd-city">Los Angeles</span>
-            <span className="agd-city">New York</span>
-            <span className="agd-city">Worldwide</span>
-          </div>
-          <p className="agd-coasts">Mail from anywhere in the world. Where you live doesn't decide who you can approach: an actor in London, Toronto or Lagos can post a card to a Los Angeles or New York casting office just like someone down the street. If you're the right face and the right energy for a role, distance won't stop them. The first meeting is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office in LA or New York, flight and hotel included.</p>
-          <p className="agd-lede">Casting directors decide who gets seen for film, television, commercials and theatre. For every active office: its own submission policy, its website and its mailing address, sorted so the {acc} offices that accept headshots directly come first. Every office is re-checked by hand every month: only active offices with projects happening now stay on the list. Send them your CastSlate card, and the next time a role fits, they already know your face.</p>
+          <div className="section-label agdx-label">Included with Premium</div>
+          <h1 className="agd-h1">{n} active casting offices, and which ones want your headshot.</h1>
+          <p className="agd-lede">Every casting office in Los Angeles and New York that is casting now, with its submission policy, website and mailing address. The {acc} that accept headshots come first.</p>
           <div className="agd-ctas">
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("cdx-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
           </div>
+          <p className="agdx-coast">Mail from anywhere. An actor in London or Lagos can post a card to an LA or New York office just like someone down the street.</p>
         </div>
         <div className="agd-fan" ref={fanRef}>
           {CDX_CARDS.map((c,i)=><AgdCard key={c.slug} c={c} k={"k"+(i+1)}/>)}
@@ -24327,7 +24341,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         {CDX_STUDIOS.map(s=>(
           <img key={s.f} src={s.f} alt={s.n}
                fetchpriority="high" decoding="async" loading="eager"
-               style={{height:(isNarrow?s.hm:s.h)+"px",aspectRatio:String(s.a)}}/>
+               style={{height:Math.round(isNarrow?s.hm*1.15:s.h*1.3)+"px",aspectRatio:String(s.a)}}/>
         ))}
       </div>
       <div className="k" style={{margin:"14px auto 0",fontWeight:600,letterSpacing:".02em",textTransform:"none",fontSize:11,opacity:.75}}>Logos show past productions cast by offices in this directory. No affiliation or endorsement is implied.</div>
@@ -24340,20 +24354,15 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
       <div className="agd-stat"><div className="v">{ny}</div><div className="l">New York</div></div>
     </div></div>
 
-    <div className="agd-wrap"><section className="agd-blk" id="cdx-inside"><div className="agd-flow">
-      <div>
+    <div className="agd-wrap"><section className="agd-blk" id="cdx-inside">
+      <div className="agdx-head">
         <div className="section-label">What's behind the lock</div>
         <h2 className="agd-h2">Every office still casting. Checked again every month.</h2>
-        <p className="agd-sub">A list of casting directors is easy to find. The catch is that most of them are out of date: offices that closed, moved or stopped casting years ago are still on them. Ours is re-checked by hand every month — current projects, website, address and submission policy — and offices that have gone quiet come off. What's left is {n} offices casting right now, and for each one, whether it will actually open a headshot from an actor it's never met.</p>
-        <div className="cdx-checked"><Ico n="check" s={15}/>Last checked {dirCheckedLabel(dirSt,"cdx")} <span>· next check {dirNextCheckLabel()}</span></div>
-        <div><button className="agd-btn gold" onClick={go}>{cta}</button></div>
+        <p className="agd-sub">Most casting director lists are out of date: offices that closed, moved or stopped casting years ago are still on them. Ours is re-checked by hand every month, and offices that have gone quiet come off. For each of the {n} left, you see whether it will actually open a headshot from an actor it's never met.</p>
+        <div className="agdx-fields">{CDX_FIELDS.slice(3).map(([m])=><span key={m}>{m}</span>)}</div>
+        <div className="cdx-checked" style={{marginTop:20}}><Ico n="check" s={15}/>Last checked {dirCheckedLabel(dirSt,"cdx")}</div>
       </div>
-      <div className="agd-marq"><div className="agd-marq-in">
-        {CDX_FIELDS.concat(CDX_FIELDS).map(([m,s],i)=>(
-          <div key={m+i} className="agd-field" aria-hidden={i>=CDX_FIELDS.length}><div className="m">{m}</div><div className="s">{s}</div></div>
-        ))}
-      </div></div>
-    </div></section></div>
+    </section></div>
 
     <div className="agd-wrap"><section className="agd-blk" style={{paddingTop:0}}>
       <div className="agd-table">
@@ -24367,7 +24376,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
           </div>
         ))}
         <div className="agd-lock">
-          {isPremium?<UnlockedPad/>:<div className="agd-lockwrap"><span className="agd-ring"/><span className="agd-ring r2"/><span className="agd-key">🔒</span></div>}
+          {isPremium?<UnlockedPad/>:<div className="cdxx-lock"><Ico n="lock" s={26}/></div>}
           <h4>{isPremium?`All ${n} active casting offices are unlocked for you`:`${n} active casting offices unlock with Premium`}</h4>
           <p>Names, submission policies, websites and addresses.</p>
           <button className="agd-btn gold" onClick={go} style={{padding:"13px 25px",fontSize:14}}>{isPremium?"Open the directory":"Unlock the directory"}</button>
@@ -24385,10 +24394,10 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
           <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
         </div>
         <div className="cdx-colors" role="radiogroup" aria-label="Card color">
-          <span className="cdx-colors-l">Try a card color</span>
+          <span className="cdx-colors-l">Try a card color <span className="cdxx-cur">{(ABC_CARD_COLORS.find(c=>c.key===sampleColor)||ABC_CARD_COLORS[0]).name}</span></span>
           <div className="cdx-colors-row">
             {ABC_CARD_COLORS.map(c=>{const on=sampleColor===c.key;return(
-              <button key={c.key} type="button" role="radio" aria-checked={on} aria-label={c.name} onClick={()=>setSampleColor(c.key)} className={"cdx-sw"+(on?" on":"")}>
+              <button key={c.key} type="button" role="radio" aria-checked={on} aria-label={c.name} title={c.name} onClick={()=>setSampleColor(c.key)} className={"cdx-sw"+(on?" on":"")}>
                 <span className="dot" style={{background:c.dot||c.hex,color:c.ink&&c.ink.dark?'#fff':undefined}}>{on&&<Ico n="check" s={15}/>}</span>
                 <span className="nm">{c.name}</span>
               </button>);})}
@@ -24404,7 +24413,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
           <p className="agd-sub" style={{marginTop:10,marginBottom:0,fontSize:13}}>These are examples. In the studio, every card is yours to style. Preview free, print with Premium.</p>
         </div>
         <p className="agd-sub" style={{marginTop:22}}>Mailing a casting office? Send the <b>Mailing Postcard</b> or the <b>Agent Promo Card</b>. The bigger sizes land on the desk face-up and stay there.</p>
-        <p className="agd-sub" style={{marginTop:18,marginBottom:0}}>Looking for representation instead? <a href="/agency-directory" onClick={e=>{e.preventDefault();onNavigate("agency-directory");}} style={{color:"var(--amber-dk)",fontWeight:700}}>See the Talent Agency &amp; Management Directory →</a></p>
+        <p className="agd-sub" style={{marginTop:18,marginBottom:0}}>Looking for representation instead? <a href="/agency-directory" onClick={e=>{e.preventDefault();onNavigate("agency-directory");}} className="cdxx-link">See the Talent Agency &amp; Management Directory <Tri/></a></p>
       </section></div>
     </div>
 
@@ -24413,7 +24422,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         <div className="section-label">Getting seen by casting</div>
         <h2 className="agd-h2">Questions actors ask about casting directors.</h2>
         <div className="agd-faq">
-          {CDX_FAQ.map(([q,a],i)=><details key={i} open={i===0}><summary><span>{q}</span><FaqIcon/></summary>
+          {CDX_FAQ.map(([q,a],i)=><details key={i}><summary><span>{q}</span><FaqIcon/></summary>
             <div className="a"><p>{a}</p></div></details>)}
         </div>
       </section>
