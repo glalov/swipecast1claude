@@ -5979,6 +5979,7 @@ a.site-footer-link{text-decoration:none;}
 .csp-drop>div{overflow:hidden;}
 .csp-drop p{font-size:12.5px;line-height:1.66;color:#6c7075;margin:0 14px 12px 47px;}
 .csp-drop ul{margin:0 14px 13px 47px;padding:0;list-style:none;}
+.csp-flat .csp-drop{transition:none;}.csp-flat .bar{padding:14px 16px 8px;}.csp-flat .bar>.csp-lbl{cursor:default;}.csp-flat .csp-drop p{margin:0 16px 10px;}.csp-flat .csp-drop ul{margin:0 16px 14px;}
 .csp-drop li{font-size:11.5px;line-height:1.5;color:#6c7075;padding-left:13px;position:relative;margin-bottom:4px;}
 .csp-drop li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:#101114;}
 .csp-drop li b{color:#101114;font-weight:700;}
@@ -10537,13 +10538,10 @@ function CookieConsentModal({open,onClose,onNavigate}){
 
         <div className="csp-sec">Cookie preferences</div>
         {COOKIE_CATEGORIES.map(c=>(
-          <div className="csp-cat" data-key={c.key} data-open={openRows[c.key]?"1":"0"} key={c.key}>
+          <div className="csp-cat csp-flat" data-key={c.key} data-open="1" key={c.key}>
+            {/* Owner 2026-12-05: every category shown open (people choose better when they can see what each one does); no fold, no dot. */}
             <div className="bar">
-              <button type="button" className="csp-chev" onClick={()=>toggleRow(c.key)}
-                      aria-expanded={!!openRows[c.key]} aria-label={"Details for "+c.name}>
-                <FaqIcon open={!!openRows[c.key]}/>
-              </button>
-              <button type="button" className="csp-lbl" onClick={()=>toggleRow(c.key)}>{c.name}</button>
+              <span className="csp-lbl">{c.name}</span>
               {c.locked
                 ? <span className="csp-always">Always on</span>
                 : <Tgl on={prefs[c.key]} onChange={()=>toggleCat(c.key)} disabled={dns} label={"Toggle "+c.name}/>}
