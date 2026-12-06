@@ -17,7 +17,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 // No red (owner, 2026-11-16). Each new event gets the colour used least among the city's upcoming
 // events, so neighbouring cards differ. KEEP IN SYNC with EV_PALETTES in swipecast-full.jsx.
-const PALETTES = ["midnight", "charcoal", "teal", "plum", "green", "amber", "blue"];
+const PALETTES = ["midnight", "charcoal", "teal", "plum", "green", "blue"]; // amber (brown) banned by owner 2026-12-05
 const famOf = (p: string) => (p === "navy" || p === "midnight" || p === "blue") ? "navy" : p;
 function nextPalette(used: string[], last: string | null): string {
   const count = (c: string) => used.filter((u) => famOf(u) === famOf(c)).length;

@@ -21426,7 +21426,7 @@ function FilmEventCard({ev,compact}){
   const style=imgBad||!ev.image_url?"marquee":ev.art_style;
   const word=(ev.marquee_word||ev.title.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0]).join("").slice(0,6)).toUpperCase();
   let host="";try{host=new URL(ev.url).hostname.replace(/^www\./,"");}catch(_){}
-  return(<a className={"fev fev-"+(ev.palette||"navy")+" fev-art-"+style+(compact?" fev-compact":"")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  return(<a className={"fev fev-"+evPal(ev.palette)+" fev-art-"+style+(compact?" fev-compact":"")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
     <div className="fev-tx">
       <div className="fev-k">{ev._on&&<span className="fev-on">On now</span>}<span>{compact?ev.kicker:"Film event · "+ev.kicker}</span></div>
       <h3 className="fev-h">{ev.title}</h3>
@@ -21455,12 +21455,14 @@ function FilmEventBanner(){
 // The two Browse stripes must never look alike (owner, 2026-11-16). Navy, midnight and blue
 // count as one family; red is never shown (owner dislikes it). KEEP IN SYNC with PALETTES
 // in supabase/functions/events-refresh/index.ts.
-const EV_PALETTES=["midnight","charcoal","teal","plum","green","amber","blue","navy"];
+const EV_PALETTES=["midnight","charcoal","teal","plum","green","blue","navy"];
+// Banned colours (owner): red (2026-11-16) and the brown "amber" (2026-12-05) -> shown as midnight navy, everywhere.
+function evPal(p){return (!p||p==="red"||p==="amber")?"midnight":p;}
 const evFamily=p=>(p==="navy"||p==="midnight"||p==="blue")?"navy":(p||"navy");
 function distinctPalette(p,avoid){
-  const mine=p==="red"||!p?"midnight":p;
+  const mine=evPal(p);
   if(!avoid)return mine;
-  const other=avoid==="red"?"midnight":avoid;
+  const other=evPal(avoid);
   if(evFamily(mine)!==evFamily(other))return mine;
   return EV_PALETTES.find(c=>evFamily(c)!==evFamily(other))||"charcoal";
 }
@@ -21490,7 +21492,7 @@ function EventStripe({ev}){
   const when=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,2).map(w=>w&&w[1]).filter(Boolean).join(" · "):"";
   const word=(ev.marquee_word||ev.title.split(/\s+/)[0]).toUpperCase();
   const noArt=bad||(!ev.image_url&&!(a.row&&a.row.length));
-  return(<a className={"evs fev-"+(ev.palette||"navy")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  return(<a className={"evs fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
     <span className="evs-tx">
       <span className="evs-k">Film event · {ev.kicker}</span>
       <span className="evs-t">{ev.title}</span>
@@ -21608,7 +21610,7 @@ function IevCard({ev}){
   const lines=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,3):[];
   const word=(ev.marquee_word||ev.title.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0]).join("").slice(0,6)).toUpperCase();
   let host="";try{host=new URL(ev.url).hostname.replace(/^www\./,"");}catch(_){}
-  return(<a className={"iev fev-"+(ev.palette||"navy")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  return(<a className={"iev fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
     <div className="iev-art" aria-hidden="true">
       {bad||!ev.image_url
         ?<div className="iev-word"><small>NOW SHOWING</small><b>{word}</b><i>{ev.city==="los-angeles"?"LOS ANGELES":"NEW YORK"}</i></div>
