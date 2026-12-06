@@ -54068,6 +54068,13 @@ const ACG = (()=>{
   const R36_NUMS=/^(three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|\d{2,})$/;
   const R36_PLAIN=new Set("the a an and but or of in on at to for with from by as is are was were be been his her their its our your my this that these those one two who what when where which while into over after before until then than just only every each some all any no not nobody someone something nothing everyone there here they them she he it we you i me him us out up down off about again still never always first last next new old other another more most much many same own back away even ever also how why very really whole half long little small big night day days week year years home house room door time way life work world people family man woman men women girl boy kid kids mother father son daughter wife husband friend friends town city street car job story film short series feature video spot ad play scene casting shoot shooting cast part parts role roles actor actors brand company show episode".split(" "));
   const R36_HOOK_LS="acg_r36_hooks_v1";
+  // r36g (owner 2026-12-05): "Muddy boot prints down the hallway…" next to
+  // "Ninety feet down, something knocks back." Two headlines on the board may
+  // not share ANY real word (down, back, night, door…), only these little ones.
+  const R36_TINY=new Set("the and but for with from his her their its our your this that these those who what when where which while than then not nor are was were has had have you she they them him one all any into onto".split(" "));
+  // Plain words that still carry the picture in a headline: these clash too.
+  const R36_IMAGE=new Set("down up out off back away night door home house room street car under over".split(" "));
+  const R36_NUMW2={three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
   function r36Hooks(t){
     const w=clean(t).split(" ").filter(Boolean);
     const first=w.find(x=>!/^(the|a|an)$/.test(x))||"";
@@ -54075,7 +54082,7 @@ const ACG = (()=>{
   }
   function r36HookHist(h,res){
     let ls=[];try{ls=JSON.parse(localStorage.getItem(R36_HOOK_LS)||"[]");}catch(e){}
-    return ((res&&res._r36HookTxt)||[]).concat(ls,(h&&h.r36Recent)||[]).slice(0,100).map(t=>{const H=r36Hooks(t);return {first:H.first,all:new Set(clean(t).split(" "))};});
+    return ((res&&res._r36HookTxt)||[]).concat(ls,(h&&h.r36Recent)||[]).slice(0,100).map((t,i)=>{const H=r36Hooks(t);const tag=String(t).split("\u00a6")[0];return {first:H.first,all:new Set(clean(t).split(" ")),head:i<40?new Set(clean(tag).split(" ").filter(w=>w.length>=3&&!R36_TINY.has(w)&&(!R36_PLAIN.has(w)||R36_IMAGE.has(w)))):null};});
   }
   // How many recent listings this line clashes with: a shared number word,
   // the same opening word, or two striking words shared with one listing.
@@ -54085,7 +54092,8 @@ const ACG = (()=>{
       let rare=0;H.rare.forEach(w=>{if(o.all.has(w))rare++;});
       let num=false;H.num.forEach(w=>{if(o.all.has(w))num=true;});
       const fw=H.first&&H.first===o.first&&!/^(she|he|they|we|it|his|her|their)$/.test(H.first);
-      if(num||fw||rare>=2)sc++;
+      let head=false;if(o.head)clean(t).split(" ").forEach(w=>{if(o.head.has(w))head=true;});
+      if(num||fw||rare>=2||head)sc++;
     });
     return sc;
   }
@@ -54104,14 +54112,28 @@ const ACG = (()=>{
         const n=x.split(/\s+/).length;
         if(n<5||n>16||/\||^(A|An|Casting|Seeking|We|Our|Hi|Hey|This|It|It's|Set in|Quick|Production|Reenactment|Most|Nobody gives|Now casting)\b/.test(x)||R35_FRAME.test(x)||R36_TAGFRAME.test(x))return;
         if((strict?R36_NOTHOOK:R36_LOGISTIC).test(x))return;
+        // Casting notes are never a headline ("Newer actors are very welcome.").
+        if(/\b(actors?|parts?|welcome|newcomers?|reach out|experience|talent|the cast|humou?r|scares|polished|natural people|real faces|your kind of thing|lead role|nothing too)\b/i.test(x))return;
         if(r36Hooks(x).rare.size<2)return;
         const sc=r36HookScore(x,hist);
         if(sc<bs){best=x;bs=sc;}
       });
       look(true);if(best===cur&&frame)look(false);
+      // No clean line in the story: change the shared picture word itself
+      // ("prints down the hallway" -> "prints along the hallway").
+      if(bs>0){
+        const SW={down:"along",up:"along",over:"across",under:"beneath"};
+        const heads=new Set();hist.forEach(o=>o.head&&o.head.forEach(w=>heads.add(w)));
+        const alt=best.replace(/\b(down|up|over|under)(?= (?:the|a|an|his|her|their|my|our)\b)/gi,(m,w)=>heads.has(w.toLowerCase())?(/^[A-Z]/.test(w)?capFirst(SW[w.toLowerCase()]):SW[w.toLowerCase()]):m);
+        if(alt!==best&&r36HookScore(alt,hist)<bs){best=alt;bs=r36HookScore(alt,hist);}
+      }
       if(best!==cur)item.tagline=best;
     }
-    const txt=`${item.tagline||""} ${v3Sentences(item.synopsis)[0]||""}`;
+    if(item.synopsis){
+      const used=new Set();hist.forEach(o=>o.all.forEach(w=>{if(R36_NUMW2[w])used.add(w);}));
+      item.synopsis=String(item.synopsis).replace(/\b(three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b(?=[- ](?:second|minute|hour|day|foot|feet|mile|year|page|percent|seconds|minutes|hours|days|miles|years|pages)\b)/gi,(m,w)=>used.has(w.toLowerCase())?String(R36_NUMW2[w.toLowerCase()]):m);
+    }
+    const txt=`${item.tagline||""} ¦ ${v3Sentences(item.synopsis)[0]||""}`;
     if(res)(res._r36HookTxt=res._r36HookTxt||[]).unshift(txt);
     try{const ls=JSON.parse(localStorage.getItem(R36_HOOK_LS)||"[]");ls.unshift(txt);localStorage.setItem(R36_HOOK_LS,JSON.stringify(ls.slice(0,100)));}catch(e){}
   }
@@ -56225,7 +56247,7 @@ const ACG = (()=>{
     const h={titles:localSet(LS_KEYS.titles),prods:localSet(LS_KEYS.prods),roles:localSet(LS_KEYS.roles),stories:localSet(LS_KEYS.stories),pays:localSet(LS_KEYS.pays),firsts:localSet(LS_KEYS.firsts),lasts:localSet(LS_KEYS.lasts),storyTexts:new Set(),traits:localSet(LS_KEYS.traits),ages:localSet(LS_KEYS.ages),roleCounts:localSet(LS_KEYS.roleCounts),creatorKinds:localSet(LS_KEYS.creatorKinds),tags:localSet(LS_KEYS.tags),lines:localSet(LS_KEYS.lines)};
     v3HistoryInit(h,existing,seenKeys);
     // r36d: the newest 80 headlines and opening lines, in order, for the hook-word gate.
-    h.r36Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,80).map(c=>`${c.tagline||""} ${String(c.synopsis||"").split(/(?<=[.!?])\s/)[0]||""}`);
+    h.r36Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,80).map(c=>`${c.tagline||""} ¦ ${String(c.synopsis||"").split(/(?<=[.!?])\s/)[0]||""}`);
     (existing||[]).forEach(c=>{
       addUsed(h.titles,c.title);addUsed(h.prods,c.prod);addUsed(h.prods,c.posted_by_label);addUsed(h.pays,c.pay);addUsed(h.tags,c.tagline);splitLines(c.synopsis).forEach(s=>addUsed(h.lines,s));(c.roles||[]).forEach(r=>{if(r&&r.description)addUsed(h.lines,r.description);});
       if(!h._recent150||h._recent150.has(c))addUsed(h.storyTexts,`${c.title||""} ${c.tagline||""} ${c.synopsis||""}`.slice(0,1200));
