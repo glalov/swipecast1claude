@@ -11456,7 +11456,6 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
             {(typeof window!=="undefined"&&window.__SC_PREMIUM===true)
               ?<L to="account-settings">{t('footer.manageMembership')}</L>
               :<L to="pricing">{t('footer.pricing')}</L>}
-            <L to="pay-talent">{t('footer.payTalent')}</L>
             <L to="studios">{t('footer.forStudios')}</L>
             <L to="tapelink">TapeLink</L>
           </div>
