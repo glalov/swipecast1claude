@@ -2739,8 +2739,31 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx .agd-faq summary{font-size:16px;font-weight:700;padding:20px 0;}
 .agdx .agd-faq .a{max-width:760px;font-size:15px;padding-bottom:22px;}
 .agdx .agd-final p{max-width:560px;margin-left:auto;margin-right:auto;}
+/* Card-studio band on both directory pages runs edge to edge (2026-12-06): the tint
+   paints past the page column without adding layout width, so no sideways scroll on iOS. */
+.agdx-band{background:var(--s2);box-shadow:0 0 0 100vmax var(--s2);clip-path:inset(0 -100vmax);}
+.agdx .agd-card:hover{border-color:rgba(26,26,46,.35);}
+.agdx-band .agd-card{background:#fff;border-color:rgba(26,26,46,.07);box-shadow:0 1px 2px rgba(26,26,46,.04),0 14px 30px -18px rgba(26,26,46,.22);}
+.agdx .agd-card .ic{background:#E6F0EC;}
+.agdx .agd-step p{max-width:720px;}
+.agdx .agd-table{border-color:#D9D0BE;}
+.agdx .agd-table::before{border-color:#E4DCCB;}
+.cdxx-stage{aspect-ratio:7/5;display:flex;align-items:flex-end;margin:0 0 16px;}
+.cdxx-stage .cdx-sample{margin:0;}
 /* Casting Directory page (2026-12-06 rework): builds on .agdx; .cdxx = this page only. */
 .cdxx #cdx-inside{padding-bottom:0;}
+.cdxx .agd-stat .v{color:#1A1A2E;}
+.cdxx .agdx-band .agd-btn.line{background:#fff;}
+.cdxx-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:22px;}
+.cdxx-cta-note{font-size:13.5px;color:var(--t2);font-weight:600;}
+.cdxx-also{margin:34px 0 0;padding-top:20px;border-top:1px solid #D9D0BE;font-size:14px;color:var(--t2);}
+.cdxx .agdx-band .agd-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px;}
+.cdxx .agdx-band .agd-step{flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid #D9D0BE;min-width:0;}
+.cdxx .agdx-band .agd-step h5{font-size:15.5px;margin-bottom:5px;}
+.cdxx .agdx-band .agd-step p{font-size:14px;}
+@media (max-width:760px){.cdxx .agdx-band .agd-steps{grid-template-columns:1fr;gap:20px;}.cdxx .agdx-band .agd-step{flex-direction:row;gap:14px;}}
+.cdxx #cdx-inside .agdx-head{max-width:none;margin-bottom:40px;}
+.cdxx #cdx-inside .agdx-head .agd-sub{max-width:760px;}
 .cdxx .agd-studios img[alt="NBC"]{filter:grayscale(1) brightness(.55) contrast(1.4);}
 .cdxx-lock{width:60px;height:60px;border-radius:50%;background:#1A1A2E;color:#fff;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(26,26,46,.18);}
 .cdxx .cdx-colors{flex-direction:column;align-items:flex-start;gap:12px;}
@@ -15372,7 +15395,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
       </div>
     </section></div>
 
-    <div style={{background:"var(--s2)",borderTop:"1px solid var(--bdr)",borderBottom:"1px solid var(--bdr)"}}>
+    <div className="agdx-band">
       <div className="agd-wrap"><section className="agd-blk"><div className="agd-flow">
         <div>
           <div className="section-label">Directory + Actor Business Card</div>
@@ -23877,6 +23900,13 @@ const dirCheckedLabel=(st,dir)=>{
   const iso=(st&&st.checked&&st.checked[dir])||DIR_CHECKED_FALLBACK[dir];
   return iso?new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}):"";
 };
+// The badge only shows while the last full check is recent (<=45 days). A stale date
+// under "Checked again every month" reads as an abandoned list (2026-12-06).
+const dirCheckedFresh=(st,dir)=>{
+  const iso=(st&&st.checked&&st.checked[dir])||DIR_CHECKED_FALLBACK[dir];
+  if(!iso)return false;
+  return (Date.now()-new Date(iso+"T12:00:00Z").getTime())<=45*864e5;
+};
 const dirNextCheckLabel=()=>{const n=new Date();return new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+1,1,12)).toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});};
 function useNameSet(k){
   const [s,setS]=useState(()=>readNameSet(k));
@@ -24359,8 +24389,8 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         <div className="section-label">What's behind the lock</div>
         <h2 className="agd-h2">Every office still casting. Checked again every month.</h2>
         <p className="agd-sub">Most casting director lists are out of date: offices that closed, moved or stopped casting years ago are still on them. Ours is re-checked by hand every month, and offices that have gone quiet come off. For each of the {n} left, you see whether it will actually open a headshot from an actor it's never met.</p>
-        <div className="agdx-fields">{CDX_FIELDS.slice(3).map(([m])=><span key={m}>{m}</span>)}</div>
-        <div className="cdx-checked" style={{marginTop:20}}><Ico n="check" s={15}/>Last checked {dirCheckedLabel(dirSt,"cdx")}</div>
+        <div className="agdx-fields">{["Submission policy","Accepts headshots?","Website","Mailing address","LA or New York","Agents-only offices marked"].map(m=><span key={m}>{m}</span>)}</div>
+        {dirCheckedFresh(dirSt,"cdx")&&<div className="cdx-checked" style={{marginTop:20}}><Ico n="check" s={15}/>Last checked {dirCheckedLabel(dirSt,"cdx")}</div>}
       </div>
     </section></div>
 
@@ -24384,13 +24414,13 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
       </div>
     </section></div>
 
-    <div style={{background:"var(--s2)",borderTop:"1px solid var(--bdr)",borderBottom:"1px solid var(--bdr)"}}>
+    <div className="agdx-band">
       <div className="agd-wrap"><section className="agd-blk">
         <div className="section-label">Directory + Actor Business Card</div>
         <h2 className="agd-h2">Put your face on a casting director's desk.</h2>
         <div className="agd-steps">
           <div className="agd-step"><div className="n">1</div><div><h5>Pick your offices</h5><p>Start with the ones that accept headshots and cast the kind of work you fit.</p></div></div>
-          <div className="agd-step"><div className="n">2</div><div><h5 className="cdx-prem-h">Design your card in the Actor Card Studio <span className="cdx-prem-pill">Premium</span></h5><p>Choose your photo, layout, colors and details so it looks exactly the way you want, then print it in any of three sizes, write two lines on the back, and post it, from wherever you are in the world.</p></div></div>
+          <div className="agd-step"><div className="n">2</div><div><h5 className="cdx-prem-h">Design your card <span className="cdx-prem-pill">Premium</span></h5><p>In the Actor Card Studio, pick your photo, colors and layout, print it in one of three sizes, write two lines on the back and post it.</p></div></div>
           <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
         </div>
         <div className="cdx-colors" role="radiogroup" aria-label="Card color">
@@ -24404,16 +24434,15 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
           </div>
         </div>
         <div className="agd-trust" style={{marginTop:16}}>
-          <div className="agd-card cdx-sizecard"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]}/><div className="ic"><Ico n="id" s={18}/></div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
-          <div className="agd-card cdx-sizecard"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]}/><div className="ic"><Ico n="mail" s={18}/></div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for the post. Big enough to pin on a casting board, with nothing to open.</p></div>
-          <div className="agd-card cdx-sizecard"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]}/><div className="ic"><Ico n="star" s={18}/></div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
+          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]}/></div><div className="ic"><Ico n="id" s={18}/></div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
+          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]}/></div><div className="ic"><Ico n="mail" s={18}/></div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for the post. Big enough to pin on a casting board, with nothing to open.</p></div>
+          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]}/></div><div className="ic"><Ico n="star" s={18}/></div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
         </div>
-        <div style={{marginTop:18}}>
-          <button className="agd-btn gold" onClick={()=>onNavigate("actor-business-card")}>Design your card in the Actor Card Studio <Tri/></button>
-          <p className="agd-sub" style={{marginTop:10,marginBottom:0,fontSize:13}}>These are examples. In the studio, every card is yours to style. Preview free, print with Premium.</p>
+        <div className="cdxx-cta">
+          <button className="agd-btn line" onClick={()=>onNavigate("actor-business-card")}>Design your card <Tri/></button>
+          <span className="cdxx-cta-note">Preview free. Print with Premium.</span>
         </div>
-        <p className="agd-sub" style={{marginTop:22}}>Mailing a casting office? Send the <b>Mailing Postcard</b> or the <b>Agent Promo Card</b>. The bigger sizes land on the desk face-up and stay there.</p>
-        <p className="agd-sub" style={{marginTop:18,marginBottom:0}}>Looking for representation instead? <a href="/agency-directory" onClick={e=>{e.preventDefault();onNavigate("agency-directory");}} className="cdxx-link">See the Talent Agency &amp; Management Directory <Tri/></a></p>
+        <p className="cdxx-also">Looking for representation instead? <a href="/agency-directory" onClick={e=>{e.preventDefault();onNavigate("agency-directory");}} className="cdxx-link">See the Talent Agency &amp; Management Directory <Tri/></a></p>
       </section></div>
     </div>
 
