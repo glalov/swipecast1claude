@@ -55457,7 +55457,8 @@ const ACG = (()=>{
       const preferred=(spaced.length?spaced:choices).filter(z=>!z._r9);
       const r23First=choices.filter(z=>z._r23||z._r27);
       const r27First=choices.filter(z=>z._r27);
-      const seed=pick(r27First.length&&Math.random()<0.75?r27First:r23First.length?r23First:preferred.length?preferred:(spaced.length?spaced:choices));
+      const bankFirst=choices.filter(z=>z._bank);
+      const seed=pick(bankFirst.length?bankFirst:r27First.length&&Math.random()<0.75?r27First:r23First.length?r23First:preferred.length?preferred:(spaced.length?spaced:choices));
       const brief=v3IsBrief(seed);
       const own=[seed.h,seed.h2].filter(Boolean);
       res._tagFail=res._tagFail||new Set();
@@ -57618,7 +57619,22 @@ const ACG = (()=>{
   function seenKeysFor(item){
     return [item._seedOnlyKey,item._settingKey,item._turnKey].filter(Boolean).map(k=>clean(k)).filter(Boolean);
   }
-  return{generateBatch,seenKeysFor,seenRowsFor,historyKeysFor,listingProblems:(item)=>v3Problems(item,item._v3ctx||{}),datesLine:r8DatesLine,r8:{DATES_RE:R8_DATES_RE,MIX:R8_MIX,PAY_MIX:R8_PAY_MIX,bandOf:r8BandOf,kind:r8Kind}};
+  // Story Bank (owner 2026-12-06): original premises the Generator Editor
+  // writes each Saturday live in public.story_bank, in this same seed format.
+  // The admin page passes the fresh ones in before generating; they go first.
+  function addSeeds(list){
+    let n=0;
+    (list||[]).forEach(s=>{
+      if(!s||!s.k||!s.p||!Array.isArray(s.c)||!s.c.length)return;
+      if(FILM_SEEDS.some(x=>x.k===s.k))return;
+      const z=JSON.parse(JSON.stringify(s));
+      z._r27=true;z._bank=true;z.tracks=Array.isArray(z.tracks)&&z.tracks.length?z.tracks:["film"];
+      z.c.forEach(c=>{c._lock=true;});
+      FILM_SEEDS.push(z);n++;
+    });
+    return n;
+  }
+  return{addSeeds,generateBatch,seenKeysFor,seenRowsFor,historyKeysFor,listingProblems:(item)=>v3Problems(item,item._v3ctx||{}),datesLine:r8DatesLine,r8:{DATES_RE:R8_DATES_RE,MIX:R8_MIX,PAY_MIX:R8_PAY_MIX,bandOf:r8BandOf,kind:r8Kind}};
 })();
 
 // ─── News Controls: show/hide the landing section, refresh the feed, manage
@@ -57836,6 +57852,11 @@ function AdminCastingGenerator({session}){
   // casting list, is what a premise is checked against.
   const [seenKeys,setSeenKeys]=useState([]);
   const [poolWarn,setPoolWarn]=useState(null);
+  const loadBank=useCallback(async()=>{
+    const {data,error}=await window.sb.from("story_bank").select("k,seed,status").eq("status","fresh").limit(300);
+    if(error){console.warn("[ACG] story bank unavailable",error);return [];}
+    return data||[];
+  },[]);
 
   const showMsg=(m,dur=4000)=>{setMsg(m);if(dur)setTimeout(()=>setMsg(m2=>m2===m?"":m2),dur);};
 
@@ -57915,6 +57936,8 @@ function AdminCastingGenerator({session}){
       // Grows as the run saves listings, so a second round of the same run
       // cannot re-pick a story the first round just used.
       const keysThisRun=[...(seenKeys||[])];
+      // Fresh Story Bank premises go in ahead of the built-in ones.
+      try{const fresh=(await loadBank()).filter(b=>b.status==="fresh");ACG.addSeeds(fresh.map(b=>b.seed));}catch(e){console.warn("[ACG] story bank skipped",e);}
       while(ok<target&&rounds<5){
         rounds++;
         const batch=ACG.generateBatch(adminId,seenThisRun,target-ok,keysThisRun);
@@ -57966,6 +57989,7 @@ function AdminCastingGenerator({session}){
           }
           ok++;
           seenThisRun.push({...raw,id:cData.id,roles});
+          {const sk=String(raw._seedOnlyKey||"").replace(/^seed /,"");if(sk.indexOf("bank-")===0){const {error:bErr}=await window.sb.from("story_bank").update({status:"used",used_casting_id:cData.id,used_at:new Date().toISOString()}).eq("k",sk).eq("status","fresh");if(bErr)console.warn("[ACG] story bank mark failed",bErr);}}
           // Retire this story permanently. A failure here is logged, not fatal —
           // the listing itself saved fine and local history still covers it.
           // v3: every story key, character and crew name, company core,
