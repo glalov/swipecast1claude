@@ -24393,7 +24393,7 @@ function CdxCardSample({s,bg='#ffffff'}){
 function CastingDirectoryPage({onNavigate,isPremium=false}){
   // Card color swatches above the sample cards: anyone (signed in or out, free or
   // premium) can flip the three samples through the same tints the studio offers.
-  const [sampleColor,setSampleColor]=useState('white');
+  const [sampleColor,setSampleColor]=useState('black-gold');
   const sampleBg=(ABC_CARD_COLORS.find(c=>c.key===sampleColor)||ABC_CARD_COLORS[0]).hex;
   const fanRef=useAgdDeal();
   const isNarrow=useViewportWidth()<560;
