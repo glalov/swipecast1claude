@@ -15447,7 +15447,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
           </div>
         ))}
         <div className="agd-lock">
-          {isPremium?<UnlockedPad/>:<div className="agd-flatlock" aria-hidden="true"><Ico n="lock" s={24}/></div>}
+          {isPremium?<UnlockedPad/>:<div className="cdxx-lock" aria-hidden="true"><Ico n="lock" s={26}/></div>}
           <h4>{isPremium?"All 650+ companies are unlocked for you":"650+ companies unlock with Premium"}</h4>
           <p>Names, office addresses, websites and submission routes.</p>
           <button className="agd-btn gold" onClick={go} style={{padding:"13px 25px",fontSize:14}}>{isPremium?"Open the directory":"Unlock the directory"}</button>
