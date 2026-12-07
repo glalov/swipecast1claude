@@ -257,7 +257,7 @@ serve(async (req) => {
       //   {{CASTINGS}}        index rows      (The Marquee)
       //   {{CASTINGS_CARDS}}  full cards      (Classic Cards)
       //   {{CASTINGS_LATE}}   lead + two-up   (The Late Show)
-      //   {{CASTINGS_CINE}}   one white card per casting, B&W icons, Fraunces,
+      //   {{CASTINGS_CINE}}   one dark "Gold line" night card per casting (2026-12-07), B&W icons, Fraunces,
       //                       navy pill — the cinematic promo (2026-12-04),
       //                       same card as the premium-upsell emails
       //   {{CASTINGS_WIDE_NAVY}} / {{CASTINGS_WIDE_SAGE}}
@@ -442,7 +442,9 @@ ${roleRows}${more}
       };
 
       // Cinematic card (owner-approved 2026-12-04, "Golden Hour" palette).
-      const CINE = { ink: "#1B1A24", body: "#5E5A66", detail: "#36343E" /* charcoal card details, owner option C 2026-12-04 */, line: "#E7E3DA", kicker: "#3B3D5E", cta: "#1B1E33", ctaInk: "#FFF6E6" };
+      // Night card E5 "Gold line" (owner-picked 2026-12-07), same as the premium-upsell emails:
+      // dark card, thin gold outline, cream text, champagne button. Was a white card.
+      const CINE = { ink: "#FFF6E6", body: "#B9B2A6", detail: "#B9B2A6", line: "rgba(226,196,142,.42)", kicker: "#F2B45A", cta: "#E2C48E", ctaInk: "#17182A", card: "#171824" };
       const CINE_SERIF = "'Fraunces',Georgia,'Times New Roman',serif";
       const cleanTitle = (t: unknown) => String(t ?? "").trim().replace(/^['‘’"“”]+|['‘’"“”]+(?=,|\s|$)/g, "").replace(/,'/g, ",") || "Open casting";
       const cineCard = (c: any, i: number) => {
@@ -463,17 +465,17 @@ ${roleRows}${more}
           : "Paid";
         return `
   <tr><td class="card-out" style="padding:${i === 0 ? "18" : "0"}px 28px 16px;">
-  <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
+  <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:${p.card};border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
     <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
       <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
         <table cellpadding="0" cellspacing="0" role="presentation"><tr>
-          <td style="vertical-align:middle;padding-right:12px;"><img class="cico" src="${APP_URL}/email/type-icons-plain/${typeSlug(c.ctype)}.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
+          <td style="vertical-align:middle;padding-right:12px;"><img class="cico" src="${APP_URL}/email/type-icons-cream/${typeSlug(c.ctype)}.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
           <td class="ckind" style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(c.ctype || "Casting").toUpperCase()}</td>
         </tr></table>
         <div class="dk"><div class="cpay" style="font-family:${CINE_SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payHtml}</div>
         <a class="cbtn" href="${urlOf(c)}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
       </td>
-      <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
+      <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid rgba(255,255,255,.10);padding-left:30px;">
         <div class="ctitle" style="font-family:${CINE_SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${esc(cleanTitle(c.title))}&rsquo;</div>
         <div class="cdet" style="font-size:15.5px;line-height:2;color:${p.detail};">
           <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${union ? " &middot; " + esc(union) : ""}<br/>
