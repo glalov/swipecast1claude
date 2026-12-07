@@ -649,6 +649,10 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   .cpay{font-size:16px!important;margin:10px 0 12px!important;}
   .cbtn{padding:11px 22px!important;font-size:13px!important;}
   .hl{font-size:27px!important;} .hl2{font-size:24px!important;}
+  /* phones: film title on its own line under "Behind the scenes" (2026-12-07); long titles
+     like "Anyone But You (2023)" split mid-title, with the year stranded on line two */
+  .btsd{display:none!important;}
+  .btst{display:block!important;margin-top:8px!important;font-size:11px!important;letter-spacing:2px!important;line-height:1.55!important;color:${mixHex(c.cream, c.sub)}!important;}
 }
 </style></head>
 <body style="margin:0;padding:0;background:${c.dark};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
@@ -670,7 +674,7 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${c.dark};">&nbsp;</td></tr>
   <tr><td style="padding:0;line-height:0;background:${c.dark};"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
   <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${c.dark};">&nbsp;</td></tr>
-${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:16px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Behind the scenes &nbsp;&middot;&nbsp; ${esc(hero.title)}${hero.year ? ` (${hero.year})` : ""}</td></tr>` : ""}
+${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:16px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Behind the scenes<span class="btsd"> &nbsp;&middot;&nbsp; </span><span class="btst">${esc(hero.title)}${hero.year ? `&nbsp;(${hero.year})` : ""}</span></td></tr>` : ""}
 ${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:10px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-style:italic;font-size:16.5px;line-height:1.5;font-weight:400;color:${mixHex(c.cream, c.sub)};">${esc(hero.caption)}</div></td></tr>` : ""}
 
   <tr><td class="pad" style="background:${c.dark};padding:34px 40px 46px;text-align:center;">
