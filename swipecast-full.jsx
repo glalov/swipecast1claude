@@ -2826,6 +2826,12 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fqx-cat{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#33826A;margin-bottom:4px;}
 .fqx-a p{margin:0;padding:0 56px 22px 0;color:var(--t2);font-size:16px;line-height:1.75;white-space:pre-line;}
 .fqx-empty{padding:32px 0;color:var(--t3);}
+.fqx-why .fqx-blurb{margin-bottom:20px;}
+.fqx-wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.fqx-wc{background:#fff;border:1px solid #E6E1D6;border-radius:14px;padding:22px 22px 20px;min-width:0;}
+.fqx-wc i{display:block;width:26px;height:2px;background:#33826A;margin-bottom:14px;}
+.fqx-wc h3{font:500 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px;color:#1A1A2E;}
+.fqx-wc p{margin:0;font-size:15px;line-height:1.6;color:var(--t2);}
 .fqx-empty span{color:#33826A;font-weight:600;cursor:pointer;text-decoration:underline;}
 @media (max-width:900px){
   .fqx-top{padding:8px 0 40px;}.fqx-top h1{font-size:36px;}.fqx-top>p{font-size:16px;}
@@ -2839,6 +2845,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .fqx-side a span{display:none;}
   .fqx-side a.on{border-color:#33826A;}
   .fqx-sec{scroll-margin-top:calc(var(--site-top-h,65px) + 64px);margin-bottom:44px;}.fqx-sec h2{font-size:26px;}
+  .fqx-wgrid{grid-template-columns:1fr;}
   .fqx-q>button{font-size:16px;padding:18px 0;}.fqx-a p{padding-right:0;font-size:15.5px;}
 }
 /* Blog page (2026-12-07 redesign): featured story, topic tabs, light cards with topic colour line, no visible dates. */
@@ -13186,12 +13193,17 @@ const FAQ_CATEGORIES=[
     {q:"How much does the talent membership cost?",a:"Actor accounts are free. You can create a profile, upload one headshot and make your first casting submission at no cost. Premium is $129 a year ($10.75/month), and it stays $129 every year: we do not discount your first year and raise it later. You can also choose $79 for 6 months or $17.99/month. Every plan includes unlimited submissions, unlimited media uploads (photos, videos, Cast Me As clips), Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the agency, casting office and school directories."},
     {q:"What are CastSlate's monthly industry events?",a:"CastSlate lists in-person film events in New York and Los Angeles, such as festivals, screenings with filmmaker Q&As, panels and mixers. They are collected from venues and event sites and checked every day. The events are run by their own organizers; we find them and tell you where and when. Premium members see the full list for both cities at castslate.com/events, and free members see one event in each city."},
     {q:"How much does it cost to post a casting?",a:"Casting posts are free. Create a free industry account and submit your casting breakdown. It goes live after admin review and approval."},
-    {q:"Are payments refundable?",a:"Membership fees are non-refundable except where required by law, but cancelled memberships continue until the end of the period you've already paid for."},
+    {q:"How do I cancel Premium?",a:"Go to Account Settings → Subscription Info and click Manage subscription. That opens your secure Stripe billing page, where you can cancel in a few clicks. There's no cancellation fee.\n\nYou keep full Premium access until the end of the period you've already paid for. After that your account moves to the free plan automatically, and you won't be charged again. If you'd rather we do it for you, write to the team from the Contact page."},
+    {q:"Does Premium renew automatically?",a:"Yes. Every plan renews automatically for the same length of time, at the same price you paid, until you cancel. Your renewal date is always shown in Account Settings → Subscription Info.\n\nThe price never goes up at renewal: the yearly plan stays $129 every year."},
+    {q:"What happens to my profile if Premium ends?",a:"Your profile stays live with your main headshot, and you can keep using CastSlate on the free plan. Gallery photos and videos are Premium features, so they're hidden while you're on the free plan.\n\nNothing is deleted. If you rejoin Premium, everything comes back exactly as it was."},
+    {q:"Are payments refundable?",a:"Membership payments are non-refundable, except where the law requires a refund. If you cancel, you keep full Premium access until the end of the period you've already paid for, and you won't be charged again.\n\nIf you were charged twice, or a technical problem on our side caused a charge, contact the team and we'll put it right."},
     {q:"What payment methods do you accept?",a:"All major credit and debit cards. Payments are processed securely by our payment provider — CastSlate never stores your card details."},
     {q:"Can I get a receipt?",a:"Yes. Go to Account Settings → Payment & Billing to open Stripe's secure billing page, where you can download past invoices."}
   ]},
   {id:"safety",label:"Safety & Trust",icon:"shield-check",blurb:"How we handle reports and what the verified badge means.",items:[
     {q:"Is CastSlate safe for actors?",a:"You never pay to audition. Legitimate productions don't charge actors. Anyone who asks for money, banking details or gift cards to be considered for a role is suspended or banned.\n\nAuditions happen in safe places. In-person auditions must be at a studio, production office or rented space, and homes and hotel rooms are blocked. New independent creators start with online or self-tape auditions.\n\nYou can report anything. Every casting and profile has a Report link. Reports go straight to our admin team, who review them and remove castings or accounts that break our standards. We never sell your data, and minors' contact information is never shown publicly."},
+    {q:"How do I spot a scam casting?",a:"Watch for these red flags:\n• Being asked to pay to audition, or for a registration, portfolio or 'processing' fee\n• Requests for bank details, gift cards or ID numbers before you're booked\n• Pay that sounds far too high for very little work\n• Pressure to decide right now\n• Being moved off CastSlate to a private app straight away\n• An audition at someone's home or a hotel room\n\nIf you see any of these, don't share personal details. Use the Report link on the casting and our team will look at it."},
+    {q:"What if a role involves nudity or intimate scenes?",a:"The casting must say so up front. Auditions and self-tapes never include nudity, simulated sex or sexual acts: intimate scenes are read only, with no undressing and no physical contact.\n\nYou never have to apply to a role you're not comfortable with. If anyone asks for more than this, stop and report it."},
     {q:"What does the 'Verified' badge mean on a caster?",a:"A green \"ID Verified\" badge means the poster's identity was checked with a government-issued ID through Didit, our independent verification partner, or that CastSlate verified that casting itself. Some castings show a yellow \"Not Verified\" badge. That does not mean the casting isn't legitimate; it means the employer's identity hasn't been verified yet. Treat those with extra care: confirm details and, when possible, ask for a phone or video conversation before sharing personal information."},
     {q:"What if a casting feels off?",a:"Click the 'Report' link on any casting page (or any profile). Reports go straight to the CastSlate admin Reports queue, where we review and take action — dismissing false flags, contacting posters for clarification, or removing the casting outright. You can pick a reason (scam, inappropriate content, impersonation, concerns about a minor, etc.) and add details."},
     {q:"Can minors (under 18) use CastSlate?",a:"Talent under 18 add a parent or legal guardian's name and email to their profile. Minors' contact information is never displayed publicly. Casters posting roles for minors should comply with COPPA and applicable state child-performer laws."},
@@ -13202,9 +13214,11 @@ const FAQ_CATEGORIES=[
   {id:"account",label:"Account & Privacy",icon:"lock",blurb:"Your data, your settings, and your privacy controls.",items:[
     {q:"What data do you collect?",a:"The information you put in your profile (headshots, stats, bio, credits) and basic account data (email, login activity, payment confirmations). We do not sell, license, or share your data with third parties for advertising."},
     {q:"Who can see my profile?",a:"Your profile has its own page at castslate.com/talent/your-name, which you can share with anyone, for example through your Actor Card. Casting directors see your profile when you submit to their castings. If you want to hide your profile, deactivate your account in Account Settings → Deactivation & Deletion; you can reactivate it later."},
+    {q:"Can I take a break without deleting my account?",a:"Yes. Go to Account Settings → Deactivation & Deletion and choose Deactivate. Your profile is hidden while you're away. When you're ready to come back, log in and reactivate your account.\n\nIf you're on Premium, deactivating doesn't stop billing, so cancel your membership separately if you want payments to stop."},
     {q:"How do I delete my account?",a:"Account Settings → Deactivation & Deletion → Delete my account. Deletion is immediate — your profile and personal account data are removed right away, and you're free to sign up again later with the same email. Some transactional records (receipts, support tickets) are retained as required by law."},
     {q:"Can I download a copy of my data?",a:"Yes. Email team@castslate.com or use the 'Your Privacy Choices' link in the footer, and we'll send you a copy of your data."},
     {q:"How do I change my email or password?",a:"To change your password, go to Account Settings → Privacy & Security → Change Password, and we'll email you a secure reset link. To change your email address, contact the team through the Contact page."},
+    {q:"Does cancelling Premium stop your emails?",a:"No. Cancelling only stops billing. To choose which emails you get, go to Account Settings → Notifications, or use the unsubscribe link at the bottom of any marketing email.\n\nImportant account emails, like password resets and receipts, still come through."},
     {q:"What's your stance on cookies and tracking?",a:"Necessary cookies (login, session, security) are always on. Analytics and marketing cookies are off by default and you can manage them anytime via the 'Cookie Preferences' link in the footer."}
   ]},
   {id:"classes-events",label:"Classes & Events",icon:"calendar-event",blurb:"Booking acting classes and finding industry events near you.",items:[
@@ -13225,13 +13239,15 @@ const FAQ_CATEGORIES=[
   ]}
 ];
 // /faq Help Center (owner 2026-11-26): question lists match the homepage FAQ: divider lines, smooth fold (FaqShell), all closed.
+// "Why CastSlate" cards at the top of /faq (owner 2026-12-07). Keep every line true to the product.
+const FAQ_WHY=[["Seen one at a time", "Casting directors can review every submission full-screen, one by one, so you're not a thumbnail in a wall of headshots."], ["Start for free", "A free profile, one headshot and your first submission. No trial clock and nothing to cancel."], ["One honest price", "$129 a year that never rises at renewal. Or $79 for 6 months, or $17.99 a month. Every feature on every plan."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "Directories of 650+ talent agencies and management companies, 131 casting offices and acting schools in LA and New York."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
 function FaqPage({onNavigate}){
   // Redesign 2026-12-07 (owner-approved demo): big search + popular chips, sticky topic list
   // (tabs on phones), every question on one page, thin + that turns into an X (FaqIcon).
   // Answers checked against the product on 2026-12-07; keep them true to what free/Premium get.
   const [open,setOpen]=useState({});
   const [search,setSearch]=useState("");
-  const [active,setActive]=useState(FAQ_CATEGORIES[0].id);
+  const [active,setActive]=useState("why");
   const rootRef=useRef(null);
   const POP=["Is CastSlate legit?","How much does the talent membership cost?","How much does it cost to post a casting?","How do I get started as an actor?"];
   const toggle=k=>setOpen(o=>({...o,[k]:!o[k]}));
@@ -13266,8 +13282,8 @@ function FaqPage({onNavigate}){
       </section></div>
     :
       <div className="fqx-wrap">
-        <aside className="fqx-side"><h6>Topics</h6><nav>{FAQ_CATEGORIES.map(c=><a key={c.id} href={"#"+c.id} className={active===c.id?"on":""} onClick={e=>jump(e,c.id)}>{c.label}<span>{c.items.length}</span></a>)}</nav></aside>
-        <div className="fqx-main">{FAQ_CATEGORIES.map(c=><section key={c.id} className="fqx-sec" id={"fqx-"+c.id}><h2>{c.label}</h2><p className="fqx-blurb">{c.blurb}</p>
+        <aside className="fqx-side"><h6>Topics</h6><nav><a href="#why" className={active==="why"?"on":""} onClick={e=>jump(e,"why")}>Why CastSlate<span>{FAQ_WHY.length}</span></a>{FAQ_CATEGORIES.map(c=><a key={c.id} href={"#"+c.id} className={active===c.id?"on":""} onClick={e=>jump(e,c.id)}>{c.label}<span>{c.items.length}</span></a>)}</nav></aside>
+        <div className="fqx-main"><section className="fqx-sec fqx-why" id="fqx-why"><h2>Why CastSlate</h2><p className="fqx-blurb">What you get here that you won’t find on most casting sites.</p><div className="fqx-wgrid">{FAQ_WHY.map(([t,x])=><div key={t} className="fqx-wc"><i aria-hidden="true"/><h3>{t}</h3><p>{x}</p></div>)}</div></section>{FAQ_CATEGORIES.map(c=><section key={c.id} className="fqx-sec" id={"fqx-"+c.id}><h2>{c.label}</h2><p className="fqx-blurb">{c.blurb}</p>
           {c.items.map(it=>Q(it,c.id+"|"+it.q))}</section>)}</div>
       </div>
     }
