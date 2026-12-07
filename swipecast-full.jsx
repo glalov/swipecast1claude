@@ -5213,6 +5213,16 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .evs-tk:hover .evs-go{background:none;text-decoration:underline;text-underline-offset:4px;}
 .evs-tk .evs-art{width:clamp(240px,36%,440px);}
 .evs-tk .evs-cov,.evs-tk .evs-bg{-webkit-mask-image:none;mask-image:none;}
+.evs.evs-tk.evs-dusk{background:linear-gradient(100deg,#2F4A73,#3E5E8C);--evs-acc:#CFE0F5;}
+.evs.evs-tk.evs-eucalyptus{background:linear-gradient(100deg,#2E5A4E,#3D6F61);--evs-acc:#D6EBDD;}
+.evs.evs-tk.evs-harbour{background:linear-gradient(100deg,#245A63,#2F6E78);--evs-acc:#CDEBEE;}
+.evs.evs-tk.evs-mauve{background:linear-gradient(100deg,#5A3E63,#6E4F78);--evs-acc:#F0D9EE;}
+.evs.evs-tk.evs-slate{background:linear-gradient(100deg,#3E4654,#525B6B);--evs-acc:#E2E6EE;}
+.evs.evs-tk.evs-indigo{background:linear-gradient(100deg,#3A3F7A,#4B518F);--evs-acc:#DCDDFA;}
+.evs-tk[class*="evs-"] .evs-st{border-right-color:rgba(255,255,255,.3);}
+.evs-tk.evs-dusk .evs-st small,.evs-tk.evs-eucalyptus .evs-st small,.evs-tk.evs-harbour .evs-st small,.evs-tk.evs-mauve .evs-st small,.evs-tk.evs-slate .evs-st small,.evs-tk.evs-indigo .evs-st small{color:var(--evs-acc);}
+.evs-tk.evs-dusk .evs-k,.evs-tk.evs-eucalyptus .evs-k,.evs-tk.evs-harbour .evs-k,.evs-tk.evs-mauve .evs-k,.evs-tk.evs-slate .evs-k,.evs-tk.evs-indigo .evs-k{color:var(--evs-acc);opacity:1;}
+.evs-tk.evs-dusk .evs-go,.evs-tk.evs-eucalyptus .evs-go,.evs-tk.evs-harbour .evs-go,.evs-tk.evs-mauve .evs-go,.evs-tk.evs-slate .evs-go,.evs-tk.evs-indigo .evs-go{color:#FFFFFF;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
 @media(max-width:1100px){.evs-tk .evs-t{font-size:24px;}}
 @media(max-width:760px){.evs.evs-tk{height:auto;display:grid;grid-template-columns:84px minmax(0,1fr);}.evs-tk .evs-art{grid-column:1/-1;order:-1;width:100%;height:150px;}.evs-st{width:auto;}.evs-st b{font-size:26px;}.evs-st b.sm{font-size:20px;}.evs-tk .evs-tx{padding:16px 16px 18px 18px;}.evs-tk .evs-t{font-size:21px;}.evs-tk .evs-go{margin:6px 0 0;}}
 /* Industry Events: dashboard card and /events (2026-11-08) */
@@ -21679,7 +21689,7 @@ function stripeEvent(list,city){
 function FilmEventBanner(){
   const list=useAllEvents();
   const ev=stripeEvent(list,"los-angeles");
-  return ev?<EventStripe alt ev={ev}/>:null;
+  return ev?<EventStripe alt ev={ev} tone={stripeTone(ev,stripeEvent(list,"new-york"))}/>:null;
 }
 // The two Browse stripes must never look alike (owner, 2026-11-16). Navy, midnight and blue
 // count as one family; red is never shown (owner dislikes it). KEEP IN SYNC with PALETTES
@@ -21709,11 +21719,19 @@ function BookshopTip(){
 function FilmEventStrip(){
   const list=useAllEvents();
   const ev=stripeEvent(list,"new-york");
-  return ev?<EventStripe ev={ev}/>:null;
+  return ev?<EventStripe ev={ev} tone={stripeTone(ev)}/>:null;
 }
 // Event stripe (owner, 2026-11-08): 136px tall, the event's own website image on the right.
 // Wide images fill and fade into the colour; posters show whole on a blur of themselves.
-function EventStripe({ev,alt}){
+// Mid-tone ticket colours (owner, 2026-12-07, picked from 3 demos: brand colours looked samey,
+// dark film colours too dark). Each event keeps one colour for its whole run (from its id);
+// the Los Angeles stripe never takes the New York one's colour. No red or brown, ever.
+const EV_TONES=["dusk","eucalyptus","harbour","mauve","slate","indigo"];
+// Hand-picked colour for one event (owner, 2026-12-07: Union Town in dusk blue, not mauve).
+const EV_TONE_PICK={"1f623964-62c1-4897-b669-7b0fc70bf67e":"dusk"};
+const evToneIx=ev=>{if(ev&&EV_TONE_PICK[ev.id])return EV_TONES.indexOf(EV_TONE_PICK[ev.id]);let h=0;const k=String(ev&&ev.id||"");for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return h%EV_TONES.length;};
+function stripeTone(ev,avoid){let i=evToneIx(ev);if(avoid&&avoid.id!==ev.id&&i===evToneIx(avoid))i=(i+1)%EV_TONES.length;return EV_TONES[i];}
+function EventStripe({ev,alt,tone}){
   // Ticket design (owner, 2026-12-07): navy ticket (LA one charcoal so the two never match),
   // date stub with a perforated edge, crisp photo on the right, the whole ticket is the link.
   const [bad,setBad]=useState(false);
@@ -21732,7 +21750,7 @@ function EventStripe({ev,alt}){
     else if(e0.m===s0.m){stM=MON[s0.m];stD=s0.d+"–"+e0.d;}
     else{stM=MON[s0.m]+"–"+MON[e0.m];stD=s0.d+"–"+e0.d;}
   }
-  return(<a className={"evs evs-tk"+(alt?" evs-alt":"")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  return(<a className={"evs evs-tk"+(alt?" evs-alt":"")+(tone?" evs-"+tone:"")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
     {stM&&<span className="evs-st" aria-hidden="true"><small>{stM}</small><b className={stD.length>5?"sm":undefined}>{stD}</b></span>}
     <span className="evs-tx">
       <span className="evs-k">Film event · {ev.kicker}</span>
