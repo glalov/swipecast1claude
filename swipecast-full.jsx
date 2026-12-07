@@ -14967,7 +14967,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <button className="mm-bc-btn" onClick={cardCTA}>{cardCTALabel}<Tri/></button>
           </div>
           <div className="mm-bc-cardcol">
-            <AgdCard k="mm-bc-card" c={{name:"Maya Reynolds",head:"Actor · Film & TV",loc:"New York / Los Angeles",slug:"maya-reynolds",tags:["Drama","Comedy","Commercial"],img:"https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=420&h=560&q=80",pos:"center 20%"}}/>
+            <AgdCard k="mm-bc-card" c={{name:"Nate Brenner",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"nate-brenner",tags:["Drama","Thriller","Stage Combat"],img:"/assets/mm-cards/mm-card-nate.jpg",pos:"45% 30%"}}/>
             <p className="mm-bc-note">Example card. Premium members create and download their own.</p>
           </div>
         </div>
