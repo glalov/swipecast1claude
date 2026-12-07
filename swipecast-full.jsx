@@ -15054,22 +15054,23 @@ function TapeLinkPage({onNavigate}){
 
   // The actor's phone — self-tape recording view with REC indicator
   const PhoneTapeMockup=()=>(
-    <div style={{background:"#1A1A2E",borderRadius:34,padding:"13px 11px 17px",boxShadow:"0 24px 64px rgba(26,26,46,0.32)",border:"2px solid #2D2D44",width:212,flexShrink:0}}>
-      <div style={{width:36,height:4,background:"rgba(255,255,255,0.2)",borderRadius:100,margin:"0 auto 9px"}}/>
-      <div style={{background:"#000",borderRadius:20,overflow:"hidden",position:"relative"}}>
-        <img src={TAPE_PHOTO} alt="Actor recording a self-tape" style={{width:"100%",height:280,objectFit:"cover",objectPosition:"center top",display:"block",opacity:0.92}} onError={e=>{e.target.style.display="none";e.target.nextSibling.style.display="flex";}}/>
-        <div style={{width:"100%",height:280,background:"linear-gradient(135deg,#1A1A2E,#2D2D44)",display:"none",alignItems:"center",justifyContent:"center",fontSize:40}}><Ico n="masks-theater" s={22}/></div>
+    /* 2026-12-06: same phone shape as the Agencies Directory .agd-phone (dark bezel, pill notch, tall screen), scaled to 204px */
+    <div style={{width:204,flexShrink:0,border:"8px solid #16171F",borderRadius:31,background:"#16171F",overflow:"hidden",position:"relative",boxShadow:"0 0 0 1.5px #2D2D44, 0 24px 56px -22px rgba(0,0,0,0.6)"}}>
+      <div style={{position:"absolute",top:8,left:"50%",transform:"translateX(-50%)",width:64,height:17,borderRadius:100,background:"#16171F",zIndex:3}}/>
+      <div style={{background:"#000",borderRadius:23,overflow:"hidden",position:"relative",height:392}}>
+        <img src={TAPE_PHOTO} alt="Actor recording a self-tape" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top",display:"block",opacity:0.92}} onError={e=>{e.target.style.display="none";e.target.nextSibling.style.display="flex";}}/>
+        <div style={{width:"100%",height:"100%",background:"linear-gradient(135deg,#1A1A2E,#2D2D44)",display:"none",alignItems:"center",justifyContent:"center",fontSize:40}}><Ico n="masks-theater" s={22}/></div>
         {/* REC pill */}
-        <div style={{position:"absolute",top:13,left:13,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
+        <div style={{position:"absolute",top:36,left:12,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
           <span style={{width:7,height:7,borderRadius:"50%",background:"#FF4136"}}/>
           <span style={{color:"#fff",fontSize:9,fontWeight:800,letterSpacing:1}}>REC 00:07</span>
         </div>
         {/* Mode badge */}
-        <div style={{position:"absolute",top:13,right:13,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
+        <div style={{position:"absolute",top:36,right:12,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
         {/* Framing guide */}
-        <div style={{position:"absolute",inset:"30px 30px 74px",border:"1.5px dashed rgba(255,255,255,0.35)",borderRadius:8,pointerEvents:"none"}}/>
+        <div style={{position:"absolute",inset:"66px 26px 96px",border:"1.5px dashed rgba(255,255,255,0.35)",borderRadius:8,pointerEvents:"none"}}/>
         {/* Bottom controls */}
-        <div style={{position:"absolute",left:0,right:0,bottom:0,padding:"12px 0 16px",background:"linear-gradient(0deg,rgba(0,0,0,0.55),transparent)",display:"flex",alignItems:"center",justifyContent:"center",gap:18}}>
+        <div style={{position:"absolute",left:0,right:0,bottom:0,padding:"14px 0 22px",background:"linear-gradient(0deg,rgba(0,0,0,0.55),transparent)",display:"flex",alignItems:"center",justifyContent:"center",gap:18}}>
           <span style={{fontSize:14,color:"rgba(255,255,255,0.85)"}}>↺</span>
           <div style={{width:46,height:46,borderRadius:"50%",border:"3px solid #fff",display:"flex",alignItems:"center",justifyContent:"center"}}>
             <div style={{width:32,height:32,borderRadius:"50%",background:"#FF4136"}}/>
