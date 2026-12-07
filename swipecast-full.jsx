@@ -2826,13 +2826,14 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fqx-cat{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#33826A;margin-bottom:4px;}
 .fqx-a p{margin:0;padding:0 56px 22px 0;color:var(--t2);font-size:16px;line-height:1.75;white-space:pre-line;}
 .fqx-empty{padding:32px 0;color:var(--t3);}
-.fqx-why .fqx-blurb{margin-bottom:20px;}
-.fqx-wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-.fqx-wc{background:#fff;border:1px solid #E6E1D6;border-radius:14px;padding:22px 22px 20px;min-width:0;}
-.fqx-wc i{display:block;width:26px;height:2px;background:#33826A;margin-bottom:14px;}
-.fqx-wc h3{font:500 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px;color:#1A1A2E;}
-.fqx-wc p{margin:0;font-size:15px;line-height:1.6;color:var(--t2);}
-.fqx-wide{grid-column:1/-1;}.fqx-wide p{max-width:720px;}
+.fqx-why .fqx-blurb{margin-bottom:24px;}
+/* Why CastSlate, editorial list (owner 2026-12-07): no boxes, numbered, hairlines, two columns. */
+.fqx-wl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;}
+.fqx-wl li{border-top:1px solid #E6E1D6;padding:26px 0 30px;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;align-content:start;min-width:0;}
+.fqx-wl li:nth-last-child(-n+2){border-bottom:1px solid #E6E1D6;}
+.fqx-wn{grid-row:1/3;font:500 13px/2.1 "DM Sans",sans-serif;letter-spacing:1.2px;color:#33826A;}
+.fqx-wl h3{margin:0 0 8px;font:500 23px/1.2 Fraunces,Georgia,serif;letter-spacing:-.3px;color:#1A1A2E;}
+.fqx-wl p{margin:0;font-size:15.5px;line-height:1.65;color:var(--t2);max-width:400px;}
 .fqx-empty span{color:#33826A;font-weight:600;cursor:pointer;text-decoration:underline;}
 @media (max-width:900px){
   .fqx-top{padding:8px 0 40px;}.fqx-top h1{font-size:36px;}.fqx-top>p{font-size:16px;}
@@ -2846,7 +2847,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .fqx-side a span{display:none;}
   .fqx-side a.on{border-color:#33826A;}
   .fqx-sec{scroll-margin-top:calc(var(--site-top-h,65px) + 64px);margin-bottom:44px;}.fqx-sec h2{font-size:26px;}
-  .fqx-wgrid{grid-template-columns:1fr;}
+  .fqx-wl{grid-template-columns:1fr;}.fqx-wl li:nth-last-child(2){border-bottom:0;}.fqx-wl h3{font-size:21px;}
   .fqx-q>button{font-size:16px;padding:18px 0;}.fqx-a p{padding-right:0;font-size:15.5px;}
 }
 /* Blog page (2026-12-07 redesign): featured story, topic tabs, light cards with topic colour line, no visible dates. */
@@ -13241,7 +13242,7 @@ const FAQ_CATEGORIES=[
 ];
 // /faq Help Center (owner 2026-11-26): question lists match the homepage FAQ: divider lines, smooth fold (FaqShell), all closed.
 // "Why CastSlate" cards at the top of /faq (owner 2026-12-07). Keep every line true to the product.
-const FAQ_WHY=[["Seen one at a time", "Casting directors can review every submission full-screen, one by one, so you're not a thumbnail in a wall of headshots."], ["Start for free", "A free profile, one headshot and your first submission. No trial clock and nothing to cancel."], ["One honest price", "$129 a year that never rises at renewal. Or $79 for 6 months, or $17.99 a month. Every feature on every plan."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "Directories of 650+ talent agencies and management companies, 131 casting offices and acting schools in LA and New York."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
+const FAQ_WHY=[["Seen one at a time", "Casting directors can review each submission full-screen, never as a thumbnail in a wall of headshots."], ["Free to start, one honest price", "A free profile and your first submission. Premium is $129 a year and never rises at renewal, or $79 for 6 months, or $17.99 a month."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "650+ talent agencies and management companies, 131 casting offices and acting schools in LA and New York."], ["Industry events every month", "Film festivals, screenings, panels and mixers in New York and LA, 12 months a year, so you meet filmmakers face to face."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
 function FaqPage({onNavigate}){
   // Redesign 2026-12-07 (owner-approved demo): big search + popular chips, sticky topic list
   // (tabs on phones), every question on one page, thin + that turns into an X (FaqIcon).
@@ -13283,8 +13284,8 @@ function FaqPage({onNavigate}){
       </section></div>
     :
       <div className="fqx-wrap">
-        <aside className="fqx-side"><h6>Topics</h6><nav><a href="#why" className={active==="why"?"on":""} onClick={e=>jump(e,"why")}>Why CastSlate<span>{FAQ_WHY.length+1}</span></a>{FAQ_CATEGORIES.map(c=><a key={c.id} href={"#"+c.id} className={active===c.id?"on":""} onClick={e=>jump(e,c.id)}>{c.label}<span>{c.items.length}</span></a>)}</nav></aside>
-        <div className="fqx-main"><section className="fqx-sec fqx-why" id="fqx-why"><h2>Why CastSlate</h2><p className="fqx-blurb">What you get here that you won’t find on most casting sites.</p><div className="fqx-wgrid">{FAQ_WHY.map(([t,x])=><div key={t} className="fqx-wc"><i aria-hidden="true"/><h3>{t}</h3><p>{x}</p></div>)}<div className="fqx-wc fqx-wide"><i aria-hidden="true"/><h3>Industry events every month, 12 months a year</h3><p>Our team picks film festivals, screenings with filmmaker Q&As, panels and mixers in New York and Los Angeles, so you can meet filmmakers face to face. Premium members see the full list each month; free members see one event in each city.</p></div></div></section>{FAQ_CATEGORIES.map(c=><section key={c.id} className="fqx-sec" id={"fqx-"+c.id}><h2>{c.label}</h2><p className="fqx-blurb">{c.blurb}</p>
+        <aside className="fqx-side"><h6>Topics</h6><nav><a href="#why" className={active==="why"?"on":""} onClick={e=>jump(e,"why")}>Why CastSlate<span>{FAQ_WHY.length}</span></a>{FAQ_CATEGORIES.map(c=><a key={c.id} href={"#"+c.id} className={active===c.id?"on":""} onClick={e=>jump(e,c.id)}>{c.label}<span>{c.items.length}</span></a>)}</nav></aside>
+        <div className="fqx-main"><section className="fqx-sec fqx-why" id="fqx-why"><h2>Why CastSlate</h2><p className="fqx-blurb">What you get here that you won’t find on most casting sites.</p><ol className="fqx-wl">{FAQ_WHY.map(([t,x],i)=><li key={t}><span className="fqx-wn" aria-hidden="true">{String(i+1).padStart(2,"0")}</span><h3>{t}</h3><p>{x}</p></li>)}</ol></section>{FAQ_CATEGORIES.map(c=><section key={c.id} className="fqx-sec" id={"fqx-"+c.id}><h2>{c.label}</h2><p className="fqx-blurb">{c.blurb}</p>
           {c.items.map(it=>Q(it,c.id+"|"+it.q))}</section>)}</div>
       </div>
     }
