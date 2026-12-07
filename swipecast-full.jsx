@@ -52266,7 +52266,8 @@ const ACG = (()=>{
     // Shorts, student and web work are usually untitled; features often; plays
     // rarely. Many ways to say it, none reused while a fresh one is left.
     const R34_Px={"Short Film":0.55,"Student Film":0.6,"Experimental Film":0.55,"Proof of Concept":0.5,"Pitch Trailer":0.5,"Sizzle Reel":0.5,"Web Series":0.5,"Vertical Series":0.45,"Pilot Presentation":0.4,"Feature Film":0.45,"Independent Film":0.5,"TV Pilot":0.35,"TV Series":0.3,"Streaming Series":0.3,"Limited Series":0.3,"Miniseries":0.3,"Theater":0.2,"Off-Broadway Theater":0.12,"Off-Off-Broadway Theater":0.25,"Workshop / Staged Reading":0.3,"Table Read":0.35,"Podcast / Audio Drama":0.3,"Animation":0.35};
-    if(kind==="narr"&&!/^(Music Video|Dance Project|Performance Art|Motion Capture|Video Game)$/.test(type)&&Math.random()<0.15){
+    // Round 40 (owner 2026-12-07): "Untitled Thriller / Untitled Horror / Untitled Drama" reads samey; untitled is now rare (1 in 20).
+    if(kind==="narr"&&!/^(Music Video|Dance Project|Performance Art|Motion Capture|Video Game)$/.test(type)&&Math.random()<0.05){
       const g=r8Genre(seed);
       const short={"Short Film":"Short","Student Film":"Student Short","Feature Film":"Feature Film","Independent Film":"Indie Feature","Experimental Film":"Experimental Short","Web Series":"Web Series","Vertical Series":"Vertical Series","TV Pilot":"Pilot","Theater":"Play","Off-Off-Broadway Theater":"Play","Off-Broadway Theater":"Play","Workshop / Staged Reading":"Staged Reading","Table Read":"Table Read","Podcast / Audio Drama":"Audio Drama"}[type]||fmt;
       const cityN=city.short==="NYC"?pick(["New York","NYC","Brooklyn","Queens","Bronx","Harlem"]):city.short;
@@ -53069,6 +53070,7 @@ const ACG = (()=>{
     try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
+    try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
@@ -53884,7 +53886,11 @@ const ACG = (()=>{
     const type=String(item.type||""),bare=item._r8Bare;
     if(!bare||r8Kind(type)!=="narr"||R34_P[type]==null)return;
     // aim at the target share: the build already left ~15% untitled
-    if(Math.random()>=Math.min(0.85,R34_P[type]+0.1))return;
+    // Round 40 (owner 2026-12-07): a board full of "Untitled Thriller / Horror / Drama" reads
+    // samey. Untitled is now ~1 in 7, and mostly the industry form "Untitled {Creator} Project".
+    if(Math.random()>=Math.min(0.85,R34_P[type]+0.1)*0.3)return;
+    const cm=String(item.crew_credits||"").match(/\b(Writer\/Director|Director|Writer|Playwright|Creator|Showrunner):\s*([A-Z][\w'-]+ [A-Z][\w'-]+)/);
+    const who=cm?cm[2]:"";
     const seed=item._r26&&item._r26.seed;const g=seed?r8Genre(seed):"Drama";
     const short={"Short Film":"Short","Student Film":"Student Short","Feature Film":"Feature Film","Independent Film":"Indie Feature","Experimental Film":"Experimental Short","Web Series":"Web Series","Vertical Series":"Vertical Series","TV Pilot":"Pilot","TV Series":"Series","Streaming Series":"Series","Limited Series":"Limited Series","Miniseries":"Miniseries","Theater":"Play","Off-Off-Broadway Theater":"Play","Off-Broadway Theater":"Play","Workshop / Staged Reading":"Staged Reading","Table Read":"Table Read","Podcast / Audio Drama":"Audio Drama","Animation":"Animated Short","Proof of Concept":"Proof of Concept","Pitch Trailer":"Pitch Trailer","Sizzle Reel":"Sizzle Reel","Pilot Presentation":"Pilot Presentation"}[type]||type;
     const loc=String(item.location||"");const cityN=/^New York/.test(loc)?pick(["New York","NYC","Brooklyn","Queens","Bronx","Harlem"]):loc.split(",")[0].replace("San Francisco Bay Area","Bay Area");
@@ -53892,7 +53898,10 @@ const ACG = (()=>{
       .concat(type==="Student Film"?["Untitled Thesis Film","Untitled Second-Year Short",`Thesis ${g} Short, Untitled`,`Grad School ${g} Short`]:[])
       .concat(/Theater/.test(type)?["Untitled New Play",`New ${g} Play (Title TBA)`,`Untitled ${g} Play, World Premiere`]:[]);
     const recentF=((res&&res._r34Forms)||[]).concat((h&&h.r34Forms)||[]).slice(0,8);
-    const t=cgShuffle(forms.filter(x=>!/\bIndie\b.*\bIndie\b|Low-Budget .*Indie/.test(x))).find(x=>recentF.indexOf(r34Key(x))<0&&r8Fresh(x,h,res));
+    let t=who&&Math.random()<0.8?`Untitled ${who} Project`:null;
+    if(t&&!r8Fresh(t,h,res))t=null;
+    if(!t&&((res&&res._r34Forms)||[]).slice(0,4).some(k=>!/X Project/.test(k)))return; // no two genre-untitled close together
+    if(!t)t=cgShuffle(forms.filter(x=>!/\bIndie\b.*\bIndie\b|Low-Budget .*Indie/.test(x))).find(x=>recentF.indexOf(r34Key(x))<0&&r8Fresh(x,h,res));
     if(!t)return;
     const q=`'${bare}'`,esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     const sub=item._creatorKind==="stage"?"the play":/series|pilot/i.test(type)?"the show":"the film";
@@ -54457,6 +54466,41 @@ const ACG = (()=>{
         :`${capFirst(fmt)} in ${place}: ${parts}, ${bits}.`;
       if(res)res._r39C=(res._r39C||0)+1;
     }
+  }
+  // Round 40 (owner, 2026-12-07): the title never repeats the type badge next to it
+  // ("'Ring Day,' Feature Film" + badge Feature Film, "Westchester Drama Short" + Short
+  // Film, "Thriller Proof of Concept, Title TBA" + Proof of Concept). Narrative work drops
+  // its format noun; untitled ones read "Untitled Westchester Drama". Ads swap a format
+  // word that equals the badge for "Campaign".
+  const R40_FMT=/\b(off-off-broadway play|off-broadway play|off-off-broadway|off-broadway|indie feature film|feature film|feature|short film|student short|student film|thesis film|thesis short|second-year short|experimental short|experimental film|indie film|short|proof[- ]of[- ]concept|web series|vertical series|streaming series|limited series|tv series|miniseries|series|tv pilot|pilot presentation|pilot|new play|play|new musical|musical|staged reading|table read|pitch trailer|sizzle reel|film|movie)\b/gi;
+  const R40_UNT=/\s*(,\s*title tba|\(title tba\)|,?\s*title tba|—\s*title to come|,\s*no title yet|\(untitled\)|,\s*untitled|\(working title\)|\(working title pending\)|,\s*working title pending)\s*/gi;
+  function r40TitleBadge(item,res){
+    const type=String(item.type||"").trim();let t=String(item.title||"").trim();if(!type||!t)return;
+    const narr=/film|short|feature|concept|series|pilot|theat|play|musical|reading|table read|trailer|sizzle/i.test(type)&&!/music video|commercial|branded|documentary/i.test(type);
+    const before=t;
+    if(narr){
+      const q=t.match(/^'([^']+?)[,.]?'/);
+      if(q){t=`'${q[1]}'`;}
+      else{
+        const wasUntitled=/\b(untitled|unnamed|title tba|title to come|no title yet)\b/i.test(t);
+        let rest=t.replace(R40_UNT," ").replace(R40_FMT," ").replace(/\(\s*\)/g," ").replace(/\b(untitled|unnamed|indie|low-budget|grad school|world premiere)\b/gi," ")
+          .replace(/\s*,\s*,/g,",").replace(/\s{2,}/g," ").replace(/^[\s,—-]+|[\s,—-]+$/g,"").trim();
+        const city=String(item.location||"").split(",")[0].trim();
+        rest=rest.replace(/\(\s*([^)]+)\)$/,"($1)");
+        if(!rest||/^\(?[^)]*\)?$/.test(rest)&&rest.split(/\s+/).length<1)rest="";
+        if(!rest)t=city&&!/remote/i.test(city)?`Untitled ${city.replace(/^San Francisco Bay Area$/i,"Bay Area")} Project`:"Untitled Project";
+        else if(wasUntitled||!/^(the |a |an )/i.test(rest))t=`Untitled ${rest}`+(/\b(drama|comedy|dramedy|thriller|horror|romance|romcom|rom-com|sci-fi|science fiction|fantasy|mystery|crime|noir|western|war|action|family|coming-of-age|satire|mockumentary|musical|period|psychological|supernatural|dark|heist|sports|adventure|animated|project)\b/i.test(rest.replace(/\([^)]*\)/g,""))?"":" Project");
+        else t=rest;
+        t=t.replace(/^Untitled (Untitled )+/,"Untitled ");
+      }
+    }else if(/^'[^']+'/.test(t)){
+      t=t.replace(/^'([^']+?)[,.]?'.*$/,"'$1'");
+    }else{
+      const esc=type.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      const re=new RegExp(`\\b${esc}\\b`,"i");
+      if(re.test(t)){const nounNext=new RegExp(`\\b${esc}\\s+(shoot|spot|video|campaign|ad|session|portraits?)\\b`,"i").test(t);t=t.replace(re,nounNext?"":(/commercial/i.test(type)?"Spot":/campaign/i.test(type)?"Shoot":"Campaign")).replace(/\s{2,}/g," ").trim();}
+    }
+    if(t&&t!==before){item.title=t;if(res)(res._r40=res._r40||[]).push(`${before} -> ${t}`);}
   }
   function r38TagEcho(item,res){
     const cw=t=>String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(x=>x.length>3);
