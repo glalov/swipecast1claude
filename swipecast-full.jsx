@@ -21681,10 +21681,13 @@ function FilmEventCard({ev,compact}){
 // shorts nights and awards. Workshops, school events and mixers stay on /events.
 // A pinned event (owner's pick) leads its city until it ends, then the list takes over.
 const EV_STRIPE_KINDS=new Set(["festival","screening","shorts","awards"]);
-const EV_STRIPE_PIN={"new-york":"1f623964-62c1-4897-b669-7b0fc70bf67e"};
+const EV_STRIPE_PIN={"new-york":"7d7a85ef-cab1-4691-a9cd-b36205594a4b"}; // Harvey Wang shorts, audience faces (owner pick 2026-12-07; the NY stripe needs a photo with faces)
+// Stripe only: fill the photo slot instead of a small logo on a blurred backdrop (owner pick 2026-12-07).
+const EV_STRIPE_COVER=new Set([]);
 function stripeEvent(list,city){
   const ok=(list||[]).filter(e=>e.city===city&&!e._ended&&EV_STRIPE_KINDS.has(e.category));
-  return ok.find(e=>e.id===EV_STRIPE_PIN[city])||ok[0]||null;
+  const ev=ok.find(e=>e.id===EV_STRIPE_PIN[city])||ok[0]||null;
+  return ev&&EV_STRIPE_COVER.has(ev.id)?{...ev,art:{...(ev.art||{}),whole:false,cover:true}}:ev;
 }
 function FilmEventBanner(){
   const list=useAllEvents();
@@ -21727,8 +21730,8 @@ function FilmEventStrip(){
 // dark film colours too dark). Each event keeps one colour for its whole run (from its id);
 // the Los Angeles stripe never takes the New York one's colour. No red or brown, ever.
 const EV_TONES=["dusk","eucalyptus","harbour","mauve","slate","indigo"];
-// Hand-picked colour for one event (owner, 2026-12-07: Union Town in dusk blue, not mauve).
-const EV_TONE_PICK={"1f623964-62c1-4897-b669-7b0fc70bf67e":"dusk"};
+// Hand-picked colour for one event (owner, 2026-12-07: Harvey Wang in harbour teal, as demoed).
+const EV_TONE_PICK={"7d7a85ef-cab1-4691-a9cd-b36205594a4b":"harbour"};
 const evToneIx=ev=>{if(ev&&EV_TONE_PICK[ev.id])return EV_TONES.indexOf(EV_TONE_PICK[ev.id]);let h=0;const k=String(ev&&ev.id||"");for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return h%EV_TONES.length;};
 function stripeTone(ev,avoid){let i=evToneIx(ev);if(avoid&&avoid.id!==ev.id&&i===evToneIx(avoid))i=(i+1)%EV_TONES.length;return EV_TONES[i];}
 function EventStripe({ev,alt,tone}){
