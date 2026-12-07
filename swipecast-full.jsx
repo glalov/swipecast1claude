@@ -2824,13 +2824,9 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fqx-q>button:focus{outline:none;}
 .fqx-q>button:focus-visible{outline:2px solid #33826A;outline-offset:4px;border-radius:6px;}
 .fqx-cat{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#33826A;margin-bottom:4px;}
-.fqx-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;}
-.fqx-q.open .fqx-a{grid-template-rows:1fr;}
-.fqx-a>div{overflow:hidden;min-height:0;}
 .fqx-a p{margin:0;padding:0 56px 22px 0;color:var(--t2);font-size:16px;line-height:1.75;white-space:pre-line;}
 .fqx-empty{padding:32px 0;color:var(--t3);}
 .fqx-empty span{color:#33826A;font-weight:600;cursor:pointer;text-decoration:underline;}
-@media (prefers-reduced-motion:reduce){.fqx-a{transition:none;}}
 @media (max-width:900px){
   .fqx-top{padding:8px 0 40px;}.fqx-top h1{font-size:36px;}.fqx-top>p{font-size:16px;}
   .fqx-search input{height:56px;}
@@ -8399,7 +8395,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-faq .a{padding:0 0 18px;font-size:14px;line-height:1.75;color:var(--t2);max-width:720px;}
 .agd-faq .a p{margin:0 0 12px;}
 .agd-faq .a p:last-child{margin:0;}
-.agd-faq .a b{color:var(--t1);}.agd-faq details{transition:border-color .25s ease;}.agd-faq details.closing{border-color:var(--bdr);}.agd-faq details.closing>summary .faq-dl{transform:none;}
+.agd-faq .a b{color:var(--t1);}.agd-faq details{transition:border-color .25s ease;}.agd-faq details.closing{border-color:var(--bdr);}.agd-faq details.closing>summary .faq-dl,details.lgx-ac.closing>summary .faq-dl{transform:none;}
 .agd-faq-badge{display:inline-block;background:#EAC080;color:#1A1A2E;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:3px;white-space:nowrap;}
 .agd-card{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:22px;transition:transform .22s,border-color .22s;}
 .agd-card:hover{transform:translateY(-3px);border-color:var(--amber-dk);}
@@ -13250,9 +13246,10 @@ function FaqPage({onNavigate}){
   useEffect(()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;const a=rootRef.current&&rootRef.current.querySelector(".fqx-side a.on");if(a&&a.parentNode)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:"smooth"});}catch(_){}},[active]);
   const jump=(e,id)=>{e.preventDefault();const el=document.getElementById("fqx-"+id);if(!el)return;const calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;el.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});};
   const openPopular=q=>{const c=FAQ_CATEGORIES.find(x=>x.items.some(i=>i.q===q));if(!c)return;const k=c.id+"|"+q;setOpen(o=>({...o,[k]:true}));setTimeout(()=>{const el=document.querySelector('[data-fqk="'+CSS.escape(k)+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},60);};
-  const Q=({it,k,cat})=>(<div className={"fqx-q"+(open[k]?" open":"")} data-fqk={k}>
+  // Plain function (not a component) so rows are never remounted: the answer folds open and shut smoothly via FaqShell.
+  const Q=(it,k,cat)=>(<div key={k} className={"fqx-q"+(open[k]?" open":"")} data-fqk={k}>
     <button type="button" aria-expanded={!!open[k]} onClick={()=>toggle(k)}><span>{cat&&<span className="fqx-cat">{cat}</span>}{it.q}</span><FaqIcon open={!!open[k]}/></button>
-    <div className="fqx-a"><div><p>{it.a}</p></div></div>
+    <FaqShell open={!!open[k]}><div className="fqx-a"><p>{it.a}</p></div></FaqShell>
   </div>);
   return(<div className="page faq-pg fqx" ref={rootRef}>
     <section className="fqx-top">
@@ -13265,13 +13262,13 @@ function FaqPage({onNavigate}){
     </section>
     {matches?
       <div className="fqx-res"><section className="fqx-sec"><h2>{matches.length} result{matches.length===1?"":"s"}</h2><p className="fqx-blurb">for “{search.trim()}”</p>
-        {matches.length?matches.map(it=><Q key={it._k} it={it} k={it._k} cat={it._cat}/>):<div className="fqx-empty">No questions match. Try fewer words, or <span role="link" tabIndex={0} onClick={()=>onNavigate("contact")}>ask the team</span>.</div>}
+        {matches.length?matches.map(it=>Q(it,it._k,it._cat)):<div className="fqx-empty">No questions match. Try fewer words, or <span role="link" tabIndex={0} onClick={()=>onNavigate("contact")}>ask the team</span>.</div>}
       </section></div>
     :
       <div className="fqx-wrap">
         <aside className="fqx-side"><h6>Topics</h6><nav>{FAQ_CATEGORIES.map(c=><a key={c.id} href={"#"+c.id} className={active===c.id?"on":""} onClick={e=>jump(e,c.id)}>{c.label}<span>{c.items.length}</span></a>)}</nav></aside>
         <div className="fqx-main">{FAQ_CATEGORIES.map(c=><section key={c.id} className="fqx-sec" id={"fqx-"+c.id}><h2>{c.label}</h2><p className="fqx-blurb">{c.blurb}</p>
-          {c.items.map(it=><Q key={it.q} it={it} k={c.id+"|"+it.q}/>)}</section>)}</div>
+          {c.items.map(it=>Q(it,c.id+"|"+it.q))}</section>)}</div>
       </div>
     }
     {/* Closing (owner 2026-12-02): editorial, no box. Two ways to get help. */}
@@ -33959,7 +33956,7 @@ function FaqIcon({open}){
 // page. Only height moves; the text never fades (iPhone shimmer).
 if(typeof document!=="undefined"&&!window.__agdFold){window.__agdFold=true;
   document.addEventListener("click",e=>{
-    const sm=e.target&&e.target.closest&&e.target.closest(".agd-faq details>summary");if(!sm)return;
+    const sm=e.target&&e.target.closest&&e.target.closest(".agd-faq details>summary, details.lgx-ac>summary");if(!sm)return;
     const d=sm.parentElement;
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     if(!d.animate)return;
