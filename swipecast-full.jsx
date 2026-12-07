@@ -2683,6 +2683,116 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
    the column reads misaligned. Beats .page-wide on specificity, not order. */
 .page.page-browse{max-width:1140px;} /* cards 1060px max (owner, 2026-11-01; was 1100 → 1020px cards) */
 .section-label{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--acc);margin-bottom:12px;}
+/* For Studios page (owner-approved demo 2026-12-07): dark cinematic hero + review-grid mock, true features only. Scoped .stx. */
+.page.stx{max-width:none;padding-left:0;padding-right:0;}
+.stx{--stx-night:#0E0C0B;--stx-gold:#E8C27E;--stx-sage:#33826A;--stx-sage-h:#276551;--stx-line:#E6E1D8;--stx-ink:#1A1A2E;--stx-t2:#3A322A;--stx-t3:#5E554B;}
+.stx h1,.stx h2,.stx h3{text-wrap:balance;font-family:'Fraunces',Georgia,serif;font-weight:500;margin:0;letter-spacing:-.01em;}
+.stx-wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+.stx-label{font-size:11.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;}
+.stx-btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:10px;font:700 15px 'DM Sans',sans-serif;cursor:pointer;border:0;transition:background .2s,box-shadow .2s;}
+.stx-btn .cs-tri{width:9px;height:10px;}
+.stx-teal{background:var(--stx-sage);color:#fff;}.stx-teal:hover{background:var(--stx-sage-h);}
+.stx-ghost{background:transparent;color:#F3ECE0;box-shadow:inset 0 0 0 1.5px rgba(243,236,224,.55);}.stx-ghost:hover{box-shadow:inset 0 0 0 1.5px #F3ECE0;}
+.stx-hero{background:linear-gradient(180deg,#171310 0%,#0E0C0B 70%);color:#F3ECE0;margin-top:-40px;padding:96px 0 96px;}
+.stx-hgrid{display:grid;grid-template-columns:1.02fr 1fr;gap:64px;align-items:center;}
+.stx-hgrid>*,.stx-agrid>*,.stx-teams>*,.stx-pcard>*{min-width:0;}
+.stx-hero .stx-label{color:var(--stx-gold);}
+.stx-hero h1{font-size:clamp(40px,5.2vw,64px);line-height:1.04;margin:18px 0 22px;color:#F7F1E7;}
+.stx-hero h1 em{font-style:normal;color:var(--stx-gold);}
+.stx-lead{font-size:18.5px;line-height:1.65;color:#C9BFB2;max-width:470px;margin:0 0 34px;}
+.stx-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+.stx-note{margin-top:18px;font-size:13.5px;color:#8F857A;}
+.stx-mock{background:#F7F5F0;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45);color:var(--stx-ink);}
+.stx-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--stx-line);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--stx-t3);}
+.stx-bar b{color:var(--stx-ink);}
+.stx-seg{display:flex;background:#EFEBE4;border-radius:8px;padding:3px;gap:2px;letter-spacing:0;text-transform:none;font-size:12px;}
+.stx-seg i{font-style:normal;padding:4px 10px;border-radius:6px;color:var(--stx-t3);}.stx-seg i.on{background:#fff;color:var(--stx-ink);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.stx-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px;}
+.stx-tile{background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--stx-line);}
+.stx-tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 22%;}
+.stx-nm{padding:8px 10px 10px;font-size:12.5px;font-weight:700;line-height:1.3;}
+.stx-nm small{display:block;font-weight:400;color:var(--stx-t3);font-size:11.5px;}
+.stx-tag{display:inline-block;margin-top:6px;background:#EFEBE4;color:var(--stx-t2);font-size:9.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;padding:3px 6px;border-radius:5px;}
+.stx-tile.sel{border-color:var(--stx-sage);box-shadow:0 0 0 2px var(--stx-sage);}
+.stx-tile.sel .stx-tag{background:var(--stx-sage);color:#fff;}
+.stx-acts{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px;font-size:13px;font-weight:700;}
+.stx-acts span{padding:8px 14px;border-radius:8px;border:1px solid var(--stx-line);background:#fff;color:var(--stx-t2);}
+.stx-acts span.go{background:var(--stx-ink);border-color:var(--stx-ink);color:#fff;}
+.stx-facts{background:var(--stx-night);border-top:1px solid rgba(243,236,224,.10);}
+.stx-frow{display:grid;grid-template-columns:repeat(4,1fr);}
+.stx-f{padding:30px 24px;border-left:1px solid rgba(243,236,224,.10);color:#B9AFA3;font-size:14px;line-height:1.5;}
+.stx-f:first-child{border-left:0;padding-left:0;}
+.stx-f b{display:block;font-family:'Fraunces',serif;font-weight:500;font-size:28px;color:#F7F1E7;margin-bottom:4px;letter-spacing:-.01em;}
+.stx-s{padding:104px 0;}
+.stx-head{max-width:640px;margin:0 0 54px;}
+.stx-head .stx-label{color:var(--stx-sage);}
+.stx-head h2{font-size:clamp(32px,3.6vw,44px);line-height:1.12;margin:14px 0;color:var(--stx-ink);}
+.stx-head p{color:var(--stx-t2);font-size:17px;margin:0;}
+.stx-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+.stx-step{border-top:1.5px solid var(--stx-ink);padding-top:22px;}
+.stx-step .n{font-family:'Fraunces',serif;font-size:15px;color:var(--stx-sage);margin-bottom:14px;}
+.stx-step h3{font-size:21px;line-height:1.25;margin-bottom:10px;color:var(--stx-ink);}
+.stx-step p{margin:0;color:var(--stx-t2);font-size:15px;line-height:1.65;}
+.stx-anat{background:#fff;border-top:1px solid var(--stx-line);border-bottom:1px solid var(--stx-line);}
+.stx-agrid{display:grid;grid-template-columns:1.12fr 1fr;gap:64px;align-items:center;}
+.stx-pcard{background:#F7F5F0;border:1px solid var(--stx-line);border-radius:16px;padding:20px;display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:stretch;}
+.stx-pcard img{width:100%;height:100%;min-height:360px;object-fit:cover;object-position:center 30%;border-radius:10px;display:block;}
+.stx-pcard h3{font-size:24px;margin:2px 0 4px;color:var(--stx-ink);}
+.stx-meta{color:var(--stx-t3);font-size:13.5px;margin-bottom:14px;}
+.stx-slate{display:flex;align-items:center;gap:12px;background:var(--stx-night);color:#F3ECE0;border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.stx-play{width:34px;height:34px;border-radius:50%;background:#F3ECE0;display:grid;place-items:center;color:var(--stx-night);flex:none;}
+.stx-play .cs-tri{width:10px;height:11px;margin-left:2px;}
+.stx-slate b{font-size:14px;}.stx-slate small{display:block;color:#9C9286;font-size:12px;}
+.stx-att{list-style:none;margin:0;padding:0;}
+.stx-att li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--stx-line);font-size:13.5px;}
+.stx-att li b{color:var(--stx-ink);white-space:nowrap;}.stx-att li span{color:var(--stx-t3);text-align:right;}
+.stx-list{list-style:none;padding:0;margin:0;}
+.stx-list li{padding:18px 0;border-top:1px solid var(--stx-line);display:grid;grid-template-columns:28px 1fr;gap:14px;}
+.stx-list li:last-child{border-bottom:1px solid var(--stx-line);}
+.stx-list li i{font-style:normal;font-family:'Fraunces',serif;color:var(--stx-sage);font-size:15px;padding-top:2px;}
+.stx-list li b{display:block;font-size:16.5px;margin-bottom:3px;color:var(--stx-ink);}
+.stx-list li span{color:var(--stx-t2);font-size:15px;}
+.stx-tools{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.stx-tool{border-radius:16px;padding:38px 36px;display:flex;flex-direction:column;}
+.stx-tool .stx-label{margin-bottom:14px;}
+.stx-tool h3{font-size:28px;line-height:1.18;margin-bottom:12px;}
+.stx-tool p{margin:0 0 22px;font-size:15.5px;line-height:1.7;}
+.stx-link{background:none;border:0;padding:0;cursor:pointer;font:700 15px 'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:9px;align-self:flex-start;}
+.stx-link .cs-tri{width:8px;height:9px;}
+.stx-tool.dark{background:#1A1A2E;color:#F3ECE0;}.stx-tool.dark .stx-label{color:var(--stx-gold);}.stx-tool.dark h3{color:#F7F1E7;}.stx-tool.dark p{color:#C4C1CF;}.stx-tool.dark .stx-link{color:#fff;}
+.stx-tool.light{background:#fff;border:1px solid var(--stx-line);}.stx-tool.light .stx-label{color:var(--stx-sage);}.stx-tool.light h3{color:var(--stx-ink);}.stx-tool.light p{color:var(--stx-t2);}.stx-tool.light .stx-link{color:var(--stx-sage);}
+.stx-teams{background:var(--stx-night);color:#F3ECE0;border-radius:20px;padding:56px;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;margin-bottom:104px;}
+.stx-teams .stx-label{color:var(--stx-gold);}
+.stx-teams h2{font-size:clamp(28px,3vw,38px);line-height:1.15;margin:14px 0;color:#F7F1E7;}
+.stx-teams p{color:#B9AFA3;margin:0;}
+.stx-teams ul{list-style:none;margin:0;padding:0;}
+.stx-teams li{padding:13px 0;border-top:1px solid rgba(243,236,224,.12);color:#DDD4C8;font-size:15px;}
+.stx-teams li:last-child{border-bottom:1px solid rgba(243,236,224,.12);}
+.stx-teams .stx-ctas{margin-top:28px;}
+.stx-fu{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease;}.stx-fu.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.stx-fu{opacity:1;transform:none;transition:none;}}
+@media (max-width:900px){
+  .stx-hero{padding:64px 0 64px;}
+  .stx-hgrid,.stx-agrid,.stx-tools,.stx-teams{grid-template-columns:1fr;gap:40px;}
+  .stx-frow{grid-template-columns:1fr 1fr;}
+  .stx-f{padding:22px 16px;border-left:0;border-top:1px solid rgba(243,236,224,.10);}
+  .stx-f:nth-child(-n+2){border-top:0;}.stx-f:nth-child(odd){padding-left:0;}
+  .stx-steps{grid-template-columns:1fr 1fr;gap:34px 22px;}
+  .stx-s{padding:72px 0;}
+  .stx-teams{padding:36px 26px;margin-bottom:72px;}
+}
+@media (max-width:560px){
+  .stx-wrap{padding:0 20px;}
+  .stx-hero h1{font-size:38px;}
+  .stx-lead{font-size:16.5px;}
+  .stx-tiles{grid-template-columns:repeat(2,1fr);}.stx-tiles .stx-tile:nth-child(n+5){display:none;}
+  .stx-bar .ttl{display:none;}
+  .stx-steps{grid-template-columns:1fr;}
+  .stx-pcard{grid-template-columns:1fr;padding:16px;}.stx-pcard img{min-height:0;height:auto;aspect-ratio:1/1;}
+  .stx-tool{padding:28px 24px;}
+  .stx-f b{font-size:23px;}
+  .stx-btn{width:100%;justify-content:center;}
+}
 /* TapeLink page (2026-12-06 redesign): navy + sage only, plain labels, Fraunces headings, no glows. */
 .tl-page .tl-wrap{max-width:1080px;margin:0 auto;}
 .tl-hero{background:#1A1A2E;color:#fff;padding:clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,84px);}
@@ -15575,14 +15685,85 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
 // PAGE: FOR STUDIOS
 // ═══════════════════════════════════════════
 function StudiosPage({onNavigate}){
-  return(<div className="page">
-    <div className="info-hero"><div className="section-label">For Studios</div><h1>Enterprise Casting<br/>at Scale</h1><p>Multi-project, multi-user casting management for studios, networks, and agencies.</p></div>
-    <div style={{maxWidth:800,margin:"0 auto"}}>
-      <div className="feature-list">{[["","Multi-User Teams","Add up to 10 team members with role-based permissions."],["","Custom Branding","Your studio logo and colors on every casting post."],["","Analytics Dashboard","Track submission volume, response rates, and diversity metrics."],["","API Access","Integrate CastSlate into your production management workflow."],["","Priority Support","Dedicated account manager plus 24/7 technical support."],["","Project Management","Organize castings by production, season, or department."]].map(([ic,ti,de])=>
-        <div key={ti} className="feature-item"><div className="feat-icon">{ic}</div><div><h4>{ti}</h4><p>{de}</p></div></div>
-      )}</div>
-      <div style={{textAlign:"center",marginTop:48}}><button className="btn-p" onClick={()=>onNavigate("contact")}>Contact Sales</button><p style={{color:"var(--t3)",fontSize:12,marginTop:8}}>Custom enterprise pricing tailored to your production needs</p></div>
-    </div>
+  // Redesign 2026-12-07 (owner-approved demo). Only features that exist today: free posting,
+  // ID + project check, swipe/grid review, decision emails, TapeLink, CastSlate Submit.
+  // Mock faces/ages/cities match where the same photos appear on the homepage.
+  const rootRef=React.useRef(null);
+  React.useEffect(()=>{
+    const els=rootRef.current?[...rootRef.current.querySelectorAll(".stx-fu")]:[];
+    if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return;}
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+    els.forEach(e=>io.observe(e));
+    return()=>io.disconnect();
+  },[]);
+  const tiles=[["isla-bennett","Isla Bennett","22 · New York","Shortlist"],["simone-laurent","Simone Laurent","25 · Brooklyn"],["olivia-sterling","Olivia Sterling","26 · Queens","Hold"],["claire-halvorsen-v2","Claire Halvorsen","27 · Jersey City"],["grace-kent-hero","Nina Ross","28 · Los Angeles"],["deck-marisol-veyra","Marisol Veyra","25 · Astoria"]];
+  return(<div className="page stx" ref={rootRef}>
+    <header className="stx-hero"><div className="stx-wrap stx-hgrid">
+      <div className="stx-fu">
+        <div className="stx-label">For studios &amp; production companies</div>
+        <h1>Your next cast,<br/>in <em>one quiet room.</em></h1>
+        <p className="stx-lead">Post the breakdown for free, review every submission role by role, and let actors know where they stand. No spreadsheets, no inbox full of attachments.</p>
+        <div className="stx-ctas"><button className="stx-btn stx-teal" onClick={()=>onNavigate("register-cd")}>Post a Job <Tri/></button><button className="stx-btn stx-ghost" onClick={()=>onNavigate("contact")}>Talk to our team</button></div>
+        <div className="stx-note">Free to post. Every casting is checked before it goes live.</div>
+      </div>
+      <div className="stx-mock stx-fu" aria-hidden="true">
+        <div className="stx-bar"><span className="ttl"><b>Second Shift</b> &nbsp;·&nbsp; Role: Mara · Lead</span><span className="stx-seg"><i>Swipe</i><i className="on">Grid</i></span></div>
+        <div className="stx-tiles">{tiles.map(([img,nm,meta,tag])=>
+          <div key={nm} className={"stx-tile"+(tag==="Shortlist"?" sel":"")}><img src={"/assets/landing/"+img+".jpg"} alt="" loading="eager" decoding="async"/><div className="stx-nm">{nm}<small>{meta}</small>{tag&&<span className="stx-tag">{tag}</span>}</div></div>)}</div>
+        <div className="stx-acts"><span>Pass</span><span>Hold</span><span className="go">Shortlist</span></div>
+      </div>
+    </div></header>
+
+    <div className="stx-facts"><div className="stx-wrap stx-frow">
+      <div className="stx-f"><b>1,500+</b>actors with profiles in New York and Los Angeles</div>
+      <div className="stx-f"><b>$0</b>to post a casting, with as many roles as you need</div>
+      <div className="stx-f"><b>Verified</b>every poster and project is checked before it goes live</div>
+      <div className="stx-f"><b>2 ways</b>to review: one at a time, or the whole role in a grid</div>
+    </div></div>
+
+    <section className="stx-s"><div className="stx-wrap">
+      <div className="stx-head stx-fu"><div className="stx-label">How a casting runs</div><h2>From breakdown to shortlist, in four steps.</h2><p>Built around the way casting offices already work, so nobody on your team has to learn a new habit.</p></div>
+      <div className="stx-steps">
+        <div className="stx-step stx-fu"><div className="n">01</div><h3>Post the breakdown</h3><p>Roles, pay, shoot dates and where it films. Pick a go-live date, and we email you the moment it's up.</p></div>
+        <div className="stx-step stx-fu"><div className="n">02</div><h3>We check it first</h3><p>An ID check for the poster and a quick look at the project. Students and first-time filmmakers are welcome, too.</p></div>
+        <div className="stx-step stx-fu"><div className="n">03</div><h3>Review by role</h3><p>Swipe through one actor at a time, or see the whole role as a grid. Your view is remembered for next time.</p></div>
+        <div className="stx-step stx-fu"><div className="n">04</div><h3>Actors hear back</h3><p>Shortlist or hold, and the actor gets a clear email. Nobody is left wondering if their tape was ever opened.</p></div>
+      </div>
+    </div></section>
+
+    <section className="stx-s stx-anat"><div className="stx-wrap stx-agrid">
+      <div className="stx-pcard stx-fu" aria-hidden="true">
+        <img src="/assets/landing/rhys-callahan.jpg" alt="" loading="lazy" decoding="async"/>
+        <div>
+          <h3>Rhys Callahan</h3>
+          <div className="stx-meta">26 · 6'1" · New York · Non-Union</div>
+          <div className="stx-slate"><span className="stx-play"><Tri/></span><div><b>7-second slate</b><small>Name, height and city, on camera</small></div></div>
+          <ul className="stx-att"><li><b>Demo reel</b><span>2:14</span></li><li><b>Cast Me As</b><span>Detective, dad</span></li><li><b>Skills</b><span>Stage combat</span></li><li><b>Measurements</b><span>On file</span></li></ul>
+        </div>
+      </div>
+      <div className="stx-fu">
+        <div className="stx-head" style={{marginBottom:30}}><div className="stx-label">What every submission brings</div><h2>See the actor, not just the headshot.</h2></div>
+        <ul className="stx-list">
+          <li><i>01</i><div><b>Slate and reels up front</b><span>A 7-second slate, demo reels and clips, all on the same page as the headshots.</span></div></li>
+          <li><i>02</i><div><b>"Cast Me As" videos</b><span>Short takes of the types each actor plays best, so you can tell fit at a glance.</span></div></li>
+          <li><i>03</i><div><b>Stats you'd normally chase</b><span>Height, measurements, skills, accents and union status, filled in before they apply.</span></div></li>
+        </ul>
+      </div>
+    </div></section>
+
+    <section className="stx-s"><div className="stx-wrap">
+      <div className="stx-head stx-fu"><div className="stx-label">Two tools that save a week</div><h2>Built for the parts of casting that drag.</h2></div>
+      <div className="stx-tools">
+        <div className="stx-tool dark stx-fu"><div className="stx-label">TapeLink</div><h3>Self-tapes arrive in one place.</h3><p>Attach the sides to the role, write the tape notes and set how many takes count. Actors record or upload right there, and every tape lands on the role, ready to watch.</p><button className="stx-link" onClick={()=>onNavigate("tapelink")}>See how TapeLink works <Tri/></button></div>
+        <div className="stx-tool light stx-fu"><div className="stx-label">CastSlate Submit</div><h3>A hand-picked shortlist, on request.</h3><p>Short on time or need a hard-to-find type? Our team reads your breakdown and sends you a batch of actors who actually fit the role.</p><button className="stx-link" onClick={()=>onNavigate("contact")}>Ask for a shortlist <Tri/></button></div>
+      </div>
+    </div></section>
+
+    <div className="stx-wrap"><div className="stx-teams stx-fu">
+      <div><div className="stx-label">Several productions at once?</div><h2>Studio accounts, set up with you.</h2><p>Running a slate of projects, a series with many episodes, or a whole department? Tell us how your office works and we'll set your account up around it.</p>
+        <div className="stx-ctas"><button className="stx-btn stx-teal" onClick={()=>onNavigate("contact")}>Talk to our team <Tri/></button></div></div>
+      <ul><li>All your castings in one dashboard</li><li>Self-tapes and submissions on one page</li><li>Scheduled go-live dates</li><li>A real person who answers, not a ticket</li></ul>
+    </div></div>
     <Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
