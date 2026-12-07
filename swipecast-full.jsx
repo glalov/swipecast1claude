@@ -53071,6 +53071,8 @@ const ACG = (()=>{
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
+    // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
+    {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
@@ -54436,11 +54438,11 @@ const ACG = (()=>{
   // ~55% stay a story hook; ~25% hook + short practical tail ("Feature, five days in
   // New Haven."); ~20% a practical line from the listing's own facts ("Three parts,
   // two shoot days in New Haven, up to $175 a day."). Unpaid jobs never mention pay.
-  const R39_FMT=[[/proof of concept/i,"proof-of-concept short"],[/student/i,"student short"],[/feature/i,"feature"],[/musical/i,"new musical"],[/theat|play/i,"play"],[/pilot/i,"pilot"],[/web series/i,"web series"],[/series/i,"series"],[/music video/i,"music video"],[/commercial/i,"commercial"],[/branded/i,"branded video"],[/model|photo/i,"photo shoot"],[/industrial|training|corporate/i,"training video"],[/voice|radio|podcast/i,"voice job"],[/documentary/i,"documentary"],[/short/i,"short film"]];
+  const R39_FMT=[[/influencer|ugc|social media/i,"UGC shoot"],[/proof of concept/i,"proof-of-concept short"],[/student/i,"student short"],[/feature/i,"feature"],[/musical/i,"new musical"],[/theat|play/i,"play"],[/pilot/i,"pilot"],[/web series/i,"web series"],[/series/i,"series"],[/music video/i,"music video"],[/commercial/i,"commercial"],[/branded/i,"branded video"],[/model|photo/i,"photo shoot"],[/industrial|training|corporate/i,"training video"],[/voice|radio|podcast/i,"voice job"],[/documentary/i,"documentary"],[/short/i,"short film"]];
   function r39TagMix(item,res){
     const hook=String(item.tagline||"").trim();if(!hook)return;
     const type=String(item.type||"");const stage=/theat|play|musical|reading/i.test(type);
-    const f=R39_FMT.find(x=>x[0].test(type));const fmt=f?f[1]:type.toLowerCase();
+    const f=R39_FMT.find(x=>x[0].test(type));const fmt=f?f[1]:(/[\/(]/.test(type)?"":type.toLowerCase());
     let place=String(item.location||"").split(",")[0].trim();if(/^san francisco bay area$/i.test(place))place="the Bay Area";
     if(!fmt||!place||/remote|nationwide|anywhere|online/i.test(place))return;
     const roles=item._roles||[];
@@ -54451,12 +54453,14 @@ const ACG = (()=>{
     let top=0;roles.forEach(r=>{let a=+r.rate_amount||0;if(a&&!/day/i.test(String(r.rate_unit||"")))a=0;if(!a){const m=String(r.pay||"").match(/\$(\d{2,4})\s*(?:\/|a |per )\s*day/i);if(m)a=+m[1];}if(a>top)top=a;});
     const payTxt=top>0?`up to $${top} a day`:"";
     const roll=Math.random();
-    if(roll<0.25){
+    // Owner 2026-12-07: mix 2/2/1 (story / hook+tail / practical), was 3/1/1.
+    // Hooks up to 18 words take a tail; without shoot dates the tail is just format + place.
+    const canB=hook.split(/\s+/).length<=18;
+    if(roll<0.40&&canB){
       // hook + practical tail; only short hooks, so the line stays readable
-      if(hook.split(/\s+/).length>13||!(daysTxt||stage))return;
-      const tail=stage?`${capFirst(fmt)} in ${place}.`:`${capFirst(fmt)}, ${daysTxt.replace(" shoot","")} in ${place}.`;
+      const tail=(stage||!daysTxt)?`${capFirst(fmt)} in ${place}.`:`${capFirst(fmt)}, ${daysTxt.replace(" shoot","")} in ${place}.`;
       item.tagline=`${hook.replace(/[.!?]*$/,".")} ${tail}`;if(res)res._r39B=(res._r39B||0)+1;
-    }else if(roll<0.45){
+    }else if((roll>=0.40&&roll<0.68)||(roll<0.40&&Math.random()<0.2)){
       // practical line, two shapes so it never reads as one template
       if(main<1||!(daysTxt||payTxt))return;
       const parts=`${v3Words(main)} ${main===1?"part":"parts"}`;
