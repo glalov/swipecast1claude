@@ -21779,7 +21779,7 @@ function ManagerModeEvents({isPremium,onNavigate}){
   const nyN=inMonth("new-york"),laN=inMonth("los-angeles");
   // Premium redesign 12-07: three real upcoming events as ticket rows, NY and LA alternating.
   const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-  const ok=e=>!e._ended&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole)&&ievInMonth(e,thisM);
+  const ok=e=>!e._ended&&EV_STRIPE_KINDS.has(e.category)&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole)&&ievInMonth(e,thisM);
   const byDate=(x,y)=>String(x.starts_on).localeCompare(String(y.starts_on));
   const ny=list.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=list.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
   const pick=[ny[0],la[0]].filter(Boolean); // one per city, same as what free members see on /events
@@ -21931,7 +21931,9 @@ function IndustryEventsPage({onNavigate,session,myProfile}){
   const shown=all.filter(e=>!T[2]||T[2].includes(e.category));
   const up=shown.filter(e=>!e._ended).sort((a,b)=>((b._on?1:0)-(a._on?1:0))||String(a.starts_on).localeCompare(String(b.starts_on)));
   const done=shown.filter(e=>e._ended).sort((a,b)=>String(b.ends_on).localeCompare(String(a.ends_on)));
-  const free=[ny.find(e=>!e._ended),la.find(e=>!e._ended)].filter(Boolean);
+  // Free preview = a real festival/screening per city, never a workshop (owner, 2026-12-07); any event only if a city has none.
+  const prev=l=>l.find(e=>!e._ended&&EV_STRIPE_KINDS.has(e.category))||l.find(e=>!e._ended);
+  const free=[prev(ny),prev(la)].filter(Boolean);
   const chips=IEV_TYPES.map(x=>[x,x[2]?all.filter(e=>x[2].includes(e.category)).length:all.length]).filter(x=>x[1]>0);
   return(<div><div className="page iev-page">
     <div className="iev-lab">CastSlate Industry Events</div>
