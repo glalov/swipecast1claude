@@ -15265,19 +15265,20 @@ const AGD_ROUTE="M64 96 C 150 34, 268 34, 352 66";
 const AGD_CARDS=[
   // Photos are pre-cropped to the card's photo slot (~3:5), so object-position
   // only matters if the slot shape ever changes.
-  {name:"Naya Bellamy",head:"Actor · Theatrical",loc:"New York, NY",slug:"naya-bellamy",
+  {name:"Emily Carter",head:"Actor · Theatrical",loc:"New York, NY",slug:"emily-carter",
    tags:["Meisner","Fluent Spanish"],img:"/assets/agd-cards/agd-card-1.jpg",pos:"center 50%"},
-  {name:"Malcolm Vey",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"malcolm-vey",
+  {name:"Marcus Johnson",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"marcus-johnson",
    tags:["Improv","Stage Combat"],img:"/assets/agd-cards/agd-card-2.jpg",pos:"center 50%"},
   // Owner 2026-12-06: front card is Theo Calloway (was Clara Moss).
-  {name:"Theo Calloway",head:"Actor · Film & Theatre",loc:"Beverly Hills, CA",slug:"theo-calloway",
-   tags:["Boxing","British RP"],img:"/assets/agd-cards/agd-card-3b.jpg",pos:"center 50%"}
+  {name:"Ryan Mitchell",head:"Actor · Film & Theatre",loc:"Beverly Hills, CA",slug:"ryan-mitchell",
+   tags:["Period Drama","British RP"],img:"/assets/agd-cards/agd-card-julian.jpg",pos:"center 30%",zoom:1.12,dx:"4%"}
 ];
 // Slow wifi (2026-10-08): each hero-card photo carries a 16px blurred copy of
 // itself, inlined, so the photo slot is never an empty box while the real file
 // is in flight. The six sample QR codes are served from /assets/qr/ (the same
 // images api.qrserver.com drew) instead of a third-party request per card.
 const AGD_LQIP={
+  "/assets/agd-cards/agd-card-julian.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAXABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDkdL0xrq3muDBLJHGOSik4rPmTy5ShDD03LjNd94adf+Edia1njt1Vj9o3pkMcc8/lXHaxcSXd2s0rxszLkBBgKPSs4yblY2lBKCZo2FxbDSZLdD5Vwm5jkFllB9fQiudkJEh5ooq0rNkSd4o//9k=",
   "/assets/agd-cards/agd-card-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQF/8QAJRAAAQQCAQQBBQAAAAAAAAAAAQIDBBEABRITITFBgQYUYZGh/8QAFgEBAQEAAAAAAAAAAAAAAAAABAID/8QAGhEAAwEAAwAAAAAAAAAAAAAAAAESEQIDIf/aAAwDAQACEQMRAD8AXdTdy/P+21LgaaR3KhVq+cX6a28uXIchbBQW4lPJCwKuvIOJDDLsmcXE3IHMMpBI5N8a8e+9/vJICEp38dbCA2EIIWm/Zw9CI802JUdCZ3VU2nk0Txo0TY8/3DgsqGyPRDfAAlVi+I9fOWbbs+wR2JJB/ONHAEewACSbI95outXhD5uNP//Z",
   "/assets/agd-cards/agd-card-2.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAwQFAv/EACcQAAIBBAECBQUAAAAAAAAAAAECAwAEBREhEjEGE0GBkRRCUXGx/8QAFwEAAwEAAAAAAAAAAAAAAAAAAQMEBf/EABoRAAICAwAAAAAAAAAAAAAAAAABAhEhMkH/2gAMAwEAAhEDEQA/AKGbvHGRhsTcG3hZA7Mr9JYkkAb9q3ibrWQazjuGuIfLLAs/WVIIHf3pXxSPKureaNULFD17AJUKQQdfjk0Xw6GmuZrhkjCBFEbKAC3Vzvj9VPmzR6GycyR5WIPoqVIA181Sw8USWbGMJp29B21wB8VGz/cn1APNP4Un6CXn7j/KC2Et3A//2Q==",
   "/assets/agd-cards/agd-card-3.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAwQFBv/EACcQAAIBAwMBCQEAAAAAAAAAAAECAwAEEQUSMSEGFSIyUXGRodGx/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAYEQADAQEAAAAAAAAAAAAAAAAAARESAv/aAAwDAQACEQMRAD8AYk7PJqN5f3F1IwxMQuOTwfyldO0nu3XrN4JWIaQowPptP5WquYI3AkkUkRuH8Oc/XNTtFiiW4kldsSP1UNnJ+amzOirbfFLtwhK4R9pxjr1FJCzjR93J/lVrjyP7UNwNnA4pcqgach//2Q==",
@@ -15286,7 +15287,7 @@ const AGD_LQIP={
   "/assets/cdx-cards/cdx-card-2.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAAAwUBAgT/xAAnEAABAwMCBgIDAAAAAAAAAAABAgMEABEhBRIGEyIxQVEUQnGBwf/EABUBAQEAAAAAAAAAAAAAAAAAAAME/8QAGxEAAgIDAQAAAAAAAAAAAAAAAAIBERIhIkH/2gAMAwEAAhEDEQA/ADc2Tq8uRHZk/FbZc2JsbFw+iaHC1WVH1BuLNSraVFKiu+PFwfOanhnatiUHmUiY3KOVdNr2ta+OwrVxS2whentsNNiUtxTitir4xck+j/KniNFFeF3YkZue5EABPStG8ZUdpGT+6YtwouopJdQttTbdkqTiwJpTr5I1qKQbHZ3H5p9BJ5MjP2pFWMqDZuD/2Q==",
   "/assets/cdx-cards/cdx-card-3.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAABQYBAwT/xAAjEAABAwQBBAMAAAAAAAAAAAABAgMEAAURIRIGFDFBE3Gh/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AEO229+aSI8Yu4OD6xVlzs8iAk9yy40oeOQBB+iPNE+n3PjiPux3y260C4EhPLnj1ujHW5AtCHJMpTpeWDHQEgcNb2BvVAl2+X2zgJAUM5IKiP0Vu6iujVxdZSwFBplONkkFR8ndBRU+qD//2Q=="
 };
-const AGD_LOCAL_QR=new Set(["naya-bellamy","malcolm-vey","clara-moss","theo-calloway","darius-cole","elena-marsh","luca-varga"]);
+const AGD_LOCAL_QR=new Set(["naya-bellamy","malcolm-vey","clara-moss","theo-calloway","julian-ashford","emily-carter","marcus-johnson","ryan-mitchell","darius-cole","elena-marsh","luca-varga"]);
 function agdQr(slug){
   return AGD_LOCAL_QR.has(slug)?"/assets/qr/"+slug+".png"
     :"https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=0&data="+encodeURIComponent("https://www.castslate.com/talent/"+slug);
@@ -15296,7 +15297,7 @@ function AgdCard({c,k}){
   const lq=AGD_LQIP[c.img];
   return(<div className={"agdc "+k} aria-hidden="true">
     <div className="bar"/>
-    <div className="ph" style={lq?{backgroundImage:'url("'+lq+'")',backgroundSize:"cover",backgroundPosition:c.pos}:undefined}><img alt="" src={c.img} style={{objectPosition:c.pos,color:"transparent"}}/></div>
+    <div className="ph" style={lq?{backgroundImage:'url("'+lq+'")',backgroundSize:"cover",backgroundPosition:c.pos}:undefined}><img alt="" src={c.img} style={{objectPosition:c.pos,color:"transparent",...(c.zoom?{transform:"scale("+c.zoom+") translateX("+(c.dx||"0")+")",transformOrigin:"center 35%"}:null)}}/></div>
     <div className="bd">
       <div className="lg"><span className="m"><LogoMark/></span><span>CASTSLATE</span></div>
       <div className="nm">{c.name}</div>
@@ -15464,15 +15465,15 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
           <p className="agd-sub" style={{marginBottom:0}}>Premium prints your Actor Business Card: headshot, details, and a QR code that opens your live profile. Nothing to download, nothing that expires.</p>
           <div className="agd-steps">
             <div className="agd-step"><div className="n">1</div><div><h5>Pull your list</h5><p>Filter to the talent agencies in your city that accept post.</p></div></div>
-            <div className="agd-step"><div className="n">2</div><div><h5>Send the card</h5><p>Print the A4 sheet from your dashboard and post it to the office on file.</p></div></div>
+            <div className="agd-step"><div className="n">2</div><div><h5>Send the card</h5><p>Print the sheet from your dashboard and post it to the office on file.</p></div></div>
             <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
           </div>
         </div>
-        <div><div className="agd-phone"><div className="agd-notch"/><div className="agd-scr">
-          <div className="top"><img alt="" src="/assets/agd-cards/agd-phone-headshot.jpg"/><div className="tg">▶ Slate video · 0:07</div></div>
+        <div><div className="agd-phone"><div className="agd-scr">
+          <div className="top" style={{overflow:"hidden"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%"}}/><div className="tg">▶ Slate video · 0:07</div></div>
           <div className="info">
-            <h6>Your profile</h6>
-            <div className="mt">Opens the moment they scan your card</div>
+            <h6>Ryan Mitchell</h6>
+            <div className="mt">Actor · Film &amp; Theatre · Beverly Hills</div>
             <span className="agd-mediapill">◉ Photos + videos + social links</span>
             <div className="lk">
               <div><b>Reel</b><span>Video ↗</span></div>
