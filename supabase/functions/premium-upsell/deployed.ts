@@ -404,9 +404,17 @@ function typeIconUrl(raw: unknown): string {
 // escaped, trimmed, length-clamped and given a fallback — this email builds
 // itself twice a day with no one watching.
 function castingRow(c: any, p: Palette, i = 0): string {
+  // Night card E5 "Gold line" (owner-picked 2026-12-07): dark card in the email's own
+  // tone, thin gold outline, cream text, champagne button. White cards looked pasted
+  // on the dark email. Falls back to the old white card if a palette has no card tone.
+  const q: any = p as any;
+  const night = !!q.card;
+  const cBg = night ? q.card : "#FFFFFF", cLine = night ? q.cardLine : p.line;
+  const tInk = night ? q.cream : p.ink, tKick = night ? q.accent : p.kicker;
+  const bBg = night ? q.btn : p.cta, bInk = night ? q.btnInk : p.ctaInk;
   const roles = c.roles || [];
   // Card details in charcoal, not mid-grey (owner-picked option C, 2026-12-04).
-  const detail = mixHex(p.ink, p.body, 0.4);
+  const detail = night ? q.sub : mixHex(p.ink, p.body, 0.4);
   const r = roles[0];
   const extra = roles.length - 1;
   const roleLine = c._neutralLead
@@ -452,25 +460,25 @@ function castingRow(c: any, p: Palette, i = 0): string {
   }
   return `
       <tr><td class="card-out" style="padding:${i === 0 ? "18" : "0"}px 28px 16px;">
-      <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid ${p.line};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
+      <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:${cBg};border:1px solid ${cLine};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
             <table cellpadding="0" cellspacing="0" role="presentation"><tr>
-              <td style="vertical-align:middle;padding-right:12px;"><img class="cico" src="${typeIconUrl(c.type)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
-              <td class="ckind" style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${p.kicker};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
+              <td style="vertical-align:middle;padding-right:12px;"><img class="cico" src="${night ? typeIconUrl(c.type).replace("/type-icons-plain/", "/type-icons-cream/") : typeIconUrl(c.type)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;"/></td>
+              <td class="ckind" style="vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:${tKick};">${esc(String(c.type || "Casting")).toUpperCase()}</td>
             </tr></table>
-            <div class="dk"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a class="cbtn" href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
+            <div class="dk"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${tInk};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <a class="cbtn" href="${href}" style="display:inline-block;background:${bBg};color:${bInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
-          <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid #E6E3DC;padding-left:30px;">
-            <div class="ctitle" style="font-family:${SERIF};font-size:23px;font-weight:600;color:${p.ink};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
+          <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid ${night ? "rgba(255,255,255,.10)" : "#E6E3DC"};padding-left:30px;">
+            <div class="ctitle" style="font-family:${SERIF};font-size:23px;font-weight:600;color:${tInk};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
             <div class="cdet" style="font-size:15.5px;line-height:2;color:${detail};">
-              <strong style="color:${p.ink};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
-              <strong style="color:${p.ink};">Role:</strong> ${roleLine}<br/>
-              ${deadline ? `<strong style="color:${p.ink};">Apply by:</strong> <span style="color:${p.alert};font-weight:700;">${deadline}</span>` : (postedAgo(c.posted_at || c.created_at) ? `<strong style="color:${p.ink};">Posted:</strong> ${postedAgo(c.posted_at || c.created_at)}` : `<strong style="color:${p.ink};">Status:</strong> Open now`)}
+              <strong style="color:${tInk};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
+              <strong style="color:${tInk};">Role:</strong> ${roleLine}<br/>
+              ${deadline ? `<strong style="color:${tInk};">Apply by:</strong> <span style="color:${night ? q.accent : p.alert};font-weight:700;">${deadline}</span>` : (postedAgo(c.posted_at || c.created_at) ? `<strong style="color:${tInk};">Posted:</strong> ${postedAgo(c.posted_at || c.created_at)}` : `<strong style="color:${tInk};">Status:</strong> Open now`)}
             </div>
-            <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${p.ink};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
-            <a class="cbtn" href="${href}" style="display:inline-block;background:${p.cta};color:${p.ctaInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
+            <div class="mb" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${tInk};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
+            <a class="cbtn" href="${href}" style="display:inline-block;background:${bBg};color:${bInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
         </tr></table>
       </td></tr></table>
@@ -552,6 +560,7 @@ const CINE: Record<string, any> = {
     cream:"#FFF6E6", sub:"#B9B2A6", accent:"#F2B45A", rule:"#D97706", credit:"#8E8778", hair:"rgba(255,246,230,.14)",
     paper:"#F7F5F0", ink:"#1B1A24", body:"#5E5A66", line:"#E7E3DA", kicker:"#3B3D5E", alert:"#B45309",
     cta:"#1B1E33", ctaInk:"#FFF6E6", radius:"999px",
+    card:"#171824", cardLine:"rgba(226,196,142,.42)", btn:"#E2C48E", btnInk:"#17182A",
     endCta:"linear-gradient(90deg,#F8D08A,#E39A2D)", endCtaBg:"#ECA845", endCtaInk:"#1A1206", foot:"#0B0C12" },
   evening: {
     dark:"#0B1A21", darkGlow:"radial-gradient(ellipse 80% 120% at 50% 108%,rgba(232,131,58,.30) 0%,rgba(217,119,6,.10) 45%,rgba(11,26,33,0) 72%),linear-gradient(180deg,#081419 0%,#123241 100%)",
@@ -559,6 +568,7 @@ const CINE: Record<string, any> = {
     cream:"#F3F8F8", sub:"#A7BCC2", accent:"#F0954A", rule:"#E07A2E", credit:"#7F979E", hair:"rgba(243,248,248,.14)",
     paper:"#F4F6F6", ink:"#13232B", body:"#55666D", line:"#DEE5E6", kicker:"#1E3F53", alert:"#C2560F",
     cta:"#1E3F53", ctaInk:"#F3F8F8", radius:"999px",
+    card:"#0E1F26", cardLine:"rgba(226,196,142,.42)", btn:"#E2C48E", btnInk:"#17182A",
     endCta:"#EAC080", endCtaBg:"#EAC080", endCtaInk:"#1A1A2E", foot:"#061015" },
 };
 
