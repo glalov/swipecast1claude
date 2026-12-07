@@ -472,8 +472,8 @@ function premiumWelcomeHtml(firstName: string): string {
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#FBEEE7;border:1px solid #F1D6C8;border-radius:16px">
           <tr><td class="pw-note" style="padding:26px 26px 8px">
             <div style="font-size:10.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#A8472A;margin:0 0 8px">If you're just starting out</div>
-            <div style="font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:700;color:#1A1A2E;letter-spacing:-0.3px;line-height:1.2;margin:0 0 10px">How to waste your membership 🙃</div>
-            <div style="font-size:15px;line-height:1.7;color:#5a4a44">We've seen a lot of Premium profiles, and there are two tried-and-true ways to get absolutely nothing out of yours. Please don't try either of them.</div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:700;color:#1A1A2E;letter-spacing:-0.3px;line-height:1.2;margin:0 0 10px">How to waste your membership</div>
+            <div style="font-size:15px;line-height:1.7;color:#5a4a44">We've seen a lot of Premium profiles, and there are three tried-and-true ways to get absolutely nothing out of yours. Please don't try any of them.</div>
           </td></tr>
 
           <!-- Waste #1 -->
@@ -496,6 +496,16 @@ function premiumWelcomeHtml(firstName: string): string {
             <div style="font-size:14.5px;line-height:1.7;color:#555">Do the opposite. Print your cards and start mailing agents, managers and casting offices now. In this industry you never know whose desk your card will land on, and you might be exactly the face and energy they're looking for. Nobody is going to knock on your door. You have to go out there and let them know you exist.</div>
           </td></tr>
 
+          <!-- Waste #3: events (owner, 2026-12-07) -->
+          <tr><td class="pw-note" style="padding:20px 26px 4px">
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px"><tr>
+              <td width="40" valign="middle" style="width:40px"><span style="display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:15px;background:#9A4127;color:#ffffff;font-size:14px;font-weight:800">3</span></td>
+              <td valign="middle" style="font-size:16px;font-weight:800;color:#1A1A2E;line-height:1.35">Never leave your laptop</td>
+            </tr></table>
+            <div style="font-size:14.5px;line-height:1.7;color:#555;margin:0 0 10px">Submitting online matters, but a lot of parts go to someone the director has already met. Filmmakers are out every week at screenings, festivals, panels and mixers, and that's where you need to be. Every month CastSlate lists <strong>dozens of in-person industry events</strong> in New York and Los Angeles, <strong>12 months a year</strong>. Whether you live in New York, live in LA, or are flying from one to the other, open the <a href="${APP_URL}/events" style="color:#9A4127;font-weight:700;text-decoration:none">Events section</a> first and plan your nights around it.</div>
+            <div style="font-size:14.5px;line-height:1.7;color:#555">And always bring your <strong>CastSlate Actor Card</strong>. Hand it to a filmmaker, they scan the QR code, and your full profile, reels and slate open on their phone <strong>in seconds</strong>. The conversation ends when you walk away. Your card stays in their pocket. That's how "nice to meet you" turns into "come read for this."</div>
+          </td></tr>
+
           <!-- What they actually care about -->
           <tr><td class="pw-note" style="padding:22px 26px 4px">
             <div style="border-top:1px dashed #F1D6C8;padding-top:20px">
@@ -515,7 +525,7 @@ function premiumWelcomeHtml(firstName: string): string {
           </td></tr>
 
           <tr><td class="pw-note" style="padding:16px 26px 24px">
-            <div style="font-size:15px;line-height:1.7;color:#5a4a44">So don't waste it. Upload the videos, print the cards, send the mail, and make them aware you exist. We'll be cheering you on every step of the way. 🧡</div>
+            <div style="font-size:15px;line-height:1.7;color:#5a4a44"><strong style="color:#1A1A2E">So don't waste it.</strong> Fill your profile with video, mail your cards, and get out to the events. Nobody can cast you if they don't know you exist. We're rooting for you.</div>
           </td></tr>
         </table>
       </td></tr>
