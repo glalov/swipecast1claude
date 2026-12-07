@@ -5151,6 +5151,32 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iemb-go:hover{background:#F4F1EA;}
 @media(max-width:860px){.iemb-c{width:64%;}.iemb-t{font-size:25px;}}
 @media(max-width:760px){.iemb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.iemb-l,.iemb-r{position:relative;width:100%;height:130px;-webkit-mask-image:none;mask-image:none;}.iemb-c{grid-column:1/-1;width:100%;padding:24px 16px;}.iemb-t{font-size:26px;}.iemb-go{width:100%;}}
+.iemb2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:center;padding:48px 52px;border-radius:16px;background:#1A1A2E;color:#FFFFFF;box-shadow:0 1px 2px rgba(26,26,46,.14);}
+.iemb2-c{min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
+.iemb2-k{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#E8C27E;}
+.iemb2-t{font-family:Fraunces,Georgia,serif;font-size:38px;font-weight:500;line-height:1.1;letter-spacing:-.6px;margin:14px 0 0;color:#FFFFFF;}
+.iemb2-s{font-size:16px;line-height:1.5;color:rgba(255,255,255,.78);margin:14px 0 0;max-width:440px;}
+.iemb2-n{display:flex;gap:0;margin:28px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.14);width:100%;}
+.iemb2-n>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.iemb2-n>div+div{padding-left:24px;border-left:1px solid rgba(255,255,255,.14);}
+.iemb2-n b{font-family:Fraunces,Georgia,serif;font-size:44px;font-weight:500;line-height:1;color:#FFFFFF;}
+.iemb2-n span{font-size:13.5px;color:rgba(255,255,255,.7);}
+.iemb2-go{margin-top:28px;height:48px;padding:0 24px;border:0;border-radius:10px;background:#E8C27E;color:#1A1A2E;font:inherit;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;}
+.iemb2-go:hover{background:#DDB46C;}
+.iemb2-r{min-width:0;display:flex;flex-direction:column;gap:14px;}
+.iemb2-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.iemb2-tk{display:flex;flex-direction:column;padding:0;border:0;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#1A1A2E;text-align:left;font:inherit;cursor:pointer;min-width:0;}
+.iemb2-tk:hover .iemb2-tx b{text-decoration:underline;text-underline-offset:3px;}
+.iemb2-ph{position:relative;display:block;aspect-ratio:4/3;background:#2A2A3E;}
+.iemb2-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.iemb2-ph i{position:absolute;left:12px;top:12px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;}
+.iemb2-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;}
+.iemb2-tx em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9A7A3E;}
+.iemb2-tx b{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.iemb2-tx small{margin-top:auto;padding-top:4px;font-size:13px;font-weight:700;color:#33826A;display:inline-flex;align-items:center;gap:6px;}
+.iemb2-more{display:flex;align-items:center;gap:8px;padding:4px 4px 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.72);}
+@media(max-width:960px){.iemb2{grid-template-columns:minmax(0,1fr);gap:32px;padding:36px 28px;}}
+@media(max-width:560px){.iemb2{padding:28px 18px;}.iemb2-t{font-size:30px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;}.iemb2-tx{padding:12px 12px 14px;}.iemb2-tx b{font-size:15.5px;line-clamp:3;-webkit-line-clamp:3;}.iemb2-tx small{font-size:12px;}}
 .evs{display:flex;align-items:stretch;min-height:136px;border-radius:14px;overflow:hidden;margin:0 0 16px;color:#FFFFFF;text-decoration:none;box-shadow:0 1px 2px rgba(26,26,46,.14);}
 .evs-tx{flex:1;min-width:0;padding:20px 8px 20px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
 .evs-k{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.88;}
@@ -5171,6 +5197,24 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 @media(min-width:761px) and (max-width:1100px){.evs-row img:nth-child(n+3){display:none!important;}}
 @media(max-width:1100px){.evs-t{font-size:23px;}}
 @media(max-width:760px){.evs{flex-direction:column;}.evs-art{order:-1;width:100%;height:150px;}.evs-cov,.evs-bg{-webkit-mask-image:none;mask-image:none;}.evs-fg{left:0;right:0;margin:0 auto;}.evs-chip{right:auto;left:50%;transform:translate(-50%,-50%);}.evs-row{left:0;right:0;justify-content:center;}.evs-tx{padding:16px 16px 6px;}.evs-t{font-size:22px;}.evs-go{align-self:flex-start;margin:6px 16px 16px;}}
+/* Ticket design for the Browse event stripe (owner, 2026-12-07) */
+.evs.evs-tk{background:#1A1A2E;min-height:0;height:172px;border-radius:16px;}  /* fixed height: NY and LA tickets always match */
+.evs.evs-tk.evs-alt{background:#24201B;}
+.evs-st{flex:none;width:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(0,0,0,.18);border-right:2px dashed rgba(255,255,255,.22);}
+.evs-st small{font-size:12.5px;font-weight:800;letter-spacing:.2em;color:#E8C27E;}
+.evs-st b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:34px;line-height:1.05;white-space:nowrap;}
+.evs-st b.sm{font-size:26px;}
+.evs-tk .evs-tx{padding:20px 22px 20px 28px;gap:5px;}
+.evs-tk .evs-k{opacity:.62;}
+.evs-tk .evs-t{font-size:30px;}
+.evs-tk .evs-w{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.evs-tk .evs-tx{padding-top:14px;padding-bottom:14px;}
+.evs-tk .evs-go{align-self:flex-start;margin:8px 0 0;padding:0;background:none;color:#E8C27E;border-radius:0;font-size:14px;}
+.evs-tk:hover .evs-go{background:none;text-decoration:underline;text-underline-offset:4px;}
+.evs-tk .evs-art{width:clamp(240px,36%,440px);}
+.evs-tk .evs-cov,.evs-tk .evs-bg{-webkit-mask-image:none;mask-image:none;}
+@media(max-width:1100px){.evs-tk .evs-t{font-size:24px;}}
+@media(max-width:760px){.evs.evs-tk{height:auto;display:grid;grid-template-columns:84px minmax(0,1fr);}.evs-tk .evs-art{grid-column:1/-1;order:-1;width:100%;height:150px;}.evs-st{width:auto;}.evs-st b{font-size:26px;}.evs-st b.sm{font-size:20px;}.evs-tk .evs-tx{padding:16px 16px 18px 18px;}.evs-tk .evs-t{font-size:21px;}.evs-tk .evs-go{margin:6px 0 0;}}
 /* Industry Events: dashboard card and /events (2026-11-08) */
 .ievc{background:#fff;border:1px solid var(--bdr);border-radius:18px;box-shadow:0 2px 6px rgba(26,26,46,.07);}
 .ievc-top{position:relative;height:170px;background:#0E2628 center/cover no-repeat;border-radius:17px 17px 0 0;transition:background-image .3s;} /* 170px (owner 2026-11-17): room for photo subject above the title */
@@ -21623,11 +21667,19 @@ function FilmEventCard({ev,compact}){
 }
 // Browse shows only the two events free members get, on page 1 (owner, 2026-11-08): New York in
 // the top strip, Los Angeles here at the bottom. Pages 2+ show castings only.
+// Browse stripes show real film events only (owner, 2026-12-07): festivals, screenings,
+// shorts nights and awards. Workshops, school events and mixers stay on /events.
+// A pinned event (owner's pick) leads its city until it ends, then the list takes over.
+const EV_STRIPE_KINDS=new Set(["festival","screening","shorts","awards"]);
+const EV_STRIPE_PIN={"new-york":"1f623964-62c1-4897-b669-7b0fc70bf67e"};
+function stripeEvent(list,city){
+  const ok=(list||[]).filter(e=>e.city===city&&!e._ended&&EV_STRIPE_KINDS.has(e.category));
+  return ok.find(e=>e.id===EV_STRIPE_PIN[city])||ok[0]||null;
+}
 function FilmEventBanner(){
   const list=useAllEvents();
-  const ev=(list||[]).find(e=>e.city==="los-angeles"&&!e._ended);
-  const ny=(list||[]).find(e=>e.city==="new-york"&&!e._ended);
-  return ev?<EventStripe ev={{...ev,palette:distinctPalette(ev.palette,ny&&ny.palette)}}/>:null;
+  const ev=stripeEvent(list,"los-angeles");
+  return ev?<EventStripe alt ev={ev}/>:null;
 }
 // The two Browse stripes must never look alike (owner, 2026-11-16). Navy, midnight and blue
 // count as one family; red is never shown (owner dislikes it). KEEP IN SYNC with PALETTES
@@ -21656,12 +21708,14 @@ function BookshopTip(){
 }
 function FilmEventStrip(){
   const list=useAllEvents();
-  const ev=(list||[]).find(e=>e.city==="new-york"&&!e._ended);
-  return ev?<EventStripe ev={{...ev,palette:distinctPalette(ev.palette,null)}}/>:null;
+  const ev=stripeEvent(list,"new-york");
+  return ev?<EventStripe ev={ev}/>:null;
 }
 // Event stripe (owner, 2026-11-08): 136px tall, the event's own website image on the right.
 // Wide images fill and fade into the colour; posters show whole on a blur of themselves.
-function EventStripe({ev}){
+function EventStripe({ev,alt}){
+  // Ticket design (owner, 2026-12-07): navy ticket (LA one charcoal so the two never match),
+  // date stub with a perforated edge, crisp photo on the right, the whole ticket is the link.
   const [bad,setBad]=useState(false);
   const a=ev.art||{};
   const [poster,setPoster]=useState(!!a.whole&&!a.cover);
@@ -21669,13 +21723,23 @@ function EventStripe({ev}){
   const when=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,2).map(w=>w&&w[1]).filter(Boolean).join(" · "):"";
   const word=(ev.marquee_word||ev.title.split(/\s+/)[0]).toUpperCase();
   const noArt=bad||(!ev.image_url&&!(a.row&&a.row.length));
-  return(<a className={"evs fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const pd=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||""));return m?{m:+m[2]-1,d:+m[3]}:null;};
+  const s0=pd(ev.starts_on),e0=pd(ev.ends_on)||s0;
+  let stM="",stD="";
+  if(s0){
+    if(!e0||(e0.m===s0.m&&e0.d===s0.d)){stM=MON[s0.m];stD=String(s0.d);}
+    else if(e0.m===s0.m){stM=MON[s0.m];stD=s0.d+"–"+e0.d;}
+    else{stM=MON[s0.m]+"–"+MON[e0.m];stD=s0.d+"–"+e0.d;}
+  }
+  return(<a className={"evs evs-tk"+(alt?" evs-alt":"")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+    {stM&&<span className="evs-st" aria-hidden="true"><small>{stM}</small><b className={stD.length>5?"sm":undefined}>{stD}</b></span>}
     <span className="evs-tx">
       <span className="evs-k">Film event · {ev.kicker}</span>
       <span className="evs-t">{ev.title}</span>
       {when&&<span className="evs-w">{when}</span>}
+      <span className="evs-go"><Lx en="See the event" es="Ver el evento"/> <Tri/></span>
     </span>
-    <span className="evs-go"><Lx en="See the event" es="Ver el evento"/><i className="ti ti-external-link" aria-hidden="true"/></span>
     <span className="evs-art" aria-hidden="true">
       {noArt?<span className="evs-word">{word}</span>
         :a.row?<span className="evs-row">{a.row.slice(0,3).map(u=><img key={u} src={u} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";}}/>)}</span>
@@ -21691,18 +21755,32 @@ function ManagerModeEvents({isPremium,onNavigate}){
   if(!list||!list.length)return null;
   const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
   const inMonth=c=>list.filter(e=>e.city===c&&ievInMonth(e,thisM)).length;
-  // One wide photo per city, first in list order; each moves on when its event ends.
-  const photo=c=>list.find(e=>e.city===c&&!e._ended&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole));
-  const ny=photo("new-york"),la=photo("los-angeles");
-  return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb" style={{maxWidth:1140,margin:"0 auto"}}>
-    {ny&&<img className="iemb-l" src={ny.image_url} alt="" referrerPolicy="no-referrer" loading="lazy"/>}
-    {la&&<img className="iemb-r" src={la.image_url} alt="" referrerPolicy="no-referrer" loading="lazy"/>}
-    <div className="iemb-c">
-      <div className="iemb-k">{isPremium?"CastSlate Industry Events":"Premium feature"} · {mon}</div>
-      <h2 className="iemb-t"><span>{inMonth("new-york")} events in New York</span><span>{inMonth("los-angeles")} events in Los Angeles</span></h2>
-      <p className="iemb-s">Festivals, screenings, panels and mixers to meet filmmakers in person.</p>
-      <p className="iemb-y">New events every month, 12 months a year</p>
-      <button type="button" className="iemb-go" onClick={()=>onNavigate("events")}>{isPremium?"See":"Unlock"} {mName}'s Events<Tri/></button>
+  const nyN=inMonth("new-york"),laN=inMonth("los-angeles");
+  // Premium redesign 12-07: three real upcoming events as ticket rows, NY and LA alternating.
+  const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const ok=e=>!e._ended&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole)&&ievInMonth(e,thisM);
+  const byDate=(x,y)=>String(x.starts_on).localeCompare(String(y.starts_on));
+  const ny=list.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=list.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
+  const pick=[ny[0],la[0]].filter(Boolean); // one per city, same as what free members see on /events
+  const more=Math.max(0,nyN+laN-pick.length);
+  const stub=e=>{const s=String(e.starts_on),d=String(e.ends_on||s);return{m:MON[+s.slice(5,7)-1],d:s===d?String(+s.slice(8,10)):(s.slice(0,7)===d.slice(0,7)?(+s.slice(8,10))+"–"+(+d.slice(8,10)):String(+s.slice(8,10)))};};
+  return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2" style={{maxWidth:1140,margin:"0 auto"}}>
+    <div className="iemb2-c">
+      <div className="iemb2-k">{isPremium?"CastSlate Industry Events":"Premium feature"} · {mon}</div>
+      <h2 className="iemb2-t">Meet the people who make films. In person.</h2>
+      <p className="iemb2-s">Festivals, screenings, panels and mixers, picked by the CastSlate team. New events every month.</p>
+      <div className="iemb2-n">
+        <div><b>{nyN}</b><span>events in New York</span></div>
+        <div><b>{laN}</b><span>events in Los Angeles</span></div>
+      </div>
+      <button type="button" className="iemb2-go" onClick={()=>onNavigate("events")}>{isPremium?"See":"Unlock"} {mName}'s Events<Tri/></button>
+    </div>
+    <div className="iemb2-r"><div className="iemb2-g">
+      {pick.map((e,i)=>{const st=stub(e);return(<button type="button" key={e.id} className="iemb2-tk" onClick={()=>onNavigate("events")}>
+        <span className="iemb2-ph"><img src={e.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" style={e.art&&e.art.pos?{objectPosition:e.art.pos}:null}/><i>{e.city==="new-york"?"New York":"Los Angeles"}</i></span>
+        <span className="iemb2-tx"><em>{st.m.charAt(0)+st.m.slice(1).toLowerCase()} {st.d}</em><b>{e.title}</b><small>See the event <Tri/></small></span>
+      </button>);})}
+      </div>{more>0&&<div className="iemb2-more">{isPremium?"+ "+more+" more this month":<><Ico n="lock" s={14}/> {more} more this month for Premium members</>}</div>}
     </div>
   </div></section>);
 }
