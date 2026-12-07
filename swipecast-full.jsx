@@ -13045,7 +13045,7 @@ function BlogPage({onNavigate}){
   // Redesign 2026-12-07 (owner-approved demo): featured story, topic tabs, 3-col card grid,
   // no visible dates (evergreen guides; avoids showing gaps). Posts come from blog_posts
   // (status='published', sort_at desc); bundled BLOG_POSTS/BLOG_CONTENT are the fallback.
-  const bundled=React.useMemo(()=>[...BLOG_POSTS].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p=>({id:p.id,title:p.title,category:p.category,excerpt:p.excerpt,body:BLOG_CONTENT[p.id]||p.excerpt,read_time:p.readTime})),[]);
+  const bundled=React.useMemo(()=>[...BLOG_POSTS].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p=>({id:p.id,title:p.title,category:p.category,excerpt:p.excerpt,body:BLOG_CONTENT[p.id]||p.excerpt,read_time:p.readTime,published_at:new Date(p.date+" 12:00 UTC").toISOString()})),[]);
   const [posts,setPosts]=useState(bundled);
   const [viewing,setViewing]=useState(null);
   const [tab,setTab]=useState("All");
@@ -13063,8 +13063,8 @@ function BlogPage({onNavigate}){
   const LINES={"Industry":"For casting directors","Talent Tips":"For actors","News":"From CastSlate","Company":"From the team","Success Stories":"Actor stories"};
   const TONE={"Industry":"#1A1A2E","Talent Tips":"#33826A","News":"#B8893A","Company":"#7A5C45","Success Stories":"#2D5F86"};
   const TABS={"All":()=>true,"For actors":p=>p.category==="Talent Tips"||p.category==="Success Stories","For casting directors":p=>p.category==="Industry","CastSlate news":p=>p.category==="News"||p.category==="Company"};
-  // Dates only on new posts (owner 2026-12-07): the 24 seed posts stay undated.
-  const dateOf=p=>{if(!p||p.source==="seed"||!p.source||!p.published_at)return "";try{return new Date(p.published_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}catch(e){return "";}};
+  // Real published dates on every post (owner 2026-12-07). Never fake or backdate them.
+  const dateOf=p=>{if(!p||!p.published_at)return "";try{return new Date(p.published_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}catch(e){return "";}};
   const open=id=>{setViewing(id);try{window.scrollTo(0,0);}catch(e){}};
   if(viewing){
     const p=posts.find(b=>b.id===viewing)||bundled.find(b=>b.id===viewing);
@@ -13087,7 +13087,7 @@ function BlogPage({onNavigate}){
         <div className="bjx-tiles" aria-hidden="true">{Array.from({length:15},(_,i)=><i key={i} className={i===7?"on":""}/>)}</div>
         <div className="bjx-cat">{feat.category}</div></div>
       <div className="bjx-tx"><span className="bjx-lbl">Editor's pick · {feat.category}</span><h2>{feat.title}</h2><p>{feat.excerpt}</p>
-        <span className="bjx-meta">{feat.read_time} read</span><span className="bjx-read">Read the story <Tri/></span></div>
+        <span className="bjx-meta">{dateOf(feat)?dateOf(feat)+" · ":""}{feat.read_time} read</span><span className="bjx-read">Read the story <Tri/></span></div>
     </article>}
     <div className="bjx-bar"><h3>Latest stories</h3><div className="bjx-tabs" role="tablist">{Object.keys(TABS).map(t=><button key={t} role="tab" aria-selected={t===tab} className={t===tab?"on":""} onClick={()=>{setTab(t);setShown(9);}}>{t}</button>)}</div></div>
     <div className="bjx-grid">{items.slice(0,shown).map(p=><article key={p.id} className="bjx-card bjx-in" style={{"--tc":TONE[p.category]||"#33826A"}} onClick={()=>open(p.id)}>
