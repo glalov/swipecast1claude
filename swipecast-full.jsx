@@ -2826,9 +2826,10 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .bjx-lc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 24px 0;}
 .bjx-lt{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--tc);}
 .bjx-rt2{font-size:13px;color:var(--t3);white-space:nowrap;}
-.bjx-bd{padding:12px 24px 24px;}
+.bjx-bd{padding:12px 24px 24px;flex:1;display:flex;flex-direction:column;}
 .bjx-bd h4{font:500 23px/1.22 Fraunces,Georgia,serif;letter-spacing:-.2px;margin:4px 0 12px;color:#1A1A2E;}
-.bjx-bd p{color:var(--t2);font-size:15px;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.bjx-bd p{color:var(--t2);font-size:15px;line-height:1.6;margin:0 0 16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.bjx-date{margin-top:auto;padding-top:14px;border-top:1px solid #EFEBE2;font-size:13.5px;color:var(--t3);}
 .bjx-more{display:block;margin:40px auto 0;background:none;border:1.5px solid #1A1A2E;color:#1A1A2E;border-radius:999px;height:48px;padding:0 28px;font:600 15px "DM Sans",sans-serif;cursor:pointer;}
 .bjx-more:hover{background:#1A1A2E;color:#fff;}
 .bjx-art{max-width:720px;width:100%;margin:0 auto;padding:8px 0 0;}
@@ -13053,7 +13054,7 @@ function BlogPage({onNavigate}){
     let dead=false,tries=0;
     const load=async()=>{
       if(!window.sb){if(tries++<10)setTimeout(load,400);return;}
-      const{data,error}=await window.sb.from("blog_posts").select("id,title,category,excerpt,body,read_time").eq("status","published").order("sort_at",{ascending:false});
+      const{data,error}=await window.sb.from("blog_posts").select("id,title,category,excerpt,body,read_time,source,published_at").eq("status","published").order("sort_at",{ascending:false});
       if(!dead&&!error&&data&&data.length)setPosts(data);
     };
     load();
@@ -13062,6 +13063,8 @@ function BlogPage({onNavigate}){
   const LINES={"Industry":"For casting directors","Talent Tips":"For actors","News":"From CastSlate","Company":"From the team","Success Stories":"Actor stories"};
   const TONE={"Industry":"#1A1A2E","Talent Tips":"#33826A","News":"#B8893A","Company":"#7A5C45","Success Stories":"#2D5F86"};
   const TABS={"All":()=>true,"For actors":p=>p.category==="Talent Tips"||p.category==="Success Stories","For casting directors":p=>p.category==="Industry","CastSlate news":p=>p.category==="News"||p.category==="Company"};
+  // Dates only on new posts (owner 2026-12-07): the 24 seed posts stay undated.
+  const dateOf=p=>{if(!p||p.source==="seed"||!p.source||!p.published_at)return "";try{return new Date(p.published_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}catch(e){return "";}};
   const open=id=>{setViewing(id);try{window.scrollTo(0,0);}catch(e){}};
   if(viewing){
     const p=posts.find(b=>b.id===viewing)||bundled.find(b=>b.id===viewing);
@@ -13070,7 +13073,7 @@ function BlogPage({onNavigate}){
       <span className="bjx-lbl" style={{color:TONE[p.category]||"#33826A"}}>{p.category}</span>
       <h1>{p.title}</h1>
       <p className="bjx-dek">{p.excerpt}</p>
-      <div className="bjx-by"><b>CastSlate Journal</b> · {p.read_time} read</div>
+      <div className="bjx-by"><b>CastSlate Journal</b>{dateOf(p)?" · "+dateOf(p):""} · {p.read_time} read</div>
       <div className="bjx-body">{String(p.body||p.excerpt).split("\n\n").map((t,i)=><p key={i}>{t}</p>)}</div>
     </article>
     <div className="page-foot-gap" aria-hidden="true"/>
@@ -13089,7 +13092,7 @@ function BlogPage({onNavigate}){
     <div className="bjx-bar"><h3>Latest stories</h3><div className="bjx-tabs" role="tablist">{Object.keys(TABS).map(t=><button key={t} role="tab" aria-selected={t===tab} className={t===tab?"on":""} onClick={()=>{setTab(t);setShown(9);}}>{t}</button>)}</div></div>
     <div className="bjx-grid">{items.slice(0,shown).map(p=><article key={p.id} className="bjx-card bjx-in" style={{"--tc":TONE[p.category]||"#33826A"}} onClick={()=>open(p.id)}>
       <div className="bjx-lc"><span className="bjx-lt">{LINES[p.category]||p.category}</span><span className="bjx-rt2">{p.read_time} read</span></div>
-      <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p></div></article>)}</div>
+      <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p>{dateOf(p)&&<div className="bjx-date">{dateOf(p)}</div>}</div></article>)}</div>
     {items.length>shown&&<button className="bjx-more" onClick={()=>setShown(n=>n+9)}>Show more stories</button>}
     <div className="page-foot-gap" aria-hidden="true"/>
     <Footer onNavigate={onNavigate}/></div></>);
