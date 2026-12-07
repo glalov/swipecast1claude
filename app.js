@@ -3339,7 +3339,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 /* Photo: clean neutral black and white with only a light edge fade (owner 2026-12-04: the heavy
    dark halo + sepia read like an old family photograph). A little headroom above the hair.
    Width follows --mmp-pw, the room right of the turned page. */
-.mmp-ph{position:absolute;top:0;right:0;width:min(60%,var(--mmp-pw,60%));height:55%;background:#CDC3AE url(/assets/landing/mm-example-actor.jpg?v=2) center 12%/cover no-repeat;}  /* owner 12-05: new Noah photo, in colour */
+.mmp-ph{position:absolute;top:0;right:0;width:min(60%,var(--mmp-pw,60%));height:55%;background:#CDC3AE url(/assets/landing/mm-example-actor-b.jpg) 62% 0%/cover no-repeat;}  /* owner 12-07: Noah = brown-backdrop headshot (full frame, headroom) */
 .mmp-ph::after{content:none;}  /* 12-05: no top fade on the colour photo (it blurred the hair) */
 .mmp-cap{position:absolute;top:55%;right:0;bottom:0;width:min(58%,calc(var(--mmp-pw,58%) + 4px));padding:13px 18px 0 0;box-sizing:border-box;text-align:right;font-size:11.5px;line-height:1.4;color:#7A6F60;}
 .mmp-cap b{display:block;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:500;color:#2A2520;letter-spacing:.1px;}
