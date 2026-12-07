@@ -22351,9 +22351,10 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     // Closed castings sink to the bottom so live, applicable roles lead.
     // Bucket order: live/open first, expired next, archived/filled last.
     .sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(castingFeaturedRank(a)-castingFeaturedRank(b))||castingRecencyCompare(a,b));
-  // Top of the list: up to 3 of the newest open castings posted in the last 3 days, then the Picks, then
-  // everything else by date. A new casting gets a "New" tab; a new Pick keeps its Pick tab.
-  const newIds=new Set(fc.filter(c=>castingSortBucket(c)===0&&castingIsRecent(c)).sort(castingRecencyCompare).slice(0,3).map(c=>c.id));
+  // Top of the list: EVERY open casting posted in the last 24 hours (owner, 2026-12-07: the old cap of 3
+  // pushed a 5-hour-old casting below the Picks), then the Picks, then everything else by date.
+  // A new casting gets a "New" tab; a new Pick keeps its Pick tab.
+  const newIds=new Set(fc.filter(c=>{if(castingSortBucket(c)!==0)return false;const t=Date.parse(castingPostedAt(c)||0)||0;return t>0&&Date.now()-t<=864e5;}).map(c=>c.id));
   const browseRank=c=>newIds.has(c.id)?0:castingIsPick(c)?1:2;
   fc.sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(browseRank(a)-browseRank(b))||castingRecencyCompare(a,b));
   // Filters show open roles only (owner, 2026-11-09). When too few match exactly, the closest open
@@ -53066,6 +53067,7 @@ const ACG = (()=>{
     try{r30SubVary(item,h,res);r30PhraseGate(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r30 '+e);}
     try{r35Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r35 '+e);}
     try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
+    try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
@@ -54322,7 +54324,9 @@ const ACG = (()=>{
         const alt=best.replace(/\b(down|up|over|under)(?= (?:the|a|an|his|her|their|my|our)\b)/gi,(m,w)=>heads.has(w.toLowerCase())?(/^[A-Z]/.test(w)?capFirst(SW[w.toLowerCase()]):SW[w.toLowerCase()]):m);
         if(alt!==best&&r36HookScore(alt,hist)<bs){best=alt;bs=r36HookScore(alt,hist);}
       }
-      if(best!==cur)item.tagline=best;
+      if(best!==cur){item.tagline=best;
+        // r38: a line lifted from the story leaves the story, so the two never repeat.
+        if(S.length>2&&S.includes(best))item.synopsis=S.filter(x=>x!==best).join(" ");}
     }
     if(item.synopsis){
       const used=new Set();hist.forEach(o=>o.all.forEach(w=>{if(R36_NUMW2[w])used.add(w);}));
@@ -54356,10 +54360,11 @@ const ACG = (()=>{
     // A formula tagline ("Be the face of…") gives way to a line from this story.
     if(R35_FRAME.test(String(item.tagline||""))||/Be the face of|One detail:|Grounded and real|does nothing big|one rough stretch|the heart of our|Real people wanted|seeks fresh faces|Lights up soon|Easygoing, friendly types|Natural on camera|in front of a lens|right look matters/i.test(String(item.tagline||""))){
       const alt=v3Sentences(item.synopsis).find(x=>x.split(/\s+/).length>=4&&x.split(/\s+/).length<=16&&!/^(A|An|Casting|Seeking|We|Our|Hi|Hey)\b/.test(x)&&!/\|/.test(x));
-      if(alt)item.tagline=alt;
+      if(alt){item.tagline=alt;const S2=v3Sentences(item.synopsis);if(S2.length>2)item.synopsis=S2.filter(x=>x!==alt).join(" ");}
     }
     if(item.crew_credits&&typeof crewCreditsFix==="function")item.crew_credits=crewCreditsFix(item.type,item.crew_credits).credits;
     r36HookGate(item,h,res);
+    try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38b '+e);}
     P=listingTextProblems(item,roles);
     item._r36Probs=P.map(p=>p.msg);
     if(res&&P.length)(res._r36Probs=res._r36Probs||[]).push(...P.map(p=>p.key.split(":")[0]));
@@ -54412,6 +54417,36 @@ const ACG = (()=>{
       r37RoleGrams(r.description).forEach(k=>mine.add(k));
     });
     if(res)(res._r37Fp=res._r37Fp||[]).push({t:item.title,f:r37Fp(item.tagline,item.synopsis)});
+  }
+  // Round 38 (owner, 2026-12-07): the tagline must never repeat a sentence of the
+  // summary, and never be just the format ("20-minute short film"). When it does,
+  // the story's turn (a plain story sentence, no production talk) becomes the
+  // tagline and leaves the summary, so the two always say different things.
+  function r38TagEcho(item,res){
+    const cw=t=>String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(x=>x.length>3);
+    const tag=String(item.tagline||"").trim();const tw=cw(tag);
+    const sents=v3Sentences(item.synopsis);
+    const echoes=i=>{const ws=new Set(cw(sents[i]));const ov=tw.filter(x=>ws.has(x)).length;return tw.length>0&&ov/tw.length>=0.6;};
+    // Format-only or tone-only lines ("The humor is gentle…", "The tension is in small rooms…") say nothing about the story.
+    const fmt=tag.split(/\s+/).length<=4||/^\d+[- ](minute|second|episode)/i.test(tag)||/^(the )?(humor|humour|tone|tension|mood|feel|pace|pacing|style|look|energy|vibe|comedy|drama|scares?)\b/i.test(tag);
+    const echo=sents.some((_,i)=>echoes(i));
+    if(!echo&&!fmt)return;
+    const META=/\b(we|we're|we'll|we've|our|us|you|your|you'll)\b|^(looking|casting|now casting|need|seeking|story|logline|parts|the idea|here's)\b|'[^']+'|:\s|\b(shoot|shooting|shoots|filmed|filming|audience|scenes?|film|feature|short|series|episodes?|pilot|trailer|play|musical|spot|video|cast|casting|roles?|parts?|actors?|team|set|camera|director|producer|brand|client|self-tape|audition)\b/i;
+    let pick=-1;
+    for(let i=0;i<sents.length;i++){const t=sents[i];const n=t.split(/\s+/).length;
+      if(echoes(i)||META.test(t)||n<6||n>26)continue;pick=i;break;}
+    // Ads and brand jobs rarely have a plot line: allow production words, still no "we/you" talk.
+    if(pick<0){const META2=/\b(we|we're|we'll|we've|our|us|you|your|you'll)\b|^(looking|casting|now casting|need|seeking|wanted|on the hunt|searching)\b|:\s|'[^']+'/i;
+      for(let i=1;i<sents.length;i++){const t=sents[i].replace(/^[A-Z][a-z' ]{2,20}:\s*/,"");const n=t.split(/\s+/).length;if(echoes(i)||META2.test(t)||n<6||n>26)continue;pick=i;sents[i]=capFirst(t);break;}}
+    if(pick<0){
+      // No clean story line to promote: drop the repeated sentence from the summary
+      // instead, unless it is the opening premise (the summary needs that).
+      const keep=sents.filter((t,i)=>i===0||!echoes(i));
+      if(echo&&keep.length<sents.length&&keep.length>=2){item.synopsis=keep.join(" ");if(res)res._r38Drop=(res._r38Drop||0)+1;return;}
+      if(res)res._r38Miss=(res._r38Miss||0)+1;return;}
+    item.tagline=sents[pick].replace(/\s+$/,"");
+    item.synopsis=sents.filter((_,i)=>i!==pick).join(" ");
+    if(res)res._r38Fix=(res._r38Fix||0)+1;
   }
   function r36Teach(item,h,res){
     try{r37RoleScrub(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r37 '+e);}
