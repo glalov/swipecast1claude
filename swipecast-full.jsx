@@ -2793,6 +2793,62 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .stx-f b{font-size:23px;}
   .stx-btn{width:100%;justify-content:center;}
 }
+/* Blog page (2026-12-07 redesign): featured story, topic tabs, light cards with topic colour line, no visible dates. */
+.bjx{font-family:"DM Sans",system-ui,sans-serif;}
+.bjx-in{animation:bjxIn .6s ease both;}
+@keyframes bjxIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.bjx-in{animation:none;}}
+.bjx-lbl{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#33826A;}
+.bjx-feat{margin:16px 0 0;display:grid;grid-template-columns:1.15fr 1fr;background:#fff;border:1px solid #E6E1D6;border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease;min-width:0;}
+.bjx-feat:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(26,26,46,.08);}
+.bjx-cv{position:relative;min-height:360px;background:#1A1A2E;color:#F7F5F0;overflow:hidden;}
+.bjx-cv::before{content:"";position:absolute;left:22px;right:22px;top:46px;height:1px;background:currentColor;opacity:.22;}
+.bjx-tag{position:absolute;top:18px;left:22px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.8;}
+.bjx-rt{position:absolute;top:16px;right:22px;font:500 13px Fraunces,Georgia,serif;opacity:.6;}
+.bjx-tiles{position:absolute;left:22px;right:22px;top:66px;bottom:84px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.bjx-tiles i{border-radius:6px;background:rgba(247,245,240,.07);border:1px solid rgba(247,245,240,.12);}
+.bjx-tiles i.on{background:rgba(232,194,126,.22);border-color:rgba(232,194,126,.7);}
+.bjx-cat{position:absolute;left:22px;bottom:22px;font:500 44px/1.05 Fraunces,Georgia,serif;letter-spacing:-.5px;}
+.bjx-tx{padding:44px 44px 40px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+.bjx-tx h2{font:500 36px/1.12 Fraunces,Georgia,serif;letter-spacing:-.6px;margin:12px 0 14px;color:#1A1A2E;}
+.bjx-tx p{color:var(--t2);margin:0 0 22px;font-size:17px;line-height:1.6;}
+.bjx-meta{font-size:13.5px;color:var(--t3);}
+.bjx-read{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#33826A;font-size:15px;margin-top:18px;}
+.bjx-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:64px 0 26px;border-bottom:1px solid #E6E1D6;}
+.bjx-bar h3{font:500 28px Fraunces,Georgia,serif;margin:0 0 14px;letter-spacing:-.3px;color:#1A1A2E;}
+.bjx-tabs{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;min-width:0;}
+.bjx-tabs::-webkit-scrollbar{display:none;}
+.bjx-tabs button{background:none;border:0;padding:0 0 14px;font:500 15px "DM Sans",sans-serif;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+.bjx-tabs button.on{color:#1A1A2E;border-color:#33826A;font-weight:600;}
+.bjx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;}
+.bjx-card{background:#fff;border:1px solid #E6E1D6;border-top:3px solid var(--tc);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease;min-width:0;}
+.bjx-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(26,26,46,.08);}
+.bjx-lc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 24px 0;}
+.bjx-lt{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--tc);}
+.bjx-rt2{font-size:13px;color:var(--t3);white-space:nowrap;}
+.bjx-bd{padding:12px 24px 24px;}
+.bjx-bd h4{font:500 23px/1.22 Fraunces,Georgia,serif;letter-spacing:-.2px;margin:4px 0 12px;color:#1A1A2E;}
+.bjx-bd p{color:var(--t2);font-size:15px;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.bjx-more{display:block;margin:40px auto 0;background:none;border:1.5px solid #1A1A2E;color:#1A1A2E;border-radius:999px;height:48px;padding:0 28px;font:600 15px "DM Sans",sans-serif;cursor:pointer;}
+.bjx-more:hover{background:#1A1A2E;color:#fff;}
+.bjx-art{max-width:720px;width:100%;margin:0 auto;padding:8px 0 0;}
+.bjx-back{display:block;background:none;border:0;color:var(--t3);font:500 14px "DM Sans",sans-serif;cursor:pointer;padding:0;margin-bottom:34px;}
+.bjx-art h1{font:500 48px/1.08 Fraunces,Georgia,serif;letter-spacing:-1px;margin:14px 0 18px;color:#1A1A2E;}
+.bjx-dek{font-size:20px;color:var(--t2);line-height:1.5;margin:0 0 22px;}
+.bjx-by{font-size:13.5px;color:var(--t3);padding:16px 0;border-top:1px solid #E6E1D6;border-bottom:1px solid #E6E1D6;margin-bottom:34px;}
+.bjx-by b{color:#1A1A2E;font-weight:600;}
+.bjx-body p{font-size:18px;line-height:1.8;color:var(--t2);margin:0 0 24px;}
+.bjx-body p:first-child::first-letter{font:500 64px/0.9 Fraunces,Georgia,serif;float:left;margin:6px 10px 0 0;color:#1A1A2E;}
+@media (min-width:901px) and (max-width:1100px){.bjx-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:900px){
+  .bjx-feat{grid-template-columns:1fr;margin-top:0;}
+  .bjx-cv{min-height:220px;}.bjx-cat{font-size:30px;}.bjx-tiles{bottom:70px;gap:7px;}
+  .bjx-tx{padding:26px 22px;}.bjx-tx h2{font-size:28px;}.bjx-tx p{font-size:16px;}
+  .bjx-bar{flex-direction:column;align-items:stretch;gap:6px;margin-top:48px;}
+  .bjx-tabs{gap:22px;}
+  .bjx-grid{grid-template-columns:minmax(0,1fr);gap:18px;}
+  .bjx-art h1{font-size:34px;}.bjx-dek{font-size:17px;}.bjx-body p{font-size:17px;}
+}
 /* TapeLink page (2026-12-06 redesign): navy + sage only, plain labels, Fraunces headings, no glows. */
 .tl-page .tl-wrap{max-width:1080px;margin:0 auto;}
 .tl-hero{background:#1A1A2E;color:#fff;padding:clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,84px);}
@@ -12985,10 +13041,56 @@ const BLOG_CONTENT={
 };
 
 function BlogPage({onNavigate}){
+  // Redesign 2026-12-07 (owner-approved demo): featured story, topic tabs, 3-col card grid,
+  // no visible dates (evergreen guides; avoids showing gaps). Posts come from blog_posts
+  // (status='published', sort_at desc); bundled BLOG_POSTS/BLOG_CONTENT are the fallback.
+  const bundled=React.useMemo(()=>[...BLOG_POSTS].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p=>({id:p.id,title:p.title,category:p.category,excerpt:p.excerpt,body:BLOG_CONTENT[p.id]||p.excerpt,read_time:p.readTime})),[]);
+  const [posts,setPosts]=useState(bundled);
   const [viewing,setViewing]=useState(null);
-  if(viewing){const p=BLOG_POSTS.find(b=>b.id===viewing);return(<div className="page"><button className="btn-s btn-sm mb-20" onClick={()=>setViewing(null)}>← Back to Blog</button><div style={{maxWidth:720,margin:"0 auto"}}><div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"var(--acc)",marginBottom:12}}>{p.category}</div><h1 style={{fontWeight:800,fontSize:36,letterSpacing:"-1.5px",marginBottom:12}}>{p.title}</h1><div style={{color:"var(--t3)",fontSize:13,marginBottom:32}}>{p.date} · {p.readTime} read</div>{(BLOG_CONTENT[p.id]||p.excerpt).split("\n\n").map((para,i)=><p key={i} style={{color:"var(--t2)",fontSize:15,lineHeight:1.8,marginBottom:20}}>{para}</p>)}</div><Footer onNavigate={onNavigate}/></div>);}
-  return(<><LegalHero kind="blog"/><div className="page">
-    <div className="blog-grid">{BLOG_POSTS.map(p=><div key={p.id} className="card blog-card" onClick={()=>setViewing(p.id)}><div className="blog-cat">{p.category}</div><h3>{p.title}</h3><p>{p.excerpt}</p><div className="blog-meta">{p.date} · {p.readTime} read</div></div>)}</div>
+  const [tab,setTab]=useState("All");
+  const [shown,setShown]=useState(9);
+  useEffect(()=>{
+    let dead=false,tries=0;
+    const load=async()=>{
+      if(!window.sb){if(tries++<10)setTimeout(load,400);return;}
+      const{data,error}=await window.sb.from("blog_posts").select("id,title,category,excerpt,body,read_time").eq("status","published").order("sort_at",{ascending:false});
+      if(!dead&&!error&&data&&data.length)setPosts(data);
+    };
+    load();
+    return()=>{dead=true;};
+  },[]);
+  const LINES={"Industry":"For casting directors","Talent Tips":"For actors","News":"From CastSlate","Company":"From the team","Success Stories":"Actor stories"};
+  const TONE={"Industry":"#1A1A2E","Talent Tips":"#33826A","News":"#B8893A","Company":"#7A5C45","Success Stories":"#2D5F86"};
+  const TABS={"All":()=>true,"For actors":p=>p.category==="Talent Tips"||p.category==="Success Stories","For casting directors":p=>p.category==="Industry","CastSlate news":p=>p.category==="News"||p.category==="Company"};
+  const open=id=>{setViewing(id);try{window.scrollTo(0,0);}catch(e){}};
+  if(viewing){
+    const p=posts.find(b=>b.id===viewing)||bundled.find(b=>b.id===viewing);
+    if(p)return(<div className="page bjx"><article className="bjx-art">
+      <button className="bjx-back" onClick={()=>{setViewing(null);try{window.scrollTo(0,0);}catch(e){}}}>← All stories</button>
+      <span className="bjx-lbl" style={{color:TONE[p.category]||"#33826A"}}>{p.category}</span>
+      <h1>{p.title}</h1>
+      <p className="bjx-dek">{p.excerpt}</p>
+      <div className="bjx-by"><b>CastSlate Journal</b> · {p.read_time} read</div>
+      <div className="bjx-body">{String(p.body||p.excerpt).split("\n\n").map((t,i)=><p key={i}>{t}</p>)}</div>
+    </article>
+    <div className="page-foot-gap" aria-hidden="true"/>
+    <Footer onNavigate={onNavigate}/></div>);
+  }
+  const feat=posts.find(p=>p.id===1)||posts[0];
+  const items=posts.filter(p=>p.id!==(feat&&feat.id)&&TABS[tab](p));
+  return(<><LegalHero kind="blog"/><div className="page bjx">
+    {feat&&<article className="bjx-feat bjx-in" onClick={()=>open(feat.id)}>
+      <div className="bjx-cv"><span className="bjx-tag">{LINES[feat.category]||feat.category}</span><span className="bjx-rt">{feat.read_time} read</span>
+        <div className="bjx-tiles" aria-hidden="true">{Array.from({length:15},(_,i)=><i key={i} className={i===7?"on":""}/>)}</div>
+        <div className="bjx-cat">{feat.category}</div></div>
+      <div className="bjx-tx"><span className="bjx-lbl">Editor's pick · {feat.category}</span><h2>{feat.title}</h2><p>{feat.excerpt}</p>
+        <span className="bjx-meta">{feat.read_time} read</span><span className="bjx-read">Read the story <Tri/></span></div>
+    </article>}
+    <div className="bjx-bar"><h3>Latest stories</h3><div className="bjx-tabs" role="tablist">{Object.keys(TABS).map(t=><button key={t} role="tab" aria-selected={t===tab} className={t===tab?"on":""} onClick={()=>{setTab(t);setShown(9);}}>{t}</button>)}</div></div>
+    <div className="bjx-grid">{items.slice(0,shown).map(p=><article key={p.id} className="bjx-card bjx-in" style={{"--tc":TONE[p.category]||"#33826A"}} onClick={()=>open(p.id)}>
+      <div className="bjx-lc"><span className="bjx-lt">{LINES[p.category]||p.category}</span><span className="bjx-rt2">{p.read_time} read</span></div>
+      <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p></div></article>)}</div>
+    {items.length>shown&&<button className="bjx-more" onClick={()=>setShown(n=>n+9)}>Show more stories</button>}
     <div className="page-foot-gap" aria-hidden="true"/>
     <Footer onNavigate={onNavigate}/></div></>);
 }
@@ -59632,6 +59734,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {isSuperAdmin&&<AdminNavLink current={section} target="weekly-checkins" label="Monthly Check-Ins" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="manager-mode" label="Manager Mode" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="seo-agent" label="SEO Agent" onClick={goToSection}/>}
+      {isSuperAdmin&&<AdminNavLink current={section} target="blog" label="Blog" onClick={goToSection}/>}
       {/* Direct jump to the CD dashboard — admins inherit CD capabilities, so they post + review
           submissions from there using the exact same interface as regular casting directors. */}
       <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid var(--bdr)"}}>
@@ -59671,6 +59774,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="weekly-checkins"&&isSuperAdmin&&<AdminWeeklyCheckIns session={session}/>}
       {section==="manager-mode"&&isSuperAdmin&&<AdminManagerMode session={session}/>}
       {section==="seo-agent"&&isSuperAdmin&&<AdminSeoAgent/>}
+      {section==="blog"&&isSuperAdmin&&<AdminBlog/>}
       <div style={{marginTop:40}}><Footer onNavigate={onNavigate}/></div>
     </div>
   </div>);
@@ -62591,6 +62695,67 @@ function AdminSettings(){
 // ═══════════════════════════════════════════════════════════════
 // ADMIN: LEGAL PAGES EDITOR
 // ═══════════════════════════════════════════════════════════════
+function AdminBlog(){
+  // Blog drafts from the writers' room land here as status='draft'. Nothing publishes until
+  // the owner presses Publish. Published posts can be taken down again (Unpublish).
+  const [rows,setRows]=useState(null);
+  const [err,setErr]=useState("");
+  const [openId,setOpenId]=useState(null);
+  const [edit,setEdit]=useState({});
+  const [busy,setBusy]=useState(false);
+  const load=async()=>{
+    const{data,error}=await window.sb.from("blog_posts").select("*").order("status",{ascending:true}).order("sort_at",{ascending:false});
+    if(error){setErr(error.message);return;}
+    setRows(data||[]);
+  };
+  useEffect(()=>{load();},[]);
+  const upd=async(id,patch,confirmMsg)=>{
+    if(confirmMsg&&!window.confirm(confirmMsg))return;
+    setBusy(true);setErr("");
+    const{error}=await window.sb.from("blog_posts").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);
+    setBusy(false);
+    if(error){setErr(error.message);return;}
+    await load();
+  };
+  const startEdit=r=>{setOpenId(r.id);setEdit({title:r.title,excerpt:r.excerpt,body:r.body,read_time:r.read_time,category:r.category});};
+  if(rows===null)return <div className="card" style={{padding:24}}>{err?("Couldn't load: "+err):"Loading…"}</div>;
+  const drafts=rows.filter(r=>r.status==="draft"),pub=rows.filter(r=>r.status==="published");
+  const box={background:"#fff",border:"1px solid #E6E1D6",borderRadius:14,padding:"18px 20px",marginBottom:12};
+  const lbl={fontSize:11,fontWeight:700,letterSpacing:1.2,textTransform:"uppercase",color:"#33826A"};
+  const inp={width:"100%",border:"1px solid #DDD6C8",borderRadius:10,padding:"10px 12px",font:"15px 'DM Sans',sans-serif",marginTop:6,boxSizing:"border-box"};
+  const Row=({r})=>(<div style={box}>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"flex-start",flexWrap:"wrap"}}>
+      <div style={{minWidth:0,flex:"1 1 320px"}}><span style={lbl}>{r.category} · {r.read_time} read{r.source&&r.source!=="seed"?" · "+r.source:""}</span>
+        <div style={{font:"500 20px/1.25 Fraunces,Georgia,serif",margin:"6px 0 6px",color:"#1A1A2E"}}>{r.title}</div>
+        <div style={{color:"var(--t2)",fontSize:14}}>{r.excerpt}</div>
+        {r.editor_notes&&<div style={{marginTop:8,fontSize:13,color:"var(--t3)"}}><b>Notes:</b> {r.editor_notes}</div>}</div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <button className="btn-s btn-sm" onClick={()=>openId===r.id?setOpenId(null):startEdit(r)}>{openId===r.id?"Close":(r.status==="draft"?"Read & edit":"Open")}</button>
+        {r.status==="draft"&&<button className="btn-p btn-sm" disabled={busy} onClick={()=>upd(r.id,{status:"published",published_at:new Date().toISOString(),sort_at:new Date().toISOString()},"Publish \""+r.title+"\" on the blog now?")}>Publish</button>}
+        {r.status==="draft"&&<button className="btn-s btn-sm" disabled={busy} onClick={()=>upd(r.id,{status:"rejected"},"Reject this draft? It won't appear anywhere.")}>Reject</button>}
+        {r.status==="published"&&<button className="btn-s btn-sm" disabled={busy} onClick={()=>upd(r.id,{status:"draft"},"Take \""+r.title+"\" off the blog? It goes back to drafts.")}>Unpublish</button>}
+      </div></div>
+    {openId===r.id&&<div style={{marginTop:16,borderTop:"1px solid #EFEBE2",paddingTop:14}}>
+      <label style={lbl}>Title<input style={inp} value={edit.title||""} onChange={e=>setEdit({...edit,title:e.target.value})}/></label>
+      <div style={{display:"flex",gap:12,marginTop:10,flexWrap:"wrap"}}>
+        <label style={{...lbl,flex:"1 1 200px"}}>Topic<select style={inp} value={edit.category} onChange={e=>setEdit({...edit,category:e.target.value})}>{["Talent Tips","Industry","News","Company","Success Stories"].map(c=><option key={c}>{c}</option>)}</select></label>
+        <label style={{...lbl,flex:"0 1 140px"}}>Read time<input style={inp} value={edit.read_time||""} onChange={e=>setEdit({...edit,read_time:e.target.value})}/></label></div>
+      <label style={{...lbl,display:"block",marginTop:10}}>Summary<textarea style={{...inp,minHeight:70}} value={edit.excerpt||""} onChange={e=>setEdit({...edit,excerpt:e.target.value})}/></label>
+      <label style={{...lbl,display:"block",marginTop:10}}>Story (blank line between paragraphs)<textarea style={{...inp,minHeight:380,lineHeight:1.6}} value={edit.body||""} onChange={e=>setEdit({...edit,body:e.target.value})}/></label>
+      <button className="btn-p btn-sm" style={{marginTop:12}} disabled={busy} onClick={()=>upd(r.id,{title:edit.title,excerpt:edit.excerpt,body:edit.body,read_time:edit.read_time,category:edit.category})}>Save changes</button>
+    </div>}
+  </div>);
+  return(<div>
+    <h2 style={{font:"500 28px Fraunces,Georgia,serif",margin:"0 0 6px"}}>Blog</h2>
+    <p style={{color:"var(--t3)",margin:"0 0 20px",fontSize:14}}>The writers' room drafts a post twice a month. Nothing goes live until you press Publish.</p>
+    {err&&<div style={{color:"#B3261E",marginBottom:12}}>{err}</div>}
+    <h3 style={{fontSize:16,margin:"0 0 10px"}}>Drafts waiting ({drafts.length})</h3>
+    {drafts.length?drafts.map(r=><Row key={r.id} r={r}/>):<div style={{...box,color:"var(--t3)"}}>No drafts right now.</div>}
+    <h3 style={{fontSize:16,margin:"28px 0 10px"}}>Published ({pub.length})</h3>
+    {pub.map(r=><Row key={r.id} r={r}/>)}
+  </div>);
+}
+
 function AdminLegalPages(){
   const SLUGS={
     "privacy-policy":{label:"Privacy Policy",previewPage:"privacy"},
