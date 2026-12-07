@@ -53068,6 +53068,7 @@ const ACG = (()=>{
     try{r35Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r35 '+e);}
     try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
+    try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
@@ -54422,13 +54423,48 @@ const ACG = (()=>{
   // summary, and never be just the format ("20-minute short film"). When it does,
   // the story's turn (a plain story sentence, no production talk) becomes the
   // tagline and leaves the summary, so the two always say different things.
+  // Round 39 (owner, 2026-12-07): taglines need variety, like real posters write them.
+  // ~55% stay a story hook; ~25% hook + short practical tail ("Feature, five days in
+  // New Haven."); ~20% a practical line from the listing's own facts ("Three parts,
+  // two shoot days in New Haven, up to $175 a day."). Unpaid jobs never mention pay.
+  const R39_FMT=[[/proof of concept/i,"proof-of-concept short"],[/student/i,"student short"],[/feature/i,"feature"],[/musical/i,"new musical"],[/theat|play/i,"play"],[/pilot/i,"pilot"],[/web series/i,"web series"],[/series/i,"series"],[/music video/i,"music video"],[/commercial/i,"commercial"],[/branded/i,"branded video"],[/model|photo/i,"photo shoot"],[/industrial|training|corporate/i,"training video"],[/voice|radio|podcast/i,"voice job"],[/documentary/i,"documentary"],[/short/i,"short film"]];
+  function r39TagMix(item,res){
+    const hook=String(item.tagline||"").trim();if(!hook)return;
+    const type=String(item.type||"");const stage=/theat|play|musical|reading/i.test(type);
+    const f=R39_FMT.find(x=>x[0].test(type));const fmt=f?f[1]:type.toLowerCase();
+    let place=String(item.location||"").split(",")[0].trim();if(/^san francisco bay area$/i.test(place))place="the Bay Area";
+    if(!fmt||!place||/remote|nationwide|anywhere|online/i.test(place))return;
+    const roles=item._roles||[];
+    const main=roles.filter(r=>!/background|extra/i.test(`${r.role_type||""} ${r.name||""}`)).length;
+    let days=0;
+    if(!stage&&item.shoot_start&&item.shoot_end){const d=Math.round((Date.parse(item.shoot_end)-Date.parse(item.shoot_start))/864e5)+1;if(d>=1&&d<=30)days=d;}
+    const daysTxt=days?(days===1?"one shoot day":`${v3Words(days)} shoot days`):"";
+    let top=0;roles.forEach(r=>{let a=+r.rate_amount||0;if(a&&!/day/i.test(String(r.rate_unit||"")))a=0;if(!a){const m=String(r.pay||"").match(/\$(\d{2,4})\s*(?:\/|a |per )\s*day/i);if(m)a=+m[1];}if(a>top)top=a;});
+    const payTxt=top>0?`up to $${top} a day`:"";
+    const roll=Math.random();
+    if(roll<0.25){
+      // hook + practical tail; only short hooks, so the line stays readable
+      if(hook.split(/\s+/).length>13||!(daysTxt||stage))return;
+      const tail=stage?`${capFirst(fmt)} in ${place}.`:`${capFirst(fmt)}, ${daysTxt.replace(" shoot","")} in ${place}.`;
+      item.tagline=`${hook.replace(/[.!?]*$/,".")} ${tail}`;if(res)res._r39B=(res._r39B||0)+1;
+    }else if(roll<0.45){
+      // practical line, two shapes so it never reads as one template
+      if(main<1||!(daysTxt||payTxt))return;
+      const parts=`${v3Words(main)} ${main===1?"part":"parts"}`;
+      const bits=[daysTxt,payTxt].filter(Boolean).join(", ");
+      item.tagline=Math.random()<0.5
+        ?`${capFirst(parts)}${daysTxt?", ":" "}${daysTxt?daysTxt+" in "+place+(payTxt?", "+payTxt:""):"in "+place+", "+payTxt}.`
+        :`${capFirst(fmt)} in ${place}: ${parts}, ${bits}.`;
+      if(res)res._r39C=(res._r39C||0)+1;
+    }
+  }
   function r38TagEcho(item,res){
     const cw=t=>String(t||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(x=>x.length>3);
     const tag=String(item.tagline||"").trim();const tw=cw(tag);
     const sents=v3Sentences(item.synopsis);
     const echoes=i=>{const ws=new Set(cw(sents[i]));const ov=tw.filter(x=>ws.has(x)).length;return tw.length>0&&ov/tw.length>=0.6;};
     // Format-only or tone-only lines ("The humor is gentle…", "The tension is in small rooms…") say nothing about the story.
-    const fmt=tag.split(/\s+/).length<=4||/^\d+[- ](minute|second|episode)/i.test(tag)||/^(the )?(humor|humour|tone|tension|mood|feel|pace|pacing|style|look|energy|vibe|comedy|drama|scares?)\b/i.test(tag);
+    const fmt=tag.split(/\s+/).length<=4||/^\d+[- ](minute|second|episode)/i.test(tag)||/^(most of )?(the )?(humor|humour|tone|tension|mood|feel|pace|pacing|style|look|energy|vibe|comedy|drama|scares?)\b/i.test(tag);
     const echo=sents.some((_,i)=>echoes(i));
     if(!echo&&!fmt)return;
     const META=/\b(we|we're|we'll|we've|our|us|you|your|you'll)\b|^(looking|casting|now casting|need|seeking|story|logline|parts|the idea|here's)\b|'[^']+'|:\s|\b(shoot|shooting|shoots|filmed|filming|audience|scenes?|film|feature|short|series|episodes?|pilot|trailer|play|musical|spot|video|cast|casting|roles?|parts?|actors?|team|set|camera|director|producer|brand|client|self-tape|audition)\b/i;

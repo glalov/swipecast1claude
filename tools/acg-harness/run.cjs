@@ -159,6 +159,8 @@ check(1,"ambiguous","Sentences that read two ways ('X is for people who…')",L=
 check(1,"insulting","Words that could insult actors (regular-looking, plain, average…)",L=>{const m=personText(L).match(/\b(regular-looking|ordinary-looking|normal-looking|average-looking|plain-looking|average (face|build|looks?|person|people)|plain (face|looks?|people)|unattractive|ugly|frumpy|homely|not like models)\b/gi);return m?[{detail:m.join(",")}]:[];});
 check(1,"tagline_metadata","Tagline is metadata, not a story hook",L=>{
   const t=String(L.tagline||"");
+  // Round 39 (owner 2026-12-07): practical taglines are wanted now, in these shapes only.
+  if(/^\w+ parts?(, | in )|^[A-Z][\w -]+ in [^:]+: \w+ parts?, |\. [A-Z][\w -]+, \w+ days? in [^.]+\.$|\. [A-Z][\w -]+ in [^.]+\.$/.test(t))return [];
   const bad=!t||/\b\d+ (roles?|parts?|bookings?)\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\s+\d/i.test(t)||/submissions close|\bdeadline (is )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d)|now casting|breakdown|local hire|non-union|sag-aftra|\baea\b|\b\d+ (shoot days?|sessions?)\b/i.test(t)
     ||(L.shoot_location&&t.includes(String(L.shoot_location).split(" (")[0]))||t.includes(L.location)||/\b(\w+) \1\b/i.test(t)||t.split(/\s+/).length<5;
   return bad?[{detail:t}]:[];
