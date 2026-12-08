@@ -15065,12 +15065,227 @@ function PricingSocialProof({onViewCasting}){
   );
 }
 
+const PRC2_CSS=`
+.prc2{--prc-navy:#1A1A2E;--prc-line:#E6DFD2;--prc-gold:#E8C27E;--prc-sage:#33826A;}
+.prc2 .prc-in{animation:prc-up .5s ease-out both;}
+@keyframes prc-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){.prc2 .prc-in{animation:none;}}
+.prc2 .prc-rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease-out,transform .6s ease-out;}
+.prc2 .prc-rv.is-in{opacity:1;transform:none;}
+.prc2 .prc-hero{text-align:center;padding:64px 20px 44px;max-width:720px;margin:0 auto;}
+.prc2 .prc-label{font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--prc-sage);margin:0 0 16px;}
+.prc2 h1.prc-h1{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:50px;line-height:1.08;letter-spacing:-1px;color:var(--prc-navy);margin:0 0 16px;}
+.prc2 .prc-lede{color:var(--t3);font-size:16px;line-height:1.65;max-width:520px;margin:0 auto;}
+.prc2 .prc-grid{width:100%;max-width:1080px;margin:0 auto 76px;padding:0 20px;display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:18px;align-items:stretch;box-sizing:border-box;}
+.prc2 .prc-grid>*{min-width:0;}
+.prc2 .prc-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--prc-line);border-radius:18px;padding:30px 28px;box-sizing:border-box;}
+.prc2 .prc-kicker{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--t3);margin-bottom:4px;}
+.prc2 .prc-for{font-size:12.5px;color:var(--t3);}
+.prc2 .prc-price{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:26px 0 0;}
+.prc2 .prc-amt{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:48px;line-height:1;letter-spacing:-1px;color:var(--prc-navy);}
+.prc2 .prc-from,.prc2 .prc-per{font-size:14px;color:var(--t3);font-weight:600;}
+.prc2 .prc-note{font-size:12.5px;color:var(--t3);margin-top:8px;line-height:1.5;}
+.prc2 .prc-rule{height:1px;background:var(--prc-line);margin:24px 0 18px;}
+.prc2 .prc-feats{flex:1;}
+.prc2 .prc-f{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.45;color:var(--t2);}
+.prc2 .prc-f .prc-ck{flex-shrink:0;color:var(--prc-sage);margin-top:1px;display:inline-flex;}
+.prc2 .prc-f small{display:block;font-size:12px;color:var(--t3);margin-top:1px;}
+.prc2 .prc-fine{font-size:11.5px;color:var(--t3);line-height:1.6;margin-top:14px;padding-top:14px;border-top:1px dashed var(--prc-line);}
+.prc2 .prc-btn{width:100%;height:46px;border-radius:10px;margin-top:26px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.prc2 .prc-out{border:1.5px solid var(--prc-navy);background:transparent;color:var(--prc-navy);transition:background .15s,color .15s;}
+.prc2 .prc-out:hover{background:var(--prc-navy);color:#fff;}
+/* Premium: the one dark card */
+.prc2 .prc-prem{background:var(--prc-navy);border-color:var(--prc-navy);color:#fff;padding:34px 32px;box-shadow:0 24px 50px -28px rgba(26,26,46,.55);}
+.prc2 .prc-prem .prc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.prc2 .prc-prem .prc-kicker{color:var(--prc-gold);}
+.prc2 .prc-prem .prc-for{color:rgba(255,255,255,.6);}
+.prc2 .prc-rec{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--prc-navy);background:var(--prc-gold);padding:4px 10px;border-radius:6px;white-space:nowrap;}
+.prc2 .prc-prem .prc-amt{color:#fff;font-size:56px;}
+.prc2 .prc-prem .prc-from,.prc2 .prc-prem .prc-per{color:rgba(255,255,255,.6);}
+.prc2 .prc-prem .prc-note{color:rgba(255,255,255,.66);}
+.prc2 .prc-prem .prc-note b{color:#fff;font-weight:600;}
+.prc2 .prc-terms{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border:1px solid rgba(255,255,255,.14);border-radius:12px;overflow:hidden;}
+.prc2 .prc-terms>div{padding:11px 12px;text-align:center;}
+.prc2 .prc-terms>div+div{border-left:1px solid rgba(255,255,255,.14);}
+.prc2 .prc-terms .tl{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55);}
+.prc2 .prc-terms .tp{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:500;color:#fff;margin-top:3px;}
+.prc2 .prc-terms .tm{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px;}
+.prc2 .prc-prem .prc-rule{background:rgba(255,255,255,.14);}
+.prc2 .prc-grp{font-size:10.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--prc-gold);margin:14px 0 4px;}
+.prc2 .prc-grp:first-child{margin-top:0;}
+.prc2 .prc-prem .prc-f{color:rgba(255,255,255,.86);}
+.prc2 .prc-prem .prc-f .prc-ck{color:#7FC4AE;}
+.prc2 .prc-prem .prc-f small{color:rgba(255,255,255,.5);}
+.prc2 .prc-prem .prc-btn{margin-top:28px;}
+/* Section heads */
+.prc2 .prc-sec{width:100%;max-width:1080px;margin:0 auto 80px;padding:0 20px;box-sizing:border-box;}
+.prc2 .prc-h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;line-height:1.15;letter-spacing:-.5px;color:var(--prc-navy);margin:0 0 10px;}
+.prc2 .prc-sub{color:var(--t3);font-size:15px;line-height:1.6;margin:0;max-width:560px;}
+.prc2 .prc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px;flex-wrap:wrap;}
+/* Castings: still breakdown list */
+.prc2 .prc-list{background:#fff;border:1px solid var(--prc-line);border-radius:18px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;}
+.prc2 .prc-row{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:18px 24px;border-top:1px solid var(--prc-line);cursor:pointer;text-align:left;background:none;border-left:none;border-right:none;border-bottom:none;font-family:inherit;color:inherit;transition:background .15s;min-width:0;}
+.prc2 .prc-row:nth-child(-n+2){border-top:none;}
+.prc2 .prc-row:nth-child(even){border-left:1px solid var(--prc-line);}
+.prc2 .prc-row:hover{background:#FAF8F3;}
+.prc2 .prc-row>div{min-width:0;}
+.prc2 .prc-ty{font-size:10.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--prc-sage);margin-bottom:4px;}
+.prc2 .prc-ttl{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:18px;line-height:1.25;color:var(--prc-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prc2 .prc-meta{font-size:12.5px;color:var(--t3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prc2 .prc-go{font-size:13px;font-weight:700;color:var(--prc-navy);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.prc2 .prc-row:hover .prc-go{color:var(--prc-sage);}
+/* Quotes: editorial */
+.prc2 .prc-quotes{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;}
+.prc2 .prc-big{background:#fff;border:1px solid var(--prc-line);border-radius:18px;padding:36px 36px 30px;display:flex;flex-direction:column;}
+.prc2 .prc-big .prc-q{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:25px;line-height:1.4;color:var(--prc-navy);margin:0 0 26px;flex:1;}
+.prc2 .prc-stack{display:flex;flex-direction:column;gap:18px;}
+.prc2 .prc-small{border-left:2px solid var(--prc-sage);padding:6px 0 6px 22px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+.prc2 .prc-small .prc-q{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:17px;line-height:1.5;color:var(--prc-navy);margin:0 0 16px;}
+.prc2 .prc-who{display:block;padding-top:16px;border-top:1px solid var(--prc-line);}
+.prc2 .prc-small .prc-who{border-top:none;padding-top:0;}
+.prc2 .prc-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#e7e2d8;}
+.prc2 .prc-name{font-weight:700;font-size:13.5px;color:var(--prc-navy);}
+.prc2 .prc-role{font-size:12px;color:var(--t3);margin-top:1px;}
+.prc2 .prc-out2{font-size:12px;font-weight:600;color:var(--prc-sage);margin-left:auto;white-space:nowrap;}
+/* Comparison */
+.prc2 .prc-cmp{width:100%;max-width:820px;margin:0 auto 90px;padding:0 20px;box-sizing:border-box;}
+.prc2 .prc-table{background:#fff;border:1px solid var(--prc-line);border-radius:18px;overflow:hidden;margin-top:24px;}
+.prc2 .prc-tr{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:stretch;}
+.prc2 .prc-tr>span{padding:13px 22px;font-size:13.5px;line-height:1.4;min-width:0;display:flex;align-items:center;}
+.prc2 .prc-tr>span:nth-child(2),.prc2 .prc-tr>span:nth-child(3){text-align:center;justify-content:center;}
+.prc2 .prc-tr>span:nth-child(3){background:#F3F7F4;}
+.prc2 .prc-tr+.prc-tr{border-top:1px solid #EFE9DE;}
+.prc2 .prc-tr .lb{color:var(--t2);}
+.prc2 .prc-tr .fv{color:var(--t1);font-weight:600;}
+.prc2 .prc-tr .pv{color:var(--prc-navy);font-weight:700;}
+.prc2 .prc-thd>span{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);padding-top:16px;padding-bottom:16px;}
+.prc2 .prc-thd>span:nth-child(3){background:var(--prc-navy);color:var(--prc-gold);}
+.prc2 .prc-yes{color:var(--prc-sage);display:inline-flex;}
+.prc2 .prc-no{display:inline-block;width:12px;height:1.5px;background:#C9C0B1;vertical-align:middle;}
+.prc2 .prc-tprice>span{font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:500;}
+/* Premium member banner */
+.prc2 .prc-member{max-width:780px;margin:0 auto 34px;padding:0 20px;box-sizing:border-box;}
+.prc2 .prc-member>div{background:#fff;border:1px solid var(--prc-line);border-left:3px solid var(--prc-sage);border-radius:14px;padding:22px 26px;}
+/* Castings list: staggered entrance with hairlines drawing in, once. */
+.prc2 .prc-castb .prc-h2,.prc2 .prc-castb .prc-sub,.prc2 .prc-castb .prc-head>.btn-s{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);}
+.prc2 .prc-castb .prc-sub{transition-delay:.08s;}
+.prc2 .prc-castb .prc-head>.btn-s{transition-delay:.16s;}
+.prc2 .prc-castb .prc-list{position:relative;border-color:transparent;box-shadow:inset 0 0 0 1px transparent;transition:border-color .9s ease .2s;}
+.prc2 .prc-castb .prc-row{position:relative;border-top-color:transparent!important;border-left-color:transparent!important;}
+.prc2 .prc-castb .prc-row::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--prc-line);transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*90ms + .25s);}
+.prc2 .prc-castb .prc-row:nth-child(-n+2)::before{display:none;}
+.prc2 .prc-castb .prc-list::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--prc-line);transform:scaleY(0);transform-origin:top;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .3s;}
+.prc2 .prc-castb .prc-row>div,.prc2 .prc-castb .prc-row>.prc-go{opacity:0;transform:translateY(12px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*90ms + .3s);}
+.prc2 .prc-castb .prc-row>.prc-go{transition-delay:calc(var(--i)*90ms + .45s);}
+.prc2 .prc-castb.is-in .prc-h2,.prc2 .prc-castb.is-in .prc-sub,.prc2 .prc-castb.is-in .prc-head>.btn-s,.prc2 .prc-castb.is-in .prc-row>div,.prc2 .prc-castb.is-in .prc-row>.prc-go{opacity:1;transform:none;}
+.prc2 .prc-castb.is-in .prc-list{border-color:var(--prc-line);}
+.prc2 .prc-castb.is-in .prc-row::before{transform:scaleX(1);}
+.prc2 .prc-castb.is-in .prc-list::after{transform:scaleY(1);}
+/* hover: sage bar grows on the left, title and arrow ease right */
+.prc2 .prc-castb .prc-row::after{content:"";position:absolute;left:0;top:18%;bottom:18%;width:2px;background:var(--prc-sage);transform:scaleY(0);transition:transform .35s cubic-bezier(.2,.7,.2,1);}
+@media(hover:hover){.prc2 .prc-castb .prc-row:hover::after{transform:scaleY(1);}}
+.prc2 .prc-castb .prc-ttl{transition:transform .35s cubic-bezier(.2,.7,.2,1),color .2s;}
+@media(hover:hover){.prc2 .prc-castb .prc-row:hover .prc-ttl{transform:translateX(6px);}}
+.prc2 .prc-castb .prc-go svg,.prc2 .prc-castb .prc-go>span{transition:transform .35s cubic-bezier(.2,.7,.2,1);}
+@media(hover:hover){.prc2 .prc-castb .prc-row:hover .prc-go>*:last-child{transform:translateX(4px);}}
+@media(max-width:900px){.prc2 .prc-castb .prc-list::after{display:none;}.prc2 .prc-castb .prc-row:nth-child(2)::before{display:block;}}
+@media(prefers-reduced-motion:reduce){.prc2 .prc-castb *,.prc2 .prc-castb *::before,.prc2 .prc-castb *::after,.prc2 .prc-castb .prc-list::after{transition:none!important;}}
+@media(max-width:900px){
+  .prc2 .prc-grid{grid-template-columns:1fr;max-width:520px;gap:16px;margin-bottom:60px;}
+  .prc2 .prc-prem{order:-1;}
+  .prc2 .prc-quotes{grid-template-columns:1fr;}
+  .prc2 .prc-list{grid-template-columns:1fr;}
+  .prc2 .prc-row:nth-child(2){border-top:1px solid var(--prc-line);}
+  .prc2 .prc-row:nth-child(even){border-left:none;}
+}
+@media(max-width:600px){
+  .prc2 .prc-hero{padding:40px 20px 30px;}
+  .prc2 h1.prc-h1{font-size:34px;}
+  .prc2 .prc-lede{font-size:15px;}
+  .prc2 .prc-card{padding:26px 22px;}
+  .prc2 .prc-prem{padding:28px 22px;}
+  .prc2 .prc-prem .prc-amt{font-size:48px;}
+  .prc2 .prc-terms .tl{font-size:9.5px;letter-spacing:.6px;white-space:nowrap;}
+  .prc2 .prc-terms>div{padding:10px 6px;}
+  .prc2 .prc-h2{font-size:27px;}
+  .prc2 .prc-sec{margin-bottom:60px;}
+  .prc2 .prc-row{padding:16px 18px;}
+  .prc2 .prc-big{padding:26px 22px 22px;}
+  .prc2 .prc-big .prc-q{font-size:20px;}
+  .prc2 .prc-tr{grid-template-columns:1.5fr .8fr .9fr;}
+  .prc2 .prc-tr>span{padding:12px 10px;font-size:12.5px;}
+  .prc2 .prc-tr>span:first-child{padding-left:16px;}
+  .prc2 .prc-thd>span{font-size:10px;letter-spacing:.8px;}
+}
+`;
+// One calm fade-up the first time a section scrolls into view (never repeats).
+const prcReveal=(el)=>{
+  if(!el||el.__rv)return;el.__rv=1;
+  if(typeof IntersectionObserver==="undefined"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){el.classList.add("is-in");return;}
+  const io=new IntersectionObserver((es)=>{if(es.some(e=>e.isIntersecting)){el.classList.add("is-in");io.disconnect();}},{rootMargin:"0px 0px -10% 0px"});
+  io.observe(el);
+};
+function PricingProof2({onViewCasting,onNavigate}){
+  const L=useL();const lng=useLanguage().lang;
+  const [castings,setCastings]=React.useState([]);
+  React.useEffect(()=>{
+    let alive=true;
+    (async()=>{
+      try{
+        const {data}=await window.sb.from("castings")
+          .select("id,title,type,prod,posted_by_label,casting_director_name,location,pay,union_status,status,published,is_admin_created,admin_verified,expires_at,submission_requirements,synopsis,tagline,casting_website_url,casting_image_url,casting_image_path,casting_images,created_at,updated_at,deadline,featured,slug,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode")
+          .eq("published",true).in("status",["open","active","published"])
+          .order("featured",{ascending:false}).order("created_at",{ascending:false}).limit(16);
+        if(!alive)return;
+        const now=Date.now();
+        const rows=(data||[]).filter(c=>(!c.expires_at||new Date(c.expires_at).getTime()>now)&&(!c.deadline||new Date(c.deadline).getTime()>now));
+        setCastings(rows);
+      }catch(_){}
+    })();
+    return()=>{alive=false;};
+  },[]);
+  const shortPay=(p)=>{if(!p)return null;const s=String(p).split(/[.;(]/)[0].trim();return s.length>34?s.slice(0,33).trim()+"…":s;};
+  const tt=PSP_TESTIMONIALS.map((t0,i)=>lng==="es"?{...t0,...PSP_TESTIMONIALS_ES[i]}:t0);
+  const who=(t)=>(<div className="prc-who"><div className="prc-name">{t.n}</div><div className="prc-role">{t.r}</div></div>);
+  return(<>
+    {castings.length>0&&<section className="prc-sec prc-castb" ref={prcReveal}>
+      <div className="prc-head">
+        <div>
+          <h2 className="prc-h2">{L("Open on CastSlate today","Abiertos hoy en CastSlate")}</h2>
+          <p className="prc-sub">{L("Premium lets you submit to every one of these, and to every role that opens after them.","Premium te permite postular a todos estos, y a cada papel que se abra después.")}</p>
+        </div>
+        <button type="button" className="btn-s btn-sm" onClick={()=>onNavigate&&onNavigate("search")}>{L("Browse all castings","Ver todos los castings")} <Tri/></button>
+      </div>
+      <div className="prc-list">
+        {castings.slice(0,6).map((c,i)=>(
+          <button type="button" className="prc-row" key={c.id||i} style={{"--i":i}} onClick={()=>onViewCasting&&onViewCasting(c)}>
+            <div>
+              {c.type&&<div className="prc-ty">{translateCastingType(c.type,lng)}</div>}
+              <div className="prc-ttl">{c.title}</div>
+              <div className="prc-meta">{[c.location,shortPay(c.pay)].filter(Boolean).join(" · ")}</div>
+            </div>
+            <span className="prc-go">{L("View","Ver")} <Tri/></span>
+          </button>
+        ))}
+      </div>
+    </section>}
+    <section className="prc-sec prc-rv" ref={prcReveal}>
+      <div className="prc-head"><h2 className="prc-h2">{L("What members say","Lo que dicen los miembros")}</h2></div>
+      <div className="prc-quotes">
+        <div className="prc-big"><p className="prc-q">&ldquo;{tt[0].q}&rdquo;</p>{who(tt[0])}</div>
+        <div className="prc-stack">
+          {tt.slice(1).map((t,i)=><div className="prc-small" key={i}><p className="prc-q">&ldquo;{t.q}&rdquo;</p>{who(t)}</div>)}
+        </div>
+      </div>
+    </section>
+  </>);
+}
+
 function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const L=useL();
   const t=useT();
   const vpw=useViewportWidth();
   const isMobile=vpw<768;
-  const [premiumMsg,setPremiumMsg]=React.useState(false);
 
   const isPremium=myProfile?.membership_status==="active";
   const hasStripeSubscription=!!(myProfile?.stripe_subscription_id);
@@ -15081,174 +15296,144 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   React.useEffect(()=>{
     if(session?.user&&myProfile&&!isPremium){onNavigate("membership");}
   },[session?.user?.id,myProfile?.user_type,myProfile?.membership_status]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Suppress for free logged-in users (avoid flash while effect fires)
   if(session?.user&&myProfile&&!isPremium)return null;
-  // Profile still loading for a logged-in user — show a brief spinner
   if(session?.user&&!myProfile)return(<div className="page" style={{minHeight:"60vh",display:"flex",alignItems:"center",justifyContent:"center"}}><CastSlateLoader text="Loading…"/></div>);
 
-  const feat=(f,accent)=>(
-    <div key={f} style={{display:"flex",gap:9,alignItems:"flex-start",padding:"7px 0",fontSize:13,color:"var(--t2)",lineHeight:1.4}}>
-      <span style={{color:accent,fontWeight:800,flexShrink:0,fontSize:13,marginTop:1}}><Ico n="check" s={24}/></span>
-      <span>{f}</span>
-    </div>
-  );
-  const featCell=(v)=>v==="yes"?<Ico n="check" s={24}/>:v==="no"?<Ico n="x" s={19} style={{color:"var(--t3)"}}/>:v;
-  const featureRow=(label,free,premium)=>(
-    <div style={{display:"grid",gridTemplateColumns:isMobile?"2fr 1fr 1fr":"1fr 1fr 1fr",gap:isMobile?4:8,padding:"10px 0",borderBottom:"1px solid var(--bdr)",fontSize:isMobile?12:13,alignItems:"center"}}>
-      <span style={{color:"var(--t2)"}}>{label}</span>
-      <span style={{textAlign:"center",color:"var(--t1)",fontWeight:600}}>{featCell(free)}</span>
-      <span style={{textAlign:"center",color:"var(--acc)",fontWeight:600}}>{featCell(premium)}</span>
-    </div>
-  );
+  const ck=<span className="prc-ck"><Ico n="check" s={18}/></span>;
+  const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small>{b}</small>}</span></div>);};
+  const cell=(v)=>v==="yes"?<span className="prc-yes"><Ico n="check" s={18}/></span>:v==="no"?<span className="prc-no" aria-label="No"/>:v;
+  const row=(label,free,premium,cls)=>(<div className={"prc-tr"+(cls?" "+cls:"")} key={typeof label==="string"?label:undefined}>
+    <span className="lb">{label}</span><span className="fv">{cell(free)}</span><span className="pv">{cell(premium)}</span>
+  </div>);
 
-  const card={display:"flex",flexDirection:"column",background:"#fff",border:"1.5px solid #e3ddd5",borderRadius:20,padding:28,boxShadow:"0 2px 14px rgba(0,0,0,0.07)"};
-  const btnOutline={width:"100%",height:44,border:"1.5px solid #2a2520",borderRadius:10,background:"transparent",color:"#2a2520",fontSize:13,fontWeight:700,cursor:"pointer",letterSpacing:0.2,fontFamily:"inherit"};
-  const btnFilled={width:"100%",height:44,border:"none",borderRadius:10,background:"var(--acc)",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer",letterSpacing:0.2,fontFamily:"inherit"};
-
-  // Helpers for premium status display
   const renewalDate=myProfile?.current_period_end||myProfile?.membership_end_date;
   const renewalExpired=renewalDate&&new Date(renewalDate)<new Date();
   const planKey=myProfile?.plan_type||"monthly";
   const currentPlanInfo=MEMBERSHIP_PLANS[planKey]||MEMBERSHIP_PLANS.monthly;
   const isMonthlyPlan=planKey==="monthly";
+  const Y=MEMBERSHIP_PLANS.yearly,S6=MEMBERSHIP_PLANS.six_month,M=MEMBERSHIP_PLANS.monthly;
+  const money=(n)=>"$"+(Number.isInteger(n)?String(n):n.toFixed(2));
+
+  const premGroups=L([
+    ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"]]],
+    ["Cards & career",[["Actor Business Card with QR code"],["Mailing postcard & agent promo card"],["Manager Mode","Monthly career check-ins"],["Monthly industry events","New York & LA"]]],
+    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
+  ],[
+    ["Perfil y postulaciones",[["Postulaciones ilimitadas"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"]]],
+    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR"],["Postal por correo y tarjeta para agentes"],["Manager Mode","Seguimiento mensual de tu carrera"],["Eventos mensuales de la industria","Nueva York y LA"]]],
+    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
+  ]);
 
   return(
-    <div className="page">
+    <div className="page prc2">
+      <style>{PRC2_CSS}</style>
 
-      {/* ── Heading ── */}
-      <div style={{textAlign:"center",padding:"60px 20px 40px",maxWidth:640,margin:"0 auto"}}>
-        <div className="section-label">{t('pricing.title')}</div>
-        <h1 style={{fontSize:38,fontWeight:800,letterSpacing:-1.5,lineHeight:1.15,marginBottom:14,color:"var(--t1)"}}>{t('pricing.subtitle')}</h1>
-        <p style={{color:"var(--t3)",fontSize:15,lineHeight:1.65,maxWidth:500,margin:"0 auto"}}>{t('pricing.startFree')}</p>
+      <div className="prc-hero prc-in">
+        <div className="prc-label">{t('pricing.title')}</div>
+        <h1 className="prc-h1">{t('pricing.subtitle')}</h1>
+        <p className="prc-lede">{t('pricing.startFree')}</p>
       </div>
 
-      {/* ── Premium member status banner (only for active subscribers) ── */}
-      {isPremium&&<div style={{maxWidth:760,margin:"0 auto 32px",padding:"0 20px"}}>
-        <div style={{background:"linear-gradient(135deg,rgba(99,60,180,0.08),rgba(99,60,180,0.03))",border:"1.5px solid rgba(99,60,180,0.22)",borderRadius:16,padding:"22px 26px"}}>
-          <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",flexWrap:"wrap",gap:14}}>
+      {isPremium&&<div className="prc-member"><div>
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",flexWrap:"wrap",gap:14}}>
+          <div>
+            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+              <span className="prc-rec">Premium</span>
+              <h3 style={{fontSize:17,fontWeight:700,margin:0,color:"var(--t1)"}}><Lx en="You're already a Premium member." es="Ya eres miembro Premium."/></h3>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:"5px 28px"}}>
+              <div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Current plan:</span> {currentPlanInfo.label}</div>
+              <div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Status:</span> <span style={{color:renewalExpired?"var(--red)":"var(--grn)",fontWeight:600}}>{renewalExpired?"Expired":"Active"}</span></div>
+              {hasStripeSubscription&&<div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Billing:</span> ${currentPlanInfo.monthly.toFixed(2)}/month</div>}
+              {isAdminOverride&&<div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Billing:</span> <span style={{color:"var(--acc)",fontWeight:600}}>Admin/Test Override</span></div>}
+              {renewalDate&&hasStripeSubscription&&<div style={{fontSize:13,color:renewalExpired?"var(--red)":"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>{renewalExpired?"Expired:":"Renewal:"}</span> {new Date(renewalDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</div>}
+            </div>
+            {isMonthlyPlan&&!renewalExpired&&<p style={{fontSize:12,color:"var(--t3)",marginTop:10,marginBottom:0}}>On Monthly? Upgrade to 6-month or yearly below to lock in a lower rate.</p>}
+          </div>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-start",flexShrink:0}}>
+            <button className="btn-p btn-sm" onClick={()=>onNavigate("account-settings")}><Lx en="Manage Membership" es="Administrar membresía"/></button>
+            <button className="btn-s btn-sm" onClick={()=>onNavigate("my-profile")}><Lx en="View Premium Features" es="Ver funciones Premium"/></button>
+          </div>
+        </div>
+      </div></div>}
+
+      <div className="prc-grid prc-in" style={{animationDelay:".08s"}}>
+        {/* Actor Free */}
+        <div className="prc-card">
+          <div className="prc-kicker">{t('pricing.actorFree')}</div>
+          <div className="prc-for">{t('pricing.actorsModels')}</div>
+          <div className="prc-price"><span className="prc-amt">$0</span></div>
+          <div className="prc-note">{L("Free account","Cuenta gratis")}</div>
+          <div className="prc-rule"/>
+          <div className="prc-feats">
+            {L(['1 headshot','First submission free','Basic actor profile','Browse all castings'],['1 headshot','Primera postulación gratis','Perfil de actor básico','Acceso a todos los castings']).map(f=>feat(f))}
+          </div>
+          <button type="button" className="prc-btn prc-out" onClick={()=>onNavigate("register-talent")}>{t('pricing.getStartedFree')}</button>
+        </div>
+
+        {/* Actor Premium */}
+        <div className="prc-card prc-prem">
+          <div className="prc-top">
             <div>
-              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-                <span style={{background:"var(--acc)",color:"#fff",fontSize:10,fontWeight:800,letterSpacing:1.2,padding:"3px 10px",borderRadius:100,whiteSpace:"nowrap"}}>PREMIUM</span>
-                <h3 style={{fontSize:17,fontWeight:800,margin:0,color:"var(--t1)"}}><Lx en="You're already a Premium member." es="Ya eres miembro Premium."/></h3>
-              </div>
-              <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:"5px 28px"}}>
-                <div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Current plan:</span> {currentPlanInfo.label}</div>
-                <div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Status:</span> <span style={{color:renewalExpired?"var(--red)":"var(--grn)",fontWeight:600}}>{renewalExpired?"Expired":"Active"}</span></div>
-                {hasStripeSubscription&&<div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Billing:</span> ${currentPlanInfo.monthly.toFixed(2)}/month</div>}
-                {isAdminOverride&&<div style={{fontSize:13,color:"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>Billing:</span> <span style={{color:"var(--acc)",fontWeight:600}}>Admin/Test Override</span></div>}
-                {renewalDate&&hasStripeSubscription&&<div style={{fontSize:13,color:renewalExpired?"var(--red)":"var(--t2)"}}><span style={{fontWeight:600,color:"var(--t1)"}}>{renewalExpired?"Expired:":"Renewal:"}</span> {new Date(renewalDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</div>}
-              </div>
-              {isMonthlyPlan&&!renewalExpired&&<p style={{fontSize:12,color:"var(--t3)",marginTop:10,marginBottom:0}}>On Monthly? Upgrade to 6-month or yearly below to lock in a lower rate.</p>}
+              <div className="prc-kicker">{t('pricing.actorPremium')}</div>
+              <div className="prc-for">{t('pricing.actorsModels')}</div>
             </div>
-            <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-start",flexShrink:0}}>
-              <button className="btn-p btn-sm" onClick={()=>onNavigate("account-settings")}><Lx en="Manage Membership" es="Administrar membresía"/></button>
-              <button className="btn-s btn-sm" onClick={()=>onNavigate("my-profile")}><Lx en="View Premium Features" es="Ver funciones Premium"/></button>
-            </div>
+            <span className="prc-rec">{t('pricing.recommended')}</span>
           </div>
+          <div className="prc-price"><span className="prc-from"><Lx en="from" es="desde"/></span><span className="prc-amt">${Y.monthly.toFixed(2)}</span><span className="prc-per"><Lx en="/month" es="/mes"/></span></div>
+          <div className="prc-note">{L(<><b>{money(Y.total)} billed once a year</b>, and {money(Y.total)} every year after. About {Math.round(Y.total/365*100)}¢ a day.</>,<><b>{money(Y.total)} una vez al año</b>, y {money(Y.total)} cada año después. Unos {Math.round(Y.total/365*100)}¢ al día.</>)}</div>
+          <div className="prc-terms">
+            {[[L("Yearly","Anual"),money(Y.total),L("$10.75/mo","$10.75/mes")],[L("6 months","6 meses"),money(S6.total),L("$13.17/mo","$13.17/mes")],[L("Monthly","Mensual"),money(M.total),L("flat rate","precio fijo")]].map(([l,p,m])=>
+              <div key={l}><div className="tl">{l}</div><div className="tp">{p}</div><div className="tm">{m}</div></div>)}
+          </div>
+          <div className="prc-rule"/>
+          <div className="prc-feats">
+            {premGroups.map(([g,items])=><React.Fragment key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</React.Fragment>)}
+          </div>
+          {isPremium
+            ?<button className="btn-teal prc-btn" onClick={()=>onNavigate("membership")}>{L("Manage Plan","Administrar plan")} <Tri/></button>
+            :<button className="btn-teal prc-btn" onClick={()=>onNavigate("membership")}>{L("Get Premium","Obtener Premium")} <Tri/></button>}
         </div>
-      </div>}
 
-      {/* ── Cards ── */}
-      <div style={{maxWidth:1020,margin:"0 auto 48px",padding:"0 20px 12px"}}>
-        <div className="pricing-cards-grid" style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"repeat(3,1fr)",gap:isMobile?16:20,alignItems:"stretch"}}>
-
-          {/* Actor Free */}
-          <div style={card}>
-            <div style={{height:28}}/>
-            <div style={{marginBottom:18}}>
-              <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:1.3,color:"var(--t3)",marginBottom:3}}>{t('pricing.actorFree')}</div>
-              <div style={{fontSize:12,color:"var(--t3)"}}>{t('pricing.actorsModels')}</div>
-            </div>
-            <div style={{paddingBottom:20,marginBottom:20,borderBottom:"1px solid #ede8e0"}}>
-              <div style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:40,color:"var(--t1)",letterSpacing:-1.5,lineHeight:1}}>$0</div>
-            </div>
-            <div style={{flex:1}}>
-              {L([t('pricing.freeLabel')+' account','1 headshot','First submission free','Basic actor profile','Browse all castings'],['Cuenta gratis','1 headshot','Primera postulación gratis','Perfil de actor básico','Acceso a todos los castings']).map(f=>feat(f,"var(--grn)"))}
-            </div>
-            <button style={{...btnOutline,marginTop:24}} onClick={()=>onNavigate("register-talent")}>{t('pricing.getStartedFree')}</button>
+        {/* Casting Director */}
+        <div className="prc-card">
+          <div className="prc-kicker">{t('pricing.castingDir')}</div>
+          <div className="prc-for">{t('pricing.castingProducers')}</div>
+          <div className="prc-price"><span className="prc-amt">{t('pricing.freeLabel')}</span></div>
+          <div className="prc-note">{t('pricing.toCreate')}</div>
+          <div className="prc-rule"/>
+          <div className="prc-feats">
+            {L(['Verified creators can post castings','Swipe-based talent review','Advanced talent filters'],['Los creadores verificados pueden publicar castings','Revisión de talento deslizando','Filtros de talento avanzados']).map(f=>feat(f))}
+            <div className="prc-fine">{t('pricing.postingFees')}</div>
           </div>
-
-          {/* Actor Premium */}
-          <div style={{...card,border:"2px solid var(--acc)",boxShadow:"0 8px 36px rgba(0,0,0,0.14)",transform:isMobile?"none":"translateY(-10px)"}}>
-            <div style={{height:28,display:"flex",alignItems:"center",justifyContent:"center"}}>
-              <span style={{background:"var(--acc)",color:"#fff",fontSize:10,fontWeight:800,letterSpacing:1.5,textTransform:"uppercase",padding:"3px 16px",borderRadius:100,whiteSpace:"nowrap"}}>{t('pricing.recommended')}</span>
-            </div>
-            <div style={{marginBottom:18,marginTop:10}}>
-              <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:1.3,color:"var(--acc)",marginBottom:3}}>{t('pricing.actorPremium')}</div>
-              <div style={{fontSize:12,color:"var(--t3)"}}>{t('pricing.actorsModels')}</div>
-            </div>
-            <div style={{paddingBottom:20,marginBottom:20,borderBottom:"1px solid #ede8e0"}}>
-              {/* Entry price = the yearly welcome rate, since that is the
-                  cheapest way in. Terms are chosen on /membership, so this card
-                  only needs the lowest honest number plus what it renews at. */}
-              <div style={{display:"flex",alignItems:"baseline",gap:7,flexWrap:"wrap"}}>
-                <div style={{fontSize:15,fontWeight:700,color:"var(--t3)"}}><Lx en="from" es="desde"/></div>
-                <div style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:40,color:"var(--acc)",letterSpacing:-1.5,lineHeight:1}}>${MEMBERSHIP_PLANS.yearly.monthly.toFixed(2)}</div>
-                <div style={{fontSize:13,color:"var(--t3)"}}><Lx en="/month" es="/mes"/></div>
-              </div>
-              <div style={{fontSize:12,color:"var(--t3)",marginTop:5}}>{L(`$${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} billed once a year — and $${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} every year after`,`$${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} una vez al año, y $${MEMBERSHIP_PLANS.yearly.total.toFixed(2)} cada año después`)}</div>
-              {/* Pennies-a-day reframe: trivial-expense reference point. */}
-              <div style={{fontSize:12.5,fontWeight:700,color:"var(--grn)",marginTop:8}}>≈ {Math.round(MEMBERSHIP_PLANS.yearly.total/365*100)}¢ {L("a day — less than one subway swipe to your career","al día, menos que un viaje en metro para tu carrera")}</div>
-              <div style={{fontSize:11.5,color:"var(--t3)",marginTop:7}}>{L(`Prefer monthly? $${MEMBERSHIP_PLANS.monthly.monthly.toFixed(2)}/month, flat — no introductory rate that goes up.`,`¿Prefieres mensual? $${MEMBERSHIP_PLANS.monthly.monthly.toFixed(2)}/mes, fijo, sin precio de entrada que suba después.`)}</div>
-            </div>
-            <div style={{flex:1}}>
-              {L(['Unlimited media uploads','Unlimited photos, videos & Cast Me As',t('pricing.unlimitedLabel')+' submissions','Actor Slate Video — 7-sec intro','Actor Business Card with QR code','Mailing postcard & agent promo card','Manager Mode monthly career check-ins','Monthly industry events in New York & LA','Talent Agency & Manager Directory — 650+ in LA, Beverly Hills & NYC','Casting Companies Directory — 131 active casting offices','Acting & Film School Directory — 351 schools & film programs'],['Archivos ilimitados','Fotos, videos y Cast Me As ilimitados','Postulaciones ilimitadas','Actor Slate Video: presentación de 7 segundos','Tarjeta de presentación de actor con código QR','Postal por correo y tarjeta para agentes','Manager Mode: seguimiento mensual de tu carrera','Eventos mensuales de la industria en Nueva York y LA','Directorio de agencias y mánagers: más de 650 en LA, Beverly Hills y NYC','Directorio de empresas de casting: 131 oficinas activas','Directorio de escuelas de actuación y cine: 351 escuelas y programas']).map(f=>feat(f,"var(--acc)"))}
-            </div>
-            {isPremium
-              ?<button className="btn-teal" style={{width:"100%",height:44,borderRadius:10,marginTop:24}} onClick={()=>onNavigate("membership")}>{L("Manage Plan","Administrar plan")} <Tri/></button>
-              :<button className="btn-teal" style={{width:"100%",height:44,borderRadius:10,marginTop:24}} onClick={()=>onNavigate("membership")}>{t('pricing.getPremium')}</button>}
-          </div>
-
-          {/* Casting Director */}
-          <div style={card}>
-            <div style={{height:28}}/>
-            <div style={{marginBottom:18}}>
-              <div style={{fontSize:11,fontWeight:800,textTransform:"uppercase",letterSpacing:1.3,color:"var(--t3)",marginBottom:3}}>{t('pricing.castingDir')}</div>
-              <div style={{fontSize:12,color:"var(--t3)"}}>{t('pricing.castingProducers')}</div>
-            </div>
-            <div style={{paddingBottom:20,marginBottom:20,borderBottom:"1px solid #ede8e0"}}>
-              <div style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:40,color:"var(--t1)",letterSpacing:-1.5,lineHeight:1}}>{t('pricing.freeLabel')}</div>
-              <div style={{fontSize:12,color:"var(--t3)",marginTop:5}}>{t('pricing.toCreate')}</div>
-            </div>
-            <div style={{flex:1}}>
-              {L([t('pricing.freeLabel')+' account creation','Verified creators can post castings','Swipe-based talent review','Advanced talent filters'],['Creación de cuenta gratis','Los creadores verificados pueden publicar castings','Revisión de talento deslizando','Filtros de talento avanzados']).map(f=>feat(f,"var(--grn)"))}
-              <div style={{fontSize:11,color:"var(--t3)",marginTop:14,lineHeight:1.6}}>{t('pricing.postingFees')}</div>
-            </div>
-            <button style={{...btnOutline,marginTop:24}} onClick={()=>onNavigate("register-cd")}>{t('pricing.createCD')}</button>
-          </div>
-
+          <button type="button" className="prc-btn prc-out" onClick={()=>onNavigate("register-cd")}>{t('pricing.createCD')}</button>
         </div>
       </div>
 
-      {/* ── Social proof (Demo 1): live castings marquee + stats + testimonials.
-           Additive section below the cards; cards above are unchanged. ── */}
-      <PricingSocialProof onViewCasting={onViewCasting}/>
+      <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate}/>
 
-      {/* ── Comparison table ── */}
-      <div style={{maxWidth:740,margin:"0 auto 40px",padding:"0 20px"}}>
-        <div className="card" style={{padding:"24px 28px"}}>
-          <h4 style={{fontSize:14,fontWeight:700,marginBottom:16}}>{t('pricing.comparison')}</h4>
-          <div style={{display:"grid",gridTemplateColumns:isMobile?"2fr 1fr 1fr":"1fr 1fr 1fr",gap:isMobile?4:8,padding:"8px 0",borderBottom:"2px solid var(--bdr)",fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"var(--t3)"}}>
-            <span>{t('pricing.feature')}</span><span style={{textAlign:"center"}}>{t('pricing.freeLabel')}</span><span style={{textAlign:"center",color:"var(--acc)"}}>Premium</span>
-          </div>
-          {featureRow(L("Casting submissions","Postulaciones a castings"),String(FREE_PLAN.submissionsTotal)+L(" (first one free)"," (la primera gratis)"),t('pricing.unlimitedLabel'))}
-          {featureRow(L("Headshots","Headshots"),"1",L("Unlimited","Ilimitados"))}
-          {featureRow(L("Photos & videos","Fotos y videos"),"no",L("Unlimited","Ilimitados"))}
-          {featureRow(L("Browse castings","Ver castings"),"yes","yes")}
-          {featureRow(L("Basic actor profile","Perfil de actor básico"),"yes","yes")}
-          {featureRow(L("Premium profile features","Funciones de perfil Premium"),"no","yes")}
-          {featureRow(L("Profile improvement suggestions","Sugerencias para mejorar tu perfil"),"no","yes")}
-          {featureRow(L("Actor Slate Video","Actor Slate Video"),"no","yes")}
-          {featureRow(L("Actor Business Card (with QR code)","Tarjeta de presentación de actor (con código QR)"),"no","yes")}
-          {featureRow(L("Mailing postcard & agent promo card","Postal por correo y tarjeta para agentes"),"no","yes")}
-          {featureRow(L("Manager Mode","Manager Mode"),"no","yes")}
-          {featureRow(L("Monthly industry events (New York & LA)","Eventos mensuales de la industria (Nueva York y LA)"),L("1 per city","1 por ciudad"),L("All","Todos"))}
-          {featureRow(L("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","Directorio de agencias y mánagers (más de 650, LA, Beverly Hills y NYC)"),"no","yes")}
-          {featureRow(L("Casting Companies Directory (131 active casting offices)","Directorio de empresas de casting (131 oficinas activas)"),"no","yes")}
-          {featureRow(L("Acting & Film School Directory (351 schools & film programs)","Directorio de escuelas de actuación y cine (351 escuelas y programas)"),L("2 schools","2 escuelas"),L("All 351","Las 351"))}
-          {featureRow(L("Price","Precio"),t('pricing.freeLabel'),L(PREMIUM_PRICE,"desde $10.75/mes"))}
+      <section className="prc-cmp prc-rv" ref={prcReveal}>
+        <h2 className="prc-h2" style={{textAlign:"center"}}>{L("Compare Free and Premium","Compara Gratis y Premium")}</h2>
+        <div className="prc-table">
+          <div className="prc-tr prc-thd"><span>{t('pricing.feature')}</span><span>{t('pricing.freeLabel')}</span><span>Premium</span></div>
+          {row(L("Casting submissions","Postulaciones a castings"),String(FREE_PLAN.submissionsTotal)+L(" (first one free)"," (la primera gratis)"),t('pricing.unlimitedLabel'))}
+          {row(L("Headshots","Headshots"),"1",L("Unlimited","Ilimitados"))}
+          {row(L("Photos & videos","Fotos y videos"),"no",L("Unlimited","Ilimitados"))}
+          {row(L("Browse castings","Ver castings"),"yes","yes")}
+          {row(L("Basic actor profile","Perfil de actor básico"),"yes","yes")}
+          {row(L("Premium profile features","Funciones de perfil Premium"),"no","yes")}
+          {row(L("Profile improvement suggestions","Sugerencias para mejorar tu perfil"),"no","yes")}
+          {row(L("Actor Slate Video","Actor Slate Video"),"no","yes")}
+          {row(L("Actor Business Card (with QR code)","Tarjeta de presentación de actor (con código QR)"),"no","yes")}
+          {row(L("Mailing postcard & agent promo card","Postal por correo y tarjeta para agentes"),"no","yes")}
+          {row(L("Manager Mode","Manager Mode"),"no","yes")}
+          {row(L("Monthly industry events (New York & LA)","Eventos mensuales de la industria (Nueva York y LA)"),L("1 per city","1 por ciudad"),L("All","Todos"))}
+          {row(L("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","Directorio de agencias y mánagers (más de 650, LA, Beverly Hills y NYC)"),"no","yes")}
+          {row(L("Casting Companies Directory (131 active casting offices)","Directorio de empresas de casting (131 oficinas activas)"),"no","yes")}
+          {row(L("Acting & Film School Directory (351 schools & film programs)","Directorio de escuelas de actuación y cine (351 escuelas y programas)"),L("2 schools","2 escuelas"),L("All 351","Las 351"))}
+          {row(L("Price","Precio"),t('pricing.freeLabel'),L(PREMIUM_PRICE,"desde $10.75/mes"),"prc-tprice")}
         </div>
-      </div>
+      </section>
 
       <Footer onNavigate={onNavigate}/>
     </div>
