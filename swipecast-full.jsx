@@ -33792,7 +33792,47 @@ function csArmLoopVideo(v){
 }
 
 const HOME_SHOW_JOURNEY=false;
-const HOME_SHOW_TESTIMONIALS=false;
+// Homepage testimonials, "Spotlight" layout (owner picked 2026-12-08 from A/B/C demo; the
+// three people are real, owner confirmed). One centred lead quote, two below, no photos,
+// one calm fade-up the first time it scrolls into view (prcReveal).
+const HOME_TM_CSS=`
+.hm-b{width:100%;max-width:1000px;margin:0 auto;padding:84px 20px 40px;box-sizing:border-box;text-align:center;}
+.hm-b .hm-lab{font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#33826A;margin:0 0 30px;}
+.hm-b .hm-mark{font-family:'Fraunces',Georgia,serif;font-size:84px;line-height:.5;color:#33826A;height:34px;margin-bottom:10px;}
+.hm-b blockquote{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:400;color:#1A1A2E;text-wrap:pretty;}
+.hm-b .hm-lead{margin:0;}
+.hm-b .hm-lead blockquote{margin:0 auto;max-width:860px;font-size:36px;line-height:1.36;letter-spacing:-.3px;text-wrap:balance;}
+.hm-b .hm-em{color:#33826A;font-style:italic;}
+.hm-b .hm-who{margin-top:14px;}
+.hm-b .hm-lead .hm-who{margin-top:26px;}
+.hm-b .hm-n{font-weight:700;font-size:14px;color:#1A1A2E;}
+.hm-b .hm-r{font-size:12.5px;color:var(--t3);margin-top:2px;}
+.hm-b .hm-pair{display:grid;grid-template-columns:1fr 1fr;gap:48px;max-width:880px;margin:64px auto 0;text-align:left;}
+.hm-b .hm-pair figure{margin:0;padding-top:22px;border-top:1px solid #D9D0BE;}
+.hm-b .hm-pair blockquote{font-size:18.5px;line-height:1.55;}
+.hm-b.prc-rvh>*{opacity:0;transform:translateY(16px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);}
+.hm-b.prc-rvh>*:nth-child(3){transition-delay:.12s;}.hm-b.prc-rvh>*:nth-child(4){transition-delay:.3s;}
+.hm-b.prc-rvh.is-in>*{opacity:1;transform:none;}
+@media(max-width:900px){.hm-b .hm-lead blockquote{font-size:29px;}}
+@media(max-width:600px){.hm-b{padding:56px 20px 30px;}.hm-b .hm-lead blockquote{font-size:23px;}.hm-b .hm-pair{grid-template-columns:1fr;gap:28px;margin-top:44px;}.hm-b .hm-mark{font-size:64px;height:26px;}}
+@media(prefers-reduced-motion:reduce){.hm-b.prc-rvh>*{opacity:1;transform:none;transition:none;}}
+`;
+function HomeTestimonials({L}){
+  const T=[
+    {q:["At a networking night at Ripley Grier, I handed an agent my CastSlate QR card instead of a resume. He scanned my reel on the spot, and ","I had a callback the same day.",""],n:"Alyssa Bennett",r:"Actor · NYC · Non-Union"},
+    {q:["I reviewed 60+ actors for a spec spot in one sitting. Clean profiles, organized media, no broken links. It honestly saved me hours.","",""],n:"Jordan Blake",r:"Casting Director · Commercials"},
+    {q:["I like that I can submit without feeling pushed into an upgrade. The casting details are clear and the process feels straightforward.","",""],n:"Ethan Cole",r:"Actor · LA · Non-Union"}
+  ];
+  const quote=(t,mark)=>(<blockquote>{mark?"":"“"}{t.q[0]}{t.q[1]&&<span className="hm-em">{t.q[1]}</span>}{t.q[2]}{"”"}</blockquote>);
+  const who=(t)=>(<figcaption className="hm-who"><div className="hm-n">{t.n}</div><div className="hm-r">{t.r}</div></figcaption>);
+  return(<><style>{HOME_TM_CSS}</style><section className="hm-b prc-rvh" ref={prcReveal}>
+    <div className="hm-lab">{L("What people are saying","Lo que dice la gente")}</div>
+    <div className="hm-mark" aria-hidden="true">{"“"}</div>
+    <figure className="hm-lead">{quote(T[0],true)}{who(T[0])}</figure>
+    <div className="hm-pair">{[T[1],T[2]].map((t,i)=><figure key={i}>{quote(t)}{who(t)}</figure>)}</div>
+  </section></>);
+}
+const HOME_SHOW_TESTIMONIALS=true;
 // The two big landing clips ("From submission to set", For Casting Directors).
 // They start downloading ~1s after the page opens (after the reel has a head
 // start) or as soon as they come within 3000px, whichever is first, so they are
@@ -34975,37 +35015,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     </div>
 
     {/* ───────── TESTIMONIALS ───────── */}
-    {/* Removed from the homepage 2026-11-22 (owner): small effect here, and real member stories belong on Pricing/Membership. Flip HOME_SHOW_TESTIMONIALS to bring it back. */}
-    {HOME_SHOW_TESTIMONIALS&&<section style={{padding:"60px 40px 40px",maxWidth:1200,margin:"0 auto"}}>
-      <div className="section-label">What people are saying</div>
-      <div className="section-title" style={{marginBottom:40}}>From actors and casting directors using CastSlate.</div>
-      {/* Layout "C · Editorial" (owner 2026-10-21): one quote leads as a large card; the
-          other two sit beside it as quieter notes. No spotlight card and no highlighter
-          marks — it read as a sales pitch. Since 2026-10-22 the actor callback quote
-          (Alyssa) leads, the casting director and Ethan sit in the stack. */}
-      {(()=>{const T=[
-          {q:["At a networking night at Ripley Grier, I handed an agent my CastSlate QR card instead of a resume. He scanned my reel on the spot — and ","I had a callback the same day.",""],n:"Alyssa Bennett",r:"Actor · NYC · Non-Union",img:"https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=320&q=80",imgPos:"center 20%",crop:[150,-21.25,-43]},
-          {q:["I reviewed 60+ actors for a spec spot in one sitting. Clean profiles, organized media, no broken links. It honestly ","saved me hours.",""],n:"Jordan Blake",r:"Casting Director · Commercials",img:"https://images.unsplash.com/photo-1566753323558-f4e0952af115?w=320&q=80",imgPos:"center 15%",crop:[150,-18,0]},
-          {q:["I like that I can ","submit without feeling pushed into an upgrade."," The casting details are clear and the process feels straightforward."],n:"Ethan Cole",r:"Actor · LA · Non-Union",img:"https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=320&q=80",imgPos:"center 10%",crop:[120,-20,-10]}
-        ];
-        const who=(t)=>(<figcaption className="tm-who">
-          <span className="tm-av"><img src={t.img} alt={t.n} style={{width:t.crop[0]+"%",left:t.crop[1]+"%",top:t.crop[2]+"%"}}/></span>
-          <div><div className="tm-n">{t.n}</div><div className="tm-r">{t.r}</div></div>
-        </figcaption>);
-        return(<div className="tm-ed landing-testimonials">
-          <figure className="card tm-card tm-big">
-            <span className="tm-tag">From an actor</span>
-            <blockquote className="tm-q">“{T[0].q.join("")}”</blockquote>
-            {who(T[0])}
-          </figure>
-          <div className="tm-stack">
-            {[T[1],T[2]].map((t,i)=>(<figure key={i} className="tm-small">
-              <blockquote className="tm-q">“{t.q.join("")}”</blockquote>
-              {who(t)}
-            </figure>))}
-          </div>
-        </div>);})()}
-    </section>}
+    {HOME_SHOW_TESTIMONIALS&&<HomeTestimonials L={L}/>}
 
     {/* ───────── Home CTA card (warm teal block; full plans live on /pricing) ───────── */}
     <section ref={homeCtaRef} className="home-cta home-cta-construct">
