@@ -33819,7 +33819,7 @@ const HOME_TM_CSS=`
 `;
 function HomeTestimonials({L}){
   const T=[
-    {q:["At a networking night at Ripley Grier, I handed an agent my CastSlate QR card instead of a resume. He scanned my reel on the spot, and ","I had a callback the same day.",""],n:"Alyssa Bennett",r:"Actor · NYC · Non-Union"},
+    {q:["At a networking night at Ripley Grier, I handed an agent my CastSlate QR card instead of a resume. He scanned my reel on the spot, and ","I had a callback the next day.",""],n:"Alyssa Bennett",r:"Actor · NYC · Non-Union"},
     {q:["I reviewed 60+ actors for a spec spot in one sitting. Clean profiles, organized media, no broken links. It honestly saved me hours.","",""],n:"Jordan Blake",r:"Casting Director · Commercials"},
     {q:["I like that I can submit without feeling pushed into an upgrade. The casting details are clear and the process feels straightforward.","",""],n:"Ethan Cole",r:"Actor · LA · Non-Union"}
   ];
