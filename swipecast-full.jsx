@@ -31058,7 +31058,7 @@ function CreatorEditCastingModal({casting,uid,myProfile,onClose,onSaved}){
       </div>
       {f.has_nudity&&<textarea className="textarea" style={{marginTop:10}} value={f.nudity_details||""} onChange={e=>setField("nudity_details",e.target.value)} placeholder="Describe the nudity / intimacy expectations…"></textarea>}
     </div>
-    <div className="form-group"><label className="label">Tagline</label><input className="input" value={f.tagline} onChange={e=>setField("tagline",e.target.value)} placeholder="One-line hook"/></div>
+    <div className="form-group"><label className="label">Logline</label><div style={{fontSize:13.5,lineHeight:1.45,color:"var(--t2)",margin:"-2px 0 8px"}}>One sentence: who the story is about, what they want, and what’s in their way.</div><input className="input" value={f.tagline} onChange={e=>setField("tagline",e.target.value)} placeholder="e.g. A night plow driver keeps clearing a road no map shows, until she finds out who lives at the end of it."/></div>
     <div className="form-group"><label className="label">Project Summary</label><textarea className="textarea" value={f.synopsis} onChange={e=>setField("synopsis",e.target.value)}></textarea></div>
 
     <div className="form-group">
@@ -31490,7 +31490,7 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
         </div>
         {f.has_nudity&&<textarea className="textarea" style={{marginTop:10}} value={f.nudity_details||""} onChange={e=>setField("nudity_details",e.target.value)} placeholder="Describe what's involved — e.g. partial nudity, simulated intimacy, closed set, intimacy coordinator present. This helps actors decide before applying."></textarea>}
       </div>
-      <div className="form-group"><label className="label">Tagline (short)</label><input className="input" value={f.tagline} onChange={e=>setField("tagline",e.target.value)} placeholder="One-line hook"/></div>
+      <div className="form-group"><label className="label">Logline</label><div style={{fontSize:13.5,lineHeight:1.45,color:"var(--t2)",margin:"-2px 0 8px"}}>One sentence: who the story is about, what they want, and what’s in their way.</div><input className="input" value={f.tagline} onChange={e=>setField("tagline",e.target.value)} placeholder="e.g. A night plow driver keeps clearing a road no map shows, until she finds out who lives at the end of it."/></div>
       <div className="form-group"><label className="label">Project Summary</label><textarea className="textarea" value={f.synopsis} onChange={e=>setField("synopsis",e.target.value)} placeholder="Describe the project — genre, tone, what the production is about..."></textarea></div>
 
       <div className="form-group">
@@ -59353,8 +59353,8 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
       {form.has_nudity&&<textarea className="textarea" style={{marginTop:10}} value={form.nudity_details||""} onChange={e=>set("nudity_details",e.target.value)} placeholder="Describe what's involved — e.g. partial nudity, simulated intimacy, closed set, intimacy coordinator present."/>}
     </div>
 
-    <div className="form-group"><label className="label">Tagline (short)</label>
-      <input className="input" value={form.tagline} onChange={e=>set("tagline",e.target.value)} placeholder="One-line hook"/></div>
+    <div className="form-group"><label className="label">Logline</label><div style={{fontSize:13.5,lineHeight:1.45,color:"var(--t2)",margin:"-2px 0 8px"}}>One sentence: who the story is about, what they want, and what’s in their way.</div>
+      <input className="input" value={form.tagline} onChange={e=>set("tagline",e.target.value)} placeholder="e.g. A night plow driver keeps clearing a road no map shows, until she finds out who lives at the end of it."/></div>
 
     <div className="form-group"><label className="label">Project Summary</label>
       <textarea className="textarea" rows={5} value={form.synopsis} onChange={e=>set("synopsis",e.target.value)} style={{resize:"vertical"}} placeholder="Describe the project — genre, tone, what the production is about..."/></div>
@@ -62234,7 +62234,7 @@ function AdminCastings({onPendingCountChange}){
         <div><strong>Expires:</strong> {viewCasting.expires_at?new Date(viewCasting.expires_at).toLocaleDateString():"—"}</div>
       </div>
 
-      {viewCasting.tagline&&<div style={{marginBottom:12}}><div className="label">Tagline</div><p style={{fontSize:14}}>{viewCasting.tagline}</p></div>}
+      {viewCasting.tagline&&<div style={{marginBottom:12}}><div className="label">Logline</div><p style={{fontSize:14}}>{viewCasting.tagline}</p></div>}
       {viewCasting.synopsis&&<div style={{marginBottom:16}}><div className="label">Synopsis / Description</div><p style={{fontSize:14,lineHeight:1.6,color:"var(--t2)",whiteSpace:"pre-wrap"}}>{viewCasting.synopsis}</p></div>}
       {viewCasting.submission_requirements&&<div style={{marginBottom:16}}><div className="label">Submission Requirements</div><p style={{fontSize:13,lineHeight:1.6,color:"var(--t2)",whiteSpace:"pre-wrap"}}>{viewCasting.submission_requirements}</p></div>}
 
@@ -65401,7 +65401,7 @@ function EditCastingModal({casting,onClose,onSaved}){
       </div>
       {f.has_nudity&&<textarea className="textarea" style={{marginTop:10}} value={f.nudity_details||""} onChange={e=>setField("nudity_details",e.target.value)} placeholder="Describe the nudity / intimacy expectations…"></textarea>}
     </div>
-    <div className="form-group"><label className="label">Tagline</label><input className="input" value={f.tagline} onChange={e=>setField("tagline",e.target.value)}/></div>
+    <div className="form-group"><label className="label">Logline</label><div style={{fontSize:13.5,lineHeight:1.45,color:"var(--t2)",margin:"-2px 0 8px"}}>One sentence: who the story is about, what they want, and what’s in their way.</div><input className="input" value={f.tagline} onChange={e=>setField("tagline",e.target.value)} placeholder="e.g. A night plow driver keeps clearing a road no map shows, until she finds out who lives at the end of it."/></div>
     <div className="form-group"><label className="label">Synopsis</label><textarea className="textarea" value={f.synopsis} onChange={e=>setField("synopsis",e.target.value)}></textarea></div>
     <div className="form-group"><label className="label">Casting Website / Project Link</label><input className="input" value={f.casting_website_url} onChange={e=>setField("casting_website_url",e.target.value)} placeholder="https://example.com"/></div>
     <div className="form-group">
