@@ -21621,6 +21621,7 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
         <div className="cg-step"><b>2</b><h4>Apply to {casting.title}</h4><p>Pick a role. Your application lands with the casting team.</p></div>
         <div className="cg-step"><b>3</b><h4>Hear back here</h4><p>Shortlists and decisions arrive by email and in your dashboard.</p></div>
       </div>
+      <SearchLinks casting={casting} onNavigate={onNavigate}/>
       <div style={{textAlign:"center",marginTop:24}}><button className="btn-s btn-sm" onClick={onBack}>← Back to Browse Castings</button></div>
     </div>
   </div>);
