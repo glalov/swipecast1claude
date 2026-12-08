@@ -22809,7 +22809,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                     {/* Verification badges live inside the casting (owner, 2026-11-07), not on the card. */}
                   </div>
                   {facts.length>0&&<div className="b5-meta">{facts.map((x,i)=><span key={i} className={i===0&&rateLine&&rateLine.money?"pay":(x===posted&&posted&&!posted.startsWith("Posted"))?"open":undefined}>{esCard(x,lang)}</span>)}</div>}
-                  {(c.tagline&&c.tagline!==c.prod)?<p className="b5-sum">{c.tagline}</p>:null}
+                  {/* Tagline only when there's no creator story (owner, 2026-12-07): it read as vague plot. */}
+                  {(!story&&c.tagline&&c.tagline!==c.prod)?<p className="b5-sum">{c.tagline}</p>:null}
                   {story&&<div className="b5-story-wrap">
                     <p className="b5-story">{story}</p>
                   </div>}
