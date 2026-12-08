@@ -14486,7 +14486,7 @@ const RESOURCE_CONTENT={
   "Writing Your Bio":["Optimize Your Profile","Your bio is a 2-3 sentence pitch that helps casting directors understand who you are.\n\n**What to Include**\n- Your training and where you trained\n- Your primary performance strengths\n- What types of roles you're strongest in\n- Any notable achievements\n\n**What to Avoid**\n- Life stories ('I've been acting since I was 3...')\n- Vague statements ('I'm passionate about storytelling')\n- Self-deprecation ('I'm still learning but...')\n\n**Strong Examples**\n'NYC-based actress with 8 years of stage experience. Tisch-trained (Meisner). Strong with intense dramatic material and physical roles. Fluent in Spanish.'\n\n'Versatile character actor with comedy and drama range. Yale Drama MFA. Extensive TV credits including recurring roles.'\n\n**The Formula**\n[Location]-based [type] with [experience level]. [Training]. [Strength/specialty]. [Unique skill or quality]."],
   "Reel Do's and Don'ts":["Optimize Your Profile","Your demo reel is your moving headshot. Here is how to make it work.\n\n**The Dos**\n- Keep it under 2 minutes total\n- Lead with your best, most recent work\n- Show range: include at least 2 different types of scenes\n- Use high-quality footage only\n- Put your name and contact at the beginning and end\n\n**The Don'ts**\n- No montages set to music (CDs skip these immediately)\n- No behind-the-scenes footage\n- No student film footage unless production quality is professional\n- No scenes where you're barely visible\n- No opening animations or long intros\n\n**If You Don't Have Footage**\nCreate a self-tape reel. Pick 2-3 contrasting monologues and record them with professional lighting and audio. A clean self-tape reel beats a poorly produced scene reel.\n\n**Technical Specs**\n- Format: MP4 (H.264)\n- Resolution: 1080p minimum\n- File size: under 100MB"],
   "Understanding Union Status":["Industry Knowledge","Union status affects which roles you can submit for and how you're paid.\n\n**SAG-AFTRA**\nCovers film, TV, commercials, voiceover, and new media. Members earn minimum rates (scale), receive residuals, and have access to health and pension plans. Joining requires booking a SAG-AFTRA job, being a member of an affiliated union for one year, or accumulating three vouchers as background.\n\n**AEA (Actors' Equity)**\nCovers stage actors and stage managers in professional theater. Members earn minimum weekly salaries based on theater size and contract type.\n\n**Non-Union**\nNo union membership. You can submit to any non-union role and many union roles open to non-union talent. Pay rates vary widely.\n\n**On CastSlate**\nEach casting post specifies its union requirement. Your profile's union status is used for filtering. Be accurate."],
-  "How to Read a Breakdown":["Industry Knowledge","A breakdown is the industry document that describes an open role.\n\n**Project Title & Type**\nWhether it's film, TV, theater, commercial, or modeling. The type affects pay structure and time commitment.\n\n**Production Company**\nWho's making it. Research them — a legitimate company will have credits or an IMDb page.\n\n**Role Description**\nAge range, gender, ethnicity, physical requirements, personality traits. If you're outside the specified range, don't submit.\n\n**Specs**\nShorthand for physical and demographic requirements. 'Female, 25-35, Latina, 5'4\"-5'8\"' means exactly what it says.\n\n**Union Status**\nWhether the production is SAG-AFTRA, AEA, Non-Union, or open to both. Only submit if your status matches.\n\n**Location & Dates**\nWhere the production shoots and when. Make sure you're available.\n\n**Deadline**\nSubmit before it. Many CDs start reviewing early, so earlier is better."],
+  "How to Read a Breakdown":["Industry Knowledge","A breakdown is the industry document that describes an open role.\n\n**Project Title & Type**\nWhether it's film, TV, theater, commercial, or modeling. The type affects pay structure and time commitment.\n\n**Role Description**\nAge range, gender, ethnicity, physical requirements, personality traits. If you're outside the specified range, don't submit.\n\n**Specs**\nShorthand for physical and demographic requirements. 'Female, 25-35, Latina, 5'4\"-5'8\"' means exactly what it says.\n\n**Union Status**\nWhether the production is SAG-AFTRA, AEA, Non-Union, or open to both. Only submit if your status matches.\n\n**Location & Dates**\nWhere the production shoots and when. Make sure you're available.\n\n**Deadline**\nSubmit before it. Many CDs start reviewing early, so earlier is better."],
   "Self-Tape Guidelines":["Industry Knowledge","Self-tapes are now standard in the audition process.\n\n**Framing**\nMedium close-up: head and shoulders. Eyes in the upper third of frame. Shoot in landscape unless asked otherwise.\n\n**Background**\nSolid, neutral color. Blue or gray is standard. Avoid patterns and windows.\n\n**Lighting**\nTwo-point lighting is ideal: key light at 45 degrees, fill light on the other side. Natural window light works if consistent. Avoid overhead lighting.\n\n**Audio**\nThis is where most self-tapes fail. Use a lavalier microphone or record in a quiet, carpeted room. No echo, no background noise.\n\n**Reader**\nHave someone read the other character's lines off-camera. They should be flat and neutral.\n\n**Slating**\nStart with: your name, the role, and your height. Smile. Under 10 seconds.\n\n**File Delivery**\nMP4 format, 1080p, under 100MB. Label: YourName_RoleName_ProjectName."],
   "Submitting Stronger Self-Tapes":["Auditioning & Self-Tapes","Most actors think the difference between a tape that books and a tape that gets passed on is gear. It almost never is. The choices are.\n\n**Pick a specific person**\nNot 'a friend.' A specific person who matches what the script describes. Decide on one thing your character wants from them in this scene and play that.\n\n**Decide on the moment before**\nHave you just arrived? Have you been waiting? What were you doing 30 seconds before the scene starts? Letting that affect your first line is the cheapest, most reliable way to land specificity.\n\n**Trust the writer**\nDo not editorialize the dialogue with reaction faces, sighs, or pauses that aren't on the page. The script is doing more work than actors give it credit for.\n\n**The choices that consistently sink tapes**\nTelegraphing emotion in the first three seconds. Looking dead-center into the lens. Performing the words rather than thinking them. Adding tears, screams, or whispers to make a moment feel 'big.'\n\n**The bar a strong self-tape clears**\nClear, specific, and easy for the casting director to imagine on a real set with real coverage. That's it. It is rarely a performance you'll remember; it's a performance the CD can build a callback around."],
   "Preparing for a Callback":["Auditioning & Self-Tapes","A callback is not a re-audition. The CD already liked something specific about your first read and wants to see it again, in slightly different conditions, with the option to adjust.\n\n**Watch your first tape**\nThe single most useful thing you can do is rewatch the original carefully. Identify the moments that landed. Identify any place you were generic, fast, or pushed.\n\n**Don't reinvent**\nThe most common callback mistake is showing up with a completely different read because you were worried the first read was 'too safe.' The original got you here. Keep the core choices. Deepen them.\n\n**Be ready for adjustments**\nAlmost every callback includes a redirect. The CD is checking whether you can take direction. The actors who book are the ones whose adjustment lands cleanly without losing what the room already liked.\n\n**Pre-callback checklist**\nRewatch the tape. Re-read the sides cold once, then memorize. Bring two more specific choices in your back pocket so that 'what else can you do' has an honest answer. Wear something close to what you wore the first time — same silhouette, similar color family."],
@@ -14501,11 +14501,268 @@ const RESOURCE_CONTENT={
 
 function ResourcesPage({onNavigate}){
   const [viewing,setViewing]=useState(null);
+  const [chap,setChap]=useState("all");
+  const [prog,setProg]=useState(0);
+  const rootRef=useRef(null);
   const R=[["Getting Started",[["Setting Up Your Profile","Step-by-step guide to creating a profile that gets callbacks."],["How Submissions Work","Understanding the one-tap apply process."],["The Swipe System Explained","How the swipe mechanic is built to give your headshot a real look."]]],["Optimize Your Profile",[["Headshot Best Practices","What CDs actually look for — straight from 15 working casting directors."],["Writing Your Bio","How to describe yourself in a way that gets you in the room."],["Reel Do's and Don'ts","Keep it under 2 minutes. Lead with your best. Cut the montage."]]],["Industry Knowledge",[["Understanding Union Status","SAG-AFTRA, AEA, Non-Union — what it all means for your submissions."],["How to Read a Breakdown","Decoding casting notices so you submit to the right roles."],["Self-Tape Guidelines","Lighting, framing, audio — the technical basics."]]],["Auditioning & Self-Tapes",[["Submitting Stronger Self-Tapes","Why specific choices matter more than gear — and how to land them."],["Preparing for a Callback","Keep what worked. Deepen it. Take direction. Don't reinvent."],["Reading a Casting Notice","The 20-second scan — type, dates, union, pay — that decides if you submit."]]],["For Casting Directors & Producers",[["Running Casting Faster (For Producers)","Tight breakdowns, batched review, decisive callback scheduling. Days, not weeks."],["Casting Unknown Talent for Indies","Cast for the role, not the resume. How to find serious unknown actors safely."],["Reviewing Submissions Like a Pro","One-pass review at full attention, with the habits CDs use to keep signal high."]]],["Communication & Etiquette",[["Communicating Through the Platform","Brief, specific, on-time replies — what professional inbox communication looks like."],["Common Mistakes When Applying","Submitting outside type, cover letters, deadline drift — the five mistakes that sink applications."],["Profile Fields That Actually Matter","A line-by-line look at what CDs use to filter, what's nice, and what's just clutter."]]]];
-  if(viewing){const content=RESOURCE_CONTENT[viewing];const cat=content?content[0]:"";const body=content?content[1]:"";return(<div className="page"><button className="btn-s btn-sm mb-20" onClick={()=>setViewing(null)}>← Back to Resources</button><div style={{maxWidth:720,margin:"0 auto"}}><div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:"var(--acc)",marginBottom:12}}>{cat}</div><h1 style={{fontWeight:800,fontSize:36,letterSpacing:"-1.5px",marginBottom:32}}>{viewing}</h1>{body.split("\n\n").map((para,i)=><p key={i} style={{color:"var(--t2)",fontSize:15,lineHeight:1.8,marginBottom:20}} dangerouslySetInnerHTML={{__html:para.replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--t1)">$1</strong>')}}/>)}</div><Footer onNavigate={onNavigate}/></div>);}
-  return(<div className="page"><div className="section-label">Resources</div><h1 className="section-title">Talent Resource Center</h1>
-    <p style={{color:"var(--t2)",fontSize:15,marginBottom:48,maxWidth:600}}>Everything you need to build your career on CastSlate.</p>
-    {R.map(([cat,items])=><div key={cat} style={{marginBottom:40}}><h3 style={{fontSize:18,fontWeight:700,marginBottom:16}}>{cat}</h3><div className="grid-3">{items.map(([t,d])=><div key={t} className="card" style={{cursor:"pointer"}} onClick={()=>{setViewing(t);window.scrollTo(0,0);}}><h4 style={{fontSize:15,fontWeight:700,marginBottom:6}}>{t}</h4><p style={{color:"var(--t2)",fontSize:13,lineHeight:1.5}}>{d}</p><span style={{color:"var(--acc)",fontSize:12,fontWeight:600,marginTop:8,display:"inline-block"}}>Read more →</span></div>)}</div></div>)}
+  const FLAT=[];R.forEach(([cat,items],ci)=>items.forEach(([t,d],gi)=>FLAT.push({t,d,cat,ci,gi})));
+  const mins=t=>{const b=(RESOURCE_CONTENT[t]||["",""])[1];return Math.max(2,Math.round(b.split(/\s+/).length/220));};
+  const sc=(ci,gi)=>`${ci+1}.${gi+1}`;
+  const open=t=>{setViewing(t);window.scrollTo(0,0);};
+  const FEATURE=FLAT.find(f=>f.t==="Self-Tape Guidelines")||FLAT[0];
+
+  useEffect(()=>{
+    const root=rootRef.current;if(!root)return;
+    const els=[...root.querySelectorAll(".rsv")];
+    if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return;}
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -6% 0px"});
+    els.forEach(e=>io.observe(e));
+    return()=>io.disconnect();
+  },[viewing,chap]);
+  useEffect(()=>{
+    if(!viewing)return;
+    const on=()=>{const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;setProg(max>0?Math.min(1,h.scrollTop/max):0);};
+    on();window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on);
+  },[viewing]);
+
+  const CSS=`
+.page.rs2{max-width:none;padding:0;background:var(--bg);}
+.rs2 .rsv{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease;}
+.rs2 .rsv.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.rs2 .rsv{opacity:1;transform:none;transition:none;}}
+.rs2 .w{max-width:1120px;margin:0 auto;}
+.rs2 .kick{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#33826A;margin:0 0 16px;}
+.rs2 .mono{font-family:'Courier Prime','Courier New',Courier,monospace;}
+
+/* Hero */
+.rs2-hero{background:#1A1A2E;color:#fff;padding:clamp(64px,9vw,112px) clamp(20px,5vw,60px) clamp(64px,9vw,112px);overflow:hidden;}
+.rs2-hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(40px,7vw,96px);align-items:center;}
+.rs2-hero .kick{color:#E8C27E;}
+.rs2 .rs2-h1{font-family:'Fraunces',Georgia,serif;font-weight:500;color:#fff;font-size:clamp(44px,5.8vw,78px);line-height:1;letter-spacing:-.03em;margin:0 0 24px;text-wrap:balance;}
+.rs2-lede{font-size:18px;line-height:1.65;color:rgba(255,255,255,.78);max-width:470px;margin:0 0 14px;}
+.rs2-count{font-size:13.5px;color:rgba(255,255,255,.5);margin:0 0 34px;letter-spacing:.2px;}
+.rs2-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.rs2 .b{height:48px;padding:0 26px;border-radius:10px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:none;}
+.rs2 .b-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.42);font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .2s,background .2s;}
+.rs2 .b-ghost:hover{border-color:#fff;background:rgba(255,255,255,.07);}
+
+/* Script title page */
+.rs2-script{position:relative;justify-self:center;width:min(100%,400px);cursor:pointer;}
+.rs2-script:before{content:"";position:absolute;inset:0;transform:translate(14px,12px);background:#E9E3D6;border-radius:3px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);}
+.rs2-page{position:relative;aspect-ratio:8.5/11;background:#FBF8F1;color:#1A1A2E;border-radius:3px;padding:12% 12% 10% 16%;display:flex;flex-direction:column;box-shadow:0 2px 0 rgba(0,0,0,.04);transition:transform .35s ease;}
+.rs2-script:hover .rs2-page{transform:translateY(-4px);}
+.rs2-brad{position:absolute;left:6.5%;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F3D9A0,#B88A3E 70%);box-shadow:0 1px 1px rgba(0,0,0,.25);}
+.rs2-page .tp{margin:auto 0;text-align:center;}
+.rs2-page .tp b{display:block;font-family:'Courier Prime','Courier New',Courier,monospace;font-weight:700;font-size:clamp(17px,1.7vw,21px);letter-spacing:.5px;text-transform:uppercase;line-height:1.35;text-decoration:underline;text-underline-offset:5px;}
+.rs2-page .tp span{display:block;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:13.5px;margin-top:22px;line-height:1.7;color:#3A322A;}
+.rs2-page .ft{display:flex;justify-content:space-between;align-items:flex-end;font-family:'Courier Prime','Courier New',Courier,monospace;font-size:11.5px;color:#5A5348;line-height:1.5;}
+.rs2-page .ft em{font-style:normal;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12.5px;color:#276551;display:inline-flex;align-items:center;gap:6px;}
+.rs2-page .ft em .cs-tri{width:7px;height:9px;}
+
+/* Chapter tabs */
+.rs2-tabsw{position:sticky;top:64px;z-index:5;background:rgba(247,245,240,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--bdr);}
+.rs2-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);display:flex;gap:28px;overflow-x:auto;scrollbar-width:none;padding:0 clamp(20px,5vw,40px);}
+.rs2-tabs::-webkit-scrollbar{display:none;}
+.rs2-tabs:after{content:"";flex:0 0 40px;}
+.rs2-tab{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;padding:18px 0 15px;font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s;}
+.rs2-tab:hover{color:var(--t1);}
+.rs2-tab.on{color:#1A1A2E;border-bottom-color:#1A1A2E;}
+
+/* Chapters */
+.rs2-list{padding:clamp(40px,6vw,72px) clamp(20px,5vw,40px) 0;}
+.rs2-ch{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.9fr);gap:clamp(28px,5vw,64px);padding:clamp(40px,5vw,56px) 0;border-top:1px solid var(--bdr);}
+.rs2-ch:first-child{border-top:0;padding-top:0;}
+.rs2-chhead{position:sticky;top:140px;align-self:start;}
+.rs2-num{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(48px,5vw,68px);line-height:.9;color:#33826A;letter-spacing:-.03em;margin-bottom:14px;}
+.rs2 .rs2-chname{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(24px,2.4vw,30px);line-height:1.15;letter-spacing:-.02em;color:var(--t1);margin:0 0 8px;}
+.rs2-chmeta{font-size:13.5px;color:var(--t3);}
+.rs2-guides{list-style:none;margin:0;padding:0;}
+.rs2-g{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:baseline;padding:24px 0;border-top:1px solid var(--bdr);cursor:pointer;}
+.rs2-g:first-child{border-top:0;padding-top:4px;}
+.rs2-sc{font-family:'Courier Prime','Courier New',Courier,monospace;font-size:13px;color:var(--t3);white-space:nowrap;}
+.rs2 .rs2-g h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(20px,1.9vw,24px);line-height:1.2;letter-spacing:-.015em;color:var(--t1);margin:0 0 8px;transition:color .2s;}
+.rs2-g p{color:var(--t2);font-size:15px;line-height:1.6;margin:0;max-width:560px;}
+.rs2-go{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#1A1A2E;white-space:nowrap;}
+.rs2-go small{font-weight:500;color:var(--t3);font-size:13px;margin-right:10px;}
+.rs2-go .cs-tri{width:7px;height:9px;transition:transform .2s;}
+.rs2-g:hover h3{color:#276551;}
+.rs2-g:hover .rs2-go .cs-tri{transform:translateX(3px);}
+.rs2-ch.cd{background:#1A1A2E;border-radius:20px;border-top:0;padding:clamp(36px,5vw,56px) clamp(24px,4vw,48px);margin:24px 0;}
+.rs2-ch.cd + .rs2-ch{border-top:0;}
+.rs2-ch.cd .rs2-num{color:#E8C27E;}
+.rs2-ch.cd .rs2-chname{color:#fff;}
+.rs2-ch.cd .rs2-chmeta{color:rgba(255,255,255,.5);}
+.rs2-ch.cd .rs2-g{border-top-color:rgba(255,255,255,.12);}
+.rs2-ch.cd .rs2-g h3{color:#fff;}
+.rs2-ch.cd .rs2-g:hover h3{color:#E8C27E;}
+.rs2-ch.cd .rs2-g p{color:rgba(255,255,255,.66);}
+.rs2-ch.cd .rs2-sc,.rs2-ch.cd .rs2-go small{color:rgba(255,255,255,.42);}
+.rs2-ch.cd .rs2-go{color:#fff;}
+.rs2-end{text-align:center;padding:clamp(72px,10vw,120px) clamp(20px,5vw,40px) clamp(72px,9vw,104px);}
+.rs2 .rs2-endh{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-.025em;color:var(--t1);margin:0 0 14px;}
+.rs2-end p{color:var(--t2);font-size:16.5px;line-height:1.65;margin:0 auto 30px;max-width:460px;}
+
+/* Reader */
+.rs2-prog{position:fixed;left:0;top:0;height:3px;background:#33826A;z-index:9999;transform-origin:0 50%;width:100%;}
+.rs2-read{padding:clamp(40px,6vw,72px) clamp(20px,5vw,40px) 0;}
+.rs2-read .w{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(40px,6vw,88px);align-items:start;}
+.rs2-back{background:none;border:0;padding:0;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-bottom:36px;}
+.rs2-back:hover{color:var(--t1);}
+.rs2-back .cs-tri{width:7px;height:9px;transform:scaleX(-1);}
+.rs2 .rs2-ah{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(38px,5vw,60px);line-height:1.04;letter-spacing:-.03em;color:var(--t1);margin:0 0 20px;text-wrap:balance;}
+.rs2-ameta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--t3);padding-bottom:30px;margin-bottom:36px;border-bottom:1px solid var(--bdr);}
+.rs2-ameta .mono{color:var(--t2);}
+.rs2-body{max-width:680px;}
+.rs2-body p{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:19px;line-height:1.75;color:#2B2520;margin:0 0 24px;}
+.rs2-body > p:first-child{font-size:21.5px;line-height:1.6;color:var(--t1);}
+.rs2-body h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(23px,2.3vw,27px);line-height:1.25;letter-spacing:-.015em;color:var(--t1);margin:44px 0 12px;}
+.rs2-body ul{margin:0 0 26px;padding:0;list-style:none;}
+.rs2-body li{position:relative;padding-left:26px;font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:18.5px;line-height:1.65;color:#2B2520;margin-bottom:10px;}
+.rs2-body li:before{content:"";position:absolute;left:4px;top:.7em;width:8px;height:1.5px;background:#33826A;}
+.rs2-body strong{color:var(--t1);font-weight:500;}
+.rs2-side{position:sticky;top:110px;border-top:2px solid #1A1A2E;padding-top:18px;}
+.rs2-side .kick{margin-bottom:6px;color:var(--t3);}
+.rs2-side h4{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:20px;margin:0 0 14px;color:var(--t1);}
+.rs2-side button{display:grid;grid-template-columns:38px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--bdr);padding:14px 0;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14.5px;line-height:1.4;color:var(--t2);}
+.rs2-side button:hover{color:var(--t1);}
+.rs2-side button.on{color:var(--t1);font-weight:700;}
+.rs2-side button .mono{font-size:12.5px;color:var(--t3);padding-top:2px;}
+.rs2-next{display:block;width:100%;max-width:680px;text-align:left;margin:56px 0 0;background:#1A1A2E;color:#fff;border:0;border-radius:18px;padding:30px 32px;cursor:pointer;transition:background .2s;}
+.rs2-next:hover{background:#22223A;}
+.rs2-next span{display:block;font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#E8C27E;margin-bottom:10px;}
+.rs2-next b{display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(22px,2.4vw,28px);line-height:1.2;}
+.rs2-next b .cs-tri{width:10px;height:12px;flex-shrink:0;}
+.rs2-next small{display:block;margin-top:8px;color:rgba(255,255,255,.6);font-size:14.5px;line-height:1.5;}
+
+@media (max-width:900px){
+  .rs2-hero .w{grid-template-columns:1fr;}
+  .rs2-script{width:min(78%,330px);margin-top:12px;}
+  .rs2-ch{grid-template-columns:1fr;gap:20px;}
+  .rs2-chhead{position:static;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
+  .rs2-num{font-size:44px;margin:0;}
+  .rs2-read .w{grid-template-columns:1fr;}
+  .rs2-side{position:static;margin-top:56px;max-width:680px;}
+}
+@media (max-width:600px){
+  .rs2 .rs2-h1{font-size:46px;}
+  .rs2-lede{font-size:16.5px;}
+  .rs2-btns{flex-direction:column;}
+  .rs2 .b{width:100%;height:50px;}
+  .rs2-tabsw{top:56px;}
+  .rs2-tabs{gap:22px;}
+  .rs2-g{grid-template-columns:1fr;gap:6px;padding:22px 0;}
+  .rs2-g:first-child{padding-top:0;}
+  .rs2-go{margin-top:8px;}
+  .rs2-ch.cd{margin:16px -8px;padding:30px 20px;border-radius:16px;}
+  .rs2-body p{font-size:18px;}
+  .rs2-body > p:first-child{font-size:19.5px;}
+  .rs2-body li{font-size:17.5px;}
+  .rs2-next{padding:24px 22px;}
+}`;
+
+  const render=body=>{
+    const out=[];
+    body.split("\n\n").forEach((block,bi)=>{
+      const lines=block.split("\n");
+      let rest=lines;
+      const m=lines[0].match(/^\*\*(.+?)\*\*$/);
+      if(m){out.push(<h2 key={bi+"h"}>{m[1]}</h2>);rest=lines.slice(1);}
+      const items=rest.filter(l=>/^- /.test(l));
+      const text=rest.filter(l=>!/^- /.test(l)).join(" ").trim();
+      if(text)out.push(<p key={bi+"p"} dangerouslySetInnerHTML={{__html:text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}}/>);
+      if(items.length)out.push(<ul key={bi+"u"}>{items.map((l,i)=><li key={i} dangerouslySetInnerHTML={{__html:l.slice(2).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}}/>)}</ul>);
+    });
+    return out;
+  };
+
+  if(viewing){
+    const content=RESOURCE_CONTENT[viewing];const cat=content?content[0]:"";const body=content?content[1]:"";
+    const cur=FLAT.find(f=>f.t===viewing)||{ci:0,gi:0};
+    const next=FLAT[(FLAT.indexOf(cur)+1)%FLAT.length];
+    const siblings=FLAT.filter(f=>f.ci===cur.ci);
+    return(<div className="page rs2" ref={rootRef}><style>{CSS}</style>
+      <div className="rs2-prog" style={{transform:`scaleX(${prog})`}}/>
+      <section className="rs2-read">
+        <div className="w">
+          <article>
+            <button className="rs2-back" onClick={()=>{setViewing(null);window.scrollTo(0,0);}}><Tri/> All resources</button>
+            <div className="kick">Chapter {cur.ci+1} · {cat}</div>
+            <h1 className="rs2-ah">{viewing}</h1>
+            <div className="rs2-ameta"><span className="mono">SC. {sc(cur.ci,cur.gi)}</span><span>·</span><span>{mins(viewing)} min read</span></div>
+            <div className="rs2-body">{render(body)}</div>
+            {next&&<button className="rs2-next" onClick={()=>open(next.t)}>
+              <span>Next · SC. {sc(next.ci,next.gi)}</span>
+              <b>{next.t}<Tri/></b>
+              <small>{next.d}</small>
+            </button>}
+          </article>
+          <aside className="rs2-side">
+            <div className="kick">Chapter {cur.ci+1}</div>
+            <h4>{cat}</h4>
+            {siblings.map(s=><button key={s.t} className={s.t===viewing?"on":""} onClick={()=>open(s.t)}><span className="mono">{sc(s.ci,s.gi)}</span><span>{s.t}</span></button>)}
+          </aside>
+        </div>
+      </section>
+      <div style={{height:"clamp(72px,9vw,104px)"}}/>
+      <Footer onNavigate={onNavigate}/></div>);
+  }
+
+  const shown=chap==="all"?R.map((r,i)=>[r,i]):[[R[chap],chap]];
+  return(<div className="page rs2" ref={rootRef}><style>{CSS}</style>
+    <section className="rs2-hero">
+      <div className="w">
+        <div className="rsv">
+          <div className="kick">Resources</div>
+          <h1 className="rs2-h1">Talent Resource Center</h1>
+          <p className="rs2-lede">Everything you need to build your career on CastSlate.</p>
+          <p className="rs2-count">{FLAT.length} guides in {R.length} chapters · for actors and casting directors</p>
+          <div className="rs2-btns">
+            <button className="btn-teal b" onClick={()=>open(FLAT[0].t)}>Start with chapter 1 <Tri/></button>
+            <button className="b b-ghost" onClick={()=>{setChap(4);setTimeout(()=>document.querySelector('.rs2-tabsw')?.scrollIntoView({behavior:'smooth'}),30);}}>For casting directors</button>
+          </div>
+        </div>
+        <div className="rs2-script rsv" role="link" tabIndex={0} onClick={()=>open(FEATURE.t)} onKeyDown={e=>{if(e.key==="Enter")open(FEATURE.t);}} aria-label={"Read "+FEATURE.t}>
+          <div className="rs2-page">
+            <i className="rs2-brad" style={{top:"14%"}}/><i className="rs2-brad" style={{top:"49%"}}/><i className="rs2-brad" style={{bottom:"14%"}}/>
+            <div className="tp"><b>{FEATURE.t}</b><span>a CastSlate guide<br/><br/>Chapter {FEATURE.ci+1}<br/>{FEATURE.cat}</span></div>
+            <div className="ft"><span>SC. {sc(FEATURE.ci,FEATURE.gi)}<br/>{mins(FEATURE.t)} min read</span><em>Read <Tri/></em></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div className="rs2-tabsw">
+      <div className="w rs2-tabs" role="tablist">
+        <button role="tab" aria-selected={chap==="all"} className={"rs2-tab"+(chap==="all"?" on":"")} onClick={()=>setChap("all")}>All chapters</button>
+        {R.map(([cat],i)=><button key={cat} role="tab" aria-selected={chap===i} className={"rs2-tab"+(chap===i?" on":"")} onClick={()=>setChap(i)}>{cat}</button>)}
+      </div>
+    </div>
+
+    <section className="rs2-list">
+      <div className="w">
+        {shown.map(([[cat,items],ci])=><div key={cat} className={"rs2-ch rsv"+(ci===4?" cd":"")}>
+          <div className="rs2-chhead">
+            <div className="rs2-num">{String(ci+1).padStart(2,"0")}</div>
+            <div><h2 className="rs2-chname">{cat}</h2><div className="rs2-chmeta">{items.length} guides · {items.reduce((a,[t])=>a+mins(t),0)} min</div></div>
+          </div>
+          <ul className="rs2-guides">
+            {items.map(([t,d],gi)=><li key={t} className="rs2-g" role="link" tabIndex={0} onClick={()=>open(t)} onKeyDown={e=>{if(e.key==="Enter")open(t);}}>
+              <span className="rs2-sc">SC. {sc(ci,gi)}</span>
+              <div><h3>{t}</h3><p>{d}</p></div>
+              <span className="rs2-go"><small>{mins(t)} min</small>Read <Tri/></span>
+            </li>)}
+          </ul>
+        </div>)}
+      </div>
+    </section>
+
+    <section className="rs2-end rsv">
+      <div className="kick">Ready when you are</div>
+      <h2 className="rs2-endh">Put it to work.</h2>
+      <p>The best way to use these guides is on a real role. See what's casting now.</p>
+      <button className="btn-teal b" onClick={()=>onNavigate("search")}>Browse casting calls <Tri/></button>
+    </section>
+
     <Footer onNavigate={onNavigate}/></div>);
 }
 
