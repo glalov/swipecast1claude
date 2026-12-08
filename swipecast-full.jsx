@@ -5633,11 +5633,12 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-meta span+span::before{content:"·";margin:0 8px;color:var(--bdr);}
 .b5-meta .pay{color:var(--teal);font-weight:600;}
 .b5-meta .open{color:#276551;font-weight:600;}
-.b5-when{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--t2);}
+.b5-when{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;color:var(--t2);}
 .b5-when b{font-weight:700;color:var(--t1);margin-right:6px;}
 .b5-sum{margin:0;color:var(--t1);font-size:16.5px;line-height:1.5;}
 .b5-story-wrap{border-left:3px solid #EAC080;padding:2px 0 2px 14px;}
 .b5-story{margin:0;font-size:16px;line-height:1.6;color:var(--t2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.b5-story.b5-story-ll{-webkit-line-clamp:3;}
 .b5-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;}
 /* Ink, not teal (owner-approved 2026-09-26): green on the card means Apply only;
    the breakdown button is the calm secondary step, sized near Apply. */
@@ -21384,7 +21385,13 @@ function castingTopRate(casting){
     const per=/per week|\/week/i.test(raw)?"/week":/per session|\/session/i.test(raw)?"/session":/per day|\/day/i.test(raw)?"/day":"";
     return{text:(nums.length>1?"Up to ":"")+"$"+hi.toLocaleString()+per,money:true};
   }
-  return{text:raw.length>30?raw.slice(0,30).trim()+"…":raw,money:false};
+  // Short labels instead of a chopped sentence (owner, 2026-12-07).
+  const meals=/\b(meals?|lunch|breakfast|dinner|food|fed)\b/i.test(raw);
+  if(/no money|no pay|not paid|unpaid|volunteer/i.test(raw))return{text:"Unpaid"+(meals?" · Meals provided":""),money:false};
+  if(/finali[sz]|\btbd\b|to be determined|not (yet )?(set|confirmed)|being (set|worked out)/i.test(raw))return{text:"Pay TBD",money:false};
+  if(raw.length<=30)return{text:raw,money:false};
+  const first=raw.split(/[.;]/)[0].trim();
+  return{text:first.length<=30?first:"Pay in the breakdown",money:false};
 }
 // Lead first, then Supporting, then the rest. Background is counted in the
 // total but kept out of the pills — nobody scans a board for atmosphere work.
@@ -22768,6 +22775,11 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                prefix. No "Read more" link on the story — the button is the one step. */
             const pick=castingCardRoles(c,3);
             const story=String(c.synopsis||"").replace(/^\s*synopsis\s*:\s*/i,"").replace(/\*/g,"").trim();
+            /* Preview = the logline (one complete sentence) unless the creator wrote the
+               story in their own voice ("Hey, I'm Eddie…"), which stays (owner, 2026-12-07). */
+            const ownVoice=/^\s*(?:(?:hey|hi|hello)[,!.]?\s+)?(?:i'?m|i am|we'?re|we are|my name)\b/i.test(story);
+            const useLogline=!!(story&&!ownVoice&&c.tagline&&c.tagline!==c.prod&&c.tagline.trim().length>=40&&/[.!?]["”’]?\s*$/.test(c.tagline));
+            const preview=useLogline?c.tagline:story;
             const soon=!isClosedCard&&cdn&&!cdn.expired&&cdn.days<=5;
             const rateLine=castingTopRate(c);
             const shootTxt=cardShootChip(c);
@@ -22812,7 +22824,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                   {/* Tagline only when there's no creator story (owner, 2026-12-07): it read as vague plot. */}
                   {(!story&&c.tagline&&c.tagline!==c.prod)?<p className="b5-sum">{c.tagline}</p>:null}
                   {story&&<div className="b5-story-wrap">
-                    <p className="b5-story">{story}</p>
+                    <p className={"b5-story"+(useLogline?" b5-story-ll":"")}>{preview}</p>
                   </div>}
                   {(shootTxt||whereTxt)&&<div className="b5-when">
                     {shootTxt&&<span><b><Lx en="Shoots" es="Rodaje"/></b>{esCard(shootTxt.replace(/^Shoots\s+/,""),lang)}</span>}
