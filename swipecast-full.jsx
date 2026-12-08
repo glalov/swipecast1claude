@@ -55190,17 +55190,17 @@ const ACG = (()=>{
       const N={
         casting:()=>kind==="docu"||kind==="job"?[`Casting ${lead} for ${TA} ${ab}.`]:[`Casting ${TA} ${ab}.`],
         seeking:()=>[`Seeking ${lead} for ${TA} ${ab}.`],
-        label:()=>[bare?`'${bare}' (${lenPh}${where}).`:`${capFirst(stripArticle(lenPh))}${where}.`,clause?`${lab}: ${P}.`:`${lab}: ${capFirst(docLead.replace(/^The /,"the "))} ${p}.`],
+        label:()=>[`${capFirst(stripArticle(lenPh))}${where}.`, /* owner 2026-12-07: never open on the title */clause?`${lab}: ${P}.`:`${lab}: ${capFirst(docLead.replace(/^The /,"the "))} ${p}.`],
         // Round 12: a premise that opens on "A …" is not the first thing on
         // the card — the project line leads, or the premise gets a lead-in.
-        story:()=>R12_A_OPEN.test(storyS)?(Math.random()<0.5?[bare?`'${bare}' is ${art}${where}.`:`This is ${art}${where}.`,storyS]:[r12Lead(storyS,{town,lead:leadR},res),bare?`'${bare}' is ${art}${where}.`:`It's ${art}${where}.`]):[storyS,bare?`'${bare}' is ${art}${where}.`:`It's ${art}${where}.`],
-        formatplace:()=>[`${bare?`'${bare},' ${art}${placeIn},`:`This ${lenPh}${placeIn}`} ${clause?"tells how":"is about"} ${p}.`],
+        story:()=>R12_A_OPEN.test(storyS)?[r12Lead(storyS,{town,lead:leadR},res),bare?`'${bare}' is ${art}${where}.`:`It's ${art}${where}.`]:[storyS,bare?`'${bare}' is ${art}${where}.`:`It's ${art}${where}.`],
+        formatplace:()=>[`This ${lenPh}${placeIn} ${clause?"tells how":"is about"} ${p}.`],
         production:()=>[`Our ${group} is ${making} ${TA} ${ab}.`],
         question:()=>[pick(r11Question(kind,G,stage,fam)),bare?`'${bare}' is ${art} ${ab}.`:`This ${lenPh} is a story ${ab}.`.replace("a story about","about")],
         people:()=>people.length>=2&&clause?[`At the center of ${bare?nm:art}: ${list(people.slice(0,3))}.`,`In this ${noun}, ${p}.`]:null,
         role:()=>leadOk&&kind==="narr"?[bare?`The lead role in ${nm} is ${v3Aa(leadSlot)}.`:`The lead role is ${v3Aa(leadSlot)}.`,`It's ${art} ${ab}.`]:null,
         inthis:()=>clause&&bare?[`In ${T} ${art}${where}, ${p}.`]:null,
-        titlefirst:()=>bare?[`'${bare}' is ${art} ${ab}.`]:null,
+        titlefirst:()=>null, // owner 2026-12-07: summaries never open on the title
         coming:()=>[`${stage?"Rehearsals start":audio?"Recording starts":"Production starts"} soon on ${TA} ${ab}.`],
         wanted:()=>[R12_A_OPEN.test(capFirst(lead))?`Wanted for ${TA} ${ab}: ${lead}.`:`${capFirst(lead)} wanted for ${TA} ${ab}.`]
       };
@@ -55931,6 +55931,8 @@ const ACG = (()=>{
     // Round 12: nothing on the card opens on "A"/"An".
     if(R12_A_OPEN.test(String(item.tagline||"")))out.push("tagline opens on A/An");
     if(R12_A_OPEN.test(String(item.synopsis||"")))out.push("summary opens on A/An");
+    // Owner 2026-12-07: a summary never opens on the project's own title.
+    {const sy=String(item.synopsis||"").trim(),tb=String(item.title||"").replace(/^['‘"“]|['’"”].*$/g,"").replace(/,.*$/,"").trim();if(/^['‘"“][^'’"”]{2,80}['’"”],?\s+(is|was|are|follows|tells)\b/.test(sy)||(tb.length>=4&&!/^untitled\b/i.test(tb)&&sy.toLowerCase().replace(/^['‘"“]/,"").startsWith(tb.toLowerCase())))out.push("summary opens on the title");}
     // 7. Summary grammar: a participle phrase used as a subject.
     {const s1=v3Sentences(String(item.synopsis||""))[0]||"";if(/\b\w+ing [a-z ]{3,40}\b(he|she|they) (is|are) not sure of has\b|\bnot sure of has\b/.test(s1))out.push("summary sentence is ungrammatical");}
     return out;
