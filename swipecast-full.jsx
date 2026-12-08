@@ -18540,7 +18540,8 @@ Free submission used
     })()}
     <CastingCrumbs c={c} onNavigate={onNavigate}/>
     <h1 style={{fontSize:42,fontWeight:800,letterSpacing:-1.5,marginBottom:8,color:"var(--t1)"}}>{c.title}</h1>
-    <p style={{color:"var(--t2)",fontSize:17,marginBottom:4}}>{c.tagline}</p>
+    {/* Owner 2026-12-07: the logline repeats the story, so it shows only when there is no story. */}
+    {(!String(c.synopsis||c.desc||"").trim()&&c.tagline)?<p style={{color:"var(--t2)",fontSize:17,marginBottom:4}}>{c.tagline}</p>:null}
     {/* Company Details — replaces the old "Produced by {prod}" line, which read
         wrong whenever the box held a person or a list of credits. A neutral
         heading works for whatever was entered: the company/poster, the
