@@ -267,7 +267,39 @@ function castingImage(c, slug) {
   return `${ORIGIN}/api/casting-card?slug=${encodeURIComponent(slug)}&v=2`;
 }
 
-function injectMeta(html, c, slug) {
+// Search-result description (owner 2026-12-07): leads with the facts people
+// search for (type, city, pay, role count), then the logline. Social previews
+// keep the plain logline. Missing facts are left out, never guessed.
+function searchDescription(c, roles, fallback) {
+  const money = (n) => "$" + (Math.round(n) === n ? String(n) : n.toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  let pay = "";
+  const rated = (roles || []).filter((r) => Number(r.rate_amount) > 0 && /^(hour|day|week)$/i.test(String(r.rate_unit || "")));
+  if (rated.length) {
+    const unit = String(rated[0].rate_unit).toLowerCase();
+    const vals = rated.filter((r) => String(r.rate_unit).toLowerCase() === unit).map((r) => Number(r.rate_amount));
+    const top = Math.max(...vals);
+    pay = `paid ${Math.min(...vals) < top ? "up to " : ""}${money(top)}/${unit}`;
+  } else {
+    const t = String(c.pay || "");
+    const units = [...new Set((t.match(/(?:\/|\b(?:per|a|each)\s+(?:shoot\s+|work\s+)?)(hour|day|week)\b/gi) || []).map((m) => m.replace(/^.*\b(hour|day|week)\b.*$/i, "$1").toLowerCase()))];
+    const amts = [...t.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[1].replace(/,/g, ""))).filter((n) => n > 0);
+    if (units.length === 1 && amts.length) pay = `paid ${amts.length > 1 || /up to/i.test(t) ? "up to " : ""}${money(Math.max(...amts))}/${units[0]}`;
+    else if (!amts.length && /^\s*unpaid\b/i.test(t)) pay = "unpaid";
+  }
+  const loc = String(c.location || "").trim();
+  const remote = /\b(remote|self[- ]?tape|anywhere)\b/i.test(loc);
+  let head = "Now casting" + (c.type ? `: ${c.type}` : "");
+  if (loc) head += remote ? (c.type ? ", remote" : ": remote") : ` in ${loc}`;
+  const bits = [head];
+  if (pay) bits.push(pay);
+  const n = (roles || []).length;
+  if (n) bits.push(`${n} role${n === 1 ? "" : "s"}`);
+  const story = String(c.tagline || c.synopsis || "").replace(/\s+/g, " ").trim();
+  if (bits.length === 1 && !c.type && !loc) return truncate(fallback, 200);
+  return truncate(bits.join(" · ") + "." + (story ? " " + story : ""), 200);
+}
+
+function injectMeta(html, c, slug, roles) {
   const title = `${c.title}${c.type ? ` (${c.type})` : ""} — Now Casting on CastSlate`;
   const descSource =
     c.tagline ||
@@ -281,6 +313,7 @@ function injectMeta(html, c, slug) {
 
   const T = escapeAttr(title);
   const D = escapeAttr(desc);
+  const SD = escapeAttr(searchDescription(c, roles, desc));
   const IMG = escapeAttr(image);
   const URL = escapeAttr(pageUrl);
   const ALT = escapeAttr(`${c.title} — casting on CastSlate`);
@@ -289,7 +322,7 @@ function injectMeta(html, c, slug) {
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${T}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-      `<meta name="description" content="${D}"/>`
+      `<meta name="description" content="${SD}"/>`
     )
     .replace(
       /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
@@ -370,7 +403,8 @@ module.exports = async (req, res) => {
     if (slug) {
       const casting = await fetchCasting(slug);
       if (casting) {
-        finalHtml = injectMeta(html, casting, slug);
+        const roles = await fetchRoles(casting.id);
+        finalHtml = injectMeta(html, casting, slug, roles);
         // Expired castings (2026-10-02): the page still opens for old links, but
         // Google is asked not to show it in search, and it gets no job listing.
         // Status often stays "open" after the date passes, so check the dates.
@@ -380,7 +414,6 @@ module.exports = async (req, res) => {
         if (expired) {
           finalHtml = finalHtml.replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, '<meta name="robots" content="noindex, follow"/>');
         }
-        const roles = await fetchRoles(casting.id);
         const block = buildSeoBlock(casting, roles, slug);
         const job = expired ? "" : jobPostingLd(casting, roles, slug);
         if (job) finalHtml = finalHtml.replace("</head>", `  ${job}\n</head>`);
