@@ -55934,6 +55934,9 @@ const ACG = (()=>{
     // Round 12: nothing on the card opens on "A"/"An".
     if(R12_A_OPEN.test(String(item.tagline||"")))out.push("tagline opens on A/An");
     if(R12_A_OPEN.test(String(item.synopsis||"")))out.push("summary opens on A/An");
+    // Owner 2026-12-07: no "This is / It's / The story follows" openings either, and the
+    // logline and summary never open with the same two words.
+    {const OPEN_BAN=/^\s*(This is|It's|It is|The story follows|This story)\b/i;const tg=String(item.tagline||""),sy=String(item.synopsis||"");if(OPEN_BAN.test(tg))out.push("tagline opens on a stock frame");if(OPEN_BAN.test(sy))out.push("summary opens on a stock frame");const w2=x=>x.trim().split(/\s+/).slice(0,2).join(" ").toLowerCase().replace(/[^a-z0-9 ]/g,"");if(tg&&sy&&w2(tg)&&w2(tg)===w2(sy))out.push("logline and summary open the same way");}
     // Owner 2026-12-07: the summary and logline never name the project title anywhere
     // ("'Ring Day' is a drama feature…", "Casting 'Old Pickup,' a…").
     {const tb2=String(item.title||"").replace(/^['‘"“]|['’"”].*$/g,"").replace(/,.*$/,"").trim();if(tb2.length>=2&&!/^untitled\b/i.test(tb2)){const esc=tb2.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const qre=new RegExp("['‘\"“]"+esc+",?['’\"”]","i");const capre=new RegExp("(^|[.:!?]\\s+|\\b(for|on|in|casting|making|recording|shooting)\\s+)"+esc+"(,|\\s+(is|was|follows|tells|centers))","i");["synopsis","tagline"].forEach(k=>{const v=String(item[k]||"");if(qre.test(v)||capre.test(v))out.push((k==="synopsis"?"summary":"logline")+" names the title");});}}
