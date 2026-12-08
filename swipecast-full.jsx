@@ -33796,7 +33796,7 @@ const HOME_SHOW_JOURNEY=false;
 // three people are real, owner confirmed). One centred lead quote, two below, no photos,
 // one calm fade-up the first time it scrolls into view (prcReveal).
 const HOME_TM_CSS=`
-.hm-b{width:100%;max-width:1000px;margin:0 auto;padding:84px 20px 40px;box-sizing:border-box;text-align:center;}
+.hm-b{width:100%;max-width:1000px;margin:0 auto;padding:44px 20px 40px;box-sizing:border-box;text-align:center;}
 .hm-b .hm-lab{font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#33826A;margin:0 0 30px;}
 .hm-b .hm-mark{font-family:'Fraunces',Georgia,serif;font-size:84px;line-height:.5;color:#33826A;height:34px;margin-bottom:10px;}
 .hm-b blockquote{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:400;color:#1A1A2E;text-wrap:pretty;}
@@ -33814,7 +33814,7 @@ const HOME_TM_CSS=`
 .hm-b.prc-rvh>*:nth-child(3){transition-delay:.12s;}.hm-b.prc-rvh>*:nth-child(4){transition-delay:.3s;}
 .hm-b.prc-rvh.is-in>*{opacity:1;transform:none;}
 @media(max-width:900px){.hm-b .hm-lead blockquote{font-size:29px;}}
-@media(max-width:600px){.hm-b{padding:56px 20px 30px;}.hm-b .hm-lead blockquote{font-size:23px;}.hm-b .hm-pair{grid-template-columns:1fr;gap:28px;margin-top:44px;}.hm-b .hm-mark{font-size:64px;height:26px;}}
+@media(max-width:600px){.hm-b{padding:32px 20px 30px;}.hm-b .hm-lead blockquote{font-size:23px;}.hm-b .hm-pair{grid-template-columns:1fr;gap:28px;margin-top:44px;}.hm-b .hm-mark{font-size:64px;height:26px;}}
 @media(prefers-reduced-motion:reduce){.hm-b.prc-rvh>*{opacity:1;transform:none;transition:none;}}
 `;
 function HomeTestimonials({L}){
