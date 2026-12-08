@@ -55110,7 +55110,9 @@ const ACG = (()=>{
     const {kind,type,fam,roles,seed,persona,title}=c;
     let len=v5Pick(R8_LEN_MIX,v5Counts(h,res,"r8len",R8_LEN_MIX),["one","mid","long"]);
     const noun=v5Noun(type);
-    const bare=title.bare||"";
+    // Owner 2026-12-07: the summary NEVER names the project title (it sits right
+    // above the story). With bare empty every shape takes its no-title wording.
+    const bare="";
     const T=bare?`'${bare},'`:"";
     const who=r8WhoPhrase(roles,type,fam,kind);
     const stage=fam==="stage",audio=fam==="audio"||fam==="anim";
@@ -55932,6 +55934,9 @@ const ACG = (()=>{
     // Round 12: nothing on the card opens on "A"/"An".
     if(R12_A_OPEN.test(String(item.tagline||"")))out.push("tagline opens on A/An");
     if(R12_A_OPEN.test(String(item.synopsis||"")))out.push("summary opens on A/An");
+    // Owner 2026-12-07: the summary and logline never name the project title anywhere
+    // ("'Ring Day' is a drama feature…", "Casting 'Old Pickup,' a…").
+    {const tb2=String(item.title||"").replace(/^['‘"“]|['’"”].*$/g,"").replace(/,.*$/,"").trim();if(tb2.length>=2&&!/^untitled\b/i.test(tb2)){const esc=tb2.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const qre=new RegExp("['‘\"“]"+esc+",?['’\"”]","i");const capre=new RegExp("(^|[.:!?]\\s+|\\b(for|on|in|casting|making|recording|shooting)\\s+)"+esc+"(,|\\s+(is|was|follows|tells|centers))","i");["synopsis","tagline"].forEach(k=>{const v=String(item[k]||"");if(qre.test(v)||capre.test(v))out.push((k==="synopsis"?"summary":"logline")+" names the title");});}}
     // Owner 2026-12-07: a summary never opens on the project's own title.
     {const sy=String(item.synopsis||"").trim(),tb=String(item.title||"").replace(/^['‘"“]|['’"”].*$/g,"").replace(/,.*$/,"").trim();if(/^['‘"“][^'’"”]{2,80}['’"”],?\s+(is|was|are|follows|tells)\b/.test(sy)||(tb.length>=4&&!/^untitled\b/i.test(tb)&&sy.toLowerCase().replace(/^['‘"“]/,"").startsWith(tb.toLowerCase())))out.push("summary opens on the title");}
     // 7. Summary grammar: a participle phrase used as a subject.
