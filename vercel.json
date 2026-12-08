@@ -63,7 +63,11 @@
         },
         {
             "source": "/blog",
-            "destination": "/blog.html"
+            "destination": "/api/blog"
+        },
+        {
+            "source": "/blog/:slug",
+            "destination": "/api/blog?slug=:slug"
         },
         {
             "source": "/careers",
@@ -164,6 +168,9 @@
         },
         "api/landing.js": {
             "includeFiles": "index.html"
+        },
+        "api/blog.js": {
+            "includeFiles": "{blog,index}.html"
         },
         "api/casting-card.js": {
             "includeFiles": "api/{_fonts,_vendor}/**"

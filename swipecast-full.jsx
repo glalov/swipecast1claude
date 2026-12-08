@@ -13105,29 +13105,42 @@ function BlogPage({onNavigate}){
   // (status='published', sort_at desc); bundled BLOG_POSTS/BLOG_CONTENT are the fallback.
   const bundled=React.useMemo(()=>[...BLOG_POSTS].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p=>({id:p.id,title:p.title,category:p.category,excerpt:p.excerpt,body:BLOG_CONTENT[p.id]||p.excerpt,read_time:p.readTime,published_at:new Date(p.date+" 12:00 UTC").toISOString()})),[]);
   const [posts,setPosts]=useState(bundled);
-  const [viewing,setViewing]=useState(null);
+  // Every post has its own address /blog/<slug> since 2026-12-08 (api/blog.js serves it to Google).
+  const slugFromUrl=()=>{const m=window.location.pathname.match(/^\/blog\/([a-z0-9-]+)\/?$/);return m?m[1]:null;};
+  const [viewing,setViewing]=useState(()=>slugFromUrl());
+  const [loaded,setLoaded]=useState(false);
   const [tab,setTab]=useState("All");
   const [shown,setShown]=useState(9);
   useEffect(()=>{
     let dead=false,tries=0;
     const load=async()=>{
-      if(!window.sb){if(tries++<10)setTimeout(load,400);return;}
-      const{data,error}=await window.sb.from("blog_posts").select("id,title,category,excerpt,body,read_time,source,published_at").eq("status","published").order("sort_at",{ascending:false});
+      if(!window.sb){if(tries++<10)setTimeout(load,400);else if(!dead)setLoaded(true);return;}
+      const{data,error}=await window.sb.from("blog_posts").select("id,slug,title,category,excerpt,body,read_time,source,published_at").eq("status","published").order("sort_at",{ascending:false});
       if(!dead&&!error&&data&&data.length)setPosts(data);
+      if(!dead)setLoaded(true);
     };
     load();
-    return()=>{dead=true;};
+    const sync=()=>{const k=slugFromUrl();setViewing(k);if(!k&&/^\/blog\/?$/.test(window.location.pathname)){try{setPageSEO("blog");}catch(e){}}};
+    window.addEventListener("popstate",sync);window.addEventListener("cs-route",sync);
+    return()=>{dead=true;window.removeEventListener("popstate",sync);window.removeEventListener("cs-route",sync);};
   },[]);
   const LINES={"Industry":"For casting directors","Talent Tips":"For actors","News":"From CastSlate","Company":"From the team","Success Stories":"Actor stories"};
   const TONE={"Industry":"#1A1A2E","Talent Tips":"#33826A","News":"#B8893A","Company":"#7A5C45","Success Stories":"#2D5F86"};
   const TABS={"All":()=>true,"For actors":p=>p.category==="Talent Tips"||p.category==="Success Stories","For casting directors":p=>p.category==="Industry","CastSlate news":p=>p.category==="News"||p.category==="Company"};
   // Real published dates on every post (owner 2026-12-07). Never fake or backdate them.
   const dateOf=p=>{if(!p||!p.published_at)return "";try{return new Date(p.published_at).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}catch(e){return "";}};
-  const open=id=>{setViewing(id);try{window.scrollTo(0,0);}catch(e){}};
+  const keyOf=p=>p.slug||p.id;
+  const open=p=>{const k=keyOf(p);setViewing(k);try{if(p.slug)window.history.pushState({swipecast:true,page:"blog",blogSlug:p.slug},"","/blog/"+p.slug);window.scrollTo(0,0);}catch(e){}};
+  const backToList=()=>{setViewing(null);try{if(/^\/blog\/./.test(window.location.pathname))window.history.pushState({swipecast:true,page:"blog"},"","/blog");setPageSEO("blog");window.scrollTo(0,0);}catch(e){}};
+  const cur=viewing?(posts.find(b=>b.slug===viewing||b.id===viewing)||bundled.find(b=>b.id===viewing)):null;
+  useEffect(()=>{if(cur&&cur.slug)setPageSEO("blog",{title:cur.title,slug:cur.slug,desc:cur.excerpt});},[cur&&cur.slug]);
+  // Unknown address once the real list has loaded: go back to the list.
+  useEffect(()=>{if(viewing&&loaded&&!cur){setViewing(null);try{window.history.replaceState({swipecast:true,page:"blog"},"","/blog");setPageSEO("blog");}catch(e){}}},[viewing,loaded,!!cur]);
+  if(viewing&&!cur&&!loaded)return(<div className="page bjx"><article className="bjx-art" style={{minHeight:"60vh"}}/></div>);
   if(viewing){
-    const p=posts.find(b=>b.id===viewing)||bundled.find(b=>b.id===viewing);
+    const p=cur;
     if(p)return(<div className="page bjx"><article className="bjx-art">
-      <button className="bjx-back" onClick={()=>{setViewing(null);try{window.scrollTo(0,0);}catch(e){}}}>← All stories</button>
+      <button className="bjx-back" onClick={backToList}>← All stories</button>
       <span className="bjx-lbl" style={{color:TONE[p.category]||"#33826A"}}>{p.category}</span>
       <h1>{p.title}</h1>
       <p className="bjx-dek">{p.excerpt}</p>
@@ -13140,7 +13153,7 @@ function BlogPage({onNavigate}){
   const feat=posts.find(p=>p.id===1)||posts[0];
   const items=posts.filter(p=>p.id!==(feat&&feat.id)&&TABS[tab](p));
   return(<><LegalHero kind="blog"/><div className="page bjx">
-    {feat&&<article className="bjx-feat bjx-in" onClick={()=>open(feat.id)}>
+    {feat&&<article className="bjx-feat bjx-in" onClick={()=>open(feat)}>
       <div className="bjx-cv"><span className="bjx-tag">{LINES[feat.category]||feat.category}</span><span className="bjx-rt">{feat.read_time} read</span>
         <div className="bjx-tiles" aria-hidden="true">{Array.from({length:15},(_,i)=><i key={i} className={i===7?"on":""}/>)}</div>
         <div className="bjx-cat">{feat.category}</div></div>
@@ -13148,7 +13161,7 @@ function BlogPage({onNavigate}){
         <span className="bjx-meta">{dateOf(feat)?dateOf(feat)+" · ":""}{feat.read_time} read</span><span className="bjx-read">Read the story <Tri/></span></div>
     </article>}
     <div className="bjx-bar"><h3>Latest stories</h3><div className="bjx-tabs" role="tablist">{Object.keys(TABS).map(t=><button key={t} role="tab" aria-selected={t===tab} className={t===tab?"on":""} onClick={()=>{setTab(t);setShown(9);}}>{t}</button>)}</div></div>
-    <div className="bjx-grid">{items.slice(0,shown).map(p=><article key={p.id} className="bjx-card bjx-in" style={{"--tc":TONE[p.category]||"#33826A"}} onClick={()=>open(p.id)}>
+    <div className="bjx-grid">{items.slice(0,shown).map(p=><article key={p.id} className="bjx-card bjx-in" style={{"--tc":TONE[p.category]||"#33826A"}} onClick={()=>open(p)}>
       <div className="bjx-lc"><span className="bjx-lt">{LINES[p.category]||p.category}</span><span className="bjx-rt2">{p.read_time} read</span></div>
       <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p>{dateOf(p)&&<div className="bjx-date">{dateOf(p)}</div>}</div></article>)}</div>
     {items.length>shown&&<button className="bjx-more" onClick={()=>setShown(n=>n+9)}>Show more stories</button>}
@@ -66979,6 +66992,8 @@ function setPageSEO(page,opts){
   if(page==="casting-detail"&&!opts?.title)return;
   // Same for a search landing page (/casting-calls/<key>): api/landing.js set its head.
   if(page==="search"&&!opts&&urlToLandingKey())return;
+  // Blog post (/blog/<slug>, 2026-12-08): api/blog.js wrote its head; BlogPage passes opts once loaded.
+  if(page==="blog"&&!opts&&/^\/blog\/./.test(window.location.pathname))return;
   const seo=PAGE_SEO[page];
   let title=seo?seo.title:"CastSlate";
   let desc=seo?seo.desc:"CastSlate is a modern casting platform where actors get seen, submit to roles, and casting teams review talent one profile at a time.";
@@ -66994,6 +67009,10 @@ function setPageSEO(page,opts){
     title=opts.name;
     desc=`View ${opts.name}'s actor profile on CastSlate.`;
     url=`https://www.castslate.com/talent/${encodeURIComponent(opts.slug||"")}`;
+  }else if(page==="blog"&&opts?.title&&opts?.slug){
+    title=opts.title+" | CastSlate Blog";
+    desc=String(opts.desc||opts.title).replace(/\s+/g," ").trim().slice(0,200);
+    url=`https://www.castslate.com/blog/${encodeURIComponent(opts.slug)}`;
   }else if(page==="news-article"&&opts?.title){
     title=opts.title;
     desc=`${opts.title} — industry news summarized by CastSlate Staff.`;
@@ -67027,6 +67046,7 @@ function urlToPage(){
   if(/^\/phone-upload\/[a-f0-9]{64}$/.test(path))return"phone-upload";
   if(path==="/phone-upload-test")return"phone-upload-test";
   if(/^\/news\//.test(path))return"news-article";
+  if(/^\/blog\/[a-z0-9-]+\/?$/.test(path))return"blog";
   return PATH_PAGE[path]||"home";
 }
 function urlToCastingSlug(){
@@ -67854,6 +67874,7 @@ function App(){
     else if(p==="casting-gate"&&opts.slug){url=`/casting/${encodeURIComponent(opts.slug)}`;st.castingSlug=opts.slug;}
     else if(p==="casting-gate"){url="/browse-castings";}  // fallback: no slug known
     window.history.pushState(st,"",url);
+    try{window.dispatchEvent(new Event("cs-route"));}catch(_){}
   }catch(e){}};
   const navigate=useCallback((p,opts={})=>{
     window.scrollTo(0,0);

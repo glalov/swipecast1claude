@@ -176,6 +176,18 @@ module.exports = async (req, res) => {
     );
   }
 
+  // Every published blog post has its own page since 2026-12-08 (api/blog.js).
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?status=eq.published&slug=not.is.null&select=slug,updated_at,published_at,sort_at&order=sort_at.desc&limit=1000`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    });
+    const posts = r.ok ? await r.json() : [];
+    for (const p of Array.isArray(posts) ? posts : []) {
+      if (!/^[a-z0-9-]+$/.test(String(p.slug || ""))) continue;
+      entries.push(urlEntry({ loc: `/blog/${p.slug}`, lastmod: toLastmod(p.updated_at || p.published_at || p.sort_at), changefreq: "monthly", priority: "0.6" }));
+    }
+  } catch (_) { /* blog posts are optional in the sitemap */ }
+
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
