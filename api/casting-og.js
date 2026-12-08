@@ -128,6 +128,57 @@ function breadcrumbLd(c, slug) {
 // visually-hidden block NEXT TO #root. It must never go INSIDE #root: the intro
 // curtain and the boot watchdog treat any child of #root as "React mounted".
 // The app removes #cs-seo as soon as it mounts, so visitors never see it.
+// Search-phrase title (owner 2026-12-08, after the Backstage research): people search
+// "<type> casting call in <city>", so the title leads with that. KEEP IN SYNC with
+// castingSeoTitle() in swipecast-full.jsx. Max ~70 characters, shortest form last.
+function castingCity(c) {
+  const loc = String(c.location || "").replace(/\s+/g, " ").trim();
+  if (!loc || /\b(remote|self[- ]?tape|anywhere|online|worldwide)\b/i.test(loc)) return "";
+  if (LANDING && LANDING.matches && LANDING.matches(c, "new-york")) return "New York";
+  if (/los angeles|hollywood|\bL\.?A\.?\b/i.test(loc)) return "Los Angeles";
+  return loc.split(",")[0].trim().replace(/\b([a-z])/g, (ch) => ch.toUpperCase());
+}
+function shortType(type) {
+  const t = String(type || "").trim();
+  if (!t) return "";
+  if (t.length <= 16) return t;
+  if (/theat(er|re)|broadway|stage|musical/i.test(t)) return "Theater";
+  if (/student/i.test(t)) return "Student Film";
+  if (/short/i.test(t)) return "Short Film";
+  if (/commercial|branded|print/i.test(t)) return "Commercial";
+  if (/\btv\b|series|pilot|streaming|television/i.test(t)) return "TV";
+  if (/film|feature/i.test(t)) return "Film";
+  return "";
+}
+function castingSeoTitle(c) {
+  const name = `'${String(c.title || "Casting").trim()}'`;
+  const type = shortType(c.type);
+  const remote = /\b(remote|self[- ]?tape|anywhere|online|worldwide)\b/i.test(String(c.location || ""));
+  const city = castingCity(c);
+  const where = city ? ` in ${city}` : remote ? " (Remote)" : "";
+  const tail = " | CastSlate";
+  const tries = [
+    `${name} ${type ? type + " " : ""}Casting Call${where}`,
+    `${name} Casting Call${where}`,
+    `${name} ${type ? type + " " : ""}Casting Call`,
+    `${name} Casting Call`,
+  ];
+  for (const t of tries) if ((t + tail).length <= 70) return t + tail;
+  return tries[3] + tail;
+}
+
+// Related + popular search links (like Backstage's "Related Searches"): the landing
+// pages this casting belongs to first, then the rest.
+function searchLinks(c) {
+  if (!LANDING || !LANDING.PAGES) return "";
+  const keys = Object.keys(LANDING.PAGES);
+  const rel = keys.filter((k) => { try { return LANDING.matches(c, k); } catch (_) { return false; } });
+  const pop = keys.filter((k) => !rel.includes(k));
+  const li = (k) => `<li><a href="${ORIGIN}/casting-calls/${k}">${escapeText(LANDING.PAGES[k].label)}</a></li>`;
+  return (rel.length ? `<h2>Related searches</h2><ul>${rel.map(li).join("")}</ul>` : "") +
+    `<h2>Popular searches</h2><ul>${pop.map(li).join("")}<li><a href="${ORIGIN}/browse-castings">All casting calls</a></li></ul>`;
+}
+
 function buildSeoBlock(c, roles, slug) {
   const e = escapeText;
   const facts = [
@@ -155,6 +206,7 @@ ${c.tagline ? `<p>${e(c.tagline)}</p>` : ""}
 ${c.synopsis ? `<h2>About the project</h2><p>${e(truncate(c.synopsis, 1500))}</p>` : ""}
 ${roleItems ? `<h2>Roles</h2><ul>${roleItems}</ul>` : ""}
 <p><a href="${ORIGIN}/casting/${encodeURIComponent(slug)}">Apply free on CastSlate</a> · <a href="${ORIGIN}/browse-castings">Browse more casting calls</a></p>
+${searchLinks(c)}
 </article>
 </div>`;
 }
@@ -300,7 +352,7 @@ function searchDescription(c, roles, fallback) {
 }
 
 function injectMeta(html, c, slug, roles) {
-  const title = `${c.title}${c.type ? ` (${c.type})` : ""} — Now Casting on CastSlate`;
+  const title = castingSeoTitle(c);
   const descSource =
     c.tagline ||
     c.synopsis ||

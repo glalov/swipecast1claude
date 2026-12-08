@@ -6374,6 +6374,12 @@ a.site-footer-link{text-decoration:none;}
 .nyc-guide-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:var(--teal-dk);text-decoration:none;}
 .nyc-guide-link:hover{text-decoration:underline;text-underline-offset:3px;}
 .nyc-crosslink{margin:36px 0 0;font-size:14px;color:var(--t2);text-align:center;}
+.srch-links{max-width:880px;margin:40px auto 28px;padding:22px 0 0;border-top:1px solid var(--bd,rgba(0,0,0,.09));display:flex;flex-direction:column;gap:16px;min-width:0;}
+.srch-links-g{min-width:0;}
+.srch-links-h{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.srch-links-row{display:flex;flex-wrap:wrap;gap:6px 18px;min-width:0;}
+.srch-links-row a{font-size:14px;color:var(--t1);text-decoration:underline;text-decoration-color:rgba(0,0,0,.18);text-underline-offset:3px;transition:text-decoration-color .2s ease,color .2s ease;}
+.srch-links-row a:hover{color:#276551;text-decoration-color:currentColor;}
 .nyc-crosslink a{color:var(--teal);font-weight:700;text-decoration:none;margin-left:4px;}
 .nyc-crosslink a:hover{text-decoration:underline;text-underline-offset:3px;}
 /* Drama Book Shop tip (owner, 2026-11-18, demo layout 4 "Editorial"): Browse page 1 only, under the
@@ -19284,6 +19290,7 @@ Free submission used
         </div>
       </section>}
 
+    {!inSheet&&<SearchLinks casting={casting} onNavigate={onNavigate}/>}
     {!inSheet&&<div style={{textAlign:"center",marginBottom:32}}>
       <button className="btn-s btn-sm" onClick={onBack}>{backLabel}</button>
     </div>}
@@ -22219,6 +22226,41 @@ function canonCastingCity(loc){
   return l.split(",")[0].trim().replace(/\b([a-z])/g,ch=>ch.toUpperCase());
 }
 
+// Search-phrase casting title (owner 2026-12-08). KEEP IN SYNC with castingSeoTitle()
+// in api/casting-og.js, which serves the same title to Google.
+function castingSeoTitle(c){
+  const loc=String(c?.location||""),remote=/\b(remote|self[- ]?tape|anywhere|online|worldwide)\b/i.test(loc);
+  const city=remote?"":canonCastingCity(loc);
+  const t=String(c?.type||"").trim();
+  const type=!t?"":t.length<=16?t:/theat(er|re)|broadway|stage|musical/i.test(t)?"Theater":/student/i.test(t)?"Student Film":/short/i.test(t)?"Short Film":/commercial|branded|print/i.test(t)?"Commercial":/\btv\b|series|pilot|streaming|television/i.test(t)?"TV":/film|feature/i.test(t)?"Film":"";
+  const name="'"+String(c?.title||"Casting").trim()+"'",where=city?" in "+city:remote?" (Remote)":"",tail=" | CastSlate";
+  const tries=[name+" "+(type?type+" ":"")+"Casting Call"+where,name+" Casting Call"+where,name+" "+(type?type+" ":"")+"Casting Call",name+" Casting Call"];
+  for(const x of tries)if((x+tail).length<=70)return x+tail;
+  return tries[3]+tail;
+}
+function openLanding(key,onNavigate){
+  if(key==="new-york")return openNycLanding(onNavigate);
+  if(typeof onNavigate==="function")onNavigate("search");
+  try{
+    window.history.replaceState(window.history.state,"","/casting-calls/"+key);
+    if(LANDING_PAGES[key])document.title=LANDING_PAGES[key].title;
+    window.dispatchEvent(new Event("cs:landing"));
+    window.scrollTo(0,0);
+  }catch(_){}
+}
+// "Related searches" + "Popular searches" (owner 2026-12-08, Backstage-style): real links
+// between castings and the casting-call pages so people and Google can move between them.
+function SearchLinks({casting,landingKey,onNavigate}){
+  const keys=Object.keys(LANDING_PAGES).filter(k=>k!==landingKey);
+  const rel=casting?keys.filter(k=>{try{return landingMatches(casting,k);}catch(_){return false;}}):[];
+  const pop=keys.filter(k=>!rel.includes(k));
+  const A=k=><a key={k} href={"/casting-calls/"+k} onClick={e=>{e.preventDefault();openLanding(k,onNavigate);}}>{LANDING_PAGES[k].label}</a>;
+  return(<nav className="srch-links" aria-label="Related searches">
+    {rel.length>0&&<div className="srch-links-g"><div className="srch-links-h"><Lx en="Related searches" es="Búsquedas relacionadas"/></div><div className="srch-links-row">{rel.map(A)}</div></div>}
+    <div className="srch-links-g"><div className="srch-links-h">{landingKey?<Lx en="Related searches" es="Búsquedas relacionadas"/>:<Lx en="Popular searches" es="Búsquedas populares"/>}</div><div className="srch-links-row">{pop.map(A)}<a href="/browse-castings" onClick={e=>{e.preventDefault();onNavigate&&onNavigate("search");}}><Lx en="All casting calls" es="Todas las convocatorias"/></a></div></div>
+  </nav>);
+}
+
 // Search landing pages (2026-09-30): /casting-calls/<key> opens Browse Castings
 // pre-filtered, with the section label swapped for the page's name. The server
 // side (api/landing.js) serves the same title/description/canonical and a
@@ -23355,6 +23397,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     </>
     {landingKey==="new-york"&&<NycGuide isLoggedIn={isLoggedIn} onNavigate={onNavigate}/>}
     {landingKey==="student-films"&&!isLoggedIn&&<StudentFilmGuide isLoggedIn={isLoggedIn} onNavigate={onNavigate}/>}
+    {landingKey&&LANDING_PAGES[landingKey]&&<SearchLinks landingKey={landingKey} onNavigate={(p,o)=>{setPg(1);onNavigate&&onNavigate(p,o);}}/>}
     {!landingKey&&<p className="nyc-crosslink"><Lx en="Looking for work in New York? " es="¿Buscas trabajo en Nueva York? "/><a href="/casting-calls/new-york" onClick={e=>{e.preventDefault();setPg(1);openNycLanding(onNavigate);}}><Lx en="Casting calls in NYC" es="Convocatorias en NYC"/> <Tri/></a></p>}
     {applyTo&&<div className="modal-overlay" onClick={()=>setApplyTo(null)}><div className="modal" onClick={e=>e.stopPropagation()}><h2>{t('search.submitForRole')}</h2><div style={{background:"var(--s2)",borderRadius:10,padding:16,marginBottom:20}}><h4 style={{fontSize:14,fontWeight:700}}>{applyTo.title}</h4><p style={{color:"var(--t2)",fontSize:12,marginTop:2}}>{applyTo.prod} · {applyTo.location}</p></div><div className="form-group"><label className="label">{t('search.coverNote')}</label><textarea className="textarea" placeholder={t('search.coverNotePlaceholder')}></textarea></div><div className="form-group"><label className="label">{t('search.whichHeadshot')}</label><div style={{display:"flex",gap:10,marginTop:8}}><div style={{width:70,height:90,borderRadius:8,background:"var(--s3)",border:"2px solid var(--acc)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"var(--t2)",textAlign:"center",padding:4}}>{t('search.primary')}</div><div style={{width:70,height:90,borderRadius:8,background:"var(--s3)",border:"1px solid var(--bdr)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"var(--t3)",textAlign:"center",padding:4,cursor:"pointer"}}>{t('search.addPhoto')}</div></div></div><div style={{display:"flex",gap:12,marginTop:24}}><button className="btn-p" style={{flex:1}} onClick={()=>{setApplied(p=>new Set([...p,applyTo.id]));setApplyTo(null);}}>{t('search.submitApp')}</button><button className="btn-s" onClick={()=>setApplyTo(null)}>{t('cancel')}</button></div></div></div>}
     <div className="page-foot-gap" aria-hidden="true"/>
@@ -67028,7 +67071,7 @@ function setPageSEO(page,opts){
   if((page==="talent-public"||page==="news-article")&&!PAGE_PATH[page]){try{url="https://www.castslate.com"+window.location.pathname;}catch(_){}}
 
   if(page==="casting-detail"&&opts?.title){
-    title=opts.title;
+    title=castingSeoTitle(opts);
     desc=`Apply to ${opts.title} on CastSlate. ${opts.prod?`Produced by ${opts.prod}. `:""}${opts.type?`${opts.type} casting call. `:""}Submit your actor profile.`;
     url=`https://www.castslate.com/casting/${encodeURIComponent(opts.slug||"")}`;
   }else if(page==="talent-public"&&opts?.name){
@@ -67974,7 +68017,7 @@ function App(){
     setViewingCasting(full);
     window.scrollTo(0,0);
     setPage("casting-detail");
-    setPageSEO("casting-detail",{title:full.title,prod:full.prod,type:full.type,slug:castingSlug});
+    setPageSEO("casting-detail",{title:full.title,prod:full.prod,type:full.type,location:full.location,slug:castingSlug});
     pushHist("casting-detail",{slug:castingSlug});
   };
   const clearPendingApply=useCallback(()=>setPendingApply(null),[]);
