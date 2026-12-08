@@ -188,6 +188,21 @@
     },
     "headers": [
         {
+            "source": "/talent/:path*",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "www.castslate.com"
+                }
+            ],
+            "headers": [
+                {
+                    "key": "X-Robots-Tag",
+                    "value": "noindex, follow"
+                }
+            ]
+        },
+        {
             "source": "/sitemap.xml",
             "headers": [
                 {

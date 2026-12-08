@@ -67109,6 +67109,14 @@ function setPageSEO(page,opts){
     if(twd)twd.setAttribute("content",desc);
     let canon=document.querySelector('link[rel="canonical"]');
     if(canon)canon.setAttribute("href",url);
+    // Actor profiles stay out of Google (owner 2026-12-08); vercel.json also sends
+    // X-Robots-Tag: noindex for /talent/*. Member custom domains are not affected.
+    const rb=document.querySelector('meta[name="robots"]');
+    if(rb){
+      if(!rb.dataset.orig)rb.dataset.orig=rb.getAttribute("content")||"index, follow";
+      const onCs=/(^|\.)castslate\.com$/.test(window.location.hostname);
+      rb.setAttribute("content",page==="talent-public"&&onCs?"noindex, follow":rb.dataset.orig);
+    }
   }catch(_){}
 }
 const PATH_PAGE=Object.fromEntries(Object.entries(PAGE_PATH).map(([k,v])=>[v,k]));
