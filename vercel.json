@@ -39,7 +39,11 @@
         },
         {
             "source": "/classes",
-            "destination": "/classes.html"
+            "destination": "/api/lists?kind=classes"
+        },
+        {
+            "source": "/classes/:slug",
+            "destination": "/api/lists?kind=classes&slug=:slug"
         },
         {
             "source": "/actor-toolkit",
@@ -111,11 +115,11 @@
         },
         {
             "source": "/events",
-            "destination": "/events.html"
+            "destination": "/api/lists?kind=events"
         },
         {
             "source": "/news",
-            "destination": "/news.html"
+            "destination": "/api/lists?kind=news"
         },
         {
             "source": "/tapelink",
@@ -168,6 +172,9 @@
         },
         "api/landing.js": {
             "includeFiles": "index.html"
+        },
+        "api/lists.js": {
+            "includeFiles": "{classes,events,news,index}.html"
         },
         "api/blog.js": {
             "includeFiles": "{blog,index}.html"

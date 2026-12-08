@@ -188,6 +188,18 @@ module.exports = async (req, res) => {
     }
   } catch (_) { /* blog posts are optional in the sitemap */ }
 
+  // Class pages (/classes/<slug>, api/lists.js) since 2026-12-08.
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/classes?active=eq.true&is_visible=neq.false&slug=not.is.null&select=slug,updated_at`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    });
+    const rows = r.ok ? await r.json() : [];
+    for (const c of Array.isArray(rows) ? rows : []) {
+      if (!/^[a-z0-9-]+$/.test(String(c.slug || ""))) continue;
+      entries.push(urlEntry({ loc: `/classes/${c.slug}`, lastmod: toLastmod(c.updated_at), changefreq: "weekly", priority: "0.6" }));
+    }
+  } catch (_) { /* class pages are optional in the sitemap */ }
+
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

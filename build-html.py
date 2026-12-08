@@ -1402,9 +1402,41 @@ def _faq_seo():
     return "".join(body), head
 _FAQ_MORE, _FAQ_LD = _faq_seo()
 
+# /resources crawler copy (2026-12-08): every guide chapter in RESOURCE_CONTENT as
+# plain HTML in #cs-seo. Before this Google read ~23 words of a ~3,300-word page.
+# One page on purpose: several chapters share topics with blog posts, so separate
+# chapter URLs would compete with them. Read from the JSX so it never drifts.
+def _res_seo():
+    import re as _re, json as _j, html as _h
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    a = src.find("const RESOURCE_CONTENT={")
+    b = src.find("\n};", a)
+    if a < 0 or b < a:
+        print("  ! RESOURCE_CONTENT not found — /resources built without guide text")
+        return ""
+    e = lambda t: _h.escape(t, quote=False)
+    out = []
+    for m in _re.finditer(r'\n  "((?:[^"\\]|\\.)*)":\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]', src[a:b]):
+        title, body = _j.loads('"' + m.group(1) + '"'), _j.loads('"' + m.group(3) + '"')
+        out.append(f"<h2>{e(title)}</h2>")
+        for para in body.split("\n\n"):
+            para = para.strip()
+            if not para: continue
+            hm = _re.match(r"^\*\*(.+?)\*\*\s*\n?(.*)$", para, _re.S)
+            if hm:
+                out.append(f"<h3>{e(hm.group(1))}</h3>")
+                para = hm.group(2).strip()
+            if para:
+                out.append("<p>" + e(para.replace("**", "")).replace("\n", "<br>") + "</p>")
+    if not out:
+        print("  ! no resource chapters parsed — /resources built without guide text")
+        return ""
+    return "".join(out)
+_RES_MORE = _res_seo()
+
 for filename, path, title, desc in ROUTES:
     canonical = SITE + ("/" if path == "/" else path)
-    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else ("", "")
+    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else ("", "")
     open(filename, "w", encoding="utf-8").write(
         render_page(title, desc, canonical, route_preload_tags(path), *extra))
 

@@ -13557,6 +13557,8 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
   const [err,setErr]=useState("");
   const [filter,setFilter]=useState("all");
   const [viewing,setViewing]=useState(null); // class object
+  // Each class has its own address /classes/<slug> since 2026-12-08 (api/lists.js serves it to Google).
+  const classSlugFromUrl=()=>{const m=window.location.pathname.match(/^\/classes\/([a-z0-9-]+)\/?$/);return m?m[1]:null;};
   const [sessionFilter,setSessionFilter]=useState("all");
   const [weekOffset,setWeekOffset]=useState(0); // weekly-grid pager (0 = current week)
   const [bookingTarget,setBookingTarget]=useState(null); // {cls,slot,date}
@@ -13602,6 +13604,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
         return new Date(a.created_at)-new Date(b.created_at);
       });
       setClasses(cls);_classesCache=cls;
+      {const us=classSlugFromUrl();if(us&&!openClassId){const t0=cls.find(c=>c.slug===us);if(t0)setViewing(t0);else{try{window.history.replaceState({swipecast:true,page:"classes"},"","/classes");}catch(_){}}}}
       // A class opened from the cached list keeps showing that old copy; swap in the fresh row.
       setViewing(v=>v?(cls.find(c=>c.id===v.id)||v):v);
       // Deep-link: open a specific class directly (e.g. from recommendation card)
@@ -13622,6 +13625,27 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     }catch(e){setErr(e.message||"Classes could not load.");}
     finally{setLoading(false);}
   })();},[]);
+
+  // Address follows the open class; Back/Forward and in-app links open the class in the address.
+  useEffect(()=>{
+    try{
+      const cur=classSlugFromUrl();
+      if(viewing&&viewing.slug){
+        if(cur!==viewing.slug)window.history.pushState({swipecast:true,page:"classes",classSlug:viewing.slug},"","/classes/"+viewing.slug);
+        setPageSEO("classes",{title:viewing.title,slug:viewing.slug,instructor:viewing.instructor_name,desc:viewing.short_description});
+      }else if(!viewing&&cur&&classes.length&&classes.some(c=>c.slug===cur)){
+        // closed from the page (Back to classes): leave the class address
+        window.history.pushState({swipecast:true,page:"classes"},"","/classes");setPageSEO("classes");
+      }
+    }catch(_){}
+  },[viewing&&viewing.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{
+    const sync=()=>{const us=classSlugFromUrl();const list=_classesCache||[];
+      if(us){const t0=list.find(c=>c.slug===us);if(t0)setViewing(v=>v&&v.slug===us?v:t0);}
+      else if(/^\/classes\/?$/.test(window.location.pathname)){setViewing(null);try{setPageSEO("classes");}catch(_){}}};
+    window.addEventListener("popstate",sync);window.addEventListener("cs-route",sync);
+    return()=>{window.removeEventListener("popstate",sync);window.removeEventListener("cs-route",sync);};
+  },[]);
 
   // Deep-link watcher: open the target class whenever openClassId arrives AFTER
   // the initial fetch already ran (e.g. landing directly on /classes?class=<id>
@@ -66994,6 +67018,8 @@ function setPageSEO(page,opts){
   if(page==="search"&&!opts&&urlToLandingKey())return;
   // Blog post (/blog/<slug>, 2026-12-08): api/blog.js wrote its head; BlogPage passes opts once loaded.
   if(page==="blog"&&!opts&&/^\/blog\/./.test(window.location.pathname))return;
+  // Class page (/classes/<slug>, 2026-12-08): api/lists.js wrote its head; ClassesPage passes opts.
+  if(page==="classes"&&!opts&&/^\/classes\/./.test(window.location.pathname))return;
   const seo=PAGE_SEO[page];
   let title=seo?seo.title:"CastSlate";
   let desc=seo?seo.desc:"CastSlate is a modern casting platform where actors get seen, submit to roles, and casting teams review talent one profile at a time.";
@@ -67009,6 +67035,10 @@ function setPageSEO(page,opts){
     title=opts.name;
     desc=`View ${opts.name}'s actor profile on CastSlate.`;
     url=`https://www.castslate.com/talent/${encodeURIComponent(opts.slug||"")}`;
+  }else if(page==="classes"&&opts?.title&&opts?.slug){
+    title=opts.title+(opts.instructor?" with "+opts.instructor:"")+" | Acting Classes | CastSlate";
+    desc=String(opts.desc||opts.title).replace(/\s+/g," ").trim().slice(0,200);
+    url=`https://www.castslate.com/classes/${encodeURIComponent(opts.slug)}`;
   }else if(page==="blog"&&opts?.title&&opts?.slug){
     title=opts.title+" | CastSlate Blog";
     desc=String(opts.desc||opts.title).replace(/\s+/g," ").trim().slice(0,200);
@@ -67047,6 +67077,7 @@ function urlToPage(){
   if(path==="/phone-upload-test")return"phone-upload-test";
   if(/^\/news\//.test(path))return"news-article";
   if(/^\/blog\/[a-z0-9-]+\/?$/.test(path))return"blog";
+  if(/^\/classes\/[a-z0-9-]+\/?$/.test(path))return"classes";
   return PATH_PAGE[path]||"home";
 }
 function urlToCastingSlug(){
