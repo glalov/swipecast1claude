@@ -19192,6 +19192,7 @@ Free submission used
 // ═══════════════════════════════════════════
 function CareersPage({onNavigate}){
   const [dept,setDept]=useState("all");
+  const rootRef=useRef(null);
   const JOBS=[
     {title:"Senior Full-Stack Engineer",dept:"Engineering",loc:"New York, NY / Remote",type:"Full-time",desc:"Build the swipe-based review infrastructure powering millions of casting decisions. Strong TypeScript, React, and Node.js experience required."},
     {title:"iOS Engineer",dept:"Engineering",loc:"New York, NY / Remote",type:"Full-time",desc:"Own the CastSlate iOS experience — from gesture-driven review flows to video playback performance. Swift, SwiftUI, and AVFoundation."},
@@ -19226,88 +19227,246 @@ function CareersPage({onNavigate}){
     {icon:"leaf",t:"Wellness credit",d:"$100/mo for gym memberships, therapy, meditation apps, or anything that keeps you well."},
     {icon:"movie",t:"Industry access",d:"Tickets to Tribeca, SXSW, and other industry events. You're building for this world — we want you to live in it."}
   ];
+  const SLATE=[["Production","CastSlate"],["Team","40 members"],["Open roles",String(JOBS.length)],["Locations","3 offices + remote"],["Plans from","$10.75 · one of the most affordable in casting"]];
 
-  return(<div className="page crp"><style>{"@media(max-width:760px){.crp>section{min-width:0;max-width:100%!important;box-sizing:border-box;}.crp .crp-sec{padding-left:20px!important;padding-right:20px!important;padding-top:40px!important;padding-bottom:40px!important;}.crp .crp-hero{padding:36px 20px 8px!important;}.crp .crp-h1{font-size:38px!important;letter-spacing:-1.2px!important;}.crp .crp-lede{font-size:16px!important;margin-bottom:24px!important;}.crp .crp-btns{flex-direction:column;align-items:stretch;gap:10px!important;}.crp .crp-btns button{width:100%;min-height:48px;}.crp .crp-statsec{padding:24px 20px 32px!important;}.crp .crp-stats{grid-template-columns:1fr 1fr!important;gap:12px!important;}.crp .crp-stats>div{padding:18px 10px!important;min-width:0;}.crp .crp-stats .crp-n{font-size:32px!important;}.crp .crp-ben{grid-template-columns:1fr!important;gap:12px!important;}.crp .crp-ben>div{display:grid;grid-template-columns:36px 1fr;column-gap:14px;padding:18px 18px!important;}.crp .crp-ben>div>div{grid-row:span 2;margin:0!important;}.crp .crp-ben h3{margin-bottom:4px!important;}.crp .crp-depts{flex-wrap:nowrap!important;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:0 20px 4px;scrollbar-width:none;}.crp .crp-depts::-webkit-scrollbar{display:none;}.crp .crp-depts button{flex:0 0 auto;white-space:nowrap;}.crp .casting-row{flex-direction:column;align-items:stretch;gap:10px;}.crp .casting-row-right{display:none;}.crp .crp-cta{margin:8px 20px 0!important;padding:30px 22px!important;}.crp .crp-cta h3{font-size:23px!important;}.crp .crp-eeo{padding:32px 20px 56px!important;}}"}</style>
-    <section className="crp-hero" style={{padding:"60px 40px 40px",maxWidth:1000,margin:"0 auto",textAlign:"center"}}>
-      <div className="section-label">Careers</div>
-      <h1 className="crp-h1" style={{fontWeight:800,fontSize:52,lineHeight:1.05,letterSpacing:-2,marginBottom:20,marginTop:8}}>Build the future of casting.</h1>
-      <p className="crp-lede" style={{color:"var(--t2)",fontSize:17,lineHeight:1.6,maxWidth:620,margin:"0 auto 32px"}}>CastSlate is reimagining how film, TV, theater, and commercial projects find their next stars — by building it so every submission gets a real look. Join us and help put fairness back into the audition process.</p>
-      <div className="crp-btns" style={{display:"flex",gap:12,justifyContent:"center"}}>
-        <button className="btn-p" onClick={()=>document.getElementById('open-roles')?.scrollIntoView({behavior:'smooth'})}>See Open Roles</button>
-        <button className="btn-s" onClick={()=>onNavigate("about")}>About CastSlate</button>
+  useEffect(()=>{
+    const root=rootRef.current;if(!root)return;
+    const els=[...root.querySelectorAll(".crv")];
+    if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return;}
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -8% 0px"});
+    els.forEach(e=>io.observe(e));
+    return()=>io.disconnect();
+  },[]);
+  const toRoles=()=>document.getElementById('open-roles')?.scrollIntoView({behavior:'smooth'});
+
+  const CSS=`
+.page.cr2{max-width:none;padding:0;background:var(--bg);}
+.cr2 .crv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;}
+.cr2 .crv.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.cr2 .crv{opacity:1;transform:none;transition:none;}}
+.cr2 .w{max-width:1120px;margin:0 auto;}
+.cr2 .kick{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#33826A;margin:0 0 16px;}
+.cr2 .serif{font-family:'Fraunces',Georgia,serif;font-weight:500;}
+
+/* Hero: film still, title low-left, figure stays clear */
+.cr2-hero{position:relative;height:min(86vh,860px);min-height:560px;overflow:hidden;background:#1A1A2E;color:#fff;}
+.cr2-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;}
+.cr2-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,12,11,.78) 0%,rgba(14,12,11,.42) 38%,rgba(14,12,11,0) 62%),linear-gradient(0deg,rgba(14,12,11,.55) 0%,rgba(14,12,11,0) 45%);}
+.cr2-hero .in-hero{position:absolute;left:0;right:0;bottom:clamp(48px,8vh,88px);z-index:1;padding:0 clamp(20px,5vw,60px);}
+.cr2-hero .kick{color:#E8C27E;}
+.cr2 .cr2-h1{font-family:'Fraunces',Georgia,serif;font-weight:500;color:#fff;font-size:clamp(44px,6.4vw,88px);line-height:.98;letter-spacing:-.03em;margin:0 0 24px;max-width:640px;text-wrap:balance;}
+.cr2-lede{font-size:17.5px;line-height:1.65;color:rgba(255,255,255,.8);max-width:500px;margin:0 0 32px;}
+.cr2-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.cr2 .b{height:48px;padding:0 26px;border-radius:10px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:none;}
+.cr2 .b-ghost{background:rgba(255,255,255,.04);color:#fff;border:1px solid rgba(255,255,255,.45);font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .2s,background .2s;}
+.cr2 .b-ghost:hover{border-color:#fff;background:rgba(255,255,255,.1);}
+
+/* Slate: clapper sticks + chalk fields */
+.cr2-slate{background:#16171F;color:#fff;}
+.cr2-sticks{height:14px;background:repeating-linear-gradient(-55deg,#F4F1EA 0 22px,#16171F 22px 44px);opacity:.92;}
+.cr2-fields{display:grid;grid-template-columns:1fr .8fr .7fr 1fr 1.5fr;padding:0 clamp(20px,5vw,60px);}
+.cr2-f{padding:26px 22px 28px;border-left:1px solid rgba(255,255,255,.12);min-width:0;}
+.cr2-f:first-child{border-left:0;padding-left:0;}
+.cr2-f span{display:block;font-size:10.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:8px;}
+.cr2-f b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:21px;line-height:1.25;color:#fff;letter-spacing:-.2px;}
+
+/* Values: end-credits roll */
+.cr2-sec{padding:clamp(80px,11vw,136px) clamp(20px,5vw,40px) 0;}
+.cr2-credits{text-align:center;max-width:760px;margin:0 auto;}
+.cr2 .cr2-h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(34px,4.2vw,54px);line-height:1.05;letter-spacing:-.025em;color:var(--t1);margin:0;text-wrap:balance;}
+.cr2-sub{color:var(--t2);font-size:16.5px;line-height:1.65;margin:18px auto 0;max-width:480px;}
+.cr2-roll{list-style:none;margin:64px 0 0;padding:0;}
+.cr2-roll li{padding:34px 0;border-top:1px solid var(--bdr);}
+.cr2-roll li:last-child{border-bottom:1px solid var(--bdr);}
+.cr2-roll i{display:block;font-style:normal;font-family:'Fraunces',Georgia,serif;font-size:14px;color:#33826A;margin-bottom:10px;letter-spacing:.5px;}
+.cr2-roll h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em;color:var(--t1);margin:0 0 12px;}
+.cr2-roll p{color:var(--t2);font-size:15.5px;line-height:1.7;margin:0 auto;max-width:540px;}
+
+/* Benefits: navy, two-column ledger */
+.cr2-ben{background:#1A1A2E;color:#fff;margin-top:clamp(80px,11vw,136px);padding:clamp(72px,10vw,120px) clamp(20px,5vw,40px);}
+.cr2-ben .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(36px,7vw,96px);align-items:start;}
+.cr2-ben .kick{color:#E8C27E;}
+.cr2-ben .cr2-h2{color:#fff;}
+.cr2-ben .cr2-sub{color:rgba(255,255,255,.7);margin-left:0;}
+.cr2-ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;}
+.cr2-li{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:16px;padding:24px 0;border-top:1px solid rgba(255,255,255,.14);min-width:0;}
+.cr2-li .ic{color:#E8C27E;padding-top:2px;}
+.cr2-li h3{font-family:'DM Sans',sans-serif;font-weight:700;font-size:15.5px;margin:0 0 6px;color:#fff;}
+.cr2-li p{font-size:14px;line-height:1.6;color:rgba(255,255,255,.66);margin:0;}
+
+/* Open roles: a casting breakdown */
+.cr2-sheet{background:#fff;border:1px solid var(--bdr);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(26,26,46,.03),0 24px 60px -30px rgba(26,26,46,.18);}
+.cr2-sheethead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 32px;background:#F3EFE6;border-bottom:1px solid var(--bdr);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--t2);}
+.cr2-sheethead b{color:#1A1A2E;}
+.cr2-live{display:inline-flex;align-items:center;gap:8px;color:#276551;}
+.cr2-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#33826A;}
+.cr2-tabs{display:flex;gap:26px;padding:0 32px;border-bottom:1px solid var(--bdr);overflow-x:auto;scrollbar-width:none;}
+.cr2-tabs::-webkit-scrollbar{display:none;}
+.cr2-tab{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:18px 0 15px;font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s;}
+.cr2-tab:hover{color:var(--t1);}
+.cr2-tab.on{color:#1A1A2E;border-bottom-color:#1A1A2E;}
+.cr2-tab i{font-style:normal;color:var(--t3);font-weight:500;margin-left:6px;font-size:13px;}
+.cr2-roles{list-style:none;margin:0;padding:0;}
+.cr2-role{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr) auto;gap:36px;align-items:start;padding:30px 32px;border-top:1px solid var(--bdr);cursor:pointer;transition:background .2s;}
+.cr2-role:first-child{border-top:0;}
+.cr2-role:hover{background:#FBF9F4;}
+.cr2-role .rl{font-size:10.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.cr2-role h3{font-family:'DM Sans',sans-serif;font-weight:800;font-size:15.5px;letter-spacing:1.2px;text-transform:uppercase;line-height:1.35;color:#1A1A2E;margin:0 0 10px;}
+.cr2-role .meta{font-size:13.5px;line-height:1.55;color:var(--t2);}
+.cr2-role .meta b{color:#276551;font-weight:700;}
+.cr2-role p{font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.65;color:var(--t1);margin:22px 0 0;}
+.cr2-sub-btn{margin-top:22px;height:40px;padding:0 18px;border-radius:9px;border:1px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s;}
+.cr2-sub-btn .cs-tri{width:8px;height:10px;}
+.cr2-role:hover .cr2-sub-btn{background:#1A1A2E;color:#fff;}
+.cr2-empty{padding:56px 32px;text-align:center;color:var(--t3);}
+.cr2-rolehead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px;}
+.cr2-rolehead .cr2-sub{margin:14px 0 0;}
+
+/* Open call */
+.cr2-call{text-align:center;max-width:720px;margin:0 auto;padding:clamp(80px,11vw,128px) clamp(20px,5vw,40px) 0;}
+.cr2-call p{color:var(--t2);font-size:16.5px;line-height:1.7;margin:18px auto 32px;max-width:540px;}
+.cr2 .b-gold{height:50px;padding:0 28px;border:0;border-radius:10px;background:#E8C27E;color:#1A1A2E;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:9px;cursor:pointer;transition:background .2s;}
+.cr2 .b-gold:hover{background:#DDB46B;}
+.cr2-eeo{padding:clamp(64px,8vw,96px) clamp(20px,5vw,40px) clamp(64px,8vw,88px);}
+.cr2-eeo p{color:var(--t3);font-size:12.5px;line-height:1.75;max-width:720px;margin:0 auto;text-align:center;padding-top:28px;border-top:1px solid var(--bdr);}
+
+@media (max-width:1000px){
+  .cr2-fields{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .cr2-f:nth-child(4){border-left:0;padding-left:0;}
+  .cr2-f:nth-child(n+4){border-top:1px solid rgba(255,255,255,.12);}
+  .cr2-f:nth-child(5){grid-column:span 2;}
+  .cr2-ben .w{grid-template-columns:1fr;}
+  .cr2-role{grid-template-columns:minmax(0,1fr) auto;}
+  .cr2-role .desc{grid-column:1 / -1;grid-row:2;}
+  .cr2-role .desc p{margin-top:0;}
+  .cr2-role .act{grid-column:2;grid-row:1;}
+  .cr2-sub-btn{margin-top:0;}
+}
+@media (max-width:640px){
+  .cr2-hero{height:auto;min-height:0;display:flex;flex-direction:column;}
+  .cr2-hero .ph{position:relative;aspect-ratio:4/3;overflow:hidden;}
+  .cr2-hero:after{display:none;}
+  .cr2-hero .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1A1A2E 0%,rgba(26,26,46,0) 40%);}
+  .cr2-hero img{object-position:center 70%;}
+  .cr2-hero .in-hero{position:relative;bottom:auto;padding:8px 20px 44px;}
+  .cr2 .cr2-h1{font-size:44px;}
+  .cr2-lede{font-size:16px;margin-bottom:26px;}
+  .cr2-btns{flex-direction:column;}
+  .cr2 .b{width:100%;height:50px;}
+  .cr2-fields{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 20px;}
+  .cr2-f,.cr2-f:nth-child(4){padding:20px 0 20px 16px;border-left:1px solid rgba(255,255,255,.12);border-top:1px solid rgba(255,255,255,.12);}
+  .cr2-f:nth-child(odd){border-left:0;padding-left:0;}
+  .cr2-f:first-child,.cr2-f:nth-child(2){border-top:0;}
+  .cr2-f:nth-child(5){grid-column:1 / -1;border-left:0;padding-left:0;}
+  .cr2-f b{font-size:19px;}
+  .cr2-roll{margin-top:44px;}
+  .cr2-roll li{padding:28px 0;}
+  .cr2-ledger{grid-template-columns:1fr;}
+  .cr2-sheethead,.cr2-tabs{padding-left:20px;padding-right:20px;}
+  .cr2-role{padding:26px 20px;gap:16px;}
+  .cr2-role p{font-size:16px;}
+  .cr2 .b-gold{width:100%;justify-content:center;}
+}`;
+
+  return(<div className="page cr2" ref={rootRef}><style>{CSS}</style>
+    <section className="cr2-hero">
+      <div className="ph"><img src="/assets/careers/careers-hero-1200.jpg" srcSet="/assets/careers/careers-hero-1200.jpg 1200w, /assets/careers/careers-hero-1920.jpg 1920w" sizes="100vw" alt="" fetchpriority="high"/></div>
+      <div className="in-hero"><div className="w">
+        <div className="kick">Careers at CastSlate</div>
+        <h1 className="cr2-h1">Build the future of casting.</h1>
+        <p className="cr2-lede">CastSlate is reimagining how film, TV, theater, and commercial projects find their next stars — by building it so every submission gets a real look. Join us and help put fairness back into the audition process.</p>
+        <div className="cr2-btns">
+          <button className="btn-teal b" onClick={toRoles}>See open roles <Tri/></button>
+          <button className="b b-ghost" onClick={()=>onNavigate("about")}>About CastSlate</button>
+        </div>
+      </div></div>
+    </section>
+
+    <section className="cr2-slate" aria-label="CastSlate at a glance">
+      <div className="cr2-sticks"/>
+      <div className="w cr2-fields">
+        {SLATE.map(([k,v])=><div key={k} className="cr2-f"><span>{k}</span><b>{v}</b></div>)}
       </div>
     </section>
 
-    <section className="crp-statsec" style={{maxWidth:1200,margin:"0 auto",padding:"40px 40px 60px"}}>
-      <div className="crp-stats" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:24}}>
-        {[["40","Team members"],["12","Open roles"],["3","Offices + remote"],["$10.75","One of the most affordable plans in casting"]].map(([n,l])=>
-          <div key={l} style={{textAlign:"center",padding:"24px 12px",background:"var(--s1)",border:"1px solid var(--bdr)",borderRadius:12}}>
-            <div className="crp-n" style={{fontFamily:"'DM Sans',sans-serif",fontWeight:800,fontSize:38,color:"var(--acc)"}}>{n}</div>
-            <div style={{color:"var(--t2)",fontSize:12,marginTop:4}}>{l}</div>
+    <section className="cr2-sec">
+      <div className="cr2-credits">
+        <div className="crv">
+          <div className="kick">Our values</div>
+          <h2 className="cr2-h2">How we work.</h2>
+          <p className="cr2-sub">Six things we hold each other to, whatever the role.</p>
+        </div>
+        <ol className="cr2-roll">
+          {VALUES.map((v,i)=><li key={v.t} className="crv">
+            <i>{String(i+1).padStart(2,"0")}</i>
+            <h3>{v.t}</h3>
+            <p>{v.d}</p>
+          </li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section className="cr2-ben">
+      <div className="w">
+        <div className="crv">
+          <div className="kick">Benefits</div>
+          <h2 className="cr2-h2">Take care of yourself.</h2>
+          <p className="cr2-sub">We want CastSlate to be the best job you've ever had. Here's what that looks like in practice.</p>
+        </div>
+        <div className="cr2-ledger crv">
+          {BENEFITS.map(b=><div key={b.t} className="cr2-li">
+            <div className="ic"><Ico n={b.icon} s={22}/></div>
+            <div><h3>{b.t}</h3><p>{b.d}</p></div>
           </div>)}
+        </div>
       </div>
     </section>
 
-    <section className="crp-sec" style={{maxWidth:1200,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
-      <div className="section-label">Our values</div>
-      <h2 className="section-title">How we work.</h2>
-      <div className="grid-3" style={{marginTop:8}}>
-        {VALUES.map(v=>
-          <div key={v.t} className="card">
-            <h3 style={{fontSize:18,fontWeight:700,marginBottom:10}}>{v.t}</h3>
-            <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.6}}>{v.d}</p>
-          </div>)}
+    <section id="open-roles" className="cr2-sec" style={{scrollMarginTop:80}}>
+      <div className="w">
+        <div className="cr2-rolehead crv">
+          <div>
+            <div className="kick">Open roles</div>
+            <h2 className="cr2-h2">Come build with us.</h2>
+            <p className="cr2-sub" style={{marginLeft:0}}>Our own casting call. Find your role and submit, the same way our actors do.</p>
+          </div>
+        </div>
+        <div className="cr2-sheet crv">
+          <div className="cr2-sheethead">
+            <span><b>CastSlate</b> · Now casting · New York, Los Angeles, remote</span>
+            <span className="cr2-live">{JOBS.length} roles open</span>
+          </div>
+          <div className="cr2-tabs" role="tablist">
+            {depts.map(d=>{const n=d==="all"?JOBS.length:JOBS.filter(j=>j.dept===d).length;return(
+              <button key={d} role="tab" aria-selected={dept===d} className={"cr2-tab"+(dept===d?" on":"")} onClick={()=>setDept(d)}>
+                {d==="all"?"All departments":d}<i>{n}</i>
+              </button>);})}
+          </div>
+          {filtered.length===0?<div className="cr2-empty">No open roles in this department right now. Check back soon.</div>:
+          <ul className="cr2-roles">
+            {filtered.map(j=><li key={j.title} className="cr2-role" role="link" tabIndex={0} onClick={()=>onNavigate("contact")} onKeyDown={e=>{if(e.key==="Enter")onNavigate("contact");}}>
+              <div>
+                <div className="rl">Role</div>
+                <h3>{j.title}</h3>
+                <div className="meta"><b>{j.dept}</b><br/>{j.loc} · <span style={{whiteSpace:"nowrap"}}>{j.type}</span></div>
+              </div>
+              <div className="desc"><p>{j.desc}</p></div>
+              <div className="act"><span className="cr2-sub-btn">Submit <Tri/></span></div>
+            </li>)}
+          </ul>}
+        </div>
       </div>
     </section>
 
-    <section className="crp-sec" style={{maxWidth:1200,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
-      <div className="section-label">Benefits</div>
-      <h2 className="section-title">Take care of yourself.</h2>
-      <p style={{color:"var(--t2)",fontSize:15,lineHeight:1.6,marginBottom:32,maxWidth:580}}>We want CastSlate to be the best job you've ever had. Here's what that looks like in practice.</p>
-      <div className="crp-ben" style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:20}}>
-        {BENEFITS.map(b=>
-          <div key={b.t} className="card" style={{padding:24}}>
-            <div style={{marginBottom:10}}><Ico n={b.icon} s={28}/></div>
-            <h3 style={{fontSize:15,fontWeight:700,marginBottom:6}}>{b.t}</h3>
-            <p style={{color:"var(--t2)",fontSize:13,lineHeight:1.55}}>{b.d}</p>
-          </div>)}
-      </div>
+    <section className="cr2-call crv">
+      <div className="kick">Open call</div>
+      <h2 className="cr2-h2">Don't see your role?</h2>
+      <p>We're always looking for exceptional people. If you'd be a great fit at CastSlate, send us your story — even if we don't have a formal opening that matches your background.</p>
+      <button className="b-gold" onClick={()=>onNavigate("contact")}>Get in touch <Tri/></button>
     </section>
 
-    <section id="open-roles" className="crp-sec" style={{maxWidth:1000,margin:"0 auto",padding:"60px 40px",borderTop:"1px solid var(--bdr)"}}>
-      <div className="section-label">Open Roles</div>
-      <h2 className="section-title">Come build with us.</h2>
-      <div className="crp-depts" style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:16,marginBottom:32}}>
-        {depts.map(d=>
-          <button key={d} className={dept===d?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setDept(d)}>
-            {d==="all"?"All Departments":d} {d==="all"?`(${JOBS.length})`:`(${JOBS.filter(j=>j.dept===d).length})`}
-          </button>)}
-      </div>
-      <div className="card-flat">
-        {filtered.length===0?<div style={{padding:48,textAlign:"center",color:"var(--t3)"}}>No open roles in this department right now. Check back soon.</div>:
-        filtered.map((j,i)=>
-          <div key={i} className="casting-row" onClick={()=>onNavigate("contact")}>
-            <div className="casting-row-left">
-              <h4>{j.title}</h4>
-              <p>{j.dept} · {j.loc} · {j.type}</p>
-              <p style={{marginTop:8,fontSize:13,lineHeight:1.55}}>{j.desc}</p>
-            </div>
-            <div className="casting-row-right">
-              <span className="badge tag-acc">{j.dept}</span>
-              <span style={{color:"var(--acc)",fontSize:18}}>→</span>
-            </div>
-          </div>)}
-      </div>
-    </section>
-
-    <section className="crp-cta" style={{maxWidth:820,margin:"60px auto",padding:"44px",background:"linear-gradient(135deg,rgba(26,26,46,.06),rgba(26,26,46,.02))",border:"1px solid var(--bdr)",borderRadius:16,textAlign:"center"}}>
-      <h3 style={{fontWeight:800,fontSize:26,marginBottom:10}}>Don't see your role?</h3>
-      <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.6,maxWidth:520,margin:"0 auto 20px"}}>We're always looking for exceptional people. If you'd be a great fit at CastSlate, send us your story — even if we don't have a formal opening that matches your background.</p>
-      <button className="btn-p" onClick={()=>onNavigate("contact")}>Get in Touch</button>
-    </section>
-
-    <section className="crp-eeo" style={{maxWidth:1000,margin:"0 auto",padding:"40px 40px 80px",textAlign:"center"}}>
-      <p style={{color:"var(--t3)",fontSize:12,lineHeight:1.7,maxWidth:720,margin:"0 auto"}}>CastSlate is an equal opportunity employer. We celebrate the diversity of voices, backgrounds, and experiences that make creative work great, and we prohibit discrimination or harassment on the basis of race, color, religion, sex, gender identity, sexual orientation, national origin, age, disability, veteran status, or any other legally protected characteristic. We encourage applications from candidates of all backgrounds.</p>
+    <section className="cr2-eeo">
+      <p>CastSlate is an equal opportunity employer. We celebrate the diversity of voices, backgrounds, and experiences that make creative work great, and we prohibit discrimination or harassment on the basis of race, color, religion, sex, gender identity, sexual orientation, national origin, age, disability, veteran status, or any other legally protected characteristic. We encourage applications from candidates of all backgrounds.</p>
     </section>
 
     <Footer onNavigate={onNavigate}/></div>);
