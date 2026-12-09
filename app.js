@@ -3893,6 +3893,21 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 .nlp-get em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.14em;color:#33826A;margin-bottom:10px;}
 .nlp-get b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:22px;margin-bottom:6px;color:#1A1A2E;}
 .nlp-get p{margin:0;font-size:15px;line-height:1.55;color:#433B32;}
+/* desktop refinements 2026-12-09 (owner picked B: navy stage behind the inbox preview) */
+.nlp{padding-top:56px;}
+.nlp-hero{align-items:start;}
+.nlp h1{text-wrap:balance;}
+.sf-signup-page input{padding-right:178px;}
+.sf-signup-page button{width:auto;padding:0 24px;}
+.nlp-stack{padding-bottom:0;}
+.nlp-stack::before,.nlp-stack::after{display:none;}
+@media(min-width:901px){
+  .nlp-prev{background:#1A1A2E;border-radius:24px;padding:26px 30px 32px;box-shadow:0 30px 70px -30px rgba(26,26,46,.45);}
+  .nlp-prev-h{color:rgba(255,255,255,.66);margin:0 2px 16px;}
+  .nlp-prev-h b{color:#E9C46A;}
+  .nlp-live::before{background:#5BC79A;}
+  .nlp-mail{border-color:transparent;box-shadow:0 18px 40px rgba(0,0,0,.28);}
+}
 @media(max-width:900px){
   .nlp{padding:12px 0 56px;}
   .nlp-hero{grid-template-columns:1fr;gap:40px;}
