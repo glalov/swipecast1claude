@@ -10679,7 +10679,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     </section>
     {/* Owner 2026-12-09: keep the moving casting cards and the four stat boxes on this page. */}
     <PricingSocialProof onViewCasting={onViewCasting} part="cast"/>
-    <div style={{height:56}}/>
+    <div style={{height:28}}/>
     <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate} quotesOnly/>
     <div className="mem-stats"><PricingSocialProof part="stats"/></div>
     <Footer onNavigate={onNavigate}/>
@@ -15112,7 +15112,15 @@ function PricingSocialProof({onViewCasting,part}){
       </div>);
   if(part==="stats")return(<div className="psp-wrap psp-only-stats"><style>{PSP_CSS}</style>{statsEl}</div>);
   if(!castings.length)return null;
-  const shortPay=(p)=>{if(!p)return null;const s=String(p).split(/[.;(]/)[0].trim();return s.length>30?s.slice(0,29).trim()+"…":s;};
+  const shortPay0=(p)=>{if(!p)return null;const s=String(p).split(/[.;(]/)[0].trim();return s.length>30?s.slice(0,29).trim()+"…":s;};
+  // /membership slider (owner 2026-12-09): short, complete pay labels instead of cut-off sentences.
+  const compactPay=(p)=>{if(!p)return null;const t=String(p);
+    if(/not a paid|no money|unpaid|no pay|volunteer/i.test(t))return L("Unpaid","Sin pago");
+    if(/finaliz|tbd|to be determined/i.test(t))return L("Pay TBD","Pago por definir");
+    const m=t.match(/\$\d[\d,]*(?:\s*(?:to|–|-)\s*\$?\d[\d,]*)?/);
+    if(m){let n=m[0].replace(/\s*(?:to|–|-)\s*/,"–");if(/\bday\b|\/day|daily/i.test(t))n+="/day";else if(/hour|\/hr/i.test(t))n+="/hr";return n;}
+    return shortPay0(p);};
+  const shortPay=part==="cast"?compactPay:shortPay0;
   const loop=castings.concat(castings);
   const castCard=(c,i)=>(
     <div className="psp-cast" key={(c.id||i)+"-"+i} role="button" tabIndex={0}
@@ -15358,10 +15366,24 @@ const MEM2_CSS=`
 .prc2 .psp-wrap{max-width:1080px;}
 .prc2 .psp-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.5px;color:var(--prc-navy);}
 .prc2 .psp-sub{color:var(--t3);}
-.prc2 .mem-stats{margin:-44px 0 70px;}
-.prc2 .mem-stats .psp-stats{margin-top:0;}
+/* quotes heading centred like every other heading; stats = one card like the Premium card (owner 2026-12-09) */
+.prc2 .prc-head{justify-content:center;text-align:center;}
+.prc2 .prc-head > div{width:100%;}
+.prc2 .prc-head .prc-h2{font-size:40px;}
+.prc2 .mem-stats{margin:-30px 0 70px;}
+.prc2 .mem-stats .psp-stats{margin-top:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border:1px solid var(--prc-line);border-radius:24px;overflow:hidden;}
+.prc2 .mem-stats .psp-stat{background:transparent;border:none;border-left:1px solid #EFE9DE;border-radius:0;box-shadow:none;padding:30px 12px 32px;min-width:0;}
+.prc2 .mem-stats .psp-stat:first-child{border-left:none;}
+.prc2 .mem-stats .psp-n{font-family:'Fraunces',Georgia,serif;font-size:42px;font-weight:400;line-height:1;letter-spacing:-.5px;color:var(--prc-sage);}
+.prc2 .mem-stats .psp-l{font-size:15px;line-height:1.45;color:#2B2622;font-weight:500;margin:12px auto 0;max-width:210px;text-wrap:balance;}
 .prc2 .psp-n{font-family:'Fraunces',Georgia,serif;font-weight:500;color:var(--prc-navy);}
-@media(max-width:600px){.prc2 .psp-h{font-size:27px;}.prc2 .mem-stats{margin:-24px 0 50px;}}
+@media(max-width:600px){.prc2 .psp-h{font-size:27px;}.prc2 .prc-head .prc-h2{font-size:30px;}.prc2 .mem-stats{margin:-24px 0 50px;}
+  .prc2 .mem-stats .psp-stats{grid-template-columns:1fr 1fr;border-radius:20px;}
+  .prc2 .mem-stats .psp-stat{padding:22px 10px 24px;}
+  .prc2 .mem-stats .psp-stat:nth-child(3){border-left:none;}
+  .prc2 .mem-stats .psp-stat:nth-child(n+3){border-top:1px solid #EFE9DE;}
+  .prc2 .mem-stats .psp-n{font-size:32px;}
+  .prc2 .mem-stats .psp-l{font-size:14px;margin-top:8px;}}
 @media(max-width:900px){.prc2 .mem-incl{grid-template-columns:1fr;}.prc2 .mem-incl>div+div{border-left:none;border-top:1px solid var(--prc-line);}}
 @media(max-width:767px){.prc2 .prc-hero+div{padding:0 16px;box-sizing:border-box;margin-bottom:56px!important;}.prc2 .mem-incl>div{padding:22px 20px 16px;}}
 `;
