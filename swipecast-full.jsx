@@ -15211,7 +15211,12 @@ const PRC2_CSS=`
   .prc2 .prc-sec{margin-bottom:60px;}
   .prc2 .prc-row{padding:16px 18px;}
   .prc2 .prc-big{padding:26px 22px 22px;}
-  .prc2 .prc-big .prc-q{font-size:20px;}
+  .prc2 .prc-big .prc-q{font-size:19px;line-height:1.42;margin-bottom:20px;}
+  .prc2 .prc-quotes{gap:26px;}
+  .prc2 .prc-stack{gap:0;}
+  .prc2 .prc-small{border-left:none;padding:20px 2px 0;border-top:1px solid var(--prc-line);}
+  .prc2 .prc-small+.prc-small{margin-top:24px;}
+  .prc2 .prc-small .prc-q{font-size:15.5px;line-height:1.55;margin-bottom:10px;color:#2B2622;}
   .prc2 .prc-tr{grid-template-columns:1.5fr .8fr .9fr;}
   .prc2 .prc-tr>span{padding:12px 10px;font-size:12.5px;}
   .prc2 .prc-tr>span:first-child{padding-left:16px;}
