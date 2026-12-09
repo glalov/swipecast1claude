@@ -9388,6 +9388,13 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-position:right center;background-size:100% 100%;background-origin:border-box;
   color:#fff;border-color:#1A1A2E;}
 @media (hover:none),(prefers-reduced-motion:reduce){.btn-s:not(.admin-shell .btn-s):not(.nav-out):not(.lh-cd-btn):not([style*="background"]):not([style*="color"]){transition-duration:0s;}}
+/* Apple-style buttons site-wide (owner 2026-12-09, "Yes, all buttons"): colour, background and border change in the
+   same frame on hover and press (no fade), and no hover lift or shadow. Only transform/opacity keep their timing, for
+   entrance animations (e.g. the homepage CTA build-in). Not on tabs, chips, casting rows or the Agency Directory CTA,
+   whose colour follows the panel's slow colour cycle. */
+.btn-p,.btn-teal,.join-free-soft,.social-btn-dark,.auth-main,.home-cta-primary,.news-all-btn,.mm-teaser-btn,.prc-btn,.agd-btn,.mm-glass-btn,.mm-outline-btn,.mm-bc-btn,.tl-btn,.ct-send,.stx-btn,.b-gold,.ff-jbtn,.b5-save,.b5-pg-step,.b-ghost{transition-property:transform,opacity!important;}
+.btn-p:hover,.btn-teal:hover,.social-btn-dark:hover,.mm-glass-btn:hover,.mm-outline-btn:hover,.mm-teaser-btn:hover,.home-cta-primary:hover{transform:none;}
+.social-btn-dark:hover{box-shadow:none;}
 `;
 
 // ─── Membership plans. Single source of truth — used by MembershipPage,
