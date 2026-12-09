@@ -2791,6 +2791,14 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .stx-pcard{grid-template-columns:1fr;padding:16px;}.stx-pcard img{min-height:0;height:auto;aspect-ratio:1/1;}
   .stx-tool{padding:28px 24px;}
   .stx-f b{font-size:23px;}
+  /* phones 2026-12-09 (owner picked v2, keep live look): even 24px gaps between the three cards, Studio card ends on its button, same text rhythm */
+  .stx-tools{gap:24px;}
+  .stx-s:has(.stx-tools){padding-bottom:24px;}
+  .stx-teams{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:32px 24px 28px;margin-bottom:40px;}
+  .stx-teams>div{display:contents;}
+  .stx-teams p{font-size:15.5px;line-height:1.7;}
+  .stx-teams ul{order:2;margin-top:26px;}
+  .stx-teams .stx-ctas{order:3;margin-top:28px;}
   .stx-btn{width:100%;justify-content:center;}
 }
 /* FAQ page (2026-12-07 redesign): search-led top, sticky topics, one page of questions. */
