@@ -2571,6 +2571,11 @@ html.cs-lf-go .nav .logo-i.logo-2s{transform:none;animation:cs-logo-turnover .9s
    see them. Fills navy on hover. Demo: claude.ai/artifact/AXT6fRAaNk7ec5ASb5Sdxt */
 .nav button.btn-s.nav-out{background:transparent;border:1.5px solid #1A1A2E;color:#1A1A2E;font-family:'DM Sans',sans-serif;font-weight:700;}
 .nav button.btn-s.nav-out:hover{background:#1A1A2E;border-color:#1A1A2E;color:#fff;}
+/* owner 2026-12-09: Post a Job / Sign in switch to solid "you're on this page" (btn-p) when clicked. btn-p fades in over .2s,
+   so for a moment the white label sat on cream and blinked. Apple-style: no fade and no 1px lift, the change lands in one frame;
+   same 1.5px border in both states so the button never changes size. */
+.nav button.nav-pg{transition:none!important;}
+.nav button.nav-pg.btn-p{border:1.5px solid #1A1A2E;transform:none!important;}
 .cs-optin-tg{position:relative;flex:none;width:44px;height:26px;border-radius:99px;border:none;background:#CFC6B4;cursor:pointer;transition:background .2s;padding:0;}
 .cs-optin-tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s;}
 .cs-optin-tg.on{background:var(--teal);}
@@ -69123,8 +69128,8 @@ function App(){
                 </button>
               </div>}
             </div>
-            <button className={`${page==="register-cd"?"btn-p":"btn-s nav-out"} btn-sm`} onClick={()=>navigate("register-cd")}>{navT('nav.postJob')}</button>
-            <button className={`${page==="login"?"btn-p":"btn-s nav-out"} btn-sm`} onClick={()=>navigate("login")}>{navT('nav.signIn')}</button>
+            <button className={`${page==="register-cd"?"btn-p":"btn-s nav-out"} btn-sm nav-pg`} onClick={()=>navigate("register-cd")}>{navT('nav.postJob')}</button>
+            <button className={`${page==="login"?"btn-p":"btn-s nav-out"} btn-sm nav-pg`} onClick={()=>navigate("login")}>{navT('nav.signIn')}</button>
           </>}
         </div>
         {authReady&&!isLoggedIn&&<div className="nav-join-mobile" ref={joinRefM} style={{position:"relative"}}>
