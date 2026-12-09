@@ -5467,11 +5467,14 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .evs-st small{font-size:12.5px;font-weight:800;letter-spacing:.2em;color:#E8C27E;}
 .evs-st b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:34px;line-height:1.05;white-space:nowrap;}
 .evs-st b.sm{font-size:26px;}
+/* clean banner (owner 2026-12-09): no ticket stub or perforation, quiet date on the same panel */
+.evs-tk .evs-st{background:none;border-right:0;}.evs-tk .evs-st small{color:var(--evs-acc,#E8C27E);}
 .evs-tk .evs-tx{padding:20px 22px 20px 28px;gap:5px;}
 .evs-tk .evs-k{opacity:.62;}
 .evs-tk .evs-t{font-size:30px;}
 .evs-tk .evs-w{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .evs-tk .evs-tx{padding-top:14px;padding-bottom:14px;}
+@media(min-width:761px){.evs-tk .evs-tx{padding-left:6px;}}
 .evs-tk .evs-go{align-self:flex-start;margin:8px 0 0;padding:0;background:none;color:#E8C27E;border-radius:0;font-size:14px;}
 .evs-tk:hover .evs-go{background:none;text-decoration:underline;text-underline-offset:4px;}
 .evs-tk .evs-art{width:clamp(240px,36%,440px);}
@@ -22931,7 +22934,9 @@ function EventStripe({ev,alt,tone}){
   const a=ev.art||{};
   const [poster,setPoster]=useState(!!a.whole&&!a.cover);
   useEffect(()=>{setBad(false);setPoster(!!(ev.art&&ev.art.whole&&!ev.art.cover));},[ev.id]);
-  const when=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,2).map(w=>w&&w[1]).filter(Boolean).join(" · "):"";
+  // clean banner (owner 2026-12-09): venue cut at its first comma so the line fits
+  const when=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,2).map((w,i)=>w&&w[1]&&(i===1?String(w[1]).split(",")[0].trim():w[1])).filter(Boolean).join(" · "):"";
+  const title=String(ev.title||"").replace(/\s+-\s+/g," – ");
   const word=(ev.marquee_word||ev.title.split(/\s+/)[0]).toUpperCase();
   const noArt=bad||(!ev.image_url&&!(a.row&&a.row.length));
   const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -22947,7 +22952,7 @@ function EventStripe({ev,alt,tone}){
     {stM&&<span className="evs-st" aria-hidden="true"><small>{stM}</small><b className={stD.length>5?"sm":undefined}>{stD}</b></span>}
     <span className="evs-tx">
       <span className="evs-k">Film event · {ev.kicker}</span>
-      <span className="evs-t">{ev.title}</span>
+      <span className="evs-t">{title}</span>
       {when&&<span className="evs-w">{when}</span>}
       <span className="evs-go"><Lx en="See the event" es="Ver el evento"/> <Tri/></span>
     </span>
