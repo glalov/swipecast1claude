@@ -2939,7 +2939,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .tl-cta{background:#1A1A2E;border-radius:18px;padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center;}
 .tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
 @media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
-@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}.tl-sec-tight{padding-top:72px;}.tl-sec-tight .tl-cta{border-radius:0;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding:52px 28px 48px;}.tl-cta .tl-btn{width:100%;max-width:300px;justify-content:center;}.tl-page .tl-hero{width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-left:calc(14px + 5vw);padding-right:calc(14px + 5vw);}.tl-ph-sm{zoom:.8;}}
+@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}.tl-sec-tight{padding-top:72px;}.tl-sec-tight .tl-cta{border-radius:0;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding:52px 28px 48px;}.tl-cta .tl-btn{width:100%;max-width:300px;justify-content:center;}.tl-page .tl-hero{width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-left:calc(14px + 5vw);padding-right:calc(14px + 5vw);}.tl-ph-sm{zoom:.8;}.tl-page .tl-sec-tight{padding-bottom:20px;}}
 /* Agencies Directory page (2026-12-06 rework), scoped to .agdx so the Casting Directory page that shares agd-* is untouched. */
 .agdx .agdx-label{color:var(--amber-dk);margin-bottom:16px;}
 .agdx .agd-h1{font-weight:500;letter-spacing:-1.2px;line-height:1.07;}
@@ -15987,7 +15987,6 @@ function TapeLinkPage({onNavigate}){
             <button className="tl-btn tl-btn-ghost" onClick={()=>onNavigate("search")}>Browse Castings</button>
           </div>
         </div>
-        <p className="tl-fine">Self-tape options, take limits, recording and upload depend on each casting director's settings for a role. CastSlate does not guarantee auditions, callbacks, bookings or career outcomes.</p>
       </div>
     </section>
 
