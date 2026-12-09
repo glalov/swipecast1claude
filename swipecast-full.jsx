@@ -2944,6 +2944,20 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .tl-card-navy{background:#1A1A2E;border-color:#1A1A2E;}
 .tl-card-navy .tl-h3{color:#fff;}
 .tl-card-navy .tl-p{color:rgba(255,255,255,.74);}
+.tl-ring{display:none;}
+/* TapeLink practice vs submission on phones 2026-12-09 (owner picked v2): two matched, centred cards; a ring with ∞ / 1 on top */
+@media (max-width:640px){
+  .tl-modes .tl-nl{display:block;}
+  .tl-modes .tl-two{gap:16px;grid-auto-rows:1fr;}
+  .tl-modes .tl-card{border-radius:20px;padding:34px 28px 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .tl-modes .tl-card:not(.tl-card-navy){border-color:#E6E1D8;}
+  .tl-modes .tl-ring{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(51,130,106,.35);color:#33826A;font-family:'Fraunces',serif;font-weight:500;font-size:28px;line-height:1;margin-bottom:20px;}
+  .tl-modes .tl-card:not(.tl-card-navy) .tl-ring{font-size:40px;}
+  .tl-modes .tl-card-navy .tl-ring{border-color:rgba(233,196,106,.45);color:#E9C46A;}
+  .tl-modes .tl-h3{font-size:25px;line-height:1.18;margin-bottom:12px;text-wrap:balance;}
+  .tl-modes .tl-p{font-size:15px;line-height:1.65;text-wrap:balance;max-width:290px;}
+  .tl-page .tl-modes+.tl-final{padding-top:44px;}
+}
 .tl-cta{background:#1A1A2E;border-radius:18px;padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center;}
 .tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
 @media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
@@ -16001,19 +16015,21 @@ function TapeLinkPage({onNavigate}){
     </section>
 
     {/* ══════ PRACTICE VS SUBMISSION ══════ */}
-    <section className="tl-sec tl-sec-tight">
+    <section className="tl-sec tl-sec-tight tl-modes">
       <div className="tl-wrap">
         <div className="tl-head">
           <div className="section-label">Practice and submission</div>
-          <h2 className="tl-h2">Rehearse freely. Submit with intention.</h2>
+          <h2 className="tl-h2">Rehearse freely. <span className="tl-nl">Submit with intention.</span></h2>
         </div>
         <div className="tl-two">
           <div className="tl-card">
+            <div className="tl-ring" aria-hidden="true">∞</div>
             <div className="tl-mode">Practice mode</div>
             <h3 className="tl-h3">Rehearse as much as you want.</h3>
             <p className="tl-p">Camera on, re-record as often as you need. Nothing reaches casting. It's a private space to get the sides, framing and timing right.</p>
           </div>
           <div className="tl-card tl-card-navy">
+            <div className="tl-ring" aria-hidden="true">1</div>
             <div className="tl-mode tl-gold">Submission mode</div>
             <h3 className="tl-h3">The take that counts.</h3>
             <p className="tl-p">Record or upload the official tape for the casting director. If the role allows one take, you get one take, with no <span style={{whiteSpace:"nowrap"}}>re-recording</span>.</p>
