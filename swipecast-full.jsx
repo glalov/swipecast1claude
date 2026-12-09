@@ -37195,10 +37195,10 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
           <div className="form-group"><label className="label">Credits / Notable Projects (one per line)</label><textarea className="textarea" style={{minHeight:100}} value={f.credits} onChange={e=>up("credits",e.target.value)}/></div>
         </div>
       </>}
-      <button className="btn-p" onClick={save} disabled={saving} style={{padding:"10px 22px",alignSelf:"center"}}>{saving?"Saving…":"Save Profile"}</button>
+      <button className="btn-p" onClick={save} disabled={saving} style={{padding:"10px 22px",alignSelf:"center",marginTop:16}}>{saving?"Saving…":"Save Profile"}</button>
       {/* Free members' website card sits under Save Profile since 2026-12-09 (owner): the form comes first, the
           upgrade pitch after it, with a wide gap so Save Profile reads as the end of the form. */}
-      {!isCD&&!isPremium&&<div style={{marginTop:56}}><MakePageYoursCard profile={profile} onNavigate={onNavigate}/></div>}
+      {!isCD&&!isPremium&&<div style={{marginTop:48}}><MakePageYoursCard profile={profile} onNavigate={onNavigate}/></div>}
     </div>}
 
     {/* ── PHOTOS TAB ── */}
