@@ -2948,6 +2948,18 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
 @media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
 @media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}.tl-sec-tight{padding-top:72px;}.tl-sec-tight .tl-cta{border-radius:0;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding:52px 28px 48px;}.tl-cta .tl-btn{width:100%;max-width:300px;justify-content:center;}.tl-page .tl-hero{width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-left:calc(14px + 5vw);padding-right:calc(14px + 5vw);}.tl-ph-sm{zoom:.8;}.tl-page .tl-sec-tight{padding-bottom:20px;}}
+/* TapeLink closing section on phones 2026-12-09 (owner picked B): no navy band, sits on cream under a hairline, one full-width Post a Job + quiet Browse Castings link, balanced lines, no extra spacer above the footer */
+@media (max-width:640px){
+  .tl-page .tl-final{padding-top:64px;padding-bottom:72px;}
+  .tl-page .tl-final+.site-footer-spacer{display:none;}
+  .tl-final .tl-cta{background:transparent;padding:44px 8px 0;border-top:1px solid #E6E1D8;width:auto;margin-left:0;}
+  .tl-final .tl-cta h2,.tl-final .tl-cta p{text-wrap:balance;}
+  .tl-final .tl-cta h2{color:#1A1A2E !important;}
+  .tl-final .tl-cta p{color:#3A322A !important;}
+  .tl-final .tl-cta>div{flex-direction:column;align-items:stretch;gap:14px;}
+  .tl-final .tl-cta .tl-btn.btn-teal{max-width:none;height:50px;font-size:15px;}
+  .tl-final .tl-cta .tl-btn-ghost{align-self:center;width:auto;max-width:none;height:auto;padding:6px 4px;border:0;background:none;color:#1A1A2E;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(26,26,46,.35);}
+}
 /* Agencies Directory page (2026-12-06 rework), scoped to .agdx so the Casting Directory page that shares agd-* is untouched. */
 .agdx .agdx-label{color:var(--amber-dk);margin-bottom:16px;}
 .agdx .agd-h1{font-weight:500;letter-spacing:-1.2px;line-height:1.07;}
@@ -16011,7 +16023,7 @@ function TapeLinkPage({onNavigate}){
     </section>
 
     {/* ══════ FINAL CTA ══════ */}
-    <section className="tl-sec tl-sec-tight">
+    <section className="tl-sec tl-sec-tight tl-final">
       <div className="tl-wrap">
         <div className="tl-cta">
           <h2 className="tl-h2" style={{color:"#fff",margin:"0 0 12px"}}>Post a role with <span style={{whiteSpace:"nowrap"}}>self-tapes</span> built in.</h2>
