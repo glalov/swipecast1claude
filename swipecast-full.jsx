@@ -2939,7 +2939,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .tl-cta{background:#1A1A2E;border-radius:18px;padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center;}
 .tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
 @media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
-@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}}
+@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}.tl-sec-tight{padding-top:72px;}.tl-sec-tight .tl-cta{border-radius:0;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding:52px 28px 48px;}.tl-cta .tl-btn{width:100%;max-width:300px;justify-content:center;}}
 /* Agencies Directory page (2026-12-06 rework), scoped to .agdx so the Casting Directory page that shares agd-* is untouched. */
 .agdx .agdx-label{color:var(--amber-dk);margin-bottom:16px;}
 .agdx .agd-h1{font-weight:500;letter-spacing:-1.2px;line-height:1.07;}
@@ -15970,7 +15970,7 @@ function TapeLinkPage({onNavigate}){
           <div className="tl-card tl-card-navy">
             <div className="tl-mode tl-gold">Submission mode</div>
             <h3 className="tl-h3">The take that counts.</h3>
-            <p className="tl-p">Record or upload the official tape for the casting director. If the role allows one take, you get one take, with no re-recording.</p>
+            <p className="tl-p">Record or upload the official tape for the casting director. If the role allows one take, you get one take, with no <span style={{whiteSpace:"nowrap"}}>re-recording</span>.</p>
           </div>
         </div>
       </div>
@@ -15980,7 +15980,7 @@ function TapeLinkPage({onNavigate}){
     <section className="tl-sec tl-sec-tight">
       <div className="tl-wrap">
         <div className="tl-cta">
-          <h2 className="tl-h2" style={{color:"#fff",margin:"0 0 12px"}}>Post a role with self-tapes built in.</h2>
+          <h2 className="tl-h2" style={{color:"#fff",margin:"0 0 12px"}}>Post a role with <span style={{whiteSpace:"nowrap"}}>self-tapes</span> built in.</h2>
           <p style={{fontSize:"clamp(14px,1.7vw,16px)",lineHeight:1.7,color:"rgba(255,255,255,0.7)",maxWidth:520,margin:"0 auto 26px"}}>Request, receive and review tapes without leaving the role page.</p>
           <div style={{display:"flex",justifyContent:"center",gap:12,flexWrap:"wrap"}}>
             <button className="btn-teal tl-btn" onClick={()=>onNavigate("register-cd")}>Post a Job <Tri/></button>
