@@ -3903,6 +3903,17 @@ html[lang=es] .sf-signup input{padding-right:176px;}
   .sf-signup-page button{width:104px;font-size:12.5px;}
   .nlp-get{grid-template-columns:1fr;gap:22px;margin-top:48px;}
 }
+@media(max-width:600px){
+  .nlp{padding:14px 8px 40px;}
+  .sf-signup.sf-signup-page{max-width:100%;}
+  .sf-signup-page form{width:100%;max-width:100%;margin-left:0;}
+  .sf-signup-page input,html[lang=es] .sf-signup-page input{padding:0 150px 0 18px;}
+  .sf-signup-page button{width:auto;padding:0 18px;font-size:12px;letter-spacing:.12em;}
+  html[lang=es] .sf-signup-page input{padding-right:178px;}
+  .nlp-stack{padding-bottom:0;}
+  .nlp-stack::before,.nlp-stack::after{display:none;}
+  .nlp-get{margin-top:40px;}
+}
 .site-footer-brand .sf-signup{margin-top:46px;}
 @media (max-width:900px){.site-footer-brand .sf-signup{margin-top:28px;}}
 .nl-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:14px 14px 14px 16px;border-radius:12px;background:#241F19;color:#F3EBE0;box-shadow:0 12px 40px rgba(0,0,0,.28);font-family:'DM Sans',sans-serif;animation:nlToastIn .35s ease both;}
