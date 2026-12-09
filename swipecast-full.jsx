@@ -7255,6 +7255,19 @@ main{overflow-x:clip;transition:transform .5s cubic-bezier(.3,.7,.25,1);}
    the same edges at ~1100px content. The earlier 960px cap on the edit cards looked like two pages. */
 .page.page-wide.mp-page{max-width:1180px;}
 .mp-narrow{display:flex;flex-direction:column;width:100%;min-width:0;}
+.mp-savebar{position:fixed;left:50%;bottom:20px;z-index:9500;width:min(954px,calc(100vw - 32px));box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 22px;background:#fff;border:1px solid #E6E1D8;border-radius:14px;box-shadow:0 12px 32px -12px rgba(26,26,46,.28);transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .2s;}
+.mp-savebar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
+.mp-sb-msg{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px;color:#1A1A2E;min-width:0;}
+.mp-sb-dot{width:8px;height:8px;border-radius:50%;background:#E8A33D;flex:none;}
+.mp-sb-ok{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#33826A;color:#fff;flex:none;}
+.mp-sb-acts{display:flex;align-items:center;gap:6px;flex:none;}
+.mp-sb-discard{background:none;border:0;color:#3A322A;font:600 14px 'DM Sans',sans-serif;padding:10px 14px;cursor:pointer;}
+.mp-sb-discard:hover{color:#1A1A2E;text-decoration:underline;text-underline-offset:3px;}
+.mp-sb-save{background:#1A1A2E;color:#fff;border:0;border-radius:10px;height:42px;padding:0 24px;font:700 14.5px 'DM Sans',sans-serif;cursor:pointer;}
+.mp-sb-save:hover:not(:disabled){background:#2D2D44;}
+.mp-sb-save:disabled{cursor:default;}
+@media (max-width:640px){.mp-savebar{bottom:12px;width:calc(100vw - 24px);padding:8px 8px 8px 16px;}.mp-sb-msg{font-size:13.5px;}.mp-sb-discard{padding:10px 8px;}.mp-sb-save{padding:0 18px;height:44px;}}
+@media (prefers-reduced-motion:reduce){.mp-savebar{transition:opacity .2s;}}
 .mp-narrow-card{width:100%;}
 .cs-member-site{min-height:100vh;display:flex;flex-direction:column;}
 .cs-member-site>main{flex:1;}
@@ -36621,9 +36634,11 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     return()=>clearTimeout(t);
   },[editKey,savedKey,privLoaded]);
   const isDirty=savedKey!==null&&savedKey!==editKey;
+  const discardRef=useRef(false);
+  const [justSaved,setJustSaved]=useState(false);
   useEffect(()=>{
     if(!isDirty)return;
-    const h=e=>{e.preventDefault();e.returnValue="";};
+    const h=e=>{if(discardRef.current)return;e.preventDefault();e.returnValue="";};
     window.addEventListener("beforeunload",h);
     return()=>window.removeEventListener("beforeunload",h);
   },[isDirty]);
@@ -36692,7 +36707,8 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
         if(pe)throw pe;
       }
       setSavedKey(editKey); // the state as it was when Save was pressed
-      if(!opts.silent){setMsg("Profile saved.");window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>setMsg(""),3000);}
+      if(opts.fromBar){setJustSaved(true);setTimeout(()=>setJustSaved(false),1800);}
+      else if(!opts.silent){setMsg("Profile saved.");window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>setMsg(""),3000);}
       onReload&&onReload();
       return true;
     }catch(e){showErr(e.message||"Could not save.");return false;}finally{setSaving(false);}
@@ -37195,10 +37211,18 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
           <div className="form-group"><label className="label">Credits / Notable Projects (one per line)</label><textarea className="textarea" style={{minHeight:100}} value={f.credits} onChange={e=>up("credits",e.target.value)}/></div>
         </div>
       </>}
-      <button className="btn-p" onClick={save} disabled={saving} style={{padding:"10px 22px",alignSelf:"center",marginTop:16}}>{saving?"Saving…":"Save Profile"}</button>
-      {/* Free members' website card sits under Save Profile since 2026-12-09 (owner): the form comes first, the
-          upgrade pitch after it, with a wide gap so Save Profile reads as the end of the form. */}
-      {!isCD&&!isPremium&&<div style={{marginTop:48}}><MakePageYoursCard profile={profile} onNavigate={onNavigate}/></div>}
+      {/* Save bar (owner 2026-12-09): no Save button in the page; a bar slides up at the bottom only while there are
+          unsaved changes, and says "Saved" for a moment after saving. Free members' website card follows the form. */}
+      {!isCD&&!isPremium&&<div style={{marginTop:8}}><MakePageYoursCard profile={profile} onNavigate={onNavigate}/></div>}
+      <div className={"mp-savebar"+((isDirty||saving||justSaved)?" on":"")} role="region" aria-label="Unsaved changes" aria-hidden={!(isDirty||saving||justSaved)}>
+        {justSaved&&!isDirty
+          ?<div className="mp-sb-msg"><span className="mp-sb-ok"><Ico n="check" s={14}/></span>Profile saved</div>
+          :<div className="mp-sb-msg"><span className="mp-sb-dot"/>You have unsaved changes</div>}
+        <div className="mp-sb-acts">
+          {isDirty&&!saving&&<button type="button" className="mp-sb-discard" onClick={()=>{discardRef.current=true;window.location.reload();}}>Discard</button>}
+          <button type="button" className="mp-sb-save" onClick={()=>save({fromBar:true})} disabled={saving||!isDirty}>{saving?"Saving…":justSaved&&!isDirty?"Saved":"Save Profile"}</button>
+        </div>
+      </div>
     </div>}
 
     {/* ── PHOTOS TAB ── */}
