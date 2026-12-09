@@ -33814,7 +33814,7 @@ const HOME_TM_CSS=`
 .hm-b.prc-rvh>*:nth-child(3){transition-delay:.12s;}.hm-b.prc-rvh>*:nth-child(4){transition-delay:.3s;}
 .hm-b.prc-rvh.is-in>*{opacity:1;transform:none;}
 @media(max-width:900px){.hm-b .hm-lead blockquote{font-size:29px;}}
-@media(max-width:600px){.hm-b{padding:32px 20px 30px;}.hm-b .hm-lead blockquote{font-size:23px;}.hm-b .hm-pair{grid-template-columns:1fr;gap:28px;margin-top:44px;}.hm-b .hm-mark{font-size:64px;height:26px;}}
+@media(max-width:600px){.hm-b{padding:32px 22px 30px;}.hm-b .hm-lead blockquote{font-size:21.5px;line-height:1.38;}.hm-b .hm-pair{grid-template-columns:1fr;gap:0;margin-top:34px;text-align:center;}.hm-b .hm-pair figure{border-top:none;padding-top:30px;position:relative;}.hm-b .hm-pair figure::before{content:'';position:absolute;top:0;left:50%;width:36px;height:1px;margin-left:-18px;background:#C9BEA8;}.hm-b .hm-pair figure+figure{margin-top:30px;}.hm-b .hm-pair blockquote{font-size:16.5px;line-height:1.55;color:#2B2622;}.hm-b .hm-mark{font-size:60px;height:24px;}}
 @media(prefers-reduced-motion:reduce){.hm-b.prc-rvh>*{opacity:1;transform:none;transition:none;}}
 `;
 function HomeTestimonials({L}){
