@@ -206,6 +206,11 @@ async function hasTextArt(key: string, model: string, img: string): Promise<bool
 }
 
 const normUrl = (u: string) => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, "") + x.pathname.replace(/\/+$/, "")).toLowerCase(); } catch (_) { return String(u || "").toLowerCase(); } };
+// Same show sold as two listings (e.g. "GALA SCREENING: X" and "GALA Screening: X (Film + Q&A ONLY)",
+// owner 2026-12-09): drop "(…)" and a short "Label:" prefix, so both reduce to "x".
+const coreTitle = (t: string) => normTitle(String(t || "").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/^[^:]{0,40}:\s*/, "")).replace(/\b(tickets?|only|film|q a|qa)\b/g, " ").replace(/\s+/g, " ").trim();
+const normVenue = (v: string) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const dayKey = (city: string, day: string, venue: string, title: string) => `${city}|${day}|${normVenue(venue)}|${coreTitle(title)}`;
 const normTitle = (t: string) => t.toLowerCase().replace(/\b(19|20)\d{2}\b|\b\d+(st|nd|rd|th)\b|\bannual\b|\bthe\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
@@ -469,7 +474,8 @@ function categoryOf(text: string): string {
   if (/workshop|master ?class|class\b|intensive|seminar|bootcamp|audition/.test(t)) return "workshop";
   if (/networking|mixer|meet[- ]?up|happy hour/.test(t)) return "networking";
   if (/student|thesis|graduate|nyu|usc|afi|nyfa|school/.test(t)) return "school";
-  if (/awards? (?:night|ceremony|show|gala)|\bgala\b/.test(t)) return "awards";
+  // "Gala screening/premiere" is a screening, not an awards night (owner 2026-12-09).
+  if (/awards? (?:night|ceremony|show|gala)/.test(t) || (/\bgala\b/.test(t) && !/screening|premiere/.test(t))) return "awards";
   if (/shorts|short film/.test(t)) return "shorts";
   if (/festival|fest\b/.test(t)) return "festival";
   return "screening";
@@ -512,9 +518,11 @@ async function scanRun(sb: ReturnType<typeof createClient>, opts: { only?: strin
     if (!opts.dry) await sb.from("site_settings").update(done ? { events_slice: 0, events_last_run: new Date().toISOString() } : { events_slice: next }).eq("id", 1);
     report.slice = `${start + 1}/${SOURCES.length}`;
   }
-  const { data: existing } = await sb.from("film_events").select("ekey,title,url,city,palette").gte("ends_on", today);
-  const rows = (existing || []) as { ekey: string; title: string; url: string; city: string; palette?: string }[];
+  const { data: existing } = await sb.from("film_events").select("ekey,title,url,city,palette,starts_on,when_lines").gte("ends_on", today);
+  const rows = (existing || []) as { ekey: string; title: string; url: string; city: string; palette?: string; starts_on?: string; when_lines?: string[][] }[];
   const knownKeys = new Set(rows.map((e) => e.ekey)), knownUrls = new Set(rows.map((e) => normUrl(e.url))), knownNames = new Set(rows.map((e) => normTitle(e.title)));
+  const venueOf = (w?: string[][]) => (w || []).find((x) => x && x[0] === "map-pin")?.[1] || "";
+  const knownDays = new Set(rows.filter((e) => e.starts_on).map((e) => dayKey(e.city, e.starts_on!, venueOf(e.when_lines), e.title)));
   const lastPal: Record<string, string | null> = {};
   const ctx: Ctx = { today, horizon, log: [] };
   const added: string[] = [], skipped: string[] = [], errors: string[] = [];
@@ -536,6 +544,8 @@ async function scanRun(sb: ReturnType<typeof createClient>, opts: { only?: strin
       const starts = c.dates[0], ends = c.dates[c.dates.length - 1];
       const ekey = `${slug(title)}-${starts.slice(0, 7)}`;
       if (knownKeys.has(ekey) || knownUrls.has(normUrl(c.url)) || knownNames.has(normTitle(title))) continue;
+      const dk = dayKey(c.city, starts, c.venue || "", title);
+      if (c.venue && knownDays.has(dk)) { skipped.push(`${s.id}: ${title} (same show, same day and venue as one we have)`); continue; }
       const cat = categoryOf(blob);
       const page = c.image ? null : await fetchText(c.url);
       const art = c.image ? await artFor(`<meta property="og:image" content="${c.image}">`, c.url) : await artFor(page?.html || "", page?.finalUrl || c.url);
@@ -554,7 +564,7 @@ async function scanRun(sb: ReturnType<typeof createClient>, opts: { only?: strin
         if (error) { errors.push(`${title}: ${error.message.slice(0, 100)}`); continue; }
         added.push(`${c.city}: ${title}`);
       }
-      knownKeys.add(ekey); knownUrls.add(normUrl(c.url)); knownNames.add(normTitle(title));
+      knownKeys.add(ekey); knownUrls.add(normUrl(c.url)); knownNames.add(normTitle(title)); if (c.venue) knownDays.add(dk);
       rows.push({ ekey, title, url: c.url, city: c.city, palette: row.palette });
       lastPal[c.city] = row.palette;
     }
