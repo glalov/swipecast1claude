@@ -33867,7 +33867,8 @@ const HOME_TM_CSS=`
 .hm-b .hm-mark{font-family:'Fraunces',Georgia,serif;font-size:84px;line-height:.5;color:#33826A;height:34px;margin-bottom:10px;}
 .hm-b blockquote{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:400;color:#1A1A2E;text-wrap:pretty;}
 .hm-b .hm-lead{margin:0;}
-.hm-b .hm-lead blockquote{margin:0 auto;max-width:860px;font-size:36px;line-height:1.36;letter-spacing:-.3px;text-wrap:balance;}
+/* lead quote ~17% smaller + wider since 2026-12-09 (owner: was too big, 4 lines) so it sits in 3 lines */
+.hm-b .hm-lead blockquote{margin:0 auto;max-width:940px;font-size:30px;line-height:1.4;letter-spacing:-.3px;text-wrap:balance;}
 .hm-b .hm-em{color:#33826A;font-style:italic;}
 .hm-b .hm-who{margin-top:14px;}
 .hm-b .hm-lead .hm-who{margin-top:26px;}
@@ -33879,8 +33880,8 @@ const HOME_TM_CSS=`
 .hm-b.prc-rvh>*{opacity:0;transform:translateY(16px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);}
 .hm-b.prc-rvh>*:nth-child(3){transition-delay:.12s;}.hm-b.prc-rvh>*:nth-child(4){transition-delay:.3s;}
 .hm-b.prc-rvh.is-in>*{opacity:1;transform:none;}
-@media(max-width:900px){.hm-b .hm-lead blockquote{font-size:29px;}}
-@media(max-width:600px){.hm-b{padding:32px 22px 30px;}.hm-b .hm-lead blockquote{font-size:21.5px;line-height:1.38;}.hm-b .hm-pair{grid-template-columns:1fr;gap:0;margin-top:34px;text-align:center;}.hm-b .hm-pair figure{border-top:none;padding-top:30px;position:relative;}.hm-b .hm-pair figure::before{content:'';position:absolute;top:0;left:50%;width:36px;height:1px;margin-left:-18px;background:#C9BEA8;}.hm-b .hm-pair figure+figure{margin-top:30px;}.hm-b .hm-pair blockquote{font-size:16.5px;line-height:1.55;color:#2B2622;}.hm-b .hm-mark{font-size:60px;height:24px;}}
+@media(max-width:900px){.hm-b .hm-lead blockquote{font-size:25px;}}
+@media(max-width:600px){.hm-b{padding:32px 22px 30px;}.hm-b .hm-lead blockquote{font-size:19.5px;line-height:1.42;}.hm-b .hm-pair{grid-template-columns:1fr;gap:0;margin-top:34px;text-align:center;}.hm-b .hm-pair figure{border-top:none;padding-top:30px;position:relative;}.hm-b .hm-pair figure::before{content:'';position:absolute;top:0;left:50%;width:36px;height:1px;margin-left:-18px;background:#C9BEA8;}.hm-b .hm-pair figure+figure{margin-top:30px;}.hm-b .hm-pair blockquote{font-size:16.5px;line-height:1.55;color:#2B2622;}.hm-b .hm-mark{font-size:60px;height:24px;}}
 @media(prefers-reduced-motion:reduce){.hm-b.prc-rvh>*{opacity:1;transform:none;transition:none;}}
 `;
 function HomeTestimonials({L}){
