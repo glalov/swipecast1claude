@@ -2939,7 +2939,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .tl-cta{background:#1A1A2E;border-radius:18px;padding:clamp(32px,5vw,56px) clamp(20px,4vw,48px);text-align:center;}
 .tl-fine{font-size:12.5px;color:var(--t3);line-height:1.7;text-align:center;max-width:640px;margin:28px auto 0;}
 @media (max-width:900px){.tl-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}}
-@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}.tl-sec-tight{padding-top:72px;}.tl-sec-tight .tl-cta{border-radius:0;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding:52px 28px 48px;}.tl-cta .tl-btn{width:100%;max-width:300px;justify-content:center;}}
+@media (max-width:640px){.tl-steps,.tl-two{grid-template-columns:minmax(0,1fr);}.tl-head{margin-bottom:28px;}.tl-sec-tight{padding-top:72px;}.tl-sec-tight .tl-cta{border-radius:0;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding:52px 28px 48px;}.tl-cta .tl-btn{width:100%;max-width:300px;justify-content:center;}.tl-page .tl-hero{width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-left:calc(14px + 5vw);padding-right:calc(14px + 5vw);}.tl-ph-sm{zoom:.8;}}
 /* Agencies Directory page (2026-12-06 rework), scoped to .agdx so the Casting Directory page that shares agd-* is untouched. */
 .agdx .agdx-label{color:var(--amber-dk);margin-bottom:16px;}
 .agdx .agd-h1{font-weight:500;letter-spacing:-1.2px;line-height:1.07;}
@@ -15906,7 +15906,7 @@ function TapeLinkPage({onNavigate}){
         </div>
         <div className="mm-hide-desktop" style={{width:"100%",flexDirection:"column",alignItems:"center",gap:20,marginTop:8}}>
           <div style={{width:"100%",maxWidth:340,display:"flex",justifyContent:"center"}}><RolePageMockup/></div>
-          <div style={{marginTop:-6}}><PhoneTapeMockup/></div>
+          <div className="tl-ph-sm" style={{marginTop:-6}}><PhoneTapeMockup/></div>
         </div>
       </div>
     </section>
