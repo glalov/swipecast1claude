@@ -10557,14 +10557,29 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
   const saveLine=p=>p.save||L("Pay month to month","Pagas mes a mes");
   const ck=<span className="prc-ck"><Ico n="check" s={18}/></span>;
   const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small>{b}</small>}</span></div>);};
-  const groups=L([
-    ["Profile & submissions",[["Unlimited casting submissions"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"]]],
-    ["Cards & career",[["Actor Business Card with QR code"],["Mailing postcard & agent promo card"],["Manager Mode","Monthly career check-ins"],["Monthly industry events","New York & LA"]]],
-    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
+  // "Everything in Premium" (owner picked design N, 2026-12-09): all ten features, each its own numbered cell.
+  const TEN=L([
+    ["Unlimited submissions","Apply to every role on CastSlate."],
+    ["Unlimited photos & videos","Your full gallery, plus Cast Me As."],
+    ["Actor Slate Video","A 7-second intro casting directors see first."],
+    ["Business Card with QR","Your profile, one scan away."],
+    ["Postcard & agent promo card","Ready to mail to agents and offices."],
+    ["Manager Mode","Monthly check-ins on what to improve."],
+    ["Industry events","Every month in New York & LA."],
+    ["Agency Directory","650+ agencies & managers in LA, Beverly Hills & NYC."],
+    ["Casting Directory","131 active casting offices."],
+    ["School Directory","351 acting schools & film programs."],
   ],[
-    ["Perfil y postulaciones",[["Postulaciones ilimitadas"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"]]],
-    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR"],["Postal por correo y tarjeta para agentes"],["Manager Mode","Seguimiento mensual de tu carrera"],["Eventos mensuales de la industria","Nueva York y LA"]]],
-    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
+    ["Postulaciones ilimitadas","Postula a cada papel en CastSlate."],
+    ["Fotos y videos ilimitados","Tu galería completa, más Cast Me As."],
+    ["Actor Slate Video","Una presentación de 7 segundos que los directores de casting ven primero."],
+    ["Tarjeta de presentación con QR","Tu perfil, a un escaneo."],
+    ["Postal y tarjeta para agentes","Lista para enviar a agentes y oficinas."],
+    ["Manager Mode","Revisiones mensuales de qué mejorar."],
+    ["Eventos de la industria","Cada mes en Nueva York y LA."],
+    ["Directorio de agencias","Más de 650 agencias y mánagers en LA, Beverly Hills y NYC."],
+    ["Directorio de casting","131 oficinas de casting activas."],
+    ["Directorio de escuelas","351 escuelas de actuación y programas de cine."],
   ]);
   const planCard=(p)=>{
     const featured=p.key==="yearly";
@@ -10652,13 +10667,14 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     {!session?.user&&<div style={{textAlign:"center",margin:"-40px 0 60px",fontSize:13,color:"var(--t3)"}}>
       {L("No account yet?","¿Aún no tienes cuenta?")}{" "}<span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600}} onClick={()=>onNavigate("register-talent")}>{L("Create a free account →","Crea una cuenta gratis →")}</span>
     </div>}
-    <section className="prc-sec prc-rv" ref={prcReveal}>
-      <div className="prc-head"><div>
-        <h2 className="prc-h2">{L("Everything in Premium","Todo lo de Premium")}</h2>
-        <p className="prc-sub">{L("Included on every plan, from day one.","Incluido en todos los planes, desde el primer día.")}</p>
-      </div></div>
-      <div className="mem-incl">
-        {groups.map(([g,items])=><div key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</div>)}
+    <section className="prc-sec prc-rv mem-ten" ref={prcReveal}>
+      <div className="mem-ten-head">
+        <div className="mem-ten-eyb">{L("Included on every plan","Incluido en todos los planes")}</div>
+        <h2 className="mem-ten-h">{L(<>Everything in <em>Premium</em></>,<>Todo lo de <em>Premium</em></>)}</h2>
+        <p className="mem-ten-sub">{L("Ten tools that change how casting directors find you.","Diez herramientas que cambian cómo te encuentran los directores de casting.")}</p>
+      </div>
+      <div className="mem-ten-card">
+        {TEN.map(([t0,d0],i)=><div className="mem-ten-cell" key={t0}><div className="mem-ten-n">{String(i+1).padStart(2,"0")}</div><div className="mem-ten-t">{t0}</div><div className="mem-ten-d">{d0}</div></div>)}
       </div>
     </section>
     {/* Owner 2026-12-09: keep the moving casting cards and the four stat boxes on this page. */}
@@ -15305,6 +15321,39 @@ const MEM2_CSS=`
 .prc2 .mem-incl>div{padding:28px 28px 22px;min-width:0;}
 .prc2 .mem-incl>div+div{border-left:1px solid var(--prc-line);}
 .prc2 .mem-incl .prc-grp{color:#7A6134;margin:0 0 8px;}
+/* Everything in Premium: design N (owner 2026-12-09) */
+.prc2 .mem-ten{max-width:1160px;}
+.prc2 .mem-ten-head{text-align:center;margin-bottom:44px;}
+.prc2 .mem-ten-eyb{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--prc-sage);}
+.prc2 h2.mem-ten-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:46px;line-height:1.08;letter-spacing:-.8px;color:var(--prc-navy);margin:12px 0 0;}
+.prc2 .mem-ten-h em{font-style:italic;font-weight:400;color:var(--prc-sage);}
+.prc2 .mem-ten-sub{color:#3A322A;font-size:17px;line-height:1.6;margin:14px auto 0;max-width:560px;}
+.prc2 .mem-ten-card{background:#fff;border:1px solid var(--prc-line);border-radius:24px;overflow:hidden;display:grid;grid-template-columns:repeat(5,1fr);}
+.prc2 .mem-ten-cell{padding:30px 24px 32px;border-left:1px solid #EFE9DE;border-top:1px solid #EFE9DE;min-width:0;}
+.prc2 .mem-ten-cell:nth-child(5n+1){border-left:none;}
+.prc2 .mem-ten-cell:nth-child(-n+5){border-top:none;}
+.prc2 .mem-ten-n{font-family:'Fraunces',Georgia,serif;font-size:34px;font-weight:400;line-height:1;letter-spacing:-.5px;color:var(--prc-sage);margin-bottom:20px;}
+.prc2 .mem-ten-t{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:19px;line-height:1.2;color:var(--prc-navy);}
+.prc2 .mem-ten-d{font-size:15px;line-height:1.5;color:#2B2622;margin-top:8px;}
+@media(max-width:1000px){
+  .prc2 .mem-ten-card{grid-template-columns:1fr 1fr;}
+  .prc2 .mem-ten-cell{border-left:none;border-top:1px solid #EFE9DE;}
+  .prc2 .mem-ten-cell:nth-child(even){border-left:1px solid #EFE9DE;}
+  .prc2 .mem-ten-cell:nth-child(-n+2){border-top:none;}
+  .prc2 .mem-ten-cell:nth-child(3),.prc2 .mem-ten-cell:nth-child(4),.prc2 .mem-ten-cell:nth-child(5){border-top:1px solid #EFE9DE;}
+  .prc2 .mem-ten-t{min-height:0;}
+}
+@media(max-width:600px){
+  .prc2 h2.mem-ten-h{font-size:34px;}
+  .prc2 .mem-ten-sub{font-size:16px;}
+  .prc2 .mem-ten-head{margin-bottom:28px;}
+  .prc2 .mem-ten-card{grid-template-columns:1fr;border-radius:20px;}
+  .prc2 .mem-ten-cell{display:grid;grid-template-columns:44px 1fr;column-gap:4px;padding:20px 20px 20px 18px;border-left:none!important;border-top:1px solid #EFE9DE!important;}
+  .prc2 .mem-ten-cell:first-child{border-top:none!important;}
+  .prc2 .mem-ten-n{font-size:22px;margin:2px 0 0;grid-row:span 2;}
+  .prc2 .mem-ten-t{font-size:18px;}
+  .prc2 .mem-ten-d{margin-top:4px;}
+}
 /* slider + stats inside the redesigned page */
 .prc2 .psp-wrap{max-width:1080px;}
 .prc2 .psp-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.5px;color:var(--prc-navy);}
