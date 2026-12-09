@@ -36968,7 +36968,6 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     {tab==="profile"&&<div className="mp-narrow">
       {/* Free members see one merged Premium card (owner 2026-11-29, demo free-merged.html v1);
           Premium members get the two working cards. */}
-      {!isCD&&!isPremium&&<MakePageYoursCard profile={profile} onNavigate={onNavigate}/>}
       {!isCD&&isPremium&&<ProfileLookCard profile={profile} isPremium={isPremium} onNavigate={onNavigate} photoUrls={photos.filter(u=>u&&u!==profile.headshot_url)} onAddPhotos={()=>{setTab("photos");window.scrollTo({top:0,behavior:"smooth"});}} extraPhotos={photos.filter(u=>u&&u!==profile.headshot_url).length} videoCount={mediaItems.length||((profile.reel_url&&!/(youtube\.com|youtu\.be|vimeo\.com)/i.test(profile.reel_url))?1:0)} onAddVideo={()=>{setTab("videos");window.scrollTo({top:0,behavior:"smooth"});}}/>}
       {/* Below the page look (owner 2026-11-29): how it looks first, then where it lives. */}
       {!isCD&&isPremium&&<CustomDomainCard profile={profile} isPremium={isPremium} onNavigate={onNavigate}/>}
@@ -37197,6 +37196,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
         </div>
       </>}
       <button className="btn-p" onClick={save} disabled={saving} style={{padding:"10px 22px",alignSelf:"center"}}>{saving?"Saving…":"Save Profile"}</button>
+      {/* Free members' website card sits under Save Profile since 2026-12-09 (owner): the form comes first, the
+          upgrade pitch after it, with a wide gap so Save Profile reads as the end of the form. */}
+      {!isCD&&!isPremium&&<div style={{marginTop:56}}><MakePageYoursCard profile={profile} onNavigate={onNavigate}/></div>}
     </div>}
 
     {/* ── PHOTOS TAB ── */}
