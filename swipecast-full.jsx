@@ -10440,6 +10440,8 @@ function ActivateMembershipBanner({myProfile,session,page,onNavigate}){
   if(page==="talent-dashboard")return null;
   // Browse Castings carries the BrowseJoinStripe ("Go Premium") instead.
   if(page==="search")return null;
+  // Already on the Premium page: no "See Premium" stripe (owner demo 2026-12-09).
+  if(page==="membership")return null;
   const userType=(myProfile?.user_type||"").toLowerCase();
   const isTalent=["talent","actor"].includes(userType);
   const status=myProfile?.membership_status||"free";
@@ -10540,49 +10542,56 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
   // All other cases: logged-out visitor, talent user, or user with no/loading profile.
   // Always show the 3 actor plans. Button text differs: logged-in users can pick directly,
   // logged-out users are sent to sign in first (with plan saved to sessionStorage).
-  const planCardButton=(p)=>{
-    // "Ink & Bone": the featured (yearly) plan takes a bone button on the ink
-    // card — light-on-dark reads as an invitation rather than an alert. No
-    // gradient, no coloured glow.
-    const featBtn=p.key==="yearly"?{width:"100%",background:INK_BONE,borderColor:INK_BONE,color:INK_DEEP}:{width:"100%"};
-    // CTA names the outcome instead of the generic "Select Plan".
-    const CTA=L({yearly:`Go unlimited — $${p.monthly.toFixed(2)}/mo`,six_month:"Choose 6 months",monthly:"Start monthly"},{yearly:`Ilimitado por $${p.monthly.toFixed(2)}/mes`,six_month:"Elegir 6 meses",monthly:"Empezar mensual"});
-    const label=CTA[p.key]||L("Select plan","Elegir plan");
-    if(session?.user){
-      // Logged-in non-industry user — proceed directly to plan summary
-      return(<button className={p.key==="yearly"?"btn-p":"btn-s"} style={featBtn} onClick={()=>onPickPlan(p.key)}>{label}</button>);
-    }
-    // Logged-out — save plan, send to login
-    return(<button className={p.key==="yearly"?"btn-p":"btn-s"} style={featBtn} onClick={()=>{try{sessionStorage.setItem("sc_pending_plan",p.key);}catch(_){}onNavigate("login");}}><Lx en="Sign in to subscribe" es="Inicia sesión para suscribirte"/></button>);
+
+  // Membership redesign (owner demo 2026-12-09): same look as /pricing (.prc2): centred hero,
+  // three equal plan cards with Yearly as the navy card in the middle, features once below in
+  // three groups, then the same castings list and quotes as /pricing.
+  const firstName=(myProfile?.display_name||"").trim().split(/\s+/)[0]||"";
+  const money=n=>"$"+(Number.isInteger(n)?String(n):n.toFixed(2));
+  const pick=(k)=>{if(session?.user){onPickPlan(k);return;}try{sessionStorage.setItem("sc_pending_plan",k);}catch(_){}onNavigate("login");};
+  const CTA=L({yearly:`Go unlimited — $${MP.yearly.monthly.toFixed(2)}/mo`,six_month:"Choose 6 months",monthly:"Start monthly"},{yearly:`Ilimitado por $${MP.yearly.monthly.toFixed(2)}/mes`,six_month:"Elegir 6 meses",monthly:"Empezar mensual"});
+  const ctaFor=k=>session?.user?(CTA[k]||L("Select plan","Elegir plan")):L("Sign in to subscribe","Inicia sesión para suscribirte");
+  const billed=p=>p.months===12?L(<><b>{money(p.total)} billed once a year</b>, and {money(p.total)} every year after.</>,<><b>{money(p.total)} una vez al año</b>, y {money(p.total)} cada año después.</>)
+    :p.months>1?L(<><b>{money(p.total)} every {p.months} months</b>, at the same price.</>,<><b>{money(p.total)} cada {p.months} meses</b>, al mismo precio.</>)
+    :L(<><b>{money(p.total)} billed monthly</b>.</>,<><b>{money(p.total)} cada mes</b>.</>);
+  const saveLine=p=>p.save||L("Pay month to month","Pagas mes a mes");
+  const ck=<span className="prc-ck"><Ico n="check" s={18}/></span>;
+  const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small>{b}</small>}</span></div>);};
+  const groups=L([
+    ["Profile & submissions",[["Unlimited casting submissions"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"]]],
+    ["Cards & career",[["Actor Business Card with QR code"],["Mailing postcard & agent promo card"],["Manager Mode","Monthly career check-ins"],["Monthly industry events","New York & LA"]]],
+    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
+  ],[
+    ["Perfil y postulaciones",[["Postulaciones ilimitadas"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"]]],
+    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR"],["Postal por correo y tarjeta para agentes"],["Manager Mode","Seguimiento mensual de tu carrera"],["Eventos mensuales de la industria","Nueva York y LA"]]],
+    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
+  ]);
+  const planCard=(p)=>{
+    const featured=p.key==="yearly";
+    const excl=p.key==="monthly"?[]:(EXCL[p.key]||[]);
+    return(<div key={p.key} className={"prc-card mem-plan"+(featured?" prc-prem":"")}>
+      <div className="prc-top">
+        <div className="prc-kicker">{p.label}</div>
+        {featured&&<span className="prc-rec">{L("Best value","Mejor valor")}</span>}
+      </div>
+      <div className="prc-price"><span className="prc-amt">${p.monthly.toFixed(2)}</span><span className="prc-per"><Lx en="/month" es="/mes"/></span></div>
+      <div className="mem-save">{saveLine(p)}</div>
+      <div className="prc-note">{billed(p)}</div>
+      <div className="prc-rule"/>
+      <div className="prc-feats">
+        {feat(L("Everything in Premium","Todo lo de Premium"))}
+        {excl.map(x=>feat(x.replace(/ — no first-year discount that jumps later/,"")))}
+      </div>
+      <button type="button" className={"prc-btn "+(featured?"btn-teal":"prc-out")} onClick={()=>pick(p.key)}>{ctaFor(p.key)} <Tri/></button>
+    </div>);
   };
 
-  return(<div className={"page page-wide"+(slideIn?" cs-slide-in":"")}>
-    <div className="section-label"><Lx en="Membership" es="Membresía"/></div>
-    <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}><Lx en="Pick your plan." es="Elige tu plan."/></h1>
-    <p style={{color:"var(--t1)",fontSize:17,lineHeight:1.6,marginBottom:32,maxWidth:640}}>
-      {L(<>Free actors get their first casting submission free and can upload {FREE_PLAN.headshotsTotal} headshot. Premium unlocks everything below, {PREMIUM_PRICE}.</>,<>Los actores gratis tienen su primera postulación gratis y pueden subir {FREE_PLAN.headshotsTotal} headshot. Premium desbloquea todo lo de abajo, desde $10.75/mes.</>)}
-</p>
-    {/* Shared value band. Every plan carries the same features, so they are
-        stated once here instead of three times inside the cards. */}
-    <div className="card" style={{maxWidth:1100,margin:"0 auto 20px",padding:"20px 26px",background:"#FFFFFF"}}>
-      <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",flexWrap:"wrap",gap:8,paddingBottom:13,marginBottom:16,borderBottom:"1px solid var(--bdr)"}}>
-        <h2 style={{margin:0,fontSize:16,fontWeight:800,letterSpacing:-0.3}}><Lx en="Everything in CastSlate Premium" es="Todo lo que incluye CastSlate Premium"/></h2>
-        <div style={{fontSize:10,fontWeight:800,letterSpacing:1.4,textTransform:"uppercase",color:BRASS_ON_LIGHT}}><Lx en="Included on every plan" es="Incluido en todos los planes"/></div>
-      </div>
-      <div className="premium-feature-grid">
-        {FEATS.map(([lead,rest])=>(
-          <div key={lead+rest} style={{display:"flex",gap:9,fontSize:13.5,color:"var(--t2)",lineHeight:1.45,minWidth:0}}>
-            <span style={{color:"var(--grn)",fontWeight:800,flex:"none",marginTop:1}}><Ico n="check" s={24}/></span>
-            <span><strong style={{color:"var(--t1)",fontWeight:700}}>{lead}</strong> {rest}</span>
-          </div>
-        ))}
-      </div>
-      <div style={{marginTop:15,paddingTop:12,borderTop:"1px solid var(--bdr)",fontSize:12,color:"var(--t3)",textAlign:"center"}}>
-        {L("Every plan includes the same features. The only difference is how long you're in — and how much you save.","Todos los planes incluyen lo mismo. La única diferencia es por cuánto tiempo te suscribes y cuánto ahorras.")}
-      </div>
-    </div>
-    <div style={{textAlign:"center",marginBottom:16}}>
-      <h3 style={{margin:0,fontSize:15,fontWeight:800,color:"var(--t2)",letterSpacing:-0.2}}><Lx en="Then choose how long you're in." es="Luego elige por cuánto tiempo."/></h3>
+  return(<div className={"page prc2"+(slideIn?" cs-slide-in":"")}>
+    <style>{PRC2_CSS+MEM2_CSS}</style>
+    <div className="prc-hero prc-in">
+      <div className="prc-label"><Lx en="Membership" es="Membresía"/></div>
+      <h1 className="prc-h1">{session?.user&&firstName?L(`Go Premium, ${firstName}.`,`Hazte Premium, ${firstName}.`):L("Go Premium.","Hazte Premium.")}</h1>
+      <p className="prc-lede">{L("Apply to every role, with no limits. Every plan includes everything. You only choose how long you're in.","Postula a cada papel, sin límites. Todos los planes incluyen todo. Solo eliges por cuánto tiempo.")}</p>
     </div>
     {isMobile?(()=>{
       // Phones: the three cards stacked into ~1,500px, so here they are tap-to-select rows
@@ -10637,53 +10646,26 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
         </button>
       </div>);
     })():
-    <div className="grid-3" style={{gap:18,maxWidth:1100,margin:"0 auto"}}>
-      {Object.values(MP).map(p=>{
-        const featured=p.key==="yearly";
-        // Monochrome anchor — the featured (yearly) plan is a solid charcoal card
-        // so it stands out by contrast, not color. The others stay quiet and white.
-        const save=p.save||"";
-        const tm=featured?"#ffffff":"var(--t1)";
-        const ts=featured?"#c9c8c1":"var(--t2)";
-        const ck=featured?"#9a9a9f":"#c4c2b8";
-        const ft=featured?"#e2e1da":"var(--t2)";
-        const brass=featured?BRASS_ON_DARK:BRASS_ON_LIGHT;
-        const excl=EXCL[p.key]||[];
-        const feat=(txt)=>(<li style={{display:"flex",gap:8,fontSize:13,color:ft}}><span style={{color:ck,fontWeight:700,flex:"none"}}><Ico n="check" s={24}/></span>{txt}</li>);
-        return(<div key={p.key} className="card" style={{padding:28,position:"relative",display:"flex",flexDirection:"column",background:featured?INK_DEEP:"#ffffff",border:featured?`1px solid ${INK_DEEP}`:"1px solid #e7e4db",boxShadow:featured?"0 26px 50px -22px rgba(18,20,31,.55)":"none",transform:featured&&!isMobile?"translateY(-14px)":"none",zIndex:featured?2:1}}>
-          {/* "Best value" is true — the yearly plan is the lowest monthly rate.
-              The old "Most popular" was not: monthly outsells it 12 to 1. */}
-          <div style={{minHeight:22,marginBottom:10,display:"flex",alignItems:"center"}}>{featured&&<span style={{fontSize:9.5,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:BRASS_ON_DARK,background:"transparent",border:`1px solid ${BRASS_ON_DARK}`,fontFamily:"'DM Sans',sans-serif",padding:"4px 11px",borderRadius:3}}><Lx en="Best value" es="Mejor precio"/></span>}</div>
-          <h3 style={{fontSize:15,fontWeight:700,marginBottom:6,color:tm}}>{p.label}</h3>
-          {/* Struck-through list rate gives the discount a reference point. A
-              bare low price has nothing to be measured against. */}
-          <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:6,flexWrap:"wrap"}}>
-            {p.listMonthly&&<span style={{fontFamily:"'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif",fontWeight:600,fontSize:22,color:featured?"#9a9a9f":"var(--t3)",textDecoration:"line-through",textDecorationColor:"#C4443F",textDecorationThickness:2}}>${p.listMonthly.toFixed(2)}</span>}
-            <span style={{fontFamily:"'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif",fontWeight:600,fontSize:42,letterSpacing:"-0.02em",color:tm}}>${p.monthly.toFixed(2)}</span>
-            <span style={{fontSize:13,color:ts}}><Lx en="/month" es="/mes"/></span>
-          </div>
-          <p style={{fontSize:12,color:ts,marginBottom:16}}>{save?<span style={{fontWeight:700,color:featured?BRASS_ON_DARK:"var(--grn)"}}>{save} · </span>:null}{p.note}</p>
-          {/* Tier differentiator. Without this the three cards list identical
-              features, so the only variable is price — which is why monthly
-              outsells yearly 12 to 1. Hairline rules, not a boxed container. */}
-          {excl.length>0&&<div style={{borderTop:`1px solid ${featured?"rgba(195,166,113,.32)":"#dcd2be"}`,borderBottom:`1px solid ${featured?"rgba(195,166,113,.32)":"#dcd2be"}`,padding:"12px 0",margin:"0 0 16px",display:"flex",flexDirection:"column",gap:8}}>
-            <div style={{fontSize:9,fontWeight:800,letterSpacing:1.6,textTransform:"uppercase",color:brass}}>{p.key==="yearly"?L("Only on the yearly plan","Solo en el plan anual"):L("Included","Incluido")}</div>
-            {excl.map(x=>(<div key={x} style={{display:"flex",gap:9,fontSize:12.5,color:ft,lineHeight:1.45}}><span style={{color:brass,fontWeight:700,flex:"none"}}>✦</span>{x}</div>))}
-          </div>}
-          {/* Features live in the shared band above — repeating them here is
-              what made every card identical and pushed the CTAs off-screen. */}
-          <div style={{flex:1,minHeight:8}}/>
-          <div style={{borderTop:featured?"1px solid rgba(240,237,229,.16)":"1px solid var(--bdr)",paddingTop:14,marginBottom:14,fontSize:12,color:ts}}>{L("Total billed: ","Total a pagar: ")}<strong style={{color:tm}}>${p.total.toFixed(2)}</strong>{p.months>1?L(` for ${p.months} months`,` por ${p.months} meses`):L(" today"," hoy")}</div>
-          {planCardButton(p)}
-        </div>);
-      })}
+    <div className="prc-grid prc-in" style={{animationDelay:".08s"}}>
+      {["six_month","yearly","monthly"].map(k=>planCard(MP[k]))}
     </div>}
-    {!session?.user&&<div style={{textAlign:"center",marginTop:28,fontSize:13,color:"var(--t3)"}}>
+    {!session?.user&&<div style={{textAlign:"center",margin:"-40px 0 60px",fontSize:13,color:"var(--t3)"}}>
       {L("No account yet?","¿Aún no tienes cuenta?")}{" "}<span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600}} onClick={()=>onNavigate("register-talent")}>{L("Create a free account →","Crea una cuenta gratis →")}</span>
     </div>}
-    {/* Social proof (Demo 1) — same section as the public pricing page, so
-        logged-in free actors on the plan picker see it too. */}
-    <div style={{marginTop:40}}><PricingSocialProof onViewCasting={onViewCasting}/></div>
+    <section className="prc-sec prc-rv" ref={prcReveal}>
+      <div className="prc-head"><div>
+        <h2 className="prc-h2">{L("Everything in Premium","Todo lo de Premium")}</h2>
+        <p className="prc-sub">{L("Included on every plan, from day one.","Incluido en todos los planes, desde el primer día.")}</p>
+      </div></div>
+      <div className="mem-incl">
+        {groups.map(([g,items])=><div key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</div>)}
+      </div>
+    </section>
+    {/* Owner 2026-12-09: keep the moving casting cards and the four stat boxes on this page. */}
+    <PricingSocialProof onViewCasting={onViewCasting} part="cast"/>
+    <div style={{height:56}}/>
+    <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate} quotesOnly/>
+    <div className="mem-stats"><PricingSocialProof part="stats"/></div>
     <Footer onNavigate={onNavigate}/>
   </div>);
 }
@@ -15088,7 +15070,7 @@ const PSP_TESTIMONIALS=[
   {q:"The Slate Video let a CD hear me before the room. My QR business card got passed around at a shoot and turned into two more auditions.",n:"Jorge Medina",r:"Actor · New York, NY",chip:"Booked a commercial",img:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=80",pos:"center 20%"},
   {q:"No agent, no problem. I find roles that fit, apply in a couple of taps, and Manager Mode nudges me on what to fix next. It feels like having a coach in my pocket.",n:"Sofia Marchetti",r:"Actor · Brooklyn, NY",chip:"Working actor",img:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=80",pos:"center 20%"},
 ];
-function PricingSocialProof({onViewCasting}){
+function PricingSocialProof({onViewCasting,part}){
   const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=React.useState([]);
   React.useEffect(()=>{
@@ -15107,6 +15089,12 @@ function PricingSocialProof({onViewCasting}){
     })();
     return()=>{alive=false;};
   },[]);
+  const statsEl=(<div className="psp-stats">
+        {L([["Every","submission built to get a real look"],["Fresh","new castings added often"],["$0","to start — upgrade only when ready"],["No","agent required to get booked"]],
+           [["Cada","postulación pensada para recibir una revisión real"],["Nuevos","castings agregados seguido"],["$0","para empezar: mejora solo cuando quieras"],["Sin","agente necesario para conseguir papeles"]]).map(([n,l])=>
+          <div key={n} className="psp-stat"><div className="psp-n">{n}</div><div className="psp-l">{l}</div></div>)}
+      </div>);
+  if(part==="stats")return(<div className="psp-wrap psp-only-stats"><style>{PSP_CSS}</style>{statsEl}</div>);
   if(!castings.length)return null;
   const shortPay=(p)=>{if(!p)return null;const s=String(p).split(/[.;(]/)[0].trim();return s.length>30?s.slice(0,29).trim()+"…":s;};
   const loop=castings.concat(castings);
@@ -15126,7 +15114,7 @@ function PricingSocialProof({onViewCasting}){
       <h2 className="psp-h">{L("See what's casting on CastSlate.","Mira lo que está en casting en CastSlate.")}</h2>
       <p className="psp-sub">{L("These roles are open on CastSlate today — go Premium and submit to all of them.","Estos papeles están abiertos hoy en CastSlate. Hazte Premium y postula a todos.")}</p>
       <div className="psp-mq"><div className="psp-track">{loop.map(castCard)}</div></div>
-      <div className="psp-mini">{L("What members say","Lo que dicen los miembros")}</div>
+      {part!=="cast"&&<><div className="psp-mini">{L("What members say","Lo que dicen los miembros")}</div>
       <div className="psp-tgrid">
         {PSP_TESTIMONIALS.map((t0,i)=>{const t=lng==="es"?{...t0,...PSP_TESTIMONIALS_ES[i]}:t0;return(
           <div className="psp-tcard" key={i}>
@@ -15145,7 +15133,7 @@ function PricingSocialProof({onViewCasting}){
            [["Cada","postulación pensada para recibir una revisión real"],["Nuevos","castings agregados seguido"],["$0","para empezar: mejora solo cuando quieras"],["Sin","agente necesario para conseguir papeles"]]).map(([n,l])=>
           <div key={n} className="psp-stat"><div className="psp-n">{n}</div><div className="psp-l">{l}</div></div>)}
       </div>
-      <p className="psp-join">{L("Join actors building their profiles on CastSlate.","Únete a los actores que crean su perfil en CastSlate.")}</p>
+      <p className="psp-join">{L("Join actors building their profiles on CastSlate.","Únete a los actores que crean su perfil en CastSlate.")}</p></>}
     </div>
   );
 }
@@ -15308,6 +15296,26 @@ const PRC2_CSS=`
   .prc2 .prc-thd>span{font-size:10px;letter-spacing:.8px;}
 }
 `;
+const MEM2_CSS=`
+.prc2 .mem-plan .prc-price{margin-top:22px;}
+.prc2 .mem-save{font-size:13px;font-weight:700;color:var(--prc-sage);margin-top:12px;}
+.prc2 .prc-prem .mem-save{color:var(--prc-gold);}
+.prc2 .mem-plan .prc-note{margin-top:4px;}
+.prc2 .mem-incl{background:#fff;border:1px solid var(--prc-line);border-radius:18px;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;}
+.prc2 .mem-incl>div{padding:28px 28px 22px;min-width:0;}
+.prc2 .mem-incl>div+div{border-left:1px solid var(--prc-line);}
+.prc2 .mem-incl .prc-grp{color:#7A6134;margin:0 0 8px;}
+/* slider + stats inside the redesigned page */
+.prc2 .psp-wrap{max-width:1080px;}
+.prc2 .psp-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.5px;color:var(--prc-navy);}
+.prc2 .psp-sub{color:var(--t3);}
+.prc2 .mem-stats{margin:-44px 0 70px;}
+.prc2 .mem-stats .psp-stats{margin-top:0;}
+.prc2 .psp-n{font-family:'Fraunces',Georgia,serif;font-weight:500;color:var(--prc-navy);}
+@media(max-width:600px){.prc2 .psp-h{font-size:27px;}.prc2 .mem-stats{margin:-24px 0 50px;}}
+@media(max-width:900px){.prc2 .mem-incl{grid-template-columns:1fr;}.prc2 .mem-incl>div+div{border-left:none;border-top:1px solid var(--prc-line);}}
+@media(max-width:767px){.prc2 .prc-hero+div{padding:0 16px;box-sizing:border-box;margin-bottom:56px!important;}.prc2 .mem-incl>div{padding:22px 20px 16px;}}
+`;
 // One calm fade-up the first time a section scrolls into view (never repeats).
 const prcReveal=(el)=>{
   if(!el||el.__rv)return;el.__rv=1;
@@ -15315,7 +15323,7 @@ const prcReveal=(el)=>{
   const io=new IntersectionObserver((es)=>{if(es.some(e=>e.isIntersecting)){el.classList.add("is-in");io.disconnect();}},{rootMargin:"0px 0px -10% 0px"});
   io.observe(el);
 };
-function PricingProof2({onViewCasting,onNavigate}){
+function PricingProof2({onViewCasting,onNavigate,quotesOnly}){
   const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=React.useState([]);
   React.useEffect(()=>{
@@ -15338,7 +15346,7 @@ function PricingProof2({onViewCasting,onNavigate}){
   const tt=PSP_TESTIMONIALS.map((t0,i)=>lng==="es"?{...t0,...PSP_TESTIMONIALS_ES[i]}:t0);
   const who=(t)=>(<div className="prc-who"><div className="prc-name">{t.n}</div><div className="prc-role">{t.r}</div></div>);
   return(<>
-    {castings.length>0&&<section className="prc-sec prc-castb" ref={prcReveal}>
+    {!quotesOnly&&castings.length>0&&<section className="prc-sec prc-castb" ref={prcReveal}>
       <div className="prc-head">
         <div>
           <h2 className="prc-h2">{L("Open on CastSlate today","Abiertos hoy en CastSlate")}</h2>
