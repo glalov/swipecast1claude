@@ -9354,7 +9354,7 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   --fill:#1A1A2E;--fill-ink:#fff;
   background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
   background-position:right center;background-size:0% 100%;background-origin:border-box;
-  transition:color .12s ease-out,border-color .12s ease-out,transform .2s,opacity .15s; /* owner 2026-12-07: instant fill, no wipe */}
+  transition:transform .2s,opacity .15s; /* owner 2026-12-09: Apple-style, fill + text + border switch in the same frame (a text fade made the label vanish on hover and blink white on click) */}
 .lh-hero-ctas>button.lh-cd-btn{background-color:#fff;color:#1A1A2E;}
 .fcs-arrow{--fill:var(--t1);}
 .home-cta-outline{--fill:#fff;--fill-ink:var(--teal);}
@@ -9377,7 +9377,7 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
    would clash with them. Dark (.pl-dark) pages keep their own !important cream outline. */
 .btn-s:not(.admin-shell .btn-s):not(.nav-out):not(.lh-cd-btn):not([style*="background"]):not([style*="color"]){background-image:linear-gradient(#1A1A2E,#1A1A2E);background-repeat:no-repeat;
   background-position:right center;background-size:0% 100%;background-origin:border-box;
-  transition:color .12s ease-out,border-color .12s ease-out,transform .2s,opacity .15s; /* owner 2026-12-07: instant fill, no wipe */}
+  transition:transform .2s,opacity .15s; /* owner 2026-12-09: Apple-style, fill + text + border switch in the same frame (a text fade made the label vanish on hover and blink white on click) */}
 .btn-s:not(.admin-shell .btn-s):not(.nav-out):not(.lh-cd-btn):not([style*="background"]):not([style*="color"]):hover:not(:disabled){
   background-image:linear-gradient(#1A1A2E,#1A1A2E);background-repeat:no-repeat;
   background-position:right center;background-size:100% 100%;background-origin:border-box;
