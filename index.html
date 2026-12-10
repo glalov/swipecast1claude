@@ -191,18 +191,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261210-204600"/>
+  <link rel="preload" as="script" href="/app.js?v=20261210-205430"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261210-204600 -->
-  <meta name="build-version" content="20261210-204600"/>
+  <!-- BUILD: 20261210-205430 -->
+  <meta name="build-version" content="20261210-205430"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261210-204600";
+        var B="20261210-205430";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -563,7 +563,9 @@
            playing inside the 4x2 holder below; WebKit keeps the tiny box's frame after React moves it into the banner. iOS only
            downloads here; the banner (FeaturedClassBanner) starts it once it is in place (~0.6s, still under the curtain). */
         var csIOS=/iP(hone|ad|od)/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-        var csHeld=function(){return csIOS&&v.parentNode&&v.parentNode.id==="cs-moon-hold";};
+        /* 2026-12-10 (owner's MacBook Safari ?vdbg=1: clock running from 1.6s, picture frozen for seconds) = the same stale
+           frame on Mac. EVERY browser now only downloads in the holder; the banner starts it once it is in place. */
+        var csHeld=function(){return v.parentNode&&v.parentNode.id==="cs-moon-hold";};
         var csGo=function(){if(v.getAttribute("src"))return;v.src=pick();var pl=function(){if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}else pl();};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
@@ -992,7 +994,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261210-204600"
+        "/app.js?v=20261210-205430"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1037,7 +1039,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261210-204600';
+      s.src='/castoria.js?v=20261210-205430';
       s.async=true;
       document.body.appendChild(s);
     }

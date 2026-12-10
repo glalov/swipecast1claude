@@ -9944,7 +9944,9 @@ function FeaturedClassBanner({onNavigate}){
     // iOS (2026-12-05, owner's iPhone 11: clock running, picture frozen ~20s): WebKit can keep painting the frame from the
     // tiny page-shell holder after the move. Once it is really moving in the banner, re-insert it ONCE for a fresh video
     // layer (still under the curtain, invisible), and once more when the curtain turns.
-    const ios=/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    // 2026-12-10: Mac Safari showed the same frozen picture (owner's ?vdbg=1: clock running from 1.6s, picture still for
+    // seconds), so every browser now gets this fresh-layer treatment, not just iPhone/iPad.
+    const ios=true;
     let iosFresh=0;const iosRe=()=>{if(gone||!ios||iosFresh>=2||!v.isConnected)return;iosFresh++;try{const par=v.parentNode,nx=v.nextSibling;par.removeChild(v);par.insertBefore(v,nx);}catch(_){}tryPlay();};
     const iosFirst=()=>{if(v.currentTime>0.05){v.removeEventListener('timeupdate',iosFirst);iosRe();}};
     if(ios){v.addEventListener('timeupdate',iosFirst);window.addEventListener('cs:turn',iosRe,{once:true});}

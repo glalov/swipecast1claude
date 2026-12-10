@@ -771,7 +771,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
            playing inside the 4x2 holder below; WebKit keeps the tiny box's frame after React moves it into the banner. iOS only
            downloads here; the banner (FeaturedClassBanner) starts it once it is in place (~0.6s, still under the curtain). */
         var csIOS=/iP(hone|ad|od)/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-        var csHeld=function(){{return csIOS&&v.parentNode&&v.parentNode.id==="cs-moon-hold";}};
+        /* 2026-12-10 (owner's MacBook Safari ?vdbg=1: clock running from 1.6s, picture frozen for seconds) = the same stale
+           frame on Mac. EVERY browser now only downloads in the holder; the banner starts it once it is in place. */
+        var csHeld=function(){{return v.parentNode&&v.parentNode.id==="cs-moon-hold";}};
         var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         window.__csMoonGoLite=function(){{var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
