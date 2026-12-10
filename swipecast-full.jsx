@@ -56738,15 +56738,22 @@ const ACG = (()=>{
     // Thresholds scale with how much history there is: an empty board does
     // not have to open with three brand listings in a row.
     const needNN=Math.floor(3*m/10),needComm=Math.floor(m/10),needNarr=Math.floor(4*m/10),needFeat=Math.floor(m/10),needFilm=Math.floor(3*m/10),film9=last9.filter(r14IsFilm).length;
-    const nn9=last9.filter(k=>!r10IsNarr(k)).length,nar9=last9.length-nn9,com9=last9.filter(r10IsComm).length,fe9=last9.filter(r10IsFeat).length;
+    const nn9=last9.filter(k=>!r10IsNarr(k)&&!R8_JOB.test(r10Base(k))).length,nar9=last9.filter(r10IsNarr).length,com9=last9.filter(r10IsComm).length,fe9=last9.filter(r10IsFeat).length;
     const types9=new Set(last9.map(r10Base));
     // Graded by shortfall: coming off a board that broke a floor (all
     // narrative, say), no single pick can mend the window, but the pick that
     // closes the gap must still win.
+    // Owner 2026-12-10: crew-style jobs (Stand-In, Body Double, Background,
+    // Stunts) are not real acting parts. At most 1 in any 10, and they never
+    // count toward the non-narrative floor, so a short ad pool can't push
+    // the picker into them (a batch came out 6 of 10 stand-ins/doubles).
+    const job9=last9.filter(k=>R8_JOB.test(r10Base(k))).length;
     const viol=o=>{
       let v=0;
+      const isJob=R8_JOB.test(r10Base(o.k));
+      if(isJob&&job9>0)v+=40;
       if(types9.has(r10Base(o.k)))v+=8;
-      v+=4*Math.max(0,needNN-(nn9+(r10IsNarr(o.k)?0:1)));
+      v+=4*Math.max(0,needNN-(nn9+(r10IsNarr(o.k)||isJob?0:1)));
       v+=4*Math.max(0,needComm-(com9+(r10IsComm(o.k)?1:0)));
       v+=2*Math.max(0,needNarr-(nar9+(r10IsNarr(o.k)?1:0)));
       v+=2*Math.max(0,needFeat-(fe9+(r10IsFeat(o.k)?1:0)));
