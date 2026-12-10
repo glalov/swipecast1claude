@@ -15508,7 +15508,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 
   return(
     <div className="page prc2">
-      <style>{PRC2_CSS}</style>
+      <style>{PRC2_CSS+MEM2_CSS}</style>
 
       <div className="prc-hero prc-in">
         <div className="prc-label">{t('pricing.title')}</div>
@@ -15592,7 +15592,10 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
         </div>
       </div>
 
-      <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate}/>
+      {/* Owner 2026-12-10: same moving casting cards as /membership instead of the static list. */}
+      <PricingSocialProof onViewCasting={onViewCasting} part="cast"/>
+      <div style={{height:28}}/>
+      <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate} quotesOnly/>
 
       <section className="prc-cmp prc-rv" ref={prcReveal}>
         <h2 className="prc-h2" style={{textAlign:"center"}}>{L("Compare Free and Premium","Compara Gratis y Premium")}</h2>
