@@ -9864,11 +9864,11 @@ function BannerCodeIntro({onDone}){
 // artwork exactly as-is (headline, tagline, and "view classes" button are
 // baked into the image). An invisible hotspot sits over the baked-in
 // "view classes" button and routes to the Classes page.
-// Home banner moon-set clip (see FeaturedClassBanner). v5 encodes (2026-10-19),
-// all faststart with a keyframe every 0.48s:
-//   xl 2560px ~1.9 Mbit/s (7.1 MB)  Retina laptops/desktops (banner > 1800 device px)
-//   v5 1920px ~1.6 Mbit/s (6.0 MB)  regular screens, iPad
-//   m  1280px ~0.9 Mbit/s (3.4 MB)  phones
+// Home banner moon-set clip (see FeaturedClassBanner). v6 encodes (2026-12-10) = the v5 frames at the
+// same sizes, same 0.48s keyframes, same colour tags, about half the bytes (Apple Store first-visit fix):
+//   xl 2560px (7.1 MB -> ~3.9 MB)  Retina laptops/desktops (banner > 1800 device px)
+//   v6 1920px (6.0 MB -> ~2.9 MB)  regular screens, iPad
+//   m  1280px (3.4 MB -> ~1.6 MB)  phones
 // The banner NEVER drops to a low-res copy: the site-wide "lite" mode (sticky for
 // the session once any clip stalls) made it blurry after a refresh on store wifi.
 // The page shell (build-html.py) creates the element and starts the download
@@ -9878,8 +9878,8 @@ function csMoonSrc(){
   if(typeof window.__csMoonPick==="function")return window.__csMoonPick();
   const w=window.innerWidth||1280,d=window.devicePixelRatio||1;
   let phone=false;try{phone=!!(window.matchMedia&&window.matchMedia("(max-width: 768px)").matches);}catch(_){}
-  if(phone)return "/assets/banner/moon-set-v5-m.mp4";
-  return (w*0.68*d>1800)?"/assets/banner/moon-set-v5-xl.mp4":"/assets/banner/moon-set-v5.mp4";
+  if(phone)return "/assets/banner/moon-set-v6-m.mp4";
+  return (w*0.68*d>1800)?"/assets/banner/moon-set-v6-xl.mp4":"/assets/banner/moon-set-v6.mp4";
 }
 function csMoonVideo(){
   if(csMoonVid)return csMoonVid;
@@ -9917,6 +9917,11 @@ function FeaturedClassBanner({onNavigate}){
     try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;}catch(_){}
     const v=csMoonVideo();
     if(v.parentNode!==host)host.appendChild(v);
+    // csNet (2026-12-10): a banner whose download we stopped when the visitor left Home gets its file back;
+    // while it downloads it counts as one of the 2 clips allowed on the line at once.
+    if(v.__csReleased&&!v.getAttribute("src")){try{v.preload="auto";v.src=v.__csReleased;}catch(_){}}
+    v.__csReleased=null;
+    csNet.track(v);
     // Safari in Low Power Mode (and a "Never Auto-Play" site setting) rejects even muted
     // autoplay. A rejection arms a one-shot retry on the visitor's first real gesture
     // (click, tap or key; scroll does not count as user activation in WebKit).
@@ -10024,8 +10029,10 @@ function FeaturedClassBanner({onNavigate}){
       try{if(bio)bio.disconnect();}catch(_){}
       gestures.forEach(e=>window.removeEventListener(e,onGesture,true));
       document.removeEventListener("visibilitychange",wake);window.removeEventListener("pageshow",wake);window.removeEventListener("focus",wake);
-      // Detach but keep the element (and its buffer) for the next visit to Home.
+      // Detach but keep the element (and its buffer) for the next visit to Home. A banner that is NOT fully
+      // downloaded stops downloading (csNet rule 3), so the next page's photos get the line; Home restores it.
       try{v.pause();}catch(_){}
+      try{const s=v.getAttribute("src");if(s&&!csNet.full(v)){v.__csReleased=s;csNet.release(v);}}catch(_){}
       if(v.parentNode===host)host.removeChild(v);
     };
   },[]);
@@ -16323,6 +16330,10 @@ const AGD_CARDS=[
 // is in flight. The six sample QR codes are served from /assets/qr/ (the same
 // images api.qrserver.com drew) instead of a third-party request per card.
 const AGD_LQIP={
+  // 2026-12-10 (Apple Store: blank headshots): the Manager Mode card and the directory phone get the same
+  // inline blurred copy, so the photo slot shows the person (soft) the instant the page opens.
+  "/assets/mm-cards/mm-card-nate.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAgADIwLyAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgODhAOEBMTExMTExYVFhcXFxYWFhYXFxcZGRkdHR0ZGRkXFxkZHBwdHSAhIB4eHR4hISMjIyoqKCgxMTI8PEj/xABjAAADAQAAAAAAAAAAAAAAAAABBQMGAQEAAAAAAAAAAAAAAAAAAAAEEAACAQMEAwEBAQAAAAAAAAABAgMEERIhIgAFUWExcUIGEQACAgMBAAAAAAAAAAAAAAACAQARInFBA//AABEIABAAEAMBIgACEQADEQD/2gAMAwEAAhEDEQA/AB0tB10lAJZFZ5N5I3/z90Xx75gu3pEppUxUpkpOJ+jXxx7/AJ6veN3ozdknDWt9VsdSLWOoHnku7ikKmeUFMXwQEbpF966EWJ/OFWJ7i3Redrk//9k=",
+  "/assets/agd-cards/agd-phone-julian.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAgACkQKiAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgODhAOEBMTExMTExYVFhcXFxYWFhYXFxcZGRkdHR0ZGRkXFxkZHBwdHSAhIB4eHR4hISMjIyoqKCgxMTI8PEj/xABjAAEBAQEBAAAAAAAAAAAAAAAEBgIFBwEBAQAAAAAAAAAAAAAAAAAAAwQQAAEDBAICAwEAAAAAAAAAAAERAwIhABIEMQVBIlITcTIRAAIDAQAAAAAAAAAAAAAAAAABEgJREf/AABEIABIAEAMBIgACEQADEQD/2gAMAwEAAhEDEQA/APO+r647n2S9BGAQZyxEpeIihrfE2GSw7Jsoo+JyH4t2HT7E9drYAwl/MhCVahfcAoqUWq+biXHMpVAHAoE4s12TwoarCum3OLGLY5xYxbE5/9k=",
   "/assets/agd-cards/agd-card-julian.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAXABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDkdL0xrq3muDBLJHGOSik4rPmTy5ShDD03LjNd94adf+Edia1njt1Vj9o3pkMcc8/lXHaxcSXd2s0rxszLkBBgKPSs4yblY2lBKCZo2FxbDSZLdD5Vwm5jkFllB9fQiudkJEh5ooq0rNkSd4o//9k=",
   "/assets/agd-cards/agd-card-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQF/8QAJRAAAQQCAQQBBQAAAAAAAAAAAQIDBBEABRITITFBgQYUYZGh/8QAFgEBAQEAAAAAAAAAAAAAAAAABAID/8QAGhEAAwEAAwAAAAAAAAAAAAAAAAESEQIDIf/aAAwDAQACEQMRAD8AXdTdy/P+21LgaaR3KhVq+cX6a28uXIchbBQW4lPJCwKuvIOJDDLsmcXE3IHMMpBI5N8a8e+9/vJICEp38dbCA2EIIWm/Zw9CI802JUdCZ3VU2nk0Txo0TY8/3DgsqGyPRDfAAlVi+I9fOWbbs+wR2JJB/ONHAEewACSbI95outXhD5uNP//Z",
   "/assets/agd-cards/agd-card-2.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAwQFAv/EACcQAAIBBAECBQUAAAAAAAAAAAECAwAEBREhEjEGE0GBkRRCUXGx/8QAFwEAAwEAAAAAAAAAAAAAAAAAAQMEBf/EABoRAAICAwAAAAAAAAAAAAAAAAABAhEhMkH/2gAMAwEAAhEDEQA/AKGbvHGRhsTcG3hZA7Mr9JYkkAb9q3ibrWQazjuGuIfLLAs/WVIIHf3pXxSPKureaNULFD17AJUKQQdfjk0Xw6GmuZrhkjCBFEbKAC3Vzvj9VPmzR6GycyR5WIPoqVIA181Sw8USWbGMJp29B21wB8VGz/cn1APNP4Un6CXn7j/KC2Et3A//2Q==",
@@ -16342,7 +16353,7 @@ function AgdCard({c,k}){
   const lq=AGD_LQIP[c.img];
   return(<div className={"agdc "+k} aria-hidden="true">
     <div className="bar"/>
-    <div className="ph" style={lq?{backgroundImage:'url("'+lq+'")',backgroundSize:"cover",backgroundPosition:c.pos}:undefined}><img alt="" src={c.img} style={{objectPosition:c.pos,color:"transparent",...(c.zoom?{transform:"scale("+c.zoom+") translateX("+(c.dx||"0")+")",transformOrigin:"center 35%"}:null)}}/></div>
+    <div className="ph" style={lq?{backgroundImage:'url("'+lq+'")',backgroundSize:"cover",backgroundPosition:c.pos}:undefined}><img alt="" src={c.img} fetchpriority="high" style={{objectPosition:c.pos,color:"transparent",...(c.zoom?{transform:"scale("+c.zoom+") translateX("+(c.dx||"0")+")",transformOrigin:"center 35%"}:null)}}/></div>
     <div className="bd">
       <div className="lg"><span className="m"><LogoMark/></span><span>CASTSLATE</span></div>
       <div className="nm">{c.name}</div>
@@ -16515,7 +16526,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
           </div>
         </div>
         <div><div className="agd-phone"><div className="agd-scr">
-          <div className="top" style={{overflow:"hidden"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%"}}/><div className="tg">▶ Slate video · 0:07</div></div>
+          <div className="top" style={{overflow:"hidden",backgroundImage:'url("'+AGD_LQIP["/assets/agd-cards/agd-phone-julian.jpg"]+'")',backgroundSize:"cover",backgroundPosition:"center top"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" fetchpriority="high" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%",color:"transparent"}}/><div className="tg">▶ Slate video · 0:07</div></div>
           <div className="info">
             <h6>Ryan Mitchell</h6>
             <div className="mt">Actor · Film &amp; Theatre · Beverly Hills</div>
@@ -16614,7 +16625,7 @@ function StudiosPage({onNavigate}){
 
     <section className="stx-s stx-anat"><div className="stx-wrap stx-agrid">
       <div className="stx-pcard stx-fu" aria-hidden="true">
-        <img src="/assets/landing/rhys-callahan.jpg" alt="" loading="lazy" decoding="async"/>
+        <img src="/assets/landing/rhys-callahan.jpg" alt="" decoding="async"/>
         <div>
           <h3>Rhys Callahan</h3>
           <div className="stx-meta">26 · 6'1" · New York · Non-Union</div>
@@ -33732,7 +33743,7 @@ function csVideoGoLite(){
   try{ window.dispatchEvent(new Event('cs:vid-lite')); }catch(_){}
 }
 function csLiteUrl(src){
-  return src.replace('/video-formats/reel5/','/video-formats/reel5-lite/').replace('/assets/video/','/assets/video/lite/');
+  return src.replace('/video-formats/reel6/','/video-formats/reel5-lite/').replace('/video-formats/reel5/','/video-formats/reel5-lite/').replace('/assets/video/','/assets/video/lite/');
 }
 // Whole-file fetch queue: at most 2 downloads at once, lowest prio first.
 const csVidQ={active:0,max:2,wait:[],jobs:{}};
@@ -33812,7 +33823,7 @@ const CS_VID2=(function(){
       const c=navigator.connection; if(c&&c.saveData) return;
       if(csVideoMode()==="lite") return;
       const urls=Array.from(document.querySelectorAll("video")).map(function(v){ return v.currentSrc||v.getAttribute("src")||""; })
-        .filter(function(u){ return /\/(video-formats\/reel5(-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
+        .filter(function(u){ return /\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
       if(!urls.length) return;
       navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({type:"cs-save",urls:Array.from(new Set(urls))}); });
     }catch(_){}
@@ -33907,6 +33918,108 @@ const csResumeQ=(function(){
     pending.set(v,{vis:vis,run:run,dist:function(){ try{ const r=v.getBoundingClientRect(); return Math.abs(r.top+r.height/2-window.innerHeight/2); }catch(_){ return 9e9; } }});
     if(!t) t=setTimeout(flush,60);
   };
+})();
+// ── MEDIA NETWORK RULES (owner 2026-12-10, Apple Store: frozen banner + reel and blank headshots on fresh
+// Macs/iPads/iPhones) ───────────────────────────────────────────────────────────────────────────────────
+// Root cause, measured on the live site (Chromium, Playwright WebKit and the Mac's own WebKit, fresh
+// profiles): a first visit started ~24 MB of MP4s within 3 seconds (banner + 7 reel clips, 1-7 MB each),
+// all on the same HTTP/2 connection as the site's own photos. A 0.35 MB swiper headshot took 17s while a
+// photo from another site took 1.3s, and no clip got enough of the line to play. Leaving the homepage did
+// NOT stop those downloads (a removed <video> keeps fetching), so the next page's headshots (agency
+// directory phone, Manager Mode card) waited behind them too. Returning visitors never saw it: cached.
+// The rules, kept in this ONE place:
+//  1. csNet.load(v,url,prio): the only way a homepage clip gets its file. Muted/playsinline attributes go
+//     on before the src (Safari autoplay). At most 2 clips download at once, on-screen clips first, and
+//     none starts until the page's on-screen photos are in (3s cap). The banner (started by the page
+//     shell) counts as one of the 2 while it downloads (csNet.track).
+//  2. A clip holds its slot until fully buffered, or ready to play through for 2s, or 12s at most.
+//  3. csNet.release(v): a clip that leaves the page gives its download back (src removed + load()).
+//  4. Never frozen: a tap/click/key restarts any paused on-screen loop clip (Low Power Mode, NotAllowed).
+//  5. Images: a same-origin photo that fails is retried once (cache-busted), never left as an empty box.
+const csNet=(function(){
+  const MAX=2, active=new Map(), wait=[];
+  let gateOpen=false, gateAt=0, seq=0, tk=0;
+  const onScreen=function(el){ try{ const r=el.getBoundingClientRect(); return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
+  const full=function(v){ try{ const d=v.duration,b=v.buffered; return d>0&&isFinite(d)&&b&&b.length>0&&b.end(b.length-1)>=d-0.25; }catch(_){ return false; } };
+  const photosIn=function(){
+    try{
+      if(document.querySelector('.s-card')&&!window.__csHeroReady) return false; // homepage swiper: front photo first
+      const H=innerHeight, imgs=document.images;
+      for(let i=0;i<imgs.length;i++){ const im=imgs[i]; if(im.complete) continue; const r=im.getBoundingClientRect(); if(r.width>40&&r.height>40&&r.bottom>0&&r.top<H) return false; }
+      return true;
+    }catch(_){ return true; }
+  };
+  const harden=function(v){ try{ v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); }catch(_){} };
+  const begin=function(j){
+    const v=j.v; harden(v);
+    try{ v.preload='auto'; v.setAttribute('src',j.url); v.load(); }catch(_){}
+    active.set(v,{at:Date.now(),r4:0});
+    if(j.after) try{ j.after(); }catch(_){}
+  };
+  const tick=function(){
+    const now=Date.now();
+    active.forEach(function(a,v){
+      const src=v.getAttribute('src')||'';
+      let done=!src||src.indexOf('blob:')===0||!!v.error||full(v)||now-a.at>12000;
+      if(!done&&v.readyState>=4){ if(!a.r4) a.r4=now; else if(now-a.r4>2000) done=true; }
+      if(done) active.delete(v);
+    });
+    pump();
+    if(!active.size&&!wait.length){ clearInterval(tk); tk=0; }
+  };
+  const ensureTick=function(){ if(!tk) tk=setInterval(tick,250); };
+  const pump=function(){
+    for(let i=wait.length-1;i>=0;i--){ if(wait[i].v.isConnected===false) wait.splice(i,1); }
+    if(!gateOpen&&wait.length){ if(!gateAt) gateAt=Date.now(); if(photosIn()||Date.now()-gateAt>3000) gateOpen=true; }
+    while(gateOpen&&active.size<MAX&&wait.length){
+      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
+      begin(wait.shift());
+    }
+    if(wait.length||active.size) ensureTick();
+  };
+  const api={
+    full:full,
+    load:function(v,url,prio,after){
+      if(!v||!url) return;
+      if(url.indexOf('blob:')===0||active.has(v)){ // finished file, or a clip switching files mid-download: swap now
+        harden(v); try{ v.preload='auto'; v.setAttribute('src',url); v.load(); }catch(_){}
+        if(active.has(v)) active.set(v,{at:Date.now(),r4:0});
+        if(after) try{ after(); }catch(_){}
+        return;
+      }
+      for(let i=0;i<wait.length;i++){ if(wait[i].v===v){ wait[i].url=url; wait[i].prio=Math.min(wait[i].prio,prio||0); if(after) wait[i].after=after; return; } }
+      wait.push({v:v,url:url,prio:prio||0,seq:seq++,after:after}); pump();
+    },
+    track:function(v){ if(v&&v.getAttribute('src')&&!active.has(v)&&!full(v)){ active.set(v,{at:Date.now(),r4:0}); ensureTick(); } },
+    release:function(v){
+      if(!v) return;
+      for(let i=wait.length-1;i>=0;i--){ if(wait[i].v===v) wait.splice(i,1); }
+      active.delete(v);
+      if(v.getAttribute('src')){ try{ v.pause(); }catch(_){} try{ v.removeAttribute('src'); v.load(); }catch(_){} }
+      pump();
+    },
+    stats:function(){ return {active:active.size,waiting:wait.length,gate:gateOpen}; }
+  };
+  try{
+    if(typeof window!=='undefined'){
+      window.__csNet=api;
+      window.addEventListener('cs:hero-ready',function(){ pump(); });
+      const wakeAll=function(){
+        try{ document.querySelectorAll('video[loop]').forEach(function(v){
+          if(!v.paused||!v.getAttribute('src')||v.controls||v.__csRest||v.__csOff||!onScreen(v)) return;
+          harden(v); const p=v.play(); if(p&&p.catch) p.catch(function(){});
+        }); }catch(_){}
+      };
+      ['click','touchend','pointerup','keydown'].forEach(function(t){ document.addEventListener(t,wakeAll,{capture:true,passive:true}); });
+      document.addEventListener('error',function(e){
+        const im=e.target; if(!im||im.tagName!=='IMG'||im.__csRetried) return;
+        const s=im.currentSrc||im.src||''; if(!s||s.indexOf(location.origin+'/')!==0) return;
+        im.__csRetried=true;
+        setTimeout(function(){ try{ im.src=s+(s.indexOf('?')<0?'?':'&')+'r=1'; }catch(_){} },800);
+      },true);
+    }
+  }catch(_){}
+  return api;
 })();
 function csArmLoopVideo(v){
   let visible=true, gone=false;
@@ -34036,6 +34149,8 @@ function csArmLoopVideo(v){
     document.removeEventListener('visibilitychange',onVis);
     window.removeEventListener('cs:scroll-idle',onIdle); window.removeEventListener('sc:glide-end',onIdle);
     GESTURES.forEach(function(t){ document.removeEventListener(t,unlock,{capture:true}); });
+    // Leaving the page: stop this clip's download so the next page's photos get the line (csNet rule 3).
+    csNet.release(v);
   };
 }
 
@@ -34157,11 +34272,13 @@ function HomeEcho({onNavigate}){
       vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
       vid.addEventListener('play',()=>{if(heSlow&&!heReady&&vid.readyState<4){try{vid.pause();}catch(_){}}});
       window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
-      const go=()=>{if(!vid.src){const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
+      // csNet (2026-12-10): the film's file is handed out by csNet.load (max 2 clips downloading at once, photos
+      // first) and taken back on unmount; vid.__csQ stops a second request while it waits for its turn.
+      const go=()=>{if(!vid.src&&!vid.__csQ){vid.__csQ=1;const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
         // Film quality by line speed (owner 2026-11-22: the small copy looked blurry): full HD normally, 720p below
         // 2.5 Mbit/s, the small copy only on a one-bar line (<1 Mbit/s, or the shell's early guess with no reading).
         heSlow=(k>0&&k<2500)||(k===0&&early)||csVidMode==='lite';if(heSlow)setTimeout(()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}},25000);
-        vid.src=((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u;vid.preload='auto';}if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}};
+        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
       try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'200px 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),seg=(p,a,b)=>clamp((p-a)/(b-a),0,1),ease=t=>t*t*(3-2*t);
     // FLY (default since 2026-11-15, owner): instead of fading the cream, the camera flies into a letter — the cream stays
@@ -34377,7 +34494,7 @@ function HomeEcho({onNavigate}){
     full();try{document.fonts.load('500 300px Fraunces').then(()=>{geo.font=fontsOk();full();}).catch(()=>{});}catch(_){}
     addEventListener('scroll',kick,{passive:true});
     const onR=()=>{if(!sizeChanged())return;clearTimeout(rz);rz=setTimeout(full,150);};addEventListener('resize',onR);
-    return()=>{if(vio)vio.disconnect();if(raf)cancelAnimationFrame(raf);removeEventListener('scroll',kick);removeEventListener('resize',onR);clearTimeout(rz);clearTimeout(pT);};
+    return()=>{if(vio)vio.disconnect();if(vid){vid.__csQ=0;csNet.release(vid);}if(raf)cancelAnimationFrame(raf);removeEventListener('scroll',kick);removeEventListener('resize',onR);clearTimeout(rz);clearTimeout(pT);};
   },[w]);
   return(<>
     <style>{HE_CSS}</style>
@@ -34385,7 +34502,7 @@ function HomeEcho({onNavigate}){
       <div className="he-stage">
         <div className="he-box">
           <img className="he-poster" src="/assets/video/actor-journey-set-hd-poster.jpg" alt="" loading={csSlowNet()?"lazy":undefined}/>
-          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd.mp4" data-msrc="/assets/video/actor-journey-set-m.mp4"/>
+          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd2.mp4" data-msrc="/assets/video/actor-journey-set-m2.mp4"/>
           <div className="he-shade"/>
           <div className="he-covers" aria-hidden="true"><canvas className="he-cover"/><canvas className="he-cover" style={{opacity:0}}/></div>
           <div className="he-after">
@@ -34425,7 +34542,7 @@ function BufferedLoopVideo(props){
       if(started)return; started=true;
       if(io){ io.disconnect(); io=null; }
       if(csVideoMode()==='lite'){ liteWhenReel(); return; }
-      csQueueStart(function(){ if(gone) return; v.preload='auto'; v.setAttribute('src',src); try{ v.load(); }catch(_){} });
+      csQueueStart(function(){ if(gone) return; csNet.load(v,src,3); });
     };
     const toLite=function(){
       // switched mid-visit: drop an unfinished HD download, take the lite file
@@ -34486,7 +34603,8 @@ function FormatReel(){
     const n=FORMAT_CARDS.length, timers=[], unhooks=[];
     let gone=false, begun=false, nearIo=null;
     const urlOf=function(v){ return csVideoMode()==='lite'?csLiteUrl(v.dataset.src):v.dataset.src; };
-    const setSrc=function(v){ csQueueStart(function(){ if(gone) return; const u=urlOf(v); if(v.getAttribute('src')===u) return; v.preload='auto'; v.setAttribute('src',u); try{ v.load(); }catch(_){} }); };
+    // csNet: at most 2 clips download at once, cards on screen first; the second copy of the row last.
+    const setSrc=function(v){ csQueueStart(function(){ if(gone) return; const u=urlOf(v); if(v.getAttribute('src')===u) return; csNet.load(v,u,vids.indexOf(v)<n?1:4); }); };
     // Lite clips play PROGRESSIVELY, straight from the network. They are tiny
     // (66-210 kbit/s each, ~1 Mbit/s for all seven), so each starts moving
     // after a fraction of a second of data. They used to be fetched WHOLE, two
@@ -34595,7 +34713,10 @@ function FormatReel(){
   // matching JPEG poster, so each card visibly "lit up" when its clip started; Chrome and
   // Firefox ignore the label, so nothing changes there. Landing clips: *-v3c / *-v4c.
   // New folder/names because /video-formats/ and /assets/video/ are cached immutable.
-  // Clips live in /video-formats/reel5/ (was reel4/, reel3/, reel2/, loop/): pre-cropped to
+  // reel6/ (2026-12-10): the same seven clips, same frames/frame count/colour tags, re-encoded to 1.1-2.5 MB
+  // each (was 1.1-7.3 MB, 21.5 MB for the row; now 11.9 MB). Posters and the -sf stills stay in reel5/, lite
+  // copies stay in reel5-lite/ (csLiteUrl maps both folders there).
+  // Clips lived in /video-formats/reel5/ (was reel4/, reel3/, reel2/, loop/): pre-cropped to
   // the card's 3:4 frame at full source resolution. The old files were the same
   // 8s shot repeated to 60s at 16:9 (25MB total, most of it cropped away).
   // New folder = new URLs, so nobody is served the old immutable-cached files.
@@ -34603,7 +34724,7 @@ function FormatReel(){
     <div className="fmt-reel-wrap">
       <div className="fmt-reel" ref={reelRef} role="list" aria-label="Production formats">
         <div className="fmt-track" style={{animationDelay:reelStart.delay}}>
-          {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel5/'+c.file+'.mp4'; return (
+          {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel6/'+c.file+'.mp4'; return (
             <article className={'fmt-card'+(c.light?' fmt-card-light':'')} role="listitem" tabIndex={0} key={c.file+'-'+i} aria-hidden={first?undefined:'true'}>
               <img className="fmt-poster" src={'/video-formats/reel5/'+c.file+(CS_WEBKIT_VIDEO?'-sf':'')+'.jpg'} alt={c.cat+' — production footage'} decoding="async"/>
               <video className="fmt-video" data-src={url} muted loop playsInline autoPlay preload="auto" aria-hidden="true"/>
@@ -35233,7 +35354,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <div className="hiw-card">
       <div className="hiw-card-inner">
         <div className="hiw-card-img">
-          <BufferedLoopVideo src="/assets/video/casting-director-set-v4c.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
+          <BufferedLoopVideo src="/assets/video/casting-director-set-v4d.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
         </div>
         <div className="hiw-card-body">
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",margin:0}}>{L("For Casting Directors","Para directores de casting")}</p>

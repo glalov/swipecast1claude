@@ -726,8 +726,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       function pick(){{
         var w=window.innerWidth||1280,d=window.devicePixelRatio||1,ph=false;
         try{{ph=window.matchMedia("(max-width: 768px)").matches;}}catch(e){{}}
-        if(ph)return "/assets/banner/moon-set-v5-m.mp4";
-        return (w*0.68*d>1800)?"/assets/banner/moon-set-v5-xl.mp4":"/assets/banner/moon-set-v5.mp4";
+        if(ph)return "/assets/banner/moon-set-v6-m.mp4";
+        return (w*0.68*d>1800)?"/assets/banner/moon-set-v6-xl.mp4":"/assets/banner/moon-set-v6.mp4"; /* v6 2026-12-10: same frames, half the bytes (Apple Store first-visit fix) */
       }}
       window.__csMoonPick=pick;
       try{{
@@ -801,7 +801,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         window.__csMoonVid=v;
         if(/[?&]vdbg=1/.test(location.search))setTimeout(function(){{try{{var r=performance.getEntriesByType("resource"),f=function(re){{var e=r.filter(function(x){{return re.test(x.name);}})[0];return e?Math.round(e.responseStart)+"-"+Math.round(e.responseEnd)+"ms "+Math.round((e.transferSize||0)/1024)+"KB":"none";}};
           var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
-          bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-set-v5/)+"\\nposter "+f(/moon-set-v4/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
+          bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-set-v[56]/)+"\\nposter "+f(/moon-set-v4/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
           bx.onclick=function(){{bx.remove();}};document.body.appendChild(bx);}}catch(e){{}}}},12000);
         if(!csHeld())try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}
       }}catch(e){{}}

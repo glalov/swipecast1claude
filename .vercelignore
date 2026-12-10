@@ -33,3 +33,7 @@ email/admin-email-campaign.html
 .claude/
 .gitignore
 .vercelignore
+
+# CI checks (GitHub Actions) and test scripts, never served
+.github/
+tests/

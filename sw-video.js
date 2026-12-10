@@ -31,7 +31,7 @@ function rangeFrom(resp, rangeHeader) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, u = req.url;
   if (req.method !== 'GET') return;
-  if (!/\/(video-formats\/reel5(-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4(\?|$)/.test(u)) return;
+  if (!/\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4(\?|$)/.test(u)) return;
   var key = u.split('?')[0];
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (hit) {
@@ -56,7 +56,7 @@ self.addEventListener('message', function (e) {
   if (d.type !== 'cs-save' || !Array.isArray(d.urls)) return;
   d.urls.forEach(function (u) {
     var key = String(u).split('?')[0];
-    if (/\/(video-formats\/reel5(-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4$/.test(key) && saveQ.indexOf(key) < 0) saveQ.push(key);
+    if (/\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4$/.test(key) && saveQ.indexOf(key) < 0) saveQ.push(key);
   });
   saveNext();
 });
