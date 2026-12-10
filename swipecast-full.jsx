@@ -10013,13 +10013,14 @@ function FeaturedClassBanner({onNavigate}){
       if(ct===lastCt){
         blind=0;stuck++;
         if(v.readyState>=3){
-          if(stuck===2){try{v.currentTime=ct;}catch(_){}tryPlay();}
+          if(stuck===2){v.__csFreezes=(v.__csFreezes||0)+1;try{v.currentTime=ct;}catch(_){}tryPlay();} // __csFreezes: counted in the media-health report
           else if(stuck>=4&&fixes<4){fixes++;stuck=0;reloadAt(ct);}
         }else if(stuck>=6&&Date.now()-lastProg>8000&&fixes<4){fixes++;stuck=0;lastProg=Date.now();reloadAt(ct);}
       }else{
         stuck=0;lastCt=ct;
         if(hasRvfc&&f===0&&v.readyState>=3){
           blind++;
+          if(blind===2)v.__csFreezes=(v.__csFreezes||0)+1;
           if(blind===2&&fixes<4){fixes++;reinsert();}
           else if(blind>=4&&fixes<4){fixes++;blind=0;reloadAt(ct);}
         }else{blind=0;if(f>0)fixes=0;}
@@ -33987,6 +33988,7 @@ const csNet=(function(){
     full:full,
     load:function(v,url,prio,after){
       if(!v||!url) return;
+      v.__csClip=true; // media-health report: this is a homepage looping clip
       if(url.indexOf('blob:')===0||active.has(v)){ // finished file, or a clip switching files mid-download: swap now
         harden(v); try{ v.preload='auto'; v.setAttribute('src',url); v.load(); }catch(_){}
         if(active.has(v)) active.set(v,{at:Date.now(),r4:0});
@@ -34027,6 +34029,145 @@ const csNet=(function(){
   }catch(_){}
   return api;
 })();
+// ─── Media health report (owner 2026-12-10, after the Apple Store tests: "my worry is that it freezes on CastSlate
+// visitors and I don't even know"). One anonymous report per homepage landing:
+//   banner  - visible time from page start until the cosmonaut showed its first moving frame in the banner (a tab
+//             opened in the background doesn't count against it), freezes its watchdog caught, times it ran dry,
+//             and whether the browser refused autoplay (Low Power Mode / "Never Auto-Play");
+//   clips   - the csNet looping clips the visitor looked at (on screen 1 s+) and whether each moved, or sat still
+//             8 s+ of on-screen time;
+//   photos  - how long each photo on screen stayed blank (>5 s = slow) and whether any failed for good.
+// Sent once: at 20 s of visible time, or earlier when the visitor leaves Home or the tab (3 s+). MEASURES ONLY - it
+// never touches a video, a photo or the layout. Same consent rule as page views (analytics opt-out = nothing sent),
+// never staff, never automated browsers. Stored by the media-health edge fn; Admin > Dashboard > Media health shows
+// the last 7 days; media-health-alert emails the owner daily when problem visits pass ~2%.
+// Known limit: a picture frozen while the browser still reports new frames (seen once in Mac Safari) can't be seen
+// from inside the page; the watchdog's frame count catches most freezes, not every one.
+(function(){ try{
+  if(typeof window==="undefined"||window.__csMH) return;
+  const path0=location.pathname;
+  if((path0!=="/"&&path0!=="/index.html")||window.__CS_MEMBER_HOST||navigator.webdriver) return;
+  window.__csMH=true;
+  const now=function(){ return performance.now(); };
+  let hidAcc=0, hidAt=document.hidden?0:null;
+  const onVis=function(){ if(document.hidden){ if(hidAt===null) hidAt=now(); } else if(hidAt!==null){ hidAcc+=now()-hidAt; hidAt=null; } };
+  document.addEventListener("visibilitychange",onVis);
+  const visNow=function(){ return Math.round(now()-hidAcc-(hidAt!==null?now()-hidAt:0)); };
+  let firstVisit=null; try{ firstVisit=!localStorage.getItem("sc_sid"); }catch(_){}
+  let swCtl=null; try{ swCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller); }catch(_){}
+  let blocked=false, done=false;
+  const prevPlay=HTMLMediaElement.prototype.play;
+  const mhPlay=function(){ const p=prevPlay.apply(this,arguments); try{ if(p&&typeof p.then==="function") p.then(null,function(e){ if(e&&e.name==="NotAllowedError") blocked=true; }); }catch(_){} return p; };
+  HTMLMediaElement.prototype.play=mhPlay;
+  const io=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(function(es){ es.forEach(function(e){ const r=e.boundingClientRect; e.target.__mhIn=e.isIntersecting&&r.width>=40&&r.height>=40; }); }):null;
+  const watched=new WeakSet();
+  const watch=function(el){ if(io&&!watched.has(el)){ watched.add(el); try{ io.observe(el); }catch(_){} } };
+  const bv=window.__csMoonVid||null;
+  let bStart=null, bSeen=0, bMounted=false, bStalls=0, bFile=null, rq=0;
+  const held=function(){ const p=bv&&bv.parentNode; return !p||p.id==="cs-moon-hold"; };
+  const bMark=function(){ if(bStart===null&&bv&&!held()&&!bv.paused&&bv.currentTime>0.05) bStart=visNow(); };
+  const hasRvfc=!!(bv&&typeof bv.requestVideoFrameCallback==="function");
+  const bFrame=function(){ rq=0; if(done||bStart!==null) return; bMark(); if(bStart===null) ask(); };
+  const ask=function(){ try{ bv.requestVideoFrameCallback(bFrame); rq=now(); }catch(_){} };
+  if(bv){
+    watch(bv);
+    if(hasRvfc) ask(); else bv.addEventListener("timeupdate",bMark);
+    bv.addEventListener("waiting",function(){ if(bStart!==null&&!done) bStalls++; });
+  }
+  const clips=new Map(), photos=new Map();
+  let pSeen=0, pSlow=0, pFail=0, pMax=0;
+  const fold=function(p,t){
+    pSeen++;
+    if(p.done===null&&p.bad){ pFail++; return; }
+    const w=Math.round((p.done!==null?p.done:t)-p.first);
+    if(w>pMax) pMax=w; if(w>5000) pSlow++;
+  };
+  const introDone=function(){ return window.__CS_INTRO_DONE!==false; };
+  let last=now(), tk=0;
+  const sample=function(){
+    const t=now(), dt=t-last; last=t;
+    const vis=!document.hidden;
+    if(bv){
+      if(!held()) bMounted=true;
+      const s=bv.getAttribute("src"); if(s) bFile=s.split("?")[0].split("/").pop();
+      if(vis&&bMounted&&!held()&&bv.__mhIn) bSeen+=dt;
+      if(bStart===null&&hasRvfc&&(!rq||t-rq>1500)) ask();
+    }
+    const vids=document.getElementsByTagName("video");
+    for(let i=0;i<vids.length;i++){
+      const v=vids[i]; if(v===bv||!v.__csClip) continue; watch(v);
+      let c=clips.get(v); if(!c){ c={on:0,moved:false,wait:0,ct:v.currentTime||0}; clips.set(v,c); }
+      const ct=v.currentTime||0;
+      if(!c.moved&&((!v.paused&&ct>0.04)||ct>c.ct+0.02)){ c.moved=true; c.wait=c.on; }
+      c.ct=ct;
+      if(vis&&v.__mhIn&&v.isConnected&&!v.__csRest&&!v.__csOff&&introDone()) c.on+=dt;
+    }
+    const imgs=document.images;
+    for(let i=0;i<imgs.length;i++){
+      const im=imgs[i], s=im.currentSrc||im.getAttribute("src")||"";
+      if(!s||/\.svg(\?|#|$)|^data:image\/svg/i.test(s)) continue;
+      watch(im);
+      let p=photos.get(im);
+      if(p&&p.src!==s){ fold(p,t); photos.delete(im); p=null; }
+      if(!p){ if(!(vis&&im.__mhIn)) continue; p={first:t,done:null,bad:false,src:s}; photos.set(im,p); }
+      if(im.complete){ if(im.naturalWidth>0){ if(p.done===null) p.done=t; p.bad=false; } else p.bad=true; } else p.bad=false;
+    }
+  };
+  const tick=function(){
+    if(done) return;
+    if(location.pathname!==path0){ finish(); return; } // left Home: report what Home showed, nothing from the next page
+    sample();
+    if(visNow()>=20000||now()>120000) finish();
+  };
+  const onHide=function(){ if(document.hidden&&!done&&visNow()>=3000) finish(); };
+  const onPageHide=function(){ finish(); };
+  document.addEventListener("visibilitychange",onHide);
+  window.addEventListener("pagehide",onPageHide);
+  const finish=function(){
+    if(done) return;
+    if(location.pathname===path0) try{ sample(); }catch(_){}
+    done=true;
+    const t=now(), vms=visNow();
+    try{ clearInterval(tk); if(io) io.disconnect(); }catch(_){}
+    document.removeEventListener("visibilitychange",onVis); document.removeEventListener("visibilitychange",onHide);
+    window.removeEventListener("pagehide",onPageHide); if(bv) bv.removeEventListener("timeupdate",bMark);
+    try{ if(HTMLMediaElement.prototype.play===mhPlay) HTMLMediaElement.prototype.play=prevPlay; }catch(_){}
+    try{
+      if(vms<3000) return;
+      if(typeof cookieOptedOut==="function"&&cookieOptedOut("analytics")) return;
+      if(window.__csStaff) return;
+      photos.forEach(function(p){ fold(p,t); });
+      let cSeen=0,cStarted=0,cLate=0;
+      clips.forEach(function(c){ if(c.on<1000) return; cSeen++; if(c.moved) cStarted++; if((c.moved?c.wait:c.on)>=8000) cLate++; });
+      const ua=navigator.userAgent||"", ipad=navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+      const os=(/iPhone|iPad|iPod/.test(ua)||ipad)?"ios":/Android/.test(ua)?"android":/CrOS/.test(ua)?"chromeos":/Mac OS X|Macintosh/.test(ua)?"mac":/Windows/.test(ua)?"windows":/Linux/.test(ua)?"linux":"other";
+      const browser=/Edg(e|A|iOS)?\//.test(ua)?"edge":/SamsungBrowser/.test(ua)?"samsung":/OPR\/|OPiOS|Opera/.test(ua)?"opera":/Firefox\/|FxiOS/.test(ua)?"firefox":/CriOS|Chrome\//.test(ua)?"chrome":/Safari\//.test(ua)?"safari":"other";
+      const device=(/iPad/.test(ua)||ipad||(/Android/.test(ua)&&!/Mobile/.test(ua)))?"tablet":/iPhone|iPod|Mobile|Android/.test(ua)?"phone":"desktop";
+      const nc=navigator.connection||null;
+      let build=null; try{ const sc=document.querySelector('script[src*="app.js"]'); const m=sc&&/[?&]v=([\w-]+)/.exec(sc.getAttribute("src")||""); build=m?m[1]:null; }catch(_){}
+      let sid=null; try{ sid=localStorage.getItem("sc_sid"); }catch(_){}
+      let rm=null; try{ rm=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(_){}
+      let slow=false; try{ slow=csVidMode==="lite"||window.__csSlowNet===true; }catch(_){}
+      const fr=bv?(bv.__csFreezes||0):0;
+      const body=JSON.stringify({
+        session_id:sid, build:build, browser:browser, os:os, device:device,
+        vw:innerWidth, vh:innerHeight, dpr:window.devicePixelRatio||1,
+        conn:nc&&nc.effectiveType||null, save_data:nc?!!nc.saveData:null, reduced_motion:rm,
+        first_visit:firstVisit, sw:swCtl, slow_line:slow, light:window.__csLight===true,
+        banner_file:bMounted?bFile:null, banner_start_ms:bMounted?bStart:null, banner_seen_ms:bMounted?Math.round(bSeen):null,
+        banner_stalls:bStalls, banner_freezes:fr, banner_frozen:fr>0, banner_blocked:blocked,
+        banner_lite:!!(bFile&&/lite/.test(bFile)),
+        clips_seen:cSeen, clips_started:cStarted, clips_late:cLate,
+        photos_seen:pSeen, photos_slow:pSlow, photos_failed:pFail, photo_max_ms:pMax,
+        visible_ms:vms
+      });
+      const url=((window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL)||"https://mvqhqbjjvgkftninjcby.supabase.co")+"/functions/v1/media-health";
+      if(navigator.sendBeacon) navigator.sendBeacon(url,new Blob([body],{type:"text/plain;charset=UTF-8"}));
+      else fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:body,keepalive:true}).catch(function(){});
+    }catch(_){}
+  };
+  tk=setInterval(tick,500);
+}catch(_){} })();
 function csArmLoopVideo(v){
   let visible=true, gone=false;
   try{ v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); }catch(_){}
@@ -62278,6 +62419,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       <StatTile num={stats.extra?stats.extra.views_30d:"—"} label="Pageviews (30d)"/>
       <StatTile num={stats.extra?stats.extra.views_total:"—"} label="Pageviews total"/>
     </div>
+    <MediaHealthPanel/>
     {pendingBookings!==null&&pendingBookings>0&&(
       <div className="card" style={{padding:20,marginBottom:20,borderLeft:"4px solid var(--acc)",background:"rgba(99,102,241,0.04)"}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
@@ -62307,6 +62449,96 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
 function StatTile({num,label,danger,onClick}){
   const clickable=!!onClick;
   return(<div className="dash-stat" onClick={onClick} role={clickable?"button":undefined} tabIndex={clickable?0:undefined} onKeyDown={clickable?(e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onClick();}}):undefined} style={{borderColor:danger?"#c0392b":undefined,cursor:clickable?"pointer":undefined}}><div className="dash-stat-num" style={{color:danger?"#c0392b":undefined}}>{num}</div><div className="dash-stat-label">{label}{clickable&&<span style={{marginLeft:5,color:"var(--acc)",fontWeight:700}} aria-hidden="true">›</span>}</div></div>);
+}
+// ─── Media health (2026-12-10): what real visitors' homepages did with the videos and photos. One anonymous report
+// per homepage landing (see the media-health report next to csNet); admin_media_health aggregates in Postgres.
+const MH_BROWSER={safari:"Safari",chrome:"Chrome",firefox:"Firefox",edge:"Edge",samsung:"Samsung Internet",opera:"Opera",other:"Other"};
+const MH_OS={mac:"Mac",windows:"Windows",linux:"Linux",chromeos:"Chromebook",android:"Android",other:"other"};
+function mhWhere(g){
+  const b=MH_BROWSER[g.browser]||g.browser;
+  if(g.os==="ios") return b+" on "+(g.device==="tablet"?"iPad":"iPhone");
+  if(g.os==="android") return b+" on Android "+(g.device==="tablet"?"tablet":"phone");
+  return b+" on "+(MH_OS[g.os]||g.os);
+}
+function MediaHealthPanel(){
+  const [days,setDays]=useState(7);
+  const [d,setD]=useState(null);
+  const [err,setErr]=useState("");
+  useEffect(()=>{let live=true;setErr("");(async()=>{
+    try{const {data,error}=await window.sb.rpc("admin_media_health",{p_days:days});if(!live)return;if(error)setErr(error.message);else setD(data||null);}catch(e){if(live)setErr(String(e&&e.message||e));}
+  })();return()=>{live=false;};},[days]);
+  const pct=(a,b)=>b?(Math.round(a/b*1000)/10)+"%":"—";
+  const n=k=>d?Number(d[k]||0):0;
+  const visits=n("visits"),bv=n("banner_visits");
+  const cell={padding:"8px 10px",borderBottom:"1px solid var(--bdr)",fontSize:13,textAlign:"right",whiteSpace:"nowrap"};
+  const head={...cell,fontSize:11,fontWeight:800,color:"var(--t3)",textTransform:"uppercase",letterSpacing:0.4};
+  const bad=v=>v>0?{color:"#c0392b",fontWeight:800}:null;
+  return(<>
+    <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:12,flexWrap:"wrap",margin:"0 0 4px"}}>
+      <h3 style={{fontWeight:800,fontSize:15,margin:0,color:"var(--t2)"}}>Media health · homepage videos and photos</h3>
+      <div style={{display:"flex",gap:6}}>{[1,7,30].map(x=><button key={x} className={days===x?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setDays(x)}>{x===1?"24 hours":x+" days"}</button>)}</div>
+    </div>
+    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px",lineHeight:1.55}}>One anonymous report from each real visitor who lands on the homepage (since 10 Dec 2026; no staff, no bots, cookie choices respected). A <b>problem visit</b> = the cosmonaut never started, its picture froze, a looping clip sat still 8 s or more, or a photo failed to load. Waits on a slow connection and phones in Low Power Mode are shown but not counted: the site keeps a still on purpose there. A daily email goes out if problem visits pass about 2% (20+ visits, 3+ problems).</p>
+    {err&&<p style={{color:"#c0392b",fontSize:13,margin:"0 0 12px"}}>{err}</p>}
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,marginBottom:16}}>
+      <StatTile num={d?visits:"—"} label="Visits reported"/>
+      <StatTile num={d?n("problem_visits")+" ("+pct(n("problem_visits"),visits)+")":"—"} label="Problem visits" danger={n("problem_visits")>0}/>
+      <StatTile num={d?pct(n("banner_ok"),bv):"—"} label="Cosmonaut moving by curtain (≤4 s)"/>
+      <StatTile num={d?n("banner_late"):"—"} label="Cosmonaut late (4–10 s)"/>
+      <StatTile num={d?n("banner_never"):"—"} label="Cosmonaut never started" danger={n("banner_never")>0}/>
+      <StatTile num={d?n("banner_frozen"):"—"} label="Cosmonaut picture froze" danger={n("banner_frozen")>0}/>
+      <StatTile num={d?n("clips_late"):"—"} label="Clip still 8 s+" danger={n("clips_late")>0}/>
+      <StatTile num={d?n("photos_slow"):"—"} label="Photo blank 5 s+"/>
+      <StatTile num={d?n("photos_failed"):"—"} label="Photo failed" danger={n("photos_failed")>0}/>
+      <StatTile num={d?n("slow_line"):"—"} label="Slow connection visits"/>
+      <StatTile num={d?n("banner_blocked"):"—"} label="Autoplay refused (Low Power)"/>
+    </div>
+    {d&&(d.groups||[]).length>0&&(
+      <div className="card" style={{padding:0,marginBottom:16,overflowX:"auto"}}>
+        <table style={{width:"100%",borderCollapse:"collapse",minWidth:640}}>
+          <thead><tr>
+            <th style={{...head,textAlign:"left"}}>Browser and device</th><th style={head}>Visits</th><th style={head}>Problems</th>
+            <th style={head}>Cosmonaut ≤4 s</th><th style={head}>Never</th><th style={head}>Froze</th><th style={head}>Clip still</th>
+            <th style={head}>Photo 5 s+</th><th style={head}>Photo failed</th><th style={head}>Slow line</th>
+          </tr></thead>
+          <tbody>{d.groups.map((g,i)=><tr key={i}>
+            <td style={{...cell,textAlign:"left",fontWeight:700}}>{mhWhere(g)}</td>
+            <td style={cell}>{g.visits}</td>
+            <td style={{...cell,...bad(g.problem_visits)}}>{g.problem_visits} <span style={{color:"var(--t3)",fontWeight:400}}>({pct(g.problem_visits,g.visits)})</span></td>
+            <td style={cell}>{pct(g.banner_ok,g.banner_visits)}</td>
+            <td style={{...cell,...bad(g.banner_never)}}>{g.banner_never}</td>
+            <td style={{...cell,...bad(g.banner_frozen)}}>{g.banner_frozen}</td>
+            <td style={{...cell,...bad(g.clips_late)}}>{g.clips_late}</td>
+            <td style={cell}>{g.photos_slow}</td>
+            <td style={{...cell,...bad(g.photos_failed)}}>{g.photos_failed}</td>
+            <td style={cell}>{g.slow_line}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    )}
+    {d&&(d.recent||[]).length>0&&(
+      <div className="card" style={{padding:"14px 18px",marginBottom:28}}>
+        <div style={{fontSize:13,fontWeight:800,color:"var(--t2)",marginBottom:8}}>Latest visits with a problem or a slow start</div>
+        {d.recent.map((r,i)=>{
+          const bits=[];
+          if(r.b_never)bits.push("cosmonaut never started");
+          else if(r.banner_start_ms!=null)bits.push("cosmonaut moving at "+(r.banner_start_ms/1000).toFixed(1)+" s");
+          if(r.b_frozen)bits.push("cosmonaut froze "+(r.banner_freezes||1)+"×");
+          if(r.clips_late>0)bits.push(r.clips_late+" of "+r.clips_seen+" clips still 8 s+");
+          if(r.photos_failed>0)bits.push(r.photos_failed+" photo"+(r.photos_failed>1?"s":"")+" failed");
+          if(r.photos_slow>0)bits.push(r.photos_slow+" photo"+(r.photos_slow>1?"s":"")+" blank 5 s+ (worst "+Math.round((r.photo_max_ms||0)/1000)+" s)");
+          if(r.b_blocked)bits.push("autoplay refused");
+          if(r.slow)bits.push("slow connection");
+          return <div key={i} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"7px 0",borderBottom:i<d.recent.length-1?"1px solid var(--bdr)":"none",fontSize:12.5}}>
+            <div><b>{mhWhere(r)}</b>{r.first_visit?" · first visit":""}{r.conn?" · "+r.conn:""} — {bits.join(", ")||"slow start"}</div>
+            <div style={{color:"var(--t3)",whiteSpace:"nowrap"}}>{new Date(r.created_at).toLocaleString()}</div>
+          </div>;
+        })}
+      </div>
+    )}
+    {d&&visits===0&&<p style={{color:"var(--t3)",fontSize:13,margin:"0 0 28px"}}>No reports yet for this period.</p>}
+    {d&&visits>0&&!(d.recent||[]).length&&<div style={{marginBottom:28}}/>}
+  </>);
 }
 // ─── Member list modal: shows the names/emails behind the Premium & Paid tiles, with profile access.
 function MemberListModal({title,rows,openingId,onViewProfile,onClose}){
@@ -68810,6 +69042,8 @@ function App(){
     }finally{setProfileRetrying(false);}
   },[session?.user?.id,loadProfile,profileRetrying]);
 
+  // Staff browsing never counts in the homepage media-health report either (read when it sends).
+  useEffect(()=>{try{window.__csStaff=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));}catch(_){}},[myProfile]);
   // Lightweight pageview tracking for site traffic (visitors/pageviews). Fire-and-forget
   // beacon on each route change; never blocks or errors the UI. Aggregated in admin-stats.
   useEffect(()=>{

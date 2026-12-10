@@ -29,7 +29,7 @@ import argparse, asyncio, json, os, sys, time
 from urllib.parse import urlparse
 from playwright.async_api import async_playwright
 
-BLOCK = ["**/functions/v1/track-view*", "**/connect.facebook.net/**", "**/facebook.com/tr*",
+BLOCK = ["**/functions/v1/track-view*", "**/functions/v1/media-health*", "**/connect.facebook.net/**", "**/facebook.com/tr*",
          "**/googleads.g.doubleclick.net/**", "**/google.com/rmkt/**", "**/google.com/pagead/**",
          "**/googletagmanager.com/**", "**/www.google.com/ccm/**", "**/google-analytics.com/**"]
 DEVICES = {"desktop": None, "iphone": "iPhone 15", "ipad": "iPad Pro 11"}
