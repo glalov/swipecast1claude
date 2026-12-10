@@ -9911,10 +9911,10 @@ function FeaturedClassBanner({onNavigate}){
   // already-buffered data instead of re-downloading and sitting frozen. Loading
   // starts the moment the banner mounts (it is the first thing on screen) rather
   // than after window "load", which on Safari waited behind app.js, the format reel
-  // and the landing clips. Reduce Motion keeps the still (CSS background poster).
+  // and the landing clips. Plays under Reduce Motion too, like every other homepage video (2026-12-10:
+  // Apple Store Macs with Reduce Motion on showed only the still, which looked frozen).
   useEffect(()=>{
     const host=vidHostRef.current;if(!host)return;
-    try{if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;}catch(_){}
     const v=csMoonVideo();
     if(v.parentNode!==host)host.appendChild(v);
     // csNet (2026-12-10): a banner whose download we stopped when the visitor left Home gets its file back;

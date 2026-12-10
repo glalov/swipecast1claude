@@ -192,7 +192,7 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261210-194755"/>
+  <link rel="preload" as="script" href="/app.js?v=20261210-204600"/>
   <link rel="preload" as="image" href="/logos/warner.svg"/>
   <link rel="preload" as="image" href="/logos/universal.svg"/>
   <link rel="preload" as="image" href="/logos/disney.svg"/>
@@ -201,15 +201,15 @@
   <link rel="preload" as="image" href="/logos/marvel.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261210-194755 -->
-  <meta name="build-version" content="20261210-194755"/>
+  <!-- BUILD: 20261210-204600 -->
+  <meta name="build-version" content="20261210-204600"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261210-194755";
+        var B="20261210-204600";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -533,7 +533,9 @@
         var p=location.pathname;
         if(p!=="/"&&p!=="/index.html")return;
         if(window.__CS_MEMBER_HOST)return; /* actor's own domain: no CastSlate banner video */
-        if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+        /* 2026-12-10 (owner, Apple Store Macs in Chrome: cosmonaut "frozen, never started" while every other video played):
+           those Macs had Reduce Motion on, and this banner was the ONLY homepage video that switched itself off for it
+           (still image = looks broken). It now plays like the reel and the films. */
         var v=document.createElement("video");
         /* Banner timing log (2026-12-05): ?vdbg=1 shows it on screen so the owner can read it on a real phone. */
         var VT=window.__csVT=[];var vt=function(m){try{VT.push([Math.round(performance.now()),m]);}catch(e){}};
@@ -997,7 +999,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261210-194755"
+        "/app.js?v=20261210-204600"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1042,7 +1044,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261210-194755';
+      s.src='/castoria.js?v=20261210-204600';
       s.async=true;
       document.body.appendChild(s);
     }

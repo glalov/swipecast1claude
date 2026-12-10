@@ -734,7 +734,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         var p=location.pathname;
         if(p!=="/"&&p!=="/index.html")return;
         if(window.__CS_MEMBER_HOST)return; /* actor's own domain: no CastSlate banner video */
-        if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+        /* 2026-12-10 (owner, Apple Store Macs in Chrome: cosmonaut "frozen, never started" while every other video played):
+           those Macs had Reduce Motion on, and this banner was the ONLY homepage video that switched itself off for it
+           (still image = looks broken). It now plays like the reel and the films. */
         var v=document.createElement("video");
         /* Banner timing log (2026-12-05): ?vdbg=1 shows it on screen so the owner can read it on a real phone. */
         var VT=window.__csVT=[];var vt=function(m){{try{{VT.push([Math.round(performance.now()),m]);}}catch(e){{}}}};
