@@ -10560,28 +10560,35 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
   const saveLine=p=>p.save||L("Pay month to month","Pagas mes a mes");
   const ck=<span className="prc-ck"><Ico n="check" s={18}/></span>;
   const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small>{b}</small>}</span></div>);};
-  // "Everything in Premium" (owner picked design N, 2026-12-09): all ten features, each its own numbered cell.
+  // "Everything in Premium" (design N, 2026-12-09); 12 tools in persuasion order since 2026-12-10.
+  const evw=useEventsWindow();
+  const evEn=evw.count?evw.count+" in "+evw.en+", New York & LA.":"Every event in New York & LA.";
+  const evEs=evw.count?evw.count+" en "+evw.es+", Nueva York y LA.":"Todos los eventos en Nueva York y LA.";
   const TEN=L([
     ["Unlimited submissions","Apply to every role on CastSlate."],
-    ["Unlimited photos & videos","Your full gallery, plus Cast Me As."],
-    ["Actor Slate Video","A 7-second intro casting directors see first."],
-    ["Business Card with QR","Your profile, one scan away."],
-    ["Postcard & agent promo card","Ready to mail to agents and offices."],
-    ["Manager Mode","Monthly check-ins on what to improve."],
-    ["Industry events","Every month in New York & LA."],
     ["Agency Directory","650+ agencies & managers in LA, Beverly Hills & NYC."],
+    ["Actor Slate Video","A 7-second intro casting directors see first."],
+    ["Your own actor website","8 page designs, on a domain you own."],
+    ["Unlimited photos & videos","Your full gallery, plus Cast Me As."],
+    ["Every industry event",evEn],
     ["Casting Directory","131 active casting offices."],
+    ["Manager Mode","Monthly check-ins on what to improve."],
+    ["Business Card with QR","Your profile, one scan away."],
+    ["One-page résumé","Industry-standard, ready to download."],
+    ["Postcard & agent promo card","Ready to mail to agents and offices."],
     ["School Directory","351 acting schools & film programs."],
   ],[
     ["Postulaciones ilimitadas","Postula a cada papel en CastSlate."],
-    ["Fotos y videos ilimitados","Tu galería completa, más Cast Me As."],
-    ["Actor Slate Video","Una presentación de 7 segundos que los directores de casting ven primero."],
-    ["Tarjeta de presentación con QR","Tu perfil, a un escaneo."],
-    ["Postal y tarjeta para agentes","Lista para enviar a agentes y oficinas."],
-    ["Manager Mode","Revisiones mensuales de qué mejorar."],
-    ["Eventos de la industria","Cada mes en Nueva York y LA."],
     ["Directorio de agencias","Más de 650 agencias y mánagers en LA, Beverly Hills y NYC."],
+    ["Actor Slate Video","Una presentación de 7 segundos que los directores de casting ven primero."],
+    ["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo."],
+    ["Fotos y videos ilimitados","Tu galería completa, más Cast Me As."],
+    ["Todos los eventos de la industria",evEs],
     ["Directorio de casting","131 oficinas de casting activas."],
+    ["Manager Mode","Revisiones mensuales de qué mejorar."],
+    ["Tarjeta de presentación con QR","Tu perfil, a un escaneo."],
+    ["Currículum de una página","Formato de la industria, listo para descargar."],
+    ["Postal y tarjeta para agentes","Lista para enviar a agentes y oficinas."],
     ["Directorio de escuelas","351 escuelas de actuación y programas de cine."],
   ]);
   const planCard=(p)=>{
@@ -10674,7 +10681,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
       <div className="mem-ten-head">
         <div className="mem-ten-eyb">{L("Included on every plan","Incluido en todos los planes")}</div>
         <h2 className="mem-ten-h">{L(<>Everything in <em>Premium</em></>,<>Todo lo de <em>Premium</em></>)}</h2>
-        <p className="mem-ten-sub">{L("Ten tools that change how casting directors find you.","Diez herramientas que cambian cómo te encuentran los directores de casting.")}</p>
+        <p className="mem-ten-sub">{L("Twelve tools that change how casting directors find you.","Doce herramientas que cambian cómo te encuentran los directores de casting.")}</p>
       </div>
       <div className="mem-ten-card">
         {TEN.map(([t0,d0],i)=><div className="mem-ten-cell" key={t0}><div className="mem-ten-n">{String(i+1).padStart(2,"0")}</div><div className="mem-ten-t">{t0}</div><div className="mem-ten-d">{d0}</div></div>)}
@@ -15089,6 +15096,21 @@ const PSP_TESTIMONIALS=[
   {q:"The Slate Video let a CD hear me before the room. My QR business card got passed around at a shoot and turned into two more auditions.",n:"Jorge Medina",r:"Actor · New York, NY",chip:"Booked a commercial",img:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=80",pos:"center 20%"},
   {q:"No agent, no problem. I find roles that fit, apply in a couple of taps, and Manager Mode nudges me on what to fix next. It feels like having a coach in my pocket.",n:"Sofia Marchetti",r:"Actor · Brooklyn, NY",chip:"Working actor",img:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=160&q=80",pos:"center 20%"},
 ];
+// Live industry-event count for today + 30 days (NY + LA), with the month names that window spans. Owner 2026-12-10.
+function useEventsWindow(){
+  const [count,setCount]=useState(null);
+  React.useEffect(()=>{let live=true;(async()=>{try{
+    if(!window.sb)return;const d=new Date();const iso=x=>x.toISOString().slice(0,10);
+    const {count:c,error}=await window.sb.from("film_events").select("id",{count:"exact",head:true}).eq("status","published").gte("ends_on",iso(d)).lte("starts_on",iso(new Date(d.getTime()+30*864e5)));
+    if(live&&!error&&c>0)setCount(c);
+  }catch(_){}})();return()=>{live=false;};},[]);
+  const d=new Date(),e=new Date(d.getTime()+30*864e5);
+  const mn=(x,lc)=>x.toLocaleString(lc,{month:"long"});
+  const same=d.getMonth()===e.getMonth();
+  const en=same?mn(d,"en-US"):mn(d,"en-US")+" & "+mn(e,"en-US");
+  const es=same?mn(d,"es-ES"):mn(d,"es-ES")+" y "+mn(e,"es-ES");
+  return {count,en,es};
+}
 function PricingSocialProof({onViewCasting,part}){
   const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=React.useState([]);
@@ -15341,10 +15363,10 @@ const MEM2_CSS=`
 .prc2 h2.mem-ten-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:46px;line-height:1.08;letter-spacing:-.8px;color:var(--prc-navy);margin:12px 0 0;}
 .prc2 .mem-ten-h em{font-style:italic;font-weight:400;color:var(--prc-sage);}
 .prc2 .mem-ten-sub{color:#3A322A;font-size:17px;line-height:1.6;margin:14px auto 0;max-width:560px;}
-.prc2 .mem-ten-card{background:#fff;border:1px solid var(--prc-line);border-radius:24px;overflow:hidden;display:grid;grid-template-columns:repeat(5,1fr);}
+.prc2 .mem-ten-card{background:#fff;border:1px solid var(--prc-line);border-radius:24px;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);}
 .prc2 .mem-ten-cell{padding:30px 24px 32px;border-left:1px solid #EFE9DE;border-top:1px solid #EFE9DE;min-width:0;}
-.prc2 .mem-ten-cell:nth-child(5n+1){border-left:none;}
-.prc2 .mem-ten-cell:nth-child(-n+5){border-top:none;}
+.prc2 .mem-ten-cell:nth-child(4n+1){border-left:none;}
+.prc2 .mem-ten-cell:nth-child(-n+4){border-top:none;}
 .prc2 .mem-ten-n{font-family:'Fraunces',Georgia,serif;font-size:34px;font-weight:400;line-height:1;letter-spacing:-.5px;color:var(--prc-sage);margin-bottom:20px;}
 .prc2 .mem-ten-t{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:19px;line-height:1.2;color:var(--prc-navy);}
 .prc2 .mem-ten-d{font-size:15px;line-height:1.5;color:#2B2622;margin-top:8px;}
@@ -15466,12 +15488,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const isAdminOverride=isPremium&&!hasStripeSubscription;
   // Live count for the Premium "Every industry event" row (owner 2026-12-10): published events in
   // New York + LA running in the next 30 days, same rows the Events page shows. null = not loaded/failed.
-  const [evCount,setEvCount]=useState(null);
-  React.useEffect(()=>{let live=true;(async()=>{try{
-    if(!window.sb)return;const d=new Date();const iso=x=>x.toISOString().slice(0,10);
-    const {count,error}=await window.sb.from("film_events").select("id",{count:"exact",head:true}).eq("status","published").gte("ends_on",iso(d)).lte("starts_on",iso(new Date(d.getTime()+30*864e5)));
-    if(live&&!error&&count>0)setEvCount(count);
-  }catch(_){}})();return()=>{live=false;};},[]);
+  const evw=useEventsWindow();const evCount=evw.count;
 
   // Free/non-premium logged-in users go to membership plan selection.
   // Premium users stay here so they can see their plan status and upgrade options.
@@ -15498,11 +15515,11 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 
   const premGroups=L([
     ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"],["Your own actor website","8 page designs, on a domain you own"]]],
-    ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in the next 30 days, New York & LA":"New York & LA"]]],
+    ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in "+evw.en+", New York & LA":"New York & LA"]]],
     ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
   ],[
     ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"],["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo"]]],
-    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Todos los eventos de la industria",evCount?evCount+" en los próximos 30 días, Nueva York y LA":"Nueva York y LA"]]],
+    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Todos los eventos de la industria",evCount?evCount+" en "+evw.es+", Nueva York y LA":"Nueva York y LA"]]],
     ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
   ]);
 
