@@ -33971,8 +33971,12 @@ const csNet=(function(){
   const pump=function(){
     for(let i=wait.length-1;i>=0;i--){ if(wait[i].v.isConnected===false) wait.splice(i,1); }
     if(!gateOpen&&wait.length){ if(!gateAt) gateAt=Date.now(); if(photosIn()||Date.now()-gateAt>3000) gateOpen=true; }
-    while(gateOpen&&active.size<MAX&&wait.length){
+    while(gateOpen&&wait.length){
       wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
+      // A clip the visitor is looking at never waits behind downloads for clips that scrolled away:
+      // it may take one extra slot as long as fewer than MAX on-screen clips are loading.
+      let seen=0; active.forEach(function(a,v){ if(onScreen(v)) seen++; });
+      if(!(active.size<MAX||(onScreen(wait[0].v)&&seen<MAX&&active.size<MAX+1))) break;
       begin(wait.shift());
     }
     if(wait.length||active.size) ensureTick();
