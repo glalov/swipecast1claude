@@ -56760,6 +56760,11 @@ const ACG = (()=>{
       v+=3*Math.max(0,needFilm-(film9+(r14IsFilm(o.k)?1:0)));
       return v;
     };
+    // Hard rule (owner 2026-12-10, second pass): the +40 above lost on the live
+    // board because most other types were already "dead" for the batch, so
+    // jobs were the only candidates left. Never offer a crew-style job when
+    // one is in the last 9; a shorter batch beats a batch of stand-ins.
+    if(job9>0){for(let i=cands.length-1;i>=0;i--)if(R8_JOB.test(r10Base(cands[i].k)))cands.splice(i,1);if(!cands.length)return null;}
     cands.forEach(o=>{o.v=viol(o);});
     const best=Math.min(...cands.map(o=>o.v));
     let pool=cands.filter(o=>o.v===best);
