@@ -12170,7 +12170,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
             <div className="site-footer-plain-links">
               {/* order = legal side menu (owner 2026-12-05): Terms, Casting Policy, Privacy, Accessibility */}
               <a href="/terms" onClick={go("terms")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.termsLink')}</a>
-              <a href="/casting-policy" onClick={go("casting-policy")}>{lang==='es'?'Política de castings':'Casting Policy'}</a>
+              {/* Casting Policy link removed from footer (owner 2026-12-10); page + legal side menu keep it */}
               <a href="/privacy" onClick={go("privacy")} onPointerEnter={legalPrefetch} onTouchStart={legalPrefetch}>{t('footer.privacyLink')}</a>
               <span className="footer-br" aria-hidden="true"/>
               <a href="/accessibility" onClick={go("accessibility")}>{t('footer.accessibility')}</a>
