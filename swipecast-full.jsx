@@ -15603,13 +15603,15 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           {row(L("Photos & videos","Fotos y videos"),"no",L("Unlimited","Ilimitados"))}
           {row(L("Browse castings","Ver castings"),"yes","yes")}
           {row(L("Basic actor profile","Perfil de actor básico"),"yes","yes")}
-          {row(L("Premium profile features","Funciones de perfil Premium"),"no","yes")}
+          {row(L("Your own profile page","Tu propia página de perfil"),"yes","yes")}
+          {row(L("Page designs","Diseños de página"),L("Classic","Clásico"),L("All 8","Los 8"))}
+          {row(L("Your own domain","Tu propio dominio"),"no","yes")}
           {row(L("Profile improvement suggestions","Sugerencias para mejorar tu perfil"),"no","yes")}
           {row(L("Actor Slate Video","Actor Slate Video"),"no","yes")}
           {row(L("Actor Business Card (with QR code)","Tarjeta de presentación de actor (con código QR)"),"no","yes")}
           {row(L("Mailing postcard & agent promo card","Postal por correo y tarjeta para agentes"),"no","yes")}
           {row(L("Manager Mode","Manager Mode"),"no","yes")}
-          {row(L("Monthly industry events (New York & LA)","Eventos mensuales de la industria (Nueva York y LA)"),L("1 per city","1 por ciudad"),L("All","Todos"))}
+          {row(L("Industry events (New York & LA)","Eventos de la industria (Nueva York y LA)"),L("1 a month per city","1 al mes por ciudad"),L("Every event","Todos los eventos"))}
           {row(L("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","Directorio de agencias y mánagers (más de 650, LA, Beverly Hills y NYC)"),"no","yes")}
           {row(L("Casting Companies Directory (131 active casting offices)","Directorio de empresas de casting (131 oficinas activas)"),"no","yes")}
           {row(L("Acting & Film School Directory (351 schools & film programs)","Directorio de escuelas de actuación y cine (351 escuelas y programas)"),L("2 schools","2 escuelas"),L("All 351","Las 351"))}
