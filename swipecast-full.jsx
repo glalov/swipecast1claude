@@ -15238,7 +15238,7 @@ const PRC2_CSS=`
 .prc2 .prc-grid>*{min-width:0;}
 /* /pricing (owner pick 2026-12-09): Free + CD cards equal height, centred beside the tall Premium card */
 /* colour key bars on pricing cards (12-10) */
-.prc2 .prc-grid.prc-hug>.prc-card{position:relative;overflow:hidden;}
+.prc2 .prc-grid.prc-hug>.prc-card{position:relative;overflow:hidden;border-top-width:0;}
 .prc2 .prc-grid.prc-hug>.prc-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#33826A;pointer-events:none;}
 .prc2 .prc-grid.prc-hug>.prc-prem::before{background:linear-gradient(90deg,#C9A15A,#E8C27E,#C9A15A);}
 .prc2 .prc-grid.prc-hug>.prc-card:last-child::before{background:#1A1A2E;}
