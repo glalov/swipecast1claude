@@ -15237,6 +15237,12 @@ const PRC2_CSS=`
 .prc2 .prc-grid{width:100%;max-width:1080px;margin:0 auto 76px;padding:0 20px;display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:18px;align-items:stretch;box-sizing:border-box;}
 .prc2 .prc-grid>*{min-width:0;}
 /* /pricing (owner pick 2026-12-09): Free + CD cards equal height, centred beside the tall Premium card */
+/* colour key bars on pricing cards (12-10) */
+.prc2 .prc-grid.prc-hug>.prc-card{position:relative;overflow:hidden;}
+.prc2 .prc-grid.prc-hug>.prc-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#33826A;pointer-events:none;}
+.prc2 .prc-grid.prc-hug>.prc-prem::before{background:linear-gradient(90deg,#C9A15A,#E8C27E,#C9A15A);}
+.prc2 .prc-grid.prc-hug>.prc-card:last-child::before{background:#1A1A2E;}
+.prc2 .prc-grid.prc-hug>.prc-card:not(.prc-prem){box-shadow:0 10px 30px -22px rgba(26,26,46,.35);}
 @media(min-width:901px){.prc2 .prc-grid.prc-hug{align-items:center;}.prc2 .prc-grid.prc-hug>.prc-card:not(.prc-prem){min-height:540px;}}
 .prc2 .prc-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--prc-line);border-radius:18px;padding:30px 28px;box-sizing:border-box;}
 .prc2 .prc-kicker{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--t3);margin-bottom:4px;}
