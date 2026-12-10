@@ -5491,6 +5491,42 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .evs-tk.evs-dusk .evs-go,.evs-tk.evs-eucalyptus .evs-go,.evs-tk.evs-harbour .evs-go,.evs-tk.evs-mauve .evs-go,.evs-tk.evs-slate .evs-go,.evs-tk.evs-indigo .evs-go{color:#FFFFFF;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
 @media(max-width:1100px){.evs-tk .evs-t{font-size:24px;}}
 @media(max-width:760px){.evs.evs-tk{height:auto;display:grid;grid-template-columns:84px minmax(0,1fr);}.evs-tk .evs-art{grid-column:1/-1;order:-1;width:100%;height:150px;}.evs-st{width:auto;}.evs-st b{font-size:26px;}.evs-st b.sm{font-size:20px;}.evs-tk .evs-tx{padding:16px 16px 18px 18px;}.evs-tk .evs-t{font-size:21px;}.evs-tk .evs-go{margin:6px 0 0;}}
+/* Slim stripe (owner 2026-12-10): both cities same slim size, one-line title, date + place + link on one line */
+.evs-tk .evs-ln{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+@media(min-width:761px){
+.evs.evs-tk{height:auto;min-height:0;}
+.evs-tk .evs-st{width:84px;}
+.evs-tk .evs-st small{font-size:11px;}
+.evs-tk .evs-st b{font-size:26px;line-height:1;}
+.evs-tk .evs-st b.rng,.evs-tk .evs-st b.sm{font-size:19px;letter-spacing:-.3px;}
+.evs-tk .evs-tx{padding:16px 22px 16px 6px;gap:0;}
+.evs-tk .evs-k{font-size:10.5px;margin-bottom:5px;}
+.evs-tk .evs-t{font-size:21px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;}
+.evs-tk .evs-ln{flex-direction:row;align-items:baseline;margin-top:6px;max-width:100%;}
+.evs-tk .evs-w{font-size:13.5px;flex:0 1 auto;min-width:0;}
+.evs-tk .evs-go{font-size:13.5px;margin:0 0 0 14px;flex:none;}
+.evs-tk .evs-art{width:clamp(200px,28%,300px);}
+.evs-tk .evs-fg{top:8px;height:calc(100% - 16px);right:auto;left:50%;transform:translateX(-50%);max-width:calc(100% - 16px);}
+}
+/* spacing (owner 2026-12-10): top stripe groups with search; in-list stripe centred between castings (gap 36 -> 44/44) */
+.page-browse>.evs.evs-tk{margin-bottom:28px;}
+.b5-list>.evs.evs-tk{margin:8px 0;}
+/* phones: same slim idea, date | text | photo in one row */
+@media(max-width:760px){
+.evs.evs-tk{grid-template-columns:60px minmax(0,1fr) 96px;align-items:stretch;}
+.evs-tk .evs-st{grid-column:1;grid-row:1;}
+.evs-tk .evs-tx{grid-column:2;grid-row:1;padding:12px 10px 12px 0;gap:0;}
+.evs-tk .evs-art{grid-column:3;grid-row:1;order:0;width:auto;height:auto;min-height:100%;}
+.evs-tk .evs-st small{font-size:10px;}
+.evs-tk .evs-st b{font-size:22px;line-height:1;}
+.evs-tk .evs-st b.rng,.evs-tk .evs-st b.sm{font-size:15px;letter-spacing:-.3px;}
+.evs-tk .evs-k{font-size:9.5px;margin-bottom:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.evs-tk .evs-t{font-size:17px;line-height:1.2;}
+.evs-tk .evs-ln{width:100%;margin-top:4px;}
+.evs-tk .evs-w{font-size:12.5px;max-width:100%;}
+.evs-tk .evs-go{font-size:12.5px;margin:4px 0 0;}
+.evs-tk .evs-fg{top:6px;height:calc(100% - 12px);left:50%;right:auto;margin:0;transform:translateX(-50%);max-width:calc(100% - 12px);}
+}
 /* Industry Events: dashboard card and /events (2026-11-08) */
 .ievc{background:#fff;border:1px solid var(--bdr);border-radius:18px;box-shadow:0 2px 6px rgba(26,26,46,.07);}
 .ievc-top{position:relative;height:170px;background:#0E2628 center/cover no-repeat;border-radius:17px 17px 0 0;transition:background-image .3s;} /* 170px (owner 2026-11-17): room for photo subject above the title */
@@ -22979,12 +23015,11 @@ function EventStripe({ev,alt,tone}){
     else{stM=MON[s0.m]+"–"+MON[e0.m];stD=s0.d+"–"+e0.d;}
   }
   return(<a className={"evs evs-tk"+(alt?" evs-alt":"")+(tone?" evs-"+tone:"")} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
-    {stM&&<span className="evs-st" aria-hidden="true"><small>{stM}</small><b className={stD.length>5?"sm":undefined}>{stD}</b></span>}
+    {stM&&<span className="evs-st" aria-hidden="true"><small>{stM}</small><b className={stD.length>5?"sm":stD.indexOf("–")>-1?"rng":undefined}>{stD}</b></span>}
     <span className="evs-tx">
       <span className="evs-k">Film event · {ev.kicker}</span>
       <span className="evs-t">{title}</span>
-      {when&&<span className="evs-w">{when}</span>}
-      <span className="evs-go"><Lx en="See the event" es="Ver el evento"/> <Tri/></span>
+      <span className="evs-ln">{when&&<span className="evs-w">{when}</span>}<span className="evs-go"><Lx en="See the event" es="Ver el evento"/> <Tri/></span></span>
     </span>
     <span className="evs-art" aria-hidden="true">
       {noArt?<span className="evs-word">{word}</span>
