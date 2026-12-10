@@ -15497,11 +15497,11 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const money=(n)=>"$"+(Number.isInteger(n)?String(n):n.toFixed(2));
 
   const premGroups=L([
-    ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"]]],
+    ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"],["Your own actor website","8 page designs, on a domain you own"]]],
     ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in the next 30 days, New York & LA":"New York & LA"]]],
     ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
   ],[
-    ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"]]],
+    ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"],["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo"]]],
     ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Todos los eventos de la industria",evCount?evCount+" en los próximos 30 días, Nueva York y LA":"Nueva York y LA"]]],
     ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
   ]);
