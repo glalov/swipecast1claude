@@ -15464,6 +15464,14 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const isPremium=myProfile?.membership_status==="active";
   const hasStripeSubscription=!!(myProfile?.stripe_subscription_id);
   const isAdminOverride=isPremium&&!hasStripeSubscription;
+  // Live count for the Premium "Every industry event" row (owner 2026-12-10): published events in
+  // New York + LA running in the next 30 days, same rows the Events page shows. null = not loaded/failed.
+  const [evCount,setEvCount]=useState(null);
+  React.useEffect(()=>{let live=true;(async()=>{try{
+    if(!window.sb)return;const d=new Date();const iso=x=>x.toISOString().slice(0,10);
+    const {count,error}=await window.sb.from("film_events").select("id",{count:"exact",head:true}).eq("status","published").gte("ends_on",iso(d)).lte("starts_on",iso(new Date(d.getTime()+30*864e5)));
+    if(live&&!error&&count>0)setEvCount(count);
+  }catch(_){}})();return()=>{live=false;};},[]);
 
   // Free/non-premium logged-in users go to membership plan selection.
   // Premium users stay here so they can see their plan status and upgrade options.
@@ -15490,11 +15498,11 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 
   const premGroups=L([
     ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"]]],
-    ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Monthly industry events","New York & LA"]]],
+    ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in the next 30 days, New York & LA":"New York & LA"]]],
     ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
   ],[
     ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"]]],
-    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Eventos mensuales de la industria","Nueva York y LA"]]],
+    ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Todos los eventos de la industria",evCount?evCount+" en los próximos 30 días, Nueva York y LA":"Nueva York y LA"]]],
     ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
   ]);
 
@@ -15540,7 +15548,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           <div className="prc-note">{L("Free account","Cuenta gratis")}</div>
           <div className="prc-rule"/>
           <div className="prc-feats">
-            {L(['1 headshot','First submission free','Basic actor profile','Browse all castings'],['1 headshot','Primera postulación gratis','Perfil de actor básico','Acceso a todos los castings']).map(f=>feat(f))}
+            {L([['1 headshot','Your main casting photo'],['First submission free','Apply to any one role'],['Basic actor profile','Stats, skills & credits'],['Browse all castings','Every open role, updated live'],['Industry events','1 a month per city, New York & LA'],['Your own profile page','castslate.com/talent/yourname']],[['1 headshot','Tu foto principal de casting'],['Primera postulación gratis','Postúlate a un papel'],['Perfil de actor básico','Datos, habilidades y créditos'],['Acceso a todos los castings','Cada papel abierto, al día'],['Eventos de la industria','1 al mes por ciudad, Nueva York y LA'],['Tu propia página de perfil','castslate.com/talent/tunombre']]).map(f=>feat(f))}
           </div>
           <button type="button" className="prc-btn prc-out" onClick={()=>onNavigate("register-talent")}>{t('pricing.getStartedFree')}</button>
         </div>
@@ -15577,7 +15585,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           <div className="prc-note">{t('pricing.toCreate')}</div>
           <div className="prc-rule"/>
           <div className="prc-feats">
-            {L(['Verified creators can post castings','Swipe-based talent review','Advanced talent filters'],['Los creadores verificados pueden publicar castings','Revisión de talento deslizando','Filtros de talento avanzados']).map(f=>feat(f))}
+            {L([['Verified creators can post castings','Companies, students & indie creators'],['Swipe-based talent review','Or switch to a grid any time'],['Advanced talent filters','Find the right fit faster'],['One-tap shortlist','Actors are told automatically']],[['Los creadores verificados pueden publicar castings','Empresas, estudiantes y creadores independientes'],['Revisión de talento deslizando','O cambia a cuadrícula cuando quieras'],['Filtros de talento avanzados','Encuentra el perfil ideal más rápido'],['Preselección con un toque','Los actores reciben aviso automático']]).map(f=>feat(f))}
             <div className="prc-fine">{t('pricing.postingFees')}</div>
           </div>
           <button type="button" className="prc-btn prc-out" onClick={()=>onNavigate("register-cd")}>{t('pricing.createCD')}</button>
