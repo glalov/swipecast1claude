@@ -69583,7 +69583,8 @@ function App(){
         <div className="logo" onClick={()=>navThen("home")}><div className="logo-i logo-2s"><span className="lf-card"><span className="lf-a"><LogoMark/></span><span className="lf-b" aria-hidden="true"><LogoMark/></span></span></div>CastSlate</div>
         <div className="nav-links">
           <span className={page==="search"?"act":""} onClick={()=>navigate("search")}>{navT('nav.browse')}</span>
-          {classesOn&&<span className={page==="classes"?"act":""} onClick={()=>navigate("classes")}>{navT('nav.classes')}</span>}
+          {/* Classes left the main nav 2026-12-10 (owner): 0 paid bookings ever, ~1.4% of visits;
+              keeps the bar on the Browse → Apply → Premium path. Still in the footer (Talent column). */}
           {/* One "Directories" item instead of two gold links side by side. Opens on hover,
               and on focus for touch/keyboard (a tap focuses the item). Items are buttons,
               not spans — .nav-links span styles would otherwise reach inside the menu. */}
@@ -69727,7 +69728,6 @@ function App(){
           <button className="mm-close" aria-label="Close menu" onClick={closeMenu}><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <button className="mm-link" onClick={()=>navThen("search")}>{navT('nav.browse')}</button>
-            {classesOn&&<button className="mm-link" onClick={()=>navThen("classes")}>{navT('nav.classes')}</button>}
             <div className="mm-sect">{navT('nav.directories')}</div>
             <button className="mm-link" onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
             <button className="mm-link" onClick={()=>navThen("casting-directory")}>{navT('nav.castingDirectory')}</button>
