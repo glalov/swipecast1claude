@@ -3227,8 +3227,8 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
    gate and dashboard keep the PickBadge chip. */
 /* Quiet badges (owner, 2026-11-05): no top line. Pick = dark navy tab, white text and star;
    New = a small teal word above the title, no tab. */
-.b5-ptab{position:absolute;z-index:1;top:0;left:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 5px 10px;border-radius:12px 0 8px 0;background:#F0B860;color:#1A1A2E;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap;pointer-events:none;}
-.b5-ptab i{color:#1A1A2E;font-size:12px;line-height:1;} /* owner 2026-12-10 (live demo + photos, A Gold over navy/honey/terracotta): gold tab, navy star + text, so the Pick reads as an award and no longer echoes the solid-navy See all roles button */
+.b5-ptab{position:absolute;z-index:1;top:0;left:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 5px 10px;border-radius:12px 0 8px 0;background:#C96F3E;color:#FFFFFF;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap;pointer-events:none;}
+.b5-ptab i{color:#FFD9A0;font-size:12px;line-height:1;} /* owner 2026-12-10: copper tab #C96F3E (between the terracotta #B5543A and gold #F0B860 demos; gold was shipped then rejected), white text, peach star. Not navy: it echoed the solid-navy See all roles button */
 .b5-new .b5-ptab{top:22px;left:44px;padding:0;border-radius:0;background:none;color:#33826A;font-size:11px;letter-spacing:.12em;text-transform:uppercase;}
 /* Talent dashboard welcome card + Premium note (owner, 2026-11-05). Replaced the coral upgrade banner. */
 .td-start{background:#fff;border:1px solid #E6E2D9;border-radius:14px;padding:22px 24px;margin-bottom:22px;}
