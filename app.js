@@ -3291,6 +3291,10 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
    the breakdown button is the calm secondary step, sized near Apply. */
 .b5-ghost{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:#1A1A2E;border:1.25px solid #1A1A2E;border-radius:8px;padding:8px 15px;cursor:pointer;}
 .b5-ghost:hover{background:#1A1A2E;color:#fff;}
+/* Owner 2026-12-10 (live Before/After demo, "Tint + border"): the card's See all roles /
+   Read the breakdown button rests on a soft warm tint inside its navy outline, so it reads
+   as a button before hover; hover still fills navy (rules further down win on hover). */
+.b5-card .b5-ghost{background-color:#ECE8E0;}
 .b5-save{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;background:#E8F3EF;color:#276551;border:1.25px solid #E8F3EF;border-radius:8px;padding:8px 14px 8px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
 .b5-save svg{width:18px;height:18px;flex:none;}
 .b5-save:hover{background:#DCEDE7;border-color:#DCEDE7;}
