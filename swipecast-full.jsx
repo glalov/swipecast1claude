@@ -1018,11 +1018,11 @@ function listingTextProblems(f,rolesIn){
   if(pay){
     const S=pay.match(/[^.!?]+[.!?]*/g)||[pay];
     S.forEach(sen=>{
-      if(/usage|overtime|total|session|bonus|kit fee|travel|per diem|gas|parking|mileage|buyout|fitting|rehearsal/i.test(sen))return;
+      if(/usage|overtime|total|session|bonus|kit fee|travel|per diem|gas|parking|mileage|buyout|fitting|rehearsal|hold fee|bump|per image|allowance/i.test(sen))return;
       (sen.match(/\$\s*[\d,]+/g)||[]).forEach(m=>{const v=+m.replace(/[$,\s]/g,"");
         if(v>=20&&amts.length&&amts.indexOf(v)<0)add("pay_amount",`The pay line says ${m.replace(/\s/g,"")}, but no role pays that. The roles pay ${[...new Set(amts)].sort((a,b)=>b-a).map(a=>"$"+a).join(", ")}.`);});
     });
-    if(paidRoles.length&&/\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay)\b/i.test(pay))add("pay_kind",`The pay line says "${(pay.match(/\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay)\b/i)||[""])[0]}", but the roles pay a rate (${paidRoles.map(r=>r.pay).filter(Boolean).slice(0,2).join(", ")}).`);
+    if(paidRoles.length&&/\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay)\b/i.test(pay.replace(/travel stipend/gi,"travel money")))add("pay_kind",`The pay line says "${(pay.match(/\b(stipend|unpaid|volunteer|no budget|can't pay|cannot pay|passion project|deferred|no pay)\b/i)||[""])[0]}", but the roles pay a rate (${paidRoles.map(r=>r.pay).filter(Boolean).slice(0,2).join(", ")}).`);
     if(unpaidRoles.length===roles.length&&roles.length&&/\$\s*\d/.test(pay)&&!/stipend|gas|parking|meal/i.test(pay))add("pay_kind2","The pay line names a rate, but every role is unpaid or deferred.");
   }else if(paidRoles.length&&f.pay!==undefined&&!roles.length)add("pay_empty","The pay line is empty.");
   // 2. Roles: duplicates, empty text, written ages that disagree.
@@ -50382,6 +50382,7 @@ const ACG = (()=>{
       if(!k)return;
       if(k.indexOf("skel|")===0){skelRows.push({key:k,row:typeof row==="string"?null:row});return;}
       if(k.indexOf("s27|")===0){(h.r27Sigs=h.r27Sigs||new Set()).add(k.slice(4));return;}
+      if(k.indexOf("paybank|")===0){(h.r41Used=h.r41Used||new Set()).add(+k.slice(8));return;}
       if(/^seed r(9|9b|10) /.test(k)&&row&&row.created_at)composedSeedRows.push(row);
       // Round 14: a premise is told once, ever. Only its wording is windowed.
       if(/^seed /.test(k)){addUsed(h.traits,k);return;}
@@ -54647,6 +54648,7 @@ const ACG = (()=>{
     try{r30SubVary(item,h,res);r30PhraseGate(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r30 '+e);}
     try{r35Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r35 '+e);}
     try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
+    try{r41PayBank(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r41 '+e);}
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
@@ -56110,6 +56112,181 @@ const ACG = (()=>{
     item.tagline=sents[pick].replace(/\s+$/,"");
     item.synopsis=sents.filter((_,i)=>i!==pick).join(" ");
     if(res)res._r38Fix=(res._r38Fix||0)+1;
+  }
+  // ── Round 41 (owner 2026-12-10): the pay box uses the owner's own bank of 80
+  // pay lines. Every line carries its own dollar figures (no figure appears in
+  // two lines), and the roles' rates are set from the line so the card, the
+  // role rows and the pay text always agree. A line already used (logged as
+  // paybank|N in casting_generator_seen, by this generator or the writers'
+  // room) is not used
+  // again; once every line that fits is used, the generator's own composed
+  // pay line is kept (see the end of r41PayBank). Union and stage-contract listings keep their
+  // contract wording. Names, role labels and day counts in a line come from
+  // the listing itself, so a line never mentions a part the cast doesn't have.
+  const R41_NUM=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+  const r41W=n=>R41_NUM[n]||String(n);
+  const R41_KIND=[
+    ["student",/^Student Film$/],
+    ["short",/^(Short Film|Experimental Film|Proof of Concept|Pitch Trailer|Sizzle Reel|Dance Project|Performance Art)$/],
+    ["web",/^(Web Series|Pilot Presentation)$/],
+    ["feature",/^(Feature Film|Independent Film|Documentary)$/],
+    ["vertical",/^Vertical Series$/],
+    ["tv",/^(TV Series|TV Pilot|Streaming Series|Limited Series|Miniseries)$/],
+    ["ad",/^(Commercial|Spec Commercial|Branded Content|Social Media Ad|Influencer \/ UGC Content|Promo Video|Product Demo|Ad Campaign)$/],
+    ["print",/^(Print Campaign|Photo Shoot|Modeling)$/],
+    ["corp",/^(Corporate Video|Industrial \/ Training Video|Educational Video|Public Service Announcement)$/],
+    ["music",/^Music Video$/],
+    ["stage",/^(Theater|Off-Broadway Theater|Off-Off-Broadway Theater|Musical Theater|Workshop \/ Staged Reading|Table Read|Immersive Theater|Cabaret|Opera)$/],
+    ["audio",/^(Voiceover|Podcast \/ Audio Drama|Animation|Video Game)$/],
+    ["job",/^(Background \/ Extras|Stand-In|Body Double|Stunts)$/],
+    ["host",/^(Hosting \/ Presenter|Reality \/ Docu-Series|Lifestyle \/ Unscripted|Live Event)$/]
+  ];
+  const r41Kind=(type,stage)=>{if(stage)return "stage";const k=R41_KIND.find(([,re])=>re.test(type));return k?k[0]:null;};
+  const R41_NYC=/\b(New York|NYC|Manhattan|Brooklyn|Queens|Bronx|Staten Island|Astoria|Harlem|Bushwick|Williamsburg)\b/i;
+  // Each entry: k kinds, m mode, f(c) fit test, L lead [amount,suffix], O others
+  // [amount,suffix] (absent: every part paid like the lead), t(c) the text.
+  const R41_BANK=[
+    {k:["student"],m:"paid",L:[100,"/day"],t:()=>"$100 a day for everyone, plus a hot breakfast before call time."},
+    {k:["student"],m:"stipend",f:c=>c.D===2,L:[125," stipend"],t:()=>"Flat $125 stipend for the two days, paid in cash on the last night."},
+    {k:["student"],m:"paid",f:c=>c.nyc,L:[110,"/day"],t:()=>"$110 a day, and the film school covers lunch and your subway fare for the week."},
+    {k:["student"],m:"paid",f:c=>c.D===1,L:[85," flat"],t:()=>"$85 flat for the one evening we need you, and you get the cut the day we lock picture."},
+    {k:["student"],m:"paid",f:c=>c.oth.length>=1,L:[115,"/day"],O:[90,"/day"],t:c=>`Leads get $115 a day, ${c.oth.length===2?"the two smaller parts":c.oth.length===1?"the smaller part":"the smaller parts"} get${c.oth.length===1?"s":""} $90. Meals on set, with vegetarian options every day.`},
+    {k:["student"],m:"paid",L:[140,"/day"],t:()=>"$140 a day, sent by bank transfer the night we wrap."},
+    {k:["student"],m:"unpaid",t:()=>"Unpaid. It's a thesis film, so what we can offer is credit, all your footage, meals and a car home after late nights."},
+    {k:["student"],m:"stipend",f:c=>c.D===1,L:[195," stipend"],t:()=>"$195 flat stipend for one long Saturday, plus dinner and a screen credit."},
+    {k:["short","music"],m:"paid",L:[150,"/day"],t:()=>"$150 a day, and you'll have your scenes within two weeks of wrap."},
+    {k:["short"],m:"paid",f:c=>c.lead.length===2&&c.oth.length>=1,L:[160,"/day"],O:[120,"/day"],t:c=>`$160 a day for both leads, $120 for ${c.othLab}. Dinner every night we shoot.`},
+    {k:["short","web"],m:"paid",f:c=>c.D===2,L:[185,"/day"],t:()=>"$185 a day, and we shoot one Saturday and one Sunday, so it won't touch your day job."},
+    {k:["short","web"],m:"paid",L:[155,"/day"],t:()=>"Everybody makes $155 a day, no tiers. That felt fair to us."},
+    {k:["short"],m:"paid",f:c=>c.lead.length===1&&c.oth.length>=1,L:[190,"/day"],O:[130,"/day"],t:c=>`$190 a day for the lead, $130 for ${c.othLab}. Street parking gets paid back.`},
+    {k:["short","web"],m:"paid",L:[170,"/day"],t:()=>"$170 a day, paid within a week. Breakfast and lunch come from the diner next door."},
+    {k:["short"],m:"deferred",t:()=>"Deferred: $600 each once the short sells or wins prize money, plus meals and your footage."},
+    {k:["short","feature"],m:"paid",L:[165,"/day"],t:c=>`$165 a day, plus $25 a day for travel${c.place?` since we're out in ${c.place}`:""}.`},
+    {k:["web"],m:"paid",L:[180,"/day"],t:c=>`$180 per shoot day across ${c.eps?r41W(c.eps):"four"} episodes.`},
+    {k:["web"],m:"paid",f:c=>c.oth.length>=1,L:[210,"/day"],O:[145,"/day"],t:()=>"Series regulars get $210 a day, guest parts $145. Paid at the end of each shoot week."},
+    {k:["web"],m:"paid",L:[200,"/day"],t:()=>"$200 a day, and if season two happens, you're first in line."},
+    {k:["web"],m:"paid",f:c=>c.D>=3,L:[1200," flat"],t:c=>`$1,200 for the whole season (${r41W(c.D)} half-days), paid in two halves.`},
+    {k:["web","vertical"],m:"paid",f:c=>c.D>=2,L:[235,"/day"],t:c=>`$235 a day, two episodes per day, so it's long, but you're done in ${r41W(c.D)} days.`},
+    {k:["feature"],m:"paid",f:c=>c.oth.length>=1,L:[225,"/day"],O:[178,"/day"],t:c=>`$225 a day for ${c.theLead}, $178 for supporting. Craft services all day.`},
+    {k:["feature"],m:"paid",f:c=>c.D>=4,L:[250,"/day"],t:c=>`Day rate is $250, ${r41W(c.D)} shoot days${c.D>=8?` spread over ${r41W(Math.ceil(c.D/5))} weeks`:""}.`},
+    {k:["feature"],m:"paid",f:c=>c.lead.length===2&&c.oth.length>=1,L:[275,"/day"],O:[182,"/day"],t:c=>`$275 a day for ${c.leadNames||"the two leads"}, $182 for everybody else. My aunt is cooking lunch, every single day.`},
+    {k:["feature","tv"],m:"paid",L:[300,"/day"],t:()=>"$300 a day, with a $50 bump for the two night shoots."},
+    {k:["feature"],m:"paid",f:c=>c.nb.length===1&&c.D>=10,L:[4000," flat"],t:c=>`$4,000 flat for the lead across ${r41W(c.D)} days, paid in three installments.`},
+    {k:["feature"],m:"paid",f:c=>c.upstate,L:[320,"/day"],t:()=>"$320 a day, plus housing in a rented house upstate for the week we're out there."},
+    {k:["feature"],m:"paid",L:[188,"/day"],t:()=>"We can do $188 a day. It's not much, but it lands in your account every Friday without fail."},
+    {k:["feature"],m:"paid",f:c=>c.oth.length>=1,L:[340,"/day"],O:[205,"/day"],t:c=>`$340 a day for ${c.theLead}. Every speaking part gets at least $205.`},
+    {k:["feature"],m:"deferred",t:()=>"Deferred pay plus a $75 daily meal and travel allowance. If the film makes money, cast is paid back first."},
+    {k:["feature","tv"],m:"paid",L:[260,"/day"],t:()=>"$260 a day, overtime at time and a half after ten hours."},
+    {k:["vertical"],m:"paid",f:c=>c.D>=2,L:[350,"/day"],t:c=>`$350 a day for ${r41W(c.D)} days, roughly forty short episodes.`},
+    {k:["vertical"],m:"paid",f:c=>c.lead.length>=1&&c.oth.length>=1,L:[280,"/day"],O:[220,"/day"],t:c=>`$280 a day for ${c.leadNames||c.theLead}, $220 for ${c.othLab}. Fast shoot, clear schedule.`},
+    {k:["vertical"],m:"paid",f:c=>c.D>=2&&c.D<=5,L:[1050," flat"],t:c=>`$1,050 for the ${r41W(c.D)} days, paid on the last day before you leave.`},
+    {k:["vertical","web"],m:"paid",L:[330,"/day"],t:()=>"$330 a day, and wardrobe is provided, so you don't need to bring anything."},
+    {k:["tv"],m:"paid",f:c=>c.lead.length===2&&c.oth.length>=1,L:[450,"/day"],O:[310,"/day"],t:c=>`$450 a day for the two leads, $310 for ${c.othLab}.`},
+    {k:["tv"],m:"paid",f:c=>c.type==="TV Pilot"&&c.D>=2,L:[500,"/day"],t:c=>`$500 a day, ${r41W(c.D)} days total on the pilot.`},
+    {k:["tv"],m:"paid",f:c=>c.type==="TV Pilot",L:[375,"/day"],t:()=>"$375 a day, with a guaranteed second episode if the pilot gets picked up."},
+    {k:["tv","feature"],m:"paid",L:[425,"/day"],t:()=>"$425 a day, plus an $80 hold fee for the backup date."},
+    {k:["tv"],m:"paid",f:c=>c.oth.length>=1,L:[390,"/day"],O:[285,"/day"],t:()=>"$390 a day for series regulars. Day players get $285."},
+    {k:["ad"],m:"paid",f:c=>c.D===1&&/Social|Branded|Commercial|Influencer|Promo/.test(c.type),L:[620,"/day"],t:()=>"$620 for the shoot day, plus $420 usage for one year of regional web and social."},
+    {k:["ad"],m:"paid",f:c=>/^(Commercial|Spec Commercial)$/.test(c.type)&&c.D===1,L:[750,"/session"],t:()=>"$750 session fee. Usage for local cable is negotiated separately with your agent."},
+    {k:["ad","corp"],m:"paid",f:c=>c.D===1,L:[365,"/half day"],t:()=>"$365 for a half day, $680 if we go into overtime."},
+    {k:["ad"],m:"paid",f:c=>c.D===1,L:[800,"/day"],t:()=>"$1,500 total: $800 for the shoot, $700 for a year of online use."},
+    {k:["ad"],m:"paid",L:[900,"/day"],t:()=>"$900 a day. It's a national brand, so there's also a $1,100 buyout for twelve months."},
+    {k:["ad","corp"],m:"paid",f:c=>c.D===1,L:[475,"/day"],t:()=>"$475 for the day, paid within thirty days of the shoot."},
+    {k:["ad","print"],m:"paid",f:c=>c.D===1,L:[550,"/day"],t:()=>"$550, and the fitting the day before is paid at $95."},
+    {k:["print"],m:"paid",f:c=>c.D===1&&/Print|Ad Campaign/.test(c.type),L:[410,"/session"],t:()=>"$410 for a four-hour print session, images used in stores for six months."},
+    {k:["print"],m:"paid",f:c=>c.D===1,L:[525,"/day"],t:()=>"$525 for the day, plus $135 per image if we use more than four."},
+    {k:["print"],m:"paid",f:c=>c.D===1,L:[650,"/day"],t:()=>"$650 for the full shoot day, including hair and makeup on site."},
+    {k:["print"],m:"paid",f:c=>c.D===1,L:[440,"/morning"],t:()=>"$440 for the morning. We're done by 1 p.m., guaranteed."},
+    {k:["print"],m:"paid",f:c=>c.D===1,L:[345,"/look"],t:()=>"$345 per look, three looks, so $1,035 total."},
+    {k:["corp"],m:"paid",f:c=>c.type==="Industrial / Training Video"&&c.D===1,L:[270,"/day"],t:()=>"$270 for the day. It's a training video, so nothing airs on TV."},
+    {k:["corp"],m:"paid",f:c=>c.D===1&&c.type!=="Public Service Announcement",L:[315,"/half day"],t:()=>"$315 for a half day reading from a teleprompter."},
+    {k:["corp"],m:"paid",f:c=>c.D===2&&/Corporate|Training/.test(c.type),L:[290,"/day"],t:()=>"$290 a day, both days, with lunch catered by the office."},
+    {k:["corp"],m:"paid",f:c=>c.type==="Public Service Announcement",L:[360," flat"],t:()=>"$360 for the PSA, and the city gets usage for two years."},
+    {k:["music"],m:"paid",f:c=>c.lead.length>=1&&c.oth.length>=1,L:[240,"/day"],O:[142,"/day"],t:c=>`$240 a day for ${c.theLead}, $142 for ${c.dancers?"each of the dancers":c.othLab}.`},
+    {k:["music"],m:"paid",f:c=>c.D===1,L:[215," flat"],t:c=>`$215 flat for one night${c.place?` in ${c.place}`:""}.`},
+    {k:["music"],m:"paid",f:c=>c.D===1,L:[230,"/day"],t:()=>"$230 for the day, plus the band will tag you on every post."},
+    {k:["music"],m:"paid",f:c=>c.D===1&&c.nb.length===2,L:[295,"/day"],t:c=>`${c.couple?"Featured couple gets":"Both featured performers get"} $295 each for the full day.`},
+    {k:["stage"],m:"paid",L:[400,"/week"],t:()=>"$400 a week for the four-week run, rehearsals included."},
+    {k:["stage"],m:"paid",L:[35,"/performance"],t:()=>"$35 per performance, twelve performances, paid every Sunday."},
+    {k:["stage"],m:"stipend",L:[1000," stipend"],t:()=>"$1,000 stipend for the run: three weeks of rehearsal and two weekends of shows."},
+    {k:["stage"],m:"paid",L:[45,"/show"],t:()=>"$45 a show plus $15 for each evening rehearsal."},
+    {k:["stage"],m:"unpaid",f:c=>/Reading|Table Read/.test(c.type),t:()=>"It's a one-night staged reading, so there's no fee, but every actor gets a comp ticket for a friend."},
+    {k:["stage"],m:"paid",L:[640," flat"],t:()=>"$640 for the festival run, which is six shows over two weekends."},
+    {k:["audio"],m:"paid",f:c=>c.nyc,L:[40,"/hour"],t:()=>"$40 an hour, two-hour minimum, recorded at a studio in Midtown."},
+    {k:["audio"],m:"paid",L:[325,"/session"],t:()=>"$325 for the session, up to three hours in the booth."},
+    {k:["audio","corp"],m:"paid",f:c=>/Voiceover|Educational|Animation/.test(c.type),L:[60,"/finished minute"],t:()=>"$60 per finished minute, about eight minutes total."},
+    {k:["audio"],m:"paid",f:c=>/Podcast/.test(c.type),L:[198,"/episode"],t:c=>`$198 per episode, ${c.eps?r41W(c.eps):"six"} episodes, recorded from home.`},
+    {k:["job"],m:"paid",f:c=>/Background/.test(c.type)&&c.D===1,L:[175,"/day"],t:()=>"Background is $175 for ten hours, with overtime after that."},
+    {k:["job"],m:"paid",f:c=>c.type==="Stand-In"&&c.D===1,L:[212,"/day"],t:()=>"$212 for the day as a stand-in. You'll match the lead's height and coloring."},
+    {k:["job"],m:"paid",f:c=>c.type==="Body Double",L:[265,"/day"],t:c=>`Photo doubles get $265 a day, ${r41W(c.D)} day${c.D===1?"":"s"}.`},
+    {k:["job"],m:"paid",f:c=>/Background/.test(c.type)&&c.D===1&&c.winter,L:[148,"/day"],t:()=>"$148 for the day, lunch included, wear your own winter coat."},
+    {k:["host"],m:"paid",f:c=>c.nb.length===1,L:[380,"/day"],t:()=>"$380 a day for the host, with a $105 travel stipend."},
+    {k:["host"],m:"paid",f:c=>c.nb.length===1,L:[480,"/episode"],t:()=>"$480 an episode for the host, five episodes."},
+    {k:["host"],m:"paid",L:[255,"/segment"],t:()=>"$255 for each segment, about four segments a month."},
+    {k:["short","feature","web"],m:"unpaid",f:c=>/Proof of Concept|Pitch Trailer|Sizzle Reel|Short Film/.test(c.type),t:()=>"Not paid yet: this is a proof of concept for a grant, so we're offering meals, footage and a paid part if the grant comes through."},
+    {k:["short","feature","web","vertical","student"],m:"deferred",t:()=>"Deferred. Everyone gets an equal share of any sale, written into a short contract before day one."},
+    {k:["stage"],m:"unpaid",f:c=>/Reading|Table Read|Workshop/.test(c.type),t:()=>"No pay for this one. It's a fundraiser reading, and the money goes to the theater's youth program."}
+  ];
+  // The key of a line is its first figure: no figure is shared between lines.
+  // Line numbers 1-80 match the writers' room guide (section 5c), so a line
+  // either side uses is logged once as "paybank|N" in casting_generator_seen.
+  R41_BANK.forEach((e,i)=>{e.id=i+1;});
+  function r41Ctx(item){
+    const roles=item._roles||[];
+    const nb=roles.filter(r=>!/background/i.test(`${r.role_type||""}`));
+    let lead=nb.filter(r=>/^lead/i.test(r.role_type||""));
+    if(!lead.length&&nb.length)lead=[nb[0]];
+    const oth=nb.filter(r=>lead.indexOf(r)<0);
+    const lab=r=>{const n=String(r.name||"").replace(/\s*\([^)]*\)\s*$/,"").trim();if(r._person||(/^[A-Z][a-z]+( [A-Z][a-z]+)?$/.test(n)&&!r._job&&!/^(Host|Narrator|Bartender|Doctor|Nurse|Teacher|Coach|Officer|Detective|Waiter|Waitress|Driver|Dancer|Singer|Model|Presenter|Spokesperson)$/i.test(n)))return n;return "the "+n.replace(/^the\s+/i,"").replace(/^./,ch=>ch.toLowerCase());};
+    const D=Math.max(1,...nb.map(r=>+r.est_days||1));
+    const loc=`${item.shoot_location||""} ${item.location||""}`;
+    const named=lead.length===2&&lead.every(r=>r._person);
+    const txt=`${item.synopsis||""} ${nb.map(r=>`${r.name||""} ${r.description||""}`).join(" ")}`;
+    const area=String(item.shoot_location||"").split(/[,;]/).map(x=>x.trim()).find(x=>/^[A-Z][A-Za-z.' -]{2,24}$/.test(x)&&!/^(New York|NY|NYC|Los Angeles|LA|CA|NJ|CT|USA)$/.test(x));
+    const month=(()=>{const d=new Date(item.shoot_start||item.shoot_start_date||item.shoot_dates_start||"");return isNaN(d)?0:d.getMonth()+1;})();
+    return {type:String(item.type||""),roles,nb,lead,oth,D,
+      theLead:lead.length>1?"the leads":"the lead",
+      leadNames:named?`${lab(lead[0])} and ${lab(lead[1])}`:null,
+      othLab:oth.length===1?lab(oth[0]):"the rest of the cast",
+      dancers:oth.length>1&&oth.every(r=>/dancer/i.test(r.name||"")),
+      couple:/\b(couple|husband|wife|boyfriend|girlfriend|partner|newlyweds?|fianc)/i.test(txt),
+      eps:+((String(item.synopsis||"").match(/\b(\d{1,2}) episodes\b/)||[])[1])||0,
+      nyc:R41_NYC.test(loc),upstate:/\b(upstate|Hudson Valley|Catskills?|Kingston|Beacon|Woodstock|Saugerties)\b/i.test(loc),
+      winter:[11,12,1,2,3].indexOf(month)>-1,place:area||null};
+  }
+  function r41Mode(nb){
+    const ps=nb.map(r=>String(r.pay||"").trim());
+    if(!ps.length)return null;
+    if(ps.every(x=>/^unpaid/i.test(x)))return "unpaid";
+    if(ps.every(x=>/^deferred/i.test(x)))return "deferred";
+    if(ps.some(x=>/not specified|tbd|tbc|negotiable/i.test(x)))return null;
+    if(ps.every(x=>/stipend/i.test(x)))return "stipend";
+    if(ps.every(x=>parseRoleRate(x)))return "paid";
+    return null;
+  }
+  function r41PayBank(item,h,res){
+    if(!/^Non-Union$/i.test(String(item.union_status||"")))return;
+    const kind=r41Kind(String(item.type||""),item._creatorKind==="stage");if(!kind)return;
+    const c=r41Ctx(item);if(!c.nb.length)return;
+    const mode=r41Mode(c.nb);if(!mode)return;
+    const fits=R41_BANK.filter(e=>e.k.indexOf(kind)>-1&&e.m===mode&&(!e.f||e.f(c)));
+    if(!fits.length)return;
+    // Used = logged in casting_generator_seen (either generator) or taken
+    // earlier in this same batch.
+    const used=new Set([...((h&&h.r41Used)||[]),...((res&&res._r41Taken)||[])]);
+    const scored=fits.map(e=>({e,l:used.has(e.id)?0:Infinity}));
+    // Each line is used once. When every line that fits this listing is already
+    // on the board, the listing keeps the generator's own composed pay line
+    // (which never repeats a recent figure or sentence) instead of a repeat.
+    const fresh=scored.filter(o=>o.l===Infinity);
+    if(!fresh.length)return;
+    const e=pick(fresh).e;
+    const setRole=(r,amt,suf)=>{r.pay=`$${amt.toLocaleString("en-US")}${suf}`;const x=parseRoleRate(r.pay);if(x){r.rate_amount=x.rate_amount;r.rate_unit=x.rate_unit;}};
+    if(e.L){c.nb.forEach(r=>{const isLead=c.lead.indexOf(r)>-1;const [a,s]=(!isLead&&e.O)?e.O:e.L;setRole(r,a,s);});}
+    else if(mode==="unpaid")c.nb.forEach(r=>{r.pay="Unpaid";r.rate_amount=null;r.rate_unit=null;});
+    else if(mode==="deferred")c.nb.forEach(r=>{r.pay="Deferred";r.rate_amount=null;r.rate_unit=null;});
+    item.pay=e.t(c);item._r41=e.id;
+    if(res)(res._r41Taken=res._r41Taken||[]).push(e.id);
   }
   function r36Teach(item,h,res){
     try{r37RoleScrub(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r37 '+e);}
@@ -57776,6 +57953,9 @@ const ACG = (()=>{
     // Round 5: every prose sentence shape is retired for good.
     v7ShapeKeys(item).forEach(k=>rows.push({key:"shape|"+k,kind:"sentence_shape"}));
     if(item._r27Sig)rows.push({key:"s27|"+item._r27Sig,kind:"sentence_shape"});
+    // Round 41: which line of the owner's pay bank this listing used (1-80, the
+    // same numbers as the writers' room guide), so no line is used twice.
+    if(item._r41)rows.push({key:"paybank|"+item._r41,kind:"pay_text"});
     if(item._v8)rows.push({key:"v8|"+(item._projectId||Date.now().toString(36)),kind:"persona",meta:item._v8});
     if(item.pay&&!R8_ON){rows.push({key:"pay|"+v5PayKey(item.pay),kind:"pay_text"});v3Sentences(item.pay).map(v5PayKey).filter(x=>x.split(" ").length>=5).forEach(x=>rows.push({key:"pay|s "+x,kind:"pay_text"}));}
     {const nb=R8_ON?r8NoteBody(item.schedule_note):item.schedule_note;v3Sentences(nb).map(v3NormSched).filter(k=>k.split(" ").length>=3).concat(nb?["note "+v3NormSched(nb)]:[]).forEach(k=>rows.push({key:"sched|"+k,kind:"schedule_note"}));}
