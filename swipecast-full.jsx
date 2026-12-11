@@ -23723,10 +23723,10 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                prefix. No "Read more" link on the story — the button is the one step. */
             const pick=castingCardRoles(c,3);
             const story=String(c.synopsis||"").replace(/^\s*synopsis\s*:\s*/i,"").replace(/\*/g,"").trim();
-            /* Preview = the logline (one complete sentence) unless the creator wrote the
-               story in their own voice ("Hey, I'm Eddie…"), which stays (owner, 2026-12-07). */
-            const ownVoice=/^\s*(?:(?:hey|hi|hello)[,!.]?\s+)?(?:i'?m|i am|we'?re|we are|my name)\b/i.test(story);
-            const useLogline=!!(story&&!ownVoice&&c.tagline&&c.tagline!==c.prod&&c.tagline.trim().length>=40&&/[.!?]["”’]?\s*$/.test(c.tagline));
+            /* Preview = the logline (one complete sentence) on every casting that has one, so the
+               card matches the casting page, which now leads with it (owner, 2026-12-10; replaces the
+               12-07 own-voice exception). No usable logline: the story preview stays. */
+            const useLogline=!!(story&&c.tagline&&c.tagline!==c.prod&&c.tagline.trim().length>=40&&/[.!?]["”’]?\s*$/.test(c.tagline));
             const preview=useLogline?c.tagline:story;
             const soon=!isClosedCard&&cdn&&!cdn.expired&&cdn.days<=5;
             const rateLine=castingTopRate(c);
