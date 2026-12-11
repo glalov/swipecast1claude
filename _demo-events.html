@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Event stripe options</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F7F5F0;font-family:"DM Sans",sans-serif;color:#1A1A2E}.w{max-width:1262px;margin:0 auto;padding:30px 24px 80px}h4{font:800 12px "DM Sans";letter-spacing:.12em;text-transform:uppercase;color:#7A7064;margin:30px 0 10px}a{text-decoration:none}
+.fev-marq small{display:block;font-family:"DM Sans",sans-serif;font-size:10px;font-weight:800;letter-spacing:.22em;color:#FFE9C6;}
+.fev-marq b{display:block;font-size:30px;font-weight:600;line-height:1;margin:6px 0;}
+.fev-marq i{font-style:normal;font-size:12px;letter-spacing:.14em;color:#FFE9C6;}
+.fev-src{position:absolute;right:12px;bottom:10px;z-index:3;font-size:11px;opacity:.72;}
+.fev-blue{background:radial-gradient(ellipse 70% 120% at 85% 50%,rgba(64,140,255,.45),transparent 70%),linear-gradient(120deg,#0B1530 0%,#11285A 60%,#1C3F8C 100%);}
+.fev-red{background:linear-gradient(120deg,#2A0E12 0%,#5A1A1F 55%,#8C2A22 100%);}
+.fev-green{background:linear-gradient(120deg,#132A24 0%,#1E4A3E 60%,#2E6B58 100%);}
+.fev-navy{background:linear-gradient(120deg,#0E1B3A 0%,#13306B 100%);}
+.fev-plum{background:linear-gradient(120deg,#24122A 0%,#4A2350 60%,#6E3A6B 100%);}
+.fev-amber{background:linear-gradient(120deg,#2B1A08 0%,#5A3A12 60%,#8A5A1C 100%);}
+.fev-teal{background:linear-gradient(120deg,#0E2628 0%,#164448 60%,#22656A 100%);}
+/* Owner picks 2026-11-16: Midnight navy + Warm charcoal (cream button). Red is no longer handed out. */
+.fev-midnight{background:linear-gradient(120deg,#11142A 0%,#1A1F3D 60%,#252C55 100%);}
+.fev-charcoal{background:linear-gradient(120deg,#151210 0%,#24201B 60%,#332D26 100%);}
+.fev-charcoal .evs-go,.fev-charcoal .fev-cta{background:#F2E6CF;}
+.iemb{position:relative;min-height:290px;border-radius:14px;overflow:hidden;color:#FFFFFF;background:#102E31;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 1px 2px rgba(26,26,46,.14);}
+.iemb-l,.iemb-r{position:absolute;top:0;width:36%;height:100%;object-fit:cover;}
+.iemb-l{left:0;-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 62%);mask-image:linear-gradient(270deg,transparent 0,#000 62%);}
+.iemb-r{right:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 62%);mask-image:linear-gradient(90deg,transparent 0,#000 62%);}
+.iemb-c{position:relative;z-index:1;width:56%;padding:30px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.iemb-k{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.9;}
+.iemb-t{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:500;line-height:1.14;letter-spacing:-.4px;margin:0;color:#FFFFFF;}
+.iemb-t span{display:block;white-space:nowrap;}
+.iemb-s{font-size:15.5px;font-weight:600;line-height:1.4;opacity:.95;margin:0;}
+.iemb-y{font-size:14px;opacity:.86;margin:0;}
+.iemb-go{margin-top:8px;height:46px;padding:0 22px;border:0;border-radius:10px;background:#FFFFFF;color:#141414;font:inherit;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;}
+.iemb-go:hover{background:#F4F1EA;}
+@media(max-width:860px){.iemb-c{width:64%;}.iemb-t{font-size:25px;}}
+@media(max-width:760px){.iemb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.iemb-l,.iemb-r{position:relative;width:100%;height:130px;-webkit-mask-image:none;mask-image:none;}.iemb-c{grid-column:1/-1;width:100%;padding:24px 16px;}.iemb-t{font-size:26px;}.iemb-go{width:100%;}}
+.evs{display:flex;align-items:stretch;min-height:136px;border-radius:14px;overflow:hidden;margin:0 0 16px;color:#FFFFFF;text-decoration:none;box-shadow:0 1px 2px rgba(26,26,46,.14);}
+.evs-tx{flex:1;min-width:0;padding:20px 8px 20px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
+.evs-k{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.88;}
+.evs-t{font-family:Fraunces,Georgia,serif;font-size:27px;font-weight:500;line-height:1.14;letter-spacing:-.3px;color:#FFFFFF;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.evs-w{font-size:15px;font-weight:600;opacity:.93;}
+.evs-go{flex:none;align-self:center;margin:0 22px 0 14px;background:#FFFFFF;color:#141414;font-size:14px;font-weight:800;border-radius:10px;padding:11px 15px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;transition:background-color .18s ease;}
+.evs:hover .evs-go{background:#F4F1EA;}
+.evs-art{flex:none;width:clamp(230px,32%,400px);position:relative;overflow:hidden;display:block;}
+.evs-cov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%);}
+.evs-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);max-width:none;object-fit:cover;filter:blur(20px) brightness(.72) saturate(1.15);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%);}
+.evs-fg{position:absolute;top:10px;right:44px;height:calc(100% - 20px);max-width:280px;object-fit:contain;border-radius:5px;box-shadow:0 10px 24px -8px rgba(0,0,0,.65);}
+.evs-chip{position:absolute;top:50%;right:34px;transform:translateY(-50%);background:#FFFFFF;border-radius:10px;padding:12px 16px;}
+.evs-chip.dk{background:none;}
+.evs-chip img{display:block;max-width:220px;max-height:76px;}
+.evs-row{position:absolute;top:10px;bottom:10px;right:24px;display:flex;gap:8px;}
+.evs-row img{height:100%;width:auto;border-radius:4px;box-shadow:0 8px 18px -6px rgba(0,0,0,.6);}
+.evs-word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:38px;color:#FFE3B5;}
+@media(min-width:761px) and (max-width:1100px){.evs-row img:nth-child(n+3){display:none!important;}}
+@media(max-width:1100px){.evs-t{font-size:23px;}}
+@media(max-width:760px){.evs{flex-direction:column;}.evs-art{order:-1;width:100%;height:150px;}.evs-cov,.evs-bg{-webkit-mask-image:none;mask-image:none;}.evs-fg{left:0;right:0;margin:0 auto;}.evs-chip{right:auto;left:50%;transform:translate(-50%,-50%);}.evs-row{left:0;right:0;justify-content:center;}.evs-tx{padding:16px 16px 6px;}.evs-t{font-size:22px;}.evs-go{align-self:flex-start;margin:6px 16px 16px;}}
+/* Industry Events: dashboard card and /events (2026-11-08) */
+.ievc{background:#fff;border:1px solid var(--bdr);border-radius:18px;box-shadow:0 2px 6px rgba(26,26,46,.07);}
+</style></head><body><div class="w"><h1 style="font:500 30px Fraunces">Browse event stripe: 3 live New York events</h1><h4>Option A</h4><a class="evs fev-amber" href="#"><span class="evs-tx"><span class="evs-k">Film event · Screening · Greenwich Village</span><span class="evs-t">Union Town</span><span class="evs-w">Wed, Dec 9 &amp; Thu, Dec 10, 2026 · IFC Center</span></span><span class="evs-go">See the event ↗</span><span class="evs-art"><img class="evs-cov" src="https://images.amcnetworks.com/ifccenter.com/wp-content/uploads/2026/12/union-town.jpg" referrerpolicy="no-referrer"></span></a><h4>Option B</h4><a class="evs fev-green" href="#"><span class="evs-tx"><span class="evs-k">Film event · Feature screening · Greenwich Village</span><span class="evs-t">La Gradiva</span><span class="evs-w">Dec 16 – 19, 2026 · IFC Center, Manhattan</span></span><span class="evs-go">See the event ↗</span><span class="evs-art"><img class="evs-cov" src="https://images.amcnetworks.com/ifccenter.com/wp-content/uploads/2026/10/la-gradiva-final-3.jpg" referrerpolicy="no-referrer"></span></a><h4>Option C</h4><a class="evs fev-teal" href="#"><span class="evs-tx"><span class="evs-k">Film event · Film awards gala · Manhattan</span><span class="evs-t">National Board of Review Awards Gala</span><span class="evs-w">Tuesday, January 12, 2027 · Cipriani 42nd Street, Manhattan</span></span><span class="evs-go">See the event ↗</span><span class="evs-art"><img class="evs-cov" src="https://nationalboardofreview.org/wp-content/uploads/2026/09/primetime-2048x1152.jpg" referrerpolicy="no-referrer"></span></a><h4>Live now (the one you don't like)</h4><a class="evs fev-midnight" href="#"><span class="evs-tx"><span class="evs-k">Film event · Screening · Greenwich Village</span><span class="evs-t">It's a Wonderful Life</span><span class="evs-w">Fri, Dec 4 – Thu, Dec 17, 2026 · IFC Center</span></span><span class="evs-go">See the event ↗</span><span class="evs-art"><img class="evs-cov" src="https://images.amcnetworks.com/ifccenter.com/wp-content/uploads/2008/12/its-a-wonderful-life.jpg" referrerpolicy="no-referrer"></span></a></div></body></html>

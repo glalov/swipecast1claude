@@ -5715,6 +5715,8 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-when b{font-weight:700;color:var(--t1);margin-right:6px;}
 .b5-sum{margin:0;color:var(--t1);font-size:16.5px;line-height:1.5;}
 .b5-story-wrap{border-left:3px solid #EAC080;padding:2px 0 2px 14px;}
+.cd-logline{margin:4px 0 6px;border-left:3px solid #EAC080;padding:2px 0 2px 14px;font-size:19px;line-height:1.5;color:var(--t2);max-width:760px;}
+@media(max-width:768px){.cd-logline{font-size:17px;}}
 .b5-story{margin:0;font-size:16px;line-height:1.6;color:var(--t2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .b5-story.b5-story-ll{-webkit-line-clamp:3;}
 .b5-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;}
@@ -19286,8 +19288,10 @@ Free submission used
     })()}
     <CastingCrumbs c={c} onNavigate={onNavigate}/>
     <h1 style={{fontSize:42,fontWeight:800,letterSpacing:-1.5,marginBottom:8,color:"var(--t1)"}}>{c.title}</h1>
-    {/* Owner 2026-12-07: the logline repeats the story, so it shows only when there is no story. */}
-    {(!String(c.synopsis||c.desc||"").trim()&&c.tagline)?<p style={{color:"var(--t2)",fontSize:17,marginBottom:4}}>{c.tagline}</p>:null}
+    {/* Owner 2026-12-10 (replaces the 12-07 "only when there is no story" rule): the logline
+        always leads the page as its headline, gold bar like the Browse card, so the hook that
+        got the click (card, Google snippet, social preview) is still the first thing read. */}
+    {(()=>{const ll=String(c.tagline||"").trim();const st=String(c.synopsis||c.desc||"").trim();return (ll&&ll!==c.prod&&ll!==st)?<p className="cd-logline">{ll}</p>:null;})()}
     {/* Company Details — replaces the old "Produced by {prod}" line, which read
         wrong whenever the box held a person or a list of credits. A neutral
         heading works for whatever was entered: the company/poster, the
