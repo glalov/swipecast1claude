@@ -3294,7 +3294,7 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 /* Owner 2026-12-10 (live Before/After demo, "Tint + border"): the card's See all roles /
    Read the breakdown button rests on a soft warm tint inside its navy outline, so it reads
    as a button before hover; hover still fills navy (rules further down win on hover). */
-.b5-card .b5-ghost{background-color:#ECE8E0;}
+/* (tint replaced the same day by solid navy: see the .b5-card .b5-ghost rule after the outline-button wipe rules) */
 .b5-save{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;background:#E8F3EF;color:#276551;border:1.25px solid #E8F3EF;border-radius:8px;padding:8px 14px 8px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
 .b5-save svg{width:18px;height:18px;flex:none;}
 .b5-save:hover{background:#DCEDE7;border-color:#DCEDE7;}
@@ -7008,6 +7008,11 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
 .fcs-arrow:hover{background-color:var(--s1);}
 .home-cta-outline:hover{border-color:#fff;}
 .rb-navbtn:hover:not(:disabled){border-color:#376A60;}
+/* Owner 2026-12-10 (live demo, "Solid navy" over the warm tint and the plain outline): the Browse
+   card's See all roles / Read the breakdown button is solid navy with white text at rest. Hover wipes
+   in a slightly lighter navy, so it still answers the pointer. Teal Apply stays the role-row action. */
+.b5-card .b5-ghost{--fill:#2C2C48;--fill-ink:#fff;background-color:#1A1A2E;border-color:#1A1A2E;color:#fff;}
+.b5-card .b5-ghost:hover,.b5-card .b5-ghost:focus-visible{background-color:#1A1A2E;border-color:#2C2C48;color:#fff;}
 @media (hover:none),(prefers-reduced-motion:reduce){
   .nav button.btn-s.nav-out,.lh-hero-ctas>button.lh-cd-btn,.fcs-arrow,.b5-ghost,.home-cta-outline,.rb-navbtn,.ct-again{transition-duration:0s;}}
 /* Same navy wipe on every member-facing outline button (owner 2026-12-02, demo
