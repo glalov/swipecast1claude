@@ -29,6 +29,8 @@
 // where every message failed comes back as an error.
 
 // deno-lint-ignore-file no-explicit-any
+import { AwsClient } from "https://esm.sh/aws4fetch@1.0.20";
+
 const env = (k: string) => (Deno.env.get(k) ?? "").trim();
 const PROVIDER = env("EMAIL_PROVIDER").toLowerCase() || "resend";
 const REGION = env("AWS_SES_REGION") || env("AWS_REGION") || "us-east-1";
@@ -42,17 +44,17 @@ if (PROVIDER === "ses" && !g.__csSesShim) {
   g.__csSesShim = true;
   const origFetch: typeof fetch = g.fetch.bind(g);
 
+  // retries: 0 — aws4fetch would otherwise retry 5xx answers by itself, and a 5xx
+  // after SES accepted a message would send it twice. Only 429 is retried (below).
   let client: any = null;
-  const aws = async () => {
-    if (!client) {
-      const { AwsClient } = await import("https://esm.sh/aws4fetch@1.0.20");
-      client = new AwsClient({
-        accessKeyId: env("AWS_ACCESS_KEY_ID"),
-        secretAccessKey: env("AWS_SECRET_ACCESS_KEY"),
-        region: REGION,
-        service: "ses",
-      });
-    }
+  const aws = () => {
+    client ??= new AwsClient({
+      accessKeyId: env("AWS_ACCESS_KEY_ID"),
+      secretAccessKey: env("AWS_SECRET_ACCESS_KEY"),
+      region: REGION,
+      service: "ses",
+      retries: 0,
+    });
     return client;
   };
   const credsSet = () => !!(env("AWS_ACCESS_KEY_ID") && env("AWS_SECRET_ACCESS_KEY"));
@@ -114,7 +116,7 @@ if (PROVIDER === "ses" && !g.__csSesShim) {
   type One = { ok: boolean; id: string | null; status: number; name: string; message: string };
 
   const sendOne = async (e: any): Promise<One> => {
-    const c = await aws();
+    const c = aws();
     const body = JSON.stringify(toSes(e));
     for (let attempt = 0; ; attempt++) {
       await gate();
