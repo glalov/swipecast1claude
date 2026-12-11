@@ -8484,6 +8484,15 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Owner 2026-11-19 (Agency Directory): no emoji padlock, rings or swinging key; one still line icon, and the hidden names stop shimmering. */
 .agd-flatlock{width:52px;height:52px;border-radius:50%;background:var(--s1);border:1px solid var(--bdr);display:grid;place-items:center;margin-bottom:12px;color:var(--t1);}
 .agd-still .agd-redact{animation:none;}
+/* Owner 2026-12-10 (from a live Before/After demo): the locked table on both directory
+   pages rises in ONCE when it first scrolls into view (prcReveal adds .is-in), rows top to
+   bottom, then the lock, line and button. ~1.2s, then still. Reduce motion: no animation. */
+.agd-fu:not(.is-in) .agd-row,.agd-fu:not(.is-in) .agd-lock>*{opacity:0;}
+.agd-fu.is-in .agd-row,.agd-fu.is-in .agd-lock>*{animation:agdFU .55s cubic-bezier(.2,.7,.2,1) backwards;}
+.agd-fu.is-in .agd-row:nth-child(2){animation-delay:70ms}.agd-fu.is-in .agd-row:nth-child(3){animation-delay:140ms}.agd-fu.is-in .agd-row:nth-child(4){animation-delay:210ms}.agd-fu.is-in .agd-row:nth-child(5){animation-delay:280ms}.agd-fu.is-in .agd-row:nth-child(6){animation-delay:350ms}.agd-fu.is-in .agd-row:nth-child(7){animation-delay:420ms}.agd-fu.is-in .agd-row:nth-child(8){animation-delay:490ms}
+.agd-fu.is-in .agd-lock>*:nth-child(1){animation-delay:420ms}.agd-fu.is-in .agd-lock>*:nth-child(2){animation-delay:500ms}.agd-fu.is-in .agd-lock>*:nth-child(3){animation-delay:560ms}.agd-fu.is-in .agd-lock>*:nth-child(4){animation-delay:620ms}
+@keyframes agdFU{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.agd-fu .agd-row,.agd-fu .agd-lock>*{animation:none!important;opacity:1!important;}}
 .agd-lock h4{margin:0 0 6px;font-size:19px;letter-spacing:-.6px;font-weight:800;}
 .agd-lock p{margin:0 0 15px;font-size:13.5px;color:var(--t2);max-width:420px;}
 .agd-steps{display:flex;flex-direction:column;gap:18px;margin-top:24px;}
@@ -16499,7 +16508,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
         <p className="agd-sub">You already know the big names. What you don't know is which of them will open an envelope from an actor they've never heard of. This is what's on file for all 663.</p>
         <div className="agdx-fields">{AGD_FIELDS.map(([m])=><span key={m}>{m}</span>)}</div>
       </div>
-      <div className="agd-table agd-still">
+      <div className="agd-table agd-still agd-fu" ref={prcReveal}>
         <div className="agd-row head"><div>Company</div><div>City</div><div>Submissions</div><div>Size</div></div>
         {AGD_SAMPLE.map(([city,sub,size,w,ok],i)=>(
           <div className="agd-row" key={i}>
@@ -25850,7 +25859,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
     </section></div>
 
     <div className="agd-wrap"><section className="agd-blk" style={{paddingTop:0}}>
-      <div className="agd-table">
+      <div className="agd-table agd-fu" ref={prcReveal}>
         <div className="agd-row head"><div>Casting office</div><div>City</div><div>Submissions</div><div>Website</div></div>
         {sample.map(([city,sub,web,w],i)=>(
           <div className="agd-row" key={i}>
