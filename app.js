@@ -7000,6 +7000,9 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
   background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
 .nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
+/* Browse card main button = Ink (owner pick 12-11): solid navy, cream text */
+.b5-actions .b5-ghost{background:#1A1A2E!important;color:#F7F5F0!important;border:1.25px solid #1A1A2E!important;letter-spacing:.01em;}
+.b5-actions .b5-ghost:hover{background:#2C2C46!important;border-color:#2C2C46!important;color:#fff!important;}
 .lh-hero-ctas>button.lh-cd-btn:hover,.rb-navbtn:hover:not(:disabled){background-color:#fff;}
 .fcs-arrow:hover{background-color:var(--s1);}
 .home-cta-outline:hover{border-color:#fff;}
