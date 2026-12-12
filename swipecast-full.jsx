@@ -61231,6 +61231,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {isSuperAdmin&&<AdminNavLink current={section} target="legal-pages" label="Legal Pages" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="terms-acceptance" label="Terms Acceptance" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="dispute-evidence" label="Dispute Evidence" onClick={goToSection}/>}
+      {isSuperAdmin&&<AdminNavLink current={section} target="emails" label="Emails Sent" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="email-digests" label="Email Digests" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="email-campaigns" label="Email Campaigns" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="premium-upsell" label="Premium Upsell" onClick={goToSection}/>}
@@ -61271,6 +61272,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="legal-pages"&&isSuperAdmin&&<AdminLegalPages/>}
       {section==="terms-acceptance"&&isSuperAdmin&&<AdminTermsAcceptance session={session}/>}
       {section==="dispute-evidence"&&isSuperAdmin&&<AdminDisputeEvidence/>}
+      {section==="emails"&&isSuperAdmin&&<AdminEmailLog/>}
       {section==="email-digests"&&isSuperAdmin&&<AdminEmailDigests/>}
       {section==="email-campaigns"&&isSuperAdmin&&<AdminEmailCampaigns session={session}/>}
       {section==="premium-upsell"&&isSuperAdmin&&<AdminPremiumUpsell session={session}/>}
@@ -64535,6 +64537,178 @@ function AdminLegalPages(){
 // ═══════════════════════════════════════════════════════════════
 // ADMIN: EMAIL DIGESTS
 // ═══════════════════════════════════════════════════════════════
+// ── Admin "Emails" (2026-12-12) ─────────────────────────────────────────────
+// Every email CastSlate sends through Amazon SES, like Resend's Emails page:
+// list with search / date / status filters, and a detail view with the
+// Sent → Delivered → Opened → Clicked timeline and the exact email as received.
+// Data: public.email_log (written by the edge functions' ses-shim / notification
+// sender, statuses filled in by ses-events). Bodies are kept 30 days.
+const EL_STATUS={
+  sent:{l:"Sent",c:"#6B7280",bg:"rgba(107,114,128,.12)"},
+  delivered:{l:"Delivered",c:"#15803D",bg:"rgba(21,128,61,.12)"},
+  opened:{l:"Opened",c:"#1D4ED8",bg:"rgba(29,78,216,.11)"},
+  clicked:{l:"Clicked",c:"#7C3AED",bg:"rgba(124,58,237,.11)"},
+  delivery_delayed:{l:"Delivery delayed",c:"#C2410C",bg:"rgba(194,65,12,.11)"},
+  bounced:{l:"Bounced",c:"#B91C1C",bg:"rgba(185,28,28,.11)"},
+  complained:{l:"Complained",c:"#A16207",bg:"rgba(202,138,4,.15)"},
+  rejected:{l:"Rejected",c:"#B91C1C",bg:"rgba(185,28,28,.11)"},
+  failed:{l:"Failed",c:"#B91C1C",bg:"rgba(185,28,28,.11)"},
+  suppressed:{l:"Suppressed",c:"#4B5563",bg:"rgba(75,85,99,.12)"},
+};
+const elStatus=(s)=>EL_STATUS[s]||{l:s||"—",c:"#6B7280",bg:"rgba(107,114,128,.12)"};
+function ElBadge({s}){const st=elStatus(s);return <span style={{display:"inline-flex",alignItems:"center",gap:6,padding:"3px 9px",borderRadius:6,fontSize:12,fontWeight:600,color:st.c,background:st.bg,whiteSpace:"nowrap"}}><span style={{width:6,height:6,borderRadius:3,background:st.c}}/>{st.l}</span>;}
+const elAgo=(iso)=>{
+  if(!iso)return"";
+  const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
+  if(s<60)return"just now";
+  if(s<3600)return Math.floor(s/60)+"m ago";
+  if(s<86400)return Math.floor(s/3600)+"h ago";
+  const d=Math.floor(s/86400);
+  return d<31?d+"d ago":new Date(iso).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+};
+const elWhen=(iso)=>iso?new Date(iso).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const elKind=(k)=>!k?"":String(k).replace(/[-_]+/g," ").replace(/\b\w/g,(m)=>m.toUpperCase());
+async function elGunzip(b64){
+  if(!b64)return"";
+  try{
+    const bin=Uint8Array.from(atob(b64),(c)=>c.charCodeAt(0));
+    const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return await new Response(stream).text();
+  }catch(e){return"";}
+}
+
+function AdminEmailLog(){
+  const[q,setQ]=useState("");
+  const[qLive,setQLive]=useState("");
+  const[range,setRange]=useState("15");
+  const[status,setStatus]=useState("");
+  const[rows,setRows]=useState([]);
+  const[total,setTotal]=useState(0);
+  const[loading,setLoading]=useState(true);
+  const[err,setErr]=useState("");
+  const[openId,setOpenId]=useState(null);
+  const PAGE=50;
+
+  useEffect(()=>{const t=setTimeout(()=>setQ(qLive.trim()),300);return()=>clearTimeout(t);},[qLive]);
+
+  const load=async(offset=0)=>{
+    setLoading(true);setErr("");
+    const from=range==="all"?null:new Date(Date.now()-Number(range)*86400000).toISOString();
+    const{data,error}=await window.sb.rpc("admin_email_log",{p_search:q||null,p_status:status||null,p_from:from,p_to:null,p_limit:PAGE,p_offset:offset});
+    setLoading(false);
+    if(error||!data){setErr(error?.message||"Could not load emails");return;}
+    setTotal(data.total||0);
+    setRows(offset?(r)=>[...r,...(data.rows||[])]:(data.rows||[]));
+  };
+  useEffect(()=>{load(0);},[q,range,status]);
+
+  if(openId)return <AdminEmailLogDetail id={openId} onBack={()=>setOpenId(null)}/>;
+
+  const sel={height:38,borderRadius:9,border:"1px solid var(--bdr)",background:"#fff",padding:"0 12px",fontSize:14,color:"var(--t1)"};
+  return(<div>
+    <h2 style={{fontSize:24,fontWeight:700,margin:"0 0 4px"}}>Emails</h2>
+    <p style={{fontSize:13,color:"var(--t3)",margin:"0 0 18px",lineHeight:1.5}}>Every email CastSlate sends through Amazon SES, starting Dec 12, 2026. Click one to see exactly what the person received. Full emails are kept 30 days; statuses are kept for good. "Opened" can include automatic opens by Apple Mail, so "Clicked" is the surest sign someone read it.</p>
+    <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:14}}>
+      <input value={qLive} onChange={(e)=>setQLive(e.target.value)} placeholder="Search by email address or subject…" style={{...sel,flex:"1 1 260px",minWidth:0}}/>
+      <select value={range} onChange={(e)=>setRange(e.target.value)} style={sel}>
+        <option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last 7 days</option>
+        <option value="15">Last 15 days</option><option value="30">Last 30 days</option><option value="all">All time</option>
+      </select>
+      <select value={status} onChange={(e)=>setStatus(e.target.value)} style={sel}>
+        <option value="">All statuses</option>
+        {Object.entries(EL_STATUS).map(([k,v])=><option key={k} value={k}>{v.l}</option>)}
+      </select>
+    </div>
+    <div style={{fontSize:12,color:"var(--t3)",marginBottom:8}}>{loading&&!rows.length?"Loading…":`${total.toLocaleString()} email${total===1?"":"s"}`}</div>
+    {err&&<div style={{padding:12,borderRadius:10,background:"#FEF2F2",color:"#B91C1C",fontSize:13,marginBottom:12}}>{err}</div>}
+    <div style={{border:"1px solid var(--bdr)",borderRadius:12,overflow:"hidden",background:"#fff"}}>
+      <div className="el-row el-head" style={{display:"grid",gridTemplateColumns:"minmax(0,1.3fr) 150px minmax(0,2fr) 90px",gap:12,padding:"10px 16px",fontSize:12,fontWeight:600,color:"var(--t3)",background:"var(--s2)",borderBottom:"1px solid var(--bdr)"}}>
+        <div>To</div><div>Status</div><div>Subject</div><div style={{textAlign:"right"}}>Sent</div>
+      </div>
+      {!loading&&!rows.length&&<div style={{padding:28,textAlign:"center",fontSize:14,color:"var(--t3)"}}>No emails match.</div>}
+      {rows.map((r)=><button key={r.id} onClick={()=>setOpenId(r.id)} className="el-row" style={{display:"grid",gridTemplateColumns:"minmax(0,1.3fr) 150px minmax(0,2fr) 90px",gap:12,alignItems:"center",width:"100%",textAlign:"left",padding:"12px 16px",border:"none",borderBottom:"1px solid var(--bdr)",background:"transparent",cursor:"pointer",font:"inherit",color:"var(--t1)"}}>
+        <div style={{minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:14}}>{r.to_email||"—"}</div>
+        <div><ElBadge s={r.status}/></div>
+        <div style={{minWidth:0}}>
+          <div style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:14}}>{r.subject||"(no subject)"}</div>
+          {r.kind&&<div style={{fontSize:11,color:"var(--t3)",marginTop:2}}>{elKind(r.kind)}</div>}
+        </div>
+        <div style={{textAlign:"right",fontSize:13,color:"var(--t3)",whiteSpace:"nowrap"}} title={elWhen(r.created_at)}>{elAgo(r.created_at)}</div>
+      </button>)}
+    </div>
+    {rows.length<total&&<div style={{textAlign:"center",marginTop:14}}>
+      <button onClick={()=>load(rows.length)} disabled={loading} style={{height:38,padding:"0 18px",borderRadius:9,border:"1px solid var(--bdr)",background:"#fff",fontSize:14,fontWeight:600,cursor:"pointer"}}>{loading?"Loading…":"Load more"}</button>
+    </div>}
+    <style>{`.el-row:hover:not(.el-head){background:var(--s2)!important}@media(max-width:760px){.el-row{grid-template-columns:minmax(0,1fr) auto!important}.el-row>div:nth-child(3){grid-column:1/-1}.el-row>div:nth-child(4){display:none}.el-head{display:none!important}}`}</style>
+  </div>);
+}
+
+function AdminEmailLogDetail({id,onBack}){
+  const[row,setRow]=useState(null);
+  const[html,setHtml]=useState("");
+  const[tab,setTab]=useState("preview");
+  const[err,setErr]=useState("");
+  useEffect(()=>{(async()=>{
+    const{data,error}=await window.sb.rpc("admin_email_log_get",{p_id:id});
+    if(error||!data){setErr(error?.message||"Email not found");return;}
+    setRow(data);setHtml(await elGunzip(data.html_gz));
+  })();},[id]);
+  const back=<button onClick={onBack} style={{border:"none",background:"none",padding:0,fontSize:14,fontWeight:600,color:"var(--acc)",cursor:"pointer",marginBottom:14}}>← All emails</button>;
+  if(err)return <div>{back}<div style={{padding:12,borderRadius:10,background:"#FEF2F2",color:"#B91C1C",fontSize:13}}>{err}</div></div>;
+  if(!row)return <div>{back}<div style={{fontSize:14,color:"var(--t3)"}}>Loading…</div></div>;
+
+  const events=Array.isArray(row.events)?row.events:[];
+  const bad=["bounced","complained","rejected","failed","suppressed"].includes(row.status);
+  const steps=[
+    {k:"sent",l:"Sent",at:row.created_at,on:!!row.message_id},
+    {k:"delivered",l:"Delivered",at:row.delivered_at,on:!!row.delivered_at},
+    {k:"opened",l:"Opened",at:row.opened_at,on:!!row.opened_at,n:row.open_count},
+    {k:"clicked",l:"Clicked",at:row.clicked_at,on:!!row.clicked_at,n:row.click_count},
+  ];
+  if(bad)steps.push({k:row.status,l:elStatus(row.status).l,at:row.status_at,on:true});
+  const clicks=events.filter((e)=>e.type==="clicked"&&e.detail?.link);
+  const problems=events.filter((e)=>["bounced","complained","rejected","failed","suppressed","delivery_delayed"].includes(e.type));
+  const meta=[["To",row.to_email],["From",row.from_email],["Subject",row.subject],["Sent",row.created_at?new Date(row.created_at).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"}):""],["Type",elKind(row.kind)]].filter(([,v])=>v);
+  const tabBtn=(k,l)=><button key={k} onClick={()=>setTab(k)} style={{height:34,padding:"0 14px",borderRadius:8,border:"none",background:tab===k?"var(--s2)":"transparent",fontWeight:tab===k?700:500,fontSize:14,cursor:"pointer",color:"var(--t1)"}}>{l}</button>;
+
+  return(<div>
+    {back}
+    <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:16}}>
+      <h2 style={{fontSize:22,fontWeight:700,margin:0,minWidth:0,overflowWrap:"anywhere"}}>{row.to_email}</h2>
+      <ElBadge s={row.status}/>
+    </div>
+    <div style={{border:"1px solid var(--bdr)",borderRadius:12,background:"#fff",padding:"14px 18px",marginBottom:16}}>
+      {meta.map(([k,v])=><div key={k} style={{display:"grid",gridTemplateColumns:"80px minmax(0,1fr)",gap:12,padding:"5px 0",fontSize:14}}>
+        <div style={{color:"var(--t3)"}}>{k}</div><div style={{overflowWrap:"anywhere"}}>{v}</div>
+      </div>)}
+    </div>
+    <div style={{border:"1px solid var(--bdr)",borderRadius:12,background:"#fff",padding:"22px 18px",marginBottom:16,overflowX:"auto"}}>
+      <div style={{display:"flex",alignItems:"flex-start",minWidth:460}}>
+        {steps.map((s,i)=>{const st=elStatus(s.k);return <React.Fragment key={s.k}>
+          {i>0&&<div style={{flex:1,height:2,marginTop:17,background:s.on?"#D1D5DB":"#EEF0F2"}}/>}
+          <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,width:120,opacity:s.on?1:.35}}>
+            <div style={{width:36,height:36,borderRadius:18,display:"flex",alignItems:"center",justifyContent:"center",background:s.on?st.bg:"#F3F4F6",color:st.c,fontSize:16,fontWeight:700}}>{s.on?"✓":"·"}</div>
+            <div style={{fontSize:12,fontWeight:700,color:s.on?st.c:"var(--t3)"}}>{s.l}{s.n>1?` ×${s.n}`:""}</div>
+            <div style={{fontSize:11,color:"var(--t3)",textAlign:"center"}}>{s.on?elWhen(s.at):"Not yet"}</div>
+          </div>
+        </React.Fragment>;})}
+      </div>
+      {row.error&&<div style={{marginTop:16,fontSize:13,color:"#B91C1C",overflowWrap:"anywhere"}}>Error: {row.error}</div>}
+      {problems.map((e,i)=><div key={i} style={{marginTop:10,fontSize:13,color:elStatus(e.type).c,overflowWrap:"anywhere"}}>{elStatus(e.type).l} · {elWhen(e.at)}{e.detail?` · ${Object.values(e.detail).filter(Boolean).join(" · ")}`:""}</div>)}
+      {clicks.length>0&&<div style={{marginTop:16}}>
+        <div style={{fontSize:12,fontWeight:700,color:"var(--t3)",marginBottom:6}}>LINKS CLICKED</div>
+        {clicks.map((e,i)=><div key={i} style={{fontSize:13,padding:"3px 0",overflowWrap:"anywhere"}}><span style={{color:"var(--t3)"}}>{elWhen(e.at)}</span> · {e.detail.link}</div>)}
+      </div>}
+    </div>
+    <div style={{border:"1px solid var(--bdr)",borderRadius:12,background:"#fff",padding:12}}>
+      <div style={{display:"flex",gap:4,marginBottom:10}}>{tabBtn("preview","Preview")}{tabBtn("text","Plain text")}{tabBtn("html","HTML")}</div>
+      {!html&&!row.text_body?<div style={{padding:24,fontSize:14,color:"var(--t3)",textAlign:"center"}}>{row.html_bytes?"The full email is no longer stored (kept 30 days).":"No copy of this email was stored."}</div>
+      :tab==="preview"?<iframe title="Email preview" sandbox="" srcDoc={html||`<pre style="font-family:sans-serif;white-space:pre-wrap">${(row.text_body||"").replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</pre>`} style={{width:"100%",height:820,border:"1px solid var(--bdr)",borderRadius:8,background:"#fff"}}/>
+      :<pre style={{margin:0,padding:14,maxHeight:820,overflow:"auto",background:"var(--s2)",borderRadius:8,fontSize:12,lineHeight:1.5,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{tab==="html"?html:(row.text_body||(html?html.replace(/<style[\s\S]*?<\/style>/gi,"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n\n").trim():""))}</pre>}
+    </div>
+  </div>);
+}
+
 function AdminEmailDigests(){
   const[settings,setSettings]=useState(null);
   const[logs,setLogs]=useState([]);
