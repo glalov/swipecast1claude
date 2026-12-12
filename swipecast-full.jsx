@@ -32740,10 +32740,15 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
           prescreen:r.prescreen||null
         }))
       }));
-      const liveCastings=mapped
+      // Owner 2026-12-12: at most 2 CastSlate Picks lead, and only while posted in the last
+      // 14 days; everything else (older Picks included, badge kept) runs newest first.
+      const fcsPosted=c=>Date.parse(c.go_live_at||c.created_at||"")||0;
+      const fcsLive=mapped
         .filter(c=>c.status!=="archived"&&!castingIsExpired(c)&&!castingIsScheduled(c))
         .slice()
-        .sort((a,b)=>castingSortBucket(a)-castingSortBucket(b));
+        .sort((a,b)=>fcsPosted(b)-fcsPosted(a));
+      const fcsLead=fcsLive.filter(c=>c.featured&&Date.now()-fcsPosted(c)<14*864e5).slice(0,2);
+      const liveCastings=[...fcsLead,...fcsLive.filter(c=>!fcsLead.includes(c))];
       setMore(liveCastings.slice(FCS_SHOW,FCS_SHOW+4));
       liveCastings.splice(FCS_SHOW);
       _d.fcsLiveCount=liveCastings.length;
