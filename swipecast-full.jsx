@@ -19469,7 +19469,7 @@ Free submission used
 
     <section style={{marginBottom:40}}>
       <div className="section-label" style={{marginBottom:12}}>{t(isNarrativeProject(casting.type)?'casting.story':'casting.synopsis')}</div>
-      <p className="rl-desc" style={{margin:0,maxWidth:720}}>{c.synopsis?render(c.synopsis):c.desc}</p>
+      <p className="rl-desc" style={{margin:0,maxWidth:720,whiteSpace:"pre-line"}}>{c.synopsis?render(c.synopsis):c.desc}</p>{/* owner 2026-12-12: summary shows exactly as written, line breaks kept */}
     </section>
 
     <section id="roles-section" style={{marginBottom:40,scrollMarginTop:90}}>
@@ -19585,7 +19585,7 @@ Free submission used
                   <span className="badge" style={{background:"var(--s2)",color:"var(--t2)"}}>{roleAgeLabel(r.ageRange)}</span>
                   <span className="badge" style={{background:"var(--s2)",color:"var(--t2)"}}>{roleEthnicityLabel(r.ethnicity)}</span>
                 </div>
-                {r.desc&&<p style={{fontSize:13.5,color:"#41565b",lineHeight:1.75,marginBottom:15}}>{r.desc}</p>}
+                {r.desc&&<p style={{fontSize:13.5,color:"#41565b",lineHeight:1.75,marginBottom:15,whiteSpace:"pre-line"}}>{r.desc}</p>}
                 {(()=>{const chips=submitChips(r,hasInstructions);return chips?(<>
                   <div style={{fontSize:10,fontWeight:800,letterSpacing:1.5,textTransform:"uppercase",color:"#8ba4a4",marginBottom:7}}><Lx en="Submit with" es="Envía con"/></div>
                   <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>{chips}</div></>):null;})()}
@@ -19681,7 +19681,7 @@ Free submission used
             {foldable&&<div className="rl-body"><div className="rl-clip"><div className="rl-inner">
               <div className="rl-rule"></div>
               <div className="rl-cols">
-                <div className="rl-desc">{r.desc}</div>
+                <div className="rl-desc" style={{whiteSpace:"pre-line"}}>{r.desc}</div>
                 <div className="rl-side" onClick={(e)=>e.stopPropagation()} onKeyDown={(e)=>e.stopPropagation()}>
                   {applyCtl(r,i,hasInstructions,true,picking)}
                   {items}
@@ -22059,7 +22059,7 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
           </div>
         </div>
         <div className="cg-body">
-          {story&&<p className="cg-tag">{story}</p>}
+          {story&&<p className="cg-tag" style={{whiteSpace:"pre-line"}}>{story}</p>}
           {facts.length>0&&<div className="cg-facts">{facts.map(f=><div key={f[0]}><span className="cg-fk">{f[0]}</span><b className={f[3]?"cg-fpay":undefined}>{f[1]}</b>{f[2]?<span className="cg-fsub">{f[2]}</span>:null}</div>)}</div>}
           {roles.length>0&&<>
             <h2 className="cg-h">{roles.length>1?"Pick your role":"The role"}</h2>
