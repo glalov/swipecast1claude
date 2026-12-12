@@ -64702,7 +64702,7 @@ function AdminEmailLogDetail({id,onBack}){
     </div>
     <div style={{border:"1px solid var(--bdr)",borderRadius:12,background:"#fff",padding:12}}>
       <div style={{display:"flex",gap:4,marginBottom:10}}>{tabBtn("preview","Preview")}{tabBtn("text","Plain text")}{tabBtn("html","HTML")}</div>
-      {!html&&!row.text_body?<div style={{padding:24,fontSize:14,color:"var(--t3)",textAlign:"center"}}>{row.html_bytes?"The full email is no longer stored (kept 30 days).":"No copy of this email was stored."}</div>
+      {!html&&!row.text_body?<div style={{padding:24,fontSize:14,color:"var(--t3)",textAlign:"center"}}>{row.fn==="external"?"This email was sent before the log started on Dec 12, so only its status is shown.":row.html_bytes?"The full email is no longer stored (kept 30 days).":"No copy of this email was stored."}</div>
       :tab==="preview"?<iframe title="Email preview" sandbox="" srcDoc={html||`<pre style="font-family:sans-serif;white-space:pre-wrap">${(row.text_body||"").replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</pre>`} style={{width:"100%",height:820,border:"1px solid var(--bdr)",borderRadius:8,background:"#fff"}}/>
       :<pre style={{margin:0,padding:14,maxHeight:820,overflow:"auto",background:"var(--s2)",borderRadius:8,fontSize:12,lineHeight:1.5,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{tab==="html"?html:(row.text_body||(html?html.replace(/<style[\s\S]*?<\/style>/gi,"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n\n").trim():""))}</pre>}
     </div>
