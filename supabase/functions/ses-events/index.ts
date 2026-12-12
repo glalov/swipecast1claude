@@ -135,6 +135,7 @@ async function logStatus(evt: Any, type: string) {
     p_message_id: id, p_status: status, p_at: at || mail.timestamp || new Date().toISOString(),
     p_detail: detail, p_to: Array.isArray(mail.destination) ? mail.destination[0] ?? null : null,
     p_subject: h.subject ?? null, p_from: Array.isArray(h.from) ? h.from[0] ?? null : (mail.source ?? null),
+    p_sent: mail.timestamp ?? null, p_kind: firstTag(mail.tags, "campaign"),
   });
   if (error) console.error("[ses-events] email_log_event failed", id, type, error.message);
 }
