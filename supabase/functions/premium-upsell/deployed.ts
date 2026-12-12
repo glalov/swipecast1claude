@@ -408,13 +408,14 @@ function castingRow(c: any, p: Palette, i = 0): string {
   // tone, thin gold outline, cream text, champagne button. White cards looked pasted
   // on the dark email. Falls back to the old white card if a palette has no card tone.
   const q: any = p as any;
-  const night = !!q.card;
-  const cBg = night ? q.card : "#FFFFFF", cLine = night ? q.cardLine : p.line;
-  const tInk = night ? q.cream : p.ink, tKick = night ? q.accent : p.kicker;
-  const bBg = night ? q.btn : p.cta, bInk = night ? q.btnInk : p.ctaInk;
+  const lite = !!q.light;
+  const night = !!q.card && !lite;
+  const cBg = night ? q.card : "#FFFFFF", cLine = night ? q.cardLine : lite ? q.midCardLine : p.line;
+  const tInk = night ? q.cream : lite ? q.midInk : p.ink, tKick = night ? q.accent : lite ? q.midAccent : p.kicker;
+  const bBg = night ? q.btn : lite ? q.midInk : p.cta, bInk = night ? q.btnInk : lite ? "#FFFFFF" : p.ctaInk;
   const roles = c.roles || [];
   // Card details in charcoal, not mid-grey (owner-picked option C, 2026-12-04).
-  const detail = night ? q.sub : mixHex(p.ink, p.body, 0.4);
+  const detail = night ? q.sub : lite ? q.midSub : mixHex(p.ink, p.body, 0.4);
   const r = roles[0];
   const extra = roles.length - 1;
   const roleLine = c._neutralLead
@@ -422,7 +423,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
     : r
     ? [r.name || "Role", r.age_range, (r.gender && String(r.gender).toLowerCase() !== "any") ? r.gender : null]
         .filter(Boolean).map((x) => esc(x)).join(" &middot; ")
-      + (extra > 0 ? ` &middot; <span style="color:${detail};font-weight:600">+${extra} more role${extra === 1 ? "" : "s"}</span>` : "")
+      + (extra > 0 ? ` &middot; <span style="color:${detail};font-weight:600;white-space:nowrap">+${extra}&nbsp;more&nbsp;role${extra === 1 ? "" : "s"}</span>` : "")
     : "Open casting call";
   // Titles that already carry quotes ('One Way,' Indie Feature) were printed
   // inside a second pair of quotes. Strip them before we add our own.
@@ -459,7 +460,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
     }
   }
   return `
-      <tr><td class="card-out" style="padding:${i === 0 ? "18" : "0"}px 28px 16px;">
+      <tr><td class="card-out" style="${lite ? `background:${q.midBg};` : ""}padding:${i === 0 ? "18" : "0"}px 28px 16px;">
       <table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;background:${cBg};border:1px solid ${cLine};border-radius:14px;border-collapse:separate;"><tr><td class="card-in" style="padding:24px 26px;">
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
           <td class="col" width="40%" style="width:40%;vertical-align:top;padding-right:24px;">
@@ -470,7 +471,7 @@ function castingRow(c: any, p: Palette, i = 0): string {
             <div class="dk"><div class="cpay" style="font-family:${SERIF};font-size:17px;font-weight:600;color:${tInk};margin:12px 0 16px;white-space:nowrap;overflow:hidden;">${payLine}</div>
             <a class="cbtn" href="${href}" style="display:inline-block;background:${bBg};color:${bInk};text-decoration:none;padding:13px 30px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.3px;">View Casting</a></div>
           </td>
-          <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid ${night ? "rgba(255,255,255,.10)" : "#E6E3DC"};padding-left:30px;">
+          <td class="col colR" width="60%" style="width:60%;vertical-align:top;border-left:1px solid ${night ? "rgba(255,255,255,.10)" : lite ? q.midDiv : "#E6E3DC"};padding-left:30px;">
             <div class="ctitle" style="font-family:${SERIF};font-size:23px;font-weight:600;color:${tInk};line-height:1.25;margin:0 0 10px;">&lsquo;${title}&rsquo;</div>
             <div class="cdet" style="font-size:15.5px;line-height:2;color:${detail};">
               <strong style="color:${tInk};">Location:</strong> ${esc(c.location || "Location TBD")}${c.union_status ? ` &middot; ${esc(c.union_status)}` : ""}<br/>
@@ -561,6 +562,12 @@ const CINE: Record<string, any> = {
     paper:"#F7F5F0", ink:"#1B1A24", body:"#5E5A66", line:"#E7E3DA", kicker:"#3B3D5E", alert:"#B45309",
     cta:"#1B1E33", ctaInk:"#FFF6E6", radius:"999px",
     card:"#171824", cardLine:"rgba(226,196,142,.42)", btn:"#E2C48E", btnInk:"#17182A",
+    // LIGHT MIDDLE (owner-picked demo 2026-12-12): noon keeps the dark masthead, still,
+    // Premium band and footer, but the caption, headline and castings sit on site cream
+    // with white cards + navy buttons, so noon reads as daytime and never as a copy of
+    // the all-dark evening email. Evening has no "light" and stays fully dark.
+    light:true, midBg:"#F7F5F0", midInk:"#1A1A2E", midSub:"#5A5249", midCredit:"#857A6B",
+    midCap:"#4A4238", midAccent:"#B5661A", midHair:"#DDD3C3", midCardLine:"#E4DACB", midDiv:"#EAE3D7",
     endCta:"linear-gradient(90deg,#F8D08A,#E39A2D)", endCtaBg:"#ECA845", endCtaInk:"#1A1206", foot:"#0B0C12" },
   evening: {
     dark:"#0B1A21", darkGlow:"radial-gradient(ellipse 80% 120% at 50% 108%,rgba(232,131,58,.30) 0%,rgba(217,119,6,.10) 45%,rgba(11,26,33,0) 72%),linear-gradient(180deg,#081419 0%,#123241 100%)",
@@ -597,11 +604,15 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
         : `${count === 1 ? "A role" : `${count} roles`} opened since yesterday${firstName ? `, ${esc(firstName)}` : ""}. Submit while they're still reading.`)
     : "New projects post every day. Take a look and submit to the ones that fit.";
 
+  // Middle section tones: light cream band on noon, the dark band on evening.
+  const m = c.light
+    ? { bg:c.midBg, ink:c.midInk, sub:c.midSub, credit:c.midCredit, cap:c.midCap, accent:c.midAccent, hair:c.midHair, link:c.midAccent }
+    : { bg:c.dark, ink:c.cream, sub:c.sub, credit:c.credit, cap:mixHex(c.cream, c.sub), accent:c.accent, hair:"rgba(255,246,230,.14)", link:(slot === "evening" ? c.endCtaBg : c.accent) };
   const rows  = castings.map((x, i) => castingRow(x, c as Palette, i)).join("");
   // Section heading over the cards (owner-picked option D, 2026-12-04) so a
   // first-time reader sees at a glance these are casting calls, not films.
   const castHead = count ? `
-      <tr><td class="card-out" style="padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td class="ch" style="padding:0 2px 12px;border-bottom:1px solid rgba(255,246,230,.14);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${slot === "evening" ? c.endCtaBg : c.accent};text-align:left;">Open casting calls <span style="color:${c.credit};font-weight:600;">&nbsp;&middot;&nbsp; ${count} paid project${count === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
+      <tr><td class="card-out" style="background:${m.bg};padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td class="ch" style="padding:0 2px 12px;border-bottom:1px solid ${m.hair};font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${m.link};text-align:left;">Open casting calls <span style="color:${m.credit};font-weight:600;">&nbsp;&middot;&nbsp; ${count} paid project${count === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
   const gold = slot === "evening" ? c.endCtaBg : c.accent;
   const pk = (t: string) => `<td class="pk" width="50%" style="width:50%;padding:7px 10px 7px 32px;text-indent:-22px;vertical-align:top;font-size:15px;line-height:1.45;color:${c.cream};text-align:left;"><span style="color:${gold};font-weight:800;padding-right:8px;">&#10003;</span>${t}</td>`;
   const perks = [0, 2, 4].map((i) => `<tr>${pk(PERKS[i])}${pk(PERKS[i + 1])}</tr>`).join("");
@@ -652,7 +663,7 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
   /* phones: film title on its own line under "Behind the scenes" (2026-12-07); long titles
      like "Anyone But You (2023)" split mid-title, with the year stranded on line two */
   .btsd{display:none!important;}
-  .btst{display:block!important;margin-top:8px!important;font-size:11px!important;letter-spacing:2px!important;line-height:1.55!important;color:${mixHex(c.cream, c.sub)}!important;}
+  .btst{display:block!important;margin-top:8px!important;font-size:11px!important;letter-spacing:2px!important;line-height:1.55!important;color:${c.light ? m.credit : mixHex(c.cream, c.sub)}!important;}
 }
 </style></head>
 <body style="margin:0;padding:0;background:${c.dark};-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
@@ -671,31 +682,30 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
     <div style="margin-top:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${c.credit};">Casting across every format</div>
   </td></tr>
 
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${c.dark};">&nbsp;</td></tr>
-  <tr><td style="padding:0;line-height:0;background:${c.dark};"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
-  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${c.dark};">&nbsp;</td></tr>
-${hero?.title ? `  <tr><td class="pad" style="background:${c.dark};padding:16px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${c.credit};">Behind the scenes<span class="btsd"> &nbsp;&middot;&nbsp; </span><span class="btst">${esc(hero.title)}${hero.year ? `&nbsp;(${hero.year})` : ""}</span></td></tr>` : ""}
-${hero?.caption ? `  <tr><td class="pad" style="background:${c.dark};padding:10px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-style:italic;font-size:16.5px;line-height:1.5;font-weight:400;color:${mixHex(c.cream, c.sub)};">${esc(hero.caption)}</div></td></tr>` : ""}
+  <tr><td style="padding:0;line-height:0;background:${m.bg};"><img src="${still}" width="1400" alt="" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+  <tr><td class="bar" style="height:18px;line-height:0;font-size:0;background:${m.bg};">&nbsp;</td></tr>
+${hero?.title ? `  <tr><td class="pad" style="background:${m.bg};padding:16px 40px 0;text-align:center;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:${m.credit};">Behind the scenes<span class="btsd"> &nbsp;&middot;&nbsp; </span><span class="btst">${esc(hero.title)}${hero.year ? `&nbsp;(${hero.year})` : ""}</span></td></tr>` : ""}
+${hero?.caption ? `  <tr><td class="pad" style="background:${m.bg};padding:10px 40px 0;text-align:center;"><div style="margin:0 auto;max-width:520px;font-family:${SERIF};font-style:italic;font-size:16.5px;line-height:1.5;font-weight:400;color:${m.cap};">${esc(hero.caption)}</div></td></tr>` : ""}
 
-  <tr><td class="pad" style="background:${c.dark};padding:34px 40px 46px;text-align:center;">
-    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:16px;">${kicker}</div>
-    <h1 class="hl" style="margin:0 0 16px;font-family:${SERIF};font-size:46px;font-weight:500;color:${c.cream};letter-spacing:-.5px;line-height:1.1;">${headline}</h1>
-    <p style="margin:0 auto;max-width:560px;font-size:16px;line-height:1.75;color:${c.sub};">${lede}</p>
+  <tr><td class="pad" style="background:${m.bg};padding:34px 40px 46px;text-align:center;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${m.accent};margin-bottom:16px;">${kicker}</div>
+    <h1 class="hl" style="margin:0 0 16px;font-family:${SERIF};font-size:46px;font-weight:500;color:${m.ink};letter-spacing:-.5px;line-height:1.1;">${headline}</h1>
+    <p style="margin:0 auto;max-width:560px;font-size:16px;line-height:1.75;color:${m.sub};">${lede}</p>
     <div style="margin:26px auto 0;width:64px;height:2px;background:${c.rule};font-size:0;line-height:0;">&nbsp;</div>
   </td></tr>
 
   ${castHead}${rows}
 ${askUrl ? `
-  <tr><td class="row-pad" style="padding:${count ? "14" : "30"}px 40px 0;text-align:center;font-size:14.5px;line-height:1.6;color:${c.sub};">
-    Not seeing the right roles?&nbsp; <a href="${askUrl}" style="color:${gold};font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to show you &rarr;</a>
+  <tr><td class="row-pad" style="background:${m.bg};padding:${count ? "14" : "30"}px 40px 0;text-align:center;font-size:14.5px;line-height:1.6;color:${m.sub};">
+    Not seeing the right roles?&nbsp; <a href="${askUrl}" style="color:${m.link};font-weight:800;text-decoration:underline;text-underline-offset:3px;">Tell us which roles to&nbsp;show&nbsp;you&nbsp;&rarr;</a>
   </td></tr>` : ""}
 
-  <tr><td class="row-pad" style="padding:${count ? "16" : "30"}px 40px 46px;text-align:center;">
-    <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${c.cream};color:${c.cream};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
+  <tr><td class="row-pad" style="background:${m.bg};padding:${count ? "16" : "30"}px 40px 46px;text-align:center;">
+    <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${m.ink};color:${m.ink};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
   </td></tr>
 
   <tr><td class="pad" style="background:${c.endGlow};background-color:${c.dark};padding:52px 40px 50px;text-align:center;">
-    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:14px;">More roles. Unlimited submissions.</div>
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:14px;">More roles. Unlimited&nbsp;submissions.</div>
     <h2 class="hl2" style="margin:0 0 12px;font-family:${SERIF};font-size:36px;font-weight:500;color:${c.cream};line-height:1.15;">Go Premium, and stop<br/>counting submissions.</h2>
     <p style="margin:0 auto 26px;max-width:520px;font-size:15.5px;line-height:1.7;color:${c.sub};">Free accounts get one submission, total. Premium members applied to every casting above the day it posted.</p>
     <div style="margin:0 auto 18px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
