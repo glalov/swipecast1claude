@@ -23679,7 +23679,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
       fc=[...exact,...near.map(x=>x.c)];
     }
   }
-  const seeSimilar=(c)=>{const fam=["Film","TV","Theater","Commercial","Modeling"].find(x=>castingTypeMatches(c.type,x))||"";setF(x=>({...x,type:fam,location:canonCastingCity(c.location)||"",union:""}));window.scrollTo(0,0);};
+  const seeSimilar=(c)=>{const fam=["Film","TV","Theater","Commercial","Modeling"].find(x=>castingTypeMatches(c.type,x))||"";setF(x=>({...x,type:fam,location:canonCastingCity(c.location)||"",union:""}));setQ("");setShowPast(false);setPg(1);window.scrollTo(0,0);};/* owner 2026-12-12: similar = open roles like it, so the search words and past view are cleared */
   const brwPhone=typeof window!=="undefined"&&window.innerWidth<=760;
   return(<div className="page page-wide page-browse">
     {landingKey
@@ -23839,6 +23839,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             {ci===3&&(pg===1||pg===3)&&pageArr.length>4&&authReady&&!session?.user&&pageArr.slice(0,4).filter(x=>x&&x.status!=="archived"&&!castingIsExpired(x)).length>=3&&<ClapperBreak key={"clap-"+pg} passed={fc.slice(0,(pg-1)*10+4).reduce((n,x)=>n+((x&&x.roles)||[]).filter(Boolean).length,0)} onNavigate={onNavigate}/>}
             {pg===1&&ci===7&&pageArr.length>=9&&pageArr.slice(0,8).filter(x=>x&&x.status!=="archived"&&!castingIsExpired(x)).length>=6&&<FilmEventBanner/>}
             </React.Fragment>);})}</div>
+          {hasDrop&&!showPast&&fc.length===0&&!loading&&<p className="brw-past" style={{marginBottom:6}}>{q?<Lx en={`No open roles match "${q}" right now.`} es={`No hay papeles abiertos para "${q}" ahora.`}/>:t('search.noResults')}{q&&<> <button type="button" onClick={()=>{setQ("");setPg(1);window.scrollTo(0,0);}}><Lx en="Clear search" es="Borrar búsqueda"/></button></>}</p>}{/* owner 2026-12-12: open view with nothing left says why and offers Clear search, no more past/open loop */}
           {hasDrop&&<p className="brw-past"><button type="button" onClick={()=>{setShowPast(v=>!v);setPg(1);window.scrollTo(0,0);}}>{t(showPast?'search.backOpen':'search.past')}</button></p>}
           {fc.length>10&&(()=>{const tp=Math.ceil(fc.length/10);
             /* Short pagination (owner, 2026-10-27): first, last and the pages around the current one,
