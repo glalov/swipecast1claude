@@ -1,0 +1,145 @@
+# Weekly backup (added 2026-12-12): copies CastSlate's whole Supabase database and every
+# Storage file into the owner's own Amazon S3 bucket (castslate-backups-876717166706,
+# us-east-2), so the business never depends on Supabase alone.
+#
+#   database/castslate-YYYY-MM-DD.dump   full pg_dump (custom format), kept 90 days (S3 rule)
+#   files/<bucket>/...                   mirror of every Storage bucket, only new/changed copied
+#   files-removed/YYYY-MM-DD/<bucket>/   files deleted from Supabase that week, kept 60 days
+#   reports/latest.txt                   sizes + row counts from the restore test (private)
+#
+# Every run also RESTORES the dump into a throwaway Postgres 17 and checks real rows came
+# back, so a broken backup is caught the same day. A failure opens a GitHub issue.
+#
+# PUBLIC REPO: logs are visible to anyone, so nothing here prints file names, counts or
+# secrets. Details go to reports/latest.txt in the private bucket.
+#
+# Secrets (repo Settings -> Secrets and variables -> Actions):
+#   BACKUP_DB_PASSWORD     password of the read-only Postgres login backup_reader
+#   SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET   Supabase Storage S3 access key
+#   AWS_BACKUP_KEY_ID / AWS_BACKUP_SECRET     IAM user castslate-backup (this bucket only)
+name: Weekly backup (database + files)
+
+on:
+  schedule:
+    - cron: "23 7 * * 0" # Sundays 07:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: weekly-backup
+  cancel-in-progress: false
+
+env:
+  BUCKET: castslate-backups-876717166706
+  AWS_DEFAULT_REGION: us-east-2
+  PGHOST: aws-1-us-east-1.pooler.supabase.com
+  PGPORT: "5432"
+  PGUSER: backup_reader.mvqhqbjjvgkftninjcby
+  PGDATABASE: postgres
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Dump the database
+        env:
+          PGPASSWORD: ${{ secrets.BACKUP_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          echo "DATE=$(date -u +%F)" >> "$GITHUB_ENV"
+          docker run --rm -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
+            -v "$PWD/out:/out" postgres:17 \
+            pg_dump --format=custom --compress=9 --no-password --file=/out/db.dump 2> out/dump.err \
+            || { echo "pg_dump failed:"; sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g' out/dump.err | tail -5; exit 1; }
+          test -s out/db.dump
+          echo "Database dump OK ($(du -h out/db.dump | cut -f1))"
+
+      - name: Restore test (throwaway Postgres)
+        run: |
+          set -uo pipefail
+          docker run -d --name rt -e POSTGRES_PASSWORD=x -v "$PWD/out:/out" postgres:17 >/dev/null
+          for i in $(seq 1 30); do docker exec rt pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done
+          # Supabase-only roles/extensions don't exist here, so some statements fail; the data still loads.
+          docker exec rt pg_restore -U postgres -d postgres --no-owner --no-privileges /out/db.dump > /dev/null 2>&1 || true
+          q() { docker exec rt psql -U postgres -d postgres -tAc "$1" 2>/dev/null | tr -d ' '; }
+          P=$(q "select count(*) from public.profiles"); C=$(q "select count(*) from public.castings")
+          A=$(q "select count(*) from public.applications"); U=$(q "select count(*) from auth.users")
+          T=$(q "select count(*) from information_schema.tables where table_schema='public'")
+          { echo "Backup $DATE"; echo "dump_bytes=$(stat -c %s out/db.dump)"; echo "public_tables=$T";
+            echo "profiles=$P castings=$C applications=$A auth_users=$U"; } > out/report.txt
+          if [ "${P:-0}" -gt 0 ] 2>/dev/null && [ "${U:-0}" -gt 0 ] 2>/dev/null && [ "${C:-0}" -gt 0 ] 2>/dev/null; then
+            echo "Restore test OK: the dump restores with real data."
+          else
+            echo "Restore test FAILED: restored database is missing data."; exit 1
+          fi
+
+      - name: Upload the database dump
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
+        run: |
+          set -euo pipefail
+          aws s3 cp out/db.dump "s3://$BUCKET/database/castslate-$DATE.dump" --only-show-errors
+          echo "Uploaded database/castslate-$DATE.dump"
+
+      - name: Mirror Storage files
+        env:
+          RCLONE_CONFIG_SB_TYPE: s3
+          RCLONE_CONFIG_SB_PROVIDER: Other
+          RCLONE_CONFIG_SB_ENDPOINT: https://mvqhqbjjvgkftninjcby.storage.supabase.co/storage/v1/s3
+          RCLONE_CONFIG_SB_REGION: us-east-1
+          RCLONE_CONFIG_SB_FORCE_PATH_STYLE: "true"
+          RCLONE_CONFIG_SB_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
+          RCLONE_CONFIG_SB_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET }}
+          RCLONE_CONFIG_AWS_TYPE: s3
+          RCLONE_CONFIG_AWS_PROVIDER: AWS
+          RCLONE_CONFIG_AWS_REGION: us-east-2
+          RCLONE_CONFIG_AWS_NO_CHECK_BUCKET: "true"
+          RCLONE_CONFIG_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
+          RCLONE_CONFIG_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
+          buckets=$(rclone lsf --dirs-only sb: | tr -d '/')
+          test -n "$buckets" || { echo "No Storage buckets listed (check Supabase S3 key)"; exit 1; }
+          fail=0
+          for b in $buckets; do
+            if rclone sync "sb:$b" "aws:$BUCKET/files/$b" \
+                 --backup-dir "aws:$BUCKET/files-removed/$DATE/$b" \
+                 --transfers 8 --checkers 16 --log-level ERROR > /dev/null 2> rc.err; then
+              echo "Storage bucket $b: OK"
+            else
+              echo "Storage bucket $b: FAILED ($(grep -c ERROR rc.err || true) errors)"; fail=1
+            fi
+            { echo "files[$b]: $(rclone size "aws:$BUCKET/files/$b" 2>/dev/null | tr '\n' ' ')"; } >> out/report.txt
+          done
+          exit $fail
+
+      - name: Save the private report
+        if: always()
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
+        run: |
+          [ -f out/report.txt ] || exit 0
+          aws s3 cp out/report.txt "s3://$BUCKET/reports/latest.txt" --only-show-errors || true
+          aws s3 cp out/report.txt "s3://$BUCKET/reports/$DATE.txt" --only-show-errors || true
+
+      - name: Open an issue if the backup failed
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'Weekly backup failed';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'backup' });
+            if (data.length) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: data[0].number, body: `Failed again: ${run}` });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, labels: ['backup'], body: `The weekly database/files backup failed. Run: ${run}` });
+            }
