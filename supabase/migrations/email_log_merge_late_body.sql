@@ -1,0 +1,3 @@
+-- Applied 2026-12-12 via MCP (email_log_merge_late_body): BEFORE INSERT trigger on email_log.
+-- When a sender logs an email whose SES delivery event already created a body-less
+-- 'external' placeholder, the sender's row fills that placeholder (keeps SES status/events).
