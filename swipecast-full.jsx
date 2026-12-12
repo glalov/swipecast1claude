@@ -5663,6 +5663,9 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-ptab{position:absolute;z-index:1;top:0;left:0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 5px 10px;border-radius:12px 0 8px 0;background:#1A1A2E;color:#FFFFFF;font-size:12px;line-height:16px;font-weight:700;white-space:nowrap;pointer-events:none;}
 .b5-ptab i{color:#FFFFFF;font-size:12px;line-height:1;}
 .b5-new .b5-ptab{top:22px;left:44px;padding:0;border-radius:0;background:none;color:#33826A;font-size:11px;letter-spacing:.12em;text-transform:uppercase;}
+/* Pick label = quiet "Hand-picked by CastSlate", navy small caps + gold star (owner pick C2, 12-11) */
+.b5-feat .b5-ptab{top:22px;left:44px;padding:0;border-radius:0;background:none;color:#1A1A2E;font-size:11px;letter-spacing:.14em;text-transform:uppercase;}
+.b5-feat .b5-ptab i{color:#B8914A;font-size:11px;}
 /* Talent dashboard welcome card + Premium note (owner, 2026-11-05). Replaced the coral upgrade banner. */
 .td-start{background:#fff;border:1px solid #E6E2D9;border-radius:14px;padding:22px 24px;margin-bottom:22px;}
 .td-lab{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#276551;}
@@ -5806,7 +5809,7 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
   .b5-story{font-size:15px;line-height:1.55;}
   .b5-side{border-left:0;border-top:1px solid #E6E2D9;padding:4px 18px 10px;}
   .b5-card.b5-pick .b5-main{padding-top:42px;}
-  .b5-new .b5-ptab{top:18px;left:18px;}
+  .b5-new .b5-ptab,.b5-feat .b5-ptab{top:18px;left:18px;}
   .b5-card.b5-pick.b5-new .b5-main{padding-top:40px;}
 }
 
@@ -23756,14 +23759,14 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const isNewCard=newIds.has(rawC.id)&&!isFeat;
             return(<React.Fragment key={c.id}>
             {exactN>=0&&closeTags.size>0&&(pg-1)*10+ci===exactN&&<p className="brw-note">{t(exactN===0?'search.noExact':'search.closeMore')}</p>}
-            <div className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
+            <div className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")+(isFeat?" b5-feat":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
               onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="0 6px 22px -8px rgba(26,26,46,.16),0 1px 2px rgba(26,26,46,.05)";}}
               onMouseLeave={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow=restShadow;}}
               onClick={()=>{if(isClosedCard)return;if(window.innerWidth<=768)return;openSheet(rawC);}}>
               {isArchived&&<div className="cs-archived-stamp" aria-hidden="true"><Lx en="Archived" es="Archivado"/></div>}
               <div className={"b5-grid"+(isArchived?" cs-archived-dim":"")}>
                 <div className="b5-main">
-                  {isFeat&&<span className="b5-ptab"><i className="ti ti-star-filled" aria-hidden="true"/>CastSlate Pick</span>}
+                  {isFeat&&<span className="b5-ptab"><i className="ti ti-star-filled" aria-hidden="true"/>{lang==='es'?'Elegido a mano por CastSlate':'Hand-picked by CastSlate'}</span>}
                   {isNewCard&&<span className="b5-ptab">{lang==='es'?'Nuevo':'New'}</span>}
                   <div className="b5-head">
                     {/* The title opens the sheet at every width (the card-level
