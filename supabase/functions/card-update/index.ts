@@ -11,9 +11,9 @@
 // past_due_since and Stripe no longer reports the subscription as past due.
 //
 // Variants picked per member:
-//   link   — the last failed charge went through Link (Stripe's network blocks
-//            those as "highest risk"), so the email adds a "type your card in
-//            directly" tip.
+//   link   — the last failed charge went through Link AND Stripe blocked it
+//            (network "highest risk"), so the email adds a "type your card in
+//            directly" tip. Link payments that failed for low funds get no tip.
 //   paused — the member is already downgraded (30-day grace is over), so the
 //            copy says Premium is paused and comes back once a card works.
 //
@@ -197,7 +197,7 @@ async function lastFailWasLink(customer: string): Promise<boolean> {
   try {
     const ch = await stripe(`charges?customer=${encodeURIComponent(customer)}&limit=5`);
     const f = (ch.data || []).find((c: any) => c.status === "failed");
-    return !!f && f.payment_method_details?.type === "link";
+    return !!f && f.payment_method_details?.type === "link" && f.outcome?.type === "blocked";
   } catch { return false; }
 }
 
