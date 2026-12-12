@@ -63172,6 +63172,7 @@ async function fetchAllRows(build,{page=1000,max=100000,key="id"}={}){
 function AdminHeadshotCatalog({session,myProfile}){
   const [profiles,setProfiles]=useState([]);
   const [appCounts,setAppCounts]=useState(null); // null = counts unavailable → show "—", never a false 0
+  const [srcMap,setSrcMap]=useState({}); // user_id → {s:source,h:referrer host,at} from signup_sources (tracked since 2026-11-25)
   const [q,setQ]=useState("");
   const [tab,setTab]=useState("all"); // "all" | "premium" — Premium shows only paying members
   const [loading,setLoading]=useState(true);
@@ -63201,6 +63202,8 @@ function AdminHeadshotCatalog({session,myProfile}){
       const {data:counts,error:cErr}=await window.sb.rpc("admin_talent_application_counts");
       setAppCounts(cErr?null:(counts||{}));
     }catch(_){setAppCounts(null);}
+    // How each actor found CastSlate (owner 12-11). Admin-only RPC; failure just hides the tags.
+    try{const {data:sm,error:sErr}=await window.sb.rpc("admin_signup_sources");if(!sErr&&sm)setSrcMap(sm);}catch(_){}
     setLoading(false);
   },[]);
   useEffect(()=>{load();},[load]);
@@ -63236,11 +63239,15 @@ function AdminHeadshotCatalog({session,myProfile}){
   const premiumCount=profiles.filter(isPremiumU).length;
   const filtered=profiles.filter(u=>{
     if(tab==="premium"&&!isPremiumU(u))return false;
+    if((tab==="google_search"||tab==="craigslist")&&srcMap[u.id]?.s!==tab)return false;
     if(!q)return true;
     const needle=q.toLowerCase();
     return [u.display_name,u.email,u.location].some(x=>x&&x.toLowerCase().includes(needle));
   });
-  if(viewing)return <AdminTalentCatalogDetail u={viewing} session={session} myProfile={myProfile} onBack={()=>setViewing(null)}/>;
+  if(viewing)return <AdminTalentCatalogDetail u={viewing} src={srcMap[viewing.id]} session={session} myProfile={myProfile} onBack={()=>setViewing(null)}/>;
+  const srcCount=(k)=>profiles.filter(u=>srcMap[u.id]?.s===k).length;
+  const wkAgo=Date.now()-7*864e5;
+  const recentSrc=(k)=>profiles.filter(u=>srcMap[u.id]?.s===k&&new Date(u.created_at).getTime()>wkAgo);
   const tabBtn=(key,label,count,color)=>{
     const on=tab===key;
     return <button onClick={()=>setTab(key)} style={{display:"inline-flex",alignItems:"center",gap:7,padding:"7px 14px",borderRadius:999,border:"1px solid "+(on?color:"var(--bdr)"),background:on?color:"var(--s1)",color:on?"#fff":"var(--t2)",fontWeight:700,fontSize:13,cursor:"pointer",fontFamily:"inherit",transition:"all .12s"}}>
@@ -63249,28 +63256,44 @@ function AdminHeadshotCatalog({session,myProfile}){
   };
   return(<>
     <h1 style={{fontWeight:800,fontSize:28,letterSpacing:-0.5,marginBottom:4}}>Headshot Catalog</h1>
-    <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>{filtered.length} of {tab==="premium"?premiumCount:profiles.length} {tab==="premium"?"premium actors":"actors"} with a headshot · <span style={{color:"var(--acc)",fontWeight:600}}>updates live</span></p>
+    <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>{filtered.length} of {tab==="premium"?premiumCount:(tab==="google_search"||tab==="craigslist")?srcCount(tab):profiles.length} {tab==="premium"?"premium actors":tab==="google_search"?"actors from Google Search":tab==="craigslist"?"actors from Craigslist":"actors"} with a headshot · <span style={{color:"var(--acc)",fontWeight:600}}>updates live</span></p>
     {msg&&<div style={{background:"rgba(192,57,43,0.1)",color:"#c0392b",borderRadius:8,padding:"10px 14px",fontSize:13,marginBottom:14}}>{msg}</div>}
     <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
       {tabBtn("all","All actors",profiles.length,"var(--acc)")}
       {tabBtn("premium","Premium members",premiumCount,"#6b3ecb")}
+      {tabBtn("google_search","Google Search",srcCount("google_search"),CS_SRC.google_search.bg)}
+      {tabBtn("craigslist","Craigslist",srcCount("craigslist"),CS_SRC.craigslist.bg)}
     </div>
+    {/* Notification: new actors this week who found us through Google Search or Craigslist (owner 12-11) */}
+    {(()=>{const g=recentSrc("google_search"),c=recentSrc("craigslist");if(!g.length&&!c.length)return null;
+      const pill=(k,list)=>list.length>0&&<button onClick={()=>setTab(k)} style={{display:"inline-flex",alignItems:"center",gap:6,padding:"4px 10px",borderRadius:999,border:"none",background:CS_SRC[k].bg,color:"#fff",fontFamily:"inherit",fontSize:12,fontWeight:800,cursor:"pointer"}}>{list.length} from {CS_SRC[k].label}</button>;
+      return <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 14px",marginBottom:14,borderRadius:10,background:"var(--s2)",border:"1px solid var(--bdr)",fontSize:13}}>
+        <Ico n="bell" s={16}/><span style={{fontWeight:700}}>New this week:</span>{pill("google_search",g)}{pill("craigslist",c)}
+        <span style={{color:"var(--t3)",fontSize:12}}>{[...g,...c].slice(0,4).map(u=>u.display_name||u.email).filter(Boolean).join(", ")}{g.length+c.length>4?"…":""}</span>
+      </div>;})()}
     <input className="input" placeholder="Search by name, email, location…" value={q} onChange={e=>setQ(e.target.value)} style={{width:"100%",marginBottom:16}}/>
     {loading?<CastSlateLoader size="inline" text="Loading catalog…"/>:
       filtered.length===0?<div className="card" style={{padding:40,textAlign:"center",color:"var(--t3)"}}>No actors with headshots match.</div>:
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))",gap:16}}>
-        {filtered.map(u=><CatalogCard key={u.id} u={u} appCount={appCounts?(appCounts[u.id]||0):null} onOpen={()=>{try{scrollYRef.current=(document.scrollingElement||document.documentElement).scrollTop||window.pageYOffset||0;}catch(_){scrollYRef.current=window.pageYOffset||0;}setViewing(u);}}/>)}
+        {filtered.map(u=><CatalogCard key={u.id} u={u} src={srcMap[u.id]} appCount={appCounts?(appCounts[u.id]||0):null} onOpen={()=>{try{scrollYRef.current=(document.scrollingElement||document.documentElement).scrollTop||window.pageYOffset||0;}catch(_){scrollYRef.current=window.pageYOffset||0;}setViewing(u);}}/>)}
       </div>
     }
   </>);
 }
-function CatalogCard({u,appCount,onOpen}){
+// Signup source labels for the admin catalog. Google Search + Craigslist are the ones the owner watches, so they get strong colours.
+const CS_SRC={google_search:{label:"Google Search",bg:"#1A73E8",strong:true},craigslist:{label:"Craigslist",bg:"#5B2C83",strong:true},
+  email:{label:"Email",bg:"rgba(0,0,0,0.62)"},direct:{label:"Direct",bg:"rgba(0,0,0,0.62)"},other_search:{label:"Other search",bg:"rgba(0,0,0,0.62)"},
+  ai_chat:{label:"AI chat",bg:"rgba(0,0,0,0.62)"},social:{label:"Social",bg:"rgba(0,0,0,0.62)"},other:{label:"Other site",bg:"rgba(0,0,0,0.62)"}};
+const csSrcInfo=(src)=>src&&src.s?(CS_SRC[src.s]||{label:src.s,bg:"rgba(0,0,0,0.62)"}):null;
+function CatalogCard({u,src,appCount,onOpen}){
   const dim=u.banned?0.4:u.suspended?0.65:1;
+  const si=csSrcInfo(src);const isNewSrc=si&&si.strong&&u.created_at&&(Date.now()-new Date(u.created_at).getTime())<7*864e5;
   return(<div onClick={onOpen} style={{cursor:"pointer",borderRadius:14,overflow:"hidden",border:"1px solid var(--bdr)",background:"var(--s1)",opacity:dim,display:"flex",flexDirection:"column",transition:"transform .15s,box-shadow .15s"}}
     onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 10px 26px rgba(0,0,0,0.14)";}}
     onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="";}}>
     <div style={{position:"relative",width:"100%",aspectRatio:"3/4",background:"var(--s3)"}}>
       <img src={u.headshot_url} alt={u.display_name||"Headshot"} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+      {si&&<div title={"Found CastSlate via "+si.label+(src.h?" ("+src.h+")":"")} style={{position:"absolute",top:8,left:8,display:"inline-flex",alignItems:"center",gap:4,background:si.bg,color:"#fff",fontSize:si.strong?10:9,fontWeight:800,padding:si.strong?"3px 7px":"2px 6px",borderRadius:4,letterSpacing:.4,textTransform:"uppercase",boxShadow:si.strong?"0 2px 8px rgba(0,0,0,0.25)":"none"}}>{isNewSrc&&<span style={{width:6,height:6,borderRadius:"50%",background:"#FFD24A"}}/>}{si.label}</div>}
       <div style={{position:"absolute",top:8,right:8,display:"flex",flexDirection:"column",gap:4,alignItems:"flex-end"}}>
         {u.membership_status==="active"&&<span style={{background:"rgba(107,62,203,0.94)",color:"#fff",fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:4,letterSpacing:.4}}>★ PREMIUM</span>}
         {u.verified&&<span style={{background:"rgba(29,123,68,0.92)",color:"#fff",fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:4,letterSpacing:.4}}>VERIFIED</span>}
@@ -63283,11 +63306,11 @@ function CatalogCard({u,appCount,onOpen}){
     <div style={{padding:"10px 12px"}}>
       <div style={{fontWeight:700,fontSize:14,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{u.display_name||u.email||"Unknown"}</div>
       <div style={{fontSize:12,color:"var(--t3)",marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{[u.location,u.union_status].filter(Boolean).join(" · ")||"—"}</div>
-      <div style={{fontSize:11,color:"var(--t3)",marginTop:4}}>Joined {u.created_at?new Date(u.created_at).toLocaleDateString():"—"}</div>
+      <div style={{fontSize:11,color:"var(--t3)",marginTop:4}}>Joined {u.created_at?new Date(u.created_at).toLocaleDateString():"—"}{si?<> · via <b style={{color:si.strong?si.bg:"var(--t2)"}}>{si.label}</b></>:null}</div>
     </div>
   </div>);
 }
-function AdminTalentCatalogDetail({u,session,myProfile,onBack}){
+function AdminTalentCatalogDetail({u,src,session,myProfile,onBack}){
   const [linkCopied,setLinkCopied]=useState(false);
   const [apps,setApps]=useState(null);
   const [openCastingId,setOpenCastingId]=useState(null); // drill into a project's roles
@@ -63417,6 +63440,7 @@ function AdminTalentCatalogDetail({u,session,myProfile,onBack}){
       <div style={{fontSize:12,color:"var(--t3)",textAlign:"right",flexShrink:0}}>
         <div style={{fontWeight:700,fontSize:14,color:"var(--t1)"}}>{u.display_name||"Unknown"}</div>
         <div>Joined {u.created_at?new Date(u.created_at).toLocaleDateString():"—"}{u.membership_status==="active"?" · Premium":""}</div>
+        {(()=>{const si=csSrcInfo(src);return <div style={{marginTop:6}}>Found CastSlate via {si?<span style={{display:"inline-block",background:si.bg,color:"#fff",fontSize:11,fontWeight:800,padding:"2px 8px",borderRadius:4,letterSpacing:.3}}>{si.label}</span>:<b style={{color:"var(--t2)"}}>not tracked</b>}{src&&src.h?<span> · {src.h}</span>:null}</div>;})()}
       </div>
     </div>
     <div className="card" style={{padding:"20px 24px",marginBottom:20}}>
