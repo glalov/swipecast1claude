@@ -19593,7 +19593,7 @@ Free submission used
                   {applyCtl(r,sel,hasInstructions)}
                   {total!=null&&<div className="rl-pay" style={{textAlign:"left"}}>
                     <div className="v">{fmtMoney(r.rate_amount)}{unitSfx(r.rate_unit,true)}</div>
-                    {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s">Est. total {fmtMoney(total)} &middot; {r.est_days} days</div>}
+                    {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s">Est. total {fmtMoney(total)} &middot; {r.est_days} days</div>}{r.rate_unit!=="flat"&&Number(r.est_days)===1&&<div className="s">1 day</div>}
                   </div>}
                 </div>
                 {auditionBlock(instr,hasInstructions)}
@@ -19666,7 +19666,7 @@ Free submission used
               <div className="rl-right">
                 {total!=null&&<div className="rl-pay">
                   <div className="v"><span className="rl-coin"><PayNoteIcon s={28}/></span>{fmtMoney(r.rate_amount)}{unitSfx(r.rate_unit)}</div>
-                  {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s"><Ico n="calendar" s={15}/>Est. {fmtMoney(total)} &middot; {r.est_days} days</div>}
+                  {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s"><Ico n="calendar" s={15}/>Est. {fmtMoney(total)} &middot; {r.est_days} days</div>}{/* owner 2026-12-12: one-day roles say so */}{r.rate_unit!=="flat"&&Number(r.est_days)===1&&<div className="s"><Ico n="calendar" s={15}/>1 day</div>}
                 </div>}
                 {/* Apply lives at the end of the brief. A row with nothing to
                     fold keeps it here, or there would be no way to apply. */}
