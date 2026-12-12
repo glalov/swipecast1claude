@@ -63289,13 +63289,12 @@ const CS_SRC={google_search:{label:"Google Search",bg:"#1A73E8",strong:true},cra
 const csSrcInfo=(src)=>src&&src.s?(CS_SRC[src.s]||{label:src.s,bg:"rgba(0,0,0,0.62)"}):null;
 function CatalogCard({u,src,appCount,onOpen}){
   const dim=u.banned?0.4:u.suspended?0.65:1;
-  const si=csSrcInfo(src);const isNewSrc=si&&si.strong&&u.created_at&&(Date.now()-new Date(u.created_at).getTime())<7*864e5;
+  const si=csSrcInfo(src); /* corner source tag removed 2026-12-12 (owner): source shows only in the "via" line */
   return(<div onClick={onOpen} style={{cursor:"pointer",borderRadius:14,overflow:"hidden",border:"1px solid var(--bdr)",background:"var(--s1)",opacity:dim,display:"flex",flexDirection:"column",transition:"transform .15s,box-shadow .15s"}}
     onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 10px 26px rgba(0,0,0,0.14)";}}
     onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="";}}>
     <div style={{position:"relative",width:"100%",aspectRatio:"3/4",background:"var(--s3)"}}>
       <img src={u.headshot_url} alt={u.display_name||"Headshot"} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
-      {si&&<div title={"Found CastSlate via "+si.label+(src.h?" ("+src.h+")":"")} style={{position:"absolute",top:8,left:8,display:"inline-flex",alignItems:"center",gap:4,background:si.bg,color:"#fff",fontSize:si.strong?10:9,fontWeight:800,padding:si.strong?"3px 7px":"2px 6px",borderRadius:4,letterSpacing:.4,textTransform:"uppercase",boxShadow:si.strong?"0 2px 8px rgba(0,0,0,0.25)":"none"}}>{isNewSrc&&<span style={{width:6,height:6,borderRadius:"50%",background:"#FFD24A"}}/>}{si.label}</div>}
       <div style={{position:"absolute",top:8,right:8,display:"flex",flexDirection:"column",gap:4,alignItems:"flex-end"}}>
         {u.membership_status==="active"&&<span style={{background:"rgba(107,62,203,0.94)",color:"#fff",fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:4,letterSpacing:.4}}>★ PREMIUM</span>}
         {u.verified&&<span style={{background:"rgba(29,123,68,0.92)",color:"#fff",fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:4,letterSpacing:.4}}>VERIFIED</span>}
