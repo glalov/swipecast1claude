@@ -9433,6 +9433,10 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
   background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
 .nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
+/* Browse card See all roles = option C (owner 12-12): 1.5px navy outline + play arrow that nudges on hover */
+.b5-actions .b5-ghost.b5-seeall{border-width:1.5px!important;}
+.b5-actions .b5-seeall .cs-tri{width:8px;height:9px;transition:transform .15s;}
+@media(hover:hover){.b5-actions .b5-seeall:hover .cs-tri{transform:translateX(2px);}}
 .lh-hero-ctas>button.lh-cd-btn:hover,.rb-navbtn:hover:not(:disabled){background-color:#fff;}
 .fcs-arrow:hover{background-color:var(--s1);}
 .home-cta-outline:hover{border-color:#fff;}
@@ -23791,7 +23795,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                   <div className="b5-actions">
                     {isArchived||isExpiredCasting
                       ?<><span className="brw-closed">{isArchived?<Lx en="Position filled" es="Puesto cubierto"/>:t('search.closedTag')}</span><button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();seeSimilar(rawC);}}>{withTri(t('search.similar'))}</button></>
-                      :<button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();openSheet(rawC);}}>{withTri(btnLabel)}</button>}
+                      :<button type="button" className="b5-ghost b5-seeall" onClick={e=>{e.stopPropagation();openSheet(rawC);}}>{String(btnLabel).replace(/\s*→$/,"")} <Tri/></button>}
                     {/* One Save per casting (owner, 2026-10-27): saved_castings is per casting, so the old
                         per-role bookmarks all lit up together and looked broken. */}
                     {!isClosedCard&&<button type="button" className={"b5-save"+(isSaved?" on":"")} aria-pressed={isSaved} aria-label={isSaved?"Saved. Remove from saved castings":"Save this casting"} onClick={e=>{e.stopPropagation();toggleSaveCasting(rawC);}}>
