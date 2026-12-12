@@ -28,6 +28,7 @@
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { claimSends, releaseSends } from "../_shared/send-guard.ts";
+import { logEmails } from "../_shared/email-log.ts";
 
 const RESEND_API_KEY       = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL") ?? "";
@@ -148,7 +149,7 @@ function emailConfigured(): boolean {
     : !!RESEND_API_KEY;
 }
 
-interface SendEmailArgs { from:string; to:string[]; subject:string; html:string; text?:string; replyTo?:string; headers?:Record<string,string>; }
+interface SendEmailArgs { from:string; to:string[]; subject:string; html:string; text?:string; replyTo?:string; headers?:Record<string,string>; kind?:string; }
 interface SendEmailResult { ok:boolean; id:string|null; err:string|null; status:number; }
 
 async function sendEmail(a: SendEmailArgs): Promise<SendEmailResult> {
@@ -168,8 +169,15 @@ async function sendEmail(a: SendEmailArgs): Promise<SendEmailResult> {
       const r = await aws.fetch(`https://email.${AWS_SES_REGION}.amazonaws.com/v2/email/outbound-emails`, {
         method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload),
       });
-      if (r.ok) { const d = await r.json().catch(()=>({})); return { ok:true, id:d.MessageId ?? null, err:null, status:r.status }; }
-      return { ok:false, id:null, err:await r.text(), status:r.status };
+      const row = { to:a.to[0] ?? "", from:a.from, subject:a.subject, html:a.html, text:a.text, kind:a.kind ?? null };
+      if (r.ok) {
+        const d = await r.json().catch(()=>({}));
+        await logEmails([{ ...row, message_id:d.MessageId ?? null, error:d.MessageId ? null : "no MessageId" }], "send-notification-email");
+        return { ok:true, id:d.MessageId ?? null, err:null, status:r.status };
+      }
+      const err = await r.text();
+      await logEmails([{ ...row, message_id:null, error:`Amazon SES ${r.status}: ${err}` }], "send-notification-email");
+      return { ok:false, id:null, err, status:r.status };
     } catch (e) { return { ok:false, id:null, err:String(e), status:500 }; }
   }
   if (!RESEND_API_KEY) return { ok:false, id:null, err:"RESEND_API_KEY not set", status:500 };
@@ -1338,7 +1346,7 @@ serve(async (req) => {
         if (!claimed) return { ok: false, err: "send_guard_claim_failed" };
         if (!claimed.has(to.toLowerCase())) return { ok: true, blocked: true };
       }
-      const sent = await sendEmail(payload);
+      const sent = await sendEmail({ ...payload, kind: payload.kind ?? type });
       if (!sent.ok && automatedCaller) await releaseSends(supabase, kind, [to], ref);
       return sent;
     };
@@ -1372,7 +1380,7 @@ serve(async (req) => {
         ? bookingApprovedHtml(firstName, ct, slot_label?.trim() || undefined, class_price?.trim() || undefined, class_id?.trim() || undefined)
         : bookingDeclinedHtml(firstName, ct, admin_note?.trim() || undefined);
 
-      const sent = await sendEmail({ from: FROM_EMAIL, to: [toEmail], replyTo: CONTACT_EMAIL, subject, html });
+      const sent = await sendEmail({ kind: type, from: FROM_EMAIL, to: [toEmail], replyTo: CONTACT_EMAIL, subject, html });
       if (!sent.ok) {
         console.error("[send-notification-email] booking send error:", sent.err);
         return json({ ok: false, results: { email: `error:${sent.err}` } });
@@ -1414,7 +1422,7 @@ serve(async (req) => {
         portrait = submissionPhotoUrl(appRow?.selected_photo_url);
       }
       const sent = await sendEmail({
-        from: FROM_EMAIL, to: [authData.user.email], replyTo: CONTACT_EMAIL,
+        kind: type, from: FROM_EMAIL, to: [authData.user.email], replyTo: CONTACT_EMAIL,
         subject: shortlistSubject(firstName, project_name?.trim() || undefined, role_name?.trim() || undefined),
         html: applicationSelectedHtml(firstName, project_name?.trim() || undefined, role_name?.trim() || undefined, cd_name?.trim() || undefined, portrait, profile.membership_status !== "active"),
       });
@@ -1454,7 +1462,7 @@ serve(async (req) => {
         holdPortrait = submissionPhotoUrl(appRow?.selected_photo_url);
       }
       const sent = await sendEmail({
-        from: FROM_EMAIL, to: [authData.user.email], replyTo: CONTACT_EMAIL,
+        kind: type, from: FROM_EMAIL, to: [authData.user.email], replyTo: CONTACT_EMAIL,
         subject: holdSubject(firstName, project_name?.trim() || undefined),
         html: applicationHoldHtml(firstName, project_name?.trim() || undefined, role_name?.trim() || undefined, cd_name?.trim() || undefined, isFree, holdPortrait),
       });
@@ -1737,7 +1745,7 @@ serve(async (req) => {
             ? inboxMessageHtml(firstName, resolvedFromName, projectName)
             : classInvitationHtml(firstName, class_title?.trim() || "a class", instructor_name?.trim() || undefined);
 
-          const sent = await sendEmail({ from: FROM_EMAIL, to: [toEmail], replyTo: CONTACT_EMAIL, subject, html });
+          const sent = await sendEmail({ kind: type, from: FROM_EMAIL, to: [toEmail], replyTo: CONTACT_EMAIL, subject, html });
 
           if (!sent.ok) {
             console.error("[send-notification-email] send error:", sent.err);

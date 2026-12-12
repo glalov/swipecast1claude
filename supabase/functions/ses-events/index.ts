@@ -5,8 +5,10 @@
 //   Bounce (Permanent) and Complaint → public.email_unsubscribes (reason bounce /
 //     complaint) and any still-queued campaign rows are skipped, exactly as
 //     resend-webhook does. Transient bounces are ignored.
-//   Open, Click, Delivery → public.record_email_engagement(), which feeds the
+//   Open, Click → public.record_email_engagement(), which feeds the
 //     30-day activity tiers that decide who gets the premium upsell.
+//   Every event (Delivery, Open, Click, Bounce, Complaint, Reject, DeliveryDelay,
+//     Rendering Failure) → public.email_log_event() for the admin Emails page.
 //
 // Security: every SNS message is checked against Amazon's signature (the signing
 // certificate must come from sns.<region>.amazonaws.com) and must come from a topic
@@ -104,9 +106,43 @@ async function suppress(emails: string[], reason: "bounce" | "complaint") {
   console.log(`[ses-events] suppressed ${emails.length} (${reason}):`, emails.join(", "));
 }
 
+// Admin Emails log (public.email_log): every event moves that email's status/timeline.
+async function logStatus(evt: Any, type: string) {
+  const mail = evt?.mail ?? {};
+  const id = mail.messageId;
+  if (!id) return;
+  let status = "", at: string | null = null, detail: Any = null;
+  switch (type) {
+    case "Delivery": status = "delivered"; at = evt?.delivery?.timestamp; break;
+    case "Open": status = "opened"; at = evt?.open?.timestamp; detail = { ua: evt?.open?.userAgent ?? null }; break;
+    case "Click": status = "clicked"; at = evt?.click?.timestamp; detail = { link: evt?.click?.link ?? null }; break;
+    case "Bounce": {
+      const b = evt?.bounce ?? {};
+      at = b.timestamp;
+      detail = { type: b.bounceType ?? null, sub: b.bounceSubType ?? null, diag: b.bouncedRecipients?.[0]?.diagnosticCode ?? null };
+      status = b.bounceSubType === "OnAccountSuppressionList" || b.bounceSubType === "Suppressed" ? "suppressed"
+        : b.bounceType === "Permanent" ? "bounced" : "delivery_delayed";
+      break;
+    }
+    case "Complaint": status = "complained"; at = evt?.complaint?.timestamp; detail = { fb: evt?.complaint?.complaintFeedbackType ?? null }; break;
+    case "Reject": status = "rejected"; detail = { reason: evt?.reject?.reason ?? null }; break;
+    case "DeliveryDelay": status = "delivery_delayed"; at = evt?.deliveryDelay?.timestamp; detail = { why: evt?.deliveryDelay?.delayType ?? null }; break;
+    case "Rendering Failure": case "RenderingFailure": status = "failed"; detail = { error: evt?.failure?.errorMessage ?? null }; break;
+    default: return;
+  }
+  const h = mail.commonHeaders ?? {};
+  const { error } = await db().rpc("email_log_event", {
+    p_message_id: id, p_status: status, p_at: at || mail.timestamp || new Date().toISOString(),
+    p_detail: detail, p_to: Array.isArray(mail.destination) ? mail.destination[0] ?? null : null,
+    p_subject: h.subject ?? null, p_from: Array.isArray(h.from) ? h.from[0] ?? null : (mail.source ?? null),
+  });
+  if (error) console.error("[ses-events] email_log_event failed", id, type, error.message);
+}
+
 async function handleEvent(evt: Any): Promise<Record<string, unknown>> {
   const type = String(evt?.eventType ?? evt?.notificationType ?? "");
   const mail = evt?.mail ?? {};
+  try { await logStatus(evt, type); } catch (e) { console.error("[ses-events] log status error", e); }
 
   if (type === "Bounce") {
     const bt = String(evt?.bounce?.bounceType ?? "");
@@ -121,7 +157,8 @@ async function handleEvent(evt: Any): Promise<Record<string, unknown>> {
     return { reason: "complaint", suppressed: emails.length };
   }
 
-  const event = type === "Open" ? "opened" : type === "Click" ? "clicked" : type === "Delivery" ? "delivered" : "";
+  // Delivery only feeds the Emails log (above); the activity tiers use opens and clicks.
+  const event = type === "Open" ? "opened" : type === "Click" ? "clicked" : "";
   if (!event) return { ignored: type || "unknown" };
   const emails = (event === "delivered" ? (evt?.delivery?.recipients ?? mail.destination) : mail.destination) ?? [];
   const list = (Array.isArray(emails) ? emails : [emails]).map(lower).filter((e: string) => e.includes("@"));

@@ -17,6 +17,9 @@
 // (not needed when the castslate.com identity has a default configuration set) and
 // optional SES_MAX_RATE (sends per second, default 10).
 //
+// Every SES send (and every failed one) is also written to public.email_log for the
+// admin Emails page (see email-log.ts).
+//
 // Mapping: from, to, cc, bcc, reply_to/replyTo, subject, html, text, headers
 // (List-Unsubscribe etc.) and tags carry over. Anything else Resend-specific is
 // dropped. If SES credentials are missing the call goes to Resend unchanged, so a
@@ -30,6 +33,10 @@
 
 // deno-lint-ignore-file no-explicit-any
 import { AwsClient } from "https://esm.sh/aws4fetch@1.0.20";
+import { logEmails, tagObj, type LogRow } from "./email-log.ts";
+
+// Which function this is, for the admin Emails log: wrappers import "ses-shim.ts?fn=<name>".
+const FN = (() => { try { return new URL(import.meta.url).searchParams.get("fn"); } catch { return null; } })();
 
 const env = (k: string) => (Deno.env.get(k) ?? "").trim();
 const PROVIDER = env("EMAIL_PROVIDER").toLowerCase() || "resend";
@@ -164,15 +171,23 @@ if (PROVIDER === "ses" && !g.__csSesShim) {
       return reply(422, { statusCode: 422, name: "validation_error", message: "ses-shim: body is not JSON" });
     }
 
+    const logRow = (e: any, o: One): LogRow => ({
+      message_id: o.id, to: list(e?.to)[0] ?? "", from: String(e?.from ?? ""), subject: String(e?.subject ?? ""),
+      html: e?.html ? String(e.html) : undefined, text: e?.text ? String(e.text) : undefined,
+      tags: tagObj(e?.tags), error: o.ok ? null : o.message,
+    });
+
     if (isOne) {
       const o = await sendOne(payload);
       if (!o.ok) console.error("[ses-shim] send failed:", o.message);
+      await logEmails([logRow(payload, o)], FN, origFetch);
       return o.ok ? reply(200, { id: o.id }) : reply(o.status, errBody(o));
     }
 
     const items: any[] = Array.isArray(payload) ? payload : [];
     const results: One[] = [];
     for (const e of items) results.push(await sendOne(e));
+    await logEmails(items.map((e, i) => logRow(e, results[i])), FN, origFetch);
     const failed = results.filter((r) => !r.ok);
     if (failed.length) console.error(`[ses-shim] batch: ${failed.length}/${results.length} failed, first:`, failed[0].message);
     if (items.length && failed.length === items.length) return reply(failed[0].status, errBody(failed[0]));
