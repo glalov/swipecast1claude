@@ -6243,6 +6243,8 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-bc-cream .mm-bc-btn .ti,.mm-bc-cream .mm-bc-btn .cs-tri{color:#33826A;}
 .mm-bc-cream .agdc.mm-bc-card{box-shadow:0 28px 56px -18px rgba(26,26,46,.38),0 4px 12px -4px rgba(26,26,46,.12);}
 .mm-bc-cream .mm-bc-note{color:#847D74;}
+/* Owner pick B (2026-12-12): desktop card 20% bigger (420 -> 504px). Text column unchanged; the card grows right into the empty margin. Under 1200px it stays 420. */
+@media (min-width:1200px){.mm-bc-cream .mm-bc-cardcol{align-items:flex-start;}.mm-bc-cream .agdc.mm-bc-card{--agdcw:504px;max-width:none;}.mm-bc-cream .mm-bc-note{align-self:stretch;width:504px;}}
 /* Phones: the card is drawn at fixed type sizes, so squeezing its width below ~340px made it too
    short and pushed the profile link + QR out of the bottom. Keep its real proportions and scale
    the whole card down instead; the negative margin closes the gap the scale leaves below. */
