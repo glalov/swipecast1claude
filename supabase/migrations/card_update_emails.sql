@@ -1,0 +1,5 @@
+-- Applied 2026-12-12 via Supabase MCP (migration "card_update_emails").
+-- Log table for the card-update function, per-member opt-out, on/off switch,
+-- and run_card_update() which the hourly cron calls (does nothing while off).
+-- See supabase/functions/card-update/index.ts.
+-- (Full SQL lives in the Supabase migration history.)
