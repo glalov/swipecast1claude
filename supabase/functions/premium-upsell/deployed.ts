@@ -588,14 +588,43 @@ const mixHex = (a: string, b: string, w = 0.5) => {
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * w).toString(16).padStart(2, "0")).join("").toUpperCase();
 };
 
-function buildEmail(firstName: string, castings: any[], userId: string, slot: string, hero: Hero | null = null, askUrl: string | null = null): string {
+// Newest 3 PAID open castings with roles: used by the test send and by the
+// footer-subscriber send (subscribers have no profile to match against).
+async function latestPaidPreview(sb: any): Promise<any[]> {
+  const today=new Date().toISOString().slice(0,10), now=new Date().toISOString();
+  const{data:cs}=await sb.from("castings").select("id,title,type,location,union_status,pay,synopsis,slug,created_at,deadline").eq("status","open").eq("published",true).or(`deadline.is.null,deadline.gte.${today}`).or(`expires_at.is.null,expires_at.gte.${today}`).or(`go_live_at.is.null,go_live_at.lte.${now}`).order("created_at",{ascending:false}).limit(15);
+  const rb:Record<string,any[]>={};
+  if(cs?.length){
+    const{data:rs}=await sb.from("roles").select("id,casting_id,name,age_range,gender,pay,rate_amount,rate_unit").in("casting_id",cs.map((c:any)=>c.id));
+    (rs||[]).forEach((r:any)=>{(rb[r.casting_id]??=[]).push(r);});
+  }
+  return (cs||[]).map((c:any)=>({...c,posted_at:c.created_at,roles:rb[c.id]||[]})).filter(isPaidCasting).slice(0,3);
+}
+async function pickHero(sb: any, force = false): Promise<Hero | null> {
+  try{
+    const{data:hs}=await sb.from("site_settings").select("hero_rotation_enabled").eq("id",1).maybeSingle();
+    if(hs?.hero_rotation_enabled || force){ const{data:h}=await sb.rpc("get_next_email_hero"); if(h) return (Array.isArray(h) ? h[0] : h) as Hero; }
+  }catch(e){ console.error("[upsell] hero unavailable:", (e as Error).message); }
+  return null;
+}
+const SUB_FN = `${SUPABASE_URL}/functions/v1/newsletter-subscribe`;
+function subUtm(html: string): string {
+  return addUtm(html,"noon").replace(/utm_medium=upsell/g,"utm_medium=subscriber").replace(/utm_campaign=premium_upsell_morning/g,"utm_campaign=subscriber_castings");
+}
+function subSubject(count: number, hero: Hero | null): string {
+  return subjectFor("noon",count,hero);
+}
+
+function buildEmail(firstName: string, castings: any[], userId: string, slot: string, hero: Hero | null = null, askUrl: string | null = null, subUnsub: string | null = null): string {
   const p     = PALETTES[slot === "evening" ? "evening" : "noon"];
   const c     = CINE[slot === "evening" ? "evening" : "noon"];
   const count = castings.length;
   const unsub = `${UNSUB_BASE}?action=unsubscribe&uid=${userId}&slot=${slot}`;
   const still = hero?.image_url || p.fallbackStill;
 
-  const slotLabel = slot === "evening" ? "Evening castings" : "Morning castings";
+  // subUnsub set = the footer-subscriber version (no account yet): "Create my free
+  // account" instead of Premium, and the newsletter's own unsubscribe link.
+  const slotLabel = subUnsub ? "Casting calls" : (slot === "evening" ? "Evening castings" : "Morning castings");
   const kicker    = slot === "evening" ? "Before the day's out" : "Fresh for you today";
   const headline  = slot === "evening" ? "Still open tonight" : (count ? "The work is looking for you" : "New castings are waiting");
   const lede = count
@@ -615,6 +644,7 @@ function buildEmail(firstName: string, castings: any[], userId: string, slot: st
       <tr><td class="card-out" style="background:${m.bg};padding:34px 28px 0;"><table width="100%" align="center" cellpadding="0" cellspacing="0" role="presentation" style="max-width:760px;margin:0 auto;"><tr><td class="ch" style="padding:0 2px 12px;border-bottom:1px solid ${m.hair};font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:${m.link};text-align:left;">Open casting calls <span style="color:${m.credit};font-weight:600;">&nbsp;&middot;&nbsp; ${count} paid project${count === 1 ? "" : "s"}</span></td></tr></table></td></tr>` : "";
   const gold = slot === "evening" ? c.endCtaBg : c.accent;
   const pk = (t: string) => `<td class="pk" width="50%" style="width:50%;padding:7px 10px 7px 32px;text-indent:-22px;vertical-align:top;font-size:15px;line-height:1.45;color:${c.cream};text-align:left;"><span style="color:${gold};font-weight:800;padding-right:8px;">&#10003;</span>${t}</td>`;
+  const subPerks = [["A free profile with your headshot", "Castings matched to your type"], ["Apply in a couple of taps", "Get notified when you&rsquo;re shortlisted"]].map(([x, y]) => `<tr>${pk(x)}${pk(y)}</tr>`).join("");
   const perks = [0, 2, 4].map((i) => `<tr>${pk(PERKS[i])}${pk(PERKS[i + 1])}</tr>`).join("");
   const stats = DIR_STATS.map(([n, l]) => `<td class="stat" width="33%" style="width:33%;padding:6px 8px;text-align:center;vertical-align:top;"><div style="font-family:${SERIF};font-size:34px;font-weight:500;line-height:1;color:${gold};">${n}</div><div style="margin-top:8px;font-size:13px;line-height:1.4;color:${c.sub};">${l}</div></td>`).join("");
   const logo = (f: string, ratio: number, h: number, cls: string) => {
@@ -704,7 +734,17 @@ ${askUrl ? `
     <a href="${APP_URL}/browse-castings" style="display:inline-block;border:2px solid ${m.ink};color:${m.ink};text-decoration:none;padding:13px 36px;border-radius:${c.radius};font-size:14px;font-weight:800;">Browse all open castings</a>
   </td></tr>
 
-  <tr><td class="pad" style="background:${c.endGlow};background-color:${c.dark};padding:52px 40px 50px;text-align:center;">
+${subUnsub ? `  <tr><td class="pad" style="background:${c.endGlow};background-color:${c.dark};padding:52px 40px 50px;text-align:center;">
+    <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:14px;">Your next step</div>
+    <h2 class="hl2" style="margin:0 0 12px;font-family:${SERIF};font-size:36px;font-weight:500;color:${c.cream};line-height:1.15;">Make your free profile,<br/>and start applying.</h2>
+    <p style="margin:0 auto 26px;max-width:520px;font-size:15.5px;line-height:1.7;color:${c.sub};">Casting directors on CastSlate pick from actor profiles. Yours takes a few minutes, and it&rsquo;s free.</p>
+    <div style="margin:0 auto 18px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;margin:0 auto;">${subPerks}</table>
+    <div style="margin:24px auto 30px;width:40px;height:1px;background:${c.hair};font-size:0;line-height:0;">&nbsp;</div>
+    <a href="${APP_URL}/register-talent" style="display:inline-block;background:${c.endCtaBg};background:${c.endCta};color:${c.endCtaInk};text-decoration:none;padding:17px 50px;border-radius:${c.radius};font-size:16px;font-weight:800;letter-spacing:.3px;">Create my free account &rarr;</a>
+    <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:4px;color:${c.credit};">FREE &nbsp;&middot;&nbsp; TAKES A FEW MINUTES</div>
+  </td></tr>
+` : `  <tr><td class="pad" style="background:${c.endGlow};background-color:${c.dark};padding:52px 40px 50px;text-align:center;">
     <div style="font-size:11px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:${c.accent};margin-bottom:14px;">More roles. Unlimited&nbsp;submissions.</div>
     <h2 class="hl2" style="margin:0 0 12px;font-family:${SERIF};font-size:36px;font-weight:500;color:${c.cream};line-height:1.15;">Go Premium, and stop<br/>counting submissions.</h2>
     <p style="margin:0 auto 26px;max-width:520px;font-size:15.5px;line-height:1.7;color:${c.sub};">Free accounts get one submission, total. Premium members applied to every casting above the day it posted.</p>
@@ -718,13 +758,14 @@ ${askUrl ? `
     <a href="${APP_URL}/membership" style="display:inline-block;background:${c.endCtaBg};background:${c.endCta};color:${c.endCtaInk};text-decoration:none;padding:17px 50px;border-radius:${c.radius};font-size:16px;font-weight:800;letter-spacing:.3px;">Unlock Premium &rarr;</a>
     <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:4px;color:${c.credit};">$129 A YEAR &nbsp;&middot;&nbsp; $17.99 A MONTH</div>
   </td></tr>
-
+`}
   <tr><td class="pad" style="background:${c.foot};padding:34px 40px;text-align:center;">
     <img src="${APP_URL}/email/castslate-logo.png" width="38" height="38" alt="CastSlate" style="display:block;margin:0 auto 14px;width:38px;height:38px;border-radius:9px;border:0;"/>
     <div style="font-size:15px;font-weight:800;letter-spacing:5px;color:${c.cream};">CASTSLATE</div>
     <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:${c.credit};margin-top:8px;">Get seen. Get cast.</div>
-    <div style="margin-top:18px;font-size:12px;line-height:1.8;color:${c.credit};">You're receiving this because you signed up for CastSlate casting recommendations.<br/>
-      <a href="${APP_URL}/account-settings" style="color:${c.accent};">Choose what you receive</a> &nbsp;&middot;&nbsp; <a href="${unsub}" style="color:${c.accent};">Unsubscribe</a></div>
+    <div style="margin-top:18px;font-size:12px;line-height:1.8;color:${c.credit};">${subUnsub ? `You're receiving this because you subscribed to casting calls at castslate.com.<br/>
+      <a href="${subUnsub}" style="color:${c.accent};">Unsubscribe</a>` : `You're receiving this because you signed up for CastSlate casting recommendations.<br/>
+      <a href="${APP_URL}/account-settings" style="color:${c.accent};">Choose what you receive</a> &nbsp;&middot;&nbsp; <a href="${unsub}" style="color:${c.accent};">Unsubscribe</a>`}</div>
     <div style="margin-top:14px;font-size:11.5px;color:${c.credit};">&copy; ${new Date().getFullYear()} CastSlate &middot; <a href="mailto:team@castslate.com" style="color:${c.credit};text-decoration:none;">team@castslate.com</a></div>
   </td></tr>
 
@@ -830,6 +871,40 @@ serve(async (req) => {
       const r=await sendEmail({from:FROM_EMAIL,to:[to_email],replyTo:CONTACT_EMAIL,subject:subjectFor(slot,preview.length,thero),html});
       if(!r.ok) return res({error:r.err},500);
       return res({ok:true,test:true,slot,to:to_email,provider_id:r.id});
+    }
+
+    // ── FOOTER SUBSCRIBERS (no account): Mon/Wed/Fri. Same email, free-account
+    //    block instead of Premium, newsletter unsubscribe. Owner-approved 2026-12-12.
+    if(action==="subscriber_test"){
+      if(!to_email) return res({error:"to_email required"},400);
+      const pv=await latestPaidPreview(sb); const hero=await pickHero(sb,!!body.force_hero);
+      const html=subUtm(buildEmail("",pv,"sub","noon",hero,null,`${SUB_FN}?a=unsub&t=test`));
+      const r=await sendEmail({from:FROM_EMAIL,to:[to_email],replyTo:CONTACT_EMAIL,subject:"[TEST] "+subSubject(pv.length,hero),html,tags:[{name:"campaign",value:"subscriber_castings"}]});
+      if(!r.ok) return res({error:r.err},500);
+      return res({ok:true,test:true,to:to_email,provider_id:r.id});
+    }
+    if(action==="subscribers"){
+      const{data:scfg}=await sb.from("site_settings").select("subscriber_castings_enabled").eq("id",1).maybeSingle();
+      if(scfg && scfg.subscriber_castings_enabled===false) return res({ok:false,message:"Disabled",sent:0});
+      const{data:list,error:le}=await sb.rpc("subscriber_castings_recipients");
+      if(le) return res({error:le.message},500);
+      if(!list?.length) return res({ok:true,eligible:0,sent:0});
+      const pv=await latestPaidPreview(sb);
+      if(!pv.length) return res({ok:true,eligible:list.length,sent:0,message:"No paid castings open"});
+      const hero=await pickHero(sb);
+      const ref=new Date().toISOString().slice(0,10);
+      const claimed=await claimSends(sb,"subscriber_castings",list.map((x:any)=>x.email),"40 hours",ref);
+      const todo=(list as any[]).filter((x)=>!claimed||claimed.has(x.email));
+      const subject=subSubject(pv.length,hero);
+      let sent=0, failed=0;
+      for(let i=0;i<todo.length;i+=100){
+        const group=todo.slice(i,i+100);
+        const results=await sendBatch(group.map((x:any)=>{const u=`${SUB_FN}?a=unsub&t=${x.token}`;return {from:FROM_EMAIL,to:[x.email],replyTo:CONTACT_EMAIL,subject,html:subUtm(buildEmail("",pv,"sub","noon",hero,null,u)),headers:{"List-Unsubscribe":`<${u}>`,"List-Unsubscribe-Post":"List-Unsubscribe=One-Click"},tags:[{name:"campaign",value:"subscriber_castings"}]};}));
+        results.forEach((r,j)=>{ if(r.ok) sent++; else { failed++; console.error("[subscribers] send failed",group[j].email,r.err); } });
+        const bad=group.filter((_:any,j:number)=>!results[j].ok).map((x:any)=>x.email);
+        if(bad.length) await releaseSends(sb,"subscriber_castings",bad,ref);
+      }
+      return res({ok:true,eligible:list.length,sent,failed,skipped_already:list.length-todo.length});
     }
 
     if(action!=="run") return res({error:"Unknown action"},400);

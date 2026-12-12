@@ -1,0 +1,4 @@
+-- Applied 2026-12-12 via MCP (migration subscriber_castings_email).
+-- site_settings.subscriber_castings_enabled, subscriber_castings_recipients(),
+-- run_subscriber_castings() (posts action "subscribers" to premium-upsell),
+-- cron job subscriber-castings-mwf (0 17 * * 1,3,5 = 12 PM ET Mon/Wed/Fri).
