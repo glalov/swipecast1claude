@@ -2908,6 +2908,9 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .bjx-dek{font-size:20px;color:var(--t2);line-height:1.5;margin:0 0 22px;}
 .bjx-by{font-size:13.5px;color:var(--t3);padding:16px 0;border-top:1px solid #E6E1D6;border-bottom:1px solid #E6E1D6;margin-bottom:34px;}
 .bjx-by b{color:#1A1A2E;font-weight:600;}
+.bjx-sig{margin-top:30px;padding-top:16px;border-top:1px solid #E6E1D6;font-size:13.5px;font-style:italic;color:var(--t3);}
+.bjx-sig-n{font-style:normal;color:#1A1A2E;font-weight:600;font-size:16px;margin-bottom:6px;}
+.bjx-sig a{color:#33826A;text-decoration:underline;text-underline-offset:3px;}
 .bjx-body p{font-size:18px;line-height:1.8;color:var(--t2);margin:0 0 24px;}
 .bjx-body p:first-child::first-letter{font:500 64px/0.9 Fraunces,Georgia,serif;float:left;margin:6px 10px 0 0;color:#1A1A2E;}
 @media (min-width:901px) and (max-width:1100px){.bjx-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
@@ -13306,8 +13309,9 @@ function BlogPage({onNavigate}){
       <span className="bjx-lbl" style={{color:TONE[p.category]||"#33826A"}}>{p.category}</span>
       <h1>{p.title}</h1>
       <p className="bjx-dek">{p.excerpt}</p>
-      <div className="bjx-by"><b>CastSlate Journal</b>{dateOf(p)?" · "+dateOf(p):""} · {p.read_time} read</div>
+      <div className="bjx-by">By <b>The Reader</b>{dateOf(p)?" · "+dateOf(p):""} · {p.read_time} read</div>
       <div className="bjx-body">{String(p.body||p.excerpt).split("\n\n").map((t,i)=><p key={i}>{t}</p>)}</div>
+      <div className="bjx-sig"><div className="bjx-sig-n">— The Reader</div><div>Have a question for a future column? Write to <a href="mailto:team@castslate.com">team@castslate.com</a></div></div>
     </article>
     <div className="page-foot-gap" aria-hidden="true"/>
     <Footer onNavigate={onNavigate}/></div>);
