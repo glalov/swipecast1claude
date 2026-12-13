@@ -15250,7 +15250,17 @@ function PricingSocialProof({onViewCasting,part}){
   );
 }
 
+// Demo 2026-12-13: ?cards=eq = three equal-height cards, Premium wider with features in two columns.
+const PRC_EQ=typeof location!=="undefined"&&/[?&]cards=eq/.test(location.search);
 const PRC2_CSS=`
+@media(min-width:901px){.prc2 .prc-grid.prc-hug.prc-eq{max-width:1200px;grid-template-columns:1fr 1.7fr 1fr;align-items:stretch;}
+.prc2 .prc-grid.prc-eq>.prc-card:not(.prc-prem){min-height:0;}
+.prc2 .prc-eq .prc-2c{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;}
+.prc2 .prc-eq .prc-2c .prc-grp{margin-top:0;}
+.prc2 .prc-eq .prc-eqdir{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);}
+.prc2 .prc-eq .prc-eqdir .prc-grp{margin-top:0;}
+.prc2 .prc-eq .prc-btn{margin-top:auto;}
+.prc2 .prc-eq .prc-feats{margin-bottom:26px;}}
 .prc2{--prc-navy:#1A1A2E;--prc-line:#E6DFD2;--prc-gold:#E8C27E;--prc-sage:#33826A;}
 .prc2 .prc-in{animation:prc-up .5s ease-out both;}
 @keyframes prc-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
@@ -15625,7 +15635,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
         </div>
       </div></div>}
 
-      <div className="prc-grid prc-hug prc-in" style={{animationDelay:".08s"}}>
+      <div className={"prc-grid prc-hug prc-in"+(PRC_EQ?" prc-eq":"")} style={{animationDelay:".08s"}}>
         {/* Actor Free */}
         <div className="prc-card">
           <div className="prc-kicker">{t('pricing.actorFree')}</div>
@@ -15656,7 +15666,10 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           </div>
           <div className="prc-rule"/>
           <div className="prc-feats">
-            {premGroups.map(([g,items])=><React.Fragment key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</React.Fragment>)}
+            {PRC_EQ
+              ?<><div className="prc-2c">{premGroups.slice(0,2).map(([g,items])=><div key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</div>)}</div>
+                 {premGroups.slice(2).map(([g,items])=><div key={g} className="prc-eqdir"><div className="prc-grp">{g}</div><div className="prc-2c">{items.map(f=>feat(f))}</div></div>)}</>
+              :premGroups.map(([g,items])=><React.Fragment key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</React.Fragment>)}
           </div>
           {isPremium
             ?<button className="btn-teal prc-btn" onClick={()=>onNavigate("membership")}>{L("Manage Plan","Administrar plan")} <Tri/></button>
