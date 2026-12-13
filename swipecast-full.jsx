@@ -13287,9 +13287,48 @@ function BlogShare({post}){
     ["WhatsApp","brand-whatsapp","https://wa.me/?text="+t+"%20"+u],
     ["Email","mail-filled","mailto:?subject="+t+"&body="+t+"%0A%0A"+u],
   ];
+  // Phones/tablets reuse the casting page's handling (2026-09-28 lessons): new tabs can be
+  // refused there, so networks open in THIS tab (Back returns, the app takes over when
+  // installed); the Facebook app ignores sharer links, so Facebook gets the same preview
+  // sheet + the phone's own share menu, URL only (iOS dropped the link when text came along).
+  const [fbOpen,setFbOpen]=useState(false);
+  useEffect(()=>{if(!fbOpen)return;document.body.classList.add("fbsp-open");return()=>document.body.classList.remove("fbsp-open");},[fbOpen]);
+  const go=(e,n,h)=>{
+    if(n==="Email")return;
+    const touch=window.matchMedia&&window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    if(!touch)return; // desktop: the normal new-tab link already works
+    e.preventDefault();
+    if(n==="Facebook"&&navigator.share){setFbOpen(true);return;}
+    window.location.assign(h);
+  };
+  const card="/api/blog-card?slug="+encodeURIComponent(post.slug||"");
   return(<nav className="bjx-share" aria-label="Share this story">
-    {nets.map(([n,ic,h])=><a key={n} href={h} target={n==="Email"?undefined:"_blank"} rel="noopener noreferrer" title={"Share on "+n} aria-label={"Share on "+n}><Ico n={ic} s={24}/></a>)}
+    {nets.map(([n,ic,h])=><a key={n} href={h} target={n==="Email"?undefined:"_blank"} rel="noopener noreferrer" title={"Share on "+n} aria-label={"Share on "+n} onClick={e=>go(e,n,h)}><Ico n={ic} s={24}/></a>)}
     <button type="button" title="Print" aria-label="Print this story" onClick={()=>{try{window.print();}catch(e){}}}><Ico n="printer" s={24}/></button>
+    {fbOpen&&<BodyPortal>
+      <div className="fbsp-dim" onClick={()=>setFbOpen(false)}/>
+      <div className="fbsp" role="dialog" aria-modal="true" aria-label="Share on Facebook">
+        <div className="fbsp-grab"/>
+        <div className="fbsp-top">
+          <span className="fbsp-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3V22.5H14V12.5h3.3l.4-4z"/></svg></span>
+          <h3>Share on Facebook</h3>
+        </div>
+        <p className="fbsp-sub">This is how your post will look. The story card is attached automatically.</p>
+        <div className="fbsp-post">
+          <div className="fbsp-img" style={{backgroundImage:`url("${card}")`}} role="img" aria-label={(post.title||"")+" share card"}/>
+          <div className="fbsp-meta">
+            <div className="fbsp-dom">castslate.com</div>
+            <div className="fbsp-t">{post.title} | CastSlate Blog</div>
+          </div>
+        </div>
+        <div className="fbsp-note"><Ico n="info-circle" s={14}/><span>Facebook's post screen may show just a "castslate.com" box while you write. The card above still appears once you post.</span></div>
+        <button className="fbsp-go" onClick={()=>{try{navigator.share({url}).catch(()=>{});}catch(_){}setFbOpen(false);}}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3V22.5H14V12.5h3.3l.4-4z"/></svg>
+          Continue to Facebook
+        </button>
+        <button className="fbsp-cancel" onClick={()=>setFbOpen(false)}>Cancel</button>
+      </div>
+    </BodyPortal>}
   </nav>);
 }
 function BlogPage({onNavigate}){
