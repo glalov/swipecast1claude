@@ -52701,7 +52701,7 @@ const ACG = (()=>{
       const lab=stripArticle(String(r._slot||r.name||"")).replace(/\s*\((re-?creations?|reenactments?|recreations?)\)/ig,"").trim();
       const rest=v3Sentences(r.description).slice(1).join(" ");
       r.name=`${reenact?"Reenactment":"Participant"}: ${titleCase(lab)}`;
-      r.description=`${reenact?pick([`In scripted reenactments, this is the ${lab}.`,`A reenactment role: the ${lab}, in short scripted scenes.`]):pick([`A real ${lab}, not an actor playing one.`,`Cast from real people: the ${lab}.`])} ${rest}`.trim();
+      r.description=(reenact&&/reenactment role|re-?created scenes|scripted scenes/i.test(rest))?rest:`${reenact?pick([`In scripted reenactments, this is the ${lab}.`,`A reenactment role: the ${lab}, in short scripted scenes.`]):pick([`A real ${lab}, not an actor playing one.`,`Cast from real people: the ${lab}.`])} ${rest}`.trim();
       r._group=true;r._job=true;r._docRole=true;
     });
     return reenact;
@@ -54727,6 +54727,52 @@ const ACG = (()=>{
   }
   // Runs once a draft has passed every check: how the place is written, and
   // the one titled surname a cast may carry.
+
+  // ── Round 43 (2026-12-12): documentary sanity. A reenactment of a named
+  // community gets matching ethnicity; no "Campaign" titles outside ads; no
+  // "Real people wanted" when only actors are cast; first look matches the
+  // submission steps.
+  const R43_CULT=[[/\b(Korean)\b/i,"Asian","Korean"],[/\b(Chinese|Cantonese)\b/i,"Asian","Mandarin or Cantonese"],[/\b(Japanese)\b/i,"Asian","Japanese"],[/\b(Vietnamese)\b/i,"Asian","Vietnamese"],[/\b(Filipino)\b/i,"Asian","Tagalog"],
+    [/\b(Indian|Pakistani|Bangladeshi|Punjabi|Sikh)\b/i,"South Asian",""],[/\b(Dominican|Mexican|Puerto Rican|Cuban|Colombian|Salvadoran|Ecuadorian)\b/i,"Hispanic / Latino","Spanish"],
+    [/\b(Haitian)\b/i,"Black / African descent","Haitian Creole"],[/\b(Jamaican|Nigerian|Ghanaian|Senegalese|Trinidadian)\b/i,"Black / African descent",""],
+    [/\b(Lebanese|Syrian|Egyptian|Moroccan|Yemeni)\b/i,"Middle Eastern / North African","Arabic"],[/\b(Italian)\b/i,"White / European descent","Italian"],[/\b(Polish)\b/i,"White / European descent","Polish"],[/\b(Greek)\b/i,"White / European descent","Greek"],[/\b(Irish|Ukrainian|Russian)\b/i,"White / European descent",""]];
+  function r43Doc(item,h,res){
+    const type=String(item.type||"");
+    const roles=(item._roles||[]).filter(Boolean);
+    const blob=`${item.title||""} ${item.tagline||""} ${item.synopsis||""}`;
+    const AD=/^(Commercial|Spec Commercial|Branded Content|Social Media Ad|Influencer \/ UGC Content|Ad Campaign|Print Campaign|Promo Video|Product Demo|Public Service Announcement)$/;
+    // Title: "Campaign" only for advertising.
+    if(!AD.test(type)&&/\bCampaign\b/.test(String(item.title||""))){
+      const noun={"Documentary":"Documentary","Reality / Docu-Series":"Docu-Series","Corporate Video":"Company Video","Live Event":"Event","Hosting / Presenter":"Hosted Series","Modeling":"Shoot","Photo Shoot":"Shoot"}[type]||"Project";
+      const m=String(item.title).match(/^Campaign,\s*(.+)$/);
+      item.title=m?`${m[1]} ${noun}`:String(item.title).replace(/\bCampaign\b/,noun);
+    }
+    if(!/^(Documentary|Reality \/ Docu-Series)$/.test(type))return;
+    const reen=roles.filter(r=>/^Reenactment\b/i.test(r.name||"")||/reenact/i.test(r.description||""));
+    // Logline: actors only, so never "real people wanted".
+    if(reen.length){
+      item.synopsis=String(item.synopsis||"").replace(/^((Seeking|Now casting|Casting) reenactment roles for|Reenactment roles wanted for)\s+/i,"Casting actors for the reenacted scenes in ");
+      const tg=String(item.tagline||""),s1=v3Sentences(item.synopsis)[0]||"";
+      if(/Real people wanted|Be the face of|Natural on camera|fresh faces|Easygoing, friendly|friendly crew|reenactment roles/i.test(tg)||tg.trim()===s1.trim()){
+        const m=String(item.synopsis).match(/\babout (.+?)(?:\.(?:\s|$)|$)/);
+        if(m&&m[1].length>12)item.tagline=`A ${/feature/i.test(item.synopsis)?"feature documentary":"documentary"} about ${m[1].replace(/[.]+$/,"")}.`;
+      }
+    }
+    // Ethnicity for reenacted people from a named community.
+    const hit=R43_CULT.find(c=>c[0].test(blob));
+    if(hit)reen.forEach(r=>{
+      if(/background/i.test(r.role_type||""))return;
+      if(!r.ethnicity||/any|all/i.test(r.ethnicity))r.ethnicity=hit[1];
+      if(hit[2]&&!/speak/i.test(r.description||""))r.description=`${String(r.description||"").trim()} Speaking some ${hit[2]} is a plus.`.trim();
+    });
+    // Short reenactment parts: a photo is enough, no reel.
+    reen.forEach(r=>{if(Array.isArray(r.required_media)&&!/Lead/i.test(r.role_type||""))r.required_media=r.required_media.filter(x=>x!=="reel");});
+  }
+  function r43FirstLook(item){
+    const sub=String(item.submission_requirements||"");
+    if(!/self-?tapes?/i.test(sub))return;
+    (item._roles||[]).forEach(r=>{if(r&&r.prescreen==="call")r.prescreen="selftape";});
+  }
   function r21Final(item,h,res){
     const roles=item._roles||[];
     const esc=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
@@ -54759,6 +54805,7 @@ const ACG = (()=>{
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
     try{r42Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r42 '+e);}
+    try{r43Doc(item,h,res);r43FirstLook(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r43 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
