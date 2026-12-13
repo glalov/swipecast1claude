@@ -389,11 +389,11 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"/></noscript>
   <!-- Structured Data: WebSite -->
   <script type="application/ld+json">
-  {{"@context":"https://schema.org","@type":"WebSite","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/"}}
+  {{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.castslate.com/#website","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/","inLanguage":"en-US","publisher":{{"@id":"https://www.castslate.com/#organization"}}}}
   </script>
   <!-- Structured Data: Organization -->
   <script type="application/ld+json">
-  {{"@context":"https://schema.org","@type":"Organization","name":"CastSlate","url":"https://www.castslate.com","logo":"https://www.castslate.com/logo-512.png","sameAs":["https://www.facebook.com/people/CastSlate/61590920810941/","https://www.crunchbase.com/organization/castslate"]}}
+  {{"@context":"https://schema.org","@type":"Organization","@id":"https://www.castslate.com/#organization","name":"CastSlate","alternateName":"Cast Slate","url":"https://www.castslate.com","logo":{{"@type":"ImageObject","url":"https://www.castslate.com/logo-512.png","width":512,"height":512}},"description":"CastSlate is a casting platform where actors, models and performers find auditions and apply to roles, and filmmakers post castings for free and review submissions one profile at a time. Focused on New York and Los Angeles.","email":"team@castslate.com","contactPoint":{{"@type":"ContactPoint","contactType":"customer support","email":"team@castslate.com","url":"https://www.castslate.com/contact","availableLanguage":"English"}},"areaServed":[{{"@type":"City","name":"New York"}},{{"@type":"City","name":"Los Angeles"}},{{"@type":"Country","name":"United States"}}],"knowsAbout":["Casting calls","Auditions","Acting","Film casting","Talent submissions"],"sameAs":["https://www.facebook.com/people/CastSlate/61590920810941/","https://www.crunchbase.com/organization/castslate"]}}
   </script>
   <!-- Structured Data: WebApplication -->
   <script type="application/ld+json">
