@@ -7207,8 +7207,13 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
 .prc2 .prc-eq .prc-eqdir .prc-grp{margin-top:0;}
 .prc2 .prc-eq .prc-btn{margin-top:auto;}
 .prc2 .prc-eq .prc-feats{margin-bottom:26px;}
-.prc2 .prc-grid.prc-hug.prc-eq{grid-template-columns:1fr 2.1fr 1fr;padding:0;gap:16px;max-width:none;width:min(1360px,calc(100vw - 48px));margin-left:calc(50% - min(680px,50vw - 24px));}
-.prc2 .prc-eq>.prc-card:not(.prc-prem){padding:30px 26px;}
+.prc2 .prc-grid.prc-hug.prc-eq{grid-template-columns:1fr 2.05fr 1fr;padding:0;gap:14px;max-width:none;width:min(1164px,calc(100vw - 48px));margin-left:calc(50% - min(582px,50vw - 24px));}
+.prc2 .prc-eq>.prc-card:not(.prc-prem){padding:30px 22px;}
+.prc2 .prc-eq .prc-prem{padding:34px 28px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-feats{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:6px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f{font-size:15px;padding:0;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f small{font-size:13px;margin-top:3px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-fine{margin-top:6px;}
 .prc2 .prc-eq .prc-f small{overflow-wrap:anywhere;}
 .prc2 .prc-eq .prc-prem .prc-btn{margin-top:auto;}
 .prc2 .prc-eq .prc-dirs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.14);border-radius:12px;margin-top:6px;}
