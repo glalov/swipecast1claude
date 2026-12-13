@@ -2908,6 +2908,13 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .bjx-dek{font-size:20px;color:var(--t2);line-height:1.5;margin:0 0 22px;}
 .bjx-by{font-size:13.5px;color:var(--t3);padding:16px 0;border-top:1px solid #E6E1D6;border-bottom:1px solid #E6E1D6;margin-bottom:34px;}
 .bjx-by b{color:#1A1A2E;font-weight:600;}
+.bjx-main{position:relative;}
+.bjx-share{display:flex;flex-wrap:wrap;gap:6px;margin:-14px 0 28px;}
+.bjx-share a,.bjx-share button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#1A1A2E;background:none;border:0;padding:0;cursor:pointer;transition:color .15s,background .15s;}
+.bjx-share a:hover,.bjx-share button:hover{color:#33826A;background:#ECE7DC;}
+@media(min-width:1101px){.bjx-share{float:left;position:sticky;top:110px;flex-direction:column;flex-wrap:nowrap;gap:10px;width:40px;margin:2px 0 0 -84px;}}
+@media(max-width:600px){.bjx-share{flex-wrap:nowrap;justify-content:space-between;gap:0;}.bjx-share button{display:none;}}
+@media print{.bjx-share,.bjx-back{display:none!important;}}
 .bjx-sig{margin-top:30px;padding-top:16px;border-top:1px solid #E6E1D6;font-size:13.5px;font-style:italic;color:var(--t3);}
 .bjx-sig-n{font-style:normal;color:#1A1A2E;font-weight:600;font-size:16px;margin-bottom:6px;}
 .bjx-sig a{color:#33826A;text-decoration:underline;text-underline-offset:3px;}
@@ -13264,6 +13271,27 @@ const BLOG_CONTENT={
   24:"The conventional wisdom in indie production is that you can either pay for a name or settle for whoever shows up. The reality is more interesting: serious working actors are surprisingly available to small productions — but only when the project is positioned correctly.\n\nWhat working actors look for in a small production. A specific role they cannot find on bigger projects. A director with a clear voice and a body of work they can review. A shoot schedule that respects their other commitments. A clean deal memo and reliable communication. Production photos and a real-name credit they can put on their reel.\n\nWhat keeps working actors away from small productions. Vague breakdowns. Directors with no online presence. Open-ended shoot dates ('we're aiming for some weekend in May'). Pay that's well below scale with no creative justification. Long auditions for projects with no script attached.\n\nHow to package a small production so working talent will engage. Send a tight breakdown with the role, the dramatic function, two reference performances, and the estimated total time commitment. Include a one-paragraph project description (the genre, the tone, the why). Provide the director's prior work, even if it's a short film and a music video. State the actual shoot dates and the actual pay. Mention any festival or distribution intent honestly — 'aiming for the festival circuit' is fine; promising 'wide theatrical release' from a $50,000 production is not.\n\nThe channels that work. Direct outreach through the platform inbox to actors whose recent work you've seen and admired. Acting class teachers (always the most underused channel for indies). Indie production message boards that real actors actually read.\n\nThe principle: serious actors will show up for serious work, regardless of budget, when the work is presented seriously. The budget is rarely the obstacle. The framing usually is."
 };
 
+// Blog share icons (owner 2026-12-13, Variety-style): a sticky column left of the story on
+// wide screens, a row under the byline on phones/tablets. Each opens the platform's own share
+// page in a new tab; Email opens the mail app; Print prints the story.
+function BlogShare({post}){
+  const url="https://www.castslate.com/blog/"+(post.slug||"");
+  const u=encodeURIComponent(url),t=encodeURIComponent(post.title||"");
+  const nets=[
+    ["Facebook","brand-facebook-filled","https://www.facebook.com/sharer/sharer.php?u="+u],
+    ["X","brand-x","https://x.com/intent/post?url="+u+"&text="+t],
+    ["Pinterest","brand-pinterest","https://pinterest.com/pin/create/button/?url="+u+"&description="+t],
+    ["Tumblr","brand-tumblr","https://www.tumblr.com/widgets/share/tool?canonicalUrl="+u+"&title="+t],
+    ["Reddit","brand-reddit","https://www.reddit.com/submit?url="+u+"&title="+t],
+    ["LinkedIn","brand-linkedin","https://www.linkedin.com/sharing/share-offsite/?url="+u],
+    ["WhatsApp","brand-whatsapp","https://wa.me/?text="+t+"%20"+u],
+    ["Email","mail-filled","mailto:?subject="+t+"&body="+t+"%0A%0A"+u],
+  ];
+  return(<nav className="bjx-share" aria-label="Share this story">
+    {nets.map(([n,ic,h])=><a key={n} href={h} target={n==="Email"?undefined:"_blank"} rel="noopener noreferrer" title={"Share on "+n} aria-label={"Share on "+n}><Ico n={ic} s={24}/></a>)}
+    <button type="button" title="Print" aria-label="Print this story" onClick={()=>{try{window.print();}catch(e){}}}><Ico n="printer" s={24}/></button>
+  </nav>);
+}
 function BlogPage({onNavigate}){
   // Redesign 2026-12-07 (owner-approved demo): featured story, topic tabs, 3-col card grid,
   // no visible dates (evergreen guides; avoids showing gaps). Posts come from blog_posts
@@ -13310,7 +13338,7 @@ function BlogPage({onNavigate}){
       <h1>{p.title}</h1>
       <p className="bjx-dek">{p.excerpt}</p>
       <div className="bjx-by">By <b>The Reader</b>{dateOf(p)?" · "+dateOf(p):""} · {p.read_time} read</div>
-      <div className="bjx-body">{String(p.body||p.excerpt).split("\n\n").map((t,i)=><p key={i}>{t}</p>)}</div>
+      <div className="bjx-main">{p.slug&&<BlogShare post={p}/>}<div className="bjx-body">{String(p.body||p.excerpt).split("\n\n").map((t,i)=><p key={i}>{t}</p>)}</div></div>
       <div className="bjx-sig"><div className="bjx-sig-n">— The Reader</div><div>Have a question for a future column? Write to <a href="mailto:team@castslate.com">team@castslate.com</a></div></div>
     </article>
     <div className="page-foot-gap" aria-hidden="true"/>
