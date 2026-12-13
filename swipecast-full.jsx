@@ -15250,8 +15250,9 @@ function PricingSocialProof({onViewCasting,part}){
   );
 }
 
-// Demo 2026-12-13: ?cards=eq = three equal-height cards, Premium wider with features in two columns.
-const PRC_EQ=typeof location!=="undefined"&&/[?&]cards=eq/.test(location.search);
+// LIVE 2026-12-13 (owner approved): three equal-height cards, Premium wider with features in two columns,
+// directories as a number strip. ?cards=old shows the previous centred layout for comparison.
+const PRC_EQ=!(typeof location!=="undefined"&&/[?&]cards=old/.test(location.search));
 const PRC2_CSS=`
 @media(min-width:901px){.prc2 .prc-grid.prc-hug.prc-eq{max-width:1200px;grid-template-columns:1fr 1.7fr 1fr;align-items:stretch;}
 .prc2 .prc-grid.prc-eq>.prc-card:not(.prc-prem){min-height:0;}
