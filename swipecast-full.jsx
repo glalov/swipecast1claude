@@ -15261,7 +15261,9 @@ const PRC2_CSS=`
 .prc2 .prc-eq .prc-eqdir .prc-grp{margin-top:0;}
 .prc2 .prc-eq .prc-btn{margin-top:auto;}
 .prc2 .prc-eq .prc-feats{margin-bottom:26px;}
-.prc2 .prc-grid.prc-hug.prc-eq{grid-template-columns:1fr 2.1fr 1fr;padding:0 8px;gap:16px;}
+.prc2 .prc-grid.prc-hug.prc-eq{grid-template-columns:1fr 2.6fr 1fr;padding:0 8px;gap:16px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem){padding:30px 24px;}
+.prc2 .prc-eq .prc-prem .prc-btn{margin-top:auto;}
 .prc2 .prc-eq .prc-dirs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.14);border-radius:12px;margin-top:6px;}
 .prc2 .prc-eq .prc-dirs>div{padding:12px 10px;text-align:center;}
 .prc2 .prc-eq .prc-dirs>div+div{border-left:1px solid rgba(255,255,255,.14);}
