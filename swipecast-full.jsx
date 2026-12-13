@@ -15265,8 +15265,9 @@ const PRC2_CSS=`
 .prc2 .prc-eq>.prc-card:not(.prc-prem){padding:30px 22px;}
 .prc2 .prc-eq .prc-prem{padding:34px 28px;}
 .prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-feats{display:flex;flex-direction:column;justify-content:space-between;padding-bottom:6px;}
-.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f{font-size:15px;padding:0;}
-.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f small{font-size:13px;margin-top:3px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f{font-size:15.5px;line-height:1.5;padding:0;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f small{font-size:13.5px;margin-top:4px;}
+.prc2 .prc-eq .prc-prem .prc-f{padding:10px 0;}
 .prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-fine{margin-top:6px;}
 .prc2 .prc-eq .prc-f small{overflow-wrap:anywhere;}
 .prc2 .prc-eq .prc-prem .prc-btn{margin-top:auto;}
@@ -15612,7 +15613,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 
   const premGroups=L([
     ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"],["Your own actor website","8 page designs, on a domain you own"]]],
-    ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in "+evw.en+", New York & LA":"New York & LA"]]],
+    ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in "+evw.en+", New York\u00a0&\u00a0LA":"New York & LA"]]],
     ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
   ],[
     ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"],["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo"]]],
@@ -15662,7 +15663,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           <div className="prc-note">{L("Free account","Cuenta gratis")}</div>
           <div className="prc-rule"/>
           <div className="prc-feats">
-            {L([['1 headshot','Your main casting photo'],['First submission free','Apply to any one role'],['Basic actor profile','Stats, skills & credits'],['Browse all castings','Every open role, updated live'],['Industry events','1 a month per city, New York & LA'],['Your own profile page','castslate.com/talent/yourname']],[['1 headshot','Tu foto principal de casting'],['Primera postulación gratis','Postúlate a un papel'],['Perfil de actor básico','Datos, habilidades y créditos'],['Acceso a todos los castings','Cada papel abierto, al día'],['Eventos de la industria','1 al mes por ciudad, Nueva York y LA'],['Tu propia página de perfil','castslate.com/talent/tunombre']]).map(f=>feat(f))}
+            {L([['1 headshot','Your main casting photo'],['First submission free','Apply to any one role'],['Basic actor profile','Stats, skills & credits'],['Browse all castings','Every open role, updated live'],['Industry events','1 a month per city, New York\u00a0&\u00a0LA'],['Your own profile page','castslate.com/talent/yourname']],[['1 headshot','Tu foto principal de casting'],['Primera postulación gratis','Postúlate a un papel'],['Perfil de actor básico','Datos, habilidades y créditos'],['Acceso a todos los castings','Cada papel abierto, al día'],['Eventos de la industria','1 al mes por ciudad, Nueva York y LA'],['Tu propia página de perfil','castslate.com/talent/tunombre']]).map(f=>feat(f))}
           </div>
           <button type="button" className="prc-btn prc-out" onClick={()=>onNavigate("register-talent")}>{t('pricing.getStartedFree')}</button>
         </div>
