@@ -15260,7 +15260,17 @@ const PRC2_CSS=`
 .prc2 .prc-eq .prc-eqdir{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);}
 .prc2 .prc-eq .prc-eqdir .prc-grp{margin-top:0;}
 .prc2 .prc-eq .prc-btn{margin-top:auto;}
-.prc2 .prc-eq .prc-feats{margin-bottom:26px;}}
+.prc2 .prc-eq .prc-feats{margin-bottom:26px;}
+.prc2 .prc-grid.prc-hug.prc-eq{grid-template-columns:1fr 2.1fr 1fr;padding:0 8px;gap:16px;}
+.prc2 .prc-eq .prc-dirs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.14);border-radius:12px;margin-top:6px;}
+.prc2 .prc-eq .prc-dirs>div{padding:12px 10px;text-align:center;}
+.prc2 .prc-eq .prc-dirs>div+div{border-left:1px solid rgba(255,255,255,.14);}
+.prc2 .prc-eq .prc-dirs b{display:block;font:500 22px/1.1 Fraunces,Georgia,serif;color:#fff;}
+.prc2 .prc-eq .prc-dirs span{display:block;font-size:11.5px;color:rgba(255,255,255,.6);margin-top:4px;line-height:1.3;}}
+@media(max-width:900px){.prc2 .prc-eq .prc-dirs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.14);border-radius:12px;}
+.prc2 .prc-eq .prc-dirs>div{padding:12px 6px;text-align:center;}.prc2 .prc-eq .prc-dirs>div+div{border-left:1px solid rgba(255,255,255,.14);}
+.prc2 .prc-eq .prc-dirs b{display:block;font:500 20px/1.1 Fraunces,Georgia,serif;color:#fff;}.prc2 .prc-eq .prc-dirs span{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-top:4px;line-height:1.3;}
+.prc2 .prc-eq .prc-eqdir{margin-top:14px;}}
 .prc2{--prc-navy:#1A1A2E;--prc-line:#E6DFD2;--prc-gold:#E8C27E;--prc-sage:#33826A;}
 .prc2 .prc-in{animation:prc-up .5s ease-out both;}
 @keyframes prc-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
@@ -15668,7 +15678,8 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           <div className="prc-feats">
             {PRC_EQ
               ?<><div className="prc-2c">{premGroups.slice(0,2).map(([g,items])=><div key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</div>)}</div>
-                 {premGroups.slice(2).map(([g,items])=><div key={g} className="prc-eqdir"><div className="prc-grp">{g}</div><div className="prc-2c">{items.map(f=>feat(f))}</div></div>)}</>
+                 <div className="prc-eqdir"><div className="prc-grp">{premGroups[2][0]}</div>
+                   <div className="prc-dirs">{L([["650+","Talent agencies & managers"],["131","Casting offices"],["351","Acting & film schools"]],[["650+","Agencias y mánagers"],["131","Oficinas de casting"],["351","Escuelas de actuación y cine"]]).map(([n,l])=><div key={n}><b>{n}</b><span>{l}</span></div>)}</div></div></>
               :premGroups.map(([g,items])=><React.Fragment key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</React.Fragment>)}
           </div>
           {isPremium
