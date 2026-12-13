@@ -192,18 +192,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261213-004220"/>
+  <link rel="preload" as="script" href="/app.js?v=20261213-180924"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261213-004220 -->
-  <meta name="build-version" content="20261213-004220"/>
+  <!-- BUILD: 20261213-180924 -->
+  <meta name="build-version" content="20261213-180924"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261213-004220";
+        var B="20261213-180924";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -569,7 +569,9 @@
         var csHeld=function(){return v.parentNode&&v.parentNode.id==="cs-moon-hold";};
         var csGo=function(){if(v.getAttribute("src"))return;v.src=pick();var pl=function(){if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}else pl();};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
-        window.__csMoonGoLite=function(){var L="/assets/banner/moon-set-v5-lite-1280.mp4";if((v.getAttribute("src")||"").indexOf(L)>-1)return;v.src=L;if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
+        /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
+           Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
+        window.__csMoonGoLite=function(){var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4/.test(pick());var L=ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}catch(e){}v.src=L;if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         var csDecide=function(){
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;vt("decide html="+Math.round(k)+"k conn="+(csC?(csC.effectiveType||"?")+"/"+(csC.downlink||"?"):"none")+" slow="+slow);
@@ -1001,7 +1003,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261213-004220"
+        "/app.js?v=20261213-180924"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1046,7 +1048,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261213-004220';
+      s.src='/castoria.js?v=20261213-180924';
       s.async=true;
       document.body.appendChild(s);
     }
