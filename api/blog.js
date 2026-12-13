@@ -41,7 +41,7 @@ async function rest(q) {
   return Array.isArray(rows) ? rows : [];
 }
 
-function setHead(html, { title, desc, url, type }) {
+function setHead(html, { title, desc, url, type, image }) {
   const T = attr(title), D = attr(desc), U = attr(url);
   const rep = (re, tag) => { html = html.replace(re, tag); };
   rep(/<title>[\s\S]*?<\/title>/i, `<title>${T}</title>`);
@@ -53,6 +53,15 @@ function setHead(html, { title, desc, url, type }) {
   if (type) rep(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="${type}"/>`);
   rep(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${T}"/>`);
   rep(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${D}"/>`);
+  if (image) {
+    // Per-post share card from api/blog-card.js (owner 2026-12-13): every post looks different in a feed.
+    const I = attr(image);
+    rep(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${I}"/>`);
+    rep(/<meta\s+property="og:image:secure_url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:secure_url" content="${I}"/>`);
+    rep(/<meta\s+property="og:image:type"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:type" content="image/png"/>`);
+    rep(/<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:alt" content="${T}"/>`);
+    rep(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${I}"/>`);
+  }
   return html;
 }
 
@@ -69,7 +78,8 @@ const ymd = (d) => { try { return new Date(d).toISOString(); } catch (_) { retur
 function postPage(html, p) {
   const url = `${ORIGIN}/blog/${p.slug}`;
   const desc = truncate(p.excerpt || p.body, 200);
-  html = setHead(html, { title: `${p.title} | CastSlate Blog`, desc, url, type: "article" });
+  const card = `${ORIGIN}/api/blog-card?slug=${encodeURIComponent(p.slug)}`;
+  html = setHead(html, { title: `${p.title} | CastSlate Blog`, desc, url, type: "article", image: card });
   const paras = String(p.body || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
   const block = `<div id="cs-seo" style="${SEO_STYLE}"><article><h1>${text(p.title)}</h1>` +
     `<p>${text(p.excerpt || "")}</p>` + paras.map((t) => `<p>${text(t)}</p>`).join("") +
@@ -81,7 +91,7 @@ function postPage(html, p) {
     datePublished: ymd(p.published_at || p.sort_at), dateModified: ymd(p.updated_at || p.published_at || p.sort_at),
     author: { "@type": "Organization", name: "CastSlate", url: ORIGIN + "/" },
     publisher: { "@type": "Organization", name: "CastSlate", url: ORIGIN + "/", logo: { "@type": "ImageObject", url: ORIGIN + "/apple-touch-icon.png" } },
-    image: ORIGIN + "/og-card.png",
+    image: card,
   };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Blog", item: ORIGIN + "/blog" },
