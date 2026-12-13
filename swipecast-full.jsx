@@ -2908,6 +2908,11 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .bjx-dek{font-size:20px;color:var(--t2);line-height:1.5;margin:0 0 22px;}
 .bjx-by{font-size:13.5px;color:var(--t3);padding:16px 0;border-top:1px solid #E6E1D6;border-bottom:1px solid #E6E1D6;margin-bottom:34px;}
 .bjx-by b{color:#1A1A2E;font-weight:600;}
+.bjx-fig{margin:0 0 34px;padding:0;}.bjx-fig img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;mix-blend-mode:multiply;}
+.bjx-fig figcaption{margin-top:8px;font-size:12px;color:#7A7166;letter-spacing:.02em;}
+.bjx-ci{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#fff;border-bottom:1px solid #EFEBE2;}
+.bjx-cv.sk{background:#fff;}.bjx-cv.sk::before,.bjx-cv.sk .bjx-tiles,.bjx-cv.sk .bjx-cat,.bjx-cv.sk .bjx-rt,.bjx-cv.sk .bjx-tag{display:none;}
+.bjx-cv.sk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .bjx-main{position:relative;}
 .bjx-share{display:flex;flex-wrap:wrap;gap:6px;margin:-14px 0 28px;}
 .bjx-share a,.bjx-share button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#1A1A2E;background:none;border:0;padding:0;cursor:pointer;transition:color .15s,background .15s;}
@@ -13347,7 +13352,7 @@ function BlogPage({onNavigate}){
     let dead=false,tries=0;
     const load=async()=>{
       if(!window.sb){if(tries++<10)setTimeout(load,400);else if(!dead)setLoaded(true);return;}
-      const{data,error}=await window.sb.from("blog_posts").select("id,slug,title,category,excerpt,body,read_time,source,published_at").eq("status","published").order("sort_at",{ascending:false});
+      const{data,error}=await window.sb.from("blog_posts").select("id,slug,title,category,excerpt,body,read_time,source,published_at,image").eq("status","published").order("sort_at",{ascending:false});
       if(!dead&&!error&&data&&data.length)setPosts(data);
       if(!dead)setLoaded(true);
     };
@@ -13377,6 +13382,8 @@ function BlogPage({onNavigate}){
       <h1>{p.title}</h1>
       <p className="bjx-dek">{p.excerpt}</p>
       <div className="bjx-by">By <b>The Reader</b>{dateOf(p)?" · "+dateOf(p):""} · {p.read_time} read</div>
+      {/* Per-post ink sketch (owner 2026-12-13, "new B" style; see memory castslate-blog-sketch-style). */}
+      {p.image&&<figure className="bjx-fig"><img src={p.image} alt="" width="1200" height="800" decoding="async"/><figcaption>Illustration: CastSlate</figcaption></figure>}
       <div className="bjx-main">{p.slug&&<BlogShare post={p}/>}<div className="bjx-body">{String(p.body||p.excerpt).split("\n\n").map((t,i)=><p key={i}>{t}</p>)}</div></div>
       <div className="bjx-sig"><div className="bjx-sig-n">— The Reader</div><div>Have a question for a future column? Write to <a href="mailto:team@castslate.com">team@castslate.com</a></div></div>
     </article>
@@ -13387,7 +13394,7 @@ function BlogPage({onNavigate}){
   const items=posts.filter(p=>p.id!==(feat&&feat.id)&&TABS[tab](p));
   return(<><LegalHero kind="blog"/><div className="page bjx">
     {feat&&<article className="bjx-feat bjx-in" onClick={()=>open(feat)}>
-      <div className="bjx-cv"><span className="bjx-tag">{LINES[feat.category]||feat.category}</span><span className="bjx-rt">{feat.read_time} read</span>
+      <div className={"bjx-cv"+(feat.image?" sk":"")}>{feat.image&&<img src={feat.image} alt="" decoding="async"/>}<span className="bjx-tag">{LINES[feat.category]||feat.category}</span><span className="bjx-rt">{feat.read_time} read</span>
         <div className="bjx-tiles" aria-hidden="true">{Array.from({length:15},(_,i)=><i key={i} className={i===7?"on":""}/>)}</div>
         <div className="bjx-cat">{feat.category}</div></div>
       <div className="bjx-tx"><span className="bjx-lbl">Editor's pick · {feat.category}</span><h2>{feat.title}</h2><p>{feat.excerpt}</p>
@@ -13395,6 +13402,7 @@ function BlogPage({onNavigate}){
     </article>}
     <div className="bjx-bar"><h3>Latest stories</h3><div className="bjx-tabs" role="tablist">{Object.keys(TABS).map(t=><button key={t} role="tab" aria-selected={t===tab} className={t===tab?"on":""} onClick={()=>{setTab(t);setShown(9);}}>{t}</button>)}</div></div>
     <div className="bjx-grid">{items.slice(0,shown).map(p=><article key={p.id} className="bjx-card bjx-in" style={{"--tc":TONE[p.category]||"#33826A"}} onClick={()=>open(p)}>
+      {p.image&&<img className="bjx-ci" src={p.image} alt="" width="1200" height="800" loading="lazy" decoding="async"/>}
       <div className="bjx-lc"><span className="bjx-lt">{LINES[p.category]||p.category}</span><span className="bjx-rt2">{p.read_time} read</span></div>
       <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p>{dateOf(p)&&<div className="bjx-date">{dateOf(p)}</div>}</div></article>)}</div>
     {items.length>shown&&<button className="bjx-more" onClick={()=>setShown(n=>n+9)}>Show more stories</button>}

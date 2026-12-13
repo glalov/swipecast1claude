@@ -82,7 +82,8 @@ function postPage(html, p) {
   html = setHead(html, { title: `${p.title} | CastSlate Blog`, desc, url, type: "article", image: card });
   const paras = String(p.body || "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
   const block = `<div id="cs-seo" style="${SEO_STYLE}"><article><h1>${text(p.title)}</h1>` +
-    `<p>${text(p.excerpt || "")}</p>` + paras.map((t) => `<p>${text(t)}</p>`).join("") +
+    `<p>${text(p.excerpt || "")}</p>` +
+    (p.image ? `<img src="${ORIGIN}${attr(p.image)}" alt="${attr(p.title)}" width="1200" height="800">` : "") + paras.map((t) => `<p>${text(t)}</p>`).join("") +
     `<p><a href="${ORIGIN}/blog">More from the CastSlate Blog</a> · <a href="${ORIGIN}/browse-castings">Browse casting calls</a></p></article></div>`;
   const article = {
     "@context": "https://schema.org", "@type": "BlogPosting",
@@ -91,7 +92,7 @@ function postPage(html, p) {
     datePublished: ymd(p.published_at || p.sort_at), dateModified: ymd(p.updated_at || p.published_at || p.sort_at),
     author: { "@type": "Organization", name: "CastSlate", url: ORIGIN + "/" },
     publisher: { "@type": "Organization", name: "CastSlate", url: ORIGIN + "/", logo: { "@type": "ImageObject", url: ORIGIN + "/apple-touch-icon.png" } },
-    image: card,
+    image: p.image ? [card, ORIGIN + p.image] : card,
   };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Blog", item: ORIGIN + "/blog" },
@@ -116,7 +117,7 @@ module.exports = async (req, res) => {
   let html = shell;
   try {
     if (slug) {
-      const rows = await rest(`slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=title,slug,category,excerpt,body,published_at,sort_at,updated_at&limit=1`);
+      const rows = await rest(`slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=title,slug,category,excerpt,body,published_at,sort_at,updated_at,image&limit=1`);
       if (!rows.length) {
         // Unknown or unpublished post: send people (and Google) to the blog.
         res.statusCode = 301; res.setHeader("Location", "/blog"); res.end(); return;

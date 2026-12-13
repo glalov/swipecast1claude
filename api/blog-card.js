@@ -37,7 +37,7 @@ function clip(str, max) {
 }
 
 async function fetchPost(slug) {
-  const url = `${SUPABASE_URL}/rest/v1/blog_posts?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=title,category&limit=1`;
+  const url = `${SUPABASE_URL}/rest/v1/blog_posts?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=title,category,image&limit=1`;
   const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
   if (!r.ok) return null;
   const rows = await r.json();
@@ -49,10 +49,10 @@ function h(type, style, ...children) {
   return { type, props: { style: { display: "flex", ...style }, children: kids.length === 1 ? kids[0] : kids } };
 }
 
-function logoTile() {
+function logoTile(extra) {
   return h(
     "div",
-    { position: "absolute", right: 48, bottom: 44, alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 14, padding: "10px 20px 10px 12px" },
+    { position: "absolute", right: 48, bottom: 44, alignItems: "center", gap: 12, backgroundColor: "#FFFFFF", borderRadius: 14, padding: "10px 20px 10px 12px", ...(extra || {}) },
     {
       type: "svg",
       props: {
@@ -67,7 +67,17 @@ function logoTile() {
   );
 }
 
-function card({ label, title }, photo) {
+// Post sketch (owner 2026-12-13): white panel with the ink drawing shown whole, not cropped.
+function sketchPanel(src) {
+  return h(
+    "div",
+    { width: 580, height: 630, position: "relative", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", borderLeft: "1px solid #E6E1D6" },
+    { type: "img", props: { src, width: 560, height: 373, style: { width: 560, height: 373, objectFit: "contain", marginBottom: 40 } } },
+    logoTile({ border: "1px solid #E6E1D6" })
+  );
+}
+
+function card({ label, title }, photo, sketch) {
   const size = title.length > 70 ? 46 : title.length > 48 ? 54 : 60;
   return h(
     "div",
@@ -83,7 +93,7 @@ function card({ label, title }, photo) {
       ),
       h("div", { fontFamily: "DM Sans", fontSize: 22, fontWeight: 500, color: BROWN, gap: 6 }, "By", h("div", { fontWeight: 700, color: NAVY }, "The Reader"))
     ),
-    h(
+    sketch ? sketchPanel(sketch) : h(
       "div",
       { width: 580, height: 630, position: "relative" },
       photo ? { type: "img", props: { src: photo, width: 580, height: 630, style: { width: 580, height: 630, objectFit: "cover" } } } : null,
@@ -111,7 +121,14 @@ module.exports = async (req, res) => {
     .filter((f) => f.data);
 
   const { ImageResponse } = await import("./_vendor/vercel-og/index.node.mjs");
-  const img = new ImageResponse(card(data, photo), { width: 1200, height: 630, fonts });
+  let sketch = null;
+  if (post && post.image && /^\/blog-art\/[a-z0-9-]+\.jpg$/.test(post.image)) {
+    try {
+      const r = await fetch("https://www.castslate.com" + post.image);
+      if (r.ok) sketch = "data:image/jpeg;base64," + Buffer.from(await r.arrayBuffer()).toString("base64");
+    } catch (_) { sketch = null; }
+  }
+  const img = new ImageResponse(card(data, photo, sketch), { width: 1200, height: 630, fonts });
   const buf = Buffer.from(await img.arrayBuffer());
   res.statusCode = 200;
   res.setHeader("Content-Type", "image/png");
