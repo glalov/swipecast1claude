@@ -178,11 +178,11 @@
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"/></noscript>
   <!-- Structured Data: WebSite -->
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebSite","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/"}
+  {"@context":"https://schema.org","@type":"WebSite","@id":"https://www.castslate.com/#website","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/","inLanguage":"en-US","publisher":{"@id":"https://www.castslate.com/#organization"}}
   </script>
   <!-- Structured Data: Organization -->
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Organization","name":"CastSlate","url":"https://www.castslate.com","logo":"https://www.castslate.com/logo-512.png","sameAs":["https://www.facebook.com/people/CastSlate/61590920810941/","https://www.crunchbase.com/organization/castslate"]}
+  {"@context":"https://schema.org","@type":"Organization","@id":"https://www.castslate.com/#organization","name":"CastSlate","alternateName":"Cast Slate","url":"https://www.castslate.com","logo":{"@type":"ImageObject","url":"https://www.castslate.com/logo-512.png","width":512,"height":512},"description":"CastSlate is a casting platform where actors, models and performers find auditions and apply to roles, and filmmakers post castings for free and review submissions one profile at a time. Focused on New York and Los Angeles.","email":"team@castslate.com","contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"team@castslate.com","url":"https://www.castslate.com/contact","availableLanguage":"English"},"areaServed":[{"@type":"City","name":"New York"},{"@type":"City","name":"Los Angeles"},{"@type":"Country","name":"United States"}],"knowsAbout":["Casting calls","Auditions","Acting","Film casting","Talent submissions"],"sameAs":["https://www.facebook.com/people/CastSlate/61590920810941/","https://www.crunchbase.com/organization/castslate"]}
   </script>
   <!-- Structured Data: WebApplication -->
   <script type="application/ld+json">
@@ -192,18 +192,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261213-192749"/>
+  <link rel="preload" as="script" href="/app.js?v=20261213-194053"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261213-192749 -->
-  <meta name="build-version" content="20261213-192749"/>
+  <!-- BUILD: 20261213-194053 -->
+  <meta name="build-version" content="20261213-194053"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261213-192749";
+        var B="20261213-194053";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1003,7 +1003,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261213-192749"
+        "/app.js?v=20261213-194053"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1048,7 +1048,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261213-192749';
+      s.src='/castoria.js?v=20261213-194053';
       s.async=true;
       document.body.appendChild(s);
     }
