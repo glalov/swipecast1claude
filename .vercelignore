@@ -37,3 +37,9 @@ email/admin-email-campaign.html
 # CI checks (GitHub Actions) and test scripts, never served
 .github/
 tests/
+
+# More design demos and test tooling (2026-12-13): "-demos" / before-after pages
+# slipped past the *-demo.html rule above and were publicly downloadable.
+*-demos.html
+*-before-after.html
+tools/

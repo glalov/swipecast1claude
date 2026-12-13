@@ -165,7 +165,7 @@ html.cs-lf-go .nav .logo-i.logo-2s{transform:none;animation:cs-logo-turnover .9s
 .btn-amber-hover:hover{background:var(--amber)!important;color:#fff!important;border-color:var(--amber)!important;}
 .btn-sm{padding:8px 16px;font-size:12px;border-radius:6px;}
 /* Google button: 46px like the main auth button under it; text 17px semibold and G at 26px, straight on navy
-   with no white circle, sized to match Backstage's sign-up button (owner, 2026-10-29). */
+   with no white circle, sized to the standard sign-up button (owner, 2026-10-29). */
 .social-btn-dark{background:#1a1a2e;color:#fff;border:none;padding:0 20px;min-height:46px;border-radius:8px;font-weight:600;font-size:17px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:0.1px;}
 .social-btn-dark:hover{background:#2d2d44;transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,26,46,0.18);}
 .social-btn-dark>svg{width:26px;height:26px;flex-shrink:0;}
@@ -1128,7 +1128,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .pp-uni .pp-1p .pp-more{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--teal-dk);background:none;border:0;cursor:pointer;}
 .pp-uni .pp-1p .pp-lbl.pp-grp{margin-bottom:9px!important;}
 .pp-uni .pp-1p .pp-cred-head{display:none!important;}
-/* Credits = version C (owner, 2026-10-26): teal label with a short bar + count, no icon; bigger rows; company · location stays one line. B (Backstage-like icon headings, two-line company) was rejected as copying. */
+/* Credits = version C (owner, 2026-10-26): teal label with a short bar + count, no icon; bigger rows; company · location stays one line. B (icon headings, two-line company) was rejected. */
 .pp-uni .pp-1p .pp-cred-catlbl{display:flex;align-items:center;gap:10px;font-family:'DM Sans',sans-serif!important;font-size:15px!important;line-height:1.4!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important;color:var(--teal-dk)!important;margin:30px 0 4px!important;}
 .pp-uni .pp-1p .pp-cred-catlbl::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor;flex:none;}
 .pp-uni .pp-1p .pp-cred-cat:first-child .pp-cred-catlbl{margin-top:8px!important;}
@@ -2704,7 +2704,7 @@ html .nav :is(button,a,[tabindex]):focus-visible{outline:2px solid #33826A;outli
 .pt-tile{display:grid;place-items:center;flex:none;align-self:start;
          box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 14%,transparent);}
 @supports not (color:color-mix(in srgb,#000 1%,transparent)){.pt-tile{box-shadow:inset 0 0 0 1px rgba(26,26,46,.10);}}
-.cc-title{font-size:24px;font-weight:700;letter-spacing:0;line-height:1.25;margin-bottom:0;color:var(--t1);}  /* option B, 2026-09-13: was 27px/800/-.5px (larger than Backstage 24px) */
+.cc-title{font-size:24px;font-weight:700;letter-spacing:0;line-height:1.25;margin-bottom:0;color:var(--t1);}  /* option B, 2026-09-13: was 27px/800/-.5px (too large; 24px reads better) */
 /* A live card's title opens the casting on its own — see the note in the card.
    On hover it says so: the ink deepens to teal and a 2px teal rule appears under
    the words. The rule is what makes it register — a shape arriving where there
@@ -4342,8 +4342,8 @@ body.csp-open #castoria-root{display:none!important;}
        Navy CastSlate palette + warm cream highlights, capsule-shaped actor image
        on the left. Eye-catching headline copy in heavy uppercase. ─── */
 /* ─── Promo banner: turquoise band with a casually torn blue lined-paper note
-       taped on. Flat blue "cube" logo, white serif headline, white Backstage-
-       style Join button. Kept thin so the marquee peeks beneath on landing. ─── */
+       taped on. Flat blue "cube" logo, white serif headline, white
+       Join button. Kept thin so the marquee peeks beneath on landing. ─── */
 .promo-stripe{
   position:relative;
   padding:17px 22px;
@@ -6262,7 +6262,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    ~289px, so the floor never engages and desktop stays pixel-identical; it only
    catches the 1001-1100 band (iPad landscape) where 2.2:1 would crush the copy. */
 .cinema-feature-inner{background:#fff;border:1px solid var(--bdr);border-radius:22px;box-shadow:0 12px 38px -22px rgba(26,26,46,.24),0 2px 8px rgba(26,26,46,.04);padding:clamp(16px,2.4vw,26px);display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:clamp(22px,3.2vw,44px);align-items:center;}
-/* Backstage-style long card: real set footage is inset on the left with rounded
+/* Long card: real set footage is inset on the left with rounded
    corners. Copy sits on the right, centered. */
 .cinema-feature-img{line-height:0;position:relative;overflow:hidden;border-radius:14px;background:var(--s3);}
 .cinema-feature-img video{width:100%;aspect-ratio:16/9;height:auto;display:block;object-fit:cover;border-radius:14px;}
@@ -6293,7 +6293,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .hiw-card{max-width:1240px;margin:0 auto 48px;padding:0 clamp(16px,4vw,40px);}
 /* 280px copy floor — see the matching note on .cinema-feature-inner. */
 .hiw-card-inner{padding:10px 0;display:grid;grid-template-columns:minmax(0,2.75fr) minmax(290px,1fr);gap:clamp(22px,3.2vw,44px);align-items:center;}
-/* Backstage-style long card: full photo inset on the LEFT with rounded corners,
+/* Long card: full photo inset on the LEFT with rounded corners,
    natural ratio (width:100%/height:auto) — never cropped, no bars. Copy right. */
 .hiw-card-img{line-height:0;}
 .hiw-card-img img{width:100%;height:auto;display:block;border-radius:14px;}
