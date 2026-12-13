@@ -34674,7 +34674,7 @@ function HomeEcho({onNavigate}){
       <div className="he-stage">
         <div className="he-box">
           <img className="he-poster" src="/assets/video/actor-journey-set-hd-poster.jpg" alt="" loading={csSlowNet()?"lazy":undefined}/>
-          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd2.mp4" data-msrc="/assets/video/actor-journey-set-m2.mp4"/>
+          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3.mp4" data-msrc="/assets/video/actor-journey-set-m2.mp4"/>
           <div className="he-shade"/>
           <div className="he-covers" aria-hidden="true"><canvas className="he-cover"/><canvas className="he-cover" style={{opacity:0}}/></div>
           <div className="he-after">
