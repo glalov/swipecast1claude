@@ -54631,6 +54631,100 @@ const ACG = (()=>{
     // Every style collided: keep the venue line but never with an article.
     item.shoot_location=r24NoArt(item.shoot_location);if(res)(res._r24LocHeads=res._r24LocHeads||[]).unshift(r24Head(item.shoot_location));
   }
+  // ── Round 42 (owner 2026-12-12): what ~1,600 NYC Craigslist posts taught ──
+  // 1) Practical jobs (ads, promos, modeling, photo, hosting, events, corporate)
+  //    read like a company post: who's casting, what's shot, a Details block,
+  //    a plain close. No story voice, no pipes.
+  // 2) Every pay line carries one real note: when/how it's paid, meals,
+  //    travel, overtime, minimum hours or usage.
+  const R42_CORP=/^(Commercial|Spec Commercial|Branded Content|Social Media Ad|Influencer \/ UGC Content|Product Demo|Corporate Video|Industrial \/ Training Video|Educational Video|Photo Shoot|Print Campaign|Modeling|Live Event|Promo Video|Ad Campaign|Public Service Announcement|Hosting \/ Presenter)$/;
+  const R42_FMT={"Commercial":"commercial","Spec Commercial":"spec commercial","Branded Content":"branded video","Social Media Ad":"social media ad","Influencer / UGC Content":"UGC video","Product Demo":"product demo video","Corporate Video":"corporate video","Industrial / Training Video":"training video","Educational Video":"educational video","Photo Shoot":"photo shoot","Print Campaign":"print campaign","Modeling":"modeling shoot","Live Event":"live event","Promo Video":"promotional video","Ad Campaign":"ad campaign","Public Service Announcement":"public service announcement","Hosting / Presenter":"hosted video series"};
+  const R42_MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function r42Date(a,b){
+    const d=x=>{const m=String(x||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null;};
+    const A=d(a),B=d(b);if(!A)return "";
+    const one=`${R42_MON[A.m]} ${A.d}, ${A.y}`;
+    if(!B||(B.y===A.y&&B.m===A.m&&B.d===A.d))return one;
+    if(B.y===A.y&&B.m===A.m)return `${R42_MON[A.m]} ${A.d}–${B.d}, ${A.y}`;
+    return `${one} – ${R42_MON[B.m]} ${B.d}, ${B.y}`;
+  }
+  function r42Recent(res,key,v,n){res[key]=res[key]||[];const bad=res[key].slice(0,n).indexOf(v)>-1;return bad;}
+  function r42Pick(res,key,opts,n){const ok=opts.filter(o=>!r42Recent(res,key,o.k,n));const o=pick(ok.length?ok:opts);(res[key]=res[key]||[]).unshift(o.k);return o;}
+  function r42Corporate(item,res){
+    const type=String(item.type||"");if(!R42_CORP.test(type))return;
+    res=res||{};
+    const roles=(item._roles||[]).filter(r=>r&&r.name&&!/background/i.test(r.role_type||""));
+    const n=Math.max(1,roles.length);
+    const photo=/^(Photo Shoot|Print Campaign|Modeling)$/.test(type);
+    const host=/^Hosting \/ Presenter$/.test(type),event=type==="Live Event";
+    const ad=/^(Commercial|Spec Commercial|Social Media Ad|Influencer \/ UGC Content|Ad Campaign|Promo Video|Branded Content|Product Demo|Public Service Announcement)$/.test(type);
+    const cat=String(item._brandCat||"").toLowerCase().replace(/[.]+$/,"").trim();
+    const fmt=R42_FMT[type]||"video";
+    const what=(cat&&cat.split(/\s+/).length<=3&&!new RegExp("\\b"+fmt.split(" ")[0]+"\\b").test(cat)?`${cat} ${fmt}`:fmt);
+    const art=v3Aa(what);
+    let co=String(item.prod||"").trim();if(!co||/^(a |an )/i.test(co)||co.split(/\s+/).length>1&&co.split(/\s+/).slice(1).every(w=>/^[a-z]/.test(w)))co="An independent production team";
+    const talent=photo?(n===1?"model":"models"):host?(n===1?"host":"hosts"):event?"performers":"on-camera talent";
+    const N=v3Words(n);
+    const town=String(item._areaName||item.location||"").split(/[,(]/)[0].trim();
+    const list=roles.map(r=>{const nm=String(r.name).trim();return r._person||/['’]s\b/.test(nm)?nm.replace(/^[a-z]/,x=>x.toUpperCase()):v3Aa(nm.toLowerCase());});
+    const listS=list.length<=1?(list[0]||""):list.slice(0,-1).join(", ")+" and "+list[list.length-1];
+    const O=[
+      {k:"seek",t:`${co} is seeking ${N} ${talent} for ${art}.`},
+      {k:"cast",t:`${co} is casting ${N} ${talent} for ${art}.`},
+      {k:"we",t:`We're ${co}, and we're casting ${N} ${talent} for ${art}.`},
+      {k:"need",t:`${co} needs ${N} ${talent} for ${art}${town?` in ${town}`:""}.`},
+      {k:"now",t:`Now casting ${N} ${talent} for ${art} from ${co}.`}
+    ];
+    const S=[r42Pick(res,"_r42Open",O,3).t];
+    if(host)S.push(pick(["You'll present short segments to camera and talk with guests.","Hosts lead each segment, interview guests and keep things moving.","The job is presenting to camera and chatting with the people we feature; a run of show comes ahead of each day."]));
+    else if(listS)S.push(r42Pick(res,"_r42Who",(photo?[`We're shooting ${listS}.`,`Looks needed: ${listS}.`,`The set-ups call for ${listS}.`,`Parts to fill: ${listS}.`]:[`Talent will portray ${listS}.`,`On camera: ${listS}.`,`The ${fmt} features ${listS}.`,`You'd play ${listS}.`,`Parts: ${listS}.`,`We need ${listS} on camera.`,`The cast is ${listS}.`]).map((t,i)=>({k:'w'+i,t})),4).t);
+    if(Math.random()<0.75)S.push(photo
+      ?`${pick(["Fully clothed","Everything is fully clothed","All looks are fully clothed","Clothed looks only"])}${pick([", no swimwear."," and no lingerie.",", with hair and makeup on set.",", and we'll send the mood board ahead.","; please arrive camera-ready."])}`
+      :host?`${pick(["Dress is","The dress code is","Please plan on"])} ${pick(["business casual","smart casual","a dark suit or dress","whatever you'd wear to a gallery opening"])}${pick([", no visible logos.","; a run of show comes the day before.",", and there's a teleprompter for the scripted bits.","."])}`
+      :`${pick(["No experience needed","Experience is a plus, not a must","Beginners are welcome","You don't need a reel"])}${pick([", just be natural on camera.","; the lines are short and sent ahead.",". It's mostly reactions, very few lines.","; we'll walk you through every setup.",". Expect light dialogue."])}`);
+    const D=[];
+    const loc=String(item.shoot_location||"").trim();if(loc)D.push(["Location",loc]);
+    const dt=r42Date(item.shoot_start,item.shoot_end);if(dt)D.push([event?"Event date":"Shoot date",dt]);
+    let pay1=item.pay&&item.pay!=="null"?(v3Sentences(item.pay)[0]||String(item.pay)).replace(/[.]+$/,"").trim():"";if(!pay1){const rp=roles.map(r=>String(r.pay||"").trim()).filter(x=>/\$/.test(x));if(rp.length)pay1=rp.every(x=>x===rp[0])?rp[0]:`${rp[0]} for the lead; other parts from ${rp[rp.length-1]}`;}if(pay1)D.push(["Pay",pay1]);if(pay1&&(!item.pay||item.pay==="null"))item.pay=pay1.replace(/[.]+$/,"")+".";
+    const um=(res&&res._usage)||0;
+    if(ad&&type!=="Spec Commercial"&&!/usage|airs|runs (on|online)|cable|broadcast|buyout/i.test(String(item.pay||""))){const span=um===6?"6 months":"1 year";D.push(["Usage",pick([`Social media and website, ${span}`,`Online and social, ${span}`,`Paid social and the company website, ${span}`,`Web and social channels, ${span}`])]);}
+    if(item.union_status&&Math.random()<0.6)D.push(["Union",item.union_status]);
+    const det=(Math.random()<0.5?"Details:\n":"")+D.map(x=>`${x[0]}: ${x[1]}`).join("\n");
+    const close=`${pick(photo?["Please send","Apply with","Submit"]:["Please send","Apply with","Submit","Send us"])} ${pick(photo?["a recent photo and your sizes","two current photos (one full length) and your height","a clear photo and your measurements"]:["a recent photo","a current headshot or clear photo","a photo taken in the last six months","a recent photo and any on-camera experience"])}${pick([" along with your availability"," and confirm the date works",""])}.${Math.random()<0.4?" "+pick([`We hope to book by ${pick(["Friday","next week","the end of the month","mid-month"])}.`,`${pick(["Thanks","Thank you","Many thanks"])} ${pick(["for reading","for your interest","in advance","and good luck"])}${pick(["!","."])}`,`We ${pick(["look forward to","can't wait to start","are excited about"])} ${pick(["hearing from you","seeing your submissions","meeting the cast","this one"])}.`]):""}${!photo&&!host&&Math.random()<0.35?" "+`${pick(["Wardrobe:","For wardrobe,","Please bring","Bring"])} ${pick(["two or three","a couple of","three"])} ${pick(["solid-color","neutral","plain"])} ${pick(["outfits","tops","looks"])}${pick([", no logos.",", nothing with big prints.",", no visible brands.","."])}`:""}`
+    item.synopsis=S.join(" ")+"\n\n"+det+"\n\n"+close;
+    // Logline: a practical line, never a story sentence.
+    const rate=(()=>{const m=String(pay1||"").match(/\$\d[\d,]*(?:\.\d+)?/);return m?m[0].replace(/,$/,""):"";})();
+    const unit=/half.?day/i.test(item.pay)?"half-day":/\bper hour|\/hr|an hour/i.test(item.pay)?"hourly":/\bflat\b/i.test(item.pay)?"flat-rate":"";
+    const roleW=photo?(n===1?"model":"models"):host?(n===1?"host":"hosts"):event?(n===1?"performer":"performers"):(n===1?"on-camera role":"on-camera roles");
+    const shortF={"commercial":"spot","promotional video":"promo","photo shoot":"shoot","modeling shoot":"modeling job","print campaign":"print job","branded video":"brand video","social media ad":"social ad","hosted video series":"hosting job","live event":"event"}[fmt]||fmt;
+    item.tagline=`${unit?unit+" ":""}${shortF}${town?` in ${town}`:""}: ${N} ${roleW}${rate?`, ${rate}${n>1?" each":""}`:""}${ad&&type!=="Spec Commercial"?", for social and web":""}.`.replace(/^./,m=>m.toUpperCase());
+  }
+  const R42_NOTE=/\b(paid|cash|venmo|zelle|deposit|transfer|within|meal|meals|lunch|breakfast|dinner|craft|food|travel|metro|subway|fare|parking|overtime|time and a half|usage|footage|minimum|rehears|bump|housing|stipend|unpaid|deferred|installment|wardrobe)\b/i;
+  function r42PayNote(item,res){
+    const pay=String(item.pay||"").trim();if(!pay||R42_NOTE.test(pay))return;
+    if(/SAG|AEA|Equity|scale/i.test(pay+" "+(item.union_status||""))&&!/Non-Union/i.test(item.union_status||""))return;
+    const corp=R42_CORP.test(String(item.type||""));
+    const pool=corp?[
+      {k:"dd14",t:"Paid by direct deposit within 14 days."},{k:"2wk",t:"Payment goes out two weeks after the shoot."},{k:"lunch",t:"Lunch provided on set."},
+      {k:"travel",t:"Travel within the five boroughs is covered."},{k:"ot",t:"Anything past 8 hours is billed at time and a half."},{k:"invoice",t:"Paid by bank transfer on invoice, net 15."},
+      {k:"w9",t:"You'll need to fill out a W-9; payment within 30 days."},{k:"meal",t:"Breakfast and lunch from catering."},{k:"metro",t:"We reimburse cab fare for the early call."},
+      {k:"min",t:"Four-hour minimum, even if we wrap early."},{k:"fit",t:"A short fitting the week before is paid at the same rate."},{k:"ach",t:"Payment by bank transfer once the edit is approved."}
+    ]:[
+      {k:"fri",t:"Paid the Friday after wrap."},{k:"night",t:"Paid at the end of each shoot day."},{k:"meals",t:"Meals on set every day."},
+      {k:"fare",t:"Subway fare covered."},{k:"footage",t:"You get your footage once it's cut."},{k:"app",t:"Paid by bank transfer the same week."},
+      {k:"pizza",t:"Dinner is on us every night we shoot."},{k:"park",t:"Parking gets paid back if you drive."},{k:"wk",t:"Money lands within a week of your last day."},
+      {k:"snack",t:"Craft services all day, hot lunch at six hours."},{k:"late",t:"A car home after any wrap past midnight."},{k:"half",t:"Half on the first day, the rest at wrap."}
+    ];
+    const nyc=/New York|Brooklyn|Queens|Bronx|Manhattan|Staten/i.test(`${item.location||""} ${item.shoot_location||""}`);
+    const o=r42Pick(res,"_r42Note",pool.filter(x=>nyc||!/borough|subway/i.test(x.t)),4);
+    item.pay=pay.replace(/[.!]?\s*$/,".")+" "+o.t;
+  }
+  function r42Teach(item,h,res){
+    // Pipes never reach a listing ("Casting call | X | Y parts.").
+    item.synopsis=String(item.synopsis||"").replace(/Casting call \| ([^|\n]+) \| ([^.\n]+)\./g,(m,a,b)=>`Casting ${v3Aa(String(a).trim().replace(/^[A-Z](?=[a-z])/,x=>x.toLowerCase()))}, with ${String(b).trim().toLowerCase()}.`);
+    r42PayNote(item,res);
+    r42Corporate(item,res);
+  }
   // Runs once a draft has passed every check: how the place is written, and
   // the one titled surname a cast may carry.
   function r21Final(item,h,res){
@@ -54664,6 +54758,7 @@ const ACG = (()=>{
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
+    try{r42Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r42 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
@@ -54971,7 +55066,7 @@ const ACG = (()=>{
       hey:()=>[`Hey everyone! We're a small group of ${stage?"theater makers":"filmmakers"} in ${town||"New York"} putting together ${art}${T?` called ${T}`:""}.`,`${P}.`],
       hi:()=>dir?[`Hi! I'm ${dir.trim()}, ${pick(["a director","a writer-director","an independent filmmaker"]).replace("filmmaker",stage?"theater maker":"filmmaker")} ${town?`based in ${town}`:"based in New York"}, casting ${T?T+", ":""}${art}.`,`The story: ${p}.`]:null,
       hello:()=>[`Hello! We're casting ${art}${where}, and here's what it's about: ${p}.`],
-      pipe:()=>nAct>=1&&nAct<=8?[`Casting call | ${capFirst(stripArticle(lenPh))} | ${capFirst(v3Words(nAct))} speaking ${nAct===1?"part":"parts"}.`,`${P}.`]:null,
+      pipe:()=>false&&nAct>=1&&nAct<=8?[`Casting call | ${capFirst(stripArticle(lenPh))} | ${capFirst(v3Words(nAct))} speaking ${nAct===1?"part":"parts"}.`,`${P}.`]:null,
       plain:()=>false&&[`It's a pretty simple story: ${p}.`].concat(T?[`${T} is ${art}${where}.`]:[]),
       lookfor:()=>[`Looking for actors for ${T?T+", ":""}${art}${where}.`,`${P}.`],
       selffunded:()=>X.paid===false||Math.random()<0.5?[`${T?T+" is":"This is"} a small, self-funded ${stripArticle(lenPh)}, and here's the idea: ${p}.`]:null
@@ -55273,7 +55368,7 @@ const ACG = (()=>{
     const oneDay=Math.max(1,...(item._roles||[]).map(r=>+r.est_days||1))<=1;
     const sag=/SAG/i.test(u);
     // Parts of a pay box. Each sentence is built from pieces, then checked.
-    const methods=["direct deposit","check","Venmo","Zelle","bank transfer","PayPal"];
+    const methods=["direct deposit","check","bank transfer","cash on the day","payment app"];
     const whens=oneDay?["on the day","before you leave set","at wrap","within a week","by the end of the week","within ten days"]:stage?["every Friday of the run","weekly","at the end of each week","at closing","in two halves, at opening and at closing"]:["within two weeks of wrap","the week after wrap","once the shoot wraps","within 30 days","at the end of each shoot week","within ten business days"];
     const payFrames=[(m,w)=>`Paid by ${m} ${w}.`,(m,w)=>`Payment goes out by ${m} ${w}.`,(m,w)=>`${capFirst(m)}, ${w}.`,(m,w)=>`You'll get paid ${w}, by ${m}.`,(m,w)=>`We pay by ${m}, ${w}.`,(m,w)=>`Money arrives ${w} (${m}).`,(m,w)=>`${capFirst(w)}, by ${m}.`,(m,w)=>`Paperwork on the first day; ${m} ${w}.`];
     const timingLine=()=>{for(let i=0;i<24;i++){const t=pick(payFrames)(pick(methods),pick(whens)).replace(/\bby Venmo\b/,"through Venmo");if(fresh(t)&&gFresh(t))return t;}return null;};
@@ -56577,7 +56672,7 @@ const ACG = (()=>{
         coming:()=>[`Production starts soon on ${art}${where}.`,`Open roles: ${who}.`],
         // Round 30: more ways an ad gets announced (self-posted ad voices).
         team:()=>[`${pick(["Hi! We're a small creative team shooting","Hello from a tiny production team making","Hey! Our little crew is shooting"])} ${art}${where}.`,abOk?`It's about ${ab}.`:`We need ${who}.`],
-        pipeB:()=>[`Casting call | ${capFirst(`${dc}${fmt}`)} | ${(n=>`${capFirst(v3Words(n))} ${n===1?"part":"parts"}`)(Math.max(1,roles.filter(r=>!/background/i.test(r.role_type||"")).length))}.`].concat(abOk?[`${capFirst(ab)}.`]:[]),
+        pipeB:()=>null&&[`Casting call | ${capFirst(`${dc}${fmt}`)} | ${(n=>`${capFirst(v3Words(n))} ${n===1?"part":"parts"}`)(Math.max(1,roles.filter(r=>!/background/i.test(r.role_type||"")).length))}.`].concat(abOk?[`${capFirst(ab)}.`]:[]),
         needB:()=>[`${pick(["Need","In need of","On the hunt for","Searching for"])} ${who} for ${art}${where}.`].concat(abOk?[`The idea: ${ab}.`]:[]),
         quick:()=>[`${pick(fam==="audio"||/Voiceover|Podcast|Animation/.test(type)?["Short session on the calendar","Booth time coming up","On the books","Next up for us"]:["Quick shoot coming up","Short shoot on the calendar","Small shoot, soon","On the books","Next up for us"])}: ${art}${where}.`,abOk?`${capFirst(ab)}.`:`Open roles: ${who}.`],
         partsB:()=>[`Parts open on ${art}: ${who}.`].concat(abOk?[`It shows ${ab}.`]:[]),
