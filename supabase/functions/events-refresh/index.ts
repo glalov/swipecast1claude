@@ -424,6 +424,45 @@ const SOURCES: Source[] = [
     const got = await pool(urls, 6, (u) => detail(u, { city: NY, venue: "IFC Center", area: "Greenwich Village", marquee: "IFC" }, ctx, { datesFrom: "og" }));
     return got.filter((c) => c && RELEVANT.test(c.desc || "")) as Cand[];
   } },
+  // BAM (Brooklyn Academy of Music, Fort Greene): film nights with a talkback / Q&A / intro, festivals and
+  // presented showcases. Regular new-release runs are skipped. Dates come only from the page's own
+  // "UPCOMING Screenings" box (the rest of the page lists other shows' dates).
+  { id: "bam", city: NY, run: async (ctx) => {
+    const seen: string[] = [];
+    for (const lu of ["https://www.bam.org/", "https://www.bam.org/film"]) {
+      for (const u of await links(lu, /bam\.org\/film\/20\d\d\/[a-z0-9-]+$/i, 60)) if (!seen.includes(u)) seen.push(u);
+    }
+    const LIVE = /talkback|q\s*(?:&|&amp;|and)\s*a\b|in[- ]person|in conversation|conversation with|discussion|panel|introduc(?:ed|tion) by|filmmakers? (?:in attendance|will)|(?:director|filmmaker)s? in person/i;
+    const got = await pool(seen.slice(0, 45), 5, async (u) => {
+      const p = await fetchText(u);
+      if (!p.ok || !p.html) return null;
+      const h = p.html, t = clean(h);
+      const body = t.slice(0, Math.max(0, t.search(/YOU MIGHT ALSO ENJOY/i)) || 20000);
+      const title = meta(h, "og:title") || "";
+      if (!title || !(LIVE.test(body) || /festival|\bfest\b|presents?\b|showcase|conference|shorts|an evening of/i.test(title))) return null;
+      if (SKIP.test(title)) return null;
+      let dates: string[] = [], time: string | undefined;
+      const box = (body.match(/UPCOMING Screenings([\s\S]{0,400}?)(?:More Screenings|RUNNING TIME|VENUE|$)/i) || [])[1] || "";
+      if (box) { dates = textDates(box, ctx.today); time = timeIn(box.replace(/(\d)(AM|PM)/gi, "$1 $2")); }
+      if (!dates.length) { // festival / series header: "Oct 16—22, 2026" or a single "SAT, JAN 23, 2027"
+        const r = body.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\s*[—–-]\s*(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?(\d{1,2}),\s*(20\d{2})/i);
+        if (r) { const y = Number(r[5]), m1 = MON3.indexOf(r[1].slice(0, 3).toLowerCase()) + 1, m2 = r[3] ? MON3.indexOf(r[3].slice(0, 3).toLowerCase()) + 1 : m1;
+          const iso = (m: number, d: number) => `${m2 < m1 && m === m2 ? y + 1 : y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          dates = [iso(m1, Number(r[2])), iso(m2, Number(r[4]))]; }
+        else dates = textDates((body.match(/\b(?:MON|TUE|WED|THU|FRI|SAT|SUN), [A-Z]{3} \d{1,2}, 20\d{2}/) || [""])[0], ctx.today);
+      }
+      dates = dates.filter((d) => d >= ctx.today && d <= ctx.horizon);
+      if (!dates.length) return null;
+      const venue = ((body.match(/\bVENUE\s+(.{3,60}?)\s+(?:LANGUAGE|FORMAT|Please note|ACCESSIBILITY|Leadership|RUNNING)/i) || [])[1] || "BAM").replace(/^(BAM [A-Za-z]+)\s+(?!at\b)/, "$1, ");
+      const live = (body.match(/[^.]*\b(?:talkback|Q&A|in person|in conversation|introduc(?:ed|tion) by|discussion)\b[^.]*\./i) || [])[0];
+      const slug = (p.finalUrl || u).split("/").pop() || "", key = slug.split("-").slice(0, 2).join("-");
+      const imgs = [...h.matchAll(/(\/globalassets\/programs\/[^"'\s)]+\.(?:jpe?g|png|webp))/gi)].map((m) => m[1]);
+      const img = imgs.find((x) => key && x.toLowerCase().includes(key)) || null;
+      return { title: clean(title), url: p.finalUrl || u, city: NY, venue: venue.slice(0, 60), area: "Fort Greene", marquee: "BAM",
+        dates: dates.slice(0, 2), time, desc: clean(live || meta(h, "og:description")), image: img ? absUrl(img, "https://www.bam.org/") : null, tags: live ? "in person" : "" } as Cand;
+    });
+    return got.filter(Boolean) as Cand[];
+  } },
   // SVA Theatre: festivals and showcases rent the house; keep the film ones.
   { id: "sva-theatre", city: NY, run: async (ctx) => {
     const urls = await links("https://svatheatre.com/events/", /svatheatre\.com\/events\/[a-z0-9-]+\/?$/i, 40);
