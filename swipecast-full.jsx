@@ -111,7 +111,7 @@ const TRANSLATIONS = {
     'nav.signIn':'Sign in','nav.accountSettings':'Account Settings',
     'nav.resources':'Resources','nav.successStories':'Success Stories',
     'nav.about':'About','nav.contact':'Contact','nav.joinAsTalent':'Join as Talent',
-    'nav.joinAsCD':'Join as Casting Director','nav.managerMode':'Manager Mode','nav.mmHead':'Included with Manager Mode','nav.mmHeadPrem':'Your Manager Mode','nav.mmCtaPrem':'Open Manager Mode','nav.dirFoot':'Included with Premium · updated every few months','nav.dirFootPrem':'Included in your membership','nav.dirCta':'See what Premium includes','nav.dirCtaPrem':'Open the directories','nav.mmCheckin':'Monthly check-in','nav.mmCheckinDesc':'A private note on your profile · one next step','nav.joinLabel':'Join CastSlate','nav.acctSignedIn':'Signed in as','nav.acctYourProfile':'Your profile','nav.acctAccount':'Account','nav.acctSession':'Session','nav.acctSettings':'Account settings','nav.acctMembership':'Membership','nav.acctProfileDesc':'How casting directors see you','nav.acctDashTalent':'Applications and saved castings','nav.acctDashCd':'Your castings and submissions','nav.acctSettingsDesc':'Email, notifications, privacy','nav.acctMembershipDesc':'Your plan and billing','nav.acctSignOutDesc':'See you soon','nav.acctPublic':'View public profile','nav.acctPublicDesc':'See what casting directors see','nav.acctCard':'Actor Business Card','nav.acctCardDesc':'Design and print your card','nav.acctEvents':'Industry Events','nav.acctEventsDesc':'This month in New York and LA','nav.acctPremium':'Premium member','nav.acctFree':'Free actor account','nav.acctCd':'Casting director account','nav.acctAdmin':'Admin account','nav.mmEvents':'Industry events','nav.mmCard':'QR actor card','nav.mmCta':'See how Manager Mode works','nav.mmEventsDesc':'New York and LA · picked for you each month','nav.mmCardDesc':'Design it, print it · the QR opens your profile','nav.mmSub':'Your monthly check-in, events and QR actor card','nav.tapelink':'TapeLink','nav.agencyDirectory':'Agencies Directory','nav.castingDirectory':'Casting Directory','nav.schoolDirectory':'Acting & Film Schools','nav.directories':'Directories',
+    'nav.joinAsCD':'Join as Casting Director','nav.managerMode':'Manager Mode','nav.mmHead':'Included with Manager Mode','nav.mmHeadPrem':'Your Manager Mode','nav.mmCtaPrem':'Open Manager Mode','nav.dirFoot':'Included with Premium · updated every few months','nav.dirFootPrem':'Included in your membership','nav.dirCta':'See what Premium includes','nav.dirCtaPrem':'Open the directories','nav.mmCheckin':'Monthly check-in','nav.mmCheckinDesc':'A private note on your profile · one next step','nav.joinLabel':'Join CastSlate','nav.acctSignedIn':'Signed in as','nav.acctYourProfile':'Your profile','nav.acctAccount':'Account','nav.acctSession':'Session','nav.acctSettings':'Account settings','nav.acctMembership':'Membership','nav.acctProfileDesc':'How casting directors see you','nav.acctDashTalent':'Applications and saved castings','nav.acctDashCd':'Your castings and submissions','nav.acctSettingsDesc':'Email, notifications, privacy','nav.acctMembershipDesc':'Your plan and billing','nav.acctSignOutDesc':'See you soon','nav.acctPublic':'View public profile','nav.acctPublicDesc':'See what casting directors see','nav.acctCard':'Actor Business Card','nav.acctCardDesc':'Design and print your card','nav.acctEvents':'Industry Events','nav.acctEventsDesc':'This month in New York and LA','nav.acctPremium':'Premium member','nav.acctFree':'Free actor account','nav.acctCd':'Casting director account','nav.acctAdmin':'Admin account','nav.mmEvents':'Industry events','nav.mmCard':'QR actor card','nav.mmCta':'See how Manager Mode works','nav.mmEventsDesc':'New York and LA · picked for you each month','nav.mmCardDesc':'Design it, print it · the QR opens your profile','nav.mmSub':'Your monthly check-in, events and QR actor card','nav.tapelink':'TapeLink','nav.agencyDirectory':'Agencies Directory','nav.castingDirectory':'Casting Directory','nav.schoolDirectory':'Acting & Film Schools','nav.directories':'Directories','nav.blog':'Blog','nav.blogNew':'New on the blog','nav.blogAlso':'Also:','nav.blogAll':'All stories','nav.blogNews':'Industry news','nav.blogNewsAll':'All industry news','nav.blogFoot':'New stories every Monday and Thursday · industry news updated daily · free for everyone','nav.blogOpen':'Open the blog','nav.blogMob':'Actor stories and industry news',
     // Footer
     'footer.backToTop':'Back to top',
     'footer.blurb':'The casting platform for working actors. Built so every submission gets a real look.',
@@ -372,7 +372,7 @@ const TRANSLATIONS = {
     'nav.signIn':'Iniciar sesión','nav.accountSettings':'Configuración de cuenta',
     'nav.resources':'Recursos','nav.successStories':'Historias de éxito',
     'nav.about':'Acerca de','nav.contact':'Contacto','nav.joinAsTalent':'Unirse como Talento',
-    'nav.joinAsCD':'Unirse como Director de Casting','nav.managerMode':'Modo Manager','nav.mmHead':'Incluido en el Modo Manager','nav.mmHeadPrem':'Tu Modo Manager','nav.mmCtaPrem':'Abrir el Modo Manager','nav.dirFoot':'Incluido con Premium · actualizado cada pocos meses','nav.dirFootPrem':'Incluido en tu membresía','nav.dirCta':'Ver qué incluye Premium','nav.dirCtaPrem':'Abrir los directorios','nav.mmCheckin':'Revisión mensual','nav.mmCheckinDesc':'Una nota privada sobre tu perfil · un siguiente paso','nav.joinLabel':'Únete a CastSlate','nav.acctSignedIn':'Sesión iniciada como','nav.acctYourProfile':'Tu perfil','nav.acctAccount':'Cuenta','nav.acctSession':'Sesión','nav.acctSettings':'Configuración de la cuenta','nav.acctMembership':'Membresía','nav.acctProfileDesc':'Cómo te ven los directores de casting','nav.acctDashTalent':'Postulaciones y castings guardados','nav.acctDashCd':'Tus castings y postulaciones','nav.acctSettingsDesc':'Correo, notificaciones, privacidad','nav.acctMembershipDesc':'Tu plan y facturación','nav.acctSignOutDesc':'Hasta pronto','nav.acctPublic':'Ver perfil público','nav.acctPublicDesc':'Lo que ven los directores de casting','nav.acctCard':'Tarjeta de actor','nav.acctCardDesc':'Diseña e imprime tu tarjeta','nav.acctEvents':'Eventos de la industria','nav.acctEventsDesc':'Este mes en Nueva York y LA','nav.acctPremium':'Miembro Premium','nav.acctFree':'Cuenta de actor gratis','nav.acctCd':'Cuenta de director de casting','nav.acctAdmin':'Cuenta de administrador','nav.mmEvents':'Eventos de la industria','nav.mmCard':'Tarjeta de actor QR','nav.mmCta':'Cómo funciona el Modo Manager','nav.mmEventsDesc':'Nueva York y LA · elegidos para ti cada mes','nav.mmCardDesc':'Diséñala, imprímela · el QR abre tu perfil','nav.mmSub':'Tu revisión mensual, eventos y tarjeta QR','nav.tapelink':'TapeLink','nav.agencyDirectory':'Directorio de Agencias','nav.castingDirectory':'Directorio de Casting','nav.schoolDirectory':'Escuelas de Actuación y Cine','nav.directories':'Directorios',
+    'nav.joinAsCD':'Unirse como Director de Casting','nav.managerMode':'Modo Manager','nav.mmHead':'Incluido en el Modo Manager','nav.mmHeadPrem':'Tu Modo Manager','nav.mmCtaPrem':'Abrir el Modo Manager','nav.dirFoot':'Incluido con Premium · actualizado cada pocos meses','nav.dirFootPrem':'Incluido en tu membresía','nav.dirCta':'Ver qué incluye Premium','nav.dirCtaPrem':'Abrir los directorios','nav.mmCheckin':'Revisión mensual','nav.mmCheckinDesc':'Una nota privada sobre tu perfil · un siguiente paso','nav.joinLabel':'Únete a CastSlate','nav.acctSignedIn':'Sesión iniciada como','nav.acctYourProfile':'Tu perfil','nav.acctAccount':'Cuenta','nav.acctSession':'Sesión','nav.acctSettings':'Configuración de la cuenta','nav.acctMembership':'Membresía','nav.acctProfileDesc':'Cómo te ven los directores de casting','nav.acctDashTalent':'Postulaciones y castings guardados','nav.acctDashCd':'Tus castings y postulaciones','nav.acctSettingsDesc':'Correo, notificaciones, privacidad','nav.acctMembershipDesc':'Tu plan y facturación','nav.acctSignOutDesc':'Hasta pronto','nav.acctPublic':'Ver perfil público','nav.acctPublicDesc':'Lo que ven los directores de casting','nav.acctCard':'Tarjeta de actor','nav.acctCardDesc':'Diseña e imprime tu tarjeta','nav.acctEvents':'Eventos de la industria','nav.acctEventsDesc':'Este mes en Nueva York y LA','nav.acctPremium':'Miembro Premium','nav.acctFree':'Cuenta de actor gratis','nav.acctCd':'Cuenta de director de casting','nav.acctAdmin':'Cuenta de administrador','nav.mmEvents':'Eventos de la industria','nav.mmCard':'Tarjeta de actor QR','nav.mmCta':'Cómo funciona el Modo Manager','nav.mmEventsDesc':'Nueva York y LA · elegidos para ti cada mes','nav.mmCardDesc':'Diséñala, imprímela · el QR abre tu perfil','nav.mmSub':'Tu revisión mensual, eventos y tarjeta QR','nav.tapelink':'TapeLink','nav.agencyDirectory':'Directorio de Agencias','nav.castingDirectory':'Directorio de Casting','nav.schoolDirectory':'Escuelas de Actuación y Cine','nav.directories':'Directorios','nav.blog':'Blog','nav.blogNew':'Nuevo en el blog','nav.blogAlso':'También:','nav.blogAll':'Todas las historias','nav.blogNews':'Noticias de la industria','nav.blogNewsAll':'Todas las noticias','nav.blogFoot':'Historias nuevas cada lunes y jueves · noticias cada día · gratis para todos','nav.blogOpen':'Abrir el blog','nav.blogMob':'Historias para actores y noticias',
     // Footer
     'footer.backToTop':'Volver arriba',
     'footer.blurb':'La plataforma de casting para actores que trabajan. Diseñada para que cada postulación reciba una mirada real.',
@@ -5100,6 +5100,34 @@ html .nav-ddm button:hover b,html .nav-ddm button.on b,html .join-dd-menu .join-
 html .nav-ddm.nav-mm button{width:auto;margin:0;}
 html .nav-ddm.nav-mm button.nav-mm-cta{grid-column:1/-1;justify-self:stretch;display:inline-flex;flex-direction:row;align-items:center;gap:6px;height:auto;width:auto;margin:30px 30px 0;padding:20px 0 0;border-left:0;border-top:1px solid #EFE8DA;background:none;color:#241F19;font-size:14px;font-weight:700;}
 html .nav-ddm.nav-mm button.nav-mm-cta:hover{background:none;color:#33826A;}
+/* Blog menu (owner 2026-12-14, demo blog-menu-v4.png): newest blog story with its sketch | 4 latest industry news with photos. */
+html .nav-ddm.nav-blog{grid-template-columns:minmax(0,1fr) minmax(0,2.55fr);}
+html .nav-ddm.nav-blog.no-news{grid-template-columns:minmax(0,1fr);}
+html .nav-ddm.nav-blog .nbl-col{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0 30px;}
+html .nav-ddm.nav-blog .nbl-col .ddx-lbl{padding:0;margin:0 0 16px;}
+html .nav-ddm.nav-blog .nbl-news{border-left:1px solid #EFE8DA;}
+html .nav-ddm.nav-blog button{height:auto;width:100%;padding:0;border-left:0;}
+html .nav-ddm.nav-blog em{display:block;font-style:normal;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#33826A;margin:0 0 6px;}
+html .nav-ddm.nav-blog .nbl-sk{display:block;width:100%;max-width:320px;aspect-ratio:3/2;border:1px solid #EFE8DA;background:#fff;overflow:hidden;margin:0 0 14px;}
+html .nav-ddm.nav-blog .nbl-sk img{display:block;width:100%;height:100%;object-fit:cover;}
+html .nav-ddm.nav-blog .nbl-feat b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.2px;}
+html .nav-ddm.nav-blog .nbl-also{display:block;margin-top:12px;font-family:Fraunces,Georgia,serif;font-size:15px;line-height:1.4;color:#433B32;cursor:pointer;}
+html .nav-ddm.nav-blog .nbl-also span{font-family:'DM Sans',sans-serif;font-size:13px;color:#857B71;}
+html .nav-ddm.nav-blog .nbl-also:hover{color:#33826A;}
+html .nav-ddm.nav-blog .nbl-more{display:inline-flex;flex-direction:row;align-items:center;gap:6px;width:auto;margin-top:18px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;color:#241F19;cursor:pointer;}
+html .nav-ddm.nav-blog .nbl-more:hover{color:#33826A;}
+html .nav-ddm.nav-blog .nbl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 30px;width:100%;}
+html .nav-ddm.nav-blog .nbl-n{display:flex;flex-direction:row;align-items:flex-start;gap:16px;cursor:pointer;}
+html .nav-ddm.nav-blog .nbl-ph{flex:0 0 44%;max-width:210px;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#F1EFEA;}
+html .nav-ddm.nav-blog .nbl-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;}
+html .nav-ddm.nav-blog .nbl-tx{display:flex;flex-direction:column;min-width:0;padding-top:2px;}
+html .nav-ddm.nav-blog .nbl-n b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:16px;line-height:1.3;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+html .nav-ddm.nav-blog .nbl-n small{margin-top:8px;}
+/* .nav-links span (padding, bold, hover pill) reaches every span inside the menu: reset it here. */
+html .nav-links .nav-ddm.nav-blog span{padding:0;border-radius:0;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;background:none;transition:none;}
+html .nav-ddm.nav-blog .nbl-also span{color:#857B71;}
+html .nav-ddm.nav-blog .ddx-foot button{width:auto;flex:0 0 auto;}
+
 @media (prefers-reduced-motion:reduce){html .nav-ddm>*,html .join-dd-menu>*,html.ddm-open body::after{animation:none;}}
 /* Signed-in right side (owner 2026-11-12, "Option 1 · Account menu"): text links, inbox icon, one account button. */
 .nav-tl{font:inherit;font-size:14px;font-weight:600;letter-spacing:-.1px;color:#111114;background:none;border:0;cursor:pointer;padding:8px 10px;border-radius:9px;white-space:nowrap;transition:background-color .18s ease;}
@@ -69447,6 +69475,7 @@ function App(){
     else if(p==="casting-detail"&&opts.id){url=`/casting/${encodeURIComponent(opts.id)}`;}
     else if(p==="talent-public"&&opts.slug){url=`/talent/${encodeURIComponent(opts.slug)}`;st.talentSlug=opts.slug;}
     else if(p==="news-article"&&opts.slug){url=`/news/${encodeURIComponent(opts.slug)}`;st.newsSlug=opts.slug;}
+    else if(p==="blog"&&opts.blogSlug){url=`/blog/${encodeURIComponent(opts.blogSlug)}`;}
     else if(p==="profile"){
       // Profile overlay: use talent's public URL if available, else keep current URL
       if(opts.talentSlug){url=`/talent/${encodeURIComponent(opts.talentSlug)}`;st.talentSlug=opts.talentSlug;}
@@ -69914,6 +69943,27 @@ function App(){
   const [dirOpen,setDirOpen]=useState(false);
   const [mmOpen,setMmOpen]=useState(false);
   const mmTimer=useRef(null);
+  // Blog menu (owner 2026-12-14, demo blog-menu-v4.png): last nav item; newest blog story + 4 latest industry news with photos.
+  const [blogOpen,setBlogOpen]=useState(false);
+  const blogTimer=useRef(null);
+  const [blogNav,setBlogNav]=useState(null);
+  const [blogBadImg,setBlogBadImg]=useState(()=>new Set());
+  const loadBlogNav=useCallback(()=>{
+    if(window.__csBlogNavP)return window.__csBlogNavP.then(d=>{setBlogNav(d);return d;});
+    window.__csBlogNavP=(async()=>{try{
+      const [b,n,ss]=await Promise.all([
+        window.sb.from("blog_posts").select("slug,title,category,published_at,image").eq("status","published").order("sort_at",{ascending:false}).limit(2),
+        window.sb.from("news_articles").select("slug,headline,category,image_url,source_name,source_url,written_at").eq("published",true).eq("status","published").order("written_at",{ascending:false}).limit(10),
+        window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle()]);
+      const seen=new Set();
+      const news=(ss?.data?.news_section_enabled===false)?[]:(n.data||[]).filter(a=>{const k=a.source_url||a.slug;if(!a.image_url||seen.has(k))return false;seen.add(k);return true;});
+      return {posts:(b.data||[]).filter(x=>x.slug),news};
+    }catch(_){window.__csBlogNavP=null;return {posts:[],news:[]};}})();
+    return window.__csBlogNavP.then(d=>{setBlogNav(d);return d;});
+  },[]);
+  // Warm the menu once the page has settled (desktop only), so the first hover never opens an empty card.
+  useEffect(()=>{if(window.innerWidth<=900)return;const t=setTimeout(()=>{if(window.sb)loadBlogNav();},4000);return()=>clearTimeout(t);},[loadBlogNav]);
+  useEffect(()=>{if(!blogOpen)return;const esc=e=>{if(e.key==="Escape")setBlogOpen(false);};document.addEventListener("keydown",esc);return()=>document.removeEventListener("keydown",esc);},[blogOpen]);
   const ddClosedAt=useRef(0); // when the last nav menu closed (switch instantly if another opens right after)
   // Menu rows land on the matching section of Manager Mode, so nobody skips the page (owner, 2026-11-09).
   const navPrem=myProfile?.membership_status==="active";
@@ -69941,7 +69991,7 @@ function App(){
     document.addEventListener("keydown",esc);
     return()=>{document.removeEventListener("pointerdown",away);document.removeEventListener("keydown",esc);};
   },[dirOpen]);
-  useEffect(()=>{setDirOpen(false);setMmOpen(false);setAcctOpen(false);},[page]);
+  useEffect(()=>{setDirOpen(false);setMmOpen(false);setAcctOpen(false);setBlogOpen(false);},[page]);
   useEffect(()=>{if(!mmOpen)return;const esc=e=>{if(e.key==="Escape")setMmOpen(false);};document.addEventListener("keydown",esc);return()=>document.removeEventListener("keydown",esc);},[mmOpen]);
   const [menuClosing,setMenuClosing]=useState(false);
   // 400ms must stay in step with the .4s mmDropUp exit on .mobile-menu-inner —
@@ -69956,7 +70006,7 @@ function App(){
   useLayoutEffect(()=>{
     const root=document.documentElement;
     // Hold the card 150ms after the last menu closes (owner 2026-11-30): moving fast between menus never collapses it (no blink).
-    if(!(dirOpen||mmOpen||joinOpen||acctOpen)){ddClosedAt.current=performance.now();const t=setTimeout(()=>root.classList.remove('ddm-open'),150);return()=>clearTimeout(t);}
+    if(!(dirOpen||mmOpen||joinOpen||acctOpen||blogOpen)){ddClosedAt.current=performance.now();const t=setTimeout(()=>root.classList.remove('ddm-open'),150);return()=>clearTimeout(t);}
     let raf=0,dead=false;
     const tick=()=>{if(dead)return;try{
       const nav=document.querySelector('.nav'),m=document.querySelector('.nav-ddm,.join-dd-menu');
@@ -69970,7 +70020,7 @@ function App(){
     }catch(_){}raf=requestAnimationFrame(tick);};
     tick();
     return()=>{dead=true;cancelAnimationFrame(raf);root.classList.remove('ddm-open');};
-  },[dirOpen,mmOpen,joinOpen,acctOpen]);
+  },[dirOpen,mmOpen,joinOpen,acctOpen,blogOpen]);
   // Stripe-style menu switch (owner 2026-11-30, demo on live nav): when one menu replaces another, the new one's
   // contents slide in from the side the mouse moved toward (0.5s, cubic-bezier(.4,0,.2,1)) and the old one is kept
   // for 0.3s as a non-interactive copy sliding out the other way. Both are clipped to the card (CSS).
@@ -70257,7 +70307,7 @@ function App(){
             role="button" tabIndex={0} aria-haspopup="true" aria-expanded={dirOpen}
             onClick={()=>setDirOpen(o=>!o)}
             onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setDirOpen(o=>!o);}}}
-            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);clearTimeout(mmTimer.current);setMmOpen(false);setJoinOpen(false);setAcctOpen(false);setDirOpen(true);}}}
+            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);clearTimeout(mmTimer.current);setMmOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setDirOpen(true);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);dirTimer.current=setTimeout(()=>setDirOpen(false),180);}}}>
             {navT('nav.directories')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
             {dirOpen&&<div className="nav-ddm" role="menu" onClick={e=>e.stopPropagation()}>
@@ -70280,7 +70330,7 @@ function App(){
           <span className={"nav-dd"+(page==="manager-mode"?" act":"")+(mmOpen?" open":"")} role="button" tabIndex={0}
             onClick={()=>{setMmOpen(false);navigate("manager-mode");}}
             onKeyDown={e=>{if(e.key==="Enter"){setMmOpen(false);navigate("manager-mode");}}}
-            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
+            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||blogOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);mmTimer.current=setTimeout(()=>setMmOpen(false),180);}}}>
             {navT('nav.managerMode')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
             {mmOpen&&<div className="nav-ddm nav-mm" role="menu" onClick={e=>e.stopPropagation()}>
@@ -70289,6 +70339,43 @@ function App(){
               <button role="menuitem" onClick={()=>goMmSection("mm-events")}><i className="ic"><Ico n="map-pin" s={17}/></i><b>{navT('nav.mmEvents')}</b><small>{navT('nav.mmEventsDesc')}</small></button>
               <button role="menuitem" onClick={()=>goMmSection("mm-card")}><i className="ic"><Ico n="qrcode" s={17}/></i><b>{navT('nav.mmCard')}</b><small>{navT('nav.mmCardDesc')}</small></button>
               <button role="menuitem" className="nav-mm-cta" onClick={()=>{setMmOpen(false);navigate("manager-mode");}}>{navT(navPrem?'nav.mmCtaPrem':'nav.mmCta')}<Tri/></button>
+            </div>}
+          </span>
+          <span className={"nav-dd"+(page==="blog"||page==="news"||page==="news-article"?" act":"")+(blogOpen?" open":"")} role="button" tabIndex={0}
+            onClick={()=>{setBlogOpen(false);navigate("blog");}}
+            onKeyDown={e=>{if(e.key==="Enter"){setBlogOpen(false);navigate("blog");}}}
+            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(blogTimer.current);clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);loadBlogNav();const sw=()=>{setDirOpen(false);setMmOpen(false);setJoinOpen(false);setAcctOpen(false);setBlogOpen(true);};if(dirOpen||mmOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else blogTimer.current=setTimeout(sw,150);}}}
+            onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(blogTimer.current);blogTimer.current=setTimeout(()=>setBlogOpen(false),180);}}}>
+            {navT('nav.blog')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
+            {blogOpen&&blogNav&&<div className={"nav-ddm nav-blog"+(blogNav.news.length?"":" no-news")} role="menu" onClick={e=>e.stopPropagation()}>
+              {(()=>{const LINES={"Industry":"For casting directors","Talent Tips":"For actors","News":"From CastSlate","Company":"From the team","Success Stories":"Actor stories"};
+                const fmtD=d=>{try{return new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric"});}catch(_){return "";}};
+                const ago=d=>{try{const h=(Date.now()-new Date(d).getTime())/36e5;if(h<24)return "Today";if(h<48)return "Yesterday";return fmtD(d);}catch(_){return "";}};
+                const goPost=p=>{setBlogOpen(false);navigate("blog",{blogSlug:p.slug});};
+                const [top,next]=blogNav.posts;const news=blogNav.news.filter(a=>!blogBadImg.has(a.slug)).slice(0,4);
+                return <>
+                  <div className="nbl-col">
+                    <div className="ddx-lbl">{navT('nav.blogNew')}</div>
+                    {top&&<button role="menuitem" className="nbl-feat" onClick={()=>goPost(top)}>
+                      {top.image&&<span className="nbl-sk"><img src={top.image} alt="" loading="lazy"/></span>}
+                      <em>{(LINES[top.category]||"From the blog")+(top.published_at?" · "+fmtD(top.published_at):"")}</em>
+                      <b>{top.title}</b></button>}
+                    {next&&<button role="menuitem" className="nbl-also" onClick={()=>goPost(next)}><span>{navT('nav.blogAlso')}</span> {next.title}</button>}
+                    <button role="menuitem" className="nbl-more" onClick={()=>{setBlogOpen(false);navigate("blog");}}>{navT('nav.blogAll')}<Tri/></button>
+                  </div>
+                  {news.length>0&&<div className="nbl-col nbl-news">
+                    <div className="ddx-lbl">{navT('nav.blogNews')}</div>
+                    <div className="nbl-grid">{news.map(a=><button key={a.slug} role="menuitem" className="nbl-n" onClick={()=>{setBlogOpen(false);navigate("news-article",{slug:a.slug});}}>
+                      <span className="nbl-ph"><CsImg src={a.image_url} w={420} eager referrerPolicy="no-referrer" onGone={()=>setBlogBadImg(s=>{const n=new Set(s);n.add(a.slug);return n;})}/></span>
+                      <span className="nbl-tx"><em>{[a.category,a.source_name].filter(Boolean).join(" · ")}</em><b>{a.headline}</b><small>{ago(a.written_at)}</small></span>
+                    </button>)}</div>
+                    <button role="menuitem" className="nbl-more" onClick={()=>{setBlogOpen(false);navigate("news");}}>{navT('nav.blogNewsAll')}<Tri/></button>
+                  </div>}
+                  <div className="ddx-foot">
+                    <p>{navT('nav.blogFoot')}</p>
+                    <button role="menuitem" onClick={()=>{setBlogOpen(false);navigate("blog");}}>{navT('nav.blogOpen')}<Tri/></button>
+                  </div>
+                </>;})()}
             </div>}
           </span>
         </div>
@@ -70315,9 +70402,9 @@ function App(){
               // "Signed in as" circle in the menu keeps the headshot when there is one.
               const Av=({big})=><span className={"nav-av-pic"+(big?" big":"")}>{big&&pic?<img src={pic} alt="" style={csFaceFitStyle(pic,myProfile?.headshot_face)}/>:initial}</span>;
               return <span ref={acctRef} className="nav-acct-wrap"
-                onPointerEnter={e=>{if(e.pointerType!=="mouse")return;clearTimeout(acctTimer.current);setDirOpen(false);setMmOpen(false);setJoinOpen(false);setAcctOpen(true);}}
+                onPointerEnter={e=>{if(e.pointerType!=="mouse")return;clearTimeout(acctTimer.current);setDirOpen(false);setMmOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(true);}}
                 onPointerLeave={e=>{if(e.pointerType!=="mouse")return;clearTimeout(acctTimer.current);acctTimer.current=setTimeout(()=>setAcctOpen(false),180);}}>
-                <button className={"nav-av"+(acctOpen?" on":"")+(page==="account-settings"?" act":"")} aria-haspopup="true" aria-expanded={acctOpen} onClick={()=>{setDirOpen(false);setMmOpen(false);setJoinOpen(false);setAcctOpen(o=>!o);}}>
+                <button className={"nav-av"+(acctOpen?" on":"")+(page==="account-settings"?" act":"")} aria-haspopup="true" aria-expanded={acctOpen} onClick={()=>{setDirOpen(false);setMmOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(o=>!o);}}>
                   <Av/><b>{first}</b><span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
                 </button>
                 {acctOpen&&<div className={"nav-ddm nav-acct"+(myProfile?.user_type==="talent"?"":" two")} role="menu" onClick={e=>e.stopPropagation()}>
@@ -70346,7 +70433,7 @@ function App(){
               </span>;})()}
           </>:<>
             <div className="join-dropdown" ref={joinRef}>
-              <button className="btn-teal btn-sm join-free-soft" onClick={()=>{setDirOpen(false);setMmOpen(false);setJoinOpen(o=>!o);}} style={{display:"inline-flex",alignItems:"center",gap:5}}>
+              <button className="btn-teal btn-sm join-free-soft" onClick={()=>{setDirOpen(false);setMmOpen(false);setBlogOpen(false);setJoinOpen(o=>!o);}} style={{display:"inline-flex",alignItems:"center",gap:5}}>
                 {navT('nav.join')}
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor" style={{transition:"transform .2s",transform:joinOpen?"rotate(180deg)":"rotate(0deg)"}}><path d="M0 0l5 6 5-6z"/></svg>
               </button>
@@ -70398,6 +70485,7 @@ function App(){
             <button className="mm-link" onClick={()=>navThen("casting-directory")}>{navT('nav.castingDirectory')}</button>
             <button className="mm-link" onClick={()=>navThen("school-directory")}>{navT('nav.schoolDirectory')}</button>
             <button className="mm-link" style={{marginTop:10}} onClick={()=>navThen("manager-mode")}>{navT('nav.managerMode')}<small className="mm-link-sub">{navT('nav.mmSub')}</small></button>
+            <button className="mm-link" onClick={()=>navThen("blog")}>{navT('nav.blog')}<small className="mm-link-sub">{navT('nav.blogMob')}</small></button>
             <button className="mm-link" onClick={()=>navThen("about")}>{navT('nav.about')}</button>
             <button className="mm-link" onClick={()=>navThen("contact")}>{navT('nav.contact')}</button>
           </div>
