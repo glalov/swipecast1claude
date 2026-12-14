@@ -3194,6 +3194,13 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .page.ts-page .card.ts-tint,.page.ts-page .card.ts-tint:hover{background:#EEF6F3;border-color:#CFE5DD;}
 .page.ts-page .ts-center p{max-width:720px;margin-left:auto;margin-right:auto;}
 .page.ts-page .card p,.page.ts-page section>p,.page.ts-page .info-hero p{color:var(--t1)!important;}
+.lgl-hero.lgl-sketch{background:#fff;height:clamp(260px,44vw,820px);border-bottom:1px solid #E6E1D6;}
+.lgl-hero.lgl-sketch::after{display:none;}
+.lgl-hero.lgl-sketch img{mix-blend-mode:multiply;transform:none;animation-name:lglFade;}
+@keyframes lglFade{to{opacity:1}}
+.lgl-hero.lgl-sketch .lgl-hero-in{justify-content:center;padding:clamp(20px,4vw,60px) 24px 0;}
+.lgl-hero.lgl-sketch .lgl-kick{color:#433B32;}
+.lgl-hero.lgl-sketch h1{color:#1d1a16;text-shadow:none;}
 .lgl-hero.lgl-bright::after{background:linear-gradient(180deg,rgba(10,9,8,.10) 0%,rgba(10,9,8,.18) 45%,rgba(10,9,8,.86) 100%);}
 /* About page (2026-10-25 redesign, owner-approved demo about-redesign-B3): editorial split layout, all rules scoped to .abt so the Footer inside .page is untouched. */
 .abt{width:100%;max-width:1040px;margin:0 auto;}
@@ -17216,8 +17223,9 @@ const LEGAL_HEROES={
   // Casting Policy (2026-12-05): Mank (2020) location shoot, camera crane and lights, crew small in frame (no faces).
   policy:{title:"Casting Policy",kick:"What We Never Accept",pos:"center 50%",src:"/assets/legal/policy-hero-crane-1200.jpg",srcSet:"/assets/legal/policy-hero-crane-1200.jpg 1200w, /assets/legal/policy-hero-crane-1920.jpg 1920w"},
   about:{title:"About CastSlate",kick:"Our Story",pos:"center 45%",src:"/assets/legal/safety-hero-1200.jpg",srcSet:"/assets/legal/safety-hero-1200.jpg 1200w, /assets/legal/safety-hero-2400.jpg 2400w"},
-  // Hollywood (2020): the Hollywood sign letters at sunset, no faces.
-  blog:{title:"CastSlate Journal",kick:"Blog",pos:"center 55%",src:"/assets/legal/blog-hero-1200.jpg",srcSet:"/assets/legal/blog-hero-1200.jpg 1200w, /assets/legal/blog-hero-2048.jpg 2048w"},
+  // Owner 2026-12-14 (option B rough): hand-drawn ballpoint sketch of a NYC rooftop water tower on white, black title
+  // (matches the post sketches). Was the Hollywood sign photo (blog-hero-1200/2048.jpg, files kept).
+  blog:{title:"CastSlate Journal",kick:"Blog",cls:"lgl-sketch",pos:"30% 60%",src:"/assets/legal/blog-hero-sketch-1536.jpg",srcSet:"/assets/legal/blog-hero-sketch-1000.jpg 1000w, /assets/legal/blog-hero-sketch-1536.jpg 1536w"},
   // CODA (2021): the family on the pickup by the harbour lighthouse at sunset; title sits over the truck, not faces (owner 2026-12-01, option A).
   accessibility:{title:"Accessibility",kick:"For Everyone",pos:"center 40%",src:"/assets/legal/accessibility-hero-1200.jpg",srcSet:"/assets/legal/accessibility-hero-1200.jpg 1200w, /assets/legal/accessibility-hero-1920.jpg 1920w"},
   inclusion:{title:"Fair Casting & Inclusion",kick:"Our Commitment",cls:"lgl-bright",pos:"center 40%",src:"/assets/legal/inclusion-hero-1200.jpg",srcSet:"/assets/legal/inclusion-hero-1200.jpg 1200w, /assets/legal/inclusion-hero-2400.jpg 2400w"},
