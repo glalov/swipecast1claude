@@ -3200,7 +3200,11 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 @keyframes lglFade{to{opacity:1}}
 .lgl-hero.lgl-sketch .lgl-hero-in{justify-content:center;padding:clamp(20px,4vw,60px) 24px 0;}
 .lgl-hero.lgl-sketch .lgl-kick{color:#433B32;}
-.lgl-hero.lgl-sketch h1{color:#1d1a16;text-shadow:none;}
+.lgl-hero.lgl-sketch h1{color:#1d1a16;text-shadow:none;font-size:clamp(34px,5.3vw,84px);}
+/* Tablets/phones: whole drawing shown at full width along the bottom, title in the empty paper above the tower. */
+@media (max-width:900px){.lgl-hero.lgl-sketch{height:calc(56.25vw + 74px);}
+.lgl-hero.lgl-sketch img{object-fit:contain;object-position:center bottom;}
+.lgl-hero.lgl-sketch .lgl-hero-in{justify-content:flex-start;padding-top:26px;}}
 .lgl-hero.lgl-bright::after{background:linear-gradient(180deg,rgba(10,9,8,.10) 0%,rgba(10,9,8,.18) 45%,rgba(10,9,8,.86) 100%);}
 /* About page (2026-10-25 redesign, owner-approved demo about-redesign-B3): editorial split layout, all rules scoped to .abt so the Footer inside .page is untouched. */
 .abt{width:100%;max-width:1040px;margin:0 auto;}
