@@ -29066,7 +29066,7 @@ function CDDashboard({onViewProfile,onNavigate,session,myProfile,castingsVersion
         setReloadTick(t=>t+1);              // my-castings refetch
         if(bumpCastings)bumpCastings();     // global: SearchPage + realtime consumers
       }} uid={uid} myProfile={myProfile}/>}
-    {msgApp&&<MessageModal app={msgApp} fromId={uid} castingTitle={active?.title||""} onClose={()=>setMsgApp(null)} onSent={()=>setMsgApp(null)}/>}
+    {msgApp&&<MessageModal app={msgApp} fromId={uid} castingTitle={active?.title||""} castingCompany={String(active?.prod||"").trim()||(["admin","super_admin"].includes(myProfile?.user_type)?"":String(myProfile?.company_name||"").trim())} onClose={()=>setMsgApp(null)} onSent={()=>setMsgApp(null)}/>}
     {openThreadSeed&&<MessageThreadModal
       message={openThreadSeed}
       sessionUid={uid}
@@ -29165,7 +29165,7 @@ function MessageAttachBar({files,setFiles,disabled}){
 }
 
 // ─── Message + Audition modal (CD → actor)
-function MessageModal({app,fromId,castingTitle,onClose,onSent}){
+function MessageModal({app,fromId,castingTitle,castingCompany="",onClose,onSent}){
   const [body,setBody]=useState("");
   const [auditionAt,setAuditionAt]=useState(""); // datetime-local
   const [auditionNote,setAuditionNote]=useState("");
@@ -29209,7 +29209,7 @@ function MessageModal({app,fromId,castingTitle,onClose,onSent}){
       <h2>Message {t.display_name}</h2>
       <div style={{background:"var(--s2)",borderRadius:10,padding:14,marginBottom:16,display:"flex",gap:10,alignItems:"center"}}>
         <img src={app.selected_photo_url||t.headshot_url||"https://placehold.co/60x75/e5e5e5/999?text=?"} style={{width:44,height:55,objectFit:"cover",borderRadius:6}}/>
-        <div><h4 style={{fontSize:14,fontWeight:700}}>{t.display_name}</h4><p style={{color:"var(--t2)",fontSize:12}}>Re: {castingTitle} · {app.roles?.name||"—"}</p></div>
+        <div><h4 style={{fontSize:14,fontWeight:700}}>{t.display_name}</h4><p style={{color:"var(--t2)",fontSize:12}}>Re: {castingTitle} · {app.roles?.name||"—"}</p>{castingCompany&&<p style={{color:"var(--t3)",fontSize:12,marginTop:2}}>{castingCompany}</p>}</div>
       </div>
       {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:12}}>{err}</div>}
       <div className="form-group"><label className="label">Message</label><textarea className="textarea" rows="4" placeholder="Hi! Loved your submission — would love to bring you in for a callback…" value={body} onChange={e=>setBody(e.target.value)}></textarea>
