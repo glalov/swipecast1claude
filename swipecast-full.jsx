@@ -68643,7 +68643,8 @@ function setPageSEO(page,opts){
     if(rb){
       if(!rb.dataset.orig)rb.dataset.orig=rb.getAttribute("content")||"index, follow";
       const onCs=/(^|\.)castslate\.com$/.test(window.location.hostname);
-      rb.setAttribute("content",page==="talent-public"&&onCs?"noindex, follow":rb.dataset.orig);
+      // News story pages are template text over another outlet's story: kept out of Google too (owner 2026-12-14; vercel.json header as well).
+      rb.setAttribute("content",(page==="talent-public"&&onCs)||page==="news-article"?"noindex, follow":rb.dataset.orig);
     }
   }catch(_){}
 }

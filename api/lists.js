@@ -130,10 +130,11 @@ async function events(shell) {
 }
 
 async function news(shell) {
-  const rows = await rest("news_articles", `published=eq.true&slug=not.is.null&select=slug,headline,excerpt,category&order=created_at.desc&limit=40`);
+  const rows = await rest("news_articles", `published=eq.true&slug=not.is.null&select=slug,headline,category,source_name,source_url&order=created_at.desc&limit=40`);
   if (!rows.length) return { html: shell };
   const inner = `<h2>Latest film, TV and theater news</h2><ul>` + rows.map((a) =>
-    `<li><a href="${ORIGIN}/news/${attr(a.slug)}">${text(a.headline)}</a> ${text(truncate(a.excerpt, 160))}</li>`).join("") + `</ul>`;
+    // Owner 2026-12-14: story pages /news/<slug> are noindex (template text); link the publisher's article instead.
+    `<li>${a.source_url ? `<a href="${attr(a.source_url)}" rel="nofollow noopener">${text(a.headline)}</a>` : text(a.headline)}${a.source_name ? ` (${text(a.source_name)})` : ""}</li>`).join("") + `</ul>`;
   return { html: addToBlock(shell, inner) };
 }
 
