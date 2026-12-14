@@ -5127,6 +5127,8 @@ html .nav-ddm.nav-blog .nbl-n small{margin-top:8px;}
 html .nav-links .nav-ddm.nav-blog span{padding:0;border-radius:0;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;background:none;transition:none;}
 html .nav-ddm.nav-blog .nbl-also span{color:#857B71;}
 html .nav-ddm.nav-blog .ddx-foot button{width:auto;flex:0 0 auto;}
+html .nav-ddm.nav-blog a.nbl-n{text-decoration:none;color:#241F19;}
+html .nav-ddm.nav-blog a.nbl-n:hover b{color:#33826A;}
 
 @media (prefers-reduced-motion:reduce){html .nav-ddm>*,html .join-dd-menu>*,html.ddm-open body::after{animation:none;}}
 /* Signed-in right side (owner 2026-11-12, "Option 1 · Account menu"): text links, inbox icon, one account button. */
@@ -70365,10 +70367,14 @@ function App(){
                   </div>
                   {news.length>0&&<div className="nbl-col nbl-news">
                     <div className="ddx-lbl">{navT('nav.blogNews')}</div>
-                    <div className="nbl-grid">{news.map(a=><button key={a.slug} role="menuitem" className="nbl-n" onClick={()=>{setBlogOpen(false);navigate("news-article",{slug:a.slug});}}>
+                    <div className="nbl-grid">{news.map(a=>{const inner=<>
                       <span className="nbl-ph"><CsImg src={a.image_url} w={420} eager referrerPolicy="no-referrer" onGone={()=>setBlogBadImg(s=>{const n=new Set(s);n.add(a.slug);return n;})}/></span>
-                      <span className="nbl-tx"><em>{[a.category,a.source_name].filter(Boolean).join(" · ")}</em><b>{a.headline}</b><small>{ago(a.written_at)}</small></span>
-                    </button>)}</div>
+                      <span className="nbl-tx"><em>{[a.category,a.source_name].filter(Boolean).join(" · ")}{a.source_url?" ↗":""}</em><b>{a.headline}</b><small>{ago(a.written_at)}</small></span>
+                    </>;
+                      // Same as the News section: a story with a source opens the publisher's article in a new tab.
+                      return a.source_url
+                        ?<a key={a.slug} role="menuitem" className="nbl-n" href={a.source_url} target="_blank" rel="noopener noreferrer nofollow" onClick={()=>setBlogOpen(false)}>{inner}</a>
+                        :<button key={a.slug} role="menuitem" className="nbl-n" onClick={()=>{setBlogOpen(false);navigate("news-article",{slug:a.slug});}}>{inner}</button>;})}</div>
                     <button role="menuitem" className="nbl-more" onClick={()=>{setBlogOpen(false);navigate("news");}}>{navT('nav.blogNewsAll')}<Tri/></button>
                   </div>}
                   <div className="ddx-foot">
