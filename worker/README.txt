@@ -5,8 +5,9 @@ Why: Vercel Pro costs $20 a month. Cloudflare Workers Free serves the same site 
 files are free and unlimited there; only the paths that need code count toward 100,000 requests a day
 (about 10% of that is used today).
 
-Status (2026-12-15): live on the test address cf-test.castslate.com, tested by the owner. Switching
-www.castslate.com is in progress (see "Switching" below); until then Vercel serves the site.
+Status: LIVE. www.castslate.com and castslate.com are served by Cloudflare since 2026-12-15
+(DNS records switched to "Proxied"). Undo: set both records back to "DNS only" and Vercel serves
+the site again at once. Vercel stays as the spare until the owner downgrades it.
 
 What runs where
 ---------------
