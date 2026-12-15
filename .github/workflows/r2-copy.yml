@@ -70,6 +70,9 @@ jobs:
               echo "$b: copied"
             else
               echo "$b: COPY ERRORS ($(grep -c ERROR rc.err || true))"; fail=1
+              # Kinds of error only: file names and ids are masked (this repo's logs are public).
+              grep ERROR rc.err | sed -E 's/^.*ERROR : [^:]*: //; s/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/<id>/g; s#[^ ]*/[^ ]*#<path>#g; s/RequestID: [^,]*/RequestID: -/g' \
+                | cut -c1-220 | sort | uniq -c | sort -rn | head -5 || true
             fi
           done
           exit $fail
