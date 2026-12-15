@@ -7138,7 +7138,7 @@ a.mq-item:hover .mq-go{animation:none;transform:translateX(3px);}
 .cs-thread-timeline{overflow-y:auto;padding:18px;background:#fff;border-right:1px solid #ececf1;min-height:0;}
 .cs-thread-compose-panel{background:#fbfbfd;padding:18px;display:flex;flex-direction:column;min-width:0;min-height:0;}
 .cs-thread-compose-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
-.cs-thread-compose-title{font-size:15px;font-weight:800;color:#111;}
+.cs-thread-compose-title{font-size:15px;font-weight:800;color:#111;min-width:0;overflow-wrap:anywhere;}
 .cs-thread-composer-input{flex:1!important;min-height:360px!important;background:#fff!important;border:1px solid #d9d9df!important;border-radius:16px!important;font-size:14px!important;line-height:1.5!important;padding:15px!important;resize:none!important;}
 .cs-thread-composer-input:focus{border-color:#0a84ff!important;box-shadow:0 0 0 3px rgba(10,132,255,.13)!important;}
 .cs-thread-sendbar{display:flex;gap:10px;align-items:center;margin-top:12px;}
@@ -29702,6 +29702,9 @@ function MessageThreadModal({message,sessionUid,sessionUserType,onViewProfile,on
   // default director's-chair icon instead of a headshot/question-mark.
   const cpIsCasting=isCastingSideSender(cp.user_type,castingCtx?.casting?.is_admin_created);
   const canOpenProfile=!!onViewProfile&&!!cp.id&&!cpIsCasting;
+  // Actors by first name ("Reply to Maksym"); the casting side by the full name,
+  // which is often a company: "Floor Nine" showed as "Reply to Floor" (2026-12-14).
+  const replyToName=cpIsCasting?cpName.trim():((cpName.split(" ")[0]||cpName).trim());
 
   // Send a reply: insert the row, then optimistically append. Realtime will reconcile.
   const sendReply=async()=>{
@@ -29855,11 +29858,11 @@ function MessageThreadModal({message,sessionUid,sessionUserType,onViewProfile,on
         <div className="cs-thread-compose-panel">
           {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"8px 12px",borderRadius:8,fontSize:12,marginBottom:10}}>{err}</div>}
           <div className="cs-thread-compose-head">
-            <div className="cs-thread-compose-title">Reply to {(cpName.split(" ")[0]||cpName).trim()}</div>
+            <div className="cs-thread-compose-title">Reply to {replyToName}</div>
           </div>
           <textarea
             className="textarea cs-thread-composer-input"
-            placeholder={`Reply to ${cpName.split(" ")[0]||cpName}…`}
+            placeholder={`Reply to ${replyToName}…`}
             value={reply}
             onChange={e=>setReply(e.target.value)}
             disabled={busy||deleting}
