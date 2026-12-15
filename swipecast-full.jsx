@@ -23674,6 +23674,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   },[sheetCasting,closeSheet,animateClose]);
   const [fetchErr,setFetchErr]=useState("");          // surfaced castings fetch error
   const [lastFetchAt,setLastFetchAt]=useState(0);     // timestamp of last successful fetch
+  const lastPullRef=useRef(0);                         // when the list was last pulled (throttles refreshes)
   const [showPast,setShowPast]=useState(false);       // "See past castings" on a filtered view
   useEffect(()=>{setPg(1);setShowPast(false);},[q,f.type,f.location,f.union,f.gender,f.ethnicity,f.castingType,mode]);
 
@@ -23704,7 +23705,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
       });
       const {data:cs,error}=await Promise.race([
         window.sb.from("castings")
-          .select("*,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
+          // Only the columns mapped below (was "*"): every pull counts against Supabase egress.
+          .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
           .in("status",["open","archived"]).eq("published",true)
           // Scheduled publishing: hide castings whose go-live time is still in the future.
           .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
@@ -23768,7 +23770,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
       }));
       setDbCastings(mapped);_castingsCache=mapped;
       setFetchErr("");
-      setLastFetchAt(Date.now());
+      setLastFetchAt(Date.now());lastPullRef.current=Date.now();
     }catch(e){
       clearTimeout(timeoutId);
       console.error("[SearchPage] castings fetch failed:",e);
@@ -23841,13 +23843,23 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   // Refetch when tab becomes visible again — keeps castings list in sync after CD posts.
   // visibilitychange fires on BOTH hide and show; guard to only refresh on show so we
   // don't kick off a background fetch every time the user switches away from the tab.
-  // Plus a 60s polling backstop in case realtime gets disconnected.
+  // Plus a polling backstop in case realtime gets disconnected.
+  // 2026-12-15 (Supabase Free plan egress): each pull is the whole castings list
+  // (~0.8 MB) plus 200 talent rows, and a 60s poll + every tab switch made one open
+  // Browse tab pull it up to 90 times a day. Now: poll every 10 min, and focus/return
+  // refetches only when the list is over 5 min old. Opening Browse still fetches fresh.
   useEffect(()=>{
-    const onFocus=()=>setRefreshTick(t=>t+1);
-    const onVis=()=>{if(document.visibilityState==="visible")setRefreshTick(t=>t+1);};
+    const STALE_MS=5*60*1000;
+    const pullIfStale=()=>{
+      if(Date.now()-lastPullRef.current<STALE_MS)return;
+      lastPullRef.current=Date.now();   // focus + visibilitychange fire together: one pull
+      setRefreshTick(t=>t+1);
+    };
+    const onFocus=()=>pullIfStale();
+    const onVis=()=>{if(document.visibilityState==="visible")pullIfStale();};
     window.addEventListener("focus",onFocus);
     document.addEventListener("visibilitychange",onVis);
-    const tid=setInterval(()=>{if(document.hidden)return;fetchCastings();fetchTalent();},60000);
+    const tid=setInterval(()=>{if(document.hidden)return;lastPullRef.current=Date.now();fetchCastings();fetchTalent();},10*60*1000);
     return()=>{
       window.removeEventListener("focus",onFocus);
       document.removeEventListener("visibilitychange",onVis);
