@@ -8,3 +8,6 @@ tools/r2/reports/
 
 # Cloudflare tool cache (wrangler)
 .wrangler/
+
+# Claude Code work folders (other sessions); never part of the site
+.claude/worktrees/
