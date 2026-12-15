@@ -16,6 +16,32 @@ Nothing in Supabase Storage is deleted by any of this. Deleting the old files wa
 go-ahead after a few days live. The owner changes the Supabase plan themselves.
 
 
+STATUS: LIVE since 2026-12-15 (~14:08 UTC site, ~14:40 UTC edge functions, ~14:55 UTC links)
+--------------------------------------------------------------------------------------------
+- Site commit a593b388 (stamp app.js?v=20261215-130252). Edge functions phone-upload v17,
+  send-notification-email v106, events-refresh v35 = one-line wrappers pinned to a593b388.
+- "Copy files to R2" runs #2 and #3: ALL BUCKETS MATCH (every Supabase file on R2, same size and
+  content type). 27 sample files (incl. 100 MB videos) compared byte for byte: identical.
+  The copy step itself reports "NotImplemented" for ~44 big files every run (rclone trying a
+  metadata update R2 doesn't support); the files are there and match. Expected; the Verify step is
+  what counts.
+- url-rewrite.sql ran for real: 3,156 rows backed up into public._backup_r2_*_20261215 (RLS on, no
+  API access) and rewritten; 0 old links left; triggers all back on; email-photo trigger on Cloudflare.
+- Checked live: upload/view/delete via /api/storage, folder rules (403/415/400/401), private
+  booking file blocked publicly and opened by admin signed link, phone QR upload, profile photos +
+  reel, casting image, class posters, on desktop Chrome and iPhone (WebKit).
+- GitHub secrets SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET were added 12-15 (Supabase > Storage > S3
+  > access key "github-r2-copy"). The weekly backup did NOT have them before.
+
+BEFORE DELETING THE SUPABASE COPIES (owner's call, a few days after go-live)
+- Run "Copy files to R2" once more (catches anything a browser left open on the old site uploaded).
+- If any stored link still starts with the Supabase prefix, rewrite just those rows (the full
+  url-rewrite.sql can't run twice: its backup tables already exist).
+- Optionally a full byte-for-byte check: rclone check sb:<bucket> r2:castslate-media/<bucket>
+  --one-way --download (downloads ~7 GB on each side; fine on GitHub Actions).
+- Then the "github-r2-copy" Supabase S3 key can be deleted too.
+
+
 WHERE THE CODE IS
 -----------------
 api/_lib/r2.js              server-side R2 module (S3 client, presigned upload/download, delete, link helpers)
@@ -79,7 +105,8 @@ GO-LIVE ORDER
 ROLLBACK
 --------
 Revert the site commit and push; redeploy the three edge functions pinned to their previous commits
-(events-refresh 5c067227, send-notification-email e3110a34, phone-upload = its pre-R2 source); run
+(events-refresh 5c067227, send-notification-email e3110a34, phone-upload = its pre-R2 source, i.e. a
+wrapper pinned to decda825, whose phone-upload/index.ts is the old Supabase Storage version); run
 tools/r2/url-rewrite-undo.sql (only restores columns nobody changed since). Files uploaded after
 go-live exist only on R2. Copy them back before switching off R2.
 
