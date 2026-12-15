@@ -15,7 +15,9 @@
 #
 # Secrets (repo Settings -> Secrets and variables -> Actions):
 #   BACKUP_DB_PASSWORD     password of the read-only Postgres login backup_reader
-#   SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET   Supabase Storage S3 access key
+#   R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY   Cloudflare R2 key (files live on R2 since 2026-12)
+#   SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET   Supabase Storage S3 access key (used only while the
+#                                              R2 secrets are missing: the pre-move file store)
 #   AWS_BACKUP_KEY_ID / AWS_BACKUP_SECRET     IAM user castslate-backup (this bucket only)
 name: Weekly backup (database + files)
 
@@ -89,6 +91,14 @@ jobs:
 
       - name: Mirror Storage files
         env:
+          # Files moved to Cloudflare R2 in 2026-12: one bucket, old Supabase bucket names as folders.
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ENDPOINT: https://97d0d3766d32ac099d7f5c45d7c4fc6f.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_REGION: auto
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           RCLONE_CONFIG_SB_TYPE: s3
           RCLONE_CONFIG_SB_PROVIDER: Other
           RCLONE_CONFIG_SB_ENDPOINT: https://mvqhqbjjvgkftninjcby.storage.supabase.co/storage/v1/s3
@@ -105,11 +115,18 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
-          buckets=$(rclone lsf --dirs-only sb: | tr -d '/')
-          test -n "$buckets" || { echo "No Storage buckets listed (check Supabase S3 key)"; exit 1; }
+          # Source: R2 (castslate-media/<folder>) when its key is set, else the old Supabase buckets.
+          # Either way each folder lands in files/<bucket>/ exactly as before.
+          if [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ]; then
+            src="r2:castslate-media/"; echo "Files source: Cloudflare R2"
+          else
+            src="sb:"; echo "Files source: Supabase Storage (R2 secrets not set)"
+          fi
+          buckets=$(rclone lsf --dirs-only "$src" | tr -d '/')
+          test -n "$buckets" || { echo "No Storage buckets listed (check the storage key)"; exit 1; }
           fail=0
           for b in $buckets; do
-            if rclone sync "sb:$b" "aws:$BUCKET/files/$b" \
+            if rclone sync "$src$b" "aws:$BUCKET/files/$b" \
                  --backup-dir "aws:$BUCKET/files-removed/$DATE/$b" \
                  --transfers 8 --checkers 16 --log-level ERROR > /dev/null 2> rc.err; then
               echo "Storage bucket $b: OK"

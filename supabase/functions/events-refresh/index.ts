@@ -12,6 +12,7 @@
 // pg_cron sends, or a signed-in admin / super_admin.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { r2Put } from "../_shared/r2.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -705,9 +706,9 @@ async function cardPick(sb: ReturnType<typeof createClient>, force: boolean) {
     try {
       const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
       const path = `events-card/${month}-${slug(e.title)}.${ext}`;
-      const up = await sb.storage.from("news-media").upload(path, bytes, { contentType: mime, upsert: true, cacheControl: "31536000" });
-      if (up.error) { tried.push(e.title + ": upload failed"); continue; }
-      const url = sb.storage.from("news-media").getPublicUrl(path).data.publicUrl;
+      // Stored on Cloudflare R2 since 2026-12 (was Supabase Storage). Same folder and path.
+      let url = "";
+      try { url = await r2Put("news-media", path, bytes, mime, "max-age=31536000"); } catch (_) { tried.push(e.title + ": upload failed"); continue; }
       const art = { month, url, pos, face, event_id: e.id, title: e.title, picked_at: new Date().toISOString() };
       await sb.from("site_settings").update({ events_card_art: art }).eq("id", 1);
       return { picked: art, tried, passed: passed.map((x) => x.e.title + " (" + x.face + ")") };

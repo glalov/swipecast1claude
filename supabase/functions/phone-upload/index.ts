@@ -1,8 +1,9 @@
 // phone-upload: the phone side of "Upload from your phone". No login on the phone: the one-off token from
 // the desktop QR code is the key. GET ?token= checks it; POST (multipart: token, file) stores one photo in
-// talent-media/<user>/phone-upload/ and records it so the desktop page can show it.
+// talent-media/<user>/phone-upload/ (on Cloudflare R2) and records it so the desktop page can show it.
 // Deployed with verify_jwt=false (the token is the auth). Table + RPC: migration phone_upload_sessions.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { r2Put } from "../_shared/r2.ts";
 
 const ALLOWED_ORIGINS = ["https://www.castslate.com", "https://castslate.com"];
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -47,9 +48,9 @@ Deno.serve(async (req) => {
   if (file.size > MAX_BYTES) return json(req, 413, { error: "too_large" });
 
   const path = `${s.user_id}/phone-upload/${crypto.randomUUID()}.${ext}`;
-  const up = await sb.storage.from("talent-media").upload(path, file, { contentType: file.type, upsert: false });
-  if (up.error) return json(req, 500, { error: "storage" });
-  const url = sb.storage.from("talent-media").getPublicUrl(path).data.publicUrl;
+  // Files live on Cloudflare R2 since 2026-12 (was Supabase Storage). Same folder and path.
+  let url = "";
+  try { url = await r2Put("talent-media", path, file, file.type); } catch (_) { return json(req, 500, { error: "storage" }); }
   const ins = await sb.from("phone_upload_files").insert({ session_id: s.id, user_id: s.user_id, path, url }).select("id").single();
   if (ins.error) return json(req, 500, { error: "record" });
   await sb.from("phone_upload_sessions").update({ upload_count: s.upload_count + 1 }).eq("id", s.id);

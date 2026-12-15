@@ -427,6 +427,10 @@
         "remotePatterns": [
             {
                 "protocol": "https",
+                "hostname": "media.castslate.com"
+            },
+            {
+                "protocol": "https",
                 "hostname": "actors.cityheadshots.com"
             },
             {

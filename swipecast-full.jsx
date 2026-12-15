@@ -13664,20 +13664,102 @@ function isCalDayBlocked(classId,dateStr){
   return _blockedDatesForWeek(_weekStartStr(dateStr)).has(dateStr);
 }
 
-// Supabase image transform: rewrite a public storage object URL to the CDN
-// render/image endpoint so the browser downloads a resized WebP/AVIF sized for
-// the slot instead of the full-size original upload (often a multi-MB PNG).
-// Non-Supabase URLs are returned untouched. Keeps the same crop/quality look,
-// just far smaller + CDN-cached, so images appear near-instantly.
+// ── File storage on Cloudflare R2 (2026-12-15) ──
+// Every uploaded file moved from Supabase Storage to Cloudflare R2. Each old Supabase bucket is a
+// folder and every path is unchanged, so a public link is now
+//   https://media.castslate.com/<bucket>/<path>   (was .../storage/v1/object/public/<bucket>/<path>)
+// csStorage.from(bucket) has the same shape as csStorage.from(bucket) (upload, getPublicUrl,
+// remove, createSignedUrl), so each call site only swapped "window.sb.storage" for "csStorage".
+// Upload: /api/storage checks the login and the old folder rules and returns a one-time signed link;
+// the browser then PUTs the file straight to R2. The R2 secret key never reaches the browser.
+// Private folders (class-booking uploads, verification documents) open only through short signed
+// links: see useCsFileUrl / CsFileImg / CsFileLink below.
+const CS_MEDIA_ORIGIN="https://media.castslate.com";
+const CS_SB_PUBLIC="https://mvqhqbjjvgkftninjcby.supabase.co/storage/v1/object/public/";
+const CS_PRIVATE_BUCKETS=["booking-uploads","casting-verification"];
+// An old Supabase public link becomes the same file on media.castslate.com. Anything else is unchanged.
+function csMediaUrl(url){
+  if(typeof url!=="string")return url;
+  return url.indexOf(CS_SB_PUBLIC)===0?CS_MEDIA_ORIGIN+"/"+url.slice(CS_SB_PUBLIC.length):url;
+}
+const CS_FILE_TYPES={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",
+  mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm",m4v:"video/x-m4v",pdf:"application/pdf",doc:"application/msword",
+  docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"};
+async function csStorageCall(body){
+  let token="";
+  try{const{data:{session}}=await window.sb.auth.getSession();token=(session&&session.access_token)||"";}catch(_){}
+  if(!token)return{error:{message:"Your session expired. Please log in again."}};
+  try{
+    const r=await fetch("/api/storage",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)return{error:{message:j.error||("Storage error ("+r.status+")"),statusCode:r.status}};
+    return{data:j};
+  }catch(_){return{error:{message:"Network error. Please check your connection and try again."}};}
+}
+const csStorage={from(bucket){return{
+  async upload(path,file,opts){
+    opts=opts||{};
+    const ext=String(path).split(".").pop().toLowerCase();
+    const contentType=String(opts.contentType||(file&&file.type)||CS_FILE_TYPES[ext]||"application/octet-stream").split(";")[0].trim();
+    const size=file&&typeof file.size==="number"?file.size:((file&&file.byteLength)||0);
+    const s=await csStorageCall({action:"upload",bucket,path,contentType,size,upsert:!!opts.upsert,cacheControl:opts.cacheControl});
+    if(s.error)return{data:null,error:s.error};
+    try{
+      const put=await fetch(s.data.url,{method:"PUT",headers:s.data.headers,body:file});
+      if(!put.ok)return{data:null,error:{message:"Upload failed ("+put.status+"). Please try again."}};
+    }catch(_){return{data:null,error:{message:"Upload failed. Please check your connection and try again."}};}
+    return{data:{path,fullPath:bucket+"/"+path,id:null},error:null};
+  },
+  getPublicUrl(path){return{data:{publicUrl:encodeURI(CS_MEDIA_ORIGIN+"/"+bucket+"/"+path)}};},
+  async remove(paths){
+    const list=(paths||[]).filter(Boolean);
+    if(!list.length)return{data:[],error:null};
+    const s=await csStorageCall({action:"remove",bucket,paths:list});
+    return s.error?{data:null,error:s.error}:{data:list.map(p=>({name:p})),error:null};
+  },
+  async createSignedUrl(path,expiresIn){
+    const s=await csStorageCall({action:"sign",bucket,path,expiresIn});
+    return s.error?{data:null,error:s.error}:{data:{signedUrl:s.data.signedUrl},error:null};
+  }
+};}};
+// A stored link to a private file -> {bucket,path}; null for everything else.
+function csPrivateRef(url){
+  const u=csMediaUrl(url);
+  if(typeof u!=="string"||u.indexOf(CS_MEDIA_ORIGIN+"/")!==0)return null;
+  let rest;try{rest=decodeURI(u.slice(CS_MEDIA_ORIGIN.length+1).split("?")[0]);}catch(_){return null;}
+  const i=rest.indexOf("/");if(i<1)return null;
+  const bucket=rest.slice(0,i);
+  return CS_PRIVATE_BUCKETS.includes(bucket)?{bucket,path:rest.slice(i+1)}:null;
+}
+// Link that can actually be opened: private files get a 1-hour signed link (owner or admin only),
+// everything else is returned as is. Fixes class-booking headshots/résumés, which were saved as
+// public links to a private bucket and never opened (HTTP 400) before the move.
+function useCsFileUrl(url){
+  const priv=!!csPrivateRef(url);
+  const [signed,setSigned]=useState(null);
+  useEffect(()=>{
+    const ref=csPrivateRef(url);
+    if(!ref){setSigned(null);return;}
+    let dead=false;
+    csStorage.from(ref.bucket).createSignedUrl(ref.path,3600).then(r=>{if(!dead)setSigned((r&&r.data&&r.data.signedUrl)||null);});
+    return()=>{dead=true;};
+  },[url]);
+  return priv?signed:csMediaUrl(url);
+}
+function CsFileImg({src,...rest}){const u=useCsFileUrl(src);return u?<img src={u} {...rest}/>:null;}
+function CsFileLink({href,children,...rest}){
+  const u=useCsFileUrl(href);
+  return <a href={u||"#"} {...rest} onClick={e=>{if(!u)e.preventDefault();}}>{children}</a>;
+}
+
+// Small copy of one of our photos, sized for the slot, from Vercel's image resizer (see csVercelImg).
+// Was Supabase's render/image resizer until the move to R2 (it isn't on Supabase's free plan).
+// Old Supabase links are pointed at the same file on media.castslate.com first. Other URLs untouched.
 function sbImg(url,width,quality){
   if(!url||typeof url!=="string")return url;
-  if(url.indexOf("/storage/v1/object/public/")===-1)return url;
-  const u=url.replace("/storage/v1/object/public/","/storage/v1/render/image/public/");
-  // resize=contain is REQUIRED: without it the endpoint keeps the original
-  // height and only changes width, distorting the aspect ratio and making
-  // object-fit crop/zoom wrongly. With it the image scales proportionally so
-  // the crop matches the original full-size image exactly.
-  return u+(u.indexOf("?")===-1?"?":"&")+"width="+(width||640)+"&quality="+(quality||74)+"&resize=contain";
+  const u=csMediaUrl(url);
+  if(u.indexOf(CS_MEDIA_ORIGIN+"/")!==0)return url;
+  return csVercelImg(u,width||640);
 }
 
 // Client-side image compression before upload. Casting posters are frequently
@@ -13712,9 +13794,9 @@ async function compressImageFile(file,maxDim,quality){
 // ── Small card images (owner, 2026-11-16) ──
 // Cards used to load each picture at its full original size: news thumbnails up to 3.8MB from the
 // publisher, 84 photographer photos adding up to 33MB. On weak wifi the boxes sat empty for a long
-// time. csThumb asks for a card-sized copy instead: Supabase and the publishers' own servers
-// (WordPress VIP: ?w=) can resize; anything else goes through Vercel's image resizer, which only
-// accepts the hosts listed in vercel.json "images.remotePatterns". If a small copy ever fails,
+// time. csThumb asks for a card-sized copy instead: the publishers' own servers (WordPress VIP: ?w=)
+// can resize; our own files (media.castslate.com, since the R2 move) and the rest go through Vercel's
+// image resizer, which only accepts the hosts listed in vercel.json "images.remotePatterns". If a small copy ever fails,
 // the original loads instead, so a picture is never lost.
 const CS_ON_LIVE=typeof window!=="undefined"&&/(^|\.)castslate\.com$/.test(window.location.hostname);
 function csVercelImg(url,w){
@@ -13724,7 +13806,7 @@ function csVercelImg(url,w){
 function csThumb(url,w,q){
   if(!url||typeof url!=="string")return url;
   w=w||640;
-  if(url.indexOf("/storage/v1/object/public/")!==-1)return sbImg(url,w,q);
+  if(url.indexOf(CS_SB_PUBLIC)===0||url.indexOf(CS_MEDIA_ORIGIN+"/")===0)return sbImg(url,w,q);
   let h="";try{h=new URL(url).hostname;}catch(_){return url;}
   if(/(^|\.)(variety|deadline|indiewire|hollywoodreporter)\.com$/.test(h)){
     const u=url.replace(/([?&])w=\d+&?/,"$1").replace(/[?&]$/,"");
@@ -14516,9 +14598,9 @@ function BookingRequestModal({target,myProfile,session,onClose,onSubmitted}){
   const onHsChange=(e)=>{const f=e.target.files[0];if(!f)return;setHeadshotFile(f);setUseExistingHs(false);setHeadshotPreview(URL.createObjectURL(f));};
 
   const uploadFile=async(file,bucket,path)=>{
-    const{data,error}=await window.sb.storage.from(bucket).upload(path,file,{upsert:true});
+    const{data,error}=await csStorage.from(bucket).upload(path,file,{upsert:true});
     if(error)throw error;
-    const{data:{publicUrl}}=window.sb.storage.from(bucket).getPublicUrl(data.path);
+    const{data:{publicUrl}}=csStorage.from(bucket).getPublicUrl(data.path);
     return publicUrl;
   };
 
@@ -18215,7 +18297,7 @@ function VideoRecorder({session,roleId,onVideoReady,onClose,maxSec,primaryLabel,
       console.log("[VR] uploading path=",path,"size=",blob.size,"contentType=",type);
       let pct=0;
       const tick=setInterval(()=>{pct=Math.min(pct+8,90);setUploadPct(pct);},300);
-      const{data:upData,error:upErr}=await window.sb.storage.from("talent-media").upload(path,blob,{
+      const{data:upData,error:upErr}=await csStorage.from("talent-media").upload(path,blob,{
         upsert:false,
         contentType:type
       });
@@ -18223,7 +18305,7 @@ function VideoRecorder({session,roleId,onVideoReady,onClose,maxSec,primaryLabel,
       console.log("[VR] upload done: data=",upData,"error=",upErr);
       if(upErr)throw upErr;
       setUploadPct(100);
-      const{data:{publicUrl}}=window.sb.storage.from("talent-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("talent-media").getPublicUrl(path);
       console.log("[VR] publicUrl=",publicUrl);
       if(!publicUrl)throw new Error("Could not get public URL for uploaded video.");
       onVideoReady(publicUrl);
@@ -20043,9 +20125,9 @@ Free submission used
                       if(file.size>200*1024*1024){setApplyErr("Video must be under 200 MB.");return;}
                       setApplyErr("");
                       const path=`${session?.user?.id||"anon"}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-                      const{error:upErr,data:upData}=await window.sb.storage.from("reels").upload(path,file,{upsert:true});
+                      const{error:upErr,data:upData}=await csStorage.from("reels").upload(path,file,{upsert:true});
                       if(upErr){setApplyErr("Upload failed: "+upErr.message);return;}
-                      const{data:{publicUrl}}=window.sb.storage.from("reels").getPublicUrl(path);
+                      const{data:{publicUrl}}=csStorage.from("reels").getPublicUrl(path);
                       setVideoNoteUrl(publicUrl);videoNoteUrlRef.current=publicUrl;
                     }}/>
                   </label>}
@@ -29155,9 +29237,9 @@ async function uploadMessageAttachments(files,fromId){
   for(const file of files){
     const safe=(file.name||"file").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,120)||"file";
     const path=`${fromId}/message-attachments/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safe}`;
-    const{error}=await window.sb.storage.from("casting-media").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+    const{error}=await csStorage.from("casting-media").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
     if(error)throw error;
-    const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+    const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
     out.push({url:publicUrl,name:file.name||safe,size:file.size||0,type:file.type||"",path});
   }
   return out;
@@ -30720,10 +30802,10 @@ function HeadshotStep({session,displayName,onSaved,onSkip,leaving,forApply=false
       if(!uid)throw new Error("Your session expired. Please log in again.");
       const path=`${uid}/${Date.now()}.jpg`;
       const {error:upErr}=await withTimeout(
-        window.sb.storage.from("headshots").upload(path,blob,{cacheControl:"3600",upsert:false,contentType:"image/jpeg"}),
+        csStorage.from("headshots").upload(path,blob,{cacheControl:"3600",upsert:false,contentType:"image/jpeg"}),
         60000,"Upload");
       if(upErr)throw upErr;
-      const {data:pub}=window.sb.storage.from("headshots").getPublicUrl(path);
+      const {data:pub}=csStorage.from("headshots").getPublicUrl(path);
       const url=pub&&pub.publicUrl;
       if(!url)throw new Error("The upload finished but the photo link came back empty. Please try again.");
       const {error:updErr}=await withTimeout(
@@ -31627,7 +31709,7 @@ function ProjectVerifyWho({uid,v,setV,track,missing}){
     try{
       const secs=isVideo?(knownSecs!=null?knownSecs:await pvVideoSeconds(file)):null;
       const path=`${uid}/${Date.now()}_${String(file.name||"upload").replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const {error}=await window.sb.storage.from("casting-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});
+      const {error}=await csStorage.from("casting-verification").upload(path,file,{upsert:false,contentType:file.type||undefined});
       if(error)throw error;
       setVal(k,{path,name:file.name||"upload",size:file.size,...(secs!=null?{seconds:secs}:{})});
     }catch(e){setUpErr(x=>({...x,[k]:"Upload failed: "+(e.message||e)}));}
@@ -31848,7 +31930,7 @@ function AdminCastingVerification({casting}){
     if(ids.length){const {data:c}=await window.sb.from("proof_email_codes").select("id,email,verified_at,user_id").in("id",ids);if(!dead)setCodes(Object.fromEntries((c||[]).map(x=>[x.id,x])));}
     const files=proofs.filter(x=>x?.val?.path);
     const out={};
-    for(const f of files){const {data:s}=await window.sb.storage.from("casting-verification").createSignedUrl(f.val.path,3600);if(s?.signedUrl)out[f.k]=s.signedUrl;}
+    for(const f of files){const {data:s}=await csStorage.from("casting-verification").createSignedUrl(f.val.path,3600);if(s?.signedUrl)out[f.k]=s.signedUrl;}
     if(!dead)setUrls(out);
   })();return()=>{dead=true;};},[casting.id,casting.cd_id]);
 
@@ -32043,9 +32125,9 @@ function CreatorEditCastingModal({casting,uid,myProfile,onClose,onSaved}){
     setRole(roleIdx,"_uploadingPdf",true);setErr("");
     try{
       const path=`${uid}/sides/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
+      const{error:upErr}=await csStorage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
       setRole(roleIdx,"sides_pdf_url",publicUrl);
     }catch(e){setErr("PDF upload failed: "+e.message);}
     finally{setRole(roleIdx,"_uploadingPdf",false);}
@@ -32078,9 +32160,9 @@ function CreatorEditCastingModal({casting,uid,myProfile,onClose,onSaved}){
       for(const file of toUpload){
         const upFile=await compressImageFile(file);
         const path=`${uid}/${Date.now()}_${upFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,upFile,{upsert:false});
+        const{error:upErr}=await csStorage.from("casting-media").upload(path,upFile,{upsert:false});
         if(upErr)throw upErr;
-        const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+        const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
         uploaded.push({url:publicUrl,path});
       }
       setCastingImages(prev=>[...prev,...uploaded].slice(0,MAX_IMAGES));
@@ -32351,9 +32433,9 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
     setRole(roleIdx,"_uploadingPdf",true);setErr("");
     try{
       const path=`${uid}/sides/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
+      const{error:upErr}=await csStorage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
       setRole(roleIdx,"sides_pdf_url",publicUrl);
     }catch(e){setErr("PDF upload failed: "+e.message);}
     finally{setRole(roleIdx,"_uploadingPdf",false);}
@@ -32494,9 +32576,9 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
       for(const file of toUpload){
         const upFile=await compressImageFile(file);
         const path=`${uid}/${Date.now()}_${upFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,upFile,{upsert:false});
+        const{error:upErr}=await csStorage.from("casting-media").upload(path,upFile,{upsert:false});
         if(upErr)throw upErr;
-        const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+        const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
         uploaded.push({url:publicUrl,path});
       }
       setCastingImages(prev=>[...prev,...uploaded].slice(0,MAX_IMAGES));
@@ -36042,10 +36124,10 @@ function CastingFitDNAEditor({session,isPremium,onNavigate}){
     if(!window.confirm(`Remove "${entry.casting_type}" from your Cast Me As section?`))return;
     try{
       // remove mood clip from storage if exists
-      if(entry.mood_clip_path)await window.sb.storage.from("talent-media").remove([entry.mood_clip_path]);
+      if(entry.mood_clip_path)await csStorage.from("talent-media").remove([entry.mood_clip_path]);
       // remove supporting photos from storage
       const paths=Array.isArray(entry.supporting_photo_paths)?entry.supporting_photo_paths:[];
-      if(paths.length)await window.sb.storage.from("talent-media").remove(paths);
+      if(paths.length)await csStorage.from("talent-media").remove(paths);
       const{error}=await window.sb.from("talent_casting_fit_dna").delete().eq("id",entry.id).eq("user_id",uid);
       if(error)throw error;
       setEntries(x=>x.filter(e=>e.id!==entry.id));
@@ -36064,10 +36146,10 @@ function CastingFitDNAEditor({session,isPremium,onNavigate}){
     try{
       const path=`${uid}/casting-dna/${entry.id}/clip_${Date.now()}.${ext}`;
       // remove old clip if exists
-      if(entry.mood_clip_path)await window.sb.storage.from("talent-media").remove([entry.mood_clip_path]);
-      const{error:upErr}=await window.sb.storage.from("talent-media").upload(path,file,{upsert:false,contentType:file.type});
+      if(entry.mood_clip_path)await csStorage.from("talent-media").remove([entry.mood_clip_path]);
+      const{error:upErr}=await csStorage.from("talent-media").upload(path,file,{upsert:false,contentType:file.type});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("talent-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("talent-media").getPublicUrl(path);
       const{error}=await window.sb.from("talent_casting_fit_dna").update({mood_clip_url:publicUrl,mood_clip_path:path,updated_at:new Date().toISOString()}).eq("id",entry.id).eq("user_id",uid);
       if(error)throw error;
       setEntries(x=>x.map(e=>e.id===entry.id?{...e,mood_clip_url:publicUrl,mood_clip_path:path}:e));
@@ -36078,7 +36160,7 @@ function CastingFitDNAEditor({session,isPremium,onNavigate}){
   // ── remove mood clip ───────────────────────────────────────────────────────
   const removeMoodClip=async(entry)=>{
     try{
-      if(entry.mood_clip_path)await window.sb.storage.from("talent-media").remove([entry.mood_clip_path]);
+      if(entry.mood_clip_path)await csStorage.from("talent-media").remove([entry.mood_clip_path]);
       await window.sb.from("talent_casting_fit_dna").update({mood_clip_url:null,mood_clip_path:null,updated_at:new Date().toISOString()}).eq("id",entry.id).eq("user_id",uid);
       setEntries(x=>x.map(e=>e.id===entry.id?{...e,mood_clip_url:null,mood_clip_path:null}:e));
     }catch(e){setErr(e.message||"Could not remove clip.");}
@@ -36098,9 +36180,9 @@ function CastingFitDNAEditor({session,isPremium,onNavigate}){
     setUploading(x=>({...x,[key]:true}));setErr("");
     try{
       const path=`${uid}/casting-dna/${entry.id}/photo_${Date.now()}.${ext}`;
-      const{error:upErr}=await window.sb.storage.from("talent-media").upload(path,file,{upsert:false,contentType:file.type});
+      const{error:upErr}=await csStorage.from("talent-media").upload(path,file,{upsert:false,contentType:file.type});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("talent-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("talent-media").getPublicUrl(path);
       const newUrls=[...urls,publicUrl];
       const newPaths=[...paths,path];
       const{error}=await window.sb.from("talent_casting_fit_dna").update({supporting_photo_urls:newUrls,supporting_photo_paths:newPaths,updated_at:new Date().toISOString()}).eq("id",entry.id).eq("user_id",uid);
@@ -36117,7 +36199,7 @@ function CastingFitDNAEditor({session,isPremium,onNavigate}){
     const removedPath=paths[idx];
     urls.splice(idx,1);paths.splice(idx,1);
     try{
-      if(removedPath)await window.sb.storage.from("talent-media").remove([removedPath]);
+      if(removedPath)await csStorage.from("talent-media").remove([removedPath]);
       await window.sb.from("talent_casting_fit_dna").update({supporting_photo_urls:urls,supporting_photo_paths:paths,updated_at:new Date().toISOString()}).eq("id",entry.id).eq("user_id",uid);
       setEntries(x=>x.map(e=>e.id===entry.id?{...e,supporting_photo_urls:urls,supporting_photo_paths:paths}:e));
     }catch(e){setErr(e.message||"Could not remove photo.");}
@@ -37354,9 +37436,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
       if(dur!==null&&dur>7.5){setErr("Slate videos must be 7 seconds or shorter. This file is "+Math.round(dur)+" seconds.");return;}
       const ext=(file.name?.split(".").pop()||"mp4").toLowerCase().replace("quicktime","mov");
       const path=`${session.user.id}/slate-${Date.now()}.${ext}`;
-      const{error:upErr}=await window.sb.storage.from("talent-media").upload(path,file,{upsert:false,contentType:file.type});
+      const{error:upErr}=await csStorage.from("talent-media").upload(path,file,{upsert:false,contentType:file.type});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("talent-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("talent-media").getPublicUrl(path);
       await saveSlateUrl(publicUrl);
       setShowSlateRecorder(false);
       setMsg("Slate video saved.");setTimeout(()=>setMsg(""),3000);
@@ -37370,9 +37452,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
       // Blob from cropper has no .name — default to .jpg
       const ext=(file.name&&file.name.split(".").pop()||"jpg").toLowerCase();
       const path=`${session.user.id}/${Date.now()}.${ext}`;
-      const {error:upErr}=await withTimeout(window.sb.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"}),60000,"Upload");
+      const {error:upErr}=await withTimeout(csStorage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"}),60000,"Upload");
       if(upErr)throw upErr;
-      const {data:pub}=window.sb.storage.from(bucket).getPublicUrl(path);
+      const {data:pub}=csStorage.from(bucket).getPublicUrl(path);
       const patch={};patch[field]=pub.publicUrl;
       await withTimeout(window.sb.from("profiles").update(patch).eq("id",session.user.id),30000,"Save");
       onReload&&onReload();setMsg(field==="headshot_url"?"Headshot uploaded.":"Photo uploaded.");setTimeout(()=>setMsg(""),3000);
@@ -37387,9 +37469,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     try{
       const ext=(file.name&&file.name.split(".").pop()||"jpg").toLowerCase();
       const path=`${session.user.id}/gallery_${Date.now()}.${ext}`;
-      const {error:upErr}=await window.sb.storage.from("headshots").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"});
+      const {error:upErr}=await csStorage.from("headshots").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"});
       if(upErr)throw upErr;
-      const {data:pub}=window.sb.storage.from("headshots").getPublicUrl(path);
+      const {data:pub}=csStorage.from("headshots").getPublicUrl(path);
       const newPhotos=[...photos,pub.publicUrl];
       await window.sb.from("profiles").update({additional_photos:newPhotos}).eq("id",session.user.id);
       setPhotos(newPhotos);onReload&&onReload();
@@ -37441,9 +37523,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     setUploading(true);setErr("");
     try{
       const path=`${session.user.id}/resume_${Date.now()}.${ext}`;
-      const {error:upErr}=await withTimeout(window.sb.storage.from("reels").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"application/pdf"}),60000,"Resume upload");
+      const {error:upErr}=await withTimeout(csStorage.from("reels").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"application/pdf"}),60000,"Resume upload");
       if(upErr)throw upErr;
-      const {data:pub}=window.sb.storage.from("reels").getPublicUrl(path);
+      const {data:pub}=csStorage.from("reels").getPublicUrl(path);
       const {error:dbErr}=await withTimeout(window.sb.from("profiles").update({resume_url:pub.publicUrl}).eq("id",session.user.id),30000,"Save");
       if(dbErr)throw dbErr;
       onReload&&onReload();setMsg("Resume uploaded.");window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>setMsg(""),3000);
@@ -37976,7 +38058,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
                 <button onClick={async()=>{
                   if(!window.confirm("Delete this video?"))return;
                   try{
-                    if(item.path)await window.sb.storage.from("talent-media").remove([item.path]);
+                    if(item.path)await csStorage.from("talent-media").remove([item.path]);
                     await window.sb.from("profile_media").delete().eq("id",item.id);
                     loadMediaItems();
                   }catch(e){showErr(e.message||"Delete failed.");}
@@ -38001,9 +38083,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
                 try{
                   const ext=(file.name.split(".").pop()||"mp4").toLowerCase();
                   const path=`${session.user.id}/video_${Date.now()}.${ext}`;
-                  const {error:upErr}=await withTimeout(window.sb.storage.from("talent-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"video/mp4"}),600000,"Video upload");
+                  const {error:upErr}=await withTimeout(csStorage.from("talent-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"video/mp4"}),600000,"Video upload");
                   if(upErr)throw upErr;
-                  const {data:pub}=window.sb.storage.from("talent-media").getPublicUrl(path);
+                  const {data:pub}=csStorage.from("talent-media").getPublicUrl(path);
                   const {error:dbErr}=await window.sb.from("profile_media").insert({user_id:session.user.id,media_type:"video",url:pub.publicUrl,path,title,display_order:mediaItems.length});
                   if(dbErr)throw dbErr;
                   if(titleEl)titleEl.value="";
@@ -60128,9 +60210,9 @@ function AdminNews({session}){
     try{
       const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
       const path=`news/${a.id}-${Date.now()}.${ext}`;
-      const{error:upErr}=await window.sb.storage.from("news-media").upload(path,file,{upsert:false,contentType:file.type});
+      const{error:upErr}=await csStorage.from("news-media").upload(path,file,{upsert:false,contentType:file.type});
       if(upErr)throw upErr;
-      const{data:pub}=window.sb.storage.from("news-media").getPublicUrl(path);
+      const{data:pub}=csStorage.from("news-media").getPublicUrl(path);
       const url=pub?.publicUrl;
       if(!url)throw new Error("Could not get image URL");
       const{error:updErr}=await window.sb.from("news_articles").update({image_url:url,updated_at:new Date().toISOString()}).eq("id",a.id);
@@ -60966,9 +61048,9 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
       for(const file of toUpload){
         const upFile=await compressImageFile(file);
         const path=`${adminId}/${Date.now()}_${upFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,upFile,{upsert:false});
+        const{error:upErr}=await csStorage.from("casting-media").upload(path,upFile,{upsert:false});
         if(upErr)throw upErr;
-        const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+        const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
         uploaded.push({url:publicUrl,path});
       }
       setCastingImages(prev=>[...prev,...uploaded].slice(0,MAX_IMAGES));
@@ -60981,9 +61063,9 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
     updateRole(roleIdx,"_uploadingPdf",true);setErr("");
     try{
       const path=`${adminId}/sides/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
+      const{error:upErr}=await csStorage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
       updateRole(roleIdx,"sides_pdf_url",publicUrl);
     }catch(e){setErr("PDF upload failed: "+e.message);}
     finally{updateRole(roleIdx,"_uploadingPdf",false);}
@@ -66405,9 +66487,9 @@ function AdminEditClass({cls,onClose}){
       const upFile=await compressImageFile(file);
       const ext=upFile.name.split(".").pop().toLowerCase();
       const path=`class-posters/${cls.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
-      const{data,error}=await window.sb.storage.from("class-media").upload(path,upFile,{upsert:false});
+      const{data,error}=await csStorage.from("class-media").upload(path,upFile,{upsert:false});
       if(error)throw error;
-      const{data:{publicUrl}}=window.sb.storage.from("class-media").getPublicUrl(data.path);
+      const{data:{publicUrl}}=csStorage.from("class-media").getPublicUrl(data.path);
       setPosters(p=>[...p,{url:publicUrl,path:data.path}]);
       setPosterErr("");
     }catch(e){setPosterErr("Upload failed: "+e.message);}
@@ -66418,7 +66500,7 @@ function AdminEditClass({cls,onClose}){
     const poster=posters[idx];
     if(!poster)return;
     if(poster.path){
-      window.sb.storage.from("class-media").remove([poster.path]).catch(()=>{});
+      csStorage.from("class-media").remove([poster.path]).catch(()=>{});
     }
     setPosters(p=>p.filter((_,i)=>i!==idx));
     setPosterErr("");
@@ -66849,12 +66931,12 @@ function AdminAllBookingRequests(){
                     <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:0.5,color:"var(--t3)",marginBottom:8}}>Submitted headshot</div>
                     {req.headshot_url?(
                       <div style={{display:"flex",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
-                        <img src={req.headshot_url} alt="submitted headshot" style={{width:80,height:80,objectFit:"cover",borderRadius:8,border:"1px solid var(--bdr)",flexShrink:0}}
+                        <CsFileImg src={req.headshot_url} alt="submitted headshot" style={{width:80,height:80,objectFit:"cover",borderRadius:8,border:"1px solid var(--bdr)",flexShrink:0}}
                           onError={e=>{e.target.style.display="none";}}/>
                         <div style={{display:"flex",flexDirection:"column",gap:6}}>
-                          <a href={req.headshot_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm" style={{display:"inline-flex",alignItems:"center",gap:5}}>
+                          <CsFileLink href={req.headshot_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm" style={{display:"inline-flex",alignItems:"center",gap:5}}>
                             Open full size ↗
-                          </a>
+                          </CsFileLink>
                           <span style={{fontSize:11,color:"var(--t3)"}}>Opens in new tab</span>
                         </div>
                       </div>
@@ -66866,9 +66948,9 @@ function AdminAllBookingRequests(){
                     <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:0.5,color:"var(--t3)",marginBottom:8}}>Submitted resume</div>
                     {req.resume_url?(
                       <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-                        <a href={req.resume_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm" style={{display:"inline-flex",alignItems:"center",gap:5}}>
+                        <CsFileLink href={req.resume_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm" style={{display:"inline-flex",alignItems:"center",gap:5}}>
                           <Ico n="file-text" s={22}/> Open / Download Resume ↗
-                        </a>
+                        </CsFileLink>
                         <span style={{fontSize:11,color:"var(--t3)"}}>PDF — opens in new tab</span>
                       </div>
                     ):<span style={{fontSize:12,color:"var(--t3)",fontStyle:"italic"}}>No resume uploaded.</span>}
@@ -66974,7 +67056,7 @@ function AdminClassBookingRequests({cls,onClose}){
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"start",gap:12,flexWrap:"wrap"}}>
             <div style={{flex:1,minWidth:200}}>
               <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}>
-                {req.headshot_url&&<img src={req.headshot_url} alt="headshot" style={{width:44,height:44,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>}
+                {req.headshot_url&&<CsFileImg src={req.headshot_url} alt="headshot" style={{width:44,height:44,borderRadius:"50%",objectFit:"cover",flexShrink:0}}/>}
                 <div>
                   <div style={{fontWeight:700,fontSize:14}}>{req.user?.display_name||req.user?.email||"Unknown"}</div>
                   <div style={{fontSize:12,color:"var(--t2)"}}>{req.user?.email}</div>
@@ -67007,8 +67089,8 @@ function AdminClassBookingRequests({cls,onClose}){
             {req.short_bio&&<div style={{marginBottom:12}}><div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:0.5,color:"var(--t3)",marginBottom:4}}>Bio</div><p style={{fontSize:13,color:"var(--t2)",lineHeight:1.6}}>{req.short_bio}</p></div>}
             {req.note&&<div style={{marginBottom:12}}><div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:0.5,color:"var(--t3)",marginBottom:4}}>Message to Instructor</div><p style={{fontSize:13,color:"var(--t2)",lineHeight:1.6}}>{req.note}</p></div>}
             <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-              {req.headshot_url&&<a href={req.headshot_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm">View Headshot</a>}
-              {req.resume_url&&<a href={req.resume_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm">View Resume</a>}
+              {req.headshot_url&&<CsFileLink href={req.headshot_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm">View Headshot</CsFileLink>}
+              {req.resume_url&&<CsFileLink href={req.resume_url} target="_blank" rel="noopener noreferrer" className="btn-s btn-sm">View Resume</CsFileLink>}
               {!req.headshot_url&&!req.resume_url&&<span style={{fontSize:12,color:"var(--t3)"}}>No files uploaded.</span>}
             </div>
             {req.admin_notes&&<div style={{marginTop:12,padding:10,background:"var(--s2)",borderRadius:8,fontSize:12,color:"var(--t2)"}}>Admin notes: {req.admin_notes}</div>}
@@ -67346,9 +67428,9 @@ function EditCastingModal({casting,onClose,onSaved}){
       const uid=sessionData?.session?.user?.id;
       if(!uid)throw new Error("Not authenticated — please reload and try again.");
       const path=`${uid}/sides/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-      const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
+      const{error:upErr}=await csStorage.from("casting-media").upload(path,file,{upsert:false,contentType:"application/pdf"});
       if(upErr)throw upErr;
-      const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+      const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
       setRole(roleIdx,"sides_pdf_url",publicUrl);
     }catch(e){setErr("PDF upload failed: "+e.message);}
     finally{setRole(roleIdx,"_uploadingPdf",false);}
@@ -67370,9 +67452,9 @@ function EditCastingModal({casting,onClose,onSaved}){
       for(const file of toUpload){
         const upFile=await compressImageFile(file);
         const path=`${uploadUid}/${Date.now()}_${upFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const{error:upErr}=await window.sb.storage.from("casting-media").upload(path,upFile,{upsert:false});
+        const{error:upErr}=await csStorage.from("casting-media").upload(path,upFile,{upsert:false});
         if(upErr)throw upErr;
-        const{data:{publicUrl}}=window.sb.storage.from("casting-media").getPublicUrl(path);
+        const{data:{publicUrl}}=csStorage.from("casting-media").getPublicUrl(path);
         uploaded.push({url:publicUrl,path});
       }
       setCastingImages(prev=>[...prev,...uploaded].slice(0,ADMIN_MAX_IMAGES));

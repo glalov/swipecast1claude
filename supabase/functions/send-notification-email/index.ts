@@ -84,22 +84,28 @@ function heroStill(st: {url:string;film:string;year:number;line:string}, capCol:
 // current profile headshot, which may be a different photo entirely, and never
 // a photo from another of their submissions.
 //
-// Served through Supabase's image transform: the stored original is ~400 KB
-// with cache-control no-cache, which is far too heavy for an inbox. The
-// transform returns a 232x292 crop (2x the 116x146 the email draws) at ~13 KB
-// with a real cache header, and "resize=cover" means an odd aspect ratio
-// cannot distort the layout.
+// Served through Cloudflare's image resizer on media.castslate.com (files moved from Supabase
+// Storage to Cloudflare R2 in 2026-12; this was Supabase's image transform before). The stored
+// original is ~400 KB, far too heavy for an inbox. The resizer returns a 232x292 crop (2x the
+// 116x146 the email draws) at a few KB with a real cache header, and "fit=cover" means an odd
+// aspect ratio cannot distort the layout. The DB trigger cs_warm_decision_photo pre-loads the
+// same URL, so keep the two in step.
 //
-// Only our own public storage URLs are rewritten; anything else returns null
-// so the email falls back to the badge layout rather than embedding a
-// surprise remote image.
+// Only our own file links are used (new media.castslate.com links, or old Supabase links, which
+// point at the same path). Private folders and anything else return undefined, so the email falls
+// back to the badge layout rather than embedding a broken or surprise remote image.
+const MEDIA_ORIGIN = "https://media.castslate.com";
 function submissionPhotoUrl(raw: string | null | undefined): string | undefined {
   const url = (raw ?? "").trim();
   if (!url) return undefined;
-  const prefix = `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/`;
-  if (!url.startsWith(prefix)) return undefined;
-  return url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")
-    + "?width=232&height=292&resize=cover&quality=75";
+  const sbPrefix = `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/`;
+  let rest = "";
+  if (url.startsWith(MEDIA_ORIGIN + "/")) rest = url.slice(MEDIA_ORIGIN.length + 1);
+  else if (url.startsWith(sbPrefix)) rest = url.slice(sbPrefix.length);
+  else return undefined;
+  rest = rest.split(/[?#]/)[0];
+  if (!rest || rest.startsWith("booking-uploads/") || rest.startsWith("casting-verification/")) return undefined;
+  return `${MEDIA_ORIGIN}/cdn-cgi/image/width=232,height=292,fit=cover,quality=75/${rest}`;
 }
 
 function csFooterStripe(accent: string): string {
