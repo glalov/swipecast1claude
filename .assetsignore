@@ -1,0 +1,68 @@
+# Internal files that must never be served on production.
+# Vercel serves the repo root as static output (outputDirectory ".") —
+# anything not listed here becomes publicly downloadable at castslate.com/<file>.
+
+# Internal docs
+*.md
+
+# Database schema and build/deploy tooling
+*.sql
+*.py
+*.sh
+package.json
+
+# JSX sources (app.js is the compiled file the site loads)
+*.jsx
+
+# Design demo files (approved demos get built into the real source)
+*-demo.html
+mobile-frame.html
+
+# Dead/unreferenced
+castings-array.js
+
+# Edge function source (deployed separately to Supabase)
+supabase/
+
+# Internal admin email tool — takes the service_role key, must NEVER be public.
+email/admin-email-campaign.html
+# Email recipient lists must never be served.
+*.csv
+
+# Local tooling state
+.claude/
+.gitignore
+.vercelignore
+
+# CI checks (GitHub Actions) and test scripts, never served
+.github/
+tests/
+
+# More design demos and test tooling (2026-12-13): "-demos" / before-after pages
+# slipped past the *-demo.html rule above and were publicly downloadable.
+*-demos.html
+*-before-after.html
+tools/
+
+# Cloudflare version of the site (2026-12-15): its own code and settings, never served by Vercel.
+worker/
+wrangler.jsonc
+_headers
+.assetsignore
+
+# ---- Cloudflare only (worker/assetsignore.txt, added after .vercelignore) ----
+# The deploy writes .assetsignore = .vercelignore + this file, so the same files stay private on both
+# hosts. Below: server code and settings that Vercel keeps private by itself.
+api/
+worker/
+middleware.js
+vercel.json
+wrangler.jsonc
+wrangler.toml
+.assetsignore
+.wrangler/
+node_modules/
+.git/
+.vercel/
+.env
+.env.*

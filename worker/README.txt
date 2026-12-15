@@ -5,8 +5,8 @@ Why: Vercel Pro costs $20 a month. Cloudflare Workers Free serves the same site 
 files are free and unlimited there; only the paths that need code count toward 100,000 requests a day
 (about 10% of that is used today).
 
-Status: BUILT AND TESTED LOCALLY. Vercel still serves www.castslate.com. Nothing switches until the
-owner approves.
+Status (2026-12-15): live on the test address cf-test.castslate.com, tested by the owner. Switching
+www.castslate.com is in progress (see "Switching" below); until then Vercel serves the site.
 
 What runs where
 ---------------
@@ -27,6 +27,15 @@ What runs where
 
 Deploy
 ------
+Automatic: every push to main is deployed by Cloudflare Workers Builds (GitHub connected 2026-12-15;
+dashboard: Workers & Pages > castslate > Settings > Builds). Deploy command, never the default:
+  cat .vercelignore worker/assetsignore.txt > .assetsignore && npx wrangler@4 deploy
+The plain default ("npx wrangler deploy") would also serve api/ source, tools/, supabase/ etc.
+The committed .assetsignore is a second guard; that command rebuilds it every time, so edit
+.vercelignore or worker/assetsignore.txt, not .assetsignore. Preview-branch builds are OFF.
+Check a deploy: Workers & Pages > castslate > Deployments, or the app.js?v= stamp on the site.
+
+By hand (same result, from this computer):
   worker/deploy.sh             deploys what is COMMITTED (git HEAD), never other local files
   worker/deploy.sh --dry-run   builds only
 
