@@ -57,12 +57,16 @@ One-time setup (done once, in this order)
 
 Switching www.castslate.com over (ONLY after the owner approves)
 -----------------------------------------------------------------
-- Cloudflare Images > Transformations: enable for castslate.com (free: 5,000 a month; this site
-  used 57 in half a month on Vercel).
-- Add the custom domains www.castslate.com and castslate.com to the Worker, and a Redirect Rule
-  castslate.com/* -> https://www.castslate.com/${path} (301). DNS is already on Cloudflare.
-- Automatic deploys on every push (GitHub Action or Cloudflare's GitHub connection), so Cloudflare
-  stays in step with Vercel. Keep Vercel as a spare until the owner downgrades it.
+Ready since 2026-12-15:
+- Cloudflare Images > Transformations: on for castslate.com.
+- wrangler.jsonc has the route www.castslate.com/* (does nothing while www is "DNS only").
+- Redirect Rule "castslate.com to www (same as Vercel)": host castslate.com ->
+  https://www.castslate.com + same path, query kept, 308 (exactly what Vercel sends today).
+- Automatic deploys on push (Deploy, above).
+The switch itself, in Cloudflare > castslate.com > DNS > Records:
+  1. www  (CNAME ...vercel-dns-017.com): Edit > Proxy status ON (orange cloud) > Save.
+  2. castslate.com  (A 216.198.79.1): Edit > Proxy status ON > Save.
+Undo: the same two records back to "DNS only" (grey cloud). Vercel keeps serving meanwhile.
 - Member custom domains (middleware.js): none exist today (profile_domains is empty); on Cloudflare
   they would need "Cloudflare for SaaS". Not built.
 

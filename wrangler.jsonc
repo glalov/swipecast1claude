@@ -13,7 +13,14 @@
   // _headers). www.castslate.com and castslate.com are added when the site switches over, never before.
   "workers_dev": true,
   "preview_urls": false,
-  "routes": [{ "pattern": "cf-test.castslate.com", "custom_domain": true }],
+  // www.castslate.com: a route (not a custom domain), so the switch is one DNS click with no gap: the
+  // route does nothing while the www record is "DNS only" (pointing at Vercel); turning that record to
+  // "Proxied" sends www to this Worker, and turning it back is the undo. castslate.com is a Redirect
+  // Rule to www in the dashboard (Rules > Redirect Rules), not this Worker.
+  "routes": [
+    { "pattern": "cf-test.castslate.com", "custom_domain": true },
+    { "pattern": "www.castslate.com/*", "zone_name": "castslate.com" }
+  ],
 
   // The page functions in api/ read their HTML shells with fs.readFileSync; worker/fs-shim.js
   // answers those reads from the site's own static files.
