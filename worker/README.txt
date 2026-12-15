@@ -62,6 +62,10 @@ Ready since 2026-12-15:
 - wrangler.jsonc has the route www.castslate.com/* (does nothing while www is "DNS only").
 - Redirect Rule "castslate.com to www (same as Vercel)": host castslate.com ->
   https://www.castslate.com + same path, query kept, 308 (exactly what Vercel sends today).
+- Redirect Rule "http to https (www, cf-test)": plain http:// on those hosts -> https://, same path,
+  query kept, 308 (Vercel does the same). The zone setting "Always Use HTTPS" stays off so
+  media.castslate.com is untouched. HSTS (max-age=63072000, as Vercel) comes from _headers and
+  worker/index.js finish().
 - Automatic deploys on push (Deploy, above).
 The switch itself, in Cloudflare > castslate.com > DNS > Records:
   1. www  (CNAME ...vercel-dns-017.com): Edit > Proxy status ON (orange cloud) > Save.

@@ -39,6 +39,9 @@ function finish(resp, url) {
   if (!h.has("X-Content-Type-Options")) h.set("X-Content-Type-Options", "nosniff");
   if (!h.has("X-Frame-Options")) h.set("X-Frame-Options", "SAMEORIGIN");
   if (!h.has("Referrer-Policy")) h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  // Vercel adds this to every answer; browsers then never try http:// again (http itself is sent to
+  // https by a Cloudflare Redirect Rule, see worker/README.txt).
+  h.set("Strict-Transport-Security", "max-age=63072000");
   if (isTestHost(url.hostname)) h.set("X-Robots-Tag", "noindex, nofollow");
   return r;
 }
