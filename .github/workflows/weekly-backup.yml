@@ -16,8 +16,7 @@
 # Secrets (repo Settings -> Secrets and variables -> Actions):
 #   BACKUP_DB_PASSWORD     password of the read-only Postgres login backup_reader
 #   R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY   Cloudflare R2 key (files live on R2 since 2026-12)
-#   SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET   Supabase Storage S3 access key (used only while the
-#                                              R2 secrets are missing: the pre-move file store)
+#   SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET   no longer used here (files are on R2 since 2026-12)
 #   AWS_BACKUP_KEY_ID / AWS_BACKUP_SECRET     IAM user castslate-backup (this bucket only)
 name: Weekly backup (database + files)
 
@@ -115,12 +114,13 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
-          # Source: R2 (castslate-media/<folder>) when its key is set, else the old Supabase buckets.
-          # Either way each folder lands in files/<bucket>/ exactly as before.
+          # Source: R2 (castslate-media/<folder>); each folder lands in files/<bucket>/ as before.
+          # No fallback to Supabase Storage any more: its copies are deleted (2026-12-18), and a
+          # "sync" from an empty bucket would clear the backup. A missing R2 key fails the run.
           if [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ]; then
             src="r2:castslate-media/"; echo "Files source: Cloudflare R2"
           else
-            src="sb:"; echo "Files source: Supabase Storage (R2 secrets not set)"
+            echo "R2 secrets not set: files NOT backed up (no Supabase fallback since 2026-12)"; exit 1
           fi
           buckets=$(rclone lsf --dirs-only "$src" | tr -d '/')
           test -n "$buckets" || { echo "No Storage buckets listed (check the storage key)"; exit 1; }

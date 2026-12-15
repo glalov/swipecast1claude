@@ -1,0 +1,191 @@
+# Delete the old Supabase Storage copies (added 2026-12-15, owner's OK: "Dec 18, after a check").
+#
+# Since 2026-12-15 every file lives on Cloudflare R2 (castslate-media, media.castslate.com) and the
+# site no longer reads or writes Supabase Storage. The Supabase copies (7.2 GB) must be gone before
+# the owner moves Supabase to the Free plan (1 GB) on Jan 13-14.
+#
+# What it does, in order. It stops at the first failed check, and then NOTHING is deleted:
+#   1. Copy anything still only on Supabase to R2 (same as "Copy files to R2"; never deletes).
+#   2. Check every Supabase file is on R2 with the same size and content type.
+#   3. Check a random sample of public files really opens at media.castslate.com, same size.
+#   4. Only then delete the files from each Supabase bucket (the empty buckets stay), and check
+#      none are left.
+#
+# Runs by itself on 2026-12-18 (15:17 UTC) and never in another year. By hand: Actions >
+# "Delete old Supabase Storage copies" > Run workflow: "check" only checks, "delete" deletes.
+# A failed scheduled run opens a GitHub issue.
+#
+# PUBLIC REPO: logs show only per-bucket results, never file names or totals.
+name: Delete old Supabase Storage copies
+
+on:
+  schedule:
+    - cron: "17 15 18 12 *" # Dec 18, 15:17 UTC; the year guard below limits it to 2026
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = only check; delete = check, then delete the Supabase copies"
+        type: choice
+        options: [check, delete]
+        default: check
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: r2-copy
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BUCKETS: headshots reels talent-media casting-media class-media news-media booking-uploads casting-verification
+      PRIVATE_BUCKETS: booking-uploads casting-verification
+      MODE: ${{ github.event_name == 'schedule' && 'delete' || inputs.mode }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ENDPOINT: https://97d0d3766d32ac099d7f5c45d7c4fc6f.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_REGION: auto
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_SB_TYPE: s3
+      RCLONE_CONFIG_SB_PROVIDER: Other
+      RCLONE_CONFIG_SB_ENDPOINT: https://mvqhqbjjvgkftninjcby.storage.supabase.co/storage/v1/s3
+      RCLONE_CONFIG_SB_REGION: us-east-1
+      RCLONE_CONFIG_SB_FORCE_PATH_STYLE: "true"
+      RCLONE_CONFIG_SB_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
+      RCLONE_CONFIG_SB_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET }}
+    steps:
+      - name: Only in 2026 when scheduled
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then
+            echo "Scheduled for 2026 only; nothing to do."; echo "skip=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Mode: $MODE"; echo "skip=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the keys are set
+        if: steps.guard.outputs.skip == '0'
+        run: |
+          missing=""
+          [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || missing="$missing R2_ACCESS_KEY_ID"
+          [ -n "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ] || missing="$missing R2_SECRET_ACCESS_KEY"
+          [ -n "$RCLONE_CONFIG_SB_ACCESS_KEY_ID" ] || missing="$missing SUPABASE_S3_KEY_ID"
+          [ -n "$RCLONE_CONFIG_SB_SECRET_ACCESS_KEY" ] || missing="$missing SUPABASE_S3_SECRET"
+          if [ -n "$missing" ]; then echo "Missing repo secrets:$missing"; exit 1; fi
+          echo "All four keys are set."
+
+      - name: Install rclone
+        if: steps.guard.outputs.skip == '0'
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
+          rclone version | head -1
+
+      - name: 1. Copy anything new to R2 (never deletes)
+        if: steps.guard.outputs.skip == '0'
+        run: |
+          set -uo pipefail
+          for b in $BUCKETS; do
+            # ~44 big files always report "NotImplemented" (a metadata update R2 lacks) although
+            # they are copied; step 2 is what decides.
+            if rclone copy "sb:$b" "r2:castslate-media/$b" --metadata \
+                 --transfers 16 --checkers 16 --retries 5 --low-level-retries 20 \
+                 --log-level ERROR > /dev/null 2> rc.err; then
+              echo "$b: copied"
+            else
+              echo "$b: copy reported $(grep -c ERROR rc.err || true) errors (step 2 checks the result)"
+            fi
+          done
+
+      - name: 2. Check every Supabase file is on R2 (same size and type)
+        if: steps.guard.outputs.skip == '0'
+        run: |
+          python3 - <<'PY'
+          import json, os, random, subprocess, sys
+
+          def listing(remote):
+              r = subprocess.run(["rclone", "lsjson", "-R", "--files-only", "--metadata", remote],
+                                 capture_output=True, text=True)
+              if r.returncode != 0:
+                  return None
+              out = {}
+              for o in json.loads(r.stdout or "[]"):
+                  md = o.get("Metadata") or {}
+                  out[o["Path"]] = (o["Size"], (md.get("content-type") or o.get("MimeType") or "").split(";")[0].strip())
+              return out
+
+          bad = False
+          sample = []
+          private = set(os.environ["PRIVATE_BUCKETS"].split())
+          for b in os.environ["BUCKETS"].split():
+              src, dst = listing(f"sb:{b}"), listing(f"r2:castslate-media/{b}")
+              if src is None or dst is None:
+                  print(f"{b}: COULD NOT LIST"); bad = True; continue
+              missing = sum(1 for p in src if p not in dst)
+              size = sum(1 for p, (s, t) in src.items() if p in dst and dst[p][0] != s)
+              ctype = sum(1 for p, (s, t) in src.items() if p in dst and dst[p][0] == s and dst[p][1] != t)
+              ok = not (missing or size or ctype)
+              print(f"{b}: " + ("MATCH" if ok else f"DIFFERENT (missing {missing}, wrong size {size}, wrong type {ctype})"))
+              bad = bad or not ok
+              if b not in private:
+                  sample += [(b, p, s) for p, (s, t) in src.items() if not p.endswith(".emptyFolderPlaceholder")]
+          random.shuffle(sample)
+          with open("sample.json", "w") as f:
+              json.dump(sample[:30], f)
+          if bad:
+              print("STOP: something does not match. Nothing was deleted."); sys.exit(1)
+          print("ALL BUCKETS MATCH.")
+          PY
+
+      - name: 3. Check sample files open at media.castslate.com
+        if: steps.guard.outputs.skip == '0'
+        run: |
+          python3 - <<'PY'
+          import json, sys, urllib.parse, urllib.request
+          sample = json.load(open("sample.json"))
+          ok = 0
+          for b, p, size in sample:
+              url = "https://media.castslate.com/" + b + "/" + urllib.parse.quote(p)
+              req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Mozilla/5.0 (CastSlate storage check)"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      if r.status == 200 and int(r.headers.get("Content-Length", -1)) == size:
+                          ok += 1
+              except Exception:
+                  pass
+          print(f"{ok} of {len(sample)} sample files open with the right size")
+          if not sample or ok != len(sample):
+              print("STOP: not every sample file opens. Nothing was deleted."); sys.exit(1)
+          PY
+
+      - name: 4. Delete the Supabase copies (delete mode only)
+        if: steps.guard.outputs.skip == '0' && env.MODE == 'delete'
+        run: |
+          set -uo pipefail
+          fail=0
+          for b in $BUCKETS; do
+            rclone delete "sb:$b" --checkers 16 --retries 5 --low-level-retries 20 --log-level ERROR > /dev/null 2> rc.err || true
+            left=$(rclone lsf -R --files-only "sb:$b" 2>/dev/null | wc -l)
+            if [ "$left" = "0" ]; then echo "$b: deleted, none left"; else echo "$b: NOT EMPTY yet"; fail=1; fi
+          done
+          [ $fail = 0 ] && echo "Old Supabase copies deleted. Every file stays on Cloudflare R2 and in the weekly AWS backup."
+          exit $fail
+
+      - name: Check-only result
+        if: steps.guard.outputs.skip == '0' && env.MODE != 'delete'
+        run: |
+          echo "Check only - all checks passed, nothing deleted."
+
+      - name: Open an issue if the scheduled run stopped
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            await github.rest.issues.create({ ...context.repo, title: 'Old Supabase files: cleanup stopped',
+              body: `The Dec 18 cleanup stopped at a check, so some or all Supabase copies were NOT deleted. Nothing is lost: every file is on Cloudflare R2. Run: ${run}` });

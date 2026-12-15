@@ -33,7 +33,12 @@ STATUS: LIVE since 2026-12-15 (~14:08 UTC site, ~14:40 UTC edge functions, ~14:5
 - GitHub secrets SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET were added 12-15 (Supabase > Storage > S3
   > access key "github-r2-copy"). The weekly backup did NOT have them before.
 
-BEFORE DELETING THE SUPABASE COPIES (owner's call, a few days after go-live)
+DELETING THE SUPABASE COPIES: owner's OK 2026-12-15 ("Dec 18, after a check"). The workflow
+"Delete old Supabase Storage copies" (.github/workflows/supabase-storage-cleanup.yml) runs by itself
+on 2026-12-18 15:17 UTC: copy stragglers, check every file is on R2, check a sample opens at
+media.castslate.com, and only then delete. Any failed check stops it (nothing deleted) and opens a
+GitHub issue. The weekly backup no longer falls back to Supabase Storage.
+The steps it automates:
 - Run "Copy files to R2" once more (catches anything a browser left open on the old site uploaded).
 - If any stored link still starts with the Supabase prefix, rewrite just those rows (the full
   url-rewrite.sql can't run twice: its backup tables already exist).
