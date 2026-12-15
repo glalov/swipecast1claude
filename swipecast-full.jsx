@@ -23152,6 +23152,33 @@ function urlToLandingKey(){
 // Module-level cache so Browse Castings shows instantly from any entry point
 // (seeded from the last successful fetch) and revalidates silently — no flash.
 let _castingsCache=null,_talentCache=null;
+// Public castings list for Browse + the landing slider, from /api/castings-feed (a copy kept on
+// R2 and rebuilt only when castings change; api/castings-feed.js). Supabase Free plan egress,
+// 2026-12-15: every visitor pulling the ~0.7 MB list straight from Supabase was most of it.
+// Same rows and columns as the direct query. Resolves to null on any problem, and the caller
+// then queries Supabase directly as before. One request at a time, reused for 30 s.
+let _feedRows=null,_feedAt=0,_feedInflight=null;
+function csCastingsFeed(){
+  if(_feedRows&&Date.now()-_feedAt<30000)return Promise.resolve(_feedRows);
+  if(_feedInflight)return _feedInflight;
+  const p=(async()=>{
+    let t;
+    try{
+      const ac=typeof AbortController!=="undefined"?new AbortController():null;
+      t=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},6000);
+      const r=await fetch("/api/castings-feed",ac?{signal:ac.signal}:{});
+      if(!r.ok)return null;
+      const rows=await r.json();
+      if(!Array.isArray(rows))return null;
+      _feedRows=rows;_feedAt=Date.now();
+      return rows;
+    }catch(_){return null;}
+    finally{clearTimeout(t);}
+  })();
+  _feedInflight=p;
+  p.then(()=>{if(_feedInflight===p)_feedInflight=null;});
+  return p;
+}
 // Film event banner on Browse (owner, 2026-11-07): one per results page, after the 8th
 // casting, only when the page shows 9+ castings. Events come from public.film_events,
 // filled every 3 days by the events-refresh agent (own-page check, own og:image art).
@@ -23698,23 +23725,27 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   const fetchCastings=useCallback(async()=>{
     let timeoutId;
     try{
-      // 10-second hard timeout — prevents infinite loading when Supabase
-      // doesn't respond (dropped connection, idle tab waking up, etc.)
-      const timeoutPromise=new Promise((_,reject)=>{
-        timeoutId=setTimeout(()=>reject(new Error("Request timed out. Please check your connection and try again.")),10000);
-      });
-      const {data:cs,error}=await Promise.race([
-        window.sb.from("castings")
-          // Only the columns mapped below (was "*"): every pull counts against Supabase egress.
-          .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
-          .in("status",["open","archived"]).eq("published",true)
-          // Scheduled publishing: hide castings whose go-live time is still in the future.
-          .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
-          .order("featured",{ascending:false})
-          .order("created_at",{ascending:false}),
-        timeoutPromise
-      ]);
-      clearTimeout(timeoutId);
+      // The cached list first (csCastingsFeed); Supabase directly only if that fails.
+      let cs=await csCastingsFeed(),error=null;
+      if(!cs){
+        // 10-second hard timeout — prevents infinite loading when Supabase
+        // doesn't respond (dropped connection, idle tab waking up, etc.)
+        const timeoutPromise=new Promise((_,reject)=>{
+          timeoutId=setTimeout(()=>reject(new Error("Request timed out. Please check your connection and try again.")),10000);
+        });
+        ({data:cs,error}=await Promise.race([
+          window.sb.from("castings")
+            // Only the columns mapped below (was "*"): every pull counts against Supabase egress.
+            .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
+            .in("status",["open","archived"]).eq("published",true)
+            // Scheduled publishing: hide castings whose go-live time is still in the future.
+            .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
+            .order("featured",{ascending:false})
+            .order("created_at",{ascending:false}),
+          timeoutPromise
+        ]));
+        clearTimeout(timeoutId);
+      }
       if(error)throw error;
       const mapped=(cs||[]).map(c=>({
         id:c.id,
@@ -23745,7 +23776,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
         creator_verified:c.is_admin_created===true
           ? c.admin_verified===true
           : (c.profiles?.identity_verified===true&&c.profiles?.can_post_castings===true&&c.profiles?.verification_status==="verified"),
-        profiles:c.profiles||null,
+        // The cached list carries the slider's wider CD fields; Browse keeps only these three.
+        profiles:c.profiles?{identity_verified:c.profiles.identity_verified,can_post_castings:c.profiles.can_post_castings,verification_status:c.profiles.verification_status}:null,
         shoot_start:c.shoot_start||null,
         shoot_end:c.shoot_end||null,
         shoot_location:c.shoot_location||null,
@@ -32932,19 +32964,25 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
     _d.fcsError="";
     let tid;
     try{
-      const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("FCS timed out after 10s")),10000);});
-      const {data,error}=await Promise.race([
-        window.sb.from("castings")
-          .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
-          .eq("status","open").eq("published",true)
-          // Scheduled publishing: exclude castings whose go-live time hasn't arrived yet.
-          .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
-          .order("featured",{ascending:false})
-          .order("created_at",{ascending:false})
-          .limit(48),
-        timeout
-      ]);
-      clearTimeout(tid);
+      // The cached list first (csCastingsFeed: same order, open ones, first 48 = what the query
+      // below returns); Supabase directly only if that fails.
+      const feed=await csCastingsFeed();
+      let data=feed?feed.filter(c=>c.status==="open").slice(0,48):null,error=null;
+      if(!data){
+        const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("FCS timed out after 10s")),10000);});
+        ({data,error}=await Promise.race([
+          window.sb.from("castings")
+            .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+            .eq("status","open").eq("published",true)
+            // Scheduled publishing: exclude castings whose go-live time hasn't arrived yet.
+            .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
+            .order("featured",{ascending:false})
+            .order("created_at",{ascending:false})
+            .limit(48),
+          timeout
+        ]));
+        clearTimeout(tid);
+      }
       if(error)throw error;
       _d.fcsCount=(data||[]).length;_d.lastFetchTs=Date.now();
       // Map to the shape CastingDetailPage / SearchPage already understand
@@ -33037,8 +33075,12 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
       // Realtime channel removed 2026-11-06: every public visitor held one open, which kept
       // Supabase Realtime polling the WAL nonstop (main Disk IO cost). 60s poll + focus is enough.
     }catch(_){}
-    const tid=setInterval(()=>{if(!cancelled&&!document.hidden)fetchCastings();},60000);
-    const onFocus=()=>{if(!cancelled)fetchCastings();};
+    // 2026-12-15 (Supabase Free plan egress): poll every 10 min, and focus/return refetches only
+    // when the last pull is over 5 min old (was every 60 s and on every focus and tab switch).
+    let lastPull=Date.now();
+    const pull=()=>{lastPull=Date.now();fetchCastings();};
+    const tid=setInterval(()=>{if(!cancelled&&!document.hidden)pull();},10*60*1000);
+    const onFocus=()=>{if(!cancelled&&!document.hidden&&Date.now()-lastPull>5*60*1000)pull();};
     window.addEventListener("focus",onFocus);
     document.addEventListener("visibilitychange",onFocus);
     return()=>{
