@@ -1174,6 +1174,12 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       SUPABASE_ANON_KEY: "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc",
       ADMIN_EMAIL: "officecasting01@gmail.com"
     }};
+    /* Password-reset links land as /#access_token=…&type=recovery. createClient
+       reads that hash, clears it and fires PASSWORD_RECOVERY during its async
+       init, often before the app has subscribed, so the app missed it and just
+       signed the member in (member report 2026-12-14). Note it here, before
+       createClient touches the URL; the app reads window.__csRecovery. */
+    try {{ if (/[#&?]type=recovery(&|$)/.test((location.hash||"") + "&" + (location.search||""))) window.__csRecovery = true; }} catch(e) {{}}
     /* Guard against CDN failure — createClient is a no-op stub if Supabase didn't load */
     try {{
       window.sb = window.supabase.createClient(window.SC_CONFIG.SUPABASE_URL, window.SC_CONFIG.SUPABASE_ANON_KEY);

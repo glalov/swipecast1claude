@@ -7156,13 +7156,19 @@ a.mq-item:hover .mq-go{animation:none;transform:translateX(3px);}
 .cs-thread-bubble.mine{background:#0a84ff;color:#fff;border-bottom-right-radius:5px;}
 .cs-thread-bubble.theirs{background:#e9e9eb;color:#111;border-bottom-left-radius:5px;}
 @media(max-width:760px){
-  .cs-thread-modal{width:96vw;height:90vh;border-radius:14px!important;}
+  /* Phones: the reply box was min 180px inside a panel capped at 46%, so the
+     modal's overflow:hidden cut off the Send Reply button (member report
+     2026-12-14, iPhone). Compact box, panel sized to its content (scrolls if a
+     very short screen can't fit it), and dvh so browser toolbars don't hide the
+     bottom edge. The timeline takes what is left and scrolls. */
+  .cs-thread-modal{width:96vw;height:90vh;height:90dvh;max-height:90dvh!important;border-radius:14px!important;}
   .cs-thread-header{padding:14px;}
   .cs-thread-context{padding:10px 14px;}
   .cs-thread-body{display:flex;flex-direction:column;}
   .cs-thread-timeline{border-right:0;border-bottom:1px solid #ececf1;flex:1;padding:14px;}
-  .cs-thread-compose-panel{flex-shrink:0;padding:14px;max-height:46%;}
-  .cs-thread-composer-input{min-height:180px!important;}
+  .cs-thread-compose-panel{flex-shrink:0;padding:12px 14px 14px;max-height:100%;overflow-y:auto;}
+  .cs-thread-compose-head{margin-bottom:8px;}
+  .cs-thread-composer-input{flex:0 0 auto!important;min-height:0!important;height:96px!important;}
   .cs-thread-stack{max-width:92%;}
 }
 /* ─── Featured castings slider — track-translate carousel.
@@ -13113,7 +13119,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
       setErr(`${name} sign-in failed. Please try again.`);
     }
   };
-  if(sentReset)return(<div className="page"><div className="success-msg" style={{padding:"80px 24px",maxWidth:480,margin:"0 auto"}}><div className="check"><Ico n="check" s={24}/></div><h3>{t('login.checkEmail')}</h3><p>{t('login.resetSent')} <strong>{email}</strong>.</p><button className="btn-s" style={{marginTop:24}} onClick={()=>{setForgot(false);setSentReset(false);}}>{t('login.backToLoginBtn')}</button></div><Footer onNavigate={onNavigate}/></div>);
+  if(sentReset)return(<div className="page"><div className="success-msg" style={{padding:"80px 24px",maxWidth:480,margin:"0 auto"}}><div className="check"><Ico n="check" s={24}/></div><h3>{t('login.checkEmail')}</h3><p>{t('login.resetSent')} <strong>{email}</strong>.</p><p style={{marginTop:10,fontSize:13,color:"var(--t2)"}}><Lx en="Open the newest email. Each link works once, and a new request replaces older links." es="Abre el correo más reciente. Cada enlace funciona una vez y una nueva solicitud reemplaza los enlaces anteriores."/></p><button className="btn-s" style={{marginTop:24}} onClick={()=>{setForgot(false);setSentReset(false);}}>{t('login.backToLoginBtn')}</button></div><Footer onNavigate={onNavigate}/></div>);
   return(
     <div className="page"><div className="login-shell"><div className="login-split">
     <div className="login-hero login-hero-full has-fog">
@@ -13139,7 +13145,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
           <div style={{flex:1,height:1,background:"var(--bdr)"}}/><span><Lx en="or log in with email" es="o inicia sesión con tu correo"/></span><div style={{flex:1,height:1,background:"var(--bdr)"}}/>
         </div>
       </>}
-      {authNotice&&!forgot&&<div style={{background:"rgba(255,176,32,0.12)",border:"1px solid rgba(255,176,32,0.45)",color:"#8a5a00",padding:"12px 14px",borderRadius:8,fontSize:13,marginBottom:16,lineHeight:1.55}}><strong>{authNotice==="expired"?"Your confirmation link has expired.":"That confirmation link didn't work."}</strong><br/>Enter your email below and tap <b>Resend confirmation email</b> for a fresh link. New links stay valid for 24 hours.</div>}
+      {authNotice&&!forgot&&<div style={{background:"rgba(255,176,32,0.12)",border:"1px solid rgba(255,176,32,0.45)",color:"#8a5a00",padding:"12px 14px",borderRadius:8,fontSize:13,marginBottom:16,lineHeight:1.55}}><strong>{authNotice==="expired"?"That email link has expired or was already used.":"That email link didn't work."}</strong><br/>Each link works once, and only the newest email's link works. Resetting your password? Tap <b>Reset my password</b> below. Confirming a new account? Enter your email and tap <b>Resend confirmation email</b>.</div>}
       {err&&<div style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:16}}>{err}</div>}
       <div className="form-group"><label className="label">{t('login.email')}</label><input className="input" type="email" placeholder="you@email.com" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></div>
       {!forgot&&<div className="form-group"><label className="label">{t('login.password')}</label><input className="input" type="password" placeholder="Your password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></div>}
@@ -13147,6 +13153,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
       <button type="submit" className="btn-p auth-main" style={{width:"100%",opacity:(loading||(forgot&&resetCooldown>0))?0.7:1}} disabled={loading||(forgot&&resetCooldown>0)}>{loading?(forgot?t('login.sending'):t('login.loggingIn')):(forgot?(resetCooldown>0?`Try again in ${resetCooldown}s`:t('login.sendReset')):t('login.logIn'))}</button>
       {!forgot&&(authNotice||/verify your email/i.test(err))&&<button type="button" className="btn-s" style={{width:"100%",marginTop:8,opacity:(resending||resendCooldown>0)?0.6:1}} disabled={resending||resendCooldown>0} onClick={resendConfirm}>{resending?"Sending…":resendCooldown>0?`Resend available in ${resendCooldown}s`:"Resend confirmation email"}</button>}
       {resentOk&&<div style={{marginTop:8,textAlign:"center",color:"var(--grn)",fontWeight:600,fontSize:13}}><Ico n="check" s={24}/> New confirmation email sent — check your inbox &amp; spam folder.</div>}
+      {!forgot&&authNotice&&<button type="button" className="btn-s" style={{width:"100%",marginTop:8}} onClick={()=>{setForgot(true);setErr("");}}>Reset my password</button>}
       {forgot&&<button type="button" className="btn-s" style={{width:"100%",marginTop:8}} onClick={()=>{setForgot(false);setErr("");}}>{t('login.backToLogin')}</button>}
       <div style={{textAlign:"center",marginTop:24,fontSize:13,color:"var(--t2)"}}>
         {t('login.noAccount')}<br/>
@@ -13199,6 +13206,7 @@ function ResetPasswordPage({onNavigate,session}){
       if(error)throw error;
       // clean the recovery hash from the URL so refresh doesn't bounce back here
       if(window.history?.replaceState){window.history.replaceState(null,"",window.location.pathname);}
+      try{window.__csRecovery=false;}catch(_){}
       setDone(true);
     }catch(e){
       console.warn("[auth] updateUser failed:",e?.message||e);
@@ -68678,7 +68686,8 @@ function urlToNewsSlug(){
 // MAIN APP — ROUTER
 // ═══════════════════════════════════════════
 function App(){
-  const [page,setPage]=useState(()=>urlToPage());
+  // window.__csRecovery: set in index.html from a reset link's URL before createClient clears it.
+  const [page,setPage]=useState(()=>window.__csRecovery?"reset-password":urlToPage());
   const [userType,setUserType]=useState("talent");
   // ── Per-user language preference ──────────────────────────────────────────
   // Anonymous visitors: localStorage key 'castslate_lang'
@@ -69123,7 +69132,7 @@ function App(){
     // URL-fragment detection for password-recovery link (before Supabase consumes it)
     const hash=window.location.hash||"";
     const qs=window.location.search||"";
-    if(hash.includes("type=recovery")||qs.includes("type=recovery")){
+    if(window.__csRecovery||hash.includes("type=recovery")||qs.includes("type=recovery")){
       setPage("reset-password");
     }
     // Detect return from Persona/Didit verification flow
@@ -69293,6 +69302,12 @@ function App(){
         if(e==="PASSWORD_RECOVERY"){
           window.scrollTo(0,0);setPage("reset-password");return;
         }
+        // Reset-link landing. supabase-js usually fires PASSWORD_RECOVERY before this
+        // listener exists, so the INITIAL_SESSION that follows is all we see; members
+        // were signed in (free actors sent to pricing) and never shown the form
+        // (2026-12-14). Keep them on Set a New Password and skip sign-in routing.
+        const recoveryLanding=!!(window.__csRecovery&&s?.user);
+        if(recoveryLanding&&(e==="INITIAL_SESSION"||e==="SIGNED_IN")){window.scrollTo(0,0);setPage("reset-password");}
         if(e==="SIGNED_IN"||e==="INITIAL_SESSION"||e==="USER_UPDATED"){
           _d.loginStep="auth-callback-"+e.toLowerCase();
           if(s?.user){
@@ -69300,10 +69315,10 @@ function App(){
             // Returning visit on a still-valid session (no SIGNED_IN event): give
             // the daily upgrade offer its turn. Neutral landings only — see
             // maybeDailyPricingOnReturn.
-            if(e==="INITIAL_SESSION")maybeDailyPricingOnReturn(s.user.id,prof0);
+            if(e==="INITIAL_SESSION"&&!recoveryLanding)maybeDailyPricingOnReturn(s.user.id,prof0);
             // Restore a pending casting application that was saved to sessionStorage
             // before email confirmation (page may have reloaded since the auth-gate).
-            if(e==="SIGNED_IN"){
+            if(e==="SIGNED_IN"&&!recoveryLanding){
               let routed=false;
               try{
                 let pa=peekPostAuthApply();
@@ -70160,7 +70175,7 @@ function App(){
   // Casting directors with no company (Google signups skip the form) — see CompanyStep.
   const [companyStepDone,setCompanyStepDone]=useState(false);
   const showCompanyStep=!companyStepDone&&!!session?.user?.id&&myProfile?.id===session?.user?.id&&myProfile?.user_type==="cd"&&!String(myProfile?.company_name||"").trim()
-    &&!["login","success","plan-summary","terms","privacy","unsubscribed"].includes(page);
+    &&!["login","reset-password","success","plan-summary","terms","privacy","unsubscribed"].includes(page);
   const dismissHeadshotStep=()=>{
     try{localStorage.setItem("sc_hs_step_skip_"+session.user.id,headshotStepDayKey);}catch(_){}
     setHeadshotStepOff(true);
