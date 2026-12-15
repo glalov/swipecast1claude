@@ -1,0 +1,64 @@
+CastSlate on Cloudflare (started 2026-12-15)
+============================================
+
+Why: Vercel Pro costs $20 a month. Cloudflare Workers Free serves the same site for $0. Static
+files are free and unlimited there; only the paths that need code count toward 100,000 requests a day
+(about 10% of that is used today).
+
+Status: BUILT AND TESTED LOCALLY. Vercel still serves www.castslate.com. Nothing switches until the
+owner approves.
+
+What runs where
+---------------
+- Static files (every page, app.js, photos, videos): Cloudflare static hosting, from the repo root,
+  exactly like Vercel's outputDirectory ".". Headers: _headers (copy of vercel.json "headers").
+- Code (only the paths in wrangler.jsonc "run_worker_first"): worker/index.js. It runs the SAME
+  api/*.js page functions Vercel runs (worker/node-adapter.js + worker/fs-shim.js), so the two hosts
+  can't drift apart. Where Vercel used something Cloudflare doesn't have, there is a Cloudflare copy:
+    worker/feed.js     /api/castings-feed  (reads R2 directly, no keys)
+    worker/storage.js  /api/storage        (uploads go through the Worker, no R2 keys; same rules)
+    worker/cards.js    /api/casting-card, /api/blog-card  (drawn by Supabase og-card, kept on R2)
+    worker/image.js    /_vercel/image      (Cloudflare image resizing; same address the app uses)
+    worker/video.js    videos              (byte ranges, so iPhone/Safari video plays)
+- Share pictures are drawn by the Supabase function og-card (supabase/functions/og-card). Its fonts
+  and the blog photo live at https://media.castslate.com/og-assets/ (copies of api/_fonts, api/_og).
+- Keep in step: api/castings-feed.js <-> worker/feed.js (SELECT list), api/storage.js <->
+  worker/storage.js (RULES), api/casting-card.js + api/blog-card.js <-> og-card.
+
+Deploy
+------
+  worker/deploy.sh             deploys what is COMMITTED (git HEAD), never other local files
+  worker/deploy.sh --dry-run   builds only
+
+One-time setup (done once, in this order)
+-----------------------------------------
+1. Owner: run `npx wrangler login` in Terminal and approve in the browser.
+2. Signing key for uploads, made and stored without anyone seeing it:
+     openssl rand -base64 48 | tr -d '\n' | npx wrangler secret put STORAGE_SIGNING_KEY
+3. Fonts and photo for og-card:
+     for f in api/_fonts/dmsans-500.woff api/_fonts/dmsans-700.woff api/_fonts/dmsans-800.woff \
+              api/_og/fraunces-500.ttf api/_og/blog-photo.jpg; do
+       npx wrangler r2 object put "castslate-media/og-assets/$(basename $f)" --file "$f" --remote
+     done
+4. worker/deploy.sh, then test on https://castslate.<account>.workers.dev
+   In a browser that address forwards to www.castslate.com: the page treats any host that isn't
+   castslate.com as a member's own domain (__CS_MEMBER_HOST in index.html). curl checks work there;
+   for phones, wrangler.jsonc adds cf-test.castslate.com (noindex, robots Disallow).
+   (that address sends "noindex" and robots.txt "Disallow: /", so Google never lists it).
+
+Switching www.castslate.com over (ONLY after the owner approves)
+-----------------------------------------------------------------
+- Cloudflare Images > Transformations: enable for castslate.com (free: 5,000 a month; this site
+  used 57 in half a month on Vercel).
+- Add the custom domains www.castslate.com and castslate.com to the Worker, and a Redirect Rule
+  castslate.com/* -> https://www.castslate.com/${path} (301). DNS is already on Cloudflare.
+- Automatic deploys on every push (GitHub Action or Cloudflare's GitHub connection), so Cloudflare
+  stays in step with Vercel. Keep Vercel as a spare until the owner downgrades it.
+- Member custom domains (middleware.js): none exist today (profile_domains is empty); on Cloudflare
+  they would need "Cloudflare for SaaS". Not built.
+
+Known small differences from Vercel
+-----------------------------------
+- /pricing.html, /index.html and /acting-school redirect once to /pricing, / and /acting-school/
+  (Vercel served them directly). Same pages.
+- JavaScript files are sent as text/javascript (Vercel: application/javascript). Both are correct.

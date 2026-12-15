@@ -1,0 +1,17 @@
+
+# ---- Cloudflare only (worker/assetsignore.txt, added after .vercelignore) ----
+# The deploy writes .assetsignore = .vercelignore + this file, so the same files stay private on both
+# hosts. Below: server code and settings that Vercel keeps private by itself.
+api/
+worker/
+middleware.js
+vercel.json
+wrangler.jsonc
+wrangler.toml
+.assetsignore
+.wrangler/
+node_modules/
+.git/
+.vercel/
+.env
+.env.*

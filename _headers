@@ -1,0 +1,80 @@
+# Cloudflare: response headers for static files (the copy of vercel.json "headers").
+# Applied in file order. Two rules giving the same header are joined, so a narrower rule that needs a
+# different Cache-Control first removes the broader one ("! Cache-Control"). Not used by Vercel.
+# Answers from worker/index.js set their own headers.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The private test addresses must never show up in Google.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://cf-test.castslate.com/*
+  X-Robots-Tag: noindex, nofollow
+
+/talent
+  X-Robots-Tag: noindex, follow
+
+/talent/*
+  X-Robots-Tag: noindex, follow
+
+/news/*
+  X-Robots-Tag: noindex, follow
+
+/robots.txt
+  Cache-Control: public, max-age=86400
+
+/og-card.png
+  Cache-Control: public, max-age=86400
+
+/og-image.png
+  Cache-Control: public, max-age=2592000, immutable
+
+/favicon.ico
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon.svg
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon-32x32.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/favicon-16x16.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/video-formats/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/email/*.png
+  Cache-Control: public, max-age=2592000, immutable
+
+/email/*.jpg
+  Cache-Control: public, max-age=2592000, immutable
+
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/app.jsx
+  Cache-Control: public, max-age=31536000, immutable
+
+/castoria.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/video/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000, immutable

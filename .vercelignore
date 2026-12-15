@@ -43,3 +43,8 @@ tests/
 *-demos.html
 *-before-after.html
 tools/
+
+# Cloudflare version of the site (2026-12-15): its own code and settings, never served by Vercel.
+worker/
+wrangler.jsonc
+_headers
