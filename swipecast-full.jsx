@@ -14106,7 +14106,8 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
       const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
-      const url=`${supabaseUrl}/functions/v1/track-view`;
+      // On www the ping goes through our Cloudflare Worker, which adds the approximate country/state/city (12-16).
+      const url=location.hostname==="www.castslate.com"?"/api/tv":`${supabaseUrl}/functions/v1/track-view`;
       const payload=JSON.stringify({path:`/classes/${viewing.id}`,page:"class-detail",referrer:document.referrer||"",session_id:sid,is_logged_in:!!session?.user});
       if(navigator.sendBeacon){navigator.sendBeacon(url,new Blob([payload],{type:"text/plain;charset=UTF-8"}));}
       else{fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:payload,keepalive:true}).catch(()=>{});}
@@ -63145,6 +63146,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       <StatTile num={stats.extra?stats.extra.views_total:"—"} label="Pageviews total"/>
     </div>
     <GoogleSearchPanel/>
+    <VisitorLocationsPanel/>
     <MediaHealthPanel/>
     {pendingBookings!==null&&pendingBookings>0&&(
       <div className="card" style={{padding:20,marginBottom:20,borderLeft:"4px solid var(--acc)",background:"rgba(99,102,241,0.04)"}}>
@@ -63217,6 +63219,46 @@ function GoogleSearchPanel(){
         {days.map((x,i)=><div key={x.key} style={{fontSize:10,color:"var(--t3)",textAlign:"center",minWidth:0,overflow:"hidden",whiteSpace:"nowrap"}}>{i%2===0||i===13?x.lbl:""}</div>)}
       </div>
     </div>}
+  </div>;
+}
+// Admin: where visitors come from, by US state and city (owner 12-16). Place is Cloudflare's estimate
+// from the connection; no IP is stored. Only visits from 12-16 on carry a place.
+function VisitorLocationsPanel(){
+  const [range,setRange]=useState("30d");const [google,setGoogle]=useState(false);const [tab,setTab]=useState("states");
+  const [d,setD]=useState(null);const [err,setErr]=useState("");const [busy,setBusy]=useState(false);
+  useEffect(()=>{let live=true;setBusy(true);(async()=>{try{const {data,error}=await window.sb.rpc("admin_visitor_locations",{p_range:range,p_google:google});if(!live)return;if(error)setErr(error.message);else{setErr("");setD(data||null);}}catch(e){if(live)setErr(String(e&&e.message||e));}finally{if(live)setBusy(false);}})();return()=>{live=false;};},[range,google]);
+  const rows=d?(tab==="states"?d.states:tab==="cities"?d.cities:d.countries)||[]:[];
+  const max=Math.max(1,...rows.map(r=>r.n));
+  const since=d&&d.since?new Date(d.since).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
+  const RANGES=[["today","Today"],["7d","7 days"],["30d","30 days"],["all","All time"]];
+  const label=r=>tab==="states"?r.name+(r.code?" ("+r.code+")":""):tab==="cities"?r.name+(r.code?", "+r.code:""):r.code;
+  return <div style={{marginBottom:28}}>
+    <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:10}}>
+      <div style={{minWidth:0}}>
+        <h3 style={{fontWeight:800,fontSize:15,margin:"0 0 4px",color:"var(--t2)"}}>Where visitors come from</h3>
+        <p style={{color:"var(--t3)",fontSize:12,margin:0}}>Approximate place from the visitor's connection (no IP stored). State is usually right; on phone data the city is often the nearest big city.{since?" Counting since "+since+".":" Starts counting with the next visits."}{err?" · Error: "+err:""}</p>
+      </div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{RANGES.map(([k,l])=><button key={k} className={range===k?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setRange(k)}>{l}</button>)}</div>
+    </div>
+    <div className="card" style={{padding:"16px 20px",opacity:busy?0.6:1,transition:"opacity .15s"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:12}}>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          {[["states","By state"],["cities","By city"],["countries","Outside the US"]].map(([k,l])=><button key={k} className={tab===k?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setTab(k)}>{l}</button>)}
+        </div>
+        <label style={{display:"flex",alignItems:"center",gap:8,fontSize:13,fontWeight:600,color:"var(--t2)",cursor:"pointer"}}>
+          <input type="checkbox" checked={google} onChange={e=>setGoogle(e.target.checked)}/> Google Search visitors only
+        </label>
+      </div>
+      {d&&<div style={{fontSize:13,color:"var(--t2)",marginBottom:12}}><b>{Number(d.visitors||0).toLocaleString()}</b> visitors with a known place · {Number(d.us||0).toLocaleString()} in the US · {Number(d.outside_us||0).toLocaleString()} outside the US</div>}
+      {d&&rows.length===0&&<div style={{fontSize:13,color:"var(--t3)",padding:"8px 0"}}>No visits with a place in this period yet.</div>}
+      <div style={{display:"grid",gap:6}}>
+        {rows.map((r,i)=><div key={i} style={{display:"grid",gridTemplateColumns:"minmax(0,220px) minmax(0,1fr) 48px",alignItems:"center",gap:10,fontSize:13}}>
+          <div style={{minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:"var(--t1)",fontWeight:600}} title={label(r)}>{label(r)}</div>
+          <div style={{minWidth:0,height:10,background:"rgba(0,0,0,.05)",borderRadius:5,overflow:"hidden"}}><div style={{width:Math.max(2,Math.round(r.n/max*100))+"%",height:"100%",background:google?"#1A73E8":"var(--teal)",borderRadius:5}}/></div>
+          <div style={{textAlign:"right",fontWeight:700,color:"var(--t2)"}}>{Number(r.n).toLocaleString()}</div>
+        </div>)}
+      </div>
+    </div>
   </div>;
 }
 function MediaHealthPanel(){
@@ -70026,7 +70068,8 @@ function App(){
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
       const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
-      const url=`${supabaseUrl}/functions/v1/track-view`;
+      // On www the ping goes through our Cloudflare Worker, which adds the approximate country/state/city (12-16).
+      const url=location.hostname==="www.castslate.com"?"/api/tv":`${supabaseUrl}/functions/v1/track-view`;
       const payload=JSON.stringify({path:location.pathname+location.search,page,referrer:document.referrer||"",session_id:sid,is_logged_in:!!session?.user});
       if(navigator.sendBeacon){navigator.sendBeacon(url,new Blob([payload],{type:"text/plain;charset=UTF-8"}));}
       else{fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:payload,keepalive:true}).catch(()=>{});}

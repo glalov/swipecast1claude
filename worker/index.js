@@ -12,6 +12,7 @@
 //   /api/casting-card, blog-card  worker/cards.js (pictures drawn by Supabase og-card, kept on R2)
 //   /_vercel/image             worker/image.js  (photo resizer the app already calls)
 //   videos                     worker/video.js  (byte ranges, so iPhone video plays)
+//   /api/tv                    worker/track.js  (visit ping; adds country/state/city, no IP)
 //   /robots.txt                the real file, except on the private test address: "Disallow: /"
 //
 // Free plan: 100,000 Worker requests a day and 10 ms of CPU each. Static files don't count.
@@ -22,6 +23,7 @@ import { storageApi, r2Put, r2Get } from "./storage.js";
 import { shareCard } from "./cards.js";
 import { resizeImage } from "./image.js";
 import { serveVideo } from "./video.js";
+import { trackView } from "./track.js";
 import castingOg from "../api/casting-og.js";
 import landing from "../api/landing.js";
 import lists from "../api/lists.js";
@@ -94,6 +96,7 @@ async function route(request, env, ctx) {
 
   if (path.startsWith("/api/")) {
     switch (path.replace(/\/$/, "")) {
+      case "/api/tv": return trackView(request, ctx); // visit ping + approximate place (track.js)
       case "/api/castings-feed": return withEdgeCache(request, ctx, ns, () => castingsFeed(request, env, ctx));
       case "/api/storage": return storageApi(request, env);
       case "/api/r2-put": return r2Put(request, env);
