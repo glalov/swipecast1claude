@@ -2507,6 +2507,10 @@ h1,h2,h3,h4{font-family:'DM Sans',sans-serif;letter-spacing:-0.5px;}
 .nav .logo{perspective:620px;}
 .nav .logo-i{width:38px;height:38px;border-radius:9px;transform-style:preserve-3d;animation:cs-logo-spin 1.1s cubic-bezier(.6,0,.3,1) .4s 1 backwards;}
 .nav .logo-i.logo-2s{animation:none;}
+/* Homepage FAQ heading (owner 12-16): big Fraunces "FAQ" + sentence underneath. */
+.hfaq-big{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:76px;line-height:1.05;letter-spacing:-1px;text-align:center;color:var(--t1);margin:0 0 14px;}
+.hfaq-sub{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:28px;line-height:1.25;text-align:center;color:var(--t2);margin:0 0 40px;}
+@media (max-width:640px){.hfaq-big{font-size:56px;margin-bottom:10px;}.hfaq-sub{font-size:22px;margin-bottom:28px;}}
 /* Nav logo fold on scroll (owner 12-16): solid letter tuck, no fade; mark half-turns. */
 .nav .logo.nlf{gap:0;}
 .nav .logo.nlf .nlf-word{display:flex;padding-left:8px;transition:padding .38s cubic-bezier(.65,0,.35,1);}
@@ -35963,8 +35967,9 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
 
     {/* ───────── FAQ ───────── */}
     <section style={{padding:"40px 40px 60px",maxWidth:800,margin:"0 auto"}}>
-      <div className="section-label" style={{textAlign:"center"}}>{L("FAQ","Preguntas frecuentes")}</div>
-      <div className="section-title" style={{textAlign:"center",marginBottom:32}}>{L("Everything you want to know.","Todo lo que quieres saber.")}</div>
+      {/* Big "FAQ" heading + the old title as a second line (owner 12-16, demo _demo-faqcoin, no coin) */}
+      <h2 className="hfaq-big">FAQ</h2>
+      <p className="hfaq-sub">{L("Everything you want to know.","Todo lo que quieres saber.")}</p>
       <div className="faq-lines">
         {L([
           {q:"How much does CastSlate cost for actors?",a:<div className="fq-new">
