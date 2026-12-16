@@ -3163,6 +3163,9 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
    transition, so legal sections snapped to X. The icon gets its turn back, same timing as the homepage FAQ. */
 .lgx-ac>summary .faq-dl{transition:transform .6s cubic-bezier(.22,1,.36,1),color .2s;}
 @media(prefers-reduced-motion:reduce){.lgx-ac>summary .faq-dl{transition:none;}}
+/* Owner 2026-12-15: every section row on a legal page is as tall as that page's longest title (LegalAccordion
+   measures it into --lgx-rowh), so every +/X sits exactly the same distance from the next, one-line titles centred. */
+.lgx-doc .lgx-ac>summary{min-height:var(--lgx-rowh,0px);}
 .lgx-ac>summary:hover span{color:var(--teal-dk,#276551);}
 .lgx-ac>summary i{flex:none;width:11px;height:11px;border-right:1.5px solid #1d1a16;border-bottom:1.5px solid #1d1a16;transform:rotate(45deg) translateY(-4px);transition:transform .3s;}
 .lgx-ac[open]>summary i{transform:rotate(-135deg) translateY(-2px);}
@@ -17411,6 +17414,20 @@ function LegalAccordion({html,active,date,intro,onNavigate}){
   // its text never refers to sections by number, so the number is dropped from the title only (text untouched).
   for(let i=1;i<parts.length;i+=2){let t=parts[i].replace(/<[^>]+>/g,"").trim();if(active==="privacy")t=t.replace(/^\d+[A-Z]?\.\s*/,"");secs.push({t,b:parts[i+1]||""});}
   const docRef=useRef(null);
+  // Even rows (owner 2026-12-15): measure the tallest title row and give every row that height. Re-measured only when
+  // the column width changes or the fonts arrive, never during a fold, so opening a section stays smooth.
+  useLayoutEffect(()=>{
+    const doc=docRef.current;if(!doc)return;
+    let lastW=-1,raf=0,live=true;
+    const fit=()=>{raf=0;if(!live)return;const sums=doc.querySelectorAll(".lgx-ac>summary");if(!sums.length)return;
+      doc.style.removeProperty("--lgx-rowh");let m=0;sums.forEach(sm=>{const h=sm.offsetHeight;if(h>m)m=h;});
+      if(m)doc.style.setProperty("--lgx-rowh",m+"px");lastW=doc.clientWidth;};
+    const on=()=>{if(doc.clientWidth===lastW)return;if(!raf)raf=requestAnimationFrame(fit);};
+    fit();
+    let ro=null;try{ro=new ResizeObserver(on);ro.observe(doc);}catch(_){window.addEventListener("resize",on);}
+    try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);}catch(_){}
+    return()=>{live=false;if(ro)ro.disconnect();window.removeEventListener("resize",on);cancelAnimationFrame(raf);};
+  },[html,active]);
   const [allOpen,setAllOpen]=useState(false);
   const toggleAll=()=>{const v=!allOpen;setAllOpen(v);if(docRef.current)docRef.current.querySelectorAll("details").forEach(d=>{d.open=v;});};
   const go=(p)=>(e)=>{e.preventDefault();onNavigate(p);};
