@@ -63120,6 +63120,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       <StatTile num={stats.extra?stats.extra.views_30d:"—"} label="Pageviews (30d)"/>
       <StatTile num={stats.extra?stats.extra.views_total:"—"} label="Pageviews total"/>
     </div>
+    <GoogleSearchPanel/>
     <MediaHealthPanel/>
     {pendingBookings!==null&&pendingBookings>0&&(
       <div className="card" style={{padding:20,marginBottom:20,borderLeft:"4px solid var(--acc)",background:"rgba(99,102,241,0.04)"}}>
@@ -63160,6 +63161,39 @@ function mhWhere(g){
   if(g.os==="ios") return b+" on "+(g.device==="tablet"?"iPad":"iPhone");
   if(g.os==="android") return b+" on Android "+(g.device==="tablet"?"tablet":"phone");
   return b+" on "+(MH_OS[g.os]||g.os);
+}
+// Admin: visitors who came from a Google SEARCH page only (owner 12-16). Not Gmail clicks, not Google sign-in returns.
+function GoogleSearchPanel(){
+  const [d,setD]=useState(null);const [err,setErr]=useState("");
+  useEffect(()=>{let live=true;(async()=>{try{const {data,error}=await window.sb.rpc("admin_google_search_stats");if(!live)return;if(error)setErr(error.message);else setD(data||null);}catch(e){if(live)setErr(String(e&&e.message||e));}})();return()=>{live=false;};},[]);
+  const v=k=>d?Number(d[k]||0).toLocaleString():"—";
+  const days=(()=>{if(!d)return[];const m={};(d.daily||[]).forEach(x=>{m[x.day]=x.n;});const out=[];const now=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
+    for(let i=13;i>=0;i--){const t=new Date(now);t.setDate(now.getDate()-i);const key=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");out.push({key,n:m[key]||0,lbl:t.toLocaleDateString("en-US",{month:"short",day:"numeric"})});}return out;})();
+  const max=Math.max(1,...days.map(x=>x.n));
+  const since=d&&d.since?new Date(d.since).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"";
+  return <div style={{marginBottom:28}}>
+    <h3 style={{fontWeight:800,fontSize:15,margin:"0 0 4px",color:"var(--t2)"}}>From Google Search</h3>
+    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px"}}>Unique visitors who clicked through from a Google search result{since?" · counting since "+since:""}. Gmail clicks and Google sign-ins are not included.{err?" · Error: "+err:""}</p>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,marginBottom:12}}>
+      <StatTile num={v("today")} label="Today"/>
+      <StatTile num={v("yesterday")} label="Yesterday"/>
+      <StatTile num={v("d7")} label="Last 7 days"/>
+      <StatTile num={v("d30")} label="Last 30 days"/>
+      <StatTile num={v("total")} label="All time"/>
+    </div>
+    {d&&<div className="card" style={{padding:"14px 18px"}}>
+      <div style={{fontSize:12,fontWeight:800,color:"var(--t3)",textTransform:"uppercase",letterSpacing:0.6,marginBottom:10}}>Per day, last 14 days</div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(14,minmax(0,1fr))",gap:6,alignItems:"end",height:110}}>
+        {days.map(x=><div key={x.key} title={x.lbl+": "+x.n} style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%",minWidth:0}}>
+          <div style={{fontSize:11,fontWeight:700,color:"var(--t2)",marginBottom:3}}>{x.n}</div>
+          <div style={{width:"100%",maxWidth:28,height:Math.max(2,Math.round(x.n/max*70)),background:"#1A73E8",borderRadius:3}}/>
+        </div>)}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(14,minmax(0,1fr))",gap:6,marginTop:6}}>
+        {days.map((x,i)=><div key={x.key} style={{fontSize:10,color:"var(--t3)",textAlign:"center",minWidth:0,overflow:"hidden",whiteSpace:"nowrap"}}>{i%2===0||i===13?x.lbl:""}</div>)}
+      </div>
+    </div>}
+  </div>;
 }
 function MediaHealthPanel(){
   const [days,setDays]=useState(7);
