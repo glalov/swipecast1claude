@@ -2507,6 +2507,15 @@ h1,h2,h3,h4{font-family:'DM Sans',sans-serif;letter-spacing:-0.5px;}
 .nav .logo{perspective:620px;}
 .nav .logo-i{width:38px;height:38px;border-radius:9px;transform-style:preserve-3d;animation:cs-logo-spin 1.1s cubic-bezier(.6,0,.3,1) .4s 1 backwards;}
 .nav .logo-i.logo-2s{animation:none;}
+/* Nav logo fold on scroll (owner 12-16): solid letter tuck, no fade; mark half-turns. */
+.nav .logo.nlf{gap:0;}
+.nav .logo.nlf .nlf-word{display:flex;padding-left:8px;transition:padding .38s cubic-bezier(.65,0,.35,1);}
+.nav .logo.nlf .nlf-word span{display:inline-block;overflow:hidden;max-width:1em;transition:max-width .38s cubic-bezier(.65,0,.35,1);transition-delay:calc(var(--i) * 28ms);}
+.nav .logo.nlf.nlf-folded .nlf-word{padding-left:0;transition-delay:.18s;}
+.nav .logo.nlf.nlf-folded .nlf-word span{max-width:0;transition-delay:calc((8 - var(--i)) * 28ms);}
+.nav .logo.nlf .logo-i{transition:transform .5s cubic-bezier(.65,0,.35,1);}
+.nav .logo.nlf.nlf-folded .logo-i{transform:rotate(-180deg);}
+@media (prefers-reduced-motion:reduce){.nav .logo.nlf .nlf-word,.nav .logo.nlf .nlf-word span,.nav .logo.nlf .logo-i{transition:none;}}
 /* Owner 2026-11-17: the logo spins ONCE as the page loads, then only when hovered. No endless loop. */
 @keyframes cs-logo-spin{0%{transform:rotateY(0deg);}100%{transform:rotateY(360deg);}}
 /* nav logo hover animation removed 2026-11-26 (owner: logo stays still) */
@@ -11446,6 +11455,20 @@ function csFaceFitStyle(src,face){
   return {position:'absolute',left:pc(left),top:pc(top),width:pc(iw),height:pc(ih),maxWidth:'none',display:'block'};
 }
 
+// Top-nav logo fold (owner 2026-12-16, demo _demo-logofold): leaving the top of the page tucks the name
+// "CastSlate" into the mark letter by letter (solid, no fade) while the mark makes a half turn; back at the
+// top it unfolds. The logo keeps its full width so the nav links never move.
+function NavLogoFold({onClick}){
+  const ref=useRef(null);const [folded,setFolded]=useState(false);const [w,setW]=useState(null);
+  useEffect(()=>{const el=ref.current;if(el&&!w)setW(el.offsetWidth);},[]);
+  useEffect(()=>{let f=null,raf=0;const upd=()=>{raf=0;const nf=(window.scrollY||0)>40;if(nf!==f){f=nf;setFolded(nf);}};
+    const on=()=>{if(!raf)raf=requestAnimationFrame(upd);};upd();window.addEventListener("scroll",on,{passive:true});
+    return()=>{window.removeEventListener("scroll",on);if(raf)cancelAnimationFrame(raf);};},[]);
+  return <div ref={ref} className={"logo nlf"+(folded?" nlf-folded":"")} style={w?{width:w}:undefined} onClick={onClick} aria-label="CastSlate home">
+    <div className="logo-i logo-2s"><span className="lf-card"><span className="lf-a"><LogoMark/></span><span className="lf-b" aria-hidden="true"><LogoMark/></span></span></div>
+    <span className="nlf-word" aria-hidden={folded?"true":undefined}>{"CastSlate".split("").map((c,i)=><span key={i} style={{"--i":i}}>{c}</span>)}</span>
+  </div>;
+}
 function LogoMark(){
   return(
     /*#__PURE__*/React.createElement("svg",{viewBox:"0 0 32 32",width:"100%",height:"100%","aria-hidden":"true",focusable:"false",style:{display:"block"}},
@@ -70594,7 +70617,7 @@ function App(){
       <nav className={"nav"+(navScrolled?" scrolled":"")}
         onPointerEnter={e=>{if(e.pointerType!=="mouse"||window.innerWidth<=900)return;clearTimeout(window.__navHoverT);navCardEdges();e.currentTarget.setAttribute("data-hov","");}}
         onPointerLeave={e=>{if(e.pointerType!=="mouse")return;clearTimeout(window.__navHoverT);const nv=e.currentTarget;window.__navHoverT=setTimeout(()=>nv.removeAttribute("data-hov"),120);}}>
-        <div className="logo" onClick={()=>navThen("home")}><div className="logo-i logo-2s"><span className="lf-card"><span className="lf-a"><LogoMark/></span><span className="lf-b" aria-hidden="true"><LogoMark/></span></span></div>CastSlate</div>
+        <NavLogoFold onClick={()=>navThen("home")}/>
         <div className="nav-links">
           <span className={page==="search"?"act":""} onClick={()=>navigate("search")}>{navT('nav.browse')}</span>
           {/* Classes left the main nav 2026-12-10 (owner): 0 paid bookings ever, ~1.4% of visits;
