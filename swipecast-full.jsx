@@ -17353,8 +17353,10 @@ const LEGAL_HEROES={
   // La La Land's "Another Day of Sun" still: bright, so it gets the heavier floor (.lgl-bright).
   // Hail, Caesar! (2016) studio backlot: sound stages + water tower, no people, so the title never meets a face.
   safety:{title:"Casting Standards",kick:"Audition with Confidence",pos:"center 45%",src:"/assets/legal/safety-hero-1200.jpg",srcSet:"/assets/legal/safety-hero-1200.jpg 1200w, /assets/legal/safety-hero-2400.jpg 2400w"},
-  // Casting Policy (2026-12-05): Mank (2020) location shoot, camera crane and lights, crew small in frame (no faces).
-  policy:{title:"Casting Policy",kick:"What We Never Accept",pos:"center 50%",src:"/assets/legal/policy-hero-crane-1200.jpg",srcSet:"/assets/legal/policy-hero-crane-1200.jpg 1200w, /assets/legal/policy-hero-crane-1920.jpg 1920w"},
+  // Casting Policy (owner 2026-12-15, option A of casting-policy-hero-demo): a colour photo of a camera crew rolling a dolly
+  // down a western street set (Unsplash, free licence, no credit shown). No faces under the title on desktop or phone.
+  // Was the black-and-white Mank crane still (policy-hero-crane-*.jpg, files kept).
+  policy:{title:"Casting Policy",kick:"What We Never Accept",pos:"center 50%",src:"/assets/legal/policy-hero-western-1200.jpg",srcSet:"/assets/legal/policy-hero-western-1200.jpg 1200w, /assets/legal/policy-hero-western-1920.jpg 1920w"},
   about:{title:"About CastSlate",kick:"Our Story",pos:"center 45%",src:"/assets/legal/safety-hero-1200.jpg",srcSet:"/assets/legal/safety-hero-1200.jpg 1200w, /assets/legal/safety-hero-2400.jpg 2400w"},
   // Owner 2026-12-14 (option B rough): hand-drawn ballpoint sketch of a NYC rooftop water tower on white, black title
   // (matches the post sketches). Was the Hollywood sign photo (blog-hero-1200/2048.jpg, files kept).
