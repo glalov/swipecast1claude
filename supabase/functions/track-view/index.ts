@@ -43,6 +43,8 @@ serve(async (req) => {
       region: cap(geo.region, 80),
       region_code: cap(geo.region_code, 10),
       city: cap(geo.city, 80),
+      asn: Number.isInteger(geo.asn) ? geo.asn : null,
+      as_org: cap(geo.as_org, 120),
     });
   } catch (_) { /* never block the client */ }
   return new Response("ok", { headers: cors });

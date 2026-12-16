@@ -18,6 +18,8 @@ export async function trackView(request, ctx) {
       region: cf.region || null,
       region_code: cf.regionCode || null,
       city: cf.city || null,
+      asn: typeof cf.asn === "number" ? cf.asn : null,          // network, to spot data-center bots
+      as_org: cf.asOrganization || null,
     };
     ctx.waitUntil(fetch(TRACK_URL, {
       method: "POST",
