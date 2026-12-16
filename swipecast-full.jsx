@@ -11117,6 +11117,28 @@ function cookieOptedOut(cat){
 // ── Signup source (owner 2026-11-25): remember where this browser FIRST arrived from (stays on the
 // device, nothing is sent), then attach it once when a brand-new member first signs in. Sign-in
 // round trips (Google, Stripe) and our own pages never count as a source. Honors the analytics opt-out.
+// ── Owner's own browsers never count in visitor numbers (owner 2026-12-16), signed in or out.
+// A browser is marked once: automatically the first time an admin account is signed in on it, or by
+// opening any castslate.com page with ?notrack=1 (Safari, Firefox, etc.). ?notrack=0 undoes it.
+// Private windows forget the mark when closed.
+const CS_STAFF_DEV="cs_staff_device";
+function csIsStaffDevice(){try{return localStorage.getItem(CS_STAFF_DEV)==="1";}catch(_){return false;}}
+(function csStaffDeviceFromUrl(){
+  try{
+    const q=new URLSearchParams(location.search), v=q.get("notrack");
+    if(v==="1"||v==="0"){
+      if(v==="1")localStorage.setItem(CS_STAFF_DEV,"1");else localStorage.removeItem(CS_STAFF_DEV);
+      q.delete("notrack");
+      history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q.toString():"")+location.hash);
+      const say=v==="1"?"This browser is now marked as yours. Your visits here will not be counted.":"This browser is counted again.";
+      const show=()=>{try{const d=document.createElement("div");d.textContent=say;d.setAttribute("role","status");
+        d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483000;background:#14213D;color:#fff;font:600 14px/1.4 DM Sans,system-ui,sans-serif;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center";
+        document.body.appendChild(d);setTimeout(()=>{try{d.remove();}catch(_){}},7000);}catch(_){}};
+      if(document.body)setTimeout(show,800);else document.addEventListener("DOMContentLoaded",()=>setTimeout(show,800));
+    }
+    if(csIsStaffDevice())window.__csStaff=true;
+  }catch(_){}
+})();
 const CS_FT_KEY="cs_first_touch";
 (function csCaptureFirstTouch(){
   try{
@@ -14080,6 +14102,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     try{
       if(cookieOptedOut("analytics"))return;
       if(myProfile&&["admin","super_admin"].includes(myProfile.user_type))return;
+      if(csIsStaffDevice())return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
       const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
@@ -63103,7 +63126,8 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       <StatTile num={stats.extra?stats.extra.unsubscribes:"—"} label="Email unsubscribes"/>
     </div>
     <h3 style={{fontWeight:800,fontSize:15,margin:"0 0 4px",color:"var(--t2)"}}>Site traffic</h3>
-    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px"}}>Counts from when tracking went live (not backfilled). Excludes staff and bots. Visitors = unique browser sessions.</p>
+    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 6px"}}>Counts from when tracking went live (not backfilled). Excludes staff and bots. Visitors = unique browser sessions.</p>
+    <p style={{color:"var(--t2)",fontSize:12,margin:"0 0 12px"}}>{csIsStaffDevice()?"✓ This browser is marked as yours and is never counted, signed in or out.":"This browser is not marked yet."} To mark another browser (Safari, Firefox…), open <b>castslate.com/?notrack=1</b> in it once. Private windows forget the mark when closed.</p>
     <div className="card" style={{padding:"18px 22px",marginBottom:16,display:"flex",alignItems:"center",gap:16,maxWidth:340,borderLeft:"4px solid var(--teal)"}}>
       <div style={{fontSize:32,lineHeight:1}} aria-hidden="true"><Ico n="eye" s={22}/></div>
       <div>
@@ -69982,7 +70006,8 @@ function App(){
   },[session?.user?.id,loadProfile,profileRetrying]);
 
   // Staff browsing never counts in the homepage media-health report either (read when it sends).
-  useEffect(()=>{try{window.__csStaff=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));}catch(_){}},[myProfile]);
+  // An admin sign-in also marks this browser for good, so it stays out of the numbers after sign-out (owner 12-16).
+  useEffect(()=>{try{const adm=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));if(adm)localStorage.setItem(CS_STAFF_DEV,"1");window.__csStaff=adm||csIsStaffDevice();}catch(_){}},[myProfile]);
   // Lightweight pageview tracking for site traffic (visitors/pageviews). Fire-and-forget
   // beacon on each route change; never blocks or errors the UI. Aggregated in admin-stats.
   useEffect(()=>{
@@ -69995,6 +70020,8 @@ function App(){
       if(cookieOptedOut("analytics"))return;
       // Never count staff/owner browsing, and never count admin pages.
       if(myProfile&&["admin","super_admin"].includes(myProfile.user_type))return;
+      // Owner's own browsers stay out even when signed out (marked below or via ?notrack=1).
+      if(csIsStaffDevice())return;
       if(typeof window!=="undefined"&&(window.location.pathname||"").startsWith("/admin"))return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
