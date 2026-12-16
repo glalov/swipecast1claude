@@ -9,6 +9,11 @@ Status: LIVE. www.castslate.com and castslate.com are served by Cloudflare since
 (DNS records switched to "Proxied"). Undo: set both records back to "DNS only" and Vercel serves
 the site again at once. Vercel stays as the spare until the owner downgrades it.
 
+Alarm: .github/workflows/site-check.yml runs tools/site-check/check.py about every 15 minutes
+(website, a casting page, castings list, a photo, Supabase sign-in + database; second try after a
+minute). Something down = a failed run (GitHub emails the owner "Run failed: Site check") plus an
+open "site-down" issue; reminder every 6 h while down; the issue closes itself when it works again.
+
 What runs where
 ---------------
 - Static files (every page, app.js, photos, videos): Cloudflare static hosting, from the repo root,
