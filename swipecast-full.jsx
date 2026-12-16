@@ -3156,9 +3156,13 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .lgx-all{margin-left:auto;background:none;border:0;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-dk,#276551);cursor:pointer;padding:0;}
 .lgx-doc .lgl-caps{font-size:15px;}
 .lgx-ac{border:0;}
-.lgx-ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:15px 0;font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:19px;line-height:1.35;letter-spacing:.12em;text-transform:uppercase;color:#1d1a16;}
+.lgx-ac>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:15px 0;font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:19px;line-height:26px;letter-spacing:.12em;text-transform:uppercase;color:#1d1a16;}
 .lgx-ac>summary::-webkit-details-marker{display:none;}
 .lgx-ac>summary span{transition:color .2s;}
+/* Owner 2026-12-15: the line above also matched the +/X icon (it is a span too) and replaced its turn with a colour-only
+   transition, so legal sections snapped to X. The icon gets its turn back, same timing as the homepage FAQ. */
+.lgx-ac>summary .faq-dl{transition:transform .3s ease,color .2s;}
+@media(prefers-reduced-motion:reduce){.lgx-ac>summary .faq-dl{transition:none;}}
 .lgx-ac>summary:hover span{color:var(--teal-dk,#276551);}
 .lgx-ac>summary i{flex:none;width:11px;height:11px;border-right:1.5px solid #1d1a16;border-bottom:1.5px solid #1d1a16;transform:rotate(45deg) translateY(-4px);transition:transform .3s;}
 .lgx-ac[open]>summary i{transform:rotate(-135deg) translateY(-2px);}
@@ -3171,7 +3175,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .lgx .lgx-ac .lgl-doc h3:first-child{margin-top:4px;}
 .lgx-all{font-family:'Tenor Sans','DM Sans',sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.14em;}
 .lgl-doc.lgx-acc h2{font-family:'Tenor Sans','DM Sans',sans-serif!important;font-weight:400!important;font-size:19px;line-height:1.35;letter-spacing:.12em!important;text-transform:uppercase;color:#1d1a16;margin:40px 0 14px;} /* !important: a site-wide rule forces Fraunces on every h2 */
-@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}/* phones: same stacked list as desktop (owner 2026-12-05), hairline under it before the text */.lgx-side{position:static;flex-direction:column;gap:2px;padding-bottom:18px;border-bottom:1px solid rgba(29,26,22,.12);}.lgx-side .lgx-sh{font-size:15px;margin:0 0 6px;}.lgx-side a{font-size:13px;padding:8px 0 8px 20px;}.lgx-side a:after{bottom:3px;}.page.lgl-page.lgx{padding-top:32px;}.lgx-ac>summary{font-size:15.5px;letter-spacing:.1em;padding:13px 0;}}
+@media(max-width:860px){.lgx-lay{grid-template-columns:minmax(0,1fr);gap:24px;}/* phones: same stacked list as desktop (owner 2026-12-05), hairline under it before the text */.lgx-side{position:static;flex-direction:column;gap:2px;padding-bottom:18px;border-bottom:1px solid rgba(29,26,22,.12);}.lgx-side .lgx-sh{font-size:15px;margin:0 0 6px;}.lgx-side a{font-size:13px;padding:8px 0 8px 20px;}.lgx-side a:after{bottom:3px;}.page.lgl-page.lgx{padding-top:32px;}.lgx-ac>summary{font-size:15.5px;line-height:21px;letter-spacing:.1em;padding:13px 0;}}
 .lgl-date{font-family:'DM Sans',sans-serif;font-size:19px;color:var(--t3);margin:0 0 56px;}
 .lgl-caps{font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.75;text-transform:uppercase;letter-spacing:.035em;color:var(--t2);margin:0 0 30px;}
 .lgl-doc h2{font-family:'Poppins',sans-serif;font-weight:600;font-size:24px;line-height:1.3;color:var(--t1);margin:48px 0 16px;}
