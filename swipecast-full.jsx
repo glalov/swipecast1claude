@@ -4634,15 +4634,20 @@ body.sheet-push .b2t-cube{display:none;}
    chip only appears when Settings deep-links with that subject). */
 .ct-wrap{max-width:1180px;margin:8px auto 0;}
 .ct-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:24px;overflow:hidden;overflow:clip;box-shadow:0 30px 70px -30px rgba(26,26,46,.45);background:#fff;min-width:0;}
-.ct-left{position:relative;background:#1A1A2E;color:#EDEBF5;padding:44px 40px;overflow:hidden;overflow:clip;min-width:0;}
+.ct-left{position:relative;background:#1A1A2E;color:#EDEBF5;padding:44px 40px 0;overflow:hidden;overflow:clip;min-width:0;display:flex;flex-direction:column;}
+.ct-left>.ct-live{align-self:flex-start;}
 /* Flat brand navy, no glows (owner 2026-11-29: the drifting teal/blue blurs read as a template).
    Accent is sage #8CC5B0 (a light tint of the site teal) so the panel pairs with the teal Send button. */
 .ct-left>*{position:relative;z-index:1;}
 .ct-eb{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#8CC5B0;}
 .ct-left h1{font-size:46px;line-height:1.05;color:#fff;margin:12px 0 12px;}
-.ct-rot{display:inline-block;color:#8CC5B0;font-size:.86em;min-height:1.05em;}
-.ct-rot span{display:inline-block;white-space:nowrap;animation:ctrot .5s ease;}
-@keyframes ctrot{from{opacity:0;transform:translateY(60%) rotateX(-60deg);}to{opacity:1;transform:none;}}
+/* Rotating word (owner 2026-12-15 "smooth, not sharp"): the old word fades up and out while the line glides to the
+   next word's width (measured by the hidden .ct-rm, set in em so it survives the phone font size), then the new word rises in. */
+.ct-rot{position:relative;display:inline-block;white-space:nowrap;color:#8CC5B0;font-size:.86em;min-height:1.05em;transition:width .45s cubic-bezier(.4,0,.2,1);}
+.ct-rw{display:inline-block;white-space:nowrap;animation:ctrot .75s cubic-bezier(.2,.7,.2,1);transition:opacity .4s ease,transform .4s ease,filter .4s ease;}
+.ct-rw.out{opacity:0;transform:translateY(-26%);filter:blur(3px);}
+.ct-rm{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;}
+@keyframes ctrot{from{opacity:0;transform:translateY(30%);filter:blur(4px);}to{opacity:1;transform:none;filter:blur(0);}}
 .ct-lead{font-size:15px;line-height:1.6;color:#C9C7D8;margin:0 0 24px;max-width:360px;}
 .ct-live{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;margin-bottom:28px;}
 .ct-dot{width:8px;height:8px;border-radius:50%;background:#3FD08A;flex:none;animation:ctlive 2s infinite;}
@@ -4660,10 +4665,12 @@ body.sheet-push .b2t-cube{display:none;}
 @keyframes ctup{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
 /* Safari ignores overflow:hidden + border-radius around the filtered iframe (square corners);
    clip-path + isolation make it round the map in every browser. */
-.ct-map{position:relative;height:170px;border-radius:16px;overflow:hidden;border:1px solid rgba(220,235,226,.7);background:#EEF3EE;clip-path:inset(0 round 16px);-webkit-clip-path:inset(0 round 16px);isolation:isolate;}
-.ct-map-img{position:absolute;top:50%;left:50%;width:800px;height:400px;max-width:none;max-height:none;transform:translate(-50%,-50%);pointer-events:none;user-select:none;-webkit-user-select:none;filter:grayscale(1) contrast(.9) brightness(1.08);}
-/* Sage cream (owner 2026-11-21, demo castslate-contact-map-tint-demos.html; was Cream Paper #E9DCC6): light map with a hint of the site sage */
-.ct-map::before{content:"";position:absolute;inset:0;z-index:1;background:#DDEBE3;mix-blend-mode:multiply;pointer-events:none;}
+/* Navy street map (owner 2026-12-15, option A of contact-premium-demo): drawn from OpenStreetMap data, streets and
+   buildings only (no icons), in the panel's own navy. Fills the panel to the bottom edge and fades in from the top.
+   The pin is the office, at the centre of the 1200x800 SVG. Was the sage-cream grayscale tile photo (contact-map-z16.jpg, kept). */
+.ct-map{position:relative;flex:1 0 210px;margin:0 -40px;overflow:hidden;background:#1A1A2E;isolation:isolate;}
+.ct-map-img{position:absolute;top:50%;left:50%;width:1200px;height:800px;max-width:none;max-height:none;transform:translate(-50%,-50%);pointer-events:none;user-select:none;-webkit-user-select:none;}
+.ct-map::before{content:"";position:absolute;inset:0 0 auto;height:72px;z-index:1;background:linear-gradient(#1A1A2E,rgba(26,26,46,0));pointer-events:none;}
 .ct-ring{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--teal);opacity:0;animation:ctradar 2.8s ease-out infinite;z-index:2;pointer-events:none;}
 .ct-ring.r2{animation-delay:.93s;}.ct-ring.r3{animation-delay:1.86s;}
 @keyframes ctradar{0%{transform:scale(.4);opacity:.8;}100%{transform:scale(5.5);opacity:0;}}
@@ -4672,8 +4679,8 @@ body.sheet-push .b2t-cube{display:none;}
 .ct-pin .h>div{width:100%;height:100%;}
 .ct-pin .t{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid var(--teal);margin-top:-2px;}
 @keyframes ctbob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
-.ct-cap{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(26,26,46,.88);border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#fff;display:flex;gap:6px;align-items:center;}
-.ct-osm{display:block;margin-top:7px;text-align:right;font-size:10px;line-height:1.3;color:rgba(237,235,245,.32);}
+.ct-cap{position:absolute;left:40px;bottom:30px;z-index:3;background:rgba(26,26,46,.88);border-radius:10px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#fff;display:flex;gap:6px;align-items:center;}
+.ct-osm{position:absolute;right:14px;bottom:10px;z-index:3;font-size:10px;line-height:1.3;color:rgba(237,235,245,.32);pointer-events:none;}
 .ct-right{padding:44px 44px 36px;min-width:0;}
 .ct-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
 .ct-hd h2{font-size:26px;margin:0;}
@@ -4713,9 +4720,9 @@ body.sheet-push .b2t-cube{display:none;}
 .ct-done p{color:var(--t2);font-size:14.5px;margin:0 0 4px;}
 .ct-done ul{text-align:left;margin:16px auto 0;max-width:420px;padding-left:18px;color:var(--t2);font-size:13.5px;line-height:1.7;}
 .ct-again{margin-top:18px;height:44px;padding:0 20px;border-radius:10px;border:1.5px solid #1A1A2E;background:transparent;color:#1A1A2E;font:inherit;font-weight:700;cursor:pointer;}
-@media(max-width:900px){.ct-grid{grid-template-columns:minmax(0,1fr);}.ct-left,.ct-right{padding:30px 22px;}.ct-left h1{font-size:38px;}}
+@media(max-width:900px){.ct-grid{grid-template-columns:minmax(0,1fr);}.ct-left,.ct-right{padding:30px 22px;}.ct-left{padding-bottom:0;}.ct-left h1{font-size:38px;}.ct-map{flex:none;height:220px;margin:0 -22px;}.ct-cap{left:22px;bottom:22px;}}
 @media(max-width:540px){.ct-row2{grid-template-columns:1fr;}.ct-seg{grid-template-columns:repeat(2,minmax(0,1fr));}.ct-seg button{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;}}
-@media (prefers-reduced-motion:reduce){.ct-left::before,.ct-left::after,.ct-dot,.ct-ring,.ct-pin .h,.ct-rot span{animation:none;}.ct-tl::after{animation:none;height:calc(100% - 12px);}.ct-st{animation:none;opacity:1;}.ct-send .pl{transition:none;}}
+@media (prefers-reduced-motion:reduce){.ct-left::before,.ct-left::after,.ct-dot,.ct-ring,.ct-pin .h,.ct-rot span{animation:none;}.ct-rot,.ct-rw{transition:none;}.ct-tl::after{animation:none;height:calc(100% - 12px);}.ct-st{animation:none;opacity:1;}.ct-send .pl{transition:none;}}
 .info-hero{text-align:center;padding:80px 40px 60px;max-width:800px;margin:0 auto;}
 .info-hero h1{font-weight:800;font-size:48px;letter-spacing:-2px;margin-bottom:16px;}
 .info-hero p{color:var(--t2);font-size:17px;line-height:1.6;max-width:600px;margin:0 auto;}
@@ -11749,7 +11756,7 @@ function navCardEdges(){try{const root=document.documentElement,nav=document.que
 // Footer "New casting calls, by email" box → newsletter-subscribe edge fn (double opt-in; confirmed
 // subscribers go to the front of the castings promo campaign). Hidden honeypot + time-on-page are
 // the bot traps; the function answers the same way whatever happened, so the list can't be probed.
-const CT_MAP_IMG="/assets/contact/contact-map-z16.jpg";
+const CT_MAP_IMG="/assets/contact/contact-map-navy.svg"; // navy street map since 2026-12-15 (was contact-map-z16.jpg)
 function FooterSignup({onNavigate,variant="footer"}={}){
   const [email,setEmail]=useState("");
   const [hp,setHp]=useState("");
@@ -14801,7 +14808,13 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const ctSubjects=CONTACT_SUBJECTS.filter(x=>x!==CANCEL_SUBJECT||initialSubject===CANCEL_SUBJECT);
   const CT_WORDS=["question","partnership","casting to post","problem","billing question"];
   const [ctWord,setCtWord]=useState(0);
-  useEffect(()=>{const t=setInterval(()=>setCtWord(w=>(w+1)%CT_WORDS.length),2400);return()=>clearInterval(t);},[]);
+  const [ctOut,setCtOut]=useState(false);
+  const [ctRotW,setCtRotW]=useState(null);
+  const ctMeasRef=useRef(null);
+  useEffect(()=>{let t2;const t=setInterval(()=>{setCtOut(true);t2=setTimeout(()=>{setCtWord(w=>(w+1)%CT_WORDS.length);setCtOut(false);},450);},2800);return()=>{clearInterval(t);clearTimeout(t2);};},[]);
+  const ctMeasure=()=>{const m=ctMeasRef.current;if(!m)return;const fs=parseFloat(getComputedStyle(m).fontSize)||1;setCtRotW(m.offsetWidth/fs);};
+  useLayoutEffect(ctMeasure,[ctOut,ctWord]);
+  useEffect(()=>{try{document.fonts&&document.fonts.ready.then(ctMeasure);}catch(_){}},[]);
   const ctNow=()=>{
     const d=new Date();
     const time=d.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
@@ -14823,7 +14836,7 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
     <div className="ct-grid">
       <aside className="ct-left">
         <div className="ct-eb">Contact</div>
-        <h1>Got a<br/><span className="ct-rot"><span key={ctWord}>{CT_WORDS[ctWord]}</span></span>?</h1>
+        <h1>Got a<br/><span className="ct-rot" style={ctRotW?{width:ctRotW+"em"}:undefined}><span key={ctWord} className={"ct-rw"+(ctOut?" out":"")}>{CT_WORDS[ctWord]}</span><span ref={ctMeasRef} className="ct-rm" aria-hidden="true">{CT_WORDS[ctOut?(ctWord+1)%CT_WORDS.length:ctWord]}</span></span>?</h1>
         <p className="ct-lead">Questions, partnerships or support. A real person on our team reads every message.</p>
         <div className="ct-live"><span className={"ct-dot"+(ctClock.open?"":" off")}/><span>{ctClock.open?"Team online":"Office closed · we reply next business day"} · New York {ctClock.time}</span></div>
         <div className="ct-tl">
@@ -14834,12 +14847,12 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
         <div className="ct-map">
           {/* Self-hosted static map (OSM z16 tiles stitched 2026-11-21, pin at the image centre) instead of the OSM iframe,
               which painted 1–2s after the page. Preloaded on /contact (build-html.py ROUTE_PRELOADS) and warmed at idle. */}
-          <img className="ct-map-img" src={CT_MAP_IMG} width="800" height="400" alt="" aria-hidden="true" decoding="sync" fetchpriority="high" draggable="false"/>
+          <img className="ct-map-img" src={CT_MAP_IMG} width="1200" height="800" alt="" aria-hidden="true" decoding="sync" fetchpriority="high" draggable="false"/>
           <span className="ct-ring"/><span className="ct-ring r2"/><span className="ct-ring r3"/>
           <div className="ct-pin"><div className="h"><div><LogoMark/></div></div><div className="t"/></div>
           <div className="ct-cap"><Ico n="map-pin" s={15}/>Office · New York, NY</div>
+          <span className="ct-osm">Map data © OpenStreetMap contributors</span>
         </div>
-        <span className="ct-osm">Map data © OpenStreetMap contributors</span>
       </aside>
       <div className="ct-right">
         {sent?(isCancel?<div className="ct-done">
