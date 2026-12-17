@@ -59,23 +59,25 @@ jobs:
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
           rclone version | head -1
 
+      # --size-only: a file already on R2 with the same size is skipped. Without it, rclone 1.60
+      # (Ubuntu's package) kept retrying ~44 big files that were already copied and matched, and R2
+      # answered "NotImplemented" every time, so the job went red although nothing was missing.
+      # Copy errors are reported as warnings; the Verify step below decides pass or fail.
       - name: Copy
         run: |
           set -uo pipefail
-          fail=0
           for b in $BUCKETS; do
-            if rclone copy "sb:$b" "r2:castslate-media/$b" --metadata \
+            if rclone copy "sb:$b" "r2:castslate-media/$b" --metadata --size-only \
                  --transfers 16 --checkers 16 --retries 5 --low-level-retries 20 \
                  --log-level ERROR > /dev/null 2> rc.err; then
               echo "$b: copied"
             else
-              echo "$b: COPY ERRORS ($(grep -c ERROR rc.err || true))"; fail=1
+              echo "::warning::$b: copy reported $(grep -c ERROR rc.err || true) errors (the Verify step checks the result)"
               # Kinds of error only: file names and ids are masked (this repo's logs are public).
               grep ERROR rc.err | sed -E 's/^.*ERROR : [^:]*: //; s/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/<id>/g; s#[^ ]*/[^ ]*#<path>#g; s/RequestID: [^,]*/RequestID: -/g' \
                 | cut -c1-220 | sort | uniq -c | sort -rn | head -5 || true
             fi
           done
-          exit $fail
 
       - name: Verify (every Supabase file on R2, same size and content type)
         if: always()
