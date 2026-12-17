@@ -5,7 +5,7 @@ on:
   push:
     branches: [directory-faq-match-home]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -24,3 +24,9 @@ jobs:
           name: faq-preview-shots
           path: shots
           retention-days: 7
+      - name: Put the shots on a branch the session can fetch
+        run: |
+          cd shots
+          git init -q -b faq-preview-shots && git add . 
+          git -c user.name=faq-preview -c user.email=faq-preview@users.noreply.github.com commit -qm "FAQ preview shots ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" faq-preview-shots
