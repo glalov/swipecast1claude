@@ -64023,7 +64023,7 @@ function AdminHeadshotCatalog({session,myProfile}){
   const filtered=profiles.filter(u=>{
     if(tab==="premium"&&!isPremiumU(u))return false;
     if((tab==="google_search"||tab==="craigslist")&&srcMap[u.id]?.s!==tab)return false;
-    if(tab==="not_shortlisted"&&!(appSum&&appSum[u.id]))return false;
+    if(tab==="not_shortlisted"&&(!(appSum&&appSum[u.id])||isPremiumU(u)))return false; // Premium members stay out of this tab
     if(!q)return true;
     const needle=q.toLowerCase();
     return [u.display_name,u.email,u.location].some(x=>x&&x.toLowerCase().includes(needle));
@@ -64031,7 +64031,7 @@ function AdminHeadshotCatalog({session,myProfile}){
   // The "Not shortlisted yet" tab lists newest application first; every other tab keeps newest joined first.
   const lastOf=(u)=>appSum&&appSum[u.id]?appSum[u.id].last:null;
   const shown=tab==="not_shortlisted"?[...filtered].sort((a,b)=>new Date(lastOf(b)||0)-new Date(lastOf(a)||0)):filtered;
-  const notShortCount=appSum?profiles.filter(u=>appSum[u.id]).length:0;
+  const notShortCount=appSum?profiles.filter(u=>appSum[u.id]&&!isPremiumU(u)).length:0;
   if(viewing)return <AdminTalentCatalogDetail u={viewing} src={srcMap[viewing.id]} session={session} myProfile={myProfile} onBack={()=>setViewing(null)}/>;
   const srcCount=(k)=>profiles.filter(u=>srcMap[u.id]?.s===k).length;
   const wkAgo=Date.now()-7*864e5;
@@ -64044,7 +64044,7 @@ function AdminHeadshotCatalog({session,myProfile}){
   };
   return(<>
     <h1 style={{fontWeight:800,fontSize:28,letterSpacing:-0.5,marginBottom:4}}>Headshot Catalog</h1>
-    <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>{filtered.length} of {tab==="premium"?premiumCount:(tab==="google_search"||tab==="craigslist")?srcCount(tab):tab==="not_shortlisted"?notShortCount:profiles.length} {tab==="premium"?"premium actors with a headshot":tab==="google_search"?"actors from Google Search with a headshot":tab==="craigslist"?"actors from Craigslist with a headshot":tab==="not_shortlisted"?"actors who applied to a live casting and aren't shortlisted yet · newest application first":"actors with a headshot"} · <span style={{color:"var(--acc)",fontWeight:600}}>updates live</span></p>
+    <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>{filtered.length} of {tab==="premium"?premiumCount:(tab==="google_search"||tab==="craigslist")?srcCount(tab):tab==="not_shortlisted"?notShortCount:profiles.length} {tab==="premium"?"premium actors with a headshot":tab==="google_search"?"actors from Google Search with a headshot":tab==="craigslist"?"actors from Craigslist with a headshot":tab==="not_shortlisted"?"non-Premium actors who applied to a live casting and aren't shortlisted yet · newest application first":"actors with a headshot"} · <span style={{color:"var(--acc)",fontWeight:600}}>updates live</span></p>
     {msg&&<div style={{background:"rgba(192,57,43,0.1)",color:"#c0392b",borderRadius:8,padding:"10px 14px",fontSize:13,marginBottom:14}}>{msg}</div>}
     <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
       {tabBtn("all","All actors",profiles.length,"var(--acc)")}
