@@ -33623,13 +33623,15 @@ function CdSubmissionBody({app,onPlay}){
 function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
   const pos=t.pos||"center 8%";
   const base={width:"100%",height:"100%",objectFit:"cover",objectPosition:pos,display:"block"};
+  // Warm tint (var(--s2)) where the photo goes, so a card still waiting for its photo on a slow line reads as a
+  // photo on its way, not an empty white card. Invisible once the photo is in. (owner 2026-12-17: "Fix the photos too")
   if(!t.zoom)return <img src={hold?undefined:t.img} alt={alt} draggable={draggable} decoding="async" fetchpriority={pri}
-    style={{width:"100%",height:"68%",objectFit:"cover",objectPosition:pos}}/>;
+    style={{width:"100%",height:"68%",objectFit:"cover",objectPosition:pos,background:"var(--s2)"}}/>;
   // inline-block, NOT block: a bare <img> is inline-level and baseline-aligned,
   // which leaves ~5px of descender space under the photo. Every other card has
   // that gap, so the wrapper has to sit on the baseline the same way or this
   // card's name rides 5px higher than the rest of the deck.
-  return(<div style={{display:"inline-block",verticalAlign:"baseline",width:"100%",height:"68%",overflow:"hidden"}}>
+  return(<div style={{display:"inline-block",verticalAlign:"baseline",width:"100%",height:"68%",overflow:"hidden",background:"var(--s2)"}}>
     <img src={hold?undefined:t.img} alt={alt} draggable={draggable} decoding="async" fetchpriority={pri}
       style={{...base,transform:`scale(${t.zoom})`,transformOrigin:pos}}/>
   </div>);
@@ -33660,6 +33662,10 @@ const LANDING_SWIPE_DEMO=[
 // SLOW-MODE (2026-11-21): on a slow line the 12 deck photos (1.8 MB) starved everything else. Use 600px copies
 // (assets/landing/slow/, 0.5 MB in total); they look the same at card size.
 try{ if(csSlowNet()) LANDING_SWIPE_DEMO.forEach(function(d){ if(d.img&&d.img.indexOf('/assets/landing/')===0&&d.img.indexOf('/slow/')<0) d.img=d.img.replace('/assets/landing/','/assets/landing/slow/'); }); }catch(_){}
+// (2026-12-17, owner: "Fix the photos too") On a line the page shell judged slow, the shell already started the front
+// card's small copy (window.__csDeckFront) alongside app.js, so the first card shows that same file the moment the page
+// draws instead of starting it then (2-4 s of empty card on 2 Mbit/s). Used only if it is this card's own photo.
+try{ const f=window.__csDeckFront, d0=LANDING_SWIPE_DEMO[0]; if(f&&d0&&d0.img&&d0.img.replace('/assets/landing/slow/','/assets/landing/').replace('/assets/landing/','/assets/landing/slow/')===f) d0.img=f; }catch(_){}
 // Plays the entrance once per page load. Module-level so it survives in-app
 // navigation (Home → other page → Home doesn't replay), but resets on a real
 // reload / address-bar entry / new tab — exactly when the logo splash runs too.
@@ -33726,7 +33732,9 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
     try{
       const warm=(d,pri)=>new Promise(res=>{const im=new Image();im.decoding="async";try{im.fetchPriority=pri;}catch(_){}im.onload=im.onerror=()=>res();im.src=d.img;if(im.decode)im.decode().catch(()=>{});});
       const front=demo[0];
-      const rest=()=>{if(csSlowNet()&&!window.__csReelReady){const f=()=>{window.removeEventListener("cs:reel-ready",f);demo.slice(1).forEach(d=>warm(d,"low"));};window.addEventListener("cs:reel-ready",f);setTimeout(f,40000);return;}demo.slice(1).forEach(d=>warm(d,"low"));};
+      // Slow line (2026-12-17): the second card's photo still comes right after the front one (one ~70 KB file), so the
+      // first swipe lands on a photo, not an empty card; the other ten wait for the reel as before.
+      const rest=()=>{if(csSlowNet()&&!window.__csReelReady){if(demo[1])warm(demo[1],"low");const f=()=>{window.removeEventListener("cs:reel-ready",f);demo.slice(2).forEach(d=>warm(d,"low"));};window.addEventListener("cs:reel-ready",f);setTimeout(f,40000);return;}demo.slice(1).forEach(d=>warm(d,"low"));};
       if(front){let fired=false;const go=()=>{if(!fired){fired=true;rest();}};warm(front,"high").then(()=>{try{window.__csHeroReady=true;window.dispatchEvent(new Event("cs:hero-ready"));}catch(_){}go();});setTimeout(go,window.__csMoonWait?15000:4000);}else rest();
     }catch(e){}
     let started=false,endTm,poll,safety,lead;
@@ -34541,6 +34549,11 @@ const csNet=(function(){
 //   clips   - the csNet looping clips the visitor looked at (on screen 1 s+) and whether each moved, or sat still
 //             8 s+ of on-screen time;
 //   photos  - how long each photo on screen stayed blank (>5 s = slow) and whether any failed for good.
+//             (2026-12-17) A lazy photo the browser hasn't started yet is not counted: the browser only holds those
+//             back while they are out of sight (the film poster further down sits in a fixed layer on phones, so it
+//             read as "on screen" from the first second and showed up as 10-14 s blank on visits that never reached
+//             it). Each photo is keyed by its full address, so the switch from "/x.jpg" to "https://…/x.jpg" when
+//             the download starts no longer counts it twice.
 // Sent once: at 20 s of visible time, or earlier when the visitor leaves Home or the tab (3 s+). MEASURES ONLY - it
 // never touches a video, a photo or the layout. Same consent rule as page views (analytics opt-out = nothing sent),
 // never staff, never automated browsers. Stored by the media-health edge fn; Admin > Dashboard > Media health shows
@@ -34608,12 +34621,12 @@ const csNet=(function(){
     }
     const imgs=document.images;
     for(let i=0;i<imgs.length;i++){
-      const im=imgs[i], s=im.currentSrc||im.getAttribute("src")||"";
+      const im=imgs[i], s=im.currentSrc||im.src||im.getAttribute("src")||"";
       if(!s||/\.svg(\?|#|$)|^data:image\/svg/i.test(s)) continue;
       watch(im);
       let p=photos.get(im);
       if(p&&p.src!==s){ fold(p,t); photos.delete(im); p=null; }
-      if(!p){ if(!(vis&&im.__mhIn)) continue; p={first:t,done:null,bad:false,src:s}; photos.set(im,p); }
+      if(!p){ if(!(vis&&im.__mhIn)) continue; if(im.loading==="lazy"&&!im.currentSrc&&!im.complete) continue; p={first:t,done:null,bad:false,src:s}; photos.set(im,p); }
       if(im.complete){ if(im.naturalWidth>0){ if(p.done===null) p.done=t; p.bad=false; } else p.bad=true; } else p.bad=false;
     }
   };
