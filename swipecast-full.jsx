@@ -2578,6 +2578,14 @@ html.cs-lf-go .nav .logo-i.logo-2s{transform:none;animation:cs-logo-turnover .9s
 .member-banner .mb-link .cs-tri{color:#FFFFFF;}
 .member-banner:hover .mb-link{text-decoration:underline;text-underline-offset:3px;}
 .member-banner:focus-visible{outline:2px solid #FFFFFF;outline-offset:-4px;}
+/* Failed-payment bar (owner, 2026-12-17): 7-day grace, then Premium pauses until a payment goes through. */
+.pastdue-banner{display:flex;align-items:center;justify-content:center;gap:14px;min-height:36px;padding:6px 16px;box-sizing:border-box;background:#FFF4E0;border-bottom:1px solid #F0C98A;color:#6B4308;font:500 13px 'DM Sans',sans-serif;text-align:center;}
+.pastdue-banner .pd-short{display:none;}
+.pastdue-banner button{flex:none;display:inline-flex;align-items:center;gap:6px;background:#6B4308;color:#FFFFFF;border:none;border-radius:6px;padding:5px 12px;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;}
+.pastdue-banner button:hover{background:#523305;}
+.pastdue-banner button:disabled{opacity:.7;cursor:default;}
+.pastdue-banner button .cs-tri{color:#FFFFFF;}
+@media (max-width:768px){.pastdue-banner .pd-full{display:none;}.pastdue-banner .pd-short{display:inline;}.pastdue-banner{font-size:12.5px;gap:10px;}}
 .btn-p{background:var(--teal);color:#fff;border:none;padding:10px 22px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
 .btn-p:hover{background:var(--teal-dk);transform:translateY(-1px);}
 .btn-s{background:transparent;color:#1A1A2E;border:1px solid #1A1A2E;padding:10px 22px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s;}
@@ -10633,6 +10641,78 @@ function BjsReveal({children}){
   return children(shown?" bjs-anim":" bjs-wait bjs-anim",hide);
 }
 
+// ─── Failed renewal: 7-day grace, then Premium pauses (owner, 2026-12-17) ───
+// enforce_past_due_downgrades() (hourly SQL sweep) moves a member to free and
+// stamps premium_locked_at once past_due_since is 7 days old. stripe-webhook
+// restores Premium and clears both the moment Stripe reports a payment.
+// Keep PAST_DUE_GRACE_DAYS in sync with that SQL and with card-update's GRACE.
+const PAST_DUE_GRACE_DAYS=7;
+const PAST_DUE_SUB=["past_due","unpaid"];
+function pastDueState(p){
+  if(!p||!PAST_DUE_SUB.includes(p.subscription_status))return null;
+  if(!["talent","actor"].includes((p.user_type||"").toLowerCase()))return null;
+  if(p.membership_status==="active"){
+    const since=p.past_due_since?Date.parse(p.past_due_since):NaN;
+    const ends=isNaN(since)?null:new Date(since+PAST_DUE_GRACE_DAYS*86400000);
+    return {kind:"grace",ends};
+  }
+  // Paused for non-payment. Only while the Stripe subscription is still open —
+  // a canceled one has no invoice to pay and goes through the normal upgrade.
+  if(p.stripe_subscription_id)return {kind:"paused",ends:null};
+  return null;
+}
+// Sends the member to pay their open invoice (Stripe's hosted page, where they
+// can enter a new card), or to the billing portal when there is no open
+// invoice. Never starts a new checkout: that would open a second subscription
+// while Stripe keeps retrying the first one.
+async function openPastDuePayment(onError){
+  try{
+    const{data:{session:s}}=await window.sb.auth.getSession();
+    if(!s)throw new Error("Please sign in again to update your card.");
+    const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+    const res=await fetch(`${supabaseUrl}/functions/v1/stripe-portal`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${s.access_token}`},
+      body:JSON.stringify({intent:"pay",return_path:"/account-settings"}),
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||!data.url)throw new Error(data.error||"Could not open the payment page. Please try again.");
+    window.location.href=data.url;
+    return true;
+  }catch(e){
+    const msg=e?.message||"Could not open the payment page. Please try again.";
+    if(onError)onError(msg);else window.alert(msg);
+    return false;
+  }
+}
+function UpdateCardButton({label="Update card",className="btn-p btn-sm",style,onError}){
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{
+    const reset=e=>{ if(e.persisted||document.visibilityState==="visible")setBusy(false); };
+    window.addEventListener("pageshow",reset);window.addEventListener("focus",reset);
+    return()=>{window.removeEventListener("pageshow",reset);window.removeEventListener("focus",reset);};
+  },[]);
+  return <button className={className} style={style} disabled={busy} onClick={async()=>{if(busy)return;setBusy(true);const ok=await openPastDuePayment(onError);if(!ok)setBusy(false);}}>{busy?"Opening…":<>{label} <Tri/></>}</button>;
+}
+function PastDueBanner({myProfile,session,page}){
+  const AUTH_PAGES=["login","register-talent","register-cd","reset-password","auth-gate"];
+  if(!session?.user||AUTH_PAGES.includes(page))return null;
+  const st=pastDueState(myProfile);
+  if(!st)return null;
+  const day=st.ends?st.ends.toLocaleDateString(undefined,{month:"long",day:"numeric"}):null;
+  const full=st.kind==="paused"
+    ?"Your Premium is paused because your last payment didn’t go through. Update your card to restore it."
+    :(day&&st.ends>new Date()
+      ?`Your last payment didn’t go through. Update your card by ${day} to keep Premium.`
+      :"Your last payment didn’t go through. Update your card to keep Premium.");
+  const short=st.kind==="paused"?"Premium paused: payment failed.":"Payment failed. Update your card.";
+  return(<div className="pastdue-banner" role="status">
+    <span className="pd-full">{full}</span>
+    <span className="pd-short">{short}</span>
+    <UpdateCardButton className="" label="Update card"/>
+  </div>);
+}
+
 function ActivateMembershipBanner({myProfile,session,page,onNavigate}){
   // Never show without a live logged-in session — prevents a stale myProfile
   // from flashing the upsell after logout — and never on the auth pages.
@@ -10651,6 +10731,9 @@ function ActivateMembershipBanner({myProfile,session,page,onNavigate}){
   const status=myProfile?.membership_status||"free";
   if(!isTalent)return null;
   if(status==="active")return null;
+  // Paused for a failed payment: the PastDueBanner asks them to update their
+  // card instead. A "See Premium" upsell here would start a second subscription.
+  if(pastDueState(myProfile))return null;
   return(<div
     onClick={()=>onNavigate&&onNavigate("membership")}
     className="member-banner"
@@ -10699,6 +10782,23 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
         <h3 style={{fontSize:18,fontWeight:700,marginBottom:8}}><Lx en="You don't need a membership." es="No necesitas una membresía."/></h3>
         <p style={{color:"var(--t3)",fontSize:14,marginBottom:18}}>Industry accounts are free — head to your dashboard and post a casting when you're ready.</p>
         <button className="btn-p" onClick={()=>onNavigate("dashboard")}><Lx en="Open Dashboard" es="Abrir panel"/> <Tri/></button>
+      </div>
+      <Footer onNavigate={onNavigate}/>
+    </div>);
+  }
+
+  // Paused for a failed payment (owner, 2026-12-17): their subscription is still
+  // open and Stripe is retrying it, so a new plan would bill them twice. Send
+  // them to pay the open invoice instead.
+  if(session?.user&&!isActive&&pastDueState(myProfile)?.kind==="paused"){
+    return(<div className="page page-wide">
+      <div className="section-label">Membership</div>
+      <h1 style={{fontWeight:800,fontSize:34,letterSpacing:-1.2,marginBottom:8}}>Your Premium is paused.</h1>
+      <p style={{color:"var(--t2)",fontSize:14,marginBottom:32,maxWidth:640}}>Your last payment didn’t go through. Your membership is still open, so there’s no need to sign up again.</p>
+      <div className="card" style={{padding:32,maxWidth:560,margin:"0 auto",marginBottom:20,textAlign:"center"}}>
+        <h3 style={{fontSize:18,fontWeight:700,marginBottom:8}}>Update your card to restore Premium</h3>
+        <p style={{color:"var(--t3)",fontSize:14,marginBottom:18}}>Premium comes back as soon as the payment goes through. Nothing has been deleted.</p>
+        <UpdateCardButton label="Update card" className="btn-p"/>
       </div>
       <Footer onNavigate={onNavigate}/>
     </div>);
@@ -20999,7 +21099,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
   // Build gallery from fresh profile data when available so new/deleted photos reflect immediately.
   const freshHeadshot=freshProfile?.headshot_url||talent.img;
   // Premium media lock (non-payment). When a member's subscription has been
-  // failing for more than the 3-day grace period they are returned to free and
+  // failing for more than the 7-day grace period they are returned to free and
   // premium_locked_at is stamped — gallery photos and videos are Premium-only
   // features, so they stop showing here. Nothing is deleted: the moment their
   // payment succeeds stripe-webhook clears the flag and it all comes back.
@@ -37934,7 +38034,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
     </div>
 
     {/* ── PAYMENT-LOCK NOTICE ──
-        Set when a subscription stayed unpaid past the 3-day grace period. The
+        Set when a subscription stayed unpaid past the 7-day grace period. The
         account is back on the free plan and gallery photos/videos are hidden
         from the public profile — but nothing has been deleted, so this has to
         say so plainly rather than reading like the work is gone. */}
@@ -37946,7 +38046,9 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
           <div style={{fontSize:13,color:"#7a4c0b",lineHeight:1.6}}>
             Your account is on the free plan for now, and your gallery photos and videos are hidden from your public profile. <strong>Nothing has been deleted.</strong> As soon as your payment goes through, everything is restored exactly as you left it.
           </div>
-          <button className="btn-p btn-sm" style={{marginTop:12}} onClick={()=>onNavigate&&onNavigate("membership")}>Restore my Premium <Tri/></button>
+          {pastDueState(profile)?.kind==="paused"
+            ?<UpdateCardButton label="Update card to restore Premium" style={{marginTop:12}}/>
+            :<button className="btn-p btn-sm" style={{marginTop:12}} onClick={()=>onNavigate&&onNavigate("membership")}>Restore my Premium <Tri/></button>}
         </div>
       </div>
     </div>}
@@ -39331,8 +39433,12 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Plan:</span> <strong>{planInfo.label}</strong></div>
             <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Billing:</span> <strong>${planInfo.monthly.toFixed(2)}/month</strong></div>
             {renewDate&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Renews:</span> <strong>{new Date(renewDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</strong></div>}
-            <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> <strong style={{color:"var(--grn)"}}>Active</strong></div>
+            <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> {pastDueState(profile)?.kind==="grace"?<strong style={{color:"var(--red)"}}>Payment past due</strong>:<strong style={{color:"var(--grn)"}}>Active</strong>}</div>
           </div>
+          {pastDueState(profile)?.kind==="grace"&&<div style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55}}>
+            Your last payment didn’t go through. {pastDueState(profile).ends&&pastDueState(profile).ends>new Date()?<>Update your card by <strong>{pastDueState(profile).ends.toLocaleDateString(undefined,{month:"long",day:"numeric"})}</strong> to keep Premium.</>:"Update your card to keep Premium."}
+            <div style={{marginTop:10}}><UpdateCardButton onError={m=>showMsg(m,true)}/></div>
+          </div>}
           <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
             <ManageBillingBtn label="Manage billing in Stripe"/>
             <span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600,fontSize:13}} onClick={()=>onNavigate("contact",{subject:"Billing or payment question"})}>Billing question? Contact us →</span>
@@ -39360,10 +39466,12 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
           </div>
           <p style={{color:"var(--t2)",fontSize:13,marginBottom:12}}>
             {profile?.subscription_status==="past_due"
-              ?"Your last payment failed. We'll keep retrying your card automatically for the next two months — your subscription stays open until you cancel it. Update your card to restore Premium right away."
+              ?"Your last payment didn’t go through, so Premium is paused. Nothing has been deleted. Update your card and Premium comes back as soon as the payment goes through."
               :"Your subscription has been canceled. Your account is back on the Free Plan."}
           </p>
-          <button className="btn-p btn-sm" onClick={()=>onNavigate("membership")}>Re-subscribe to Premium <Tri/></button>
+          {pastDueState(profile)?.kind==="paused"
+            ?<UpdateCardButton label="Update card" onError={m=>showMsg(m,true)}/>
+            :<button className="btn-p btn-sm" onClick={()=>onNavigate("membership")}>Re-subscribe to Premium <Tri/></button>}
         </div>
       )}
 
@@ -70787,6 +70895,8 @@ function App(){
       {page==="home"&&<FeaturedClassBanner onNavigate={navigate}/>}
       {/* Free-tier talent see this red banner above the nav until they
           activate. Hidden for CDs/admins/producers/studios and once active. */}
+      {/* Failed renewal (owner, 2026-12-17): card-update bar during the 7-day grace and while paused. */}
+      <PastDueBanner myProfile={myProfile} session={session} page={page}/>
       <ActivateMembershipBanner myProfile={myProfile} session={session} page={page} onNavigate={navigate}/>
       {/* Removed from Browse 2026-11-21 (owner): read as a promo bar, off-palette, repeated Join Free + "Updated live";
           photo was also an unlicensed iStock preview. Component kept; flip BJS_ON to bring it back. */}
