@@ -12982,6 +12982,13 @@ function csAuthPoster(C){ return C.base+csAuthSize()+((csIsWebKitEngine||csIsFir
   }
 }catch(_){} })();
 const csAuthVids={};
+// The file this device plays for a clip (also handed to the video cache, see sw-video.js).
+function csAuthSrc(C){
+  const size=csAuthSize();
+  let src=C.base+size+'-h264.mp4';
+  try{ const t=document.createElement('video'); if(t.canPlayType&&t.canPlayType('video/mp4; codecs="hvc1"')) src=C.base+size+'-hevc.mp4'; }catch(_){}
+  return src;
+}
 function csFogVideo(clip){
   if(!CS_AUTH_CLIPS[clip]) clip='fog';
   if(csAuthVids[clip]) return csAuthVids[clip];
@@ -12992,10 +12999,10 @@ function csFogVideo(clip){
   v.setAttribute('preload','auto'); v.setAttribute('poster',csAuthPoster(C));
   // Made from the 4K original (owner 2026-11-11). Two sizes: phones (card ~full screen width at
   // 3x) need ~1100px wide -> xl 1088x1712; computers/iPads (card ~440pt at 2x) need ~880 -> hd.
-  const size=csAuthSize();
-  let src=C.base+size+'-h264.mp4';
-  try{ if(v.canPlayType&&v.canPlayType('video/mp4; codecs="hvc1"')) src=C.base+size+'-hevc.mp4'; }catch(_){}
-  v.setAttribute('src',src);
+  v.setAttribute('src',csAuthSrc(C));
+  // Sign-up clip (owner 2026-12-17: "sits still a second or two, then starts"): it starts as soon as it
+  // can play, not after the whole clip has buffered. Only a line measured below 2.5 Mbit/s still waits.
+  if(clip==='mirror') v.__csQuick=true;
   csAuthVids[clip]=v;
   try{ csArmLoopVideo(v); }catch(_){}
   // Fully downloaded -> the other auth clip may start loading (see LoginFogVideo defer).
@@ -13054,6 +13061,15 @@ function csFogVideo(clip){
   setInterval(function(){ if(!chk||seen) check(); },3000);
   return v;
 }
+// Sign-up pages opened directly (owner 2026-12-17): the clip starts downloading the moment app.js has run,
+// instead of after the page is drawn, so it is already playing when the page shows. A microtask, because
+// csArmLoopVideo reads csVidMode, which is declared further down this file.
+(function(){ try{
+  if(!/^\/(register-talent|auth-gate)/.test(location.pathname)) return;
+  try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch(_){}
+  const go=function(){ try{ csFogVideo('mirror'); }catch(_){} };
+  if(typeof queueMicrotask==='function') queueMicrotask(go); else Promise.resolve().then(go);
+}catch(_){} })();
 function LoginFogVideo({clip='fog',defer=false}){
   const hostRef=React.useRef(null);
   const C=CS_AUTH_CLIPS[clip]||CS_AUTH_CLIPS.fog;
@@ -34313,6 +34329,8 @@ const CS_VID2=(function(){
       if(csVideoMode()==="lite") return;
       const urls=Array.from(document.querySelectorAll("video")).map(function(v){ return v.currentSrc||v.getAttribute("src")||""; })
         .filter(function(u){ return /\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
+      // Also the sign-up clip (owner 2026-12-17), saved last, so Join opens with it already playing.
+      try{ urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.mirror)); }catch(_){}
       if(!urls.length) return;
       navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({type:"cs-save",urls:Array.from(new Set(urls))}); });
     }catch(_){}
@@ -34663,8 +34681,10 @@ function csArmLoopVideo(v){
   let ready4=false, readyT=0;
   const markReady=function(){ if(ready4) return; ready4=true; clearTimeout(readyT); kick(true); };
   const onLoadStart=function(){ ready4=v.readyState>=4||String(v.src).indexOf('blob:')===0; clearTimeout(readyT);
-    if(csVidMode==='lite'&&!ready4){ try{ v.autoplay=false; v.removeAttribute('autoplay'); }catch(_){} readyT=setTimeout(markReady,25000); } };
-  const gated=function(){ return csVidMode==='lite'&&!ready4&&v.readyState<4; };
+    if(csVidMode==='lite'&&!ready4&&!quick()){ try{ v.autoplay=false; v.removeAttribute('autoplay'); }catch(_){} readyT=setTimeout(markReady,25000); } };
+  // A clip marked __csQuick (the sign-up clip) skips that wait unless the line itself measured slow (<2.5 Mbit/s).
+  const quick=function(){ return v.__csQuick===true&&!csSlowNet(); };
+  const gated=function(){ return csVidMode==='lite'&&!ready4&&v.readyState<4&&!quick(); };
   const onPlayEarly=function(){ if(gated()){ try{ v.pause(); }catch(_){} } };
   let stillT=0;
   const toStill=function(){ clearTimeout(stillT); stillT=setTimeout(function(){ if(!gone&&v.readyState<3&&v.classList.contains('is-on')) v.classList.remove('is-on'); },900); };
