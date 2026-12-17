@@ -1,0 +1,16 @@
+# TEMPORARY diagnostic (photo-diag branch only, never merged): throttled homepage photo timing.
+name: Photo diag
+on:
+  push:
+    branches: [photo-diag]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: tools/photo-diag, fetch-depth: 1}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install --quiet playwright==1.60.0 && (python -m playwright install chrome || true)
+      - run: python tools/photo-diag/diag.py https://www.castslate.com

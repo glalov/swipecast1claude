@@ -1,0 +1,81 @@
+"""Throttled first-visit photo timing for the homepage (diagnostic, Dec 2026).
+For every photo that comes on screen: how long it stayed blank (same rule as the
+media-health report: on screen >= 40x40 px until loaded), its size and when its
+download started and ended. Prints a table per run."""
+import asyncio, json, sys
+from playwright.async_api import async_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "https://www.castslate.com"
+BLOCK = ["**/functions/v1/track-view*", "**/functions/v1/media-health*", "**/connect.facebook.net/**",
+         "**/googletagmanager.com/**", "**/google-analytics.com/**", "**/googleads.g.doubleclick.net/**"]
+INIT = r"""
+(() => {
+  const T = () => performance.now();
+  const rec = window.__pd = new Map();
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const r = e.boundingClientRect; e.target.__in = e.isIntersecting && r.width >= 40 && r.height >= 40; }));
+  const seen = new WeakSet();
+  setInterval(() => {
+    for (const im of document.images) {
+      const s = im.currentSrc || im.getAttribute('src') || '';
+      if (!s || /\.svg|^data:/.test(s)) continue;
+      if (!seen.has(im)) { seen.add(im); io.observe(im); }
+      let p = rec.get(im);
+      if (p && p.src !== s) { p.replaced = true; rec.delete(im); rec.set({}, p); p = null; }
+      if (!p) { if (!im.__in || document.hidden) continue; p = {src: s, first: T(), done: null, cls: im.className || im.parentElement && im.parentElement.className || ''}; rec.set(im, p); }
+      if (p.done === null && im.complete && im.naturalWidth > 0) p.done = T();
+    }
+  }, 100);
+  window.__pdOut = () => { const now = T(); const res = {}; performance.getEntriesByType('resource').forEach(r => { res[r.name] = r; });
+    return [...rec.values()].map(p => { const abs = new URL(p.src, location.href).href; const r = res[abs];
+      return {src: p.src.replace(location.origin, '').slice(0, 110), cls: String(p.cls).slice(0, 30), on: Math.round(p.first), blank: Math.round((p.done ?? now) - p.first),
+        kb: r ? Math.round((r.transferSize || r.encodedBodySize) / 1024) : null, start: r ? Math.round(r.startTime) : null, end: r ? Math.round(r.responseEnd) : null,
+        pri: r && r.renderBlockingStatus ? '' : '', done: p.done !== null}; }); };
+})();
+"""
+
+async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat):
+    b = await p.chromium.launch(channel="chrome")
+    ctx = await b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=dpr, is_mobile=mobile,
+                              has_touch=mobile, user_agent=ua)
+    for pat in BLOCK:
+        await ctx.route(pat, lambda r: r.abort())
+    await ctx.add_init_script(INIT)
+    page = await ctx.new_page()
+    cdp = await ctx.new_cdp_session(page)
+    await cdp.send("Network.enable")
+    await cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": lat,
+                   "downloadThroughput": mbps * 125000, "uploadThroughput": 1 * 125000, "connectionType": "cellular4g"})
+    await page.goto(BASE + "/", wait_until="commit", timeout=90000)
+    await page.wait_for_timeout(7000)
+    for _ in range(9):                      # a reader: 7 s at the top, then 0.6 screen every 1.5 s
+        await page.evaluate("() => scrollBy(0, Math.round(innerHeight * 0.6))")
+        await page.wait_for_timeout(1500)
+    out = await page.evaluate("() => window.__pdOut()")
+    allimg = await page.evaluate("""() => performance.getEntriesByType('resource').filter(r => r.initiatorType==='img' || /\\.(jpe?g|png|webp)|_vercel\\/image/.test(r.name))
+        .map(r => [r.name.replace(location.origin,'').slice(0,100), Math.round((r.transferSize||r.encodedBodySize)/1024), Math.round(r.startTime), Math.round(r.responseEnd)])""")
+    other = await page.evaluate("""() => performance.getEntriesByType('resource').filter(r => !(r.initiatorType==='img' || /\\.(jpe?g|png|webp)|_vercel\\/image/.test(r.name)))
+        .map(r => [r.name.replace(location.origin,'').slice(0,90), Math.round((r.transferSize||r.encodedBodySize)/1024), Math.round(r.startTime), Math.round(r.responseEnd)]).filter(x=>x[1]>20)""")
+    print(f"\n===== {name} ({vw}x{vh}, {mbps} Mbit/s, {lat} ms) =====")
+    slow = [o for o in out if o["blank"] > 5000]
+    print(f"photos seen {len(out)}, blank 5s+ {len(slow)}, worst {max([o['blank'] for o in out] or [0])} ms")
+    for o in sorted(out, key=lambda o: o["on"]):
+        print(f"  on {o['on']:>6}  blank {o['blank']:>6}{' !' if o['blank']>5000 else '  '} {o['kb'] or '?':>5}KB  dl {o['start']}-{o['end']}  {o['src']}  [{o['cls']}]")
+    print("  -- all image downloads (path, KB, start, end) --")
+    for r in sorted(allimg, key=lambda r: r[2]):
+        print("    ", r)
+    print("  -- other downloads > 20KB --")
+    for r in sorted(other, key=lambda r: r[2]):
+        print("    ", r)
+    await b.close()
+
+async def main():
+    android = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+    win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    async with async_playwright() as p:
+        for i in range(2):
+            await run(p, f"android phone slow 4G #{i+1}", 411, 730, 2.625, True, android, 1.6, 150)
+        await run(p, "android phone 3 Mbit", 411, 730, 2.625, True, android, 3, 100)
+        await run(p, "windows desktop 4 Mbit", 1920, 959, 1, False, win, 4, 60)
+
+asyncio.run(main())
