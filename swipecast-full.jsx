@@ -6843,6 +6843,32 @@ body.csp-open #castoria-root{display:none!important;}
 @keyframes capm-pop{from{opacity:0;transform:translateY(14px) scale(.96);}to{opacity:1;transform:none;}}
 @keyframes capm-shine{0%{transform:translateX(0) skewX(-18deg);}55%,100%{transform:translateX(422%) skewX(-18deg);}}
 @media(prefers-reduced-motion:reduce){.capm{animation:none;}.capm-cta::after{animation:none;}}
+/* Upgrade pop-up v2 (owner 2026-12-16) */
+.mem-picked{box-shadow:0 0 0 2px #1A1A2E !important;}
+.cap2{width:440px;padding:26px;border-radius:18px;font-family:'DM Sans',system-ui,sans-serif;}
+.cap2-x{position:absolute;top:16px;right:16px;background:none;border:0;color:var(--t3);cursor:pointer;padding:4px;line-height:0;}
+.cap2-lab{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#33826A;margin:0 0 10px;}
+.cap2-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:25px;line-height:1.18;letter-spacing:-.3px;color:var(--t1);margin:0 30px 16px 0;}
+.cap2-sub{display:flex;gap:14px;align-items:center;border:1px solid var(--bdr);border-radius:14px;padding:12px;margin-bottom:8px;background:#FBFAF7;}
+.cap2-sub img,.cap2-ph{width:58px;height:72px;object-fit:cover;border-radius:9px;flex-shrink:0;background:#ECE6DA;display:flex;align-items:center;justify-content:center;color:var(--t3);}
+.cap2-t{font-size:14px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cap2-s{font-size:12px;color:var(--t3);margin-top:2px;}
+.cap2-ok{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11.5px;font-weight:700;color:#33826A;}
+.cap2-ok b{width:7px;height:7px;border-radius:50%;background:#33826A;display:inline-block;}
+.cap2-close{font-size:12.5px;color:var(--t2);margin:0 0 16px 2px;}
+.cap2-plans{display:grid;gap:8px;margin:8px 0 16px;}
+.cap2-plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--bdr);border-radius:12px;padding:12px 14px;font:inherit;font-size:13.5px;color:var(--t1);background:#fff;cursor:pointer;}
+.cap2-plan.on{border:1.5px solid #1A1A2E;background:#F7F5F0;padding:11.5px 13.5px;}
+.cap2-rad{width:16px;height:16px;border-radius:50%;border:1.5px solid #B9AF9C;flex-shrink:0;box-sizing:border-box;}
+.cap2-plan.on .cap2-rad{border:5px solid #1A1A2E;}
+.cap2-pn b{font-weight:700;}.cap2-pn small{display:block;color:var(--t3);font-size:12px;margin-top:1px;}
+.cap2-tag{font-size:10.5px;font-weight:700;color:#33826A;background:rgba(51,130,106,.1);padding:3px 7px;border-radius:999px;margin-left:6px;}
+.cap2-pp{margin-left:auto;font-weight:700;white-space:nowrap;}.cap2-pp small{font-weight:500;color:var(--t3);font-size:12px;}
+.cap2-go{width:100%;border:0;font:700 15px 'DM Sans',system-ui,sans-serif;color:#fff;background:#33826A;padding:15px 16px;border-radius:12px;margin-bottom:6px;cursor:pointer;}
+.cap2-go:hover{background:#276551;}
+.cap2-later{display:block;width:100%;background:none;border:0;color:var(--t2);font:600 13px 'DM Sans',system-ui,sans-serif;padding:8px;cursor:pointer;}
+.cap2-note{text-align:center;color:var(--t3);font-size:11.5px;margin-top:8px;line-height:1.6;}.cap2-lock{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-weight:600;}
+@media(max-width:480px){.cap2{padding:22px 18px;}.cap2-h{font-size:22px;}}
 @media (max-width:900px){
   .site-footer-grid{grid-template-columns:1fr 1fr;gap:32px;}
   .site-footer-brand{grid-column:1/-1;}
@@ -10637,7 +10663,9 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
   // from the dashboard. Read at mount so the class is on the first paint.
   const [slideIn]=useState(()=>{try{if(sessionStorage.getItem('cs_slide_membership')==='1'){sessionStorage.removeItem('cs_slide_membership');return true;}}catch(_){}return false;});
   // Phone plan picker (owner, 2026-10-27, demo plans-mobile-demo.html B): which row is selected.
-  const [mobPlan,setMobPlan]=useState("yearly");
+  // Plan picked in the casting page's upgrade pop-up (2026-12-16): read once.
+  const [pickedPlan]=useState(()=>{try{const k=sessionStorage.getItem("cs_pick_plan");sessionStorage.removeItem("cs_pick_plan");return MEMBERSHIP_PLANS[k]?k:null;}catch(_){return null;}});
+  const [mobPlan,setMobPlan]=useState(pickedPlan||"yearly");
   // Only show "industry doesn't need a membership" when we KNOW the user is CD/industry.
   // Never gate on a null/loading profile — default to showing talent plans.
   const userType=(myProfile?.user_type||"").toLowerCase();
@@ -10755,7 +10783,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
   const planCard=(p)=>{
     const featured=p.key==="yearly";
     const excl=p.key==="monthly"?[]:(EXCL[p.key]||[]);
-    return(<div key={p.key} className={"prc-card mem-plan"+(featured?" prc-prem":"")}>
+    return(<div key={p.key} className={"prc-card mem-plan"+(featured?" prc-prem":"")+(pickedPlan===p.key?" mem-picked":"")}>
       <div className="prc-top">
         <div className="prc-kicker">{p.label}</div>
         {featured&&<span className="prc-rec">{L("Best value","Mejor valor")}</span>}
@@ -19081,6 +19109,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
   const videoNoteUrlRef=useRef(""); // ref mirror so submitApp always reads freshest value
   const [showVideoRecorder,setShowVideoRecorder]=useState(false);
   const [showUpgradePrompt,setShowUpgradePrompt]=useState(false);
+  const [capPlan,setCapPlan]=useState("yearly"); // plan picked in the upgrade pop-up (v2)
   const [upgradeRole,setUpgradeRole]=useState(null); // role name the free actor was about to apply to (for the cap modal)
   const [usedCount,setUsedCount]=useState(0); // free actor's lifetime submission count (one free submission per account)
   const [cdProfile,setCdProfile]=useState(null); // CD's profile for verification badges
@@ -19480,30 +19509,37 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
     </div>}
 
     {/* ── Free-actor submission-cap upgrade modal — premium treatment, fires once the one free submission is used ── */}
-    {showUpgradePrompt&&<BodyPortal><div className="modal-overlay" onClick={()=>setShowUpgradePrompt(false)}><div className="capm" onClick={e=>e.stopPropagation()}>
-      <button aria-label="Close" onClick={()=>setShowUpgradePrompt(false)} style={{position:"absolute",top:16,right:16,background:"none",border:"none",color:"var(--t3)",cursor:"pointer",padding:4,lineHeight:0}}><Ico n="x" s={20}/></button>
-      <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(229,83,60,.1)",border:"1px solid rgba(229,83,60,.32)",color:"#C0392B",fontSize:11.5,fontWeight:800,letterSpacing:.4,padding:"6px 12px",borderRadius:999,marginBottom:16}}>
-        <span style={{display:"flex",gap:3}}><span style={{width:16,height:6,borderRadius:3,background:"#E5533C"}}/><span style={{width:16,height:6,borderRadius:3,background:"#E5533C"}}/><span style={{width:16,height:6,borderRadius:3,background:"#E5533C"}}/></span>
-Free submission used
-      </div>
-      <h2 style={{color:"var(--t1)",fontSize:22,fontWeight:800,letterSpacing:-.5,lineHeight:1.15,margin:"0 0 8px"}}><Lx en="Don't let this one get away." es="No dejes escapar esta oportunidad."/></h2>
-      <p style={{color:"var(--t2)",fontSize:13.5,lineHeight:1.55,margin:"0 0 18px"}}><Lx en="You've used your one free submission. The role you were about to apply to is still open:" es="Ya usaste tu única postulación gratis. El papel al que ibas a postular sigue abierto:"/></p>
-      <div style={{display:"flex",gap:13,alignItems:"center",background:"var(--s2)",border:"1px solid var(--bdr)",borderRadius:13,padding:13,marginBottom:16}}>
-        <span style={{width:52,height:52,borderRadius:10,flexShrink:0,background:"linear-gradient(135deg,#5CA092,#3B6F65)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff"}}><Ico n="star" s={24}/></span>
+    {/* Second-submission upgrade pop-up, v2 (owner 2026-12-16, demo upgrade-popup-demo.html): leads with the
+        submission that is ready to send (their own photo, the role, the real closing date), not with the limit.
+        Plans picked here; the button opens /membership with that plan pre-selected (version A; straight-to-Stripe
+        is a later, separate step). The free-plan limit is stated once, small, at the bottom. */}
+    {showUpgradePrompt&&<BodyPortal><div className="modal-overlay" onClick={()=>setShowUpgradePrompt(false)}><div className="capm cap2" onClick={e=>e.stopPropagation()}>
+      <button aria-label="Close" className="cap2-x" onClick={()=>setShowUpgradePrompt(false)}><Ico n="x" s={20}/></button>
+      <div className="cap2-lab"><Lx en="Your submission is ready" es="Tu postulación está lista"/></div>
+      <h2 className="cap2-h">{(()=>{const tt=(casting?.title||"").trim();return tt?<>{L("Send your profile to ","Envía tu perfil a ")}<i>{tt}</i>.</>:L("Send your profile.","Envía tu perfil.");})()}</h2>
+      <div className="cap2-sub">
+        {(selectedPhoto||profHeadshot)?<img src={selectedPhoto||profHeadshot} alt=""/>:<span className="cap2-ph"><Ico n="user" s={24}/></span>}
         <div style={{minWidth:0}}>
-          <div style={{color:"var(--t1)",fontSize:13.5,fontWeight:700}}>{casting?.title||"This casting"}</div>
-          <div style={{color:"var(--t3)",fontSize:11.5,marginTop:2}}>{(()=>{const cdn=castingCountdown(casting?.deadline);const bits=[upgradeRole,casting?.type,casting?.location].filter(Boolean);if(cdn&&!cdn.expired&&cdn.days>=0)bits.push(cdn.days===0?"closes today":cdn.days===1?"1 day left":`${cdn.days} days left`);return bits.join(" · ")||"Still accepting submissions";})()}</div>
+          <div className="cap2-t">{upgradeRole?L(`Your profile for ${upgradeRole}`,`Tu perfil para ${upgradeRole}`):L("Your profile","Tu perfil")}</div>
+          <div className="cap2-s">{[casting?.type,casting?.location].filter(Boolean).join(" · ")}</div>
+          <div className="cap2-ok"><b/>{L("Headshot and profile attached","Foto y perfil adjuntos")}</div>
         </div>
-        <span style={{marginLeft:"auto",color:"#E29A3A",flexShrink:0,lineHeight:0}}><Ico n="lock" s={18}/></span>
       </div>
-      <div style={{display:"flex",alignItems:"center",gap:8,color:"#98630F",background:"rgba(236,148,42,.09)",fontSize:12.5,fontWeight:600,padding:"9px 11px",borderRadius:9,margin:"0 0 16px"}}>
-        <Ico n="clock" s={16}/><span><Lx en="Free accounts get one submission. Premium is unlimited — starting now." es="Las cuentas gratis tienen una postulación. Con Premium son ilimitadas, desde ahora."/></span>
+      {(()=>{const dl=casting?.deadline;if(!dl)return null;const d=(typeof dl==="string"&&dl.length===10)?new Date(dl+"T12:00:00Z"):new Date(dl);if(isNaN(d)||d<new Date(Date.now()-864e5))return null;
+        const txt=d.toLocaleDateString(lang==="es"?"es-US":"en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"});
+        return <div className="cap2-close">{L(`Casting closes ${txt}.`,`El casting cierra el ${txt}.`)}</div>;})()}
+      <div className="cap2-plans" role="radiogroup">
+        {["yearly","monthly"].map(k=>{const pl=MEMBERSHIP_PLANS[k];const on=capPlan===k;return(
+          <button type="button" key={k} role="radio" aria-checked={on} className={"cap2-plan"+(on?" on":"")} onClick={()=>setCapPlan(k)}>
+            <span className="cap2-rad"/>
+            <span className="cap2-pn"><b>{k==="yearly"?L("Yearly","Anual"):L("Monthly","Mensual")}</b>{k==="yearly"&&<span className="cap2-tag">{L("Best value","Mejor valor")}</span>}
+              <small>{k==="yearly"?L("$129 a year","$129 al año"):L("Billed monthly","Se cobra cada mes")}</small></span>
+            <span className="cap2-pp">${pl.monthly.toFixed(2)}<small>{L("/mo","/mes")}</small></span>
+          </button>);})}
       </div>
-      {/* CTA sells finishing THIS submission, not "Premium" in the abstract — the
-          button names the casting the actor was just blocked from. */}
-      <button className="capm-cta" onClick={()=>{setShowUpgradePrompt(false);leaveApplyFor("membership",upgradeRole?{name:upgradeRole}:null);}} style={{width:"100%",border:"none",cursor:"pointer",fontWeight:800,fontSize:13.5,color:"#1A1A2E",background:"#EAC080",padding:"14px 16px",borderRadius:11,marginBottom:9}}>{(()=>{const tt=(casting?.title||"").trim();if(!tt)return withTri(`Go unlimited — ${PREMIUM_PRICE} →`);const short=tt.length>26?tt.slice(0,24).trimEnd()+"…":tt;return withTri(`Unlock & submit to “${short}” →`);})()}</button>
-      <button onClick={()=>setShowUpgradePrompt(false)} style={{width:"100%",background:"transparent",border:"1px solid var(--bdr)",color:"var(--t2)",cursor:"pointer",fontWeight:700,fontSize:12.5,padding:"12px 14px",borderRadius:11}}>No thanks, not right now</button>
-      <div style={{textAlign:"center",color:"var(--t3)",fontSize:10.5,marginTop:12}}>Premium · {PREMIUM_PRICE} · unlimited submissions</div>
+      <button className="cap2-go" onClick={()=>{try{sessionStorage.setItem("cs_pick_plan",capPlan);}catch(_){}setShowUpgradePrompt(false);leaveApplyFor("membership",upgradeRole?{name:upgradeRole}:null);}}>{(()=>{const tt=(casting?.title||"").trim();const short=tt.length>26?tt.slice(0,24).trimEnd()+"…":tt;return withTri(tt?L(`Submit to ${short}`,`Postular a ${short}`):L("Continue","Continuar"));})()}</button>
+      <button className="cap2-later" onClick={()=>setShowUpgradePrompt(false)}>{L("Maybe later","Quizás después")}</button>
+      <div className="cap2-note"><span className="cap2-lock"><Ico n="lock" s={12}/> {L("Secure checkout with Stripe","Pago seguro con Stripe")}</span><br/>{L("Your free submission is used. Premium lets you apply to every role.","Ya usaste tu postulación gratis. Con Premium postulas a cada papel.")}</div>
     </div></div></BodyPortal>}
 
     {/* ── Free-actor submissions badge — only AFTER the free one is used. Showing
