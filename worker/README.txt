@@ -77,23 +77,53 @@ The switch itself, in Cloudflare > castslate.com > DNS > Records:
   1. www  (CNAME ...vercel-dns-017.com): Edit > Proxy status ON (orange cloud) > Save.
   2. castslate.com  (A 216.198.79.1): Edit > Proxy status ON > Save.
 Undo: the same two records back to "DNS only" (grey cloud). Vercel keeps serving meanwhile.
-- Member custom domains (middleware.js): none exist today (profile_domains is empty); on Cloudflare
-  they would need "Cloudflare for SaaS". Not built.
+- Member custom domains: rebuilt on Cloudflare for SaaS on 2026-12-17, see "Member domains" below.
 
 Leaving Vercel (checked 2026-12-17)
 -----------------------------------
 Vercel serves no visitors now: both names resolve to Cloudflare, Vercel shows them as "misconfigured"
 and logged no function runs in the 24 h before this check. What still touches Vercel:
-- Member own domains (supabase/functions/custom-domain): adds a member's domain to the Vercel project
-  and has them point it at Vercel. No member uses it (profile_domains is empty), but it is offered in
-  the app and only works while Vercel is live. Before cancelling: hide it, or rebuild it on
-  Cloudflare for SaaS (custom hostnames on the castslate.com zone).
+- Member own domains: the custom-domain function deployed today still talks to Vercel. The
+  rebuilt one (this repo, 2026-12-17) talks to Cloudflare; deploy it before cancelling. No member uses
+  the option yet (profile_domains is empty).
 - Every push to main still builds on Vercel too (harmless, it is the spare).
 - The undo above (DNS back to "DNS only") only works while both domains stay on Vercel.
 - Root deploy.sh / rollback.sh messages still say "Vercel will redeploy"; a push now deploys both.
-To leave for good, in this order: hide or move member domains; Vercel > swipecast1claude > Settings >
+To leave for good, in this order: deploy the Cloudflare custom-domain function; Vercel > swipecast1claude > Settings >
 Git > Disconnect; remove www.castslate.com and castslate.com from the Vercel project; cancel Pro.
 After that the undo is gone, so update the UNDO text in tools/site-check/check.py.
+
+Member domains (Cloudflare for SaaS, built 2026-12-17)
+------------------------------------------------------
+A Premium actor can show their page at www.theirname.com. How it works:
+- supabase/functions/custom-domain adds www.<domain> as a "custom hostname" on the castslate.com zone.
+  The member points www at customers.castslate.com (CNAME); Cloudflare checks that and issues the
+  certificate by itself. The bare domain is forwarded to www by the member's registrar, because
+  Cloudflare for SaaS can't serve a bare domain outside Enterprise. The app's step-by-step guide
+  (CdGuide in swipecast-full.jsx) shows both settings for GoDaddy, Namecheap, Porkbun, Cloudflare,
+  and generic wording for Squarespace and others.
+- The "*/*" Worker route sends those hostnames to this Worker. On "/" the Worker serves
+  api/member-site.js (the actor's link previews), what middleware.js did on Vercel; the app spots
+  the member domain in the browser (__CS_MEMBER_HOST). Test without a domain:
+  https://cf-test.castslate.com/?cs_member_host=<a connected domain>
+- Until CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID are set, the function answers "not_configured"
+  and the app hides the "Your own domain" card.
+
+One-time setup, owner only, in this order (Cloudflare dashboard, zone castslate.com):
+  1. SSL/TLS > Custom Hostnames > Enable Cloudflare for SaaS. It asks for payment details; the
+     first 100 custom hostnames are included, then $0.10 per extra hostname (Cloudflare's Plans page).
+  2. DNS > Records > Add record: AAAA, name "customers", IPv6 100::, Proxied.
+  3. SSL/TLS > Custom Hostnames > Fallback Origin: customers.castslate.com > Add Fallback Origin.
+  4. Workers Routes > Add route: media.castslate.com/* with Worker "None", so the uploads bucket
+     never goes through the Worker. Do the same for any other proxied name except www, cf-test and
+     the bare castslate.com.
+  5. Uncomment the "*/*" route in wrangler.jsonc and push (that deploys it).
+  6. My Profile > API Tokens > Create Token > Custom token: Zone / SSL and Certificates / Edit, Zone
+     Resources: Include / Specific zone / castslate.com. Put it in Supabase > Edge Functions >
+     Secrets as CLOUDFLARE_API_TOKEN, plus CLOUDFLARE_ZONE_ID (castslate.com > Overview > Zone ID).
+  7. Deploy supabase/functions/custom-domain. The card appears for Premium actors.
+Free plan note: "/" now runs the Worker on every homepage visit (one request each, handed straight
+back to the static page on castslate.com), and member domains count too.
 
 Known small differences from Vercel
 -----------------------------------

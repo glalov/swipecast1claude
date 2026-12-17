@@ -14,6 +14,8 @@
 //   videos                     worker/video.js  (byte ranges, so iPhone video plays)
 //   /api/tv                    worker/track.js  (visit ping; adds country/state/city, no IP)
 //   /robots.txt                the real file, except on the private test address: "Disallow: /"
+//   /                          the static homepage; on a member's own domain, api/member-site.js
+//                              (the actor's link previews), as middleware.js did on Vercel
 //
 // Free plan: 100,000 Worker requests a day and 10 ms of CPU each. Static files don't count.
 import { runNode } from "./node-adapter.js";
@@ -33,6 +35,9 @@ import memberSite from "../api/member-site.js";
 
 const VIDEO = /^\/(assets\/video|assets\/banner|video-formats)\/.+\.(mp4|m4v|webm|mov)$/i;
 const isTestHost = (host) => host.endsWith(".workers.dev") || host === "cf-test.castslate.com" || host === "localhost" || host === "127.0.0.1";
+// Our own names (same list as middleware.js on Vercel). Any other host that reaches this Worker is a
+// Premium member's own domain, sent here by Cloudflare for SaaS (worker/README.txt, "Member domains").
+const OURS = /(^|\.)castslate\.com$|\.workers\.dev$|\.vercel\.app$|^localhost$|^127\.0\.0\.1$/;
 
 // Same as the catch-all header rule in vercel.json; _headers gives static files the same.
 function finish(resp, url) {
@@ -66,6 +71,20 @@ async function route(request, env, ctx) {
   if (url.hostname === "castslate.com") {
     url.hostname = "www.castslate.com";
     return Response.redirect(url.toString(), 308);
+  }
+
+  // "/" (wrangler.jsonc run_worker_first): on our own names, the static homepage exactly as before.
+  // On a member's own domain, the same page with the actor's link-preview tags (api/member-site.js,
+  // what middleware.js did on Vercel). The app itself spots the member domain in the browser.
+  if (path === "/") {
+    let host = url.hostname.toLowerCase();
+    // Test hook, private test addresses only: ?cs_member_host=x.com acts like that member domain.
+    const sim = isTestHost(host) ? url.searchParams.get("cs_member_host") : null;
+    if (sim) host = sim.toLowerCase();
+    else if (OURS.test(host)) return env.ASSETS.fetch(request);
+    host = host.replace(/^www\./, "");
+    if (!/^[a-z0-9.-]{3,253}$/.test(host)) return env.ASSETS.fetch(request);
+    return page(memberSite, { host }, ["index.html"]);
   }
 
   if (VIDEO.test(path)) return serveVideo(request, env, ctx, ns);
