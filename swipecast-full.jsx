@@ -6595,6 +6595,8 @@ a.site-footer-link{text-decoration:none;}
 /* 2026-11-26: social row now sits under the tagline (left); the cube parks in .site-footer-b2t-dock above the divider. */
 .site-footer-brand .site-footer-social-row{justify-content:flex-start;padding:22px 0 0;}
 .site-footer-b2t-dock{height:18px;}
+/* 2026-12-16: the dock overlaps the link row on desktop (margin-top:-40px) and swallowed clicks on Classes; let clicks through, keep its own buttons clickable. */
+.site-footer-b2t-dock{pointer-events:none;}.site-footer-b2t-dock > *{pointer-events:auto;}
 .site-footer.has-b2t .site-footer-b2t-dock{height:130px;}
 /* Desktop: cube tucks under the shorter middle columns, 76px less dead space (owner 2026-11-30). */
 @media(min-width:901px){.site-footer-grid{margin-bottom:8px;}.site-footer.has-b2t .site-footer-b2t-dock{margin-top:-40px;}}
