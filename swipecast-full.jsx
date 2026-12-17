@@ -2511,6 +2511,11 @@ h1,h2,h3,h4{font-family:'DM Sans',sans-serif;letter-spacing:-0.5px;}
 .hfaq-big{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:76px;line-height:1.05;letter-spacing:-1px;text-align:center;color:var(--t1);margin:0 0 14px;}
 .hfaq-sub{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:28px;line-height:1.25;text-align:center;color:var(--t2);margin:0 0 40px;}
 @media (max-width:640px){.hfaq-big{font-size:56px;margin-bottom:10px;}.hfaq-sub{font-size:22px;margin-bottom:28px;}}
+/* Homepage FAQ fade-up, same as the testimonials (owner 12-16); replays via hfaqReveal */
+.hfaq-rv>*{opacity:0;transform:translateY(16px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);}
+.hfaq-rv>*:nth-child(3){transition-delay:.12s;}.hfaq-rv>*:nth-child(4){transition-delay:.3s;}
+.hfaq-rv.is-in>*{opacity:1;transform:none;}
+@media(prefers-reduced-motion:reduce){.hfaq-rv>*{opacity:1;transform:none;transition:none;}}
 /* Nav logo fold on scroll (owner 12-16): solid letter tuck, no fade; mark half-turns. */
 .nav .logo.nlf{gap:0;}
 .nav .logo.nlf .nlf-word{display:flex;padding-left:8px;transition:padding .38s cubic-bezier(.65,0,.35,1);}
@@ -15804,6 +15809,15 @@ const prcReveal=(el)=>{
   if(typeof IntersectionObserver==="undefined"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){el.classList.add("is-in");return;}
   const io=new IntersectionObserver((es)=>{if(es.some(e=>e.isIntersecting)){el.classList.add("is-in");io.disconnect();}},{rootMargin:"0px 0px -10% 0px"});
   io.observe(el);
+};
+// Homepage FAQ fade (owner 12-16): same look as the testimonials' prcReveal, but it plays again each time the
+// section comes back after fully leaving the screen. Reduced motion / no observer = always shown.
+const hfaqReveal=(el)=>{
+  if(!el||el.__rv)return;el.__rv=1;
+  if(typeof IntersectionObserver==="undefined"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){el.classList.add("is-in");return;}
+  const inIo=new IntersectionObserver((es)=>{if(es.some(e=>e.isIntersecting))el.classList.add("is-in");},{rootMargin:"0px 0px -10% 0px"});
+  const outIo=new IntersectionObserver((es)=>{const e=es[es.length-1];if(e&&!e.isIntersecting)el.classList.remove("is-in");},{rootMargin:"0px"});
+  inIo.observe(el);outIo.observe(el);
 };
 function PricingProof2({onViewCasting,onNavigate,quotesOnly}){
   const L=useL();const lng=useLanguage().lang;
@@ -35968,7 +35982,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     </section>
 
     {/* ───────── FAQ ───────── */}
-    <section style={{padding:"40px 40px 60px",maxWidth:800,margin:"0 auto"}}>
+    <section className="hfaq-rv" ref={hfaqReveal} style={{padding:"40px 40px 60px",maxWidth:800,margin:"0 auto"}}>
       {/* Big "FAQ" heading + the old title as a second line (owner 12-16, demo _demo-faqcoin, no coin) */}
       <h2 className="hfaq-big">FAQ</h2>
       <p className="hfaq-sub">{L("Everything you want to know.","Todo lo que quieres saber.")}</p>
