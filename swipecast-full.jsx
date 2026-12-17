@@ -63951,7 +63951,7 @@ async function fetchAllRows(build,{page=1000,max=100000,key="id"}={}){
 function AdminHeadshotCatalog({session,myProfile}){
   const [profiles,setProfiles]=useState([]);
   const [appCounts,setAppCounts]=useState(null); // null = counts unavailable → show "—", never a false 0
-  const [appSum,setAppSum]=useState(null); // {talent_id:{n,sel,hold,last}} from admin_talent_application_summary(); null = keep plain order
+  const [appSum,setAppSum]=useState(null); // {talent_id:{n,hold,last}}: actors waiting on a live casting with nothing shortlisted (admin_talent_application_summary)
   const [srcMap,setSrcMap]=useState({}); // user_id → {s:source,h:referrer host,at} from signup_sources (tracked since 2026-11-25)
   const [q,setQ]=useState("");
   const [tab,setTab]=useState("all"); // "all" | "premium" — Premium shows only paying members
@@ -63982,7 +63982,8 @@ function AdminHeadshotCatalog({session,myProfile}){
       const {data:counts,error:cErr}=await window.sb.rpc("admin_talent_application_counts");
       setAppCounts(cErr?null:(counts||{}));
     }catch(_){setAppCounts(null);}
-    // Who applied but was never shortlisted ("selected"), and when they last applied (owner 12-17).
+    // "Not shortlisted yet" tab (owner 12-17): actors who applied to a still-live casting and
+    // have no shortlisted ("selected") application on a live casting. Expired castings don't count.
     try{const {data:sum,error:sumErr}=await window.sb.rpc("admin_talent_application_summary");setAppSum(sumErr?null:(sum||{}));}catch(_){setAppSum(null);}
     // How each actor found CastSlate (owner 12-11). Admin-only RPC; failure just hides the tags.
     try{const {data:sm,error:sErr}=await window.sb.rpc("admin_signup_sources");if(!sErr&&sm)setSrcMap(sm);}catch(_){}
@@ -64022,16 +64023,15 @@ function AdminHeadshotCatalog({session,myProfile}){
   const filtered=profiles.filter(u=>{
     if(tab==="premium"&&!isPremiumU(u))return false;
     if((tab==="google_search"||tab==="craigslist")&&srcMap[u.id]?.s!==tab)return false;
+    if(tab==="not_shortlisted"&&!(appSum&&appSum[u.id]))return false;
     if(!q)return true;
     const needle=q.toLowerCase();
     return [u.display_name,u.email,u.location].some(x=>x&&x.toLowerCase().includes(needle));
   });
-  // Owner 12-17: actors who have applied but have no shortlisted ("selected") application
-  // go first, newest application on top, so they get a look. Hold and pass count as not
-  // shortlisted. Everyone else keeps the original newest-joined order below.
-  const waitingOf=(u)=>{const s=appSum&&appSum[u.id];return s&&s.n>0&&!(s.sel>0)?s:null;};
-  const waiting=appSum?filtered.filter(u=>waitingOf(u)).sort((a,b)=>new Date(waitingOf(b).last)-new Date(waitingOf(a).last)):[];
-  const rest=appSum?filtered.filter(u=>!waitingOf(u)):filtered;
+  // The "Not shortlisted yet" tab lists newest application first; every other tab keeps newest joined first.
+  const lastOf=(u)=>appSum&&appSum[u.id]?appSum[u.id].last:null;
+  const shown=tab==="not_shortlisted"?[...filtered].sort((a,b)=>new Date(lastOf(b)||0)-new Date(lastOf(a)||0)):filtered;
+  const notShortCount=appSum?profiles.filter(u=>appSum[u.id]).length:0;
   if(viewing)return <AdminTalentCatalogDetail u={viewing} src={srcMap[viewing.id]} session={session} myProfile={myProfile} onBack={()=>setViewing(null)}/>;
   const srcCount=(k)=>profiles.filter(u=>srcMap[u.id]?.s===k).length;
   const wkAgo=Date.now()-7*864e5;
@@ -64044,13 +64044,14 @@ function AdminHeadshotCatalog({session,myProfile}){
   };
   return(<>
     <h1 style={{fontWeight:800,fontSize:28,letterSpacing:-0.5,marginBottom:4}}>Headshot Catalog</h1>
-    <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>{filtered.length} of {tab==="premium"?premiumCount:(tab==="google_search"||tab==="craigslist")?srcCount(tab):profiles.length} {tab==="premium"?"premium actors":tab==="google_search"?"actors from Google Search":tab==="craigslist"?"actors from Craigslist":"actors"} with a headshot · <span style={{color:"var(--acc)",fontWeight:600}}>updates live</span></p>
+    <p style={{color:"var(--t2)",fontSize:13,marginBottom:14}}>{filtered.length} of {tab==="premium"?premiumCount:(tab==="google_search"||tab==="craigslist")?srcCount(tab):tab==="not_shortlisted"?notShortCount:profiles.length} {tab==="premium"?"premium actors with a headshot":tab==="google_search"?"actors from Google Search with a headshot":tab==="craigslist"?"actors from Craigslist with a headshot":tab==="not_shortlisted"?"actors who applied to a live casting and aren't shortlisted yet · newest application first":"actors with a headshot"} · <span style={{color:"var(--acc)",fontWeight:600}}>updates live</span></p>
     {msg&&<div style={{background:"rgba(192,57,43,0.1)",color:"#c0392b",borderRadius:8,padding:"10px 14px",fontSize:13,marginBottom:14}}>{msg}</div>}
     <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
       {tabBtn("all","All actors",profiles.length,"var(--acc)")}
       {tabBtn("premium","Premium members",premiumCount,"#6b3ecb")}
       {tabBtn("google_search","Google Search",srcCount("google_search"),CS_SRC.google_search.bg)}
       {tabBtn("craigslist","Craigslist",srcCount("craigslist"),CS_SRC.craigslist.bg)}
+      {appSum&&tabBtn("not_shortlisted","Not shortlisted yet",notShortCount,"#b5651d")}
     </div>
     {/* Notification: new actors this week who found us through Google Search or Craigslist (owner 12-11) */}
     {(()=>{const g=recentSrc("google_search"),c=recentSrc("craigslist");if(!g.length&&!c.length)return null;
@@ -64062,21 +64063,9 @@ function AdminHeadshotCatalog({session,myProfile}){
     <input className="input" placeholder="Search by name, email, location…" value={q} onChange={e=>setQ(e.target.value)} style={{width:"100%",marginBottom:16}}/>
     {loading?<CastSlateLoader size="inline" text="Loading catalog…"/>:
       filtered.length===0?<div className="card" style={{padding:40,textAlign:"center",color:"var(--t3)"}}>No actors with headshots match.</div>:
-      (()=>{
-        const card=(u)=><CatalogCard key={u.id} u={u} src={srcMap[u.id]} appCount={appCounts?(appCounts[u.id]||0):null} lastApplied={waitingOf(u)?.last} onOpen={()=>{try{scrollYRef.current=(document.scrollingElement||document.documentElement).scrollTop||window.pageYOffset||0;}catch(_){scrollYRef.current=window.pageYOffset||0;}setViewing(u);}}/>;
-        const grid=(list)=><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))",gap:16}}>{list.map(card)}</div>;
-        const head=(label,count,note)=><div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap",margin:"4px 0 12px"}}>
-          <h2 style={{fontWeight:800,fontSize:17,margin:0}}>{label}</h2>
-          <span style={{fontSize:11,fontWeight:800,padding:"1px 8px",borderRadius:999,background:"var(--s3)",color:"var(--t2)"}}>{count}</span>
-          {note&&<span style={{fontSize:12,color:"var(--t3)"}}>{note}</span>}
-        </div>;
-        if(!waiting.length)return grid(rest);
-        return <>
-          {head("Applied, not shortlisted yet",waiting.length,"Newest application first")}
-          {grid(waiting)}
-          {rest.length>0&&<div style={{marginTop:28}}>{head("Everyone else",rest.length,"Newest joined first")}{grid(rest)}</div>}
-        </>;
-      })()
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))",gap:16}}>
+        {shown.map(u=><CatalogCard key={u.id} u={u} src={srcMap[u.id]} appCount={appCounts?(appCounts[u.id]||0):null} lastApplied={tab==="not_shortlisted"?lastOf(u):null} onOpen={()=>{try{scrollYRef.current=(document.scrollingElement||document.documentElement).scrollTop||window.pageYOffset||0;}catch(_){scrollYRef.current=window.pageYOffset||0;}setViewing(u);}}/>)}
+      </div>
     }
   </>);
 }
