@@ -9170,7 +9170,8 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .lh-him{background:#050B11;}
 .lfog{position:absolute;inset:0;background-color:#1d0d03;background-size:cover;background-position:center 30%;}
 .lfog>img,.lfog>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;}
-.lfog>video{opacity:0;transition:opacity .6s ease;}
+/* .25s (was .6s, owner 2026-12-17: the slow fade over the still read as a frozen start) */
+.lfog>video{opacity:0;transition:opacity .25s ease;}
 .lfog>img{transition:opacity .35s ease;}
 .lfog>img.wait{opacity:0;transition:none;}
 .lfog>video.on,.lfog>video.is-on{opacity:1;}
@@ -13000,9 +13001,12 @@ function csFogVideo(clip){
   // Made from the 4K original (owner 2026-11-11). Two sizes: phones (card ~full screen width at
   // 3x) need ~1100px wide -> xl 1088x1712; computers/iPads (card ~440pt at 2x) need ~880 -> hd.
   v.setAttribute('src',csAuthSrc(C));
-  // Sign-up clip (owner 2026-12-17: "sits still a second or two, then starts"): it starts as soon as it
-  // can play, not after the whole clip has buffered. Only a line measured below 2.5 Mbit/s still waits.
-  if(clip==='mirror') v.__csQuick=true;
+  // Sign-up and sign-in clips (owner 2026-12-17: "sits still a second or two, then starts"; later "both"): they
+  // start as soon as they can play, not after the whole clip has buffered. Only a line measured below 2.5 Mbit/s
+  // still waits.
+  v.__csQuick=true;
+  // Made ahead of time (csWarmAuthClips below), a clip waits paused at frame 0 until it is on the page.
+  v.addEventListener('play',function(){ if(!v.isConnected){ try{ v.pause(); }catch(_){} } });
   csAuthVids[clip]=v;
   try{ csArmLoopVideo(v); }catch(_){}
   // Fully downloaded -> the other auth clip may start loading (see LoginFogVideo defer).
@@ -13061,14 +13065,46 @@ function csFogVideo(clip){
   setInterval(function(){ if(!chk||seen) check(); },3000);
   return v;
 }
-// Sign-up pages opened directly (owner 2026-12-17): the clip starts downloading the moment app.js has run,
-// instead of after the page is drawn, so it is already playing when the page shows. A microtask, because
-// csArmLoopVideo reads csVidMode, which is declared further down this file.
+// Sign-up and sign-in pages opened directly (owner 2026-12-17): the clip starts downloading the moment app.js
+// has run, instead of after the page is drawn, so it is already playing when the page shows. A microtask,
+// because csArmLoopVideo reads csVidMode, which is declared further down this file.
 (function(){ try{
-  if(!/^\/(register-talent|auth-gate)/.test(location.pathname)) return;
+  const p=location.pathname, clip=/^\/login/.test(p)?'fog':(/^\/(register-talent|auth-gate)/.test(p)?'mirror':'');
+  if(!clip) return;
   try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch(_){}
-  const go=function(){ try{ csFogVideo('mirror'); }catch(_){} };
+  const go=function(){ try{ csFogVideo(clip); }catch(_){} };
   if(typeof queueMicrotask==='function') queueMicrotask(go); else Promise.resolve().then(go);
+}catch(_){} })();
+// csWarmAuthClips (owner 2026-12-17: "both must be playing already when pages are entered"). Inside the site,
+// Join / Sign in open their page without a reload, and the clip only started downloading then, so its still sat
+// frozen for a second. Now 1) a pointer on, a tap on or focus on a Join / Sign up / Sign in control makes that
+// clip at once, and 2) on a fast line, once the page has settled, both are made (sign-up first, sign-in once that
+// one has downloaded). A made clip waits off the page, paused at frame 0, and is dropped in, already loaded, when
+// its page opens. Signed-in members, Save-Data and slow lines get no idle download.
+(function(){ try{
+  if(typeof window==='undefined'||window.__CS_MEMBER_HOST) return;
+  if(/^\/(register-talent|auth-gate|login)/.test(location.pathname)) return;
+  try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch(_){}
+  const saveData=function(){ try{ const c=navigator.connection; return !!(c&&c.saveData); }catch(_){ return false; } };
+  const warm=function(clip){ if(csAuthVids[clip]||saveData()) return; try{ csFogVideo(clip); }catch(_){} };
+  const onIntent=function(e){ try{
+    const t=e.target, el=t&&t.closest&&t.closest('a,button,[role="button"]'); if(!el) return;
+    const href=el.getAttribute('href')||'', txt=((el.textContent||'')+' '+(el.getAttribute('aria-label')||'')).slice(0,80);
+    if(/register-talent|auth-gate/.test(href)||/join|sign ?up|create (my |your )?(free )?(actor )?(profile|account)|free actor profile/i.test(txt)) warm('mirror');
+    if(/^\/login/.test(href)||/sign ?in|log ?in/i.test(txt)) warm('fog');
+  }catch(_){} };
+  ['pointerover','pointerdown','touchstart','focusin'].forEach(function(t){ document.addEventListener(t,onIntent,{passive:true,capture:true}); });
+  const signedIn=function(){ try{ for(let k=0;k<localStorage.length;k++){ const key=localStorage.key(k); if(key&&/^sb-.*-auth-token$/.test(key)){ const v=localStorage.getItem(key); if(v&&v.indexOf('access_token')>-1) return true; } } }catch(_){} return false; };
+  const idle=function(){
+    if(signedIn()||saveData()||csSlowNet()) return;
+    try{ if(csVideoMode()==='lite') return; }catch(_){}
+    warm('mirror');
+    const next=function(){ setTimeout(function(){ warm('fog'); },1000); };
+    if(window.__csAuthBuffered) next(); else window.addEventListener('cs:auth-vid-buffered',next,{once:true});
+  };
+  const later=function(){ setTimeout(function(){ if(typeof requestIdleCallback==='function') requestIdleCallback(idle,{timeout:4000}); else idle(); },2500); };
+  const afterIntro=function(){ if(window.__CS_INTRO_DONE||!document.getElementById('cs-intro')) later(); else window.addEventListener('cs:intro-done',later,{once:true}); };
+  if(document.readyState==='complete') afterIntro(); else window.addEventListener('load',afterIntro,{once:true});
 }catch(_){} })();
 function LoginFogVideo({clip='fog',defer=false}){
   const hostRef=React.useRef(null);
@@ -13091,6 +13127,8 @@ function LoginFogVideo({clip='fog',defer=false}){
       if(done) return; done=true;
       const v=csFogVideo(clip);
       if(v.parentNode!==host) host.appendChild(v);
+      // Already loaded (made ahead of time): show it at once, no fade. Its frame 0 is the still underneath.
+      if(v.readyState>=2&&!v.classList.contains('is-on')) v.classList.add('is-on');
       const p=v.play&&v.play(); if(p&&p.catch)p.catch(()=>{});
     };
     attachRef.current=attach;
@@ -34337,8 +34375,8 @@ const CS_VID2=(function(){
       if(csVideoMode()==="lite") return;
       const urls=Array.from(document.querySelectorAll("video")).map(function(v){ return v.currentSrc||v.getAttribute("src")||""; })
         .filter(function(u){ return /\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
-      // Also the sign-up clip (owner 2026-12-17), saved last, so Join opens with it already playing.
-      try{ urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.mirror)); }catch(_){}
+      // Also the sign-up and sign-in clips (owner 2026-12-17), saved last, so those pages open with them playing.
+      try{ urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.mirror)); urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.fog)); }catch(_){}
       if(!urls.length) return;
       navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({type:"cs-save",urls:Array.from(new Set(urls))}); });
     }catch(_){}
