@@ -167,11 +167,28 @@ if not USE_BABEL_RUNTIME:
           step();
           return;
         }
+        if(it.indexOf("/app.js")>-1&&!appWaited){appWaited=true;waitApp(function(){try{if(window.__csBannerGo)window.__csBannerGo();}catch(e){}setTimeout(function(){add(it);},0);});return;}
+        add(it);
+      }
+      function add(it){
         var sc=document.createElement('script');
         sc.src=it;
         sc.onload=step;
         sc.onerror=step;   /* keep booting; init + app have their own guards */
         document.body.appendChild(sc);
+      }
+      /* 2026-12-17: app.js is added only once its preload has finished downloading (it downloads from t=0 either way, so
+         nothing waits longer). In that gap the homepage banner gets its turn to start downloading (window.__csBannerGo),
+         instead of sharing the line with app.js for the whole download. 20 s cap, as a floor only (the load event always
+         comes, success or error). Browsers without preload: added straight away. */
+      var appWaited=false;
+      function waitApp(cb){
+        var done=false,f=function(){if(done)return;done=true;cb();};
+        var ln=null;try{ln=document.querySelector('link[rel="preload"][href*="/app.js"]');}catch(e){}
+        var ok=false;try{ok=!!(ln&&ln.relList&&ln.relList.supports&&ln.relList.supports('preload'));}catch(e){}
+        if(!ok||window.__csAppPre){f();return;}
+        ln.addEventListener('load',f);ln.addEventListener('error',f);
+        setTimeout(f,20000);
       }
       var fired=false;
       function once(){if(fired)return;fired=true;step();}
@@ -191,7 +208,7 @@ if not USE_BABEL_RUNTIME:
     preload_tags = f'''  <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v={BUILD_VERSION}"/>'''
+  <link rel="preload" as="script" href="/app.js?v={BUILD_VERSION}" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>'''
     sb_tag = ''
     babel_cdn = ''
 else:
@@ -781,7 +798,12 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
            moment app.js has arrived (cached on repeat visits, so no wait), and if app.js came in under 2.5 Mbit/s it
            starts as the light copy right away. The poster (still first frame) is unchanged. 12 s backstop. */
         var csAppIn=function(){{if(window.__CS_REACT_MOUNTED)return true;try{{if(!window.performance||!performance.getEntriesByType)return true;var es=performance.getEntriesByType("resource");for(var i=0;i<es.length;i++){{if(/\/app\.js/.test(es[i].name)&&es[i].responseEnd>0)return true;}}}}catch(e){{return true;}}return false;}};
-        var csGoWait=false,csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoNow();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<2500&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else csGoNow();}},100);}};
+        /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
+           blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
+           page is drawn. The 100 ms check is only the backup. */
+        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<2500&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else csGoNow();var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
+        window.__csBannerGo=csLate;
+        var csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoNow();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(!csGoWait||v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();}},100);}};
         var csGoNow=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
