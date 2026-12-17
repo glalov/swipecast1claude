@@ -774,7 +774,15 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* 2026-12-10 (owner's MacBook Safari ?vdbg=1: clock running from 1.6s, picture frozen for seconds) = the same stale
            frame on Mac. EVERY browser now only downloads in the holder; the banner starts it once it is in place. */
         var csHeld=function(){{return v.parentNode&&v.parentNode.id==="cs-moon-hold";}};
-        var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
+        /* 2026-12-17 (owner: "make sure all videos on main page work too"): measured on a cold first visit, the banner file
+           (1.6 MB phone, 3.9 MB desktop) downloaded at the same time as app.js (1.5 MB) and halved its speed. The banner
+           cannot be seen before app.js has drawn the page (the curtain covers it), so it only slowed everything down:
+           5 Mbit/s phone, app.js 6.7 s instead of ~2.8 s and the curtain lifted at 10.4 s. Now the banner starts the
+           moment app.js has arrived (cached on repeat visits, so no wait), and if app.js came in under 2.5 Mbit/s it
+           starts as the light copy right away. The poster (still first frame) is unchanged. 12 s backstop. */
+        var csAppIn=function(){{if(window.__CS_REACT_MOUNTED)return true;try{{if(!window.performance||!performance.getEntriesByType)return true;var es=performance.getEntriesByType("resource");for(var i=0;i<es.length;i++){{if(/\/app\.js/.test(es[i].name)&&es[i].responseEnd>0)return true;}}}}catch(e){{return true;}}return false;}};
+        var csGoWait=false,csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoNow();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<2500&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else csGoNow();}},100);}};
+        var csGoNow=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
@@ -798,6 +806,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
           var slowPath=function(){{if(settled)return;settled=true;vt("slow path");csDeckPre();var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};var fired=false,once=function(){{if(fired)return;fired=true;after();}};if(document.readyState==="complete")once();else{{window.addEventListener("load",once);setTimeout(once,4500);}}}};
           var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
             if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
+            if(!cached&&kp>0&&kp<2500)csDeckPre(); /* under 2.5 Mbit/s the deck uses the small photos (csSlowNet), even when the banner may play */
             vt("poster "+(cached?"cached":Math.round(kp)+"k")+" dt="+dt);
             if(cached||kp>=1500){{settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}}else slowPath();}};
           if(csConnSlow)slowPath();
