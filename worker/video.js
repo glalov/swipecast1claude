@@ -61,13 +61,63 @@ export async function serveVideo(request, env, ctx, ns) {
     ctx.waitUntil(cache.put(keyUrl, whole.clone()).catch(() => {}));
     return asHead(whole);
   }
-  // Store the whole file first, then let the cache cut the asked-for bytes.
+
+  // First request for a file in this data centre since a deploy (owner 2026-12-17: the sign-up clip sat
+  // still a second or two before playing). Browsers open a video with "bytes=0-" (Chrome) or "bytes=0-1"
+  // (Safari). Those are answered at once from a second read of the static file, while the whole file
+  // goes into the edge cache alongside; before, the visitor waited for the whole file to be cached first.
+  const size = Number(full.headers.get("content-length"));
+  const r0 = size > 0 ? parseRange(range, size) : null;
+  if (r0 && r0 !== "bad" && r0.start === 0 && (r0.end === size - 1 || r0.end < FIRST_PART_MAX)) {
+    ctx.waitUntil(cache.put(keyUrl, whole).catch(() => {}));
+    const again = await env.ASSETS.fetch(new Request(url.origin + url.pathname, { method: "GET" }));
+    if (again.status === 200 && again.body) {
+      const part = new Headers(headers);
+      part.set("Content-Range", `bytes 0-${r0.end}/${size}`);
+      part.set("Content-Length", String(r0.end + 1));
+      if (request.method === "HEAD") {
+        await again.body.cancel();
+        return new Response(null, { status: 206, headers: part });
+      }
+      if (r0.end === size - 1) return new Response(again.body, { status: 206, headers: part });
+      const bytes = await readFirst(again.body, r0.end + 1);
+      part.set("Content-Range", `bytes 0-${bytes.byteLength - 1}/${size}`);
+      part.set("Content-Length", String(bytes.byteLength));
+      return new Response(bytes, { status: 206, headers: part });
+    }
+    if (again.body) await again.body.cancel();
+    // Second read failed: cut the bytes by hand from a fresh read (rare).
+    return manualCut(await env.ASSETS.fetch(new Request(url.origin + url.pathname, { method: "GET" })), range, headers, asHead);
+  }
+
+  // Any other range: store the whole file first, then let the cache cut the asked-for bytes.
   const copy = whole.clone();
   try { await cache.put(keyUrl, whole); } catch (_) { /* fall through to the manual cut */ }
   hit = await lookup();
   if (hit) { if (copy.body) await copy.body.cancel(); return fromCache(hit); }
+  return manualCut(copy, range, headers, asHead);
+}
 
-  const buf = await copy.arrayBuffer();
+// The first range answered straight from the file is capped, so a large "bytes=0-N" still uses the cache.
+const FIRST_PART_MAX = 2 * 1024 * 1024;
+
+async function readFirst(stream, n) {
+  const reader = stream.getReader();
+  const out = new Uint8Array(n);
+  let got = 0;
+  while (got < n) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const take = Math.min(value.byteLength, n - got);
+    out.set(value.subarray(0, take), got);
+    got += take;
+  }
+  reader.cancel().catch(() => {});
+  return got === n ? out : out.subarray(0, got);
+}
+
+async function manualCut(resp, range, headers, asHead) {
+  const buf = await resp.arrayBuffer();
   const r = parseRange(range, buf.byteLength);
   if (r === "bad") return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${buf.byteLength}` } });
   if (!r) return asHead(new Response(buf, { status: 200, headers }));
