@@ -63951,6 +63951,7 @@ async function fetchAllRows(build,{page=1000,max=100000,key="id"}={}){
 function AdminHeadshotCatalog({session,myProfile}){
   const [profiles,setProfiles]=useState([]);
   const [appCounts,setAppCounts]=useState(null); // null = counts unavailable → show "—", never a false 0
+  const [appSum,setAppSum]=useState(null); // {talent_id:{n,sel,hold,last}} from admin_talent_application_summary(); null = keep plain order
   const [srcMap,setSrcMap]=useState({}); // user_id → {s:source,h:referrer host,at} from signup_sources (tracked since 2026-11-25)
   const [q,setQ]=useState("");
   const [tab,setTab]=useState("all"); // "all" | "premium" — Premium shows only paying members
@@ -63981,6 +63982,8 @@ function AdminHeadshotCatalog({session,myProfile}){
       const {data:counts,error:cErr}=await window.sb.rpc("admin_talent_application_counts");
       setAppCounts(cErr?null:(counts||{}));
     }catch(_){setAppCounts(null);}
+    // Who applied but was never shortlisted ("selected"), and when they last applied (owner 12-17).
+    try{const {data:sum,error:sumErr}=await window.sb.rpc("admin_talent_application_summary");setAppSum(sumErr?null:(sum||{}));}catch(_){setAppSum(null);}
     // How each actor found CastSlate (owner 12-11). Admin-only RPC; failure just hides the tags.
     try{const {data:sm,error:sErr}=await window.sb.rpc("admin_signup_sources");if(!sErr&&sm)setSrcMap(sm);}catch(_){}
     setLoading(false);
@@ -64023,6 +64026,12 @@ function AdminHeadshotCatalog({session,myProfile}){
     const needle=q.toLowerCase();
     return [u.display_name,u.email,u.location].some(x=>x&&x.toLowerCase().includes(needle));
   });
+  // Owner 12-17: actors who have applied but have no shortlisted ("selected") application
+  // go first, newest application on top, so they get a look. Hold and pass count as not
+  // shortlisted. Everyone else keeps the original newest-joined order below.
+  const waitingOf=(u)=>{const s=appSum&&appSum[u.id];return s&&s.n>0&&!(s.sel>0)?s:null;};
+  const waiting=appSum?filtered.filter(u=>waitingOf(u)).sort((a,b)=>new Date(waitingOf(b).last)-new Date(waitingOf(a).last)):[];
+  const rest=appSum?filtered.filter(u=>!waitingOf(u)):filtered;
   if(viewing)return <AdminTalentCatalogDetail u={viewing} src={srcMap[viewing.id]} session={session} myProfile={myProfile} onBack={()=>setViewing(null)}/>;
   const srcCount=(k)=>profiles.filter(u=>srcMap[u.id]?.s===k).length;
   const wkAgo=Date.now()-7*864e5;
@@ -64053,9 +64062,21 @@ function AdminHeadshotCatalog({session,myProfile}){
     <input className="input" placeholder="Search by name, email, location…" value={q} onChange={e=>setQ(e.target.value)} style={{width:"100%",marginBottom:16}}/>
     {loading?<CastSlateLoader size="inline" text="Loading catalog…"/>:
       filtered.length===0?<div className="card" style={{padding:40,textAlign:"center",color:"var(--t3)"}}>No actors with headshots match.</div>:
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))",gap:16}}>
-        {filtered.map(u=><CatalogCard key={u.id} u={u} src={srcMap[u.id]} appCount={appCounts?(appCounts[u.id]||0):null} onOpen={()=>{try{scrollYRef.current=(document.scrollingElement||document.documentElement).scrollTop||window.pageYOffset||0;}catch(_){scrollYRef.current=window.pageYOffset||0;}setViewing(u);}}/>)}
-      </div>
+      (()=>{
+        const card=(u)=><CatalogCard key={u.id} u={u} src={srcMap[u.id]} appCount={appCounts?(appCounts[u.id]||0):null} lastApplied={waitingOf(u)?.last} onOpen={()=>{try{scrollYRef.current=(document.scrollingElement||document.documentElement).scrollTop||window.pageYOffset||0;}catch(_){scrollYRef.current=window.pageYOffset||0;}setViewing(u);}}/>;
+        const grid=(list)=><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(190px,1fr))",gap:16}}>{list.map(card)}</div>;
+        const head=(label,count,note)=><div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap",margin:"4px 0 12px"}}>
+          <h2 style={{fontWeight:800,fontSize:17,margin:0}}>{label}</h2>
+          <span style={{fontSize:11,fontWeight:800,padding:"1px 8px",borderRadius:999,background:"var(--s3)",color:"var(--t2)"}}>{count}</span>
+          {note&&<span style={{fontSize:12,color:"var(--t3)"}}>{note}</span>}
+        </div>;
+        if(!waiting.length)return grid(rest);
+        return <>
+          {head("Applied, not shortlisted yet",waiting.length,"Newest application first")}
+          {grid(waiting)}
+          {rest.length>0&&<div style={{marginTop:28}}>{head("Everyone else",rest.length,"Newest joined first")}{grid(rest)}</div>}
+        </>;
+      })()
     }
   </>);
 }
@@ -64064,7 +64085,7 @@ const CS_SRC={google_search:{label:"Google Search",bg:"#1A73E8",strong:true},cra
   email:{label:"Email",bg:"rgba(0,0,0,0.62)"},direct:{label:"Direct",bg:"rgba(0,0,0,0.62)"},other_search:{label:"Other search",bg:"rgba(0,0,0,0.62)"},
   ai_chat:{label:"AI chat",bg:"rgba(0,0,0,0.62)"},social:{label:"Social",bg:"rgba(0,0,0,0.62)"},other:{label:"Other site",bg:"rgba(0,0,0,0.62)"}};
 const csSrcInfo=(src)=>src&&src.s?(CS_SRC[src.s]||{label:src.s,bg:"rgba(0,0,0,0.62)"}):null;
-function CatalogCard({u,src,appCount,onOpen}){
+function CatalogCard({u,src,appCount,lastApplied,onOpen}){
   const dim=u.banned?0.4:u.suspended?0.65:1;
   const si=csSrcInfo(src); /* corner source tag removed 2026-12-12 (owner): source shows only in the "via" line */
   return(<div onClick={onOpen} style={{cursor:"pointer",borderRadius:14,overflow:"hidden",border:"1px solid var(--bdr)",background:"var(--s1)",opacity:dim,display:"flex",flexDirection:"column",transition:"transform .15s,box-shadow .15s"}}
@@ -64085,6 +64106,7 @@ function CatalogCard({u,src,appCount,onOpen}){
       <div style={{fontWeight:700,fontSize:14,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{u.display_name||u.email||"Unknown"}</div>
       <div style={{fontSize:12,color:"var(--t3)",marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{[u.location,u.union_status].filter(Boolean).join(" · ")||"—"}</div>
       <div style={{fontSize:11,color:"var(--t3)",marginTop:4}}>Joined {u.created_at?new Date(u.created_at).toLocaleDateString():"—"}{si?<> · via <b style={{color:si.strong?si.bg:"var(--t2)"}}>{si.label}</b></>:null}</div>
+      {lastApplied&&<div style={{fontSize:11,color:"var(--acc)",fontWeight:700,marginTop:3}}>Last applied {new Date(lastApplied).toLocaleDateString()}</div>}
     </div>
   </div>);
 }
