@@ -20,6 +20,9 @@
   "routes": [
     { "pattern": "cf-test.castslate.com", "custom_domain": true },
     { "pattern": "www.castslate.com/*", "zone_name": "castslate.com" }
+    // Member domains (Cloudflare for SaaS). Add this line only after the one-time setup in
+    // worker/README.txt ("Member domains"), including the media.castslate.com exclusion route:
+    // , { "pattern": "*/*", "zone_name": "castslate.com" }
   ],
 
   // The page functions in api/ read their HTML shells with fs.readFileSync; worker/fs-shim.js
@@ -36,6 +39,9 @@
     "not_found_handling": "single-page-application",
     // Only these reach worker/index.js; everything else is a static file (free, not counted).
     "run_worker_first": [
+      // "/" for member domains' link previews. On castslate.com it hands straight back to the static
+      // homepage, at the cost of one Worker request per homepage visit.
+      "/",
       "/api/*",
       "/casting/*",
       "/casting-calls/*",

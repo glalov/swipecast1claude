@@ -22045,19 +22045,31 @@ function MakePageYoursCard({profile,onNavigate}){
 // ─── My Profile → "Your own domain" (Premium, 2026-11-29). Compact card; the setup help
 // opens in a step-by-step window ("Show me how"), owner's pick from setup-guide-v2 demo.
 // Registrar wording checked against each company's help pages on 2026-11-29.
+// 2026-12-17, Cloudflare for SaaS: setting 2 is now a forward of the bare domain to www (the site has
+// no fixed IP address for an A record any more). Forwarding wording checked against GoDaddy's,
+// Namecheap's, Porkbun's and Cloudflare's help pages on 2026-12-17; Squarespace and "other" are generic.
+// fwd(d,u): where to go and what to fill in, for d (the bare domain) → u (https://www.d).
+const CD_FWD_GENERIC=(d,u)=>({path:["your domain","Forwarding (or Redirect)"],rows:[["Forward",d],["To",u],["Type","Permanent (301)"]],
+  tip:"Some sites call it URL redirect or domain forwarding. Forward only "+d+", not www."});
 const CD_REG={
   godaddy:{n:"GoDaddy",path:["Domain Portfolio","your domain","DNS"],add:"Add New Record",host:"Name",val:"Value",valA:"Value",apex:"@",
-    tip:"If a record named www (CNAME) or @ (A) is already there, edit it with the pencil icon instead of adding a second one."},
+    tip:"If a record named www is already there, edit it with the pencil icon instead of adding a second one.",
+    fwd:(d,u)=>({path:["DNS","Forwarding","Add Forwarding"],rows:[["Forward","the domain, not a subdomain"],["Destination URL",u],["Forwarding type","Permanent (301)"]],tip:"Pick https:// in front of the destination, then Save."})},
   namecheap:{n:"Namecheap",path:["Domain List","Manage","Advanced DNS"],add:"Add New Record",host:"Host",val:"Value",valA:"Value",apex:"@",save:"Save All Changes",
-    tip:"First delete any records already using @ or www, such as a URL Redirect Record or an old CNAME (trash icon)."},
+    tip:"First delete any old record already using www (trash icon).",
+    fwd:(d,u)=>({path:["Manage","Domain","Redirect Domain","Add Redirect"],rows:[["Source URL",d],["Destination URL",u]],tip:"Save with the green check mark. In Advanced DNS, delete any other record for @ (A, ALIAS or URL Redirect), otherwise they clash."})},
   squarespace:{n:"Squarespace",path:["Domains","your domain","DNS"],add:"Add record",host:"Name",val:"Data",valA:"Data",apex:"@",
-    tip:"If there are records already using @ or www (often under Squarespace Defaults), delete them first, otherwise they clash."},
+    tip:"If there are records already using www (often under Squarespace Defaults), delete them first, otherwise they clash.",
+    fwd:CD_FWD_GENERIC},
   cloudflare:{n:"Cloudflare",path:["your domain","DNS","Records"],add:"Add record",host:"Name",val:"Target",valA:"IPv4 address",apex:"@",
-    tip:"On both settings, set Proxy status to DNS only (grey cloud). The orange cloud stops it working."},
+    tip:"Set Proxy status to DNS only (grey cloud) on the www record. The orange cloud stops it working.",
+    fwd:(d,u)=>({path:["your domain","DNS","Records","Add record"],rows:[["Type","AAAA"],["Name","@"],["IPv6 address","100::"],["Proxy status","Proxied (orange cloud)"]],tip:"Then go to Rules › Redirect Rules, create a rule from the template \"Redirect from root to WWW\" and deploy it."})},
   porkbun:{n:"Porkbun",path:["Domain Management","Details","DNS Records"],add:"Add",host:"Host",val:"Answer",valA:"Answer",apex:"",
-    tip:"First delete Porkbun's default records that point to pixie.porkbun.com (trash icons)."},
+    tip:"First delete Porkbun's default records that point to pixie.porkbun.com (trash icons).",
+    fwd:(d,u)=>({path:["Domain Management","Details","URL Forwarding"],rows:[["Hostname",""],["Forward Traffic To",u]],tip:"Leave Hostname empty and Wildcard Forwarding unticked, then click Submit."})},
   other:{n:"Somewhere else",path:["your account","your domain","DNS settings"],add:"Add record",host:"Host or Name",val:"Value or Points to",valA:"Value or Points to",apex:"@",
-    tip:"If there's an old record for @ or www (often a \"parked\" page), delete or edit it first."},
+    tip:"If there's an old record for www (often a \"parked\" page), delete or edit it first.",
+    fwd:CD_FWD_GENERIC},
 };
 function CdGuide({row,onClose,onCheck,onStuck}){
   const [reg,setReg]=useState(()=>{try{return localStorage.getItem("cs_cd_reg")||null;}catch(_){return null;}});
@@ -22066,8 +22078,10 @@ function CdGuide({row,onClose,onCheck,onStuck}){
   useEffect(()=>{const k=e=>{if(e.key==="Escape")onClose();};document.addEventListener("keydown",k);const o=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",k);document.body.style.overflow=o;};},[]);
   const r=reg&&CD_REG[reg];
   const dns=Array.isArray(row.dns)?row.dns:[];
-  const cn=dns.find(x=>x.type==="CNAME"&&x.name==="www")||{value:"cname.vercel-dns.com"};
-  const a=dns.find(x=>x.type==="A"&&x.name==="@")||{value:"76.76.21.21"};
+  const cn=dns.find(x=>x.type==="CNAME"&&x.name==="www")||{value:"customers.castslate.com"};
+  const a=dns.find(x=>x.type==="A"&&x.name==="@"); // rows saved before 2026-12-17 only
+  const fw=a?null:(dns.find(x=>x.type==="FORWARD")||{value:"https://www."+row.domain});
+  const fs=r&&fw?r.fwd(row.domain,fw.value):null;
   const txt=dns.filter(x=>x.type==="TXT");
   const N=5+(txt.length?1:0); // pick, open settings, setting 1, setting 2, (TXT), done
   const total=2+txt.length; // must match the card's "X of N settings found"
@@ -22085,6 +22099,10 @@ function CdGuide({row,onClose,onCheck,onStuck}){
   else if(step===2)body=(<><h2>Add setting 1 of {total}</h2><p>Click <b>{r.add}</b>, fill it in exactly like this, then click <b>{save}</b>.</p>
     <div className="cdg-rec">{F("Type","CNAME")}{F(r.host,"www",{mono:true})}{F(r.val,cn.value,{mono:true,copy:cn.value})}</div>
     <div className="cdg-tip">Type only <b>www</b> in {r.host}, not your full domain.{reg==="cloudflare"?" Proxy status: DNS only (grey cloud).":""}</div></>);
+  else if(step===3&&fs)body=(<><h2>Add setting 2 of {total}</h2><p>This sends <b>{row.domain}</b> (without www) to your page. In {reg==="other"?"your account where you bought it":r.n}, go to:</p>
+    <div className="cdg-path">{fs.path.map((x,i)=><React.Fragment key={i}>{i>0&&<i>›</i>}<span>{x}</span></React.Fragment>)}</div>
+    <div className="cdg-rec">{fs.rows.map(([k,v])=><React.Fragment key={k}>{F(k,v?v:<span className="cdg-empty">leave it empty</span>,{mono:!!v&&/[.:@]/.test(v),copy:v&&/^https:\/\//.test(v)?v:null})}</React.Fragment>)}</div>
+    <div className="cdg-tip">{fs.tip}</div></>);
   else if(step===3)body=(<><h2>Add setting 2 of {total}</h2><p>Click <b>{r.add}</b> again, then <b>{save}</b>.</p>
     <div className="cdg-rec">{F("Type","A")}{F(r.host,r.apex?r.apex:<span className="cdg-empty">leave it empty</span>,{mono:!!r.apex})}{F(r.valA,a.value,{mono:true,copy:a.value})}</div>
     {reg==="cloudflare"&&<div className="cdg-tip">Proxy status: <b>DNS only</b> (grey cloud).</div>}</>);
