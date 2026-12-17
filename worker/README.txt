@@ -80,6 +80,21 @@ Undo: the same two records back to "DNS only" (grey cloud). Vercel keeps serving
 - Member custom domains (middleware.js): none exist today (profile_domains is empty); on Cloudflare
   they would need "Cloudflare for SaaS". Not built.
 
+Leaving Vercel (checked 2026-12-17)
+-----------------------------------
+Vercel serves no visitors now: both names resolve to Cloudflare, Vercel shows them as "misconfigured"
+and logged no function runs in the 24 h before this check. What still touches Vercel:
+- Member own domains (supabase/functions/custom-domain): adds a member's domain to the Vercel project
+  and has them point it at Vercel. No member uses it (profile_domains is empty), but it is offered in
+  the app and only works while Vercel is live. Before cancelling: hide it, or rebuild it on
+  Cloudflare for SaaS (custom hostnames on the castslate.com zone).
+- Every push to main still builds on Vercel too (harmless, it is the spare).
+- The undo above (DNS back to "DNS only") only works while both domains stay on Vercel.
+- Root deploy.sh / rollback.sh messages still say "Vercel will redeploy"; a push now deploys both.
+To leave for good, in this order: hide or move member domains; Vercel > swipecast1claude > Settings >
+Git > Disconnect; remove www.castslate.com and castslate.com from the Vercel project; cancel Pro.
+After that the undo is gone, so update the UNDO text in tools/site-check/check.py.
+
 Known small differences from Vercel
 -----------------------------------
 - /pricing.html, /index.html and /acting-school redirect once to /pricing, / and /acting-school/
