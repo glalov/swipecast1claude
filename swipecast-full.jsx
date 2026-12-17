@@ -3119,7 +3119,10 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx .agd-step p{max-width:720px;}
 .agdx .agd-table{border-color:#D9D0BE;}
 .agdx .agd-table::before{border-color:#E4DCCB;}
-.cdxx-stage{aspect-ratio:7/5;display:flex;align-items:flex-end;margin:0 0 16px;}
+.cdxx-stage{aspect-ratio:7/5;display:flex;align-items:flex-end;margin:0 0 16px;width:100%;min-width:0;min-height:0;}
+/* 2026-12-17 (owner's iPhone screenshot): min-height:0 above. In Safari the 7 x 5 sample is 2px taller than this 7/5 box,
+   so the box grew to fit it, Safari then widened the box to keep 7/5, the sample re-measured wider, and the loop ran until
+   the card was drawn at full 520px and ran off the phone screen. The sample now also measures the card's column (below). */
 .cdxx-stage .cdx-sample{margin:0;}
 /* Casting Directory page (2026-12-06 rework): builds on .agdx; .cdxx = this page only. */
 .cdxx #cdx-inside{padding-bottom:0;}
@@ -26297,10 +26300,17 @@ function CdxCardSample({s,bg='#ffffff'}){
   const [w,setW]=useState(0);
   useLayoutEffect(()=>{
     const el=ref.current;if(!el)return;
-    const set=()=>setW(el.clientWidth);
+    // Width comes from the card's own column (set by the page grid, never by this sample), so the sample's height can't
+    // feed back into its width. 2026-12-17: in iPhone Safari it did, and the 7 x 5 sample grew to 520px wide.
+    const col=el.closest(".cdx-sizecard");
+    const set=()=>{
+      let cw=el.clientWidth;
+      if(col){const cs=getComputedStyle(col);const iw=col.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(iw>0)cw=Math.min(cw||iw,iw);}
+      setW(Math.floor(cw));
+    };
     set();
     if(typeof ResizeObserver==="undefined")return;
-    const ro=new ResizeObserver(set);ro.observe(el);return()=>ro.disconnect();
+    const ro=new ResizeObserver(set);ro.observe(el);if(col)ro.observe(col);return()=>ro.disconnect();
   },[]);
   const k=w?Math.min(1,w/base):0;
   const qr=agdQr(s.slug);
