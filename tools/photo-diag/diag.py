@@ -17,7 +17,7 @@ INIT = r"""
   const seen = new WeakSet();
   setInterval(() => {
     for (const im of document.images) {
-      const s = im.currentSrc || im.getAttribute('src') || '';
+      const s = im.currentSrc || im.src || '';
       if (!s || /\.svg|^data:/.test(s)) continue;
       if (!seen.has(im)) { seen.add(im); io.observe(im); }
       let p = rec.get(im);
@@ -82,12 +82,16 @@ async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat, cpu=1):
     await b.close()
 
 async def main():
+    base_runs = sys.argv[1:] or [BASE]
     android = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
     win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     async with async_playwright() as p:
+        global BASE
         for i in range(2):
-            await run(p, f"android phone 2.2 Mbit cpu4 #{i+1}", 411, 730, 2.625, True, android, 2.2, 150, 4)
-        await run(p, "android phone 5 Mbit cpu4", 411, 730, 2.625, True, android, 5, 120, 4)
-        await run(p, "windows desktop 2 Mbit", 1920, 959, 1, False, win, 2, 80)
+            for BASE in base_runs:
+                await run(p, f"{BASE} android phone 2.2 Mbit cpu4 #{i+1}", 411, 730, 2.625, True, android, 2.2, 150, 4)
+        for BASE in base_runs:
+            await run(p, f"{BASE} android phone 5 Mbit cpu4", 411, 730, 2.625, True, android, 5, 120, 4)
+            await run(p, f"{BASE} windows desktop 2 Mbit", 1920, 959, 1, False, win, 2, 80)
 
 asyncio.run(main())
