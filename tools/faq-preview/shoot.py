@@ -7,6 +7,9 @@ PAGES = [("agency", "/agency-directory"), ("casting", "/casting-directory"), ("s
 SIZES = [("desktop", 1440, 900, 1), ("phone", 390, 844, 3)]
 def settle_fixed(pg):
     pg.evaluate("""()=>{for(const el of document.querySelectorAll('body *')){const p=getComputedStyle(el).position;if(p==='fixed'||p==='sticky')el.style.setProperty('visibility','hidden','important');}}""")
+def shot(pg, sec, path, w):
+    bb = pg.evaluate("e=>{const r=e.getBoundingClientRect();return {y:r.top+window.scrollY,h:r.height}}", sec.element_handle())
+    pg.screenshot(path=path, full_page=True, animations="disabled", clip={"x":0,"y":max(0,bb["y"]-60),"width":w,"height":bb["h"]+120})
 def settle(pg):
     pg.wait_for_timeout(6000)
     pg.evaluate("""()=>{for(const el of document.querySelectorAll('body *')){const p=getComputedStyle(el).position;if(p==='fixed'||p==='sticky')el.style.setProperty('visibility','hidden','important');}}""")
@@ -18,11 +21,11 @@ with sync_playwright() as p:
             pg = ctx.new_page(); pg.goto(BASE + path, wait_until="networkidle", timeout=90000); settle(pg)
             sec = pg.locator(".agdx-qa").first
             sec.scroll_into_view_if_needed(); pg.wait_for_timeout(1200); settle_fixed(pg)
-            sec.screenshot(animations='disabled', path=f"{OUT}/{name}-{size}.png")
+            shot(pg, sec, f"{OUT}/{name}-{size}.png", w)
             pg.locator(".agdx-qa details>summary").first.click(); pg.wait_for_timeout(1400); settle_fixed(pg)
-            sec.screenshot(animations='disabled', path=f"{OUT}/{name}-{size}-open.png")
+            shot(pg, sec, f"{OUT}/{name}-{size}-open.png", w)
             pg.close()
         pg = ctx.new_page(); pg.goto(BASE + "/", wait_until="networkidle", timeout=90000); settle(pg)
         sec = pg.locator("section.hfaq-rv").first; sec.scroll_into_view_if_needed(); pg.wait_for_timeout(2500); settle_fixed(pg)
-        sec.screenshot(animations='disabled', path=f"{OUT}/home-{size}.png"); pg.close(); ctx.close()
+        shot(pg, sec, f"{OUT}/home-{size}.png", w); pg.close(); ctx.close()
     b.close()
