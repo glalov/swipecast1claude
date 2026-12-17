@@ -795,16 +795,18 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
            (1.6 MB phone, 3.9 MB desktop) downloaded at the same time as app.js (1.5 MB) and halved its speed. The banner
            cannot be seen before app.js has drawn the page (the curtain covers it), so it only slowed everything down:
            5 Mbit/s phone, app.js 6.7 s instead of ~2.8 s and the curtain lifted at 10.4 s. Now the banner starts the
-           moment app.js has arrived (cached on repeat visits, so no wait), and if app.js came in under 2.5 Mbit/s it
-           starts as the light copy right away. The poster (still first frame) is unchanged. 12 s backstop. */
+           moment app.js has arrived (cached on repeat visits, so no wait). Its size follows app.js's own speed, the same
+           rule the app uses for every clip (CS_VID_LITE_KBPS): under 5 Mbit/s the light copy, under 12 Mbit/s the 3 MB
+           desktop file instead of the 3.9 MB XL one (on a 9 Mbit/s laptop the XL file, starting this late, stuttered
+           once the reel clips began). The poster (still first frame) is unchanged. 12 s backstop. */
         var csAppIn=function(){{if(window.__CS_REACT_MOUNTED)return true;try{{if(!window.performance||!performance.getEntriesByType)return true;var es=performance.getEntriesByType("resource");for(var i=0;i<es.length;i++){{if(/\/app\.js/.test(es[i].name)&&es[i].responseEnd>0)return true;}}}}catch(e){{return true;}}return false;}};
         /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
            blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
            page is drawn. The 100 ms check is only the backup. */
-        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<2500&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else csGoNow();var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
+        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u="/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
         window.__csBannerGo=csLate;
         var csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoNow();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(!csGoWait||v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();}},100);}};
-        var csGoNow=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
+        var csGoNow=function(u){{if(v.getAttribute("src"))return;v.src=u||pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
