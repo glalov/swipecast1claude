@@ -1,0 +1,29 @@
+# Temporary (2026-12-17): cold-load check of the card samples on the live site at phone widths. Branch-only, never merged.
+name: Promo card live check
+on:
+  push:
+    branches: [promo-live-check]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --quiet playwright==1.60.0
+          python -m playwright install webkit
+          python -m playwright install chrome || echo "Chrome already on the runner"
+      - run: |
+          curl -s https://www.castslate.com/casting-directory | grep -o 'app.js?v=[0-9-]*' | head -1 > stamp.txt; cat stamp.txt
+          mkdir -p shots && cp stamp.txt shots/ && (python tools/promo-card-check/check.py shots | tee shots/summary.txt) || true
+      - if: always()
+        run: |
+          mkdir -p shots && cd shots
+          git init -q -b promo-card-shots && git add .
+          git -c user.name=promo-check -c user.email=promo-check@users.noreply.github.com commit -qm "Live shots ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" promo-card-shots
