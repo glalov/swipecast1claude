@@ -14,7 +14,7 @@
 //   link   — the last failed charge went through Link AND Stripe blocked it
 //            (network "highest risk"), so the email adds a "type your card in
 //            directly" tip. Link payments that failed for low funds get no tip.
-//   paused — the member is already downgraded (30-day grace is over), so the
+//   paused — the member is already downgraded (7-day grace is over), so the
 //            copy says Premium is paused and comes back once a card works.
 //
 // The button links to ?action=go&t=<token>, which redirects to the Stripe
@@ -48,7 +48,7 @@ const FN_BASE              = `${SUPABASE_URL}/functions/v1/card-update`;
 const DAY = 86400000;
 const STAGE2_AFTER = 7 * DAY;
 const STAGE3_AFTER = 21 * DAY;
-const GRACE = 30 * DAY; // enforce_past_due_downgrades()
+const GRACE = 7 * DAY; // enforce_past_due_downgrades() — 7 days since 2026-12-17 (was 30)
 
 const cors = {
   "Access-Control-Allow-Origin": "*",

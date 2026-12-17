@@ -7,6 +7,14 @@
 //
 // The portal config must stay SAVED in the Stripe Dashboard; if it is ever
 // reset, sessions.create() fails with "No configuration provided".
+//
+// intent "pay" (2026-12-17): used by the past-due banner. When the member's
+// subscription has an OPEN invoice, return Stripe's hosted page for that
+// invoice instead of the portal, so the member can pay it with a new card in
+// one step (the same page the card-update emails send people to). Paying it
+// fires invoice.payment_succeeded, and stripe-webhook restores Premium. With
+// no open invoice it falls back to the portal. Reads only; nothing in Stripe
+// is changed by this call.
 import Stripe from "npm:stripe@14";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -44,7 +52,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("email, stripe_customer_id")
+      .select("email, stripe_customer_id, stripe_subscription_id")
       .eq("id", user.id)
       .single();
 
@@ -81,8 +89,20 @@ Deno.serve(async (req: Request) => {
       return json({ error: "No Stripe billing is attached to this account, so there is nothing to manage here." }, 404);
     }
 
-    let body: { return_path?: string } = {};
+    let body: { return_path?: string; intent?: string } = {};
     try { body = await req.json(); } catch (_) { /* body is optional */ }
+
+    if (body.intent === "pay" && profile?.stripe_subscription_id) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(profile.stripe_subscription_id, { expand: ["latest_invoice"] });
+        const inv = sub.latest_invoice as Stripe.Invoice | null;
+        if (sub.customer === customerId && inv && typeof inv === "object" && inv.status === "open" && inv.hosted_invoice_url) {
+          return json({ url: inv.hosted_invoice_url, kind: "invoice" });
+        }
+      } catch (e) {
+        console.warn("[stripe-portal] pay lookup failed, falling back to portal:", (e as any)?.message ?? e);
+      }
+    }
 
     // Only allow same-site return paths — never a caller-supplied host.
     const origin = "https://www.castslate.com";
