@@ -167,11 +167,28 @@ if not USE_BABEL_RUNTIME:
           step();
           return;
         }
+        if(it.indexOf("/app.js")>-1&&!appWaited){appWaited=true;waitApp(function(){try{if(window.__csBannerGo)window.__csBannerGo();}catch(e){}setTimeout(function(){add(it);},0);});return;}
+        add(it);
+      }
+      function add(it){
         var sc=document.createElement('script');
         sc.src=it;
         sc.onload=step;
         sc.onerror=step;   /* keep booting; init + app have their own guards */
         document.body.appendChild(sc);
+      }
+      /* 2026-12-17: app.js is added only once its preload has finished downloading (it downloads from t=0 either way, so
+         nothing waits longer). In that gap the homepage banner gets its turn to start downloading (window.__csBannerGo),
+         instead of sharing the line with app.js for the whole download. 20 s cap, as a floor only (the load event always
+         comes, success or error). Browsers without preload: added straight away. */
+      var appWaited=false;
+      function waitApp(cb){
+        var done=false,f=function(){if(done)return;done=true;cb();};
+        var ln=null;try{ln=document.querySelector('link[rel="preload"][href*="/app.js"]');}catch(e){}
+        var ok=false;try{ok=!!(ln&&ln.relList&&ln.relList.supports&&ln.relList.supports('preload'));}catch(e){}
+        if(!ok||window.__csAppPre){f();return;}
+        ln.addEventListener('load',f);ln.addEventListener('error',f);
+        setTimeout(f,20000);
       }
       var fired=false;
       function once(){if(fired)return;fired=true;step();}
@@ -191,7 +208,7 @@ if not USE_BABEL_RUNTIME:
     preload_tags = f'''  <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v={BUILD_VERSION}"/>'''
+  <link rel="preload" as="script" href="/app.js?v={BUILD_VERSION}" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>'''
     sb_tag = ''
     babel_cdn = ''
 else:
@@ -774,11 +791,31 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* 2026-12-10 (owner's MacBook Safari ?vdbg=1: clock running from 1.6s, picture frozen for seconds) = the same stale
            frame on Mac. EVERY browser now only downloads in the holder; the banner starts it once it is in place. */
         var csHeld=function(){{return v.parentNode&&v.parentNode.id==="cs-moon-hold";}};
-        var csGo=function(){{if(v.getAttribute("src"))return;v.src=pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
+        /* 2026-12-17 (owner: "make sure all videos on main page work too"): measured on a cold first visit, the banner file
+           (1.6 MB phone, 3.9 MB desktop) downloaded at the same time as app.js (1.5 MB) and halved its speed. The banner
+           cannot be seen before app.js has drawn the page (the curtain covers it), so it only slowed everything down:
+           5 Mbit/s phone, app.js 6.7 s instead of ~2.8 s and the curtain lifted at 10.4 s. Now the banner starts the
+           moment app.js has arrived (cached on repeat visits, so no wait). Its size follows app.js's own speed, the same
+           rule the app uses for every clip (CS_VID_LITE_KBPS): under 5 Mbit/s the light copy, under 12 Mbit/s the 3 MB
+           desktop file instead of the 3.9 MB XL one (on a 9 Mbit/s laptop the XL file, starting this late, stuttered
+           once the reel clips began). The poster (still first frame) is unchanged. 12 s backstop. */
+        var csAppIn=function(){{if(window.__CS_REACT_MOUNTED)return true;try{{if(!window.performance||!performance.getEntriesByType)return true;var es=performance.getEntriesByType("resource");for(var i=0;i<es.length;i++){{if(/\/app\.js/.test(es[i].name)&&es[i].responseEnd>0)return true;}}}}catch(e){{return true;}}return false;}};
+        /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
+           blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
+           page is drawn. The 100 ms check is only the backup. */
+        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u="/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
+        window.__csBannerGo=csLate;
+        var csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoNow();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(!csGoWait||v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();}},100);}};
+        var csGoNow=function(u){{if(v.getAttribute("src"))return;v.src=u||pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
         window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4/.test(pick());var L=ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        /* 2026-12-17 (owner: "Fix the photos too"): on a slow line the front deck photo only started once app.js had arrived
+           and drawn the page, then took another 2-4 s on 2 Mbit/s (an empty card). Start its small copy (70 KB) now, next to
+           app.js; the deck shows this same file on its first card (LANDING_SWIPE_DEMO, swipecast-full.jsx). If the deck's
+           first card ever changes, the app simply ignores this file. */
+        var csDeckPre=function(){{if(window.__csDeckFront)return;var u="/assets/landing/slow/otis-langford.jpg";window.__csDeckFront=u;try{{var im=new Image();im.decoding="async";im.src=u;window.__csDeckImg=im;}}catch(e){{}}vt("deck photo "+u);}};
         var csDecide=function(){{
           var k=csKbps(null),slow=csConnSlow||(k>0&&k<1000); /* tiny HTML reads low on ANY line; only a very low reading counts */
           window.__csSlowNet=slow;vt("decide html="+Math.round(k)+"k conn="+(csC?(csC.effectiveType||"?")+"/"+(csC.downlink||"?"):"none")+" slow="+slow);
@@ -790,9 +827,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
              >=1.5 Mbit/s (or from cache), the line is fine -> undo slow mode and start the banner now. Truly slow lines
              (connection API says so, or the poster is slow too) keep the old path. */
           var settled=false;
-          var slowPath=function(){{if(settled)return;settled=true;vt("slow path");var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};var fired=false,once=function(){{if(fired)return;fired=true;after();}};if(document.readyState==="complete")once();else{{window.addEventListener("load",once);setTimeout(once,4500);}}}};
+          var slowPath=function(){{if(settled)return;settled=true;vt("slow path");csDeckPre();var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};var fired=false,once=function(){{if(fired)return;fired=true;after();}};if(document.readyState==="complete")once();else{{window.addEventListener("load",once);setTimeout(once,4500);}}}};
           var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
             if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
+            if(!cached&&kp>0&&kp<2500)csDeckPre(); /* under 2.5 Mbit/s the deck uses the small photos (csSlowNet), even when the banner may play */
             vt("poster "+(cached?"cached":Math.round(kp)+"k")+" dt="+dt);
             if(cached||kp>=1500){{settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}}else slowPath();}};
           if(csConnSlow)slowPath();
