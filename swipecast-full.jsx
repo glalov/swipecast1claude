@@ -11812,7 +11812,7 @@ function navCardEdges(){try{const root=document.documentElement,nav=document.que
 // Footer "New casting calls, by email" box → newsletter-subscribe edge fn (double opt-in; confirmed
 // subscribers go to the front of the castings promo campaign). Hidden honeypot + time-on-page are
 // the bot traps; the function answers the same way whatever happened, so the list can't be probed.
-const CT_MAP_IMG="/assets/contact/contact-map-navy.svg"; // navy street map since 2026-12-15 (was contact-map-z16.jpg)
+const CT_MAP_IMG="/assets/contact/contact-map-navy-streets.svg"; // street names + pin on 353 W 48th block since 2026-12-16 (tools/contact-map-render.py); navy street map since 2026-12-15 (was contact-map-z16.jpg)
 function FooterSignup({onNavigate,variant="footer"}={}){
   const [email,setEmail]=useState("");
   const [hp,setHp]=useState("");
