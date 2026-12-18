@@ -1,28 +1,42 @@
-# Weekly backup (added 2026-12-12): copies CastSlate's whole Supabase database and every
-# Storage file into the owner's own Amazon S3 bucket (castslate-backups-876717166706,
-# us-east-2), so the business never depends on Supabase alone.
+# Weekly backup (added 2026-12-12; Cloudflare R2 copy added 2026-12-18): copies CastSlate's
+# whole Supabase database and every Storage file somewhere Supabase can't lose them.
+# Since 2026-12-18 Supabase is on the Free plan, which keeps NO restorable backups, so this is
+# the only way back from a bad mistake in the database.
 #
-#   database/castslate-YYYY-MM-DD.dump   full pg_dump (custom format), kept 90 days (S3 rule)
-#   files/<bucket>/...                   mirror of every Storage bucket, only new/changed copied
-#   files-removed/YYYY-MM-DD/<bucket>/   files deleted from Supabase that week, kept 60 days
-#   reports/latest.txt                   sizes + row counts from the restore test (private)
+# Database (full pg_dump, custom format, includes the auth and storage schemas):
+#   Cloudflare R2  castslate-db-backups/database/castslate-YYYY-MM-DD-HHMM.dump   newest 8 kept
+#                  castslate-db-backups/reports/...   restore-check details (private)
+#                  The bucket is private: no public domain, r2.dev access off.
+#   Amazon S3      castslate-backups-876717166706/database/castslate-YYYY-MM-DD.dump   kept 90 days
+# Files (mirror of every R2 folder, AWS only):
+#   files/<bucket>/...                   only new/changed copied
+#   files-removed/YYYY-MM-DD/<bucket>/   files deleted that week, kept 60 days
 #
-# Every run also RESTORES the dump into a throwaway Postgres 17 and checks real rows came
-# back, so a broken backup is caught the same day. A failure opens a GitHub issue.
+# Every run RESTORES the dump into a throwaway Postgres 17 and compares the row count of every
+# table in public, auth and storage with the live database (tools/db-backup/). Any table that
+# doesn't match fails the run, so a broken backup is caught the same day.
 #
-# PUBLIC REPO: logs are visible to anyone, so nothing here prints file names, counts or
-# secrets. Details go to reports/latest.txt in the private bucket.
+# WHEN IT RUNS: "Backup scheduler" (backup-scheduler.yml) starts this workflow whenever the last
+# good backup is over 6 days old. GitHub skips most timed runs on this repo, so a plain weekly
+# timer here was not reliable. By hand: Actions > "Weekly backup" > Run workflow.
+#
+# WHO NOTICES A FAILURE: a failed run opens (or comments on) a GitHub issue labelled "backup",
+# and the Supabase edge function backup-watch emails the owner every morning while the newest
+# run failed or no good backup is younger than 8 days (that also covers GitHub never starting it).
+#
+# RESTORING: see tools/db-backup/README.txt.
+#
+# PUBLIC REPO: logs are visible to anyone, so nothing here prints table names, row counts or
+# secrets. Details go to the private reports in R2 and S3.
 #
 # Secrets (repo Settings -> Secrets and variables -> Actions):
 #   BACKUP_DB_PASSWORD     password of the read-only Postgres login backup_reader
-#   R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY   Cloudflare R2 key (files live on R2 since 2026-12)
-#   SUPABASE_S3_KEY_ID / SUPABASE_S3_SECRET   no longer used here (files are on R2 since 2026-12)
+#   R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY   Cloudflare R2 key; must be allowed on BOTH buckets
+#                                             castslate-media and castslate-db-backups
 #   AWS_BACKUP_KEY_ID / AWS_BACKUP_SECRET     IAM user castslate-backup (this bucket only)
 name: Weekly backup (database + files)
 
 on:
-  schedule:
-    - cron: "23 7 * * 0" # Sundays 07:23 UTC
   workflow_dispatch:
 
 permissions:
@@ -36,16 +50,38 @@ concurrency:
 env:
   BUCKET: castslate-backups-876717166706
   AWS_DEFAULT_REGION: us-east-2
+  DB_BUCKET: castslate-db-backups
+  KEEP_ON_R2: "8"
   PGHOST: aws-1-us-east-1.pooler.supabase.com
   PGPORT: "5432"
   PGUSER: backup_reader.mvqhqbjjvgkftninjcby
   PGDATABASE: postgres
+  RCLONE_CONFIG_R2_TYPE: s3
+  RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+  RCLONE_CONFIG_R2_ENDPOINT: https://97d0d3766d32ac099d7f5c45d7c4fc6f.r2.cloudflarestorage.com
+  RCLONE_CONFIG_R2_REGION: auto
+  RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+  RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  RCLONE_CONFIG_AWS_TYPE: s3
+  RCLONE_CONFIG_AWS_PROVIDER: AWS
+  RCLONE_CONFIG_AWS_REGION: us-east-2
+  RCLONE_CONFIG_AWS_NO_CHECK_BUCKET: "true"
+  RCLONE_CONFIG_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
+  RCLONE_CONFIG_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/db-backup
+
+      - name: Install rclone
+        run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
+
       - name: Dump the database
         env:
           PGPASSWORD: ${{ secrets.BACKUP_DB_PASSWORD }}
@@ -53,102 +89,92 @@ jobs:
           set -euo pipefail
           mkdir -p out
           echo "DATE=$(date -u +%F)" >> "$GITHUB_ENV"
-          docker run --rm -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
-            -v "$PWD/out:/out" postgres:17 \
-            pg_dump --format=custom --compress=9 --no-password --file=/out/db.dump 2> out/dump.err \
+          echo "STAMP=$(date -u +%F-%H%M)" >> "$GITHUB_ENV"
+          pg() { docker run --rm -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
+                   -v "$PWD/out:/out" -v "$PWD/tools/db-backup:/tools:ro" postgres:17 "$@"; }
+          count() { pg psql -X -q -tA -v ON_ERROR_STOP=1 -f /tools/count-rows.sql -o "/out/$1" 2> out/count.err \
+            || { echo "Counting live rows failed:"; tail -3 out/count.err | sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g'; exit 1; }; }
+          count live-before.txt
+          pg pg_dump --format=custom --compress=9 --no-password --file=/out/db.dump 2> out/dump.err \
             || { echo "pg_dump failed:"; sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g' out/dump.err | tail -5; exit 1; }
+          count live-after.txt
           test -s out/db.dump
           echo "Database dump OK ($(du -h out/db.dump | cut -f1))"
 
-      - name: Restore test (throwaway Postgres)
+      - name: Restore test (throwaway Postgres, every table checked)
         run: |
           set -uo pipefail
-          docker run -d --name rt -e POSTGRES_PASSWORD=x -v "$PWD/out:/out" postgres:17 >/dev/null
+          docker run -d --name rt -e POSTGRES_PASSWORD=x -v "$PWD/out:/out" -v "$PWD/tools/db-backup:/tools:ro" postgres:17 >/dev/null
           for i in $(seq 1 30); do docker exec rt pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done
-          # Supabase-only roles/extensions don't exist here, so some statements fail; the data still loads.
-          docker exec rt pg_restore -U postgres -d postgres --no-owner --no-privileges /out/db.dump > /dev/null 2>&1 || true
-          q() { docker exec rt psql -U postgres -d postgres -tAc "$1" 2>/dev/null | tr -d ' '; }
-          P=$(q "select count(*) from public.profiles"); C=$(q "select count(*) from public.castings")
-          A=$(q "select count(*) from public.applications"); U=$(q "select count(*) from auth.users")
-          T=$(q "select count(*) from information_schema.tables where table_schema='public'")
-          { echo "Backup $DATE"; echo "dump_bytes=$(stat -c %s out/db.dump)"; echo "public_tables=$T";
-            echo "profiles=$P castings=$C applications=$A auth_users=$U"; } > out/report.txt
-          if [ "${P:-0}" -gt 0 ] 2>/dev/null && [ "${U:-0}" -gt 0 ] 2>/dev/null && [ "${C:-0}" -gt 0 ] 2>/dev/null; then
-            echo "Restore test OK: the dump restores with real data."
-          else
-            echo "Restore test FAILED: restored database is missing data."; exit 1
-          fi
+          # Supabase-only roles and extensions (pg_cron, pg_net, vault) don't exist in plain Postgres,
+          # so some statements fail; every table's rows must still come back, which is what's checked.
+          docker exec rt pg_restore -U postgres -d postgres --no-owner --no-privileges /out/db.dump > /dev/null 2> out/restore.err || true
+          docker exec rt psql -X -q -tA -U postgres -d postgres -f /tools/count-rows.sql -o /out/restored.txt 2>/dev/null || true
+          python3 -I tools/db-backup/compare.py out/live-before.txt out/live-after.txt out/restored.txt out/report.json
+          ok=$?
+          { echo "Backup $STAMP"; echo "dump_bytes=$(stat -c %s out/db.dump)"; echo "restore_check=$([ $ok = 0 ] && echo OK || echo FAILED)";
+            echo "restore_errors=$(grep -c 'error:' out/restore.err || true) (expected: Supabase-only roles/extensions)"; } > out/report.txt
+          exit $ok
 
-      - name: Upload the database dump
+      - name: Upload the database dump to Amazon S3
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
         run: |
           set -euo pipefail
           aws s3 cp out/db.dump "s3://$BUCKET/database/castslate-$DATE.dump" --only-show-errors
-          echo "Uploaded database/castslate-$DATE.dump"
+          echo "Uploaded to Amazon S3"
 
-      - name: Mirror Storage files
-        env:
-          # Files moved to Cloudflare R2 in 2026-12: one bucket, old Supabase bucket names as folders.
-          RCLONE_CONFIG_R2_TYPE: s3
-          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
-          RCLONE_CONFIG_R2_ENDPOINT: https://97d0d3766d32ac099d7f5c45d7c4fc6f.r2.cloudflarestorage.com
-          RCLONE_CONFIG_R2_REGION: auto
-          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
-          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          RCLONE_CONFIG_SB_TYPE: s3
-          RCLONE_CONFIG_SB_PROVIDER: Other
-          RCLONE_CONFIG_SB_ENDPOINT: https://mvqhqbjjvgkftninjcby.storage.supabase.co/storage/v1/s3
-          RCLONE_CONFIG_SB_REGION: us-east-1
-          RCLONE_CONFIG_SB_FORCE_PATH_STYLE: "true"
-          RCLONE_CONFIG_SB_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
-          RCLONE_CONFIG_SB_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET }}
-          RCLONE_CONFIG_AWS_TYPE: s3
-          RCLONE_CONFIG_AWS_PROVIDER: AWS
-          RCLONE_CONFIG_AWS_REGION: us-east-2
-          RCLONE_CONFIG_AWS_NO_CHECK_BUCKET: "true"
-          RCLONE_CONFIG_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
-          RCLONE_CONFIG_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
+      - name: Upload the database dump to Cloudflare R2 (private bucket)
         run: |
           set -euo pipefail
-          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
+          [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || { echo "R2 secrets not set"; exit 1; }
+          key="database/castslate-$STAMP.dump"
+          rclone copyto out/db.dump "r2:$DB_BUCKET/$key" 2> r2.err \
+            || { echo "R2 upload failed (is the R2 key allowed on $DB_BUCKET?):"; grep -oE 'AccessDenied|Forbidden|NoSuchBucket|status code: [0-9]+' r2.err | sort -u | head -3; exit 1; }
+          # Read it back: same size as the file just made.
+          remote=$(rclone size --json "r2:$DB_BUCKET/$key" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["bytes"])')
+          [ "$remote" = "$(stat -c %s out/db.dump)" ] || { echo "R2 copy has the wrong size"; exit 1; }
+          echo "Uploaded to Cloudflare R2 and read back (same size)"
+          # Keep the newest $KEEP_ON_R2 dumps (names sort by date).
+          old=$(rclone lsf --files-only "r2:$DB_BUCKET/database/" | grep -E '^castslate-.*\.dump$' | sort | head -n -"$KEEP_ON_R2" || true)
+          for f in $old; do rclone deletefile "r2:$DB_BUCKET/database/$f"; done
+          echo "R2 now keeps $(rclone lsf --files-only "r2:$DB_BUCKET/database/" | grep -c '\.dump$') database copies"
+
+      - name: Mirror Storage files (R2 -> Amazon S3)
+        run: |
+          set -euo pipefail
           # Source: R2 (castslate-media/<folder>); each folder lands in files/<bucket>/ as before.
-          # No fallback to Supabase Storage any more: its copies are deleted (2026-12-18), and a
+          # No fallback to Supabase Storage: its copies were deleted on 2026-12-18, and a
           # "sync" from an empty bucket would clear the backup. A missing R2 key fails the run.
-          if [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ]; then
-            src="r2:castslate-media/"; echo "Files source: Cloudflare R2"
-          else
-            echo "R2 secrets not set: files NOT backed up (no Supabase fallback since 2026-12)"; exit 1
-          fi
+          src="r2:castslate-media/"
           buckets=$(rclone lsf --dirs-only "$src" | tr -d '/')
-          test -n "$buckets" || { echo "No Storage buckets listed (check the storage key)"; exit 1; }
+          test -n "$buckets" || { echo "No Storage folders listed (check the R2 key)"; exit 1; }
           fail=0
           for b in $buckets; do
             if rclone sync "$src$b" "aws:$BUCKET/files/$b" \
                  --backup-dir "aws:$BUCKET/files-removed/$DATE/$b" \
                  --transfers 8 --checkers 16 --log-level ERROR > /dev/null 2> rc.err; then
-              echo "Storage bucket $b: OK"
+              echo "Storage folder $b: OK"
             else
-              echo "Storage bucket $b: FAILED ($(grep -c ERROR rc.err || true) errors)"; fail=1
+              echo "Storage folder $b: FAILED ($(grep -c ERROR rc.err || true) errors)"; fail=1
             fi
             { echo "files[$b]: $(rclone size "aws:$BUCKET/files/$b" 2>/dev/null | tr '\n' ' ')"; } >> out/report.txt
           done
           exit $fail
 
-      - name: Save the private report
+      - name: Save the private reports
         if: always()
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_BACKUP_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_BACKUP_SECRET }}
         run: |
           [ -f out/report.txt ] || exit 0
-          aws s3 cp out/report.txt "s3://$BUCKET/reports/latest.txt" --only-show-errors || true
-          aws s3 cp out/report.txt "s3://$BUCKET/reports/$DATE.txt" --only-show-errors || true
+          for dest in "r2:$DB_BUCKET/reports" "aws:$BUCKET/reports"; do
+            rclone copyto out/report.txt "$dest/latest.txt" 2>/dev/null || true
+            rclone copyto out/report.txt "$dest/${STAMP:-unknown}.txt" 2>/dev/null || true
+          done
+          if [ -f out/report.json ]; then rclone copyto out/report.json "r2:$DB_BUCKET/reports/latest-restore-check.json" 2>/dev/null || true; fi
 
       - name: Open an issue if the backup failed
-        if: failure() && github.event_name == 'schedule'
+        if: failure()
         uses: actions/github-script@v7
         with:
           script: |
