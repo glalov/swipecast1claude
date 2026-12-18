@@ -12574,6 +12574,79 @@ function ConfirmEmailCard({email,finalStep,line,stub,resentOk,err,cooldown,onRes
 // Terms/Privacy agreement line (owner 2026-10-22). It sits directly under the button
 // that creates the account (or logs in) and names it — the old "By continuing…" line
 // sat above the Google button, far from the email form's submit.
+// ── Bot check on sign-up, login, password reset and "resend email" (owner, 2026-12-18) ──
+// Cloudflare Turnstile, widget "CastSlate sign-in" (Managed mode, domain castslate.com). Each call to
+// Supabase Auth gets a fresh one-use token. Supabase checks it only while "Enable CAPTCHA protection"
+// is on (Supabase > Authentication > Attack Protection, provider Turnstile, secret key of this widget);
+// with that switch off, Supabase ignores the token. OFF SWITCH if anything goes wrong: turn that
+// Supabase switch off; no code change or deploy needed.
+// Real people normally see nothing. Only when Cloudflare wants a click does a small box appear.
+// Never blocks the form by itself: if Turnstile can't load or answer, csCaptchaToken() gives back ""
+// and Supabase decides. Google sign-in through Supabase's own redirect is not affected.
+const CS_TURNSTILE_SITEKEY="0x4AAAAAAG1G2IYkttW1BdZL";
+let csTsLib=null;
+function csTurnstileLib(){
+  if(typeof window==="undefined"||typeof document==="undefined")return Promise.resolve(null);
+  if(window.turnstile)return Promise.resolve(window.turnstile);
+  if(!csTsLib)csTsLib=new Promise(res=>{
+    try{
+      const s=document.createElement("script");
+      s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async=true;
+      s.onload=()=>res(window.turnstile||null);
+      s.onerror=()=>{csTsLib=null;res(null);};
+      document.head.appendChild(s);
+    }catch(_){csTsLib=null;res(null);}
+  });
+  return csTsLib;
+}
+// Load Turnstile as soon as someone starts typing in an email or password box, so the check is
+// usually finished by the time they press the button.
+if(typeof document!=="undefined"){
+  try{document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&(t.type==="password"||t.type==="email"))csTurnstileLib();},{passive:true});}catch(_){}
+}
+async function csCaptchaToken(){
+  const ts=await Promise.race([csTurnstileLib(),new Promise(r=>setTimeout(()=>r(null),8000))]);
+  if(!ts||typeof ts.render!=="function")return "";
+  return new Promise(resolve=>{
+    let done=false,id=null,limit=null;
+    const wrap=document.createElement("div");
+    wrap.setAttribute("role","dialog");wrap.setAttribute("aria-label","Security check");
+    // Kept in the page but out of sight (Turnstile needs its box rendered); shown only if a click is needed.
+    wrap.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1";
+    const card=document.createElement("div");
+    card.style.cssText="background:#fff;color:#1a1a1a;border-radius:12px;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.25);font:14px/1.4 'DM Sans',system-ui,sans-serif;text-align:center;max-width:340px";
+    const p=document.createElement("div");p.textContent="Quick security check";p.style.cssText="font-weight:700;margin-bottom:10px";
+    const box=document.createElement("div");
+    card.appendChild(p);card.appendChild(box);wrap.appendChild(card);document.body.appendChild(wrap);
+    const finish=tok=>{
+      if(done)return;done=true;clearTimeout(limit);
+      try{if(id!==null)ts.remove(id);}catch(_){}
+      try{wrap.remove();}catch(_){}
+      resolve(tok||"");
+    };
+    limit=setTimeout(()=>finish(""),15000);
+    try{
+      id=ts.render(box,{
+        sitekey:CS_TURNSTILE_SITEKEY,
+        appearance:"interaction-only",
+        theme:"light",
+        callback:tok=>finish(tok),
+        "error-callback":()=>{finish("");return true;},
+        "timeout-callback":()=>finish(""),
+        "before-interactive-callback":()=>{wrap.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:16px";clearTimeout(limit);limit=setTimeout(()=>finish(""),120000);},
+        "unsupported-callback":()=>finish("")
+      });
+    }catch(_){finish("");}
+  });
+}
+// Same answer back, with a plain message if Supabase turned the request down over the bot check.
+async function csAuthBotMsg(p){
+  const r=await p;
+  try{if(r&&r.error&&/captcha/i.test(r.error.message||""))r.error.message="We couldn't finish the security check. Please try again.";}catch(_){}
+  return r;
+}
+
 function AgreeLine({onNavigate,btn,google=true,adult=true,style,quiet}){
   // quiet: one short grey line, no bold button names (owner 2026-10-30, Backstage-style talent forms).
   if(quiet){const Q=(to,txt)=><span onClick={()=>onNavigate&&onNavigate(to)} style={{color:"inherit",cursor:"pointer",textDecoration:"underline",textUnderlineOffset:2}}>{txt}</span>;
@@ -12611,7 +12684,7 @@ function RegisterTalent({onNavigate}){
     setResentOk(false);setErr("");
     try{
       const email=f.email.trim().toLowerCase();
-      const {error}=await window.sb.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://www.castslate.com"}});
+      const {error}=await csAuthBotMsg(window.sb.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://www.castslate.com",captchaToken:await csCaptchaToken()}}));
       if(error)throw error;
       setResentOk(true);
       setResendCooldown(60);
@@ -12670,10 +12743,10 @@ function RegisterTalent({onNavigate}){
         }
       }catch(_){}// RPC failure → fall through; signUp itself has error handling
       console.log("[auth] signUp attempt:",email);
-      const {data,error}=await withTimeout(window.sb.auth.signUp({
+      const {data,error}=await withTimeout(csAuthBotMsg(window.sb.auth.signUp({
         email,password:f.password,
-        options:{emailRedirectTo:"https://www.castslate.com",data:{...signupMeta,...csFirstTouchMeta()}}
-      }),30000,"Sign up");
+        options:{emailRedirectTo:"https://www.castslate.com",data:{...signupMeta,...csFirstTouchMeta()},captchaToken:await csCaptchaToken()}
+      })),30000,"Sign up");
       if(error){
         const em=(error.message||"").toLowerCase();
         console.warn("[auth] signUp error:",error.message);
@@ -12865,7 +12938,7 @@ function RegisterCD({onNavigate}){
   const resendConfirmation=async()=>{
     setResentOk(false);setErr("");
     try{
-      const {error}=await window.sb.auth.resend({type:"signup",email:f.email.trim().toLowerCase(),options:{emailRedirectTo:"https://www.castslate.com"}});
+      const {error}=await csAuthBotMsg(window.sb.auth.resend({type:"signup",email:f.email.trim().toLowerCase(),options:{emailRedirectTo:"https://www.castslate.com",captchaToken:await csCaptchaToken()}}));
       if(error)throw error;
       setResentOk(true);
       setResendCooldown(60);
@@ -12906,10 +12979,10 @@ function RegisterCD({onNavigate}){
         }
       }catch(_){}
       console.log("[auth] CD signUp attempt:",email);
-      const {data,error}=await withTimeout(window.sb.auth.signUp({
+      const {data,error}=await withTimeout(csAuthBotMsg(window.sb.auth.signUp({
         email,password:f.password,
-        options:{emailRedirectTo:"https://www.castslate.com",data:{...signupMeta,...csFirstTouchMeta()}}
-      }),30000,"Sign up");
+        options:{emailRedirectTo:"https://www.castslate.com",data:{...signupMeta,...csFirstTouchMeta()},captchaToken:await csCaptchaToken()}
+      })),30000,"Sign up");
       if(error){
         const em=(error.message||"").toLowerCase();
         console.warn("[auth] CD signUp error:",error.message);
@@ -13291,7 +13364,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
     if(!clean||!clean.includes("@")){setErr("Enter your email above, then tap Resend.");return;}
     setResending(true);
     try{
-      const {error}=await window.sb.auth.resend({type:"signup",email:clean,options:{emailRedirectTo:"https://www.castslate.com"}});
+      const {error}=await csAuthBotMsg(window.sb.auth.resend({type:"signup",email:clean,options:{emailRedirectTo:"https://www.castslate.com",captchaToken:await csCaptchaToken()}}));
       if(error)throw error;
       setResentOk(true);setResendCooldown(60);
     }catch(e){console.warn("[auth] login-page resend failed:",e?.message||e);setErr("We couldn't resend the confirmation email. Please try again in a minute.");}
@@ -13314,7 +13387,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
         dbg().loginStep="reset-email-start";
         console.log("[auth] resetPasswordForEmail:",cleanEmail);
         const {error}=await withTimeout(
-          window.sb.auth.resetPasswordForEmail(cleanEmail,{redirectTo:"https://www.castslate.com"}),
+          csAuthBotMsg(window.sb.auth.resetPasswordForEmail(cleanEmail,{redirectTo:"https://www.castslate.com",captchaToken:await csCaptchaToken()})),
           20000,"Password reset"
         );
         if(error)throw error;
@@ -13325,7 +13398,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
         dbg().loginStep="supabase-login-start";
         console.log("[auth] signInWithPassword:",cleanEmail);
         const {data,error}=await withTimeout(
-          window.sb.auth.signInWithPassword({email:cleanEmail,password}),
+          csAuthBotMsg(window.sb.auth.signInWithPassword({email:cleanEmail,password,options:{captchaToken:await csCaptchaToken()}})),
           20000,"Login"
         );
         if(error)throw error;
@@ -18131,7 +18204,7 @@ function AuthGate({pending,onComplete,onNavigate,onCancel,embedded}){
   const resendSignupEmail=async()=>{
     setResentOk(false);setResendErr("");
     try{
-      const {error}=await window.sb.auth.resend({type:"signup",email:suEmail.trim().toLowerCase(),options:{emailRedirectTo:"https://www.castslate.com"}});
+      const {error}=await csAuthBotMsg(window.sb.auth.resend({type:"signup",email:suEmail.trim().toLowerCase(),options:{emailRedirectTo:"https://www.castslate.com",captchaToken:await csCaptchaToken()}}));
       if(error)throw error;
       setResentOk(true);
       setResendCooldown(60);
@@ -18158,13 +18231,14 @@ function AuthGate({pending,onComplete,onNavigate,onCancel,embedded}){
           setLoading(false);submittingRef.current=false;return;
         }
       }catch(_){}
-      const {data,error}=await window.sb.auth.signUp({
+      const {data,error}=await csAuthBotMsg(window.sb.auth.signUp({
         email,password:suPass,
         options:{
           emailRedirectTo:"https://www.castslate.com",
-          data:{user_type:"talent",display_name:(firstName+" "+lastName).trim(),onboarded:false,...pendingApplyMeta(pending),...(visitSource()?{signup_src:visitSource().src,signup_campaign:visitSource().campaign||null}:{}),...csFirstTouchMeta()}
+          data:{user_type:"talent",display_name:(firstName+" "+lastName).trim(),onboarded:false,...pendingApplyMeta(pending),...(visitSource()?{signup_src:visitSource().src,signup_campaign:visitSource().campaign||null}:{}),...csFirstTouchMeta()},
+          captchaToken:await csCaptchaToken()
         }
-      });
+      }));
       if(error){
         const em=(error.message||"").toLowerCase();
         if(em.includes("already")||em.includes("exist")||em.includes("registered")){
@@ -18208,7 +18282,7 @@ function AuthGate({pending,onComplete,onNavigate,onCancel,embedded}){
     if(!liPass){setErr("Please enter your password.");return;}
     submittingRef.current=true;setLoading(true);
     try{
-      const {data,error}=await window.sb.auth.signInWithPassword({email:liEmail.trim().toLowerCase(),password:liPass});
+      const {data,error}=await csAuthBotMsg(window.sb.auth.signInWithPassword({email:liEmail.trim().toLowerCase(),password:liPass,options:{captchaToken:await csCaptchaToken()}}));
       if(error){
         const ml=(error.message||"").toLowerCase();
         if(ml.includes("email not confirmed"))setErr("Please verify your email first. Check your inbox for the confirmation link.");
@@ -21827,7 +21901,7 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");}catch(_){}return;} // cancelled at Google: just stay on the homepage
     const fallback=()=>{try{window.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://www.castslate.com",queryParams:{prompt:"select_account"}}});}catch(_){}};
     if(!state||state!==want||!window.sb?.auth?.signInWithIdToken){fallback();return;}
-    window.sb.auth.signInWithIdToken({provider:"google",token,nonce}).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);fallback();}}).catch(fallback);
+    csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}})).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);fallback();}}).catch(fallback);
   }catch(e){console.warn("[auth] google return failed:",e?.message||e);}
 })();
 
@@ -39588,7 +39662,7 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
               if(!email)return;
               setSaving(true);
               try{
-                const{error}=await window.sb.auth.resetPasswordForEmail(email,{redirectTo:"https://www.castslate.com"});
+                const{error}=await csAuthBotMsg(window.sb.auth.resetPasswordForEmail(email,{redirectTo:"https://www.castslate.com",captchaToken:await csCaptchaToken()}));
                 if(error)throw error;
                 showMsg("Password reset email sent. Check your inbox and spam folder.");
               }catch(e){
