@@ -102,6 +102,7 @@ jobs:
           echo "Database dump OK ($(du -h out/db.dump | cut -f1))"
 
       - name: Restore test (throwaway Postgres, every table checked)
+        id: restore
         run: |
           set -uo pipefail
           docker run -d --name rt -e POSTGRES_PASSWORD=x -v "$PWD/out:/out" -v "$PWD/tools/db-backup:/tools:ro" postgres:17 >/dev/null
@@ -142,6 +143,8 @@ jobs:
           echo "R2 now keeps $(rclone lsf --files-only "r2:$DB_BUCKET/database/" | grep -c '\.dump$') database copies"
 
       - name: Mirror Storage files (R2 -> Amazon S3)
+        # Runs even if the R2 database upload failed; the job still ends as failed then.
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
         run: |
           set -euo pipefail
           # Source: R2 (castslate-media/<folder>); each folder lands in files/<bucket>/ as before.

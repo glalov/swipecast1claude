@@ -5,7 +5,7 @@ Each .txt has lines "schema.table|rows". before/after are the live counts just b
 after pg_dump; the dump's own snapshot falls in between, so a restored count is right when it lies
 between the two (with a little slack for rows added and removed in the same minute).
 
-Prints ONE line with no table names or numbers (the repo is public), writes the details to
+Prints ONE line with no table names or row counts (the repo is public), writes the details to
 report.json (uploaded to the private bucket) and exits 1 on any mismatch.
 """
 import json
@@ -49,6 +49,6 @@ with open(sys.argv[4], "w") as f:
     json.dump(report, f, indent=1, sort_keys=True)
 
 ok = not mismatches and not empty_key and len(tables) > 10
-print("Restore check: " + ("OK, every table's rows came back" if ok else
+print(f"Restore check ({len(tables)} tables): " + ("OK, every table's rows came back" if ok else
       f"FAILED ({len(mismatches)} table(s) differ, {len(empty_key)} key table(s) empty)"))
 sys.exit(0 if ok else 1)
