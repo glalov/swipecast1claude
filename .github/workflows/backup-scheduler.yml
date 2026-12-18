@@ -1,0 +1,50 @@
+# Backup scheduler (added 2026-12-18): starts "Weekly backup" (weekly-backup.yml) whenever the
+# last GOOD backup run is more than 6 days old.
+#
+# Why not a plain weekly timer: GitHub has been skipping most timed runs on this repo since
+# 2026-12-16 (the 15-minute site check fires only a few times a day), so a once-a-week timer could
+# miss for weeks. This checks every hour instead; it only needs to get through now and then.
+# Each check takes seconds and changes nothing unless a backup is due.
+#
+# It uses only GitHub's own run history (no keys). After a FAILED backup run it waits 24 hours
+# before trying again, so a broken setup doesn't re-run all day; the owner is emailed about the
+# failure by the Supabase function backup-watch and a GitHub issue meanwhile.
+name: Backup scheduler
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: backup-scheduler
+  cancel-in-progress: false
+
+jobs:
+  start-if-due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the weekly backup if one is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          runs="repos/$REPO/actions/workflows/weekly-backup.yml/runs"
+          now=$(date -u +%s)
+          age() { [ -n "$1" ] && echo $(( (now - $(date -u -d "$1" +%s)) / 3600 )) || echo 99999; }
+          busy=$(gh api "$runs?per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [ "$busy" != "0" ]; then echo "A backup is already queued or running."; exit 0; fi
+          good=$(gh api "$runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""')
+          last=$(gh api "$runs?per_page=1" --jq 'if .workflow_runs[0] then "\(.workflow_runs[0].conclusion) \(.workflow_runs[0].created_at)" else "" end')
+          good_h=$(age "$good"); last_h=$(age "${last#* }")
+          echo "Last good backup: ${good_h}h ago. Last run: ${last%% *}, ${last_h}h ago."
+          if [ "$good_h" -lt 144 ]; then echo "Not due yet."; exit 0; fi
+          if [ "${last%% *}" != "success" ] && [ "$last_h" -lt 24 ]; then echo "Last run failed under 24h ago; waiting."; exit 0; fi
+          gh api -X POST "repos/$REPO/actions/workflows/weekly-backup.yml/dispatches" -f ref=main
+          echo "Backup started."
