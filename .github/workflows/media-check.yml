@@ -21,10 +21,6 @@ permissions:
   contents: read
   issues: write
 
-concurrency:
-  group: media-check
-  cancel-in-progress: true
-
 jobs:
   media:
     if: >-
@@ -32,6 +28,12 @@ jobs:
       (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
        github.event.check_run.conclusion == 'success' &&
        github.event.check_run.check_suite.head_branch == 'main')
+    # On the job, not the workflow: every finished check run (Vercel, this job's own) starts a
+    # run of this workflow that is then skipped, and a workflow-level group let those skipped
+    # runs cancel the real check (seen 2026-12-18). A skipped job never joins the group.
+    concurrency:
+      group: media-check
+      cancel-in-progress: true
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
