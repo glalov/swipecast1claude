@@ -19,10 +19,11 @@
   // Rule to www in the dashboard (Rules > Redirect Rules), not this Worker.
   "routes": [
     { "pattern": "cf-test.castslate.com", "custom_domain": true },
-    { "pattern": "www.castslate.com/*", "zone_name": "castslate.com" }
-    // Member domains (Cloudflare for SaaS). Add this line only after the one-time setup in
-    // worker/README.txt ("Member domains"), including the media.castslate.com exclusion route:
-    // , { "pattern": "*/*", "zone_name": "castslate.com" }
+    { "pattern": "www.castslate.com/*", "zone_name": "castslate.com" },
+    // Member domains (Cloudflare for SaaS), switched on 2026-12-18 after the one-time setup in
+    // worker/README.txt ("Member domains"). media.castslate.com/* has a dashboard route with
+    // Worker "None", which wins over this one, so uploads never go through the Worker.
+    { "pattern": "*/*", "zone_name": "castslate.com" }
   ],
 
   // The page functions in api/ read their HTML shells with fs.readFileSync; worker/fs-shim.js
