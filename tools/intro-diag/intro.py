@@ -76,6 +76,10 @@ async def run(p, engine, label, base, prof):
         for pat in BLOCK:
             await ctx.route(pat, lambda r: r.abort())
         await ctx.add_init_script(INIT)
+        if "nopen" in label:
+            await ctx.add_init_script("try{delete HTMLCanvasElement.prototype.transferControlToOffscreen;}catch(e){}")
+        if engine == "chromium" and "-local.vercel.app" in base:
+            base = "http://127.0.0.1:" + base.rsplit(":", 1)[1]
         page = await ctx.new_page()
         if engine == "chromium" and cpu > 1:
             cdp = await ctx.new_cdp_session(page)
@@ -112,7 +116,7 @@ async def run(p, engine, label, base, prof):
 
 async def main():
     targets = [a.split("=", 1) for a in sys.argv[1:]]
-    profs = [("1 bar", 400, 500, 4), ("2 bars", 1000, 300, 4), ("weak 3G", 2000, 150, 4)]
+    profs = [("1 bar", 400, 500, 4), ("2 bars", 1000, 300, 4), ("weak 3G", 2000, 150, 4), ("fast", 50000, 20, 1)]
     want = os.environ.get("PROFILES"); engines = os.environ.get("ENGINES", "webkit,chromium").split(",")
     if want: profs = [x for x in profs if x[0] in want.split(",")]
     async with async_playwright() as p:
