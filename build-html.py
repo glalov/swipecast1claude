@@ -173,8 +173,11 @@ if not USE_BABEL_RUNTIME:
       function add(it){
         var sc=document.createElement('script');
         sc.src=it;
-        sc.onload=step;
-        sc.onerror=step;   /* keep booting; init + app have their own guards */
+        /* 2026-12-18: the curtain reads __csAppRan to tell "app.js still downloading" (keep the logo up) from "app.js ran
+           but no site appeared" (let the curtain fall). */
+        var isApp=it.indexOf("/app.js")>-1;
+        sc.onload=function(){if(isApp)window.__csAppRan=Date.now();step();};
+        sc.onerror=function(){if(isApp)window.__csAppRan=Date.now();step();};   /* keep booting; init + app have their own guards */
         document.body.appendChild(sc);
       }
       /* 2026-12-17: app.js is added only once its preload has finished downloading (it downloads from t=0 either way, so
@@ -976,7 +979,19 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
          2026-10-22: owner chose 1900 + a slow 1.6s fall on WME's own `ease`
          curve (tuned in castslate-curtain-speed-demo.html). The beat after
          the hairline is now ~100ms; the slower fall carries the moment. */
-      var t0=Date.now(),MIN=1720+EXTRA,CAP=15000,gone=false,goAt=0;
+      /* 2026-12-18 (owner, iPhone on 1-2 bars): CAP used to drop the curtain at 15 s whatever was happening, so on a slow
+         line the logo fell onto the grey Loading screen and the site popped in 10-70 s later with no curtain. Now past
+         15 s the curtain holds (logo keeps breathing) for as long as app.js is still downloading, and falls once the
+         site has drawn, as on any other line. Still never trapped: it falls 6 s after app.js has run with no site
+         (a failed boot shows the Loading screen as before), and at HARD (2 min) no matter what. */
+      var t0=Date.now(),MIN=1720+EXTRA,CAP=15000,HARD=120000,gone=false,goAt=0;
+      function capHit(){{
+        var e=Date.now()-t0;
+        if(e>=HARD)return true;
+        if(e<CAP)return false;
+        var ran=window.__csAppRan;
+        return !!ran&&Date.now()-ran>=6000;
+      }}
       function appReady(){{
         if(window.__CS_REACT_MOUNTED)return true;
         var r=document.getElementById('root');
@@ -1001,11 +1016,15 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         if(!CS_CF){{go();return;}}
         if(gone||cfWaiting)return;cfWaiting=true;
         try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
+        /* 2026-12-18: when the site arrives late (slow line: it draws long after the cube's turn), the curtain used to
+           fall ~1 s after a 1-2 s first draw, while the page was still busy. Late arrivals now wait for a longer calm
+           run (6 smooth frames, at least 400 ms after the site appeared, at most 1.6 s). On-time arrivals unchanged. */
+        var late=!!flashedAt&&Date.now()>flashedAt+1500,since=Date.now();
         var fired=false,fire=function(){{if(fired)return;fired=true;var w=(at||0)-Date.now();if(w>0)setTimeout(go,w);else go();}};
-        setTimeout(fire,700);
+        setTimeout(fire,late?1600:700);
         var calm=0,last=0;
         var tick=function(now){{ if(fired)return; if(last){{ calm=(now-last)<20?calm+1:0; }} last=now;
-          if(calm>=3){{ if(window.requestIdleCallback)requestIdleCallback(fire,{{timeout:250}}); else fire(); return; }}
+          if(calm>=(late?6:3)&&(!late||Date.now()-since>=400)){{ if(window.requestIdleCallback)requestIdleCallback(fire,{{timeout:250}}); else fire(); return; }}
           raf(tick); }};
         raf(tick);
       }}
@@ -1030,8 +1049,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
          if any single timer is dropped or clamped (hidden tab, throttled
          mobile Safari) the chain would stop and the black curtain would stay
          on screen forever. These two do not re-arm and cannot be starved. */
-      watch=setInterval(function(){{ if(Date.now()-t0<CAP)return; if(gone)kill(); else go(); }},500);
-      setTimeout(kill,CAP+2000);
+      watch=setInterval(function(){{ if(Date.now()-t0<CAP)return; if(gone){{ if(Date.now()-goAt>=1750)kill(); return; }} if(capHit())go(); }},500);
+      setTimeout(kill,HARD+2000);
       document.addEventListener('visibilitychange',function(){{
         if(document.visibilityState!=='visible')return;
         var e=Date.now()-t0;
@@ -1043,7 +1062,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       (function poll(){{
         if(gone)return;
         var e=Date.now()-t0;
-        if(e>=CAP){{go();return;}}
+        if(capHit()){{go();return;}}
         if(e>=MIN&&flashed&&appReady()){{goWhenQuiet(flashedAt+850);return;}} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       }})();
