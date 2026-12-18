@@ -43,6 +43,8 @@
       // "/" for member domains' link previews. On castslate.com it hands straight back to the static
       // homepage, at the cost of one Worker request per homepage visit.
       "/",
+      // Homepage and Browse get links to the live castings added (worker/live-links.js).
+      "/browse-castings",
       "/api/*",
       "/casting/*",
       "/casting-calls/*",

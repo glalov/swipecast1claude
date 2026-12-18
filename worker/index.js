@@ -14,7 +14,8 @@
 //   videos                     worker/video.js  (byte ranges, so iPhone video plays)
 //   /api/tv                    worker/track.js  (visit ping; adds country/state/city, no IP)
 //   /robots.txt                the real file, except on the private test address: "Disallow: /"
-//   /                          the static homepage; on a member's own domain, api/member-site.js
+//   /, /browse-castings        the static page plus links to the live castings (live-links.js);
+//                              on a member's own domain, "/" is api/member-site.js
 //                              (the actor's link previews), as middleware.js did on Vercel
 //
 // Free plan: 100,000 Worker requests a day and 10 ms of CPU each. Static files don't count.
@@ -32,6 +33,7 @@ import lists from "../api/lists.js";
 import blog from "../api/blog.js";
 import sitemap from "../api/sitemap.js";
 import memberSite from "../api/member-site.js";
+import { pageWithLiveLinks } from "./live-links.js";
 
 const VIDEO = /^\/(assets\/video|assets\/banner|video-formats)\/.+\.(mp4|m4v|webm|mov)$/i;
 const isTestHost = (host) => host.endsWith(".workers.dev") || host === "cf-test.castslate.com" || host === "localhost" || host === "127.0.0.1";
@@ -81,10 +83,16 @@ async function route(request, env, ctx) {
     // Test hook, private test addresses only: ?cs_member_host=x.com acts like that member domain.
     const sim = isTestHost(host) ? url.searchParams.get("cs_member_host") : null;
     if (sim) host = sim.toLowerCase();
-    else if (OURS.test(host)) return env.ASSETS.fetch(request);
+    // On our own names: the static homepage with links to the live castings (live-links.js).
+    else if (OURS.test(host)) return withEdgeCache(request, ctx, ns, () => pageWithLiveLinks(request, env));
     host = host.replace(/^www\./, "");
     if (!/^[a-z0-9.-]{3,253}$/.test(host)) return env.ASSETS.fetch(request);
     return page(memberSite, { host }, ["index.html"]);
+  }
+
+  // Browse: the static page with links to the live castings (live-links.js), like the homepage.
+  if (path === "/browse-castings" || path === "/browse-castings/") {
+    return withEdgeCache(request, ctx, ns, () => pageWithLiveLinks(request, env));
   }
 
   if (VIDEO.test(path)) return serveVideo(request, env, ctx, ns);
