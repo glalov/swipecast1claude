@@ -31,6 +31,7 @@ jobs:
           T="live=https://www.castslate.com main=http://main-local.vercel.app:8001"
           if [ -f site-fix/index.html ]; then T="main=http://main-local.vercel.app:8001 fix=http://fix-local.vercel.app:8002"; fi
           if [ -n "$(cat diag/tools/intro-diag/run.env 2>/dev/null)" ]; then set -a; . diag/tools/intro-diag/run.env; set +a; fi
+          echo "LIVECHECK: $LIVECHECK"
           python -u diag/tools/intro-diag/intro.py ${TARGETS:-$T} 2>&1 | tee out.txt
       - name: Save results
         if: always()
