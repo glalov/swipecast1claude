@@ -8704,6 +8704,17 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-mediapill{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:5px 10px;border-radius:100px;background:var(--s2);color:var(--t2);align-self:flex-start;}
 .agd-scr .lk{margin-top:auto;display:flex;flex-direction:column;gap:6px;}
 .agd-scr .lk div{border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--t2);display:flex;justify-content:space-between;}
+/* Agent's hand (owner 2026-12-19, demo section-hand-A-suit.jpg; replaced the Titanium phone): real photo of a hand in a suit cuff holding the phone, background baked to the band colour #F2ECE0 and faded on the right; titanium side buttons painted into the photo. Ryan's screen is the live .agd-scr fitted onto the photo's screen with matrix3d. The box runs into the band's bottom padding so the sleeve reaches the band edge. */
+.agd-hand{position:relative;width:calc(100% + 48px);max-width:560px;margin:0 0 calc(-1 * clamp(34px,5vw,58px)) -24px;height:calc(645px + clamp(34px,5vw,58px));overflow:hidden;}
+.agd-hand-in{position:absolute;top:0;left:50%;width:560px;height:100%;margin-left:-280px;transform-origin:50% 0;}
+.agd-hand-ph{position:absolute;left:-11.9px;top:-23.8px;width:589.4px;height:auto;max-width:none;display:block;}
+.agd-hand .agd-scr{position:absolute;left:-11.9px;top:-23.8px;width:272px;height:626px;border:0;box-sizing:border-box;border-radius:36px;transform-origin:0 0;transform:matrix3d(0.742372,0.00323023,0,1.64593e-05,-0.0126215,0.712272,0,-4.32708e-05,0,0,1,0,191.83,40.3121,0,1);}
+.agd-hand .agd-scr .top{height:363px;}
+.agd-hand .agd-sb{top:0;left:0;right:0;}
+.agd-hand .agd-isl{top:9px;}
+.agd-hand-in:not(.ld) .agd-scr{visibility:hidden;}
+@media(max-width:960px){.agd-hand{width:560px;max-width:100%;margin-left:auto;margin-right:auto;}}
+@media(max-width:600px){.agd-hand{width:100vw;max-width:none;margin-left:calc(50% - 50vw);height:calc(548px + clamp(34px,5vw,58px));}.agd-hand-in{transform:scale(.85);}}
 .agd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;}
 /* Without this the three cards stayed in a 3-column grid at 375px: ~120px wide
    each, a 438px-wide block inside a 375px viewport, clipped on the right. */
@@ -17198,7 +17209,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
             <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
           </div>
         </div>
-        <div><div className="agd-phone"><span className="agd-pbtn l1" aria-hidden="true"/><span className="agd-pbtn l2" aria-hidden="true"/><span className="agd-pbtn r1" aria-hidden="true"/><div className="agd-sb" aria-hidden="true"><span>9:41</span><i>▂▄▆ ◔ ▮</i></div><div className="agd-isl" aria-hidden="true"/><div className="agd-scr">
+        <div><div className="agd-hand"><div className="agd-hand-in"><img className="agd-hand-ph" src="/assets/agd-cards/agd-hand-suit.jpg" alt="" width="848" height="1114" decoding="async" ref={el=>{if(el&&el.complete)el.parentNode.classList.add("ld");}} onLoad={e=>e.currentTarget.parentNode.classList.add("ld")} onError={e=>e.currentTarget.parentNode.classList.add("ld")}/><div className="agd-scr"><div className="agd-sb" aria-hidden="true"><span>9:41</span><i>▂▄▆ ◔ ▮</i></div><div className="agd-isl" aria-hidden="true"/>
           <div className="top" style={{overflow:"hidden",backgroundImage:'url("'+AGD_LQIP["/assets/agd-cards/agd-phone-julian.jpg"]+'")',backgroundSize:"cover",backgroundPosition:"center top"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" fetchpriority="high" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%",color:"transparent"}}/><div className="tg">▶ Slate video · 0:07</div></div>
           <div className="info">
             <h6>Ryan Mitchell</h6>
@@ -17210,7 +17221,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
               <div><b>Contact</b><span>Tap to email</span></div>
             </div>
           </div>
-        </div></div></div>
+        </div></div></div></div>
       </div></section></div>
     </div>
 
