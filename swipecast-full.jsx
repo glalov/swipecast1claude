@@ -33929,6 +33929,25 @@ try{ const f=window.__csDeckFront, d0=LANDING_SWIPE_DEMO[0]; if(f&&d0&&d0.img&&d
 // navigation (Home → other page → Home doesn't replay), but resets on a real
 // reload / address-bar entry / new tab — exactly when the logo splash runs too.
 let swipeIntroSeen=false;
+// DECK PHOTOS AHEAD OF THE SWIPE (owner 2026-12-19: "Fix both"). Admin stats after the Dec 17 fix still showed slow
+// Android visits swiping through the demo with 12 of 14 photos blank for 5-8 s: on a slow line cards 3-12 only
+// started downloading after the reel's videos (up to 40 s), so each new front card began its own download the
+// moment it came up. Now one queue fetches the deck photos IN DECK ORDER, starting from the card on screen, always
+// keeping the next two ready (slow line, one file at a time) or all of them (fast line, two at a time). The first
+// swipe releases the rest on a slow line too: someone swiping wants the photos more than the reel's next clip. A card
+// behind the front one only gets its src once its photo is fully in, so the cards never fire 11 downloads at once.
+const csDeckWarm={done:new Set(),on:new Set(),q:[],subs:new Set()};
+function csDeckPump(){
+  const W=csDeckWarm, max=csSlowNet()?1:2;
+  while(W.on.size<max&&W.q.length){
+    const u=W.q.shift(); if(W.done.has(u)||W.on.has(u)) continue;
+    W.on.add(u);
+    const im=new Image(); im.decoding="async"; try{ im.fetchPriority=W.on.size===1?"high":"low"; }catch(_){}
+    const fin=function(){ if(!W.on.has(u)) return; W.on.delete(u); W.done.add(u); W.subs.forEach(function(f){ try{ f(); }catch(_){} }); csDeckPump(); };
+    im.onload=function(){ if(im.decode) im.decode().then(fin,fin); else fin(); }; im.onerror=fin; im.src=u;
+  }
+}
+function csDeckWant(urls){ const W=csDeckWarm; W.q=urls.filter(function(u){ return u&&!W.done.has(u)&&!W.on.has(u); }); csDeckPump(); }
 function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your free profile"}={}){
   const demo=LANDING_SWIPE_DEMO;
   const total=demo.length;
@@ -33946,8 +33965,17 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
   // Every device since 2026-10-20: the photo people see first must not share the line
   // with the 11 behind it (Safari on a busy connection showed it blank ~12s). Fallback
   // 4s, 15s on slow Android. In-app return visits (intro already seen) skip the wait.
-  const [backOk,setBackOk]=useState(()=>{try{return !!window.__csHeroReady||swipeIntroSeen;}catch(_){return true;}});
-  React.useEffect(()=>{if(backOk)return;const ok=()=>setBackOk(true);const ev=csSlowNet()?"cs:reel-ready":"cs:hero-ready";if(csSlowNet()&&window.__csReelReady){ok();return;}window.addEventListener(ev,ok);const t=setTimeout(ok,csSlowNet()?40000:window.__csMoonWait?15000:4000);return()=>{window.removeEventListener(ev,ok);clearTimeout(t);};},[backOk]); // slow line: the cards behind wait for the reel
+  // (2026-12-19) The deck queue above (csDeckWarm) now decides when each card behind the front one gets its photo:
+  // as soon as that photo is in. backOk is only the 40 s safety net if the queue ever stalls.
+  const [backOk,setBackOk]=useState(()=>{try{return swipeIntroSeen;}catch(_){return true;}});
+  React.useEffect(()=>{if(backOk)return;const t=setTimeout(()=>setBackOk(true),40000);return()=>clearTimeout(t);},[backOk]);
+  const [,setWarmTick]=useState(0);
+  React.useEffect(()=>{const f=()=>setWarmTick(n=>n+1);csDeckWarm.subs.add(f);return()=>{csDeckWarm.subs.delete(f);};},[]);
+  const held=img=>!backOk&&!csDeckWarm.done.has(img);
+  const [frontIn,setFrontIn]=useState(()=>{try{return !!window.__csHeroReady||swipeIntroSeen;}catch(_){return true;}});
+  const [reelOk,setReelOk]=useState(()=>{try{return !csSlowNet()||!!window.__csReelReady;}catch(_){return true;}});
+  React.useEffect(()=>{if(reelOk)return;const ok=()=>setReelOk(true);window.addEventListener("cs:reel-ready",ok);const t=setTimeout(ok,40000);return()=>{window.removeEventListener("cs:reel-ready",ok);clearTimeout(t);};},[reelOk]);
+  const [touched,setTouched]=useState(false);
   const [superFly,setSuperFly]=useState(false);
   const dragging=useRef(false);
   const startX=useRef(0);
@@ -33980,21 +34008,20 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
   // and only then play it — otherwise it finishes unseen behind the overlay.
   // Idle nudge resumes after. Skipped under prefers-reduced-motion.
   React.useEffect(()=>{
-    if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setArmed(true);setIntro(false);return;}
-    if(swipeIntroSeen){setArmed(true);setIntro(false);return;}
+    if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setArmed(true);setIntro(false);setFrontIn(true);return;}
+    if(swipeIntroSeen){setArmed(true);setIntro(false);setFrontIn(true);return;}
     // Warm every deck photo now, while the curtain still covers the page —
     // the back cards only enter the DOM when the deal-in starts, and cold
     // image fetch+decode mid-animation was a visible desktop stutter.
     // Front card FIRST (2026-10-20): all 13 used to start at once, so on a slow
     // phone the photo everyone sees first (it's the page's main image for Google's
     // speed score) arrived 5th, ~7s after the others. The rest follow once it's in.
+    // (2026-12-19) The cards behind it now come through the deck queue, in deck order (effect below).
     try{
-      const warm=(d,pri)=>new Promise(res=>{const im=new Image();im.decoding="async";try{im.fetchPriority=pri;}catch(_){}im.onload=im.onerror=()=>res();im.src=d.img;if(im.decode)im.decode().catch(()=>{});});
       const front=demo[0];
-      // Slow line (2026-12-17): the second card's photo still comes right after the front one (one ~70 KB file), so the
-      // first swipe lands on a photo, not an empty card; the other ten wait for the reel as before.
-      const rest=()=>{if(csSlowNet()&&!window.__csReelReady){if(demo[1])warm(demo[1],"low");const f=()=>{window.removeEventListener("cs:reel-ready",f);demo.slice(2).forEach(d=>warm(d,"low"));};window.addEventListener("cs:reel-ready",f);setTimeout(f,40000);return;}demo.slice(1).forEach(d=>warm(d,"low"));};
-      if(front){let fired=false;const go=()=>{if(!fired){fired=true;rest();}};warm(front,"high").then(()=>{try{window.__csHeroReady=true;window.dispatchEvent(new Event("cs:hero-ready"));}catch(_){}go();});setTimeout(go,window.__csMoonWait?15000:4000);}else rest();
+      if(front){let fired=false;const go=()=>{if(!fired){fired=true;setFrontIn(true);}};const im=new Image();im.decoding="async";try{im.fetchPriority="high";}catch(_){}
+        im.onload=im.onerror=()=>{csDeckWarm.done.add(front.img);try{window.__csHeroReady=true;window.dispatchEvent(new Event("cs:hero-ready"));}catch(_){}go();};im.src=front.img;if(im.decode)im.decode().catch(()=>{});
+        setTimeout(go,window.__csMoonWait?15000:4000);}else setFrontIn(true);
     }catch(e){}
     let started=false,endTm,poll,safety,lead;
     function play(){if(started)return;started=true;swipeIntroSeen=true;setArmed(true);endTm=setTimeout(()=>setIntro(false),2400);}
@@ -34012,8 +34039,15 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
     safety=setTimeout(()=>{clearInterval(poll);clearTimeout(lead);play();},16000);
     return ()=>{clearInterval(poll);clearTimeout(safety);clearTimeout(lead);clearTimeout(endTm);};
   },[]);
+  // Keep the photos ahead of the visitor coming, in the order they will see them (2026-12-19).
+  React.useEffect(()=>{
+    if(!frontIn||idx>=total)return;
+    const ahead=demo.slice(idx+1).map(d=>d.img);
+    try{csDeckWant(reelOk||touched?ahead:ahead.slice(0,2));}catch(_){}
+  },[idx,frontIn,reelOk,touched]);
   function advance(dir){
     if(animating)return;
+    setTouched(true);
     setNudge(0);
     setAnimating(true);
     setFlyDir(dir);
@@ -34029,6 +34063,7 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
   // gold SHORTLISTED treatment — a standout to revisit, distinct from a callback.
   function shortlist(){
     if(animating)return;
+    setTouched(true);
     setNudge(0);
     setAnimating(true);
     setSuperFly(true);
@@ -34079,11 +34114,11 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
     <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
       <div style={{position:"relative",width:300,height:450}}>
         {!intro&&<div className="s-card" style={{transform:"scale(.94) translateY(10px)",opacity:.35,zIndex:1,pointerEvents:"none"}}>
-          <SwipeCardPhoto t={nt} pri="low" hold={!backOk}/>
+          <SwipeCardPhoto t={nt} pri="low" hold={held(nt.img)}/>
         </div>}
         {intro&&Array.from({length:total-1},(_,k)=>k+1).map(i=>{const bc=demo[Math.min(i,total-1)];const rest=`translateY(${i*5}px) scale(${(1-i*0.03).toFixed(3)})`;const ro=Math.max(0.74,1-i*0.035).toFixed(2);return(
           <div key={"swin"+i} className={"s-card "+(armed?"sw-intro-back":"sw-pre")} style={{"--rest":rest,"--ro":ro,"--d":`${(0.45+i*0.10).toFixed(2)}s`,zIndex:total-i,pointerEvents:"none",boxShadow:"none"}}>
-            <SwipeCardPhoto t={bc} pri="low" hold={!backOk}/>
+            <SwipeCardPhoto t={bc} pri="low" hold={held(bc.img)}/>
           </div>);})}
         <div className={"s-card"+(intro?(armed?" sw-intro-top":" sw-pre"):"")}
           style={{transform:cardTransform,transition:cardTransition,zIndex:30,cursor:dragging.current?"grabbing":"grab",touchAction:"pan-y",userSelect:"none"}}
