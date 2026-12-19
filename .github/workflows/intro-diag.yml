@@ -17,7 +17,7 @@ jobs:
         with: {ref: main, fetch-depth: 1, path: site-main, lfs: false}
       - uses: actions/checkout@v4
         continue-on-error: true
-        with: {ref: intro-smooth, fetch-depth: 1, path: site-fix, lfs: false}
+        with: {ref: banner-ios-freeze, fetch-depth: 1, path: site-fix, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: python -m pip install --quiet playwright==1.60.0 && python -m playwright install --with-deps webkit && (python -m playwright install chrome || true)
@@ -32,7 +32,7 @@ jobs:
           if [ -f site-fix/index.html ]; then T="main=http://main-local.vercel.app:8001 fix=http://fix-local.vercel.app:8002"; fi
           if [ -n "$(cat diag/tools/intro-diag/run.env 2>/dev/null)" ]; then set -a; . diag/tools/intro-diag/run.env; set +a; fi
           echo "LIVECHECK: $LIVECHECK"
-          python -u diag/tools/intro-diag/intro.py ${TARGETS:-$T} 2>&1 | tee out.txt
+          python -u diag/tools/intro-diag/${SCRIPT:-intro.py} ${TARGETS:-$T} 2>&1 | tee out.txt
       - name: Save results
         if: always()
         run: |

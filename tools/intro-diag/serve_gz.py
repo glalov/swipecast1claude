@@ -24,6 +24,17 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.end_headers(); self.wfile.write(body); return
         if not os.path.exists(fs):
             self.send_error(404); return
+        rg = self.headers.get("Range")
+        if rg and rg.startswith("bytes="):
+            size = os.path.getsize(fs); a, b = rg[6:].split(",")[0].split("-")
+            if a == "": start, end = max(0, size - int(b)), size - 1
+            else: start, end = int(a), (int(b) if b else size - 1)
+            end = min(end, size - 1)
+            with open(fs, "rb") as fh: fh.seek(start); body = fh.read(end - start + 1)
+            self.send_response(206)
+            self.send_header("Content-Type", self.guess_type(fs)); self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}"); self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
         self.path = "/" + os.path.relpath(fs, ROOT)
         return super().do_GET()
 class S(socketserver.ThreadingTCPServer):
