@@ -13179,9 +13179,22 @@ function csSlowNet(){
   if(csSlowCache!==undefined) return csSlowCache;
   let size=0,kbps=0;
   try{ performance.getEntriesByType('resource').forEach(function(e){ if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return; const ms=e.responseEnd-e.responseStart; const big=/\/app\.js/.test(e.name)?1e12:e.transferSize; if(e.transferSize>60000&&ms>20&&big>size){ size=big; kbps=e.transferSize*8/ms; } }); }catch(_){} // app.js first; never videos (they stream slowly on purpose)
-  if(size>0){ csLineK=kbps; csSlowCache=kbps<2500; return csSlowCache; }
+  if(size>0){ csLineK=kbps; csSlowCache=kbps<2500; if(size===1e12) try{ localStorage.setItem('cs_line_k',String(Math.round(kbps))); }catch(_){} return csSlowCache; }
   // no reading yet: don't cache, ask again next time
-  try{ return window.__csSlowNet===true; }catch(_){ return false; }
+  try{ return window.__csSlowNet===true||csSavedSlow(); }catch(_){ return false; }
+}
+// RETURN VISITS (owner 2026-12-19: "Fix both"). Every blank-photo visit in the admin stats after the Dec 17 fix was a
+// RETURN visit: app.js came from the phone's cache, so there was no speed reading, the shell's poster check read
+// "cached = line fine", and a slow 4G phone was served the fast-line page (full-size deck photos, all at once).
+// Without a fresh reading, go by the speed this device measured on its last visit (saved above, app.js only) unless
+// the browser's own estimate says the line is good now, or by that estimate alone when it is very low.
+function csSavedSlow(){
+  try{
+    const c=navigator.connection, dl=c&&typeof c.downlink==='number'&&c.downlink>0?c.downlink:0;
+    if(dl&&dl<1.5) return true;
+    const k=parseFloat(localStorage.getItem('cs_line_k')||'');
+    return k>0&&k<2500&&!(dl>=5);
+  }catch(_){ return false; }
 }
 function csAuthPoster(C){ return C.base+csAuthSize()+((csIsWebKitEngine||csIsFirefoxMac)?'-poster.jpg':'-poster-srgb.jpg'); }
 (function(){ try{
