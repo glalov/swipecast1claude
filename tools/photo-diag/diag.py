@@ -44,14 +44,25 @@ INIT = r"""
 })();
 """
 
-async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat, cpu=1):
+async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat, cpu=1, warm=False):
     b = await p.chromium.launch(channel="chrome")
     ctx = await b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=dpr, is_mobile=mobile,
                               has_touch=mobile, user_agent=ua)
     for pat in BLOCK:
         await ctx.route(pat, lambda r: r.abort())
     await ctx.add_init_script(INIT)
+    if warm:   # an earlier visit on a fast line: cache and service worker filled, then today's slow visit
+        w = await ctx.new_page()
+        await w.goto(BASE + "/", wait_until="load", timeout=90000)
+        await w.wait_for_timeout(15000)
+        for _ in range(9):
+            await w.evaluate("() => scrollBy(0, Math.round(innerHeight * 0.6))")
+            await w.wait_for_timeout(800)
+        await w.close()
+        name += " RETURN VISIT"
     page = await ctx.new_page()
+    hdrs = {}
+    page.on("response", lambda r: hdrs.__setitem__(r.url.replace(BASE, "")[:100], (r.status, r.headers.get("cache-control"), r.headers.get("cf-cache-status"), r.from_service_worker)) if r.request.resource_type == "image" else None)
     cdp = await ctx.new_cdp_session(page)
     await cdp.send("Network.enable")
     await cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": lat,
@@ -76,6 +87,9 @@ async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat, cpu=1):
     print("  -- all image downloads (path, KB, start, end) --")
     for r in sorted(allimg, key=lambda r: r[2]):
         print("    ", r)
+    print("  -- image responses (status, cache-control, cf, from sw) --")
+    for k, v in hdrs.items():
+        print("    ", k, v)
     print("  -- other downloads > 20KB --")
     for r in sorted(other, key=lambda r: r[2]):
         print("    ", r)
@@ -87,11 +101,10 @@ async def main():
     android = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
     win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     async with async_playwright() as p:
-        for i in range(2):
-            for BASE in base_runs:
-                await run(p, f"{BASE} android phone 2.2 Mbit cpu4 #{i+1}", 411, 730, 2.625, True, android, 2.2, 150, 4)
         for BASE in base_runs:
-            await run(p, f"{BASE} android phone 5 Mbit cpu4", 411, 730, 2.625, True, android, 5, 120, 4)
-            await run(p, f"{BASE} windows desktop 2 Mbit", 1920, 959, 1, False, win, 2, 80)
+            for warm in (False, True):
+                await run(p, f"{BASE} android phone 2 Mbit cpu4", 411, 716, 1.75, True, android, 2, 150, 4, warm)
+                await run(p, f"{BASE} android phone 5 Mbit cpu4", 411, 716, 1.75, True, android, 5, 120, 4, warm)
+                await run(p, f"{BASE} windows desktop 3 Mbit", 1920, 959, 1, False, win, 3, 80, 1, warm)
 
 asyncio.run(main())
