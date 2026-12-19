@@ -8530,12 +8530,13 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    monotonic curve — no overshoot, no intermediate transform stop. Both would
    read as a snap at the end. The curve is a pure decelerate arriving at zero
    velocity, so the float picks up from a standstill. */
-.agd-fan.playing .k1{animation:agddeal1 1.25s cubic-bezier(.28,.62,.2,1) .06s both;}
-.agd-fan.playing .k2{animation:agddeal2 1.25s cubic-bezier(.28,.62,.2,1) .24s both;}
-.agd-fan.playing .k3{animation:agddeal3 1.25s cubic-bezier(.28,.62,.2,1) .42s both;}
-@keyframes agddeal1{0%{opacity:0;transform:translate(560px,-70px) rotate(24deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
-@keyframes agddeal2{0%{opacity:0;transform:translate(560px,-40px) rotate(20deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(-1.5deg) scale(1)}}
-@keyframes agddeal3{0%{opacity:0;transform:translate(560px,-10px) rotate(17deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(5deg) scale(1)}}
+/* 2026-12-19 owner pick "B · Balanced" (card-deal-demo.html): 0.55s per card, .09s stagger, solid the whole way (no opacity). Was 1.25s with a fade. */
+.agd-fan.playing .k1{animation:agddeal1 .55s cubic-bezier(.22,1,.36,1) 0s both;}
+.agd-fan.playing .k2{animation:agddeal2 .55s cubic-bezier(.22,1,.36,1) .09s both;}
+.agd-fan.playing .k3{animation:agddeal3 .55s cubic-bezier(.22,1,.36,1) .18s both;}
+@keyframes agddeal1{0%{opacity:1;transform:translate(720px,-60px) rotate(18deg)}100%{opacity:1;transform:rotate(-7deg)}}
+@keyframes agddeal2{0%{opacity:1;transform:translate(720px,-30px) rotate(15deg)}100%{opacity:1;transform:rotate(-1.5deg)}}
+@keyframes agddeal3{0%{opacity:1;transform:translate(720px,0) rotate(12deg)}100%{opacity:1;transform:rotate(5deg)}}
 /* The float used to be desynced with NEGATIVE delays (-2.3s / -4.6s), which is
    fine when it is the only animation — but it means the float starts already
    mid-cycle, at a translated pose. Handing off to that from a just-landed card
@@ -8574,12 +8575,12 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   .agd-fan .k2{margin-top:-62px;z-index:2;transform:rotate(1.5deg) scale(.97);}
   .agd-fan .k3{margin-top:-62px;z-index:3;transform:rotate(-.5deg);}
   /* Shorter deal on phones — the cards only come in from the screen edge. */
-  .agd-fan.playing .k1{animation:agddealm1 1.05s cubic-bezier(.28,.62,.2,1) .06s both;}
-  .agd-fan.playing .k2{animation:agddealm2 1.05s cubic-bezier(.28,.62,.2,1) .21s both;}
-  .agd-fan.playing .k3{animation:agddealm3 1.05s cubic-bezier(.28,.62,.2,1) .36s both;}
-  @keyframes agddealm1{0%{opacity:0;transform:translate(300px,-30px) rotate(18deg) scale(.86)}26%{opacity:1}100%{opacity:1;transform:rotate(-2.5deg) scale(.94)}}
-  @keyframes agddealm2{0%{opacity:0;transform:translate(300px,-16px) rotate(16deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(1.5deg) scale(.97)}}
-  @keyframes agddealm3{0%{opacity:0;transform:translate(300px,0) rotate(14deg) scale(.92)}26%{opacity:1}100%{opacity:1;transform:rotate(-.5deg) scale(1)}}
+  .agd-fan.playing .k1{animation:agddealm1 .55s cubic-bezier(.22,1,.36,1) 0s both;}
+  .agd-fan.playing .k2{animation:agddealm2 .55s cubic-bezier(.22,1,.36,1) .09s both;}
+  .agd-fan.playing .k3{animation:agddealm3 .55s cubic-bezier(.22,1,.36,1) .18s both;}
+  @keyframes agddealm1{0%{opacity:1;transform:translate(105vw,-30px) rotate(14deg) scale(.94)}100%{opacity:1;transform:rotate(-2.5deg) scale(.94)}}
+  @keyframes agddealm2{0%{opacity:1;transform:translate(105vw,-16px) rotate(12deg) scale(.97)}100%{opacity:1;transform:rotate(1.5deg) scale(.97)}}
+  @keyframes agddealm3{0%{opacity:1;transform:translate(105vw,0) rotate(10deg) scale(1)}100%{opacity:1;transform:rotate(-.5deg) scale(1)}}
   .agd-fan.settled .k1{animation:none;}
   .agd-fan.settled .k2{animation:none;}
   .agd-fan.settled .k3{animation:none;}
