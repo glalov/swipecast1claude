@@ -14,8 +14,12 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: main, fetch-depth: 1, path: site-main, lfs: false}
       - uses: actions/checkout@v4
-        with: {ref: photos-slow-lines, fetch-depth: 1, path: site-fix, lfs: false}
+        with: {ref: deck-photos-ahead, fetch-depth: 1, path: site-fix, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: python -m pip install --quiet playwright==1.60.0 && (python -m playwright install chrome || true)
-      - run: python diag/tools/photo-diag/diag.py https://www.castslate.com
+      - run: |
+          python diag/tools/photo-diag/serve_gz.py site-main 8001 &
+          python diag/tools/photo-diag/serve_gz.py site-fix 8002 &
+          sleep 2
+          python diag/tools/photo-diag/deck.py http://127.0.0.1:8001 http://127.0.0.1:8002 http://127.0.0.1:8001 http://127.0.0.1:8002
