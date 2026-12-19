@@ -1,0 +1,73 @@
+#!/bin/bash
+# CastSlate standby: every 5 minutes, take the newest standby code from GitHub, unpack any
+# encrypted keys meant for this server, rebuild the server functions if they changed, keep the
+# services running, and publish a status page (no secrets) at /.standby/status.json.
+set -uo pipefail
+C=/opt/castslate; R=$C/repo; O=$R/standby/oracle
+exec 9>/run/castslate-sync.lock; flock -n 9 || exit 0
+log() { echo "$(date -u +%FT%TZ) $*" >> /var/log/castslate-sync.log; }
+
+before=$(git -C $R rev-parse HEAD)
+git -C $R fetch -q --depth 1 origin "$(git -C $R rev-parse --abbrev-ref HEAD)" && git -C $R reset -q --hard FETCH_HEAD
+after=$(git -C $R rev-parse HEAD)
+[ "$before" != "$after" ] && log "code $before -> $after"
+install -m 755 $O/sync.sh /usr/local/bin/castslate-sync
+install -m 755 $O/copy-db.sh /usr/local/bin/castslate-copy-db
+
+# Keys sent to this server: a tarball encrypted to vm-public.pem by the standby-secrets workflow.
+if [ -f $O/secrets/bundle.enc ] && [ "$(sha256sum < $O/secrets/bundle.enc)" != "$(cat $C/secrets/.bundle-sha 2>/dev/null)" ]; then
+  t=$(mktemp -d)
+  if openssl pkeyutl -decrypt -inkey $C/secrets/vm-private.pem -in $O/secrets/key.enc -out $t/k 2>/dev/null \
+     && openssl enc -d -aes-256-cbc -pbkdf2 -in $O/secrets/bundle.enc -out $t/b.tgz -pass file:$t/k \
+     && tar xzf $t/b.tgz -C $C/secrets; then
+    chmod 600 $C/secrets/*.env* ; sha256sum < $O/secrets/bundle.enc > $C/secrets/.bundle-sha; log "new keys unpacked"
+  else log "keys bundle could not be opened (made for another server?)"; fi
+  rm -rf $t
+fi
+
+MODE=$(cat $C/mode 2>/dev/null || echo standby)
+# "apply": the repository's MODE file says live. From then on the nightly copy never runs again.
+if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
+  log "switching to live"
+  [ -f $C/secrets/auth.env.live ] && cp $C/secrets/auth.env.live $C/secrets/auth.env
+  [ -f $C/secrets/functions.env.live ] && cp $C/secrets/functions.env.live $C/secrets/functions.env
+  echo live > $C/mode; MODE=live
+  systemctl disable --now castslate-copy-db.timer
+  set -a; . $C/secrets/core.env; [ -f $C/secrets/vault.env ] && . $C/secrets/vault.env; set +a
+  docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 \
+    -v svc="$SERVICE_ROLE_KEY" -v anon="$ANON_KEY" -v news_token="$(openssl rand -hex 32)" -v gemini="${GEMINI_API_KEY:-}" \
+    -f /dev/stdin < $O/go-live.sql >> /var/log/castslate-sync.log 2>&1 && log "database pointed at this server; timed jobs switched on"
+fi
+
+# Server functions, built into single files so nothing is downloaded when they start.
+src_hash=$( (cd $R && git ls-files -s supabase/functions standby/extra-functions standby/router standby/compat standby/tools/bundle-functions.mjs) | sha256sum | cut -c1-16)
+if [ "$src_hash" != "$(cat $C/built/.hash 2>/dev/null)" ]; then
+  B=$C/build
+  [ -f $B/package.json ] || (cd $B && npm init -y >/dev/null && npm i -s esbuild @supabase/supabase-js@2.45.4 aws4fetch@1.0.20 @aws-sdk/client-s3@3.1190.0 stripe@14 @vercel/og@0.8.5 >/dev/null 2>&1 && printf '@jsr:registry=https://npm.jsr.io\n' > .npmrc && npm i -s @jsr/std__encoding@1 >/dev/null 2>&1)
+  cp $R/standby/tools/bundle-functions.mjs $B/
+  rm -rf $C/built.new && mkdir -p $C/built.new/main && cp $R/standby/router/index.ts $C/built.new/main/
+  if (cd $B && node bundle-functions.mjs $R/supabase/functions,$R/standby/extra-functions $C/built.new $R/standby/compat >> /var/log/castslate-sync.log 2>&1); then
+    echo "$src_hash" > $C/built.new/.hash; rm -rf $C/built.old; mv $C/built $C/built.old; mv $C/built.new $C/built
+    docker compose -f $O/docker-compose.yml restart functions >/dev/null 2>&1; log "functions rebuilt $src_hash"
+  else log "function build failed, kept the previous build"; fi
+fi
+
+docker compose -f $O/docker-compose.yml up -d --wait db >/dev/null 2>&1 || log "database did not start"
+docker compose -f $O/docker-compose.yml exec -T db psql -X -q -U supabase_admin -d postgres -f /dev/stdin < $O/ensure.sql >/dev/null 2>&1
+docker compose -f $O/docker-compose.yml up -d --remove-orphans >/dev/null 2>&1 || log "compose up failed"
+
+# First data: copy the live database as soon as the keys to read it have arrived.
+if [ "$MODE" = standby ] && [ ! -f $C/dumps/.last-ok ] && [ -f $C/secrets/copy.env ] && ! systemctl is-active -q castslate-copy-db.service; then
+  systemctl start --no-block castslate-copy-db.service
+fi
+
+# Status page (no secrets).
+q() { docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
+jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.hash 2>/dev/null)" \
+  --arg last_copy "$(cat $C/dumps/.last-ok 2>/dev/null)" --arg copy_report "$(tail -c 600 $C/dumps/report.txt 2>/dev/null)" \
+  --arg members "$(q 'select count(*) from auth.users')" --arg castings "$(q 'select count(*) from public.castings')" \
+  --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
+  --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
+  --arg checked "$(date -u +%FT%TZ)" \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, members:$members, castings:$castings, key_files:$keys, services:$services, checked:$checked}' \
+  > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json

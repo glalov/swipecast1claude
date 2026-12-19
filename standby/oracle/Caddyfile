@@ -1,0 +1,63 @@
+# The standby's front door: Supabase's paths on one address (api.castslate.com through
+# Cloudflare). Like Supabase's own gateway it answers browser CORS checks for the login
+# server and swaps the site's sb_publishable_ key for the standby's anon key.
+{
+	auto_https disable_redirects
+}
+(cors) {
+	@preflight method OPTIONS
+	header Access-Control-Allow-Origin "{http.request.header.Origin}"
+	header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+	header Access-Control-Allow-Headers "authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-captcha-token, accept-profile, content-profile, prefer, range"
+	header Access-Control-Expose-Headers "content-range, x-supabase-api-version"
+	header Access-Control-Max-Age 86400
+	respond @preflight 204
+}
+(keys) {
+	@pubkey_auth header_regexp Authorization ^Bearer\s+sb_publishable_
+	request_header @pubkey_auth Authorization "Bearer {env.ANON_KEY}"
+	@pubkey_api header_regexp apikey ^sb_publishable_
+	request_header @pubkey_api apikey "{env.ANON_KEY}"
+}
+(routes) {
+	import keys
+	handle /.standby/* {
+		uri strip_prefix /.standby
+		root * /srv/standby
+		file_server
+	}
+	handle_path /auth/v1/* {
+		import cors
+		reverse_proxy auth:9999 {
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+	handle_path /rest/v1/* {
+		reverse_proxy rest:3000
+	}
+	handle_path /functions/v1/* {
+		reverse_proxy functions:9000
+	}
+	handle /realtime/v1/* {
+		uri replace /realtime/v1/ /socket/
+		@ws query apikey=sb_publishable_*
+		rewrite @ws {path}?apikey={env.ANON_KEY}&vsn=2.0.0
+		reverse_proxy realtime:4000 {
+			header_up Host realtime-dev.localhost
+		}
+	}
+	handle {
+		respond "CastSlate standby" 200
+	}
+}
+# Through Cloudflare.
+:443 {
+	tls internal {
+		on_demand
+	}
+	import routes
+}
+# Inside the server only (the database's queued requests and the functions call this).
+http://:8000 {
+	import routes
+}

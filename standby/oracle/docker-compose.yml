@@ -1,0 +1,103 @@
+# CastSlate standby on one free Oracle server (Ubuntu 24.04, ARM). The same open-source servers
+# Supabase runs, on Supabase's own Postgres image (pg_cron, pg_net and vault built in).
+# Secrets come from /opt/castslate/secrets/*.env, made on the server or decrypted there; none
+# are in this file or in the repository. Started by sync.sh.
+name: castslate
+services:
+  db:
+    image: supabase/postgres:17.6.1.178
+    restart: unless-stopped
+    env_file: [/opt/castslate/secrets/core.env]
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: "5432"
+      POSTGRES_PORT: "5432"
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=warning",
+              "-c", "shared_buffers=1GB", "-c", "effective_cache_size=4GB", "-c", "max_connections=120"]
+    volumes:
+      - /opt/castslate/pgdata:/var/lib/postgresql/data
+      - /opt/castslate/dumps:/dumps
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 10s
+      retries: 30
+  auth:
+    image: supabase/gotrue:v2.186.0
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: [/opt/castslate/secrets/core.env, /opt/castslate/secrets/auth.env]
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: https://api.castslate.com
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_SITE_URL: https://www.castslate.com
+      GOTRUE_URI_ALLOW_LIST: https://www.castslate.com,https://www.castslate.com/**,https://castslate.com,https://castslate.com/**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_SENDER_NAME: CastSlate
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: https://api.castslate.com/auth/v1/callback
+      GOTRUE_SECURITY_CAPTCHA_PROVIDER: turnstile
+  rest:
+    image: postgrest/postgrest:v12.2.12
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: [/opt/castslate/secrets/core.env]
+    environment:
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_DB_MAX_ROWS: "100000"
+      PGRST_DB_POOL: "15"
+  functions:
+    image: supabase/edge-runtime:v1.69.6
+    restart: unless-stopped
+    command: ["start", "--main-service", "/home/deno/functions/main"]
+    volumes: ["/opt/castslate/built:/home/deno/functions:ro"]
+    env_file: [/opt/castslate/secrets/core.env, /opt/castslate/secrets/functions.env]
+    environment:
+      SUPABASE_URL: http://gateway:8000
+      VERIFY_JWT_FUNCTIONS: casting-indexer,cdx-recheck,seo-agent,day2-getnoticed,proof-email-code,castslate-submit-match,create-verification-session,gsc-queries-temp,winback-test-send
+  realtime:
+    image: supabase/realtime:v2.34.47
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: [/opt/castslate/secrets/core.env]
+    environment:
+      PORT: "4000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: supabase_admin
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      DB_ENC_KEY: supabaserealtime
+      FLY_ALLOC_ID: fly123
+      FLY_APP_NAME: realtime
+      ERL_AFLAGS: -proto_dist inet_tcp
+      DNS_NODES: "''"
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      IP_VERSION: IPv4
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["443:443"]
+    env_file: [/opt/castslate/secrets/core.env]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/castslate/public:/srv/standby:ro
+      - /opt/castslate/caddy:/data
+    depends_on: [auth, rest, functions, realtime]
