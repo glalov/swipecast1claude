@@ -49,3 +49,6 @@ worker/
 wrangler.jsonc
 _headers
 .assetsignore
+
+# Standby backend (server code, never served as a page)
+standby/
