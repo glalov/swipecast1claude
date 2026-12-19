@@ -5,7 +5,12 @@ os.chdir(ROOT)
 CACHE = {}
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def end_headers(self):   # images and media cache like the live site (a day for photos, longer for posters/video)
+        if not getattr(self, "_cc", False) and self.command == "GET":
+            self.send_header("Cache-Control", "public, max-age=86400")
+        super().end_headers()
     def do_GET(self):
+        self._cc = False
         path = self.path.split("?", 1)[0]
         fs = self.translate_path(path)
         if os.path.isdir(fs):
@@ -20,7 +25,8 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", self.guess_type(fs))
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self._cc = True
+            self.send_header("Cache-Control", "no-store" if fs.endswith(".html") else "public, max-age=31536000, immutable")
             self.end_headers(); self.wfile.write(body); return
         if not os.path.exists(fs):
             self.send_error(404); return
