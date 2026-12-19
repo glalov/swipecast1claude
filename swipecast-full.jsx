@@ -1,5 +1,32 @@
 const { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, createContext, useContext } = React;
 
+// ─── Private profile fields (2026-12-19 security fix) ───────────────────────
+// email, phone, guardian_email, guardian_name, stripe_customer_id, stripe_subscription_id,
+// verification_session_id and verification_notes are NOT readable through the public data API
+// (column grants on public.profiles), so select("*") on profiles fails. Read profiles with
+// PROFILE_COLS and add the private fields with scWithPrivate(): a member gets only their own
+// row, an admin gets any row (RPC profile_private). A NEW profiles column needs
+// "grant select (col) on public.profiles to anon, authenticated" and adding here.
+const PROFILE_COLS="id,user_type,display_name,bio,age,gender,ethnicity,location,height,weight,hair,eyes,union_status,agent,skills,training,headshot_url,reel_url,additional_photos,company_name,company_role,website,credits,instagram,onboarded,visible,suspended,created_at,updated_at,video_links,resume_url,banned,featured,verified,suspended_reason,suspended_at,banned_reason,banned_at,body_type,age_range,talent_types,membership_status,plan_type,membership_start_date,membership_end_date,payment_status,is_minor,verification_provider,verification_status,identity_verified,background_check_status,can_post_castings,verification_submitted_at,verification_approved_at,verification_rejected_at,account_status,deactivated_at,deletion_requested_at,deleted_at,notification_email,notification_applications,notification_messages,notification_marketing,social_links,subscription_status,premium_started_at,current_period_end,showcase_order,public_slug,notification_sms,slate_video_url,premium_welcome_sent_at,terms_accepted_at,terms_version,welcome_email_sent_at,day2_email_sent_at,cd_review_style,cancel_at_period_end,plan_price,past_due_since,premium_locked_at,drivers_license,passport,self_recording_setup,self_recording_other,casting_types,casting_type_other,show_exact_age,open_to_role_genders,castslate_submit_opt_in,welcome_due_at,posting_approved_email_sent_at,ethnicities,unions,authentic_genders,age_play_min,age_play_max,accents,languages,size_set,sizes,wardrobe_notes,age_display,profile_look,resume_settings,card_color,pronouns,headshot_face";
+async function scPrivate(ids){
+  try{
+    const call=window.sb.rpc("profile_private",{p_ids:ids&&ids.length&&ids.length<=300?ids:null});
+    const {data,error}=await Promise.race([call,new Promise(r=>setTimeout(()=>r({data:null,error:{message:"timed out"}}),8000))]);
+    if(error){console.warn("[private fields]",error.message);return {};}
+    return data||{};
+  }catch(e){console.warn("[private fields]",e?.message||e);return {};}
+}
+// Adds the private fields to each row (or to row[field] when the profile is embedded), in place.
+async function scWithPrivate(rows,idKey="id",field=null){
+  if(!rows)return rows;
+  const arr=(Array.isArray(rows)?rows:[rows]).filter(Boolean);
+  const ids=[...new Set(arr.map(r=>r[idKey]).filter(Boolean))];
+  if(!ids.length)return rows;
+  const m=await scPrivate(ids);
+  arr.forEach(r=>{const p=m[r[idKey]];if(!p)return;if(field){if(r[field])Object.assign(r[field],p);}else Object.assign(r,p);});
+  return rows;
+}
+
 // ═══════════════════════════════════════════
 // ERROR BOUNDARY — catches render errors in any wrapped subtree and shows
 // a friendly fallback instead of crashing the whole app.
@@ -21137,7 +21164,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
         // Fetch full profile so all fields (photos, video_links, stats, etc.) are current —
         // prevents stale/deleted data from appearing in the CD view.
         const {data}=await window.sb.from("profiles")
-          .select("*")
+          .select(PROFILE_COLS)
           .eq("id",talentDbId).maybeSingle();
         if(data)setFreshProfile(data);
       }catch(_){}
@@ -22139,7 +22166,7 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
     (async()=>{
       try{
         const {data}=await window.sb.from("profiles")
-          .select("*").eq("public_slug",slug).eq("visible",true).maybeSingle();
+          .select(PROFILE_COLS).eq("public_slug",slug).eq("visible",true).maybeSingle();
         if(data){
           setTalent({
             id:data.id,name:data.display_name||"",display_name:data.display_name||"",
@@ -28925,7 +28952,7 @@ function CDDashboard({onViewProfile,onNavigate,session,myProfile,castingsVersion
     // Step 1: Load applications (no nested joins — PostgREST schema cache can silently
     // return empty arrays for newly-created FK relationships).
     const {data,error}=await window.sb.from("applications")
-      .select("*,profiles(*),roles(id,name)")
+      .select(`*,profiles(${PROFILE_COLS}),roles(id,name)`)
       .eq("role_id",role.id).order("created_at",{ascending:false});
     if(error)console.warn("[review] openRole error:",error.message);
     const stub={id:null,display_name:"Anonymous Applicant",headshot_url:null,skills:[],additional_photos:[],video_links:[]};
@@ -32371,7 +32398,7 @@ function AdminCastingVerification({casting}){
   useEffect(()=>{let dead=false;(async()=>{
     const [{data:r},{data:p},{data:t}]=await Promise.all([
       window.sb.from("casting_verifications").select("*").eq("casting_id",casting.id).maybeSingle(),
-      window.sb.from("profiles").select("email,created_at,identity_verified,verification_status,verification_session_id,verification_provider").eq("id",casting.cd_id).maybeSingle(),
+      window.sb.from("profiles").select("id,created_at,identity_verified,verification_status,verification_provider").eq("id",casting.cd_id).maybeSingle().then(async res=>{if(res.data)await scWithPrivate(res.data);return res;}),
       window.sb.rpc("cd_track_record",{p_cd:casting.cd_id})
     ]);
     if(dead)return;
@@ -63037,7 +63064,8 @@ function AdminMonthlyEvent({session}){
   useEffect(()=>{loadPremium();},[loadPremium]);
 
   const fetchPremiumRecipients=async()=>{
-    const {data}=await window.sb.from("profiles").select("email,display_name,banned").eq("membership_status","active").limit(5000);
+    const {data}=await window.sb.from("profiles").select("id,display_name,banned").eq("membership_status","active").limit(5000);
+    await scWithPrivate(data||[]);
     const re=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;const seen=new Set();const out=[];
     (data||[]).forEach(p=>{const email=(p.email||"").toLowerCase().trim();if(!email||!re.test(email)||p.banned||seen.has(email))return;seen.add(email);out.push({email,name:(p.display_name||"").trim()});});
     return out;
@@ -63088,8 +63116,9 @@ function AdminMonthlyEvent({session}){
   const loadMembers=useCallback(async()=>{
     setMembersErr("");
     try{
-      const {data,error}=await window.sb.from("profiles").select("email,display_name,banned,premium_started_at,created_at").eq("membership_status","active").limit(5000);
+      const {data,error}=await window.sb.from("profiles").select("id,display_name,banned,premium_started_at,created_at").eq("membership_status","active").limit(5000);
       if(error)throw error;
+      await scWithPrivate(data||[]);
       const re=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;const seen=new Set();const out=[];
       (data||[]).forEach(p=>{const email=(p.email||"").toLowerCase().trim();if(!email||!re.test(email)||p.banned||seen.has(email))return;seen.add(email);out.push({email,name:(p.display_name||"").trim(),since:p.premium_started_at||p.created_at});});
       out.sort((a,b)=>new Date(b.since||0)-new Date(a.since||0));
@@ -63381,7 +63410,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       // 1000-row response cap, so these tiles quietly stopped counting the
       // newest rows the moment a table crossed 1000.
       const [pu,cu,a,au,br,xs]=await Promise.all([
-        fetchAllRows(()=>window.sb.from("profiles").select("id,display_name,email,headshot_url,user_type,banned,suspended,verified,featured,verification_status,can_post_castings,membership_status,plan_type,subscription_status,created_at").order("created_at",{ascending:false})),
+        fetchAllRows(()=>window.sb.from("profiles").select("id,display_name,headshot_url,user_type,banned,suspended,verified,featured,verification_status,can_post_castings,membership_status,plan_type,subscription_status,created_at").order("created_at",{ascending:false})).then(rows=>scWithPrivate(rows)),
         fetchAllRows(()=>window.sb.from("castings").select("status,featured").order("created_at",{ascending:false})),
         window.sb.rpc("admin_application_stats"),
         window.sb.from("audit_logs").select("*").order("created_at",{ascending:false}).limit(10),
@@ -63432,7 +63461,8 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
   // Fetch the full profile row on demand, then render it with the same views the Users tab uses.
   const openProfile=async(id)=>{
     setOpeningId(id);
-    const {data,error}=await window.sb.from("profiles").select("*").eq("id",id).single();
+    const {data,error}=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",id).single();
+    if(data)await scWithPrivate(data);
     setOpeningId(null);
     if(error||!data){alert("Could not load profile: "+(error?.message||"not found"));return;}
     setMemberList(null);
@@ -63768,10 +63798,11 @@ function AdminCDVerification(){
   const reload=useCallback(async()=>{
     setLoading(true);
     const {data,error}=await window.sb.from("profiles")
-      .select("id,display_name,email,phone,company_name,company_role,user_type,verification_status,identity_verified,background_check_status,can_post_castings,verification_provider,verification_submitted_at,verification_approved_at,verification_rejected_at,verification_notes,created_at")
+      .select("id,display_name,company_name,company_role,user_type,verification_status,identity_verified,background_check_status,can_post_castings,verification_provider,verification_submitted_at,verification_approved_at,verification_rejected_at,created_at")
       .in("user_type",["cd","admin","super_admin"])
       .order("created_at",{ascending:false})
       .limit(500);
+    if(data)await scWithPrivate(data);
     if(error){setMsg("Load failed: "+error.message);setMsgType("error");}
     setUsers(data||[]);setLoading(false);
   },[]);
@@ -63897,7 +63928,8 @@ function AdminUsers({isSuperAdmin,session,myProfile}){
   const [viewingProfile,setViewingProfile]=useState(null);
   const reload=useCallback(async()=>{
     setLoading(true);
-    const {data,error}=await window.sb.from("profiles").select("*,verification_status,identity_verified,background_check_status,can_post_castings,verification_submitted_at,verification_approved_at,verification_rejected_at,verification_notes,verification_provider").order("created_at",{ascending:false}).limit(1000);
+    const {data,error}=await window.sb.from("profiles").select(PROFILE_COLS).order("created_at",{ascending:false}).limit(1000);
+    if(data)await scWithPrivate(data);
     if(error){setMsg("Load failed: "+error.message);setMsgType("error");}
     setUsers(data||[]);setLoading(false);
   },[]);
@@ -64147,12 +64179,13 @@ function AdminHeadshotCatalog({session,myProfile}){
     let data;
     try{
       data=await fetchAllRows(()=>window.sb.from("profiles")
-        .select("id,display_name,email,location,union_status,headshot_url,additional_photos,verified,featured,banned,suspended,created_at,membership_status,public_slug,visible")
+        .select("id,display_name,location,union_status,headshot_url,additional_photos,verified,featured,banned,suspended,created_at,membership_status,public_slug,visible")
         .eq("user_type","talent")
         .not("headshot_url","is",null)
         .neq("headshot_url","")
         .order("created_at",{ascending:false}));
     }catch(error){setMsg("Load failed: "+error.message);setLoading(false);return;}
+    await scWithPrivate(data||[]);
     setProfiles(data||[]);setMsg("");
     // Application counts come from admin_talent_application_counts(), which
     // aggregates in Postgres and returns a single {talent_id: n} row. Counting
@@ -64550,10 +64583,11 @@ function AdminCastings({onPendingCountChange}){
   const reload=useCallback(async()=>{
     setLoading(true);
     const {data,error}=await window.sb.from("castings")
-      .select("*,profiles:cd_id(display_name,email,company_name,user_type),roles(id,name,description,gender,age_range,ethnicity,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode)")
+      .select("*,profiles:cd_id(display_name,company_name,user_type),roles(id,name,description,gender,age_range,ethnicity,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode)")
       .order("created_at",{ascending:false}).limit(1000);
     if(error){setMsg("Load failed: "+error.message);setMsgType("error");}
     const list=data||[];
+    await scWithPrivate(list,"cd_id","profiles");
     setCastings(list);
     setLoading(false);
     // Notify parent (AdminPanel sidebar badge)
@@ -64839,7 +64873,8 @@ function AdminApplications(){
   const [msg,setMsg]=useState("");
   const reload=useCallback(async()=>{
     setLoading(true);
-    const {data,error}=await window.sb.from("applications").select("*,talent:talent_id(display_name,email),casting:casting_id(title,prod),role:role_id(name)").order("created_at",{ascending:false}).limit(1000);
+    const {data,error}=await window.sb.from("applications").select("*,talent:talent_id(display_name),casting:casting_id(title,prod),role:role_id(name)").order("created_at",{ascending:false}).limit(1000);
+    if(data)await scWithPrivate(data,"talent_id","talent");
     if(error)setMsg("Load failed: "+error.message);
     setApps(data||[]);setLoading(false);
   },[]);
@@ -64910,11 +64945,12 @@ function AdminReports(){
   const reload=useCallback(async()=>{
     setLoading(true);
     let q=window.sb.from("reports")
-      .select("id,reporter_id,reason,details,status,created_at,resolved_at,admin_notes,subject_profile_id,subject_casting_id,reporter:reporter_id(display_name,email,user_type),subject_profile:subject_profile_id(display_name,company_name,email,user_type),subject_casting:subject_casting_id(title,prod,location,status)")
+      .select("id,reporter_id,reason,details,status,created_at,resolved_at,admin_notes,subject_profile_id,subject_casting_id,reporter:reporter_id(display_name,user_type),subject_profile:subject_profile_id(display_name,company_name,user_type),subject_casting:subject_casting_id(title,prod,location,status)")
       .order("created_at",{ascending:false}).limit(100);
     if(statusFilter!=="all")q=q.eq("status",statusFilter);
     const {data,error}=await q;
     if(error)setMsg("Load failed: "+error.message);
+    if(data){await scWithPrivate(data,"reporter_id","reporter");await scWithPrivate(data,"subject_profile_id","subject_profile");}
     setRows(data||[]);setLoading(false);
   },[statusFilter]);
   useEffect(()=>{reload();},[reload]);
@@ -67328,10 +67364,11 @@ function AdminAllBookingRequests(){
   const reload=useCallback(async()=>{
     setLoading(true);setLoadErr("");
     const{data,error}=await window.sb.from("class_booking_requests")
-      .select("*,talent:user_id(id,display_name,email,headshot_url),class:class_id(id,title,instructor_name)")
+      .select("*,talent:user_id(id,display_name,headshot_url),class:class_id(id,title,instructor_name)")
       .order("created_at",{ascending:false})
       .limit(200);
     if(error){setLoadErr("Load failed: "+error.message);setLoading(false);return;}
+    await scWithPrivate(data||[],"user_id","talent");
     setRequests(data||[]);setLoading(false);
   },[]);
   useEffect(()=>{reload();},[reload]);
@@ -67556,12 +67593,13 @@ function AdminClassBookingRequests({cls,onClose}){
     setLoading(true);
     const[{data,error},{data:bsData}]=await Promise.all([
       window.sb.from("class_booking_requests")
-        .select("*,user:user_id(display_name,email,headshot_url,resume_url)")
+        .select("*,user:user_id(display_name,headshot_url,resume_url)")
         .eq("class_id",cls.id).order("created_at",{ascending:false}),
       window.sb.from("class_booked_sessions")
         .select("time_slot_id,selected_date").eq("class_id",cls.id)
     ]);
     if(error){setMsg("Load failed: "+error.message);setLoading(false);return;}
+    await scWithPrivate(data||[],"user_id","user");
     setRequests(data||[]);
     setBookedKeys(new Set((bsData||[]).map(r=>`${r.time_slot_id}_${r.selected_date}`)));
     setLoading(false);
@@ -67726,11 +67764,15 @@ function AdminClassInvitations({session}){
     if(!talentQuery.trim()){setTalentResults([]);return;}
     const t=setTimeout(async()=>{
       setSearchingTalent(true);
+      const q=talentQuery.trim().toLowerCase();
+      const pm=await scPrivate(null);
+      const eids=Object.keys(pm).filter(id=>(pm[id]?.email||"").toLowerCase().includes(q)).slice(0,40);
       const{data}=await window.sb.from("profiles")
-        .select("id,display_name,email,headshot_url")
+        .select("id,display_name,headshot_url")
         .eq("user_type","talent")
-        .or(`display_name.ilike.%${talentQuery}%,email.ilike.%${talentQuery}%`)
+        .or(`display_name.ilike.%${talentQuery}%`+(eids.length?`,id.in.(${eids.join(",")})`:""))
         .limit(8);
+      (data||[]).forEach(r=>{if(pm[r.id])Object.assign(r,pm[r.id]);});
       setTalentResults(data||[]);setSearchingTalent(false);
     },300);
     return()=>clearTimeout(t);
@@ -69614,7 +69656,7 @@ function App(){
       let tid;
       const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("Profile load timed out")),10000);});
       let {data,error}=await Promise.race([
-        window.sb.from("profiles").select("*").eq("id",uid).maybeSingle(),
+        window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle(),
         timeout
       ]);
       clearTimeout(tid);
@@ -69640,11 +69682,11 @@ function App(){
             user_type:["talent","cd","admin","super_admin"].includes(pendingT)?pendingT:"talent",
             display_name:metaName||null,
             visible:true,suspended:false
-          }).select().maybeSingle();
+          }).select(PROFILE_COLS).maybeSingle();
           if(!insErr&&created){data=created;}
           else{
             // Row may already exist but RLS hid it (race); retry fetch once
-            const retry=await window.sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+            const retry=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle();
             if(!retry.error&&retry.data)data=retry.data;
             else{console.warn("[auth] profile auto-create failed:",insErr?.message||insErr);setMyProfile(null);return null;}
           }
@@ -69653,7 +69695,7 @@ function App(){
       if(data&&data.onboarded!==true&&!data.location&&!data.bio&&!data.company_name){
         try{
           await window.sb.rpc("apply_signup_metadata_to_profile");
-          const re=await window.sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+          const re=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle();
           if(!re.error&&re.data)data=re.data;
         }catch(e){console.warn("[auth] backfill RPC failed:",e?.message||e);}
       }
@@ -69665,7 +69707,7 @@ function App(){
         sessionStorage.removeItem("swipecast_pending_type");
         try{
           await window.sb.from("profiles").update({user_type:"cd"}).eq("id",uid);
-          const re2=await window.sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+          const re2=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle();
           if(!re2.error&&re2.data)data=re2.data;
         }catch(e){console.warn("[auth] pending type upgrade failed:",e?.message||e);}
       }else if(pendingType){
@@ -69685,6 +69727,7 @@ function App(){
           }else{data={...data,public_slug:base};}
         }catch(_){}
       }
+      if(data)await scWithPrivate(data);
       csSendSignupSource(data);
       setMyProfile(data||null);return data||null;
     }catch(e){
@@ -70362,7 +70405,7 @@ function App(){
     // loadProfile here too (that created a double-fetch race). Fetch a minimal row
     // just to decide routing.
     try{
-      const {data,error}=await window.sb.from("profiles").select("user_type,email,membership_status,headshot_url,created_at").eq("id",user.id).maybeSingle();
+      const {data,error}=await window.sb.from("profiles").select("user_type,membership_status,headshot_url,created_at").eq("id",user.id).maybeSingle();
       if(error)console.warn("[auth] route fetch error:",error.message);
       const email=(data?.email||user.email||"").toLowerCase();
       const fallbackOwner=email&&email===(window.SC_CONFIG?.ADMIN_EMAIL||"").toLowerCase();
