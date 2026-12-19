@@ -19,8 +19,6 @@ jobs:
         with: {python-version: "3.12"}
       - run: python -m pip install --quiet playwright==1.60.0 && (python -m playwright install chrome || true)
       - run: |
-          python diag/tools/photo-diag/serve_gz.py site-main 8001 &
-          python diag/tools/photo-diag/serve_gz.py site-fix 8002 &
-          sleep 2
-          python diag/tools/photo-diag/diag.py http://127.0.0.1:8001 http://127.0.0.1:8002
-          python diag/tools/photo-diag/deck.py http://127.0.0.1:8001 http://127.0.0.1:8002
+          curl -s https://www.castslate.com/ | grep -o 'app.js?v=[0-9-]*' | head -1
+          python diag/tools/photo-diag/deck.py https://www.castslate.com
+          python diag/tools/photo-diag/diag.py https://www.castslate.com
