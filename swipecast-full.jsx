@@ -16773,18 +16773,23 @@ function TapeLinkPage({onNavigate}){
   // The actor's phone — self-tape recording view with REC indicator
   const PhoneTapeMockup=()=>(
     /* 2026-12-06: same phone shape as the Agencies Directory .agd-phone (dark bezel, pill notch, tall screen), scaled to 204px */
-    <div style={{width:204,flexShrink:0,border:"8px solid #16171F",borderRadius:31,background:"#16171F",overflow:"hidden",position:"relative",boxShadow:"0 0 0 1.5px #2D2D44, 0 24px 56px -22px rgba(0,0,0,0.6)"}}>
-      <div style={{position:"absolute",top:8,left:"50%",transform:"translateX(-50%)",width:64,height:17,borderRadius:100,background:"#16171F",zIndex:3}}/>
-      <div style={{background:"#000",borderRadius:23,overflow:"hidden",position:"relative",height:392}}>
+    /* 2026-12-19: Ceramic frame (owner-approved, same as Agency Directory .agd-phone): white body, side buttons, island + status bar */
+    <div style={{width:212,flexShrink:0,boxSizing:"border-box",padding:7,borderRadius:38,background:"linear-gradient(160deg,#FFFFFF,#F1EEE8 55%,#E4E0D8)",position:"relative",boxShadow:"0 0 0 1px rgba(255,255,255,.08), 0 2px 0 rgba(255,255,255,.9) inset, 0 40px 70px -30px rgba(0,0,0,.6), 0 12px 26px -14px rgba(0,0,0,.45)"}}>
+      <span aria-hidden="true" style={{position:"absolute",width:3,borderRadius:2,background:"linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9)",left:-3,top:94,height:22}}/>
+      <span aria-hidden="true" style={{position:"absolute",width:3,borderRadius:2,background:"linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9)",left:-3,top:124,height:38}}/>
+      <span aria-hidden="true" style={{position:"absolute",width:3,borderRadius:2,background:"linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9)",right:-3,top:116,height:52}}/>
+      <div aria-hidden="true" style={{position:"absolute",top:7,left:7,right:7,height:32,zIndex:4,display:"flex",justifyContent:"space-between",alignItems:"center",padding:"0 20px",fontSize:10,fontWeight:700,color:"#fff",pointerEvents:"none"}}><span>9:41</span><i style={{fontStyle:"normal",fontSize:7,letterSpacing:1}}>▂▄▆ ◔ ▮</i></div>
+      <div aria-hidden="true" style={{position:"absolute",top:15,left:"50%",transform:"translateX(-50%)",width:62,height:18,borderRadius:14,background:"#000",zIndex:5}}/>
+      <div style={{background:"#000",borderRadius:31,overflow:"hidden",position:"relative",height:392,boxShadow:"0 0 0 1px rgba(0,0,0,.08)"}}>
         <img src={TAPE_PHOTO} alt="Actor recording a self-tape" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top",display:"block",opacity:0.92}} onError={e=>{e.target.style.display="none";e.target.nextSibling.style.display="flex";}}/>
         <div style={{width:"100%",height:"100%",background:"linear-gradient(135deg,#1A1A2E,#2D2D44)",display:"none",alignItems:"center",justifyContent:"center",fontSize:40}}><Ico n="masks-theater" s={22}/></div>
         {/* REC pill */}
-        <div style={{position:"absolute",top:36,left:12,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
+        <div style={{position:"absolute",top:40,left:12,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
           <span style={{width:7,height:7,borderRadius:"50%",background:"#FF4136"}}/>
           <span style={{color:"#fff",fontSize:9,fontWeight:800,letterSpacing:1}}>REC 00:07</span>
         </div>
         {/* Mode badge */}
-        <div style={{position:"absolute",top:36,right:12,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
+        <div style={{position:"absolute",top:40,right:12,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
         {/* Framing guide */}
         <div style={{position:"absolute",inset:"66px 26px 96px",border:"1.5px dashed rgba(255,255,255,0.35)",borderRadius:8,pointerEvents:"none"}}/>
         {/* Bottom controls */}
