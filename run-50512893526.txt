@@ -1,0 +1,10 @@
+webkit   live  rep0  first: sw=True src=moon-set-v6-m.mp4 freezes=0
+                 return: sw=True src=moon-set-v6-m.mp4 ct=1.41 paused=False rs=4 freezes=0 waiting=1
+                 banner requests (start, wait for first byte, total ms, via cache): [[707, 22, 35, True]]
+webkit live 1 FAILED Page.evaluate: Target page, context or browser has been closed
+chromium live  rep0  first: sw=True src=moon-set-v6-m.mp4 freezes=0
+                 return: sw=True src=moon-set-v6-m.mp4 ct=14.94 paused=False rs=4 freezes=0 waiting=0
+                 banner requests (start, wait for first byte, total ms, via cache): [[389, 1, 3, True]]
+chromium live  rep1  first: sw=True src=moon-set-v6-m.mp4 freezes=0
+                 return: sw=True src=moon-set-v6-m.mp4 ct=15.01 paused=False rs=4 freezes=0 waiting=0
+                 banner requests (start, wait for first byte, total ms, via cache): [[285, 1, 3, True]]
