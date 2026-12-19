@@ -8685,9 +8685,15 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .cdx-prem-pill{display:inline-block;background:#1A1A2E;color:#EAC080;font-size:10.5px;font-weight:800;letter-spacing:.3px;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px;}
 .agd-step h5{margin:0 0 3px;font-size:14.5px;font-weight:800;}
 .agd-step p{margin:0;font-size:13.5px;line-height:1.62;color:var(--t2);}
-.agd-phone{margin:0 auto;width:280px;max-width:100%;border:10px solid #16171F;border-radius:40px;background:#16171F;overflow:hidden;box-shadow:0 28px 58px -30px rgba(26,26,46,.65);position:relative;}
+/* Ceramic phone (owner 2026-12-19, demo phone-frames-demo.html B): soft white body, cream shadow, side buttons, island + status bar. Was a 10px black bezel. */
+.agd-phone{margin:0 auto;width:280px;max-width:100%;padding:9px;box-sizing:border-box;border-radius:52px;background:linear-gradient(160deg,#FFFFFF,#F1EEE8 55%,#E4E0D8);box-shadow:0 0 0 1px rgba(26,26,46,.06),0 2px 0 rgba(255,255,255,.9) inset,0 48px 80px -40px rgba(60,48,30,.45),0 14px 30px -18px rgba(60,48,30,.3);position:relative;}
+.agd-btn{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9);box-shadow:0 1px 2px rgba(60,48,30,.25);}
+.agd-btn.l1{left:-4px;top:130px;height:30px;}.agd-btn.l2{left:-4px;top:172px;height:52px;}.agd-btn.r1{right:-4px;top:160px;height:72px;}
+.agd-isl{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:82px;height:24px;border-radius:20px;background:#000;z-index:5;}
+.agd-sb{position:absolute;top:9px;left:9px;right:9px;height:42px;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;}
+.agd-sb i{font-style:normal;font-size:9px;letter-spacing:1px;}
 .agd-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:86px;height:22px;border-radius:100px;background:#16171F;z-index:3;}
-.agd-scr{background:#fff;border-radius:31px;overflow:hidden;height:540px;display:flex;flex-direction:column;}
+.agd-scr{background:#fff;border-radius:43px;box-shadow:0 0 0 1px rgba(0,0,0,.08);overflow:hidden;height:540px;display:flex;flex-direction:column;}
 .agd-scr .top{height:300px;flex:none;position:relative;background:var(--s2);}
 .agd-scr .top img{width:100%;height:100%;object-fit:cover;object-position:center 22%;}
 .agd-scr .tg{position:absolute;left:11px;bottom:11px;background:rgba(255,255,255,.94);border-radius:100px;padding:6px 12px;font-size:10.5px;font-weight:800;}
@@ -17186,7 +17192,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
             <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
           </div>
         </div>
-        <div><div className="agd-phone"><div className="agd-scr">
+        <div><div className="agd-phone"><span className="agd-btn l1" aria-hidden="true"/><span className="agd-btn l2" aria-hidden="true"/><span className="agd-btn r1" aria-hidden="true"/><div className="agd-sb" aria-hidden="true"><span>9:41</span><i>▂▄▆ ◔ ▮</i></div><div className="agd-isl" aria-hidden="true"/><div className="agd-scr">
           <div className="top" style={{overflow:"hidden",backgroundImage:'url("'+AGD_LQIP["/assets/agd-cards/agd-phone-julian.jpg"]+'")',backgroundSize:"cover",backgroundPosition:"center top"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" fetchpriority="high" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%",color:"transparent"}}/><div className="tg">▶ Slate video · 0:07</div></div>
           <div className="info">
             <h6>Ryan Mitchell</h6>
