@@ -6255,6 +6255,12 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-hand-in:not(.ld) .agd-scr{visibility:hidden;}
 @media(max-width:960px){.agd-hand{width:560px;max-width:100%;margin-left:auto;margin-right:auto;}}
 @media(max-width:600px){.agd-hand{width:100vw;max-width:none;margin-left:calc(50% - 50vw);height:calc(548px + clamp(34px,5vw,58px));}.agd-hand-in{transform:scale(.85);}}
+/* Business-card section text, bigger + darker (owner 2026-12-19, demo text-bigger-demo.jpg, modelled on anthropic.com/company body text). Scoped to .agd-flow so the other agd-sub/agd-steps uses (Casting Directory page, other blocks) are unchanged. */
+.agd-flow .agd-sub{font-size:17.5px;line-height:1.6;color:var(--t1);}
+.agd-flow .agd-steps{gap:22px;margin-top:48px;}
+.agd-flow .agd-step h5{font-size:17px;margin-bottom:4px;}
+.agd-flow .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
+.agd-flow .agd-step .n{width:32px;height:32px;font-size:14px;}
 .agd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;}
 /* Without this the three cards stayed in a 3-column grid at 375px: ~120px wide
    each, a 438px-wide block inside a 375px viewport, clipped on the right. */
