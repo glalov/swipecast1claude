@@ -1,3 +1,4 @@
+// Test accounts and one test casting on a STANDBY database (never the live one). Env: DATABASE_URL, SERVICE_ROLE_KEY.
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 const admin = createClient('http://localhost:8000', process.env.SERVICE_ROLE_KEY, { auth: { persistSession: false } });
@@ -9,7 +10,7 @@ const mk = async (email, meta) => {
 };
 const cd = await mk('standby-cd@example.test', { user_type: 'cd', full_name: 'Standby CD' });
 const actor = await mk('standby-actor@example.test', { user_type: 'talent', full_name: 'Standby Actor', first_name: 'Standby', last_name: 'Actor' });
-const db = new pg.Client({ connectionString: 'postgres://neondb_owner:ownerpw@localhost:54322/neondb' }); await db.connect();
+const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
 await db.query("update profiles set user_type='cd', can_post_castings=true, display_name='Standby CD', company_name='Standby Productions', visible=true where id=$1", [cd]);
 await db.query("update profiles set user_type='talent', display_name='Standby Actor', visible=true where id=$1", [actor]);
 const cols = (await db.query("select column_name from information_schema.columns where table_schema='public' and table_name='castings'")).rows.map(r => r.column_name);
