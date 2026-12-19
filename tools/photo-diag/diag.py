@@ -51,10 +51,14 @@ async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat, cpu=1, warm=False):
     for pat in BLOCK:
         await ctx.route(pat, lambda r: r.abort())
     await ctx.add_init_script(INIT)
-    if warm:   # an earlier visit on a fast line: cache and service worker filled, then today's slow visit
+    if warm:   # an earlier visit on the same slow line: cache and service worker filled, then today's visit
         w = await ctx.new_page()
-        await w.goto(BASE + "/", wait_until="load", timeout=90000)
-        await w.wait_for_timeout(15000)
+        wc = await ctx.new_cdp_session(w)
+        await wc.send("Network.enable")
+        await wc.send("Network.emulateNetworkConditions", {"offline": False, "latency": lat, "downloadThroughput": mbps * 125000, "uploadThroughput": 125000, "connectionType": "cellular4g"})
+        await w.goto(BASE + "/", wait_until="commit", timeout=90000)
+        await w.wait_for_function("() => window.__CS_REACT_MOUNTED", timeout=90000, polling=200)
+        await w.wait_for_timeout(20000)
         for _ in range(9):
             await w.evaluate("() => scrollBy(0, Math.round(innerHeight * 0.6))")
             await w.wait_for_timeout(800)
@@ -106,8 +110,7 @@ async def main():
     win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     async with async_playwright() as p:
         for BASE in base_runs:
-            await run(p, f"{BASE} android phone 1 Mbit 250ms cpu4", 411, 716, 1.75, True, android, 1, 250, 4)
-            await run(p, f"{BASE} android phone 1.5 Mbit 200ms cpu4", 411, 716, 1.75, True, android, 1.5, 200, 4)
-            await run(p, f"{BASE} windows desktop 1.5 Mbit", 1920, 959, 1, False, win, 1.5, 150, 1)
+            await run(p, f"{BASE} android phone 2 Mbit cpu4", 411, 716, 1.75, True, android, 2, 150, 4, True)
+            await run(p, f"{BASE} windows desktop 2 Mbit", 1920, 959, 1, False, win, 2, 100, 1, True)
 
 asyncio.run(main())
