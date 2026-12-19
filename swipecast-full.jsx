@@ -62197,6 +62197,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {isSuperAdmin&&<AdminNavLink current={section} target="weekly-checkins" label="Monthly Check-Ins" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="manager-mode" label="Manager Mode" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="seo-agent" label="SEO Agent" onClick={goToSection}/>}
+      {isSuperAdmin&&<AdminNavLink current={section} target="growth-agent" label="Growth Agent" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="blog" label="Blog" onClick={goToSection}/>}
       {/* Direct jump to the CD dashboard — admins inherit CD capabilities, so they post + review
           submissions from there using the exact same interface as regular casting directors. */}
@@ -62238,6 +62239,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="weekly-checkins"&&isSuperAdmin&&<AdminWeeklyCheckIns session={session}/>}
       {section==="manager-mode"&&isSuperAdmin&&<AdminManagerMode session={session}/>}
       {section==="seo-agent"&&isSuperAdmin&&<AdminSeoAgent/>}
+      {section==="growth-agent"&&isSuperAdmin&&<AdminGrowthAgent/>}
       {section==="blog"&&isSuperAdmin&&<AdminBlog/>}
       <div style={{marginTop:40}}><Footer onNavigate={onNavigate}/></div>
     </div>
@@ -62305,6 +62307,230 @@ function AdminSeoAgent(){
           <div style={{fontSize:12,color:"var(--t3)"}}>castslate.com/casting-calls/{p.key}{p.source_query?` · for "${p.source_query}"`:""}</div>
         </div>)}
     </div>
+  </div>);
+}
+
+// ─── Admin → Growth Agent (2026-12-19) ──────────────────────────────────────
+// Actor outreach rebuilt from the DeepSeek handoff. Everything runs on Cloudflare: the
+// castslate-growth Worker + its D1 database (source: growth-worker/). This page only talks to
+// that Worker, sending the owner's session token; the Worker lets super_admin through only.
+// Find actors = one Tavily search per query, then one page check per request (keeps each
+// request small for Workers Free). Send approved = one email per request through the owner's
+// SEPARATE mailbox. The Worker refuses SES/bulk services and castslate.com sender addresses.
+const GROWTH_API="https://castslate-growth.castslate.workers.dev/api";
+async function growthCall(action,extra){
+  const {data}=await window.sb.auth.getSession();
+  const t=data?.session?.access_token;
+  const r=await fetch(GROWTH_API,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(t||"")},body:JSON.stringify({action,...(extra||{})})});
+  let j={};try{j=await r.json();}catch(_){}
+  if(!r.ok&&!j.error)j.error="The Growth Agent server said "+r.status+".";
+  return j;
+}
+const GA_TABS=[["drafted","Needs review"],["approved","Approved"],["sent","Sent"],["other","Rejected & other"]];
+function AdminGrowthAgent(){
+  const [st,setSt]=useState(null);
+  const [err,setErr]=useState("");
+  const [tab,setTab]=useState("drafted");
+  const [showSet,setShowSet]=useState(false);
+  const [form,setForm]=useState(null);
+  const [qText,setQText]=useState("");
+  const [nQ,setNQ]=useState(2);
+  const [run,setRun]=useState(null);
+  const stopRef=useRef(false);
+  const [busy,setBusy]=useState("");
+  const [msg,setMsg]=useState("");
+  const [edits,setEdits]=useState({});
+  const load=useCallback(async()=>{
+    const j=await growthCall("state");
+    if(!j.ok){setErr(j.error||"Could not load.");return;}
+    setErr("");setSt(j);
+    setForm(f=>f||{...j.settings,tavily_key:"",smtp_pass:""});
+    setQText(q=>q||(j.settings.queries||[]).join("\n"));
+  },[]);
+  useEffect(()=>{load();},[load]);
+
+  const saveSettings=async()=>{
+    setBusy("save");setMsg("");
+    const queries=qText.split("\n").map(s=>s.trim()).filter(Boolean);
+    const j=await growthCall("save_settings",{settings:{...form,queries}});
+    setBusy("");
+    if(!j.ok){setMsg("✕ "+j.error);return;}
+    setForm(f=>({...f,tavily_key:"",smtp_pass:""}));
+    setMsg("✓ Saved.");load();
+  };
+  const find=async()=>{
+    const queries=qText.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,nQ);
+    if(!queries.length){setMsg("✕ Add at least one search.");return;}
+    stopRef.current=false;setMsg("");
+    let added=0,checked=0,total=0;const why={};
+    setRun({phase:"Searching…",added,checked,total});
+    for(const q of queries){
+      if(stopRef.current)break;
+      const s=await growthCall("search",{query:q});
+      if(!s.ok){setMsg("✕ "+s.error);break;}
+      total+=s.candidates.length;
+      for(const c of s.candidates){
+        if(stopRef.current)break;
+        setRun({phase:"Checking "+(c.url.replace(/^https?:\/\//,"").slice(0,60)),added,checked,total});
+        const r=await growthCall("check",c);
+        checked++;
+        if(r.added)added++;else if(r.reason)why[r.reason]=(why[r.reason]||0)+1;
+        setRun({phase:"Checking",added,checked,total});
+      }
+    }
+    const top=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>v+" "+k).join(" · ");
+    setRun(null);
+    setMsg(`✓ Checked ${checked} page${checked===1?"":"s"}, found ${added} actor${added===1?"":"s"}.`+(top?" Skipped: "+top+".":""));
+    setTab("drafted");load();
+  };
+  const sendAll=async()=>{
+    if(!window.confirm("Send the approved emails now, up to today's limit?"))return;
+    stopRef.current=false;setMsg("");let n=0;
+    setRun({phase:"Sending…",added:0,checked:0,total:0,sending:true});
+    for(let i=0;i<60&&!stopRef.current;i++){
+      const r=await growthCall("send_next");
+      if(!r.ok){setMsg("✕ "+r.error+(n?` (${n} sent before this)`:""));break;}
+      if(r.finished){setMsg(`✓ Sent ${n}. `+(r.note||""));break;}
+      if(r.sent){n++;setRun({phase:"Sent to "+r.sent,added:n,checked:0,total:0,sending:true});}
+      await new Promise(res=>setTimeout(res,4000+Math.random()*4000));
+    }
+    setRun(null);load();
+  };
+  const testSend=async()=>{
+    setBusy("test");setMsg("");
+    const j=await growthCall("send_test");
+    setBusy("");setMsg(j.ok?"✓ Test email sent to "+j.to+". Check that inbox (and spam).":"✕ "+j.error);
+  };
+  const approveAll=async()=>{
+    if(!window.confirm("Approve every draft in Needs review as it is? Read them first: you're responsible for every email."))return;
+    const j=await growthCall("approve_all");setMsg(j.ok?`✓ Approved ${j.approved}.`:"✕ "+j.error);load();
+  };
+  const act=async(l,op)=>{
+    const e=edits[l.id]||{};
+    setBusy(op+l.id);
+    const j=await growthCall("update",{id:l.id,op,subject:e.subject??l.subject,body:e.body??l.body});
+    setBusy("");
+    if(!j.ok){setMsg("✕ "+j.error);return;}
+    setEdits(x=>{const y={...x};delete y[l.id];return y;});
+    load();
+  };
+
+  const card={background:"var(--s1)",border:"1px solid var(--bdr)",borderRadius:14,padding:"20px 22px",marginBottom:16};
+  const inp={width:"100%",boxSizing:"border-box",height:38,borderRadius:9,border:"1px solid var(--bdr)",background:"#fff",padding:"0 12px",fontSize:14,color:"var(--t1)",fontFamily:"inherit"};
+  const lab={display:"block",fontSize:12,fontWeight:700,color:"var(--t2)",margin:"0 0 5px"};
+  const small={fontSize:12,color:"var(--t3)",lineHeight:1.5,margin:"5px 0 0"};
+  const field=(k,label,props,hint)=><div style={{minWidth:0}}><label style={lab}>{label}</label><input style={inp} value={form[k]??""} onChange={e=>setForm({...form,[k]:e.target.value})} {...(props||{})}/>{hint&&<p style={small}>{hint}</p>}</div>;
+
+  if(err&&!st)return(<div><h2 className="section-title">Growth Agent</h2><p style={{color:"var(--red)",fontWeight:600}}>{err}</p><button className="btn-s" onClick={load}>Try again</button></div>);
+  if(!st||!form)return(<div><h2 className="section-title">Growth Agent</h2><p style={{color:"var(--t3)"}}>Loading…</p></div>);
+
+  const leads=st.leads||[];
+  const inTab=leads.filter(l=>tab==="other"?!["drafted","approved","sent","sending"].includes(l.status):tab==="sent"?(l.status==="sent"||l.status==="sending"):l.status===tab);
+  const cnt=(k)=>k==="other"?leads.filter(l=>!["drafted","approved","sent","sending"].includes(l.status)).length:leads.filter(l=>l.status===k).length;
+  const S=st.settings;
+
+  return(<div>
+    <h2 className="section-title" style={{marginBottom:6}}>Growth Agent</h2>
+    <p style={{color:"var(--t2)",fontSize:14,margin:"0 0 16px",maxWidth:680,lineHeight:1.6}}>Finds early-career actors who publish their email on their own acting website, writes a short personal note, and sends only what you approve, from your separate outreach mailbox. It skips social networks, agencies, schools, represented actors, anyone who mentions being under 18, current CastSlate members and anyone who unsubscribed. Runs on Cloudflare.</p>
+
+    <div style={{...card,display:"flex",flexWrap:"wrap",gap:"8px 22px",alignItems:"center"}}>
+      <div><b>{cnt("drafted")}</b> to review</div>
+      <div><b>{cnt("approved")}</b> approved</div>
+      <div><b>{st.sent_today}</b> / {S.daily_cap} sent today</div>
+      <div><b>{(st.counts.sent||0)+(st.counts.replied||0)}</b> sent in total</div>
+      <div><b>{st.suppressed}</b> do not contact</div>
+      <div style={{flex:"1 1 100%",fontSize:13,fontWeight:600,color:st.sending_problem?"#8A6420":"var(--grn)"}}>{st.sending_problem?"Sending is off: "+st.sending_problem:"✓ Sending is ready ("+S.smtp_from+")."}</div>
+    </div>
+
+    <div style={card}>
+      <button onClick={()=>setShowSet(!showSet)} style={{all:"unset",cursor:"pointer",fontWeight:800,fontSize:16}}>{showSet?"▾":"▸"} Settings</button>
+      {!S.has_tavily&&!showSet&&<span style={{marginLeft:10,fontSize:13,color:"#8A6420"}}>Add your Tavily key to start finding actors.</span>}
+      {showSet&&<div style={{marginTop:14}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:14}}>
+          {field("sender_name","Your first name",{placeholder:"Georgi"},"Emails are signed by you.")}
+          {field("sender_title","Your title",{placeholder:"Founder"})}
+          {field("company_address","Postal address",{placeholder:"Business name, street, city, state, ZIP"},"The law requires a real postal address in every email.")}
+          {field("tavily_key","Tavily key",{type:"password",autoComplete:"off",placeholder:S.has_tavily?"Saved ✓ (type to replace)":"tvly-…"},"Free at app.tavily.com. Each search uses 1 of your monthly free searches.")}
+        </div>
+        <div style={{fontWeight:700,fontSize:14,margin:"20px 0 4px"}}>Outreach mailbox</div>
+        <p style={{...small,margin:"0 0 12px"}}>A normal mailbox on a separate domain (not castslate.com), e.g. Zoho Mail or Google Workspace. Not Amazon SES, Resend, Brevo or other bulk services.</p>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:14}}>
+          {field("smtp_from","Send from",{placeholder:"georgi@yourotherdomain.com"})}
+          {field("smtp_host","SMTP server",{placeholder:"smtppro.zoho.com"})}
+          <div style={{minWidth:0}}><label style={lab}>Port</label><select style={inp} value={String(form.smtp_port||"465")} onChange={e=>setForm({...form,smtp_port:e.target.value})}><option value="465">465 (SSL)</option><option value="587">587 (STARTTLS)</option></select></div>
+          {field("smtp_user","Username",{placeholder:"usually the email address",autoComplete:"off"})}
+          {field("smtp_pass","Password",{type:"password",autoComplete:"new-password",placeholder:S.has_smtp_pass?"Saved ✓ (type to replace)":"app password"},"Use an app password if the mailbox offers one.")}
+          {field("reply_to","Replies go to (optional)",{placeholder:"same as Send from"})}
+          <div style={{minWidth:0}}><label style={lab}>Daily limit</label><input style={inp} type="number" min="1" max="50" value={form.daily_cap} onChange={e=>setForm({...form,daily_cap:e.target.value})}/><p style={small}>Start at 5 to 10 a day on a new mailbox. Max 50.</p></div>
+        </div>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:16}}>
+          <button className="btn-p" disabled={busy==="save"} onClick={saveSettings}>{busy==="save"?"Saving…":"Save settings"}</button>
+          <button className="btn-s" disabled={busy==="test"||!!st.sending_problem} onClick={testSend}>{busy==="test"?"Sending…":"Send a test to me"}</button>
+        </div>
+      </div>}
+    </div>
+
+    <div style={card}>
+      <div style={{fontWeight:800,fontSize:16,marginBottom:8}}>Find actors</div>
+      <label style={lab}>Searches (one per line, from the top)</label>
+      <textarea value={qText} onChange={e=>setQText(e.target.value)} rows={5} style={{...inp,height:"auto",padding:"10px 12px",lineHeight:1.5,resize:"vertical"}}/>
+      <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginTop:12}}>
+        <select style={{...inp,width:"auto"}} value={nQ} onChange={e=>setNQ(Number(e.target.value))}>
+          {[1,2,3,4,5].map(n=><option key={n} value={n}>Run {n} search{n>1?"es":""}</option>)}
+        </select>
+        {!run&&<button className="btn-p" disabled={!S.has_tavily} onClick={find}>Find actors</button>}
+        {run&&!run.sending&&<button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button>}
+        <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. Changed searches are saved with Save settings.</span>
+      </div>
+      {run&&!run.sending&&<p style={{margin:"12px 0 0",fontSize:13,color:"var(--t2)"}}>{run.phase} · {run.checked}/{run.total||"?"} checked · <b>{run.added} found</b></p>}
+    </div>
+
+    {msg&&<p style={{margin:"0 0 14px",fontWeight:600,color:msg.startsWith("✓")?"var(--grn)":"var(--red)"}}>{msg}</p>}
+    {err&&<p style={{margin:"0 0 14px",fontWeight:600,color:"var(--red)"}}>{err}</p>}
+
+    <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12,alignItems:"center"}}>
+      {GA_TABS.map(([k,l])=><button key={k} onClick={()=>setTab(k)} style={{height:34,padding:"0 14px",borderRadius:17,border:"1px solid "+(tab===k?"var(--t1)":"var(--bdr)"),background:tab===k?"var(--t1)":"#fff",color:tab===k?"#fff":"var(--t1)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>{l} ({cnt(k)})</button>)}
+      <div style={{flex:1}}/>
+      {tab==="drafted"&&cnt("drafted")>0&&<button className="btn-s" onClick={approveAll}>Approve all</button>}
+      {tab==="approved"&&cnt("approved")>0&&!run&&<button className="btn-p" disabled={!!st.sending_problem} onClick={sendAll}>Send approved</button>}
+      {run?.sending&&<><span style={{fontSize:13}}>{run.phase} ({run.added})</span><button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button></>}
+    </div>
+
+    {inTab.length===0&&<div style={{...card,color:"var(--t3)",textAlign:"center"}}>Nothing here yet.</div>}
+    {inTab.map(l=>{
+      const e=edits[l.id]||{};
+      const editable=l.status==="drafted"||l.status==="approved"||l.status==="rejected"||l.status==="failed";
+      const set=(k,v)=>setEdits(x=>({...x,[l.id]:{...(x[l.id]||{}),[k]:v}}));
+      return(<div key={l.id} style={card}>
+        <div style={{display:"flex",flexWrap:"wrap",gap:"4px 12px",alignItems:"baseline",marginBottom:6}}>
+          <b style={{fontSize:16}}>{l.name}</b>
+          <span style={{fontSize:13,color:"var(--t2)"}}>{l.email}</span>
+          <span style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:10,background:l.tier==="lower"?"#FBF1DF":"#E4F2EE",color:l.tier==="lower"?"#8A6420":"#276551"}}>{l.tier==="lower"?"Weaker match":"Early-career"}</span>
+          <span style={{fontSize:11,color:"var(--t3)"}}>{l.status}{l.sent_at?" · "+new Date(l.sent_at).toLocaleString():""}</span>
+        </div>
+        <div style={{fontSize:13,color:"var(--t2)",lineHeight:1.5,marginBottom:4}}>Why: {l.fit_reason}</div>
+        {l.snippet&&<div style={{fontSize:13,color:"var(--t3)",lineHeight:1.5,marginBottom:4}}>"{l.snippet.slice(0,240)}"</div>}
+        <a href={l.profile_url} target="_blank" rel="noopener noreferrer" style={{fontSize:13,color:"var(--teal)",wordBreak:"break-all"}}>{l.profile_url}</a>
+        {l.error&&<div style={{fontSize:13,color:"var(--red)",marginTop:6}}>Error: {l.error}</div>}
+        <div style={{marginTop:12}}>
+          <input style={inp} value={e.subject??l.subject} disabled={!editable} onChange={ev=>set("subject",ev.target.value)}/>
+          <textarea value={e.body??l.body} disabled={!editable} onChange={ev=>set("body",ev.target.value)} rows={9} style={{...inp,height:"auto",marginTop:8,padding:"10px 12px",lineHeight:1.5,resize:"vertical"}}/>
+          {editable&&<p style={small}>Your name, postal address and an unsubscribe link are added under the message when it's sent.</p>}
+        </div>
+        {editable&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
+          {l.status!=="approved"&&<button className="btn-p" disabled={!!busy} onClick={()=>act(l,"approve")}>Approve</button>}
+          {(e.subject!==undefined||e.body!==undefined)&&<button className="btn-s" disabled={!!busy} onClick={()=>act(l,"save")}>Save changes</button>}
+          {l.status==="approved"&&<button className="btn-s" disabled={!!busy} onClick={()=>act(l,"unapprove")}>Move back to review</button>}
+          {l.status!=="rejected"&&<button className="btn-s" disabled={!!busy} onClick={()=>act(l,"reject")}>Reject</button>}
+          <button className="btn-s" disabled={!!busy} onClick={()=>{if(window.confirm("Never contact "+l.email+"?"))act(l,"dnc");}}>Do not contact</button>
+        </div>}
+      </div>);
+    })}
+
+    {st.events?.length>0&&<div style={card}>
+      <div style={{fontWeight:800,fontSize:15,marginBottom:8}}>Activity</div>
+      {st.events.slice(0,15).map(ev=><div key={ev.id} style={{fontSize:12,color:"var(--t2)",padding:"4px 0",borderTop:"1px solid var(--bdr)"}}>{new Date(ev.created_at).toLocaleString()} · <b>{ev.type}</b> · {ev.detail}</div>)}
+    </div>}
   </div>);
 }
 

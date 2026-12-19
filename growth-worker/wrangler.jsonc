@@ -1,0 +1,20 @@
+// CastSlate Growth Agent (2026-12-19). Its own Worker + D1 database, separate from the site Worker.
+// Deploy from THIS folder: cd growth-worker && npm install && npx wrangler@4 deploy
+// The Admin page (Admin > Growth Agent in swipecast-full.jsx) calls https://castslate-growth.castslate.workers.dev/api
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "castslate-growth",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "castslate-growth", "database_id": "21e3476a-93b1-4210-a7cf-f45ebb8712f6" }
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://mvqhqbjjvgkftninjcby.supabase.co",
+    // Public (publishable) key, the same one every visitor's browser has. Only used to ask Supabase Auth
+    // who a session token belongs to.
+    "SUPABASE_ANON_KEY": "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc"
+  }
+}

@@ -4,6 +4,7 @@
 # hosts. Below: server code and settings that Vercel keeps private by itself.
 api/
 worker/
+growth-worker/
 middleware.js
 vercel.json
 wrangler.jsonc
