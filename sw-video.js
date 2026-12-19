@@ -17,13 +17,28 @@ function saveWhole(url) {
     if (r.ok && r.status === 200) return caches.open(CACHE).then(function (c) { return c.put(url, r); });
   }).catch(function () {}).then(function () { delete pending[url]; });
 }
-function rangeFrom(resp, rangeHeader) {
-  return resp.arrayBuffer().then(function (buf) {
-    var size = buf.byteLength, m = /bytes=(\d*)-(\d*)/.exec(rangeHeader || '');
+/* 2026-12-19 (owner: "iPhone freeze"): every byte-range request used to read the WHOLE saved clip into memory
+   (arrayBuffer) and copy out a slice, so on an iPhone each of Safari's many range requests for the banner cost a full
+   1-2 MB read before any bytes came back. The admin stats showed the cosmonaut freezing on iPhone mostly on return
+   visits, i.e. when it plays from this cache. Now the saved clip is opened once as a Blob (a handle to the stored
+   file, nothing copied) and kept for the life of the worker; a range is a lazy slice of it, so answers start at once. */
+var blobs = {}, blobOrder = [];
+function blobFor(key, resp) {
+  if (blobs[key]) return Promise.resolve(blobs[key]);
+  return resp.blob().then(function (b) {
+    blobs[key] = b; blobOrder.push(key);
+    while (blobOrder.length > 6) { delete blobs[blobOrder.shift()]; }
+    return b;
+  });
+}
+function rangeFrom(key, resp, rangeHeader) {
+  return blobFor(key, resp).then(function (blob) {
+    var size = blob.size, m = /bytes=(\d*)-(\d*)/.exec(rangeHeader || '');
     var start = m && m[1] ? parseInt(m[1], 10) : 0, end = m && m[2] ? parseInt(m[2], 10) : size - 1;
-    if (m && !m[1] && m[2]) { start = size - parseInt(m[2], 10); end = size - 1; }
+    if (m && !m[1] && m[2]) { start = Math.max(0, size - parseInt(m[2], 10)); end = size - 1; }
     end = Math.min(end, size - 1);
-    return new Response(buf.slice(start, end + 1), { status: 206, statusText: 'Partial Content', headers: {
+    if (start > end || start >= size) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+    return new Response(blob.slice(start, end + 1, 'video/mp4'), { status: 206, statusText: 'Partial Content', headers: {
       'Content-Type': 'video/mp4', 'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
       'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
   });
@@ -35,7 +50,7 @@ self.addEventListener('fetch', function (e) {
   var key = u.split('?')[0];
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (hit) {
-      if (hit) return req.headers.get('range') ? rangeFrom(hit, req.headers.get('range')) : hit;
+      if (hit) return req.headers.get('range') ? rangeFrom(key, hit, req.headers.get('range')) : hit;
       return fetch(req);
     });
   }));
