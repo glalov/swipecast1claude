@@ -46,8 +46,6 @@ async def main():
     win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
     async with async_playwright() as p:
         for base in sys.argv[1:]:
-            await run(p, base, "android phone 2 Mbit", 411, 716, 1.75, True, android, 2, 150, 4)
-            await run(p, base, "android phone 5 Mbit", 411, 716, 1.75, True, android, 5, 120, 4)
-            await run(p, base, "windows desktop 3 Mbit", 1920, 959, 1, False, win, 3, 80, 1)
-            await run(p, base, "windows desktop 9 Mbit", 1920, 959, 1, False, win, 9, 60, 1)
+            await run(p, base, "android phone 1 Mbit 250ms", 411, 716, 1.75, True, android, 1, 250, 4, 2000)
+            await run(p, base, "windows desktop 1.5 Mbit", 1920, 959, 1, False, win, 1.5, 150, 1, 1500)
 asyncio.run(main())

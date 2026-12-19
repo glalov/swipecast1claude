@@ -70,10 +70,14 @@ async def run(p, name, vw, vh, dpr, mobile, ua, mbps, lat, cpu=1, warm=False):
     if cpu > 1:
         await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu})
     await page.goto(BASE + "/", wait_until="commit", timeout=90000)
-    await page.wait_for_timeout(7000)
-    for _ in range(9):                      # a reader: 7 s at the top, then 0.6 screen every 1.5 s
-        await page.evaluate("() => scrollBy(0, Math.round(innerHeight * 0.6))")
-        await page.wait_for_timeout(1500)
+    await page.wait_for_function("() => window.__CS_REACT_MOUNTED", timeout=90000, polling=200)
+    mounted = await page.evaluate("() => Math.round(performance.now())")
+    await page.wait_for_timeout(4000)
+    for _ in range(6):                      # a reader: 4 s at the top after the site draws, then half a screen every 2 s
+        await page.evaluate("() => scrollBy(0, Math.round(innerHeight * 0.5))")
+        await page.wait_for_timeout(2000)
+    await page.wait_for_timeout(5000)
+    name += f" [react mounted {mounted} ms]"
     out = await page.evaluate("() => window.__pdOut()")
     allimg = await page.evaluate("""() => performance.getEntriesByType('resource').filter(r => r.initiatorType==='img' || /\\.(jpe?g|png|webp)|_vercel\\/image/.test(r.name))
         .map(r => [r.name.replace(location.origin,'').slice(0,100), Math.round((r.transferSize||r.encodedBodySize)/1024), Math.round(r.startTime), Math.round(r.responseEnd)])""")
@@ -102,9 +106,8 @@ async def main():
     win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     async with async_playwright() as p:
         for BASE in base_runs:
-            for warm in (False, True):
-                await run(p, f"{BASE} android phone 2 Mbit cpu4", 411, 716, 1.75, True, android, 2, 150, 4, warm)
-                await run(p, f"{BASE} android phone 5 Mbit cpu4", 411, 716, 1.75, True, android, 5, 120, 4, warm)
-                await run(p, f"{BASE} windows desktop 3 Mbit", 1920, 959, 1, False, win, 3, 80, 1, warm)
+            await run(p, f"{BASE} android phone 1 Mbit 250ms cpu4", 411, 716, 1.75, True, android, 1, 250, 4)
+            await run(p, f"{BASE} android phone 1.5 Mbit 200ms cpu4", 411, 716, 1.75, True, android, 1.5, 200, 4)
+            await run(p, f"{BASE} windows desktop 1.5 Mbit", 1920, 959, 1, False, win, 1.5, 150, 1)
 
 asyncio.run(main())

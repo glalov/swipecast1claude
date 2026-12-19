@@ -22,4 +22,5 @@ jobs:
           python diag/tools/photo-diag/serve_gz.py site-main 8001 &
           python diag/tools/photo-diag/serve_gz.py site-fix 8002 &
           sleep 2
-          python diag/tools/photo-diag/deck.py http://127.0.0.1:8001 http://127.0.0.1:8002 http://127.0.0.1:8001 http://127.0.0.1:8002
+          python diag/tools/photo-diag/diag.py http://127.0.0.1:8001 http://127.0.0.1:8002
+          python diag/tools/photo-diag/deck.py http://127.0.0.1:8001 http://127.0.0.1:8002
