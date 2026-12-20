@@ -847,6 +847,24 @@ function hoursPerDay(text){
   for(const re of pats){const m=t.match(re);if(m){const h=num(m[1]);if(isFinite(h)&&h>=1&&h<=12)return h;}}
   return 8;
 }
+// Generator prefill (owner 2026-12-20): hours and weeks a generated role works,
+// read from its own pay line plus the listing's pay + schedule note. Hourly:
+// the stated hours, else NULL (the site then reads the text, else 8). Weekly:
+// the role's days at 5 per week, else the listing's stated weeks.
+function genRoleUnitFields(unit,rolePay,listingText,days){
+  const t=[rolePay,listingText].join(" ");
+  if(unit==="hour"){const h=hoursPerDay(t);return {est_hours:/hour/i.test(t)&&h!==8||/\b(8|eight)[- ]hours?\b/i.test(t)?h:null,est_weeks:null};}
+  if(unit==="week"){
+    // stated spans are summed: "three-week run plus two weeks of rehearsal" = 5
+    const ms=[...String(t).toLowerCase().matchAll(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[- ]weeks?\b/g)];
+    const sum=ms.reduce((n,m)=>n+(HRS_WORDS[m[1]]!=null?HRS_WORDS[m[1]]:parseInt(m[1],10)),0);
+    // each role's own days win (roles in one run work different lengths); the
+    // listing's stated weeks are used only for a role with no days
+    const w=(+days>0)?Math.max(1,Math.ceil(+days/5)):(sum>0?sum:1);
+    return {est_hours:null,est_weeks:w>=1&&w<=104?w:null};
+  }
+  return {est_hours:null,est_weeks:null};
+}
 // The role's work span for the "Est. total · …" line and the form's math
 // (owner 2026-12-20: hourly roles carry hours per day, weekly roles carry weeks).
 function roleWorkSpan(r,hpd){
@@ -61864,6 +61882,7 @@ function AdminCastingGenerator({session}){
               rate_amount:rt?rt.rate_amount:null,
               rate_unit:rt?rt.rate_unit:null,
               est_days:isFinite(days)&&days>0?days:null,
+              ...genRoleUnitFields(rt?rt.rate_unit:null,r.pay,[item.pay,item.schedule_note].join(" "),days),
               required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:(lead?["headshot","reel"]:["headshot"]),
               prescreen:r.prescreen!==undefined?(r.prescreen||null):(lead?"selftape":null)};
           });
@@ -62011,6 +62030,7 @@ function AdminCastingGenerator({session}){
           return {casting_id:c.id,name:r.name,description:r.description,gender:r.gender,role_type:rtype,age_range:r.age_range,ethnicity:r.ethnicity,pay:r.pay||null,
             rate_amount:rt?rt.rate_amount:null,rate_unit:rt?rt.rate_unit:null,
             est_days:isFinite(days)&&days>0?days:null,
+            ...genRoleUnitFields(rt?rt.rate_unit:null,r.pay,[fresh.pay,fresh.schedule_note].join(" "),days),
             required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:(lead?["headshot","reel"]:["headshot"]),
             prescreen:r.prescreen!==undefined?(r.prescreen||null):(lead?"selftape":null)};
         }));
