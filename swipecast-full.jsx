@@ -847,6 +847,21 @@ function hoursPerDay(text){
   for(const re of pats){const m=t.match(re);if(m){const h=num(m[1]);if(isFinite(h)&&h>=1&&h<=12)return h;}}
   return 8;
 }
+// The role's work span for the "Est. total · …" line and the form's math
+// (owner 2026-12-20: hourly roles carry hours per day, weekly roles carry weeks).
+function roleWorkSpan(r,hpd){
+  const u=(r&&r.rate_unit)||"day",d=Math.max(1,parseFloat(r&&r.est_days)||1);
+  if(u==="week"){const w=parseFloat(r.est_weeks)>0?parseFloat(r.est_weeks):Math.max(1,Math.ceil(d/5));return {multi:true,label:w+" week"+(w===1?"":"s")};}
+  if(u==="hour"){const h=parseFloat(r.est_hours)>0?parseFloat(r.est_hours):(hpd>0?hpd:8);return {multi:true,label:h+" hrs"+(d>1?" × "+d+" days":"")};}
+  return {multi:d>1,label:d+" day"+(d===1?"":"s")};
+}
+function payMath(r,hpd){
+  const m=fmtMoney(parseFloat(r.rate_amount)),u=r.rate_unit||"day",d=Math.max(1,parseFloat(r.est_days)||1);
+  if(u==="flat")return "flat fee";
+  if(u==="week"){const w=parseFloat(r.est_weeks)>0?parseFloat(r.est_weeks):Math.max(1,Math.ceil(d/5));return m+" × "+w+" week"+(w===1?"":"s");}
+  if(u==="hour"){const h=parseFloat(r.est_hours)>0?parseFloat(r.est_hours):(hpd>0?hpd:8);return m+" × "+h+" hrs × "+d+" day"+(d===1?"":"s");}
+  return m+" × "+d+" day"+(d===1?"":"s");
+}
 function roleTotalPay(r,hpd){
   if(!r)return null;
   const rate=parseFloat(r.rate_amount);
@@ -854,8 +869,8 @@ function roleTotalPay(r,hpd){
   const unit=r.rate_unit||"day";
   const days=Math.max(1,parseFloat(r.est_days)||1);
   if(unit==="flat")return rate;
-  if(unit==="week")return rate*Math.max(1,Math.ceil(days/5));
-  if(unit==="hour")return rate*(hpd>0?hpd:8)*days;   // hours stated in the listing, else an 8-hour day
+  if(unit==="week"){const w=parseFloat(r.est_weeks);return rate*(w>0?w:Math.max(1,Math.ceil(days/5)));}
+  if(unit==="hour"){const h=parseFloat(r.est_hours);return rate*(h>0?h:(hpd>0?hpd:8))*days;}   // hours per day: the role's own field, else the listing text, else 8
   return rate*days;                       // per day
 }
 // The highest PER-UNIT rate on a casting (per day beats per session beats per
@@ -20461,7 +20476,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
                   {applyCtl(r,sel,hasInstructions)}
                   {total!=null&&<div className="rl-pay" style={{textAlign:"left"}}>
                     <div className="v">{fmtMoney(r.rate_amount)}{unitSfx(r.rate_unit,true)}</div>
-                    {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s">Est. total {fmtMoney(total)} &middot; {r.est_days} days</div>}{r.rate_unit!=="flat"&&Number(r.est_days)===1&&<div className="s">1 day</div>}
+                    {r.rate_unit!=="flat"&&(()=>{const sp=roleWorkSpan(r,hpdC);return sp.multi?<div className="s">Est. total {fmtMoney(total)} &middot; {sp.label}</div>:<div className="s">{sp.label}</div>;})()}
                   </div>}
                 </div>
                 {auditionBlock(instr,hasInstructions)}
@@ -20534,7 +20549,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
               <div className="rl-right">
                 {total!=null&&<div className="rl-pay">
                   <div className="v"><span className="rl-coin"><PayNoteIcon s={28}/></span>{fmtMoney(r.rate_amount)}{unitSfx(r.rate_unit)}</div>
-                  {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s"><Ico n="calendar" s={15}/>Est. {fmtMoney(total)} &middot; {r.est_days} days</div>}{/* owner 2026-12-12: one-day roles say so */}{r.rate_unit!=="flat"&&Number(r.est_days)===1&&<div className="s"><Ico n="calendar" s={15}/>1 day</div>}
+                  {/* owner 2026-12-12: one-day roles say so; 2026-12-20: hourly shows hours, weekly shows weeks */}{r.rate_unit!=="flat"&&(()=>{const sp=roleWorkSpan(r,hpdC);return <div className="s"><Ico n="calendar" s={15}/>{sp.multi?<>Est. {fmtMoney(total)} &middot; {sp.label}</>:sp.label}</div>;})()}
                 </div>}
                 {/* Apply lives at the end of the brief. A row with nothing to
                     fold keeps it here, or there would be no way to apply. */}
@@ -24377,7 +24392,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
         ({data:cs,error}=await Promise.race([
           window.sb.from("castings")
             // Only the columns mapped below (was "*"): every pull counts against Supabase egress.
-            .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
+            .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
             .in("status",["open","archived"]).eq("published",true)
             // Scheduled publishing: hide castings whose go-live time is still in the future.
             .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
@@ -24437,6 +24452,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
           rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
           rate_unit:r.rate_unit||null,
           est_days:r.est_days==null?null:Number(r.est_days),
+          est_hours:r.est_hours==null?null:Number(r.est_hours),
+          est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
           required_media:Array.isArray(r.required_media)?r.required_media:null,
           prescreen:r.prescreen||null
         }))
@@ -33937,6 +33954,8 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
           rate_amount:isFinite(rateNum)&&rateNum>0?rateNum:null,
           rate_unit:isFinite(rateNum)&&rateNum>0?(r.rate_unit||"day"):null,
           est_days:isFinite(daysNum)&&daysNum>0?daysNum:null,
+          est_hours:(r.rate_unit==="hour"&&parseFloat(r.est_hours)>0)?Math.min(24,parseFloat(r.est_hours)):null,
+          est_weeks:(r.rate_unit==="week"&&parseFloat(r.est_weeks)>0)?Math.min(104,parseFloat(r.est_weeks)):null,
           required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:null,
           prescreen:(r.prescreen&&r.prescreen!=="none")?r.prescreen:null};
       });
@@ -34011,7 +34030,7 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
           {TALENT_SCOPES.map(s=><option key={s} value={s}>{s}</option>)}
         </select>
         {(()=>{
-          const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})),hoursPerDay([f.pay,f.schedule_note].join(" ")));
+          const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks})),hoursPerDay([f.pay,f.schedule_note].join(" ")));
           if(roll.top==null)return <p style={{fontSize:11,color:"var(--t3)",marginTop:8,lineHeight:1.5}}>Add a rate to any role below and the “paid roles up to” line is calculated for you.</p>;
           return(
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
@@ -34093,12 +34112,18 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
             <div><label className="label">Rate ($)</label><input className="input" type="number" min="0" step="1" value={r.rate_amount} onChange={e=>setRole(i,"rate_amount",e.target.value)} placeholder="e.g. 200"/></div>
             <div><label className="label">Per</label><select className="select" style={{width:"100%"}} value={r.rate_unit||"day"} onChange={e=>setRole(i,"rate_unit",e.target.value)}>{RATE_UNITS.map(u=><option key={u.v} value={u.v}>{u.l}</option>)}</select></div>
           </div>
-          {r.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:10,marginBottom:0}}>
+          {r.rate_unit==="week"?<div className="form-group" style={{marginTop:10,marginBottom:0}}>
+            <label className="label">Estimated weeks of work</label>
+            <input className="input" type="number" min="1" step="1" value={r.est_weeks||""} onChange={e=>setRole(i,"est_weeks",e.target.value)} placeholder="e.g. 3"/>
+          </div>:r.rate_unit==="hour"?<div className="form-row" style={{marginTop:10,marginBottom:0}}>
+            <div><label className="label">Hours per day</label><input className="input" type="number" min="1" max="24" step="0.5" value={r.est_hours||""} onChange={e=>setRole(i,"est_hours",e.target.value)} placeholder="e.g. 4"/></div>
+            <div><label className="label">Estimated days of work</label><input className="input" type="number" min="1" step="1" value={r.est_days} onChange={e=>setRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div>
+          </div>:r.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:10,marginBottom:0}}>
             <label className="label">Estimated days of work</label>
             <input className="input" type="number" min="1" step="1" value={r.est_days} onChange={e=>setRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/>
           </div>}
-          {(()=>{const tot=roleTotalPay({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days},hoursPerDay([f.pay,f.schedule_note].join(" ")));
-            return tot==null?null:<div style={{marginTop:8,fontSize:12,fontWeight:700,color:"#15803d"}}>Estimated total for this role: {fmtMoney(tot)}</div>;})()}
+          {(()=>{const tot=roleTotalPay({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks},hoursPerDay([f.pay,f.schedule_note].join(" ")));
+            return tot==null?null:<div style={{marginTop:8,fontSize:12,fontWeight:700,color:"#15803d"}}>Estimated total for this role: {fmtMoney(tot)} <span style={{fontWeight:500,color:"#6b6457"}}>({payMath({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks},hoursPerDay([f.pay,f.schedule_note].join(" ")))})</span></div>;})()}
 
           <div className="form-group" style={{marginTop:10,marginBottom:0}}>
             <label className="label">Submit with</label>
@@ -34248,7 +34273,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("FCS timed out after 10s")),10000);});
         ({data,error}=await Promise.race([
           window.sb.from("castings")
-            .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+            .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
             .eq("status","open").eq("published",true)
             // Scheduled publishing: exclude castings whose go-live time hasn't arrived yet.
             .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
@@ -34311,6 +34336,8 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
           rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
           rate_unit:r.rate_unit||null,
           est_days:r.est_days==null?null:Number(r.est_days),
+          est_hours:r.est_hours==null?null:Number(r.est_hours),
+          est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
           required_media:Array.isArray(r.required_media)?r.required_media:null,
           prescreen:r.prescreen||null
         }))
@@ -62062,6 +62089,8 @@ function AdminCastingGenerator({session}){
           rate_amount:isFinite(rateNum)&&rateNum>0?rateNum:null,
           rate_unit:isFinite(rateNum)&&rateNum>0?(r.rate_unit||"day"):null,
           est_days:isFinite(daysNum)&&daysNum>0?daysNum:null,
+          est_hours:(r.rate_unit==="hour"&&parseFloat(r.est_hours)>0)?Math.min(24,parseFloat(r.est_hours)):null,
+          est_weeks:(r.rate_unit==="week"&&parseFloat(r.est_weeks)>0)?Math.min(104,parseFloat(r.est_weeks)):null,
           required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:null,
           prescreen:(r.prescreen&&r.prescreen!=="none")?r.prescreen:null};
       };
@@ -62394,7 +62423,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
     // don't let the DB fetch clobber them.
     if(savedDraft&&Array.isArray(savedDraft.roles))return;
     (async()=>{
-      const {data}=await window.sb.from("roles").select("id,name,description,gender,age_range,ethnicity,pay,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode,rate_amount,rate_unit,est_days,required_media,prescreen").eq("casting_id",listing.id).order("id");
+      const {data}=await window.sb.from("roles").select("id,name,description,gender,age_range,ethnicity,pay,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen").eq("casting_id",listing.id).order("id");
       // Round 10 step 5: board order (Lead → Principal → Supporting → Featured →
       // Day Player → Voiceover → Background, bigger part first), not uuid order.
       if(Array.isArray(data))data.sort(compareRoles);
@@ -62402,6 +62431,8 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
         rate_amount:r.rate_amount==null?"":String(r.rate_amount),
         rate_unit:r.rate_unit||"day",
         est_days:r.est_days==null?"":String(r.est_days),
+        est_hours:r.est_hours==null?"":String(r.est_hours),
+        est_weeks:r.est_weeks==null?"":String(r.est_weeks),
         required_media:Array.isArray(r.required_media)?r.required_media:[],
         prescreen:r.prescreen||"none",
         _showAudInstr:false,_uploadingPdf:false})));
@@ -62624,7 +62655,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
         <option value="">— Not specified —</option>
         {TALENT_SCOPES.map(s=><option key={s} value={s}>{s}</option>)}
       </select>
-      {(()=>{const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})),hoursPerDay([form.pay,form.schedule_note].join(" ")));
+      {(()=>{const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks})),hoursPerDay([form.pay,form.schedule_note].join(" ")));
         if(roll.top==null)return null;
         return <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
           <span className="badge" style={{background:"rgba(21,128,61,0.10)",color:"#15803d",border:"1px solid rgba(21,128,61,0.25)"}}>Top rate {fmtTopRate(roleTopRate(roles))}</span>
@@ -62734,10 +62765,15 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
             <div><label className="label" style={{fontSize:11}}>Rate ($)</label><input className="input" style={{fontSize:13}} type="number" min="0" step="1" value={role.rate_amount||""} onChange={e=>updateRole(i,"rate_amount",e.target.value)} placeholder="e.g. 200"/></div>
             <div><label className="label" style={{fontSize:11}}>Per</label><select className="select" style={{width:"100%",fontSize:13}} value={role.rate_unit||"day"} onChange={e=>updateRole(i,"rate_unit",e.target.value)}>{RATE_UNITS.map(u=><option key={u.v} value={u.v}>{u.l}</option>)}</select></div>
           </div>
-          {role.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated days of work</label>
+          {role.rate_unit==="week"?<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated weeks of work</label>
+            <input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_weeks||""} onChange={e=>updateRole(i,"est_weeks",e.target.value)} placeholder="e.g. 3"/></div>
+          :role.rate_unit==="hour"?<div className="form-row" style={{marginTop:8,marginBottom:0}}>
+            <div><label className="label" style={{fontSize:11}}>Hours per day</label><input className="input" style={{fontSize:13}} type="number" min="1" max="24" step="0.5" value={role.est_hours||""} onChange={e=>updateRole(i,"est_hours",e.target.value)} placeholder="e.g. 4"/></div>
+            <div><label className="label" style={{fontSize:11}}>Estimated days of work</label><input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_days||""} onChange={e=>updateRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div></div>
+          :role.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated days of work</label>
             <input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_days||""} onChange={e=>updateRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div>}
-          {(()=>{const tot=roleTotalPay({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days},hoursPerDay([form.pay,form.schedule_note].join(" ")));
-            return tot==null?null:<div style={{marginTop:6,fontSize:11,fontWeight:700,color:"#15803d"}}>Estimated total: {fmtMoney(tot)}</div>;})()}
+          {(()=>{const tot=roleTotalPay({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days,est_hours:role.est_hours,est_weeks:role.est_weeks},hoursPerDay([form.pay,form.schedule_note].join(" ")));
+            return tot==null?null:<div style={{marginTop:6,fontSize:11,fontWeight:700,color:"#15803d"}}>Estimated total: {fmtMoney(tot)} <span style={{fontWeight:500,color:"#6b6457"}}>({payMath({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days,est_hours:role.est_hours,est_weeks:role.est_weeks},hoursPerDay([form.pay,form.schedule_note].join(" ")))})</span></div>;})()}
           <div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Submit with</label>
             <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
               {REQUIRED_MEDIA_OPTS.map(m=>{
@@ -71411,7 +71447,7 @@ function App(){
     if(!castingId)return null;
     try{
       const{data,error}=await window.sb.from("castings")
-        .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+        .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
         .eq("id",castingId).maybeSingle();
       if(error||!data)return null;
       const c={
@@ -71436,6 +71472,8 @@ function App(){
           rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
           rate_unit:r.rate_unit||null,
           est_days:r.est_days==null?null:Number(r.est_days),
+          est_hours:r.est_hours==null?null:Number(r.est_hours),
+          est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
           required_media:Array.isArray(r.required_media)?r.required_media:null,
           prescreen:r.prescreen||null,
         })),
@@ -71693,7 +71731,7 @@ function App(){
         const isUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug);
         const field=isUUID?"id":"slug";
         const {data,error}=await window.sb.from("castings")
-          .select("id,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,status,published,has_nudity,nudity_details,casting_image_url,casting_image_path,casting_images,casting_website_url,slug,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+          .select("id,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,status,published,has_nudity,nudity_details,casting_image_url,casting_image_path,casting_images,casting_website_url,slug,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
           .eq(field,slug).maybeSingle();
         if(cancelled||error||!data)return;
         // Guard: hide pending/unpublished AND not-yet-live (scheduled) castings from
@@ -71733,6 +71771,8 @@ function App(){
             rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
             rate_unit:r.rate_unit||null,
             est_days:r.est_days==null?null:Number(r.est_days),
+            est_hours:r.est_hours==null?null:Number(r.est_hours),
+            est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
             required_media:Array.isArray(r.required_media)?r.required_media:null,
             prescreen:r.prescreen||null,
           })),
