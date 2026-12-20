@@ -69240,6 +69240,20 @@ function ActorBusinessCardPage({session,myProfile,onNavigate}){
       .catch(()=>setQrErr(true))
       .finally(()=>setQrLoading(false));
   },[profileUrl,qrRetryNonce]);
+  // Retry the QR by itself: as soon as the connection comes back, and a few
+  // spaced tries for a flaky connection. The Retry QR button stays as a fallback.
+  const qrAutoTries=useRef(0);
+  useEffect(()=>{if(qrDataUrl)qrAutoTries.current=0;},[qrDataUrl]);
+  useEffect(()=>{
+    if(!qrErr||!profileUrl)return;
+    const retry=()=>setQrRetryNonce(n=>n+1);
+    window.addEventListener('online',retry);
+    let t=null;
+    if(qrAutoTries.current<3&&navigator.onLine!==false){
+      t=setTimeout(()=>{qrAutoTries.current++;retry();},[4000,8000,15000][qrAutoTries.current]);
+    }
+    return()=>{window.removeEventListener('online',retry);if(t)clearTimeout(t);};
+  },[qrErr,profileUrl]);
 
   // Drag handlers for headshot crop
   const handlePhotoMouseDown=useCallback((e)=>{
