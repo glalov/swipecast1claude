@@ -8726,6 +8726,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agdx .agd-flow .agd-step p{max-width:380px;text-wrap:balance;}
 .agdx .agd-flow .agd-step .n{background:transparent;border-radius:0;width:30px;height:auto;display:block;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:30px;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#33826A;margin-top:-2px;}
 @media(min-width:961px){.agd-flow>div:first-child{position:relative;top:34px;}}
+@media(max-width:960px){.agd-flow .agd-steps{grid-auto-rows:auto;}.agdx .agd-flow .agd-step p{max-width:none;text-wrap:pretty;}}
 /* Same bigger + darker text on two more directory sections (owner 2026-12-19, before/after photos text-ba-1-agency.jpg + text-ba-2-casting.jpg): Agency "Kept alive" cards and Casting Directory card steps + card sizes. Scoped to .agd-big. */
 .agd-big .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
 .agd-big .agd-step h5,.cdxx .agdx-band .agd-big .agd-step h5{font-size:17px;margin-bottom:4px;}
