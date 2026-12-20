@@ -4511,6 +4511,18 @@ body.sheet-push .b2t-cube{display:none;}
 .mll2-chip.on{background:#1A1A2E;border-color:#1A1A2E;color:#fff;}.mll2-chip.on i{color:#C9C9DA;}
 .mll2-chip.new{border-style:dashed;color:var(--teal);}
 .mll2-listbar{margin-top:10px;font-size:12.5px;color:var(--t3);}.mll2-listbar b{color:var(--t1);}
+.mll2-chip.auto::before{content:"";width:7px;height:7px;border-radius:50%;background:#9CC7B8;flex:0 0 auto;}
+.mll2-chip.auto.on::before{background:#7FD3B5;}
+.mll2-sep{width:1px;height:22px;background:var(--bdr);margin:0 3px;}
+.mll2-type{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--t3);flex-wrap:wrap;}
+.mll2-seg{display:inline-flex;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;background:#fff;}
+.mll2-seg button{border:0;background:none;font-family:inherit;font-size:12.5px;padding:6px 11px;cursor:pointer;color:var(--t2);}
+.mll2-seg button+button{border-left:1px solid var(--bdr);}
+.mll2-seg button.on{background:var(--s2);color:var(--t1);font-weight:700;}
+.mll-for{display:flex;flex-direction:column;gap:7px;}
+.mll-for button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--bdr);background:var(--s1);border-radius:10px;padding:10px 13px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--t1);cursor:pointer;}
+.mll-for button span{font-weight:600;font-size:12px;color:var(--t3);}
+.mll-for button.on{border-color:#1A1A2E;box-shadow:0 0 0 1px #1A1A2E;}
 .mll2-listbar button{background:none;border:0;font-family:inherit;font-size:12.5px;color:var(--t2);text-decoration:underline;cursor:pointer;padding:0;}
 .tad-mlhead button:disabled{opacity:.45;cursor:default;}
 .mll2-item{position:relative;}
@@ -26231,6 +26243,10 @@ const ML_LISTS_KEY="cs_maillist_lists_v1";
 const ML_OWNER_KEY="cs_maillist_owner_v1";
 const ML_DIRTY_KEY="cs_maillist_dirty_v1";
 const ML_MOVED_KEY="cs_maillist_moved_v1";
+// Ready-made lists (owner 2026-12-20): only what the site can't know. Added once per account;
+// the "st" flag rides in the saved data so a member who deletes them never gets them back.
+const ML_STARTER_KEY="cs_maillist_starter_v1";
+const ML_STARTER=[{id:"aud",name:"Auditioned for"},{id:"met",name:"Met with"}];
 const mlTodayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 function mlReadJSON(k,def){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?def:v;}catch(_){return def;}}
 function mlWriteJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}}
@@ -26247,13 +26263,15 @@ function mlFoldLegacySent(){
 }
 function mlSnapshot(){
   mlFoldLegacySent();
-  return {v:1,ag:[...readNameSet("cs_agency_maillist_v1")],cd:[...readNameSet("cs_casting_maillist_v1")],hist:mlReadJSON(ML_HIST_KEY,{}),lists:mlReadJSON(ML_LISTS_KEY,[])};
+  let st=0;try{st=localStorage.getItem(ML_STARTER_KEY)==="1"?1:0;}catch(_){}
+  return {v:1,ag:[...readNameSet("cs_agency_maillist_v1")],cd:[...readNameSet("cs_casting_maillist_v1")],hist:mlReadJSON(ML_HIST_KEY,{}),lists:mlReadJSON(ML_LISTS_KEY,[]),st};
 }
 const mlIsEmpty=d=>!d||(!(d.ag||[]).length&&!(d.cd||[]).length&&!Object.keys(d.hist||{}).length&&!(d.lists||[]).length);
 function mlApplyLocal(d){
   d=d||{};
   try{localStorage.setItem("cs_agency_maillist_v1",JSON.stringify(d.ag||[]));localStorage.setItem("cs_casting_maillist_v1",JSON.stringify(d.cd||[]));}catch(_){}
   mlWriteJSON(ML_HIST_KEY,d.hist||{});mlWriteJSON(ML_LISTS_KEY,Array.isArray(d.lists)?d.lists:[]);
+  try{if(d.st)localStorage.setItem(ML_STARTER_KEY,"1");else localStorage.removeItem(ML_STARTER_KEY);}catch(_){}
   try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}
 }
 function mlMerge(a,b){
@@ -26265,7 +26283,7 @@ function mlMerge(a,b){
     const m=lists.find(x=>x.id===l.id)||lists.find(x=>String(x.name).trim().toLowerCase()===String(l.name).trim().toLowerCase());
     if(m)m.items=u(m.items,l.items);else lists.push({...l,items:[...(l.items||[])]});
   });
-  return {v:1,ag:u(a.ag,b.ag),cd:u(a.cd,b.cd),hist,lists};
+  return {v:1,ag:u(a.ag,b.ag),cd:u(a.cd,b.cd),hist,lists,st:(a.st||b.st)?1:0};
 }
 const ML={uid:null,status:"idle",timer:null,lastPull:0,busy:false};
 function mlSetStatus(st){ML.status=st;try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
@@ -26287,7 +26305,24 @@ function mlTouch(){
   if(!ML.uid)return;
   clearTimeout(ML.timer);ML.timer=setTimeout(mlPush,700);
 }
+// Adds the ready-made lists once, only after this account's saved copy has been pulled
+// (so it can never overwrite the cloud) and only once the member has something on the list.
+function mlSeedStarter(){
+  if(!ML.uid||!ML.lastPull||ML.status==="offline"||ML.busy)return false;
+  try{if(localStorage.getItem(ML_STARTER_KEY)==="1")return false;}catch(_){return false;}
+  if(!readNameSet("cs_agency_maillist_v1").size&&!readNameSet("cs_casting_maillist_v1").size)return false;
+  const lists=mlReadJSON(ML_LISTS_KEY,[]);
+  const has=n=>lists.some(l=>String(l.name).trim().toLowerCase()===n.toLowerCase());
+  const add=ML_STARTER.filter(x=>!has(x.name)&&!lists.some(l=>l.id===x.id)).map(x=>({id:x.id,name:x.name,items:[]}));
+  try{localStorage.setItem(ML_STARTER_KEY,"1");}catch(_){}
+  mlSetLists(lists.concat(add));
+  return true;
+}
 async function mlSync(force){
+  await mlSyncCore(force);
+  mlSeedStarter();
+}
+async function mlSyncCore(force){
   if(!window.sb||ML.busy)return;
   ML.busy=true;
   try{
@@ -26381,7 +26416,7 @@ function MlAddButton({kind,name,isPicked,togglePick}){
       window.removeEventListener("scroll",sc,true);window.removeEventListener("resize",close);window.removeEventListener("keydown",k);};
   },[pos,close]);
   const click=()=>{
-    if(!isPicked){togglePick(name);if(lists.length)open();}
+    if(!isPicked){togglePick(name);mlSeedStarter();if(mlReadJSON(ML_LISTS_KEY,[]).length)open();}
     else if(pos)close();else open();
   };
   const toggleIn=lid=>mlSetLists(lists.map(l=>l.id!==lid?l:{...l,items:(l.items||[]).includes(key)?l.items.filter(x=>x!==key):(l.items||[]).concat(key)}));
@@ -26515,7 +26550,11 @@ function lblSheetsHTML(cells,guides,forPrint){
   return {html:h,sheets};
 }
 const LBL_RET_KEY="cs-label-return";
-function AddressLabelsPanel({items,onClose}){
+function AddressLabelsPanel({groups,initialFor,where,onClose}){
+  const [forT,setForT]=useState(initialFor||"all");
+  const gcd=groups.cd||[],gag=groups.ag||[];
+  // Casting offices print first, then agencies, so the two never mix on a sheet.
+  const items=forT==="cd"?gcd:forT==="ag"?gag:gcd.concat(gag);
   const [which,setWhich]=useState("unsent");
   const [startAt,setStartAt]=useState(0);
   const [picks,setPicks]=useState({});
@@ -26571,6 +26610,10 @@ function AddressLabelsPanel({items,onClose}){
       <div className="mll-ph"><h2>Print address labels</h2><button className="mll-x" onClick={onClose} aria-label="Close">×</button></div>
       <div className="mll-pb">
         <div>
+          <div className="mll-grp"><h3>Print labels for</h3>
+            <div className="mll-for">{[["cd",gcd.length],["ag",gag.length],["all",gcd.length+gag.length]].map(([t,c])=><button type="button" key={t} className={forT===t?"on":""} onClick={()=>setForT(t)}>{ML_TYPE[t]}<span>{c} {c===1?"office":"offices"}</span></button>)}</div>
+            <div className="mll-hint">{where?<>From <b>{where}</b>, the view you had open. </>:null}{forT==="all"&&gcd.length&&gag.length?"Casting offices print first, then agencies, so they never mix on a sheet.":null}</div>
+          </div>
           <div className="mll-grp"><h3>Label sheet</h3>
             <div className="mll-std"><b>Avery 5160</b> (or 8160 for inkjet)<br/>30 labels per sheet · 1" × 2⅝" · US Letter<br/><span>Store brands that say "compatible with Avery 5160" use the same layout.</span></div>
           </div>
@@ -26623,6 +26666,17 @@ function AddressLabelsPanel({items,onClose}){
   </>);
 }
 
+// City of one office line: label first ("New York", "Los Angeles office"), else the state.
+function mlOfficeCity(o){
+  const lb=String(o[0]||"").toLowerCase(),ad=String(o[1]||"");
+  if(/^new york|^nyc|brooklyn|manhattan|queens/.test(lb))return "NY";
+  if(/^los angeles|^la\b|hollywood|santa monica|burbank|beverly/.test(lb))return "LA";
+  if(/,\s*(NY|NJ)\s+\d{5}/.test(ad))return "NY";
+  if(/,\s*CA\s+\d{5}/.test(ad))return "LA";
+  return "";
+}
+const ML_CITY={NY:"New York",LA:"Los Angeles"};
+const ML_TYPE={all:"Both",cd:"Casting offices",ag:"Agencies & managers"};
 function SharedMailList({emptyHint}){
   useState(()=>{mlFoldLegacySent();return 0;});
   const [agPick,toggleAgPick]=useNameSet(TAD_PICK_KEY);
@@ -26630,6 +26684,7 @@ function SharedMailList({emptyHint}){
   const ms=useMlState();
   const hist=ms.hist,lists=ms.lists;
   const [cur,setCur]=useState("all");
+  const [type,setType]=useState("all");
   const [pop,setPop]=useState(null);
   const [modal,setModal]=useState(null);
   const [newName,setNewName]=useState("");
@@ -26638,8 +26693,10 @@ function SharedMailList({emptyHint}){
   const hideMoved=()=>{setMoved(false);try{localStorage.removeItem(ML_MOVED_KEY);}catch(_){}};
   const [copied,setCopied]=useState(false);
   const [labelsOpen,setLabelsOpen]=useState(false);
-  const cl=lists.find(l=>l.id===cur)||null;
-  useEffect(()=>{if(cur!=="all"&&!cl)setCur("all");},[cur,cl]);
+  const city=cur==="NY"||cur==="LA"?cur:null;
+  const cl=city?null:(lists.find(l=>l.id===cur)||null);
+  useEffect(()=>{if(cur!=="all"&&!city&&!cl)setCur("all");},[cur,cl,city]);
+  useEffect(()=>{mlSeedStarter();},[ms.uid,ms.status]);
   useEffect(()=>{
     if(pop==null)return;
     const f=e=>{if(!(e.target.closest&&e.target.closest(".mll2-pop,.mll2-addl")))setPop(null);};
@@ -26648,10 +26705,14 @@ function SharedMailList({emptyHint}){
   },[pop]);
   const mk=(it)=>{const key=it.kind+":"+it.n;const h=hist[key]||[];return {...it,key,hist:h,sent:h.length>0};};
   // Agencies keep their own shape: a.a is [[label,address]], a.v marks verified.
-  const agAll=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>mk({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc}));
-  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v"}));
-  const inCur=it=>!cl||(cl.items||[]).includes(it.key);
-  const ag=agAll.filter(inCur),cd=cdAll.filter(inCur);
+  const agAll=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>mk({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc,cities:a.c||[]}));
+  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",cities:a.c||[]}));
+  // City views fill in by themselves from the directory: an office counts if it works in that
+  // city or has an address there; when it has an address there, only that address is shown/printed.
+  const inCity=(it,c)=>(it.cities||[]).includes(c)||(it.offices||[]).some(o=>mlOfficeCity(o)===c);
+  const cityCut=it=>{if(!city)return it;const offs=(it.offices||[]).filter(o=>mlOfficeCity(o)===city);if(!offs.length)return {...it,offices:[],addr:[],noCity:true};return offs.length<it.offices.length?{...it,offices:offs,addr:offs.map(o=>o[1])}:it;};
+  const inCur=it=>city?inCity(it,city):(!cl||(cl.items||[]).includes(it.key));
+  const ag=type==="cd"?[]:agAll.filter(inCur).map(cityCut),cd=type==="ag"?[]:cdAll.filter(inCur).map(cityCut);
   const all=ag.concat(cd),everyone=agAll.concat(cdAll);
   const today=mlTodayISO();
   const fmtD=d=>d==="?"?"date not recorded":new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
@@ -26669,7 +26730,7 @@ function SharedMailList({emptyHint}){
   const newList=(name,addKey)=>{const id=mkId();mlSetLists(lists.concat({id,name,items:addKey?[addKey]:[]}));if(!addKey)setCur(id);};
   const renameList=name=>mlSetLists(lists.map(l=>l.id===cl.id?{...l,name}:l));
   const delList=()=>{if(window.confirm('Delete the list "'+cl.name+'"? The offices stay under Everyone, with their mailing history.')){mlSetLists(lists.filter(l=>l.id!==cl.id));setCur("all");}};
-  const where=cl?cl.name:"My Mailing List";
+  const where=[type==="all"?"":ML_TYPE[type],city?ML_CITY[city]:(cl?cl.name:"")].filter(Boolean).join(" · ")||"My Mailing List";
   const copyAll=async()=>{
     const txt=all.filter(it=>it.addr.length).map(it=>it.n+"\n"+it.addr.join("\n")).join("\n\n");
     try{await navigator.clipboard.writeText(txt);setCopied(true);setTimeout(()=>setCopied(false),1400);}catch(_){}
@@ -26719,7 +26780,7 @@ function SharedMailList({emptyHint}){
         <h4>{it.n}</h4>
         {it.addr.length
           ? it.addr.map(x=><div className="ad" key={x}>{x}</div>)
-          : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>No confirmed address — check the directory before sending.</div>}
+          : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>{it.noCity?"No "+ML_CITY[city]+" address on file yet — check their website before mailing.":"No confirmed address — check the directory before sending."}</div>}
         {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address not yet confirmed — check their website first.</div>:null}
         {it.pc?<div className="sentmark">Accepts postcards — your card can go on its own</div>:null}
         {it.sent&&<div className="sentmark">{histText(it.hist)} <span className="mll2-dates">· {histDates(it.hist)}</span></div>}
@@ -26746,14 +26807,18 @@ function SharedMailList({emptyHint}){
       :<span><b>Saved to your account.</b> Same list on your phone and computer, and it stays saved even if your membership pauses.</span>}</div>:null}
     {moved?<div className="mll2-moved"><span>We moved the list that was saved on this device into your account, so nothing was lost.</span><button type="button" onClick={hideMoved} aria-label="Dismiss">×</button></div>:null}
     <div className="mll2-lists">
-      <button type="button" className={"mll2-chip"+(!cl?" on":"")} onClick={()=>setCur("all")}>Everyone <i>{everyone.length}</i></button>
+      <button type="button" className={"mll2-chip"+(cur==="all"?" on":"")} onClick={()=>setCur("all")}>Everyone <i>{everyone.length}</i></button>
+      {["NY","LA"].map(c=><button type="button" key={c} className={"mll2-chip auto"+(city===c?" on":"")} onClick={()=>setCur(c)} title={"Fills in by itself: everything on your list in "+ML_CITY[c]}>{ML_CITY[c]} <i>{everyone.filter(x=>inCity(x,c)).length}</i></button>)}
+      <span className="mll2-sep" aria-hidden="true"/>
       {lists.map(l=><button type="button" key={l.id} className={"mll2-chip"+(cl&&cl.id===l.id?" on":"")} onClick={()=>setCur(l.id)}>{l.name} <i>{everyone.filter(x=>(l.items||[]).includes(x.key)).length}</i></button>)}
       <button type="button" className="mll2-chip new" onClick={()=>setModal({mode:"new"})}>+ New list</button>
     </div>
+    <div className="mll2-type"><span>Show</span><div className="mll2-seg" role="group" aria-label="Show">{["all","cd","ag"].map(t=><button type="button" key={t} className={type===t?"on":""} onClick={()=>setType(t)}>{ML_TYPE[t]}</button>)}</div></div>
+    {city?<div className="mll2-listbar"><b>Automatic.</b> Everything on your list in {ML_CITY[city]}. Nothing to sort by hand.</div>:null}
     {cl?<div className="mll2-listbar">Showing <b>{cl.name}</b> · <button type="button" onClick={()=>setModal({mode:"rename"})}>Rename</button> · <button type="button" onClick={delList}>Delete list</button></div>:null}
     <div className="tad-mlhead">
       <div>
-        <b>{all.length} on {cl?"this list":"your list"}</b><br/>
+        <b>{all.length} {city?"in "+ML_CITY[city]:"on "+(cl?"this list":"your list")}{type!=="all"?" · "+ML_TYPE[type]:""}</b><br/>
         <span>{ag.length} {ag.length===1?"agency":"agencies"} · {cd.length} casting {cd.length===1?"office":"offices"} · {all.filter(it=>it.sent).length} mailed</span>
       </div>
       <span style={{flex:1}}/>
@@ -26761,9 +26826,9 @@ function SharedMailList({emptyHint}){
       <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList} disabled={!all.length}>Print my list</button>
       <button className="btn-p mll-open" style={{padding:"11px 18px",fontSize:12.5}} onClick={()=>setLabelsOpen(true)} disabled={!all.length}>Print address labels<i>New</i></button>
     </div>
-    {labelsOpen&&<BodyPortal><AddressLabelsPanel items={all} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
+    {labelsOpen&&<BodyPortal><AddressLabelsPanel groups={{cd,ag}} initialFor={type} where={city?ML_CITY[city]:(cl?cl.name:"")} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
     {modal&&<BodyPortal><MlNameModal title={modal.mode==="new"?"New list":"Rename list"} initial={modal.mode==="rename"&&cl?cl.name:""} ok={modal.mode==="new"?"Create list":"Save"} onClose={()=>setModal(null)} onOk={name=>{if(modal.mode==="new")newList(name);else renameList(name);setModal(null);}}/></BodyPortal>}
-    {!all.length?<div className="tad-mlempty" style={{padding:"34px 20px"}}><p>Nothing on this list yet. Go to <b>Everyone</b> and use <b>+ Add to list</b> on any office.</p></div>:null}
+    {!all.length?<div className="tad-mlempty" style={{padding:"34px 20px"}}><p>{city?<>Nothing {type==="all"?"":"of this kind "}in {ML_CITY[city]} on your list yet. Add offices from the directory and they show up here by themselves.</>:cl?<>Nothing on this list yet. Go to <b>Everyone</b> and use <b>+ Add to list</b> on any office.</>:<>Nothing of this kind on your list yet.</>}</p></div>:null}
     {ag.length?<div className="tad-gh"><h3>Talent agencies &amp; management</h3><span className="ln"/><span className="ct">{ag.length}</span></div>:null}
     {ag.map(item)}
     {cd.length?<div className="tad-gh"><h3>Casting offices</h3><span className="ln"/><span className="ct">{cd.length}</span></div>:null}
