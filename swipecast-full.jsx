@@ -26743,7 +26743,7 @@ function SharedMailList({emptyHint}){
   const mk=(it)=>{const key=it.kind+":"+it.n;const h=hist[key]||[];return {...it,key,hist:h,sent:h.length>0};};
   // Agencies keep their own shape: a.a is [[label,address]], a.v marks verified.
   const agAll=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>mk({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc,cities:a.c||[]}));
-  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",cities:a.c||[]}));
+  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>mk({kind:"cd",n:a.n,addr:a.av==="v"?a.a.map(x=>x[1]):[],offices:a.av==="v"?a.a:[],pending:a.av==="u"&&a.a.length>0,cities:a.c||[]}));
   // City views fill in by themselves from the directory: an office counts if it works in that
   // city or has an address there; when it has an address there, only that address is shown/printed.
   const inCity=(it,c)=>(it.cities||[]).includes(c)||(it.offices||[]).some(o=>mlOfficeCity(o)===c);
@@ -26844,7 +26844,7 @@ function SharedMailList({emptyHint}){
         <h4>{it.n}</h4>
         {it.addr.length
           ? it.addr.map(x=><div className="ad" key={x}>{x}</div>)
-          : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>{it.noCity?"No "+ML_CITY[city]+" address on file yet — check their website before mailing.":"No confirmed address — check the directory before sending."}</div>}
+          : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>{it.noCity?"No "+ML_CITY[city]+" address on file yet — check their website before mailing.":it.pending?"Address being confirmed with the office — check their website before mailing.":"No confirmed address — check the directory before sending."}</div>}
         {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address not yet confirmed — check their website first.</div>:null}
         {it.pc?<div className="sentmark">Accepts postcards — your card can go on its own</div>:null}
         <div className="mll2-log">
@@ -26994,11 +26994,14 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
         </div>
         <div className="tad-meta">
           <span className={"tad-sc "+P[0]}><Ico n={P[1]} s={13}/>{P[2]}</span>
-          {a.a.length
-            ? a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}{a.av==="v"?<span className="cdx-ok">✓ Confirmed</span>:<span className="cdx-unc">Not yet confirmed</span>}</span>{x[1]}</div>)
+          {/* Owner 2026-12-20: only confirmed addresses are ever shown, copied, listed or printed. */}
+          {a.av==="v"&&a.a.length
+            ? a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}<span className="cdx-ok">✓ Confirmed</span></span>{x[1]}</div>)
+            : a.av==="u"&&a.a.length
+            ? <div className="tad-pend">Address being confirmed with the office. Until then, check {a.w&&!linkOff.has(a.n)?<a className="tad-web" href={"https://"+a.w} target="_blank" rel="noopener noreferrer">their website ↗</a>:<a className="tad-web" href={gUrl(a)} target="_blank" rel="noopener noreferrer">their website ↗</a>} for where to send.</div>
             : <div className="tad-pend">{a.av==="x"?"Address withheld — our sources disagree on where they are now.":"No street address on file."} <a className="tad-web" href={gUrl(a)} target="_blank" rel="noopener noreferrer">Search on Google ↗</a></div>}
           {a.an?<div className="cdx-an">{a.an}</div>:null}
-          {a.a.length?(
+          {a.av==="v"&&a.a.length?(
             <div className="tad-acts">
               <button className="tad-b" onClick={()=>copyText(a.a.map(x=>x[1]).join("\n"),a.n)}>{copied===a.n?"Copied":"Copy address"}</button>
               {canMail&&<MlAddButton kind="cd" name={a.n} isPicked={isPicked} togglePick={togglePick}/>}
