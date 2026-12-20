@@ -72079,7 +72079,7 @@ function App(){
               <button role="menuitem" className={page==="agency-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("agency-directory");}}>
                 <i className="ic"><Ico n="building-bank" s={17}/></i><b>{navT('nav.agencyDirectory')}</b><small>650+ talent agencies &amp; managers · LA + NY</small></button>
               <button role="menuitem" className={page==="casting-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("casting-directory");}}>
-                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} active casting offices · who accepts headshots</small></button>
+                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} active casting offices · {CASTING_OFFICES.filter(o=>{const g=cdxGroup(o);return g==="acc"||g==="accw";}).length} accept headshots</small></button>
               <button role="menuitem" className={page==="school-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("school-directory");}}>
                 <i className="ic"><Ico n="school" s={17}/></i><b>{navT('nav.schoolDirectory')}</b><small>351 schools &amp; film programs · LA + NY</small></button>
               {/* Bottom row (owner 2026-11-21, demo castslate-nav-option1-states-demo.html): same structure as Manager Mode; Premium members get "Open…" instead of the sales line. */}

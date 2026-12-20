@@ -282,7 +282,7 @@ function cardStrip(k: Skin, locked: boolean): string {
 // button goes to /membership, which is where the plans live and stay correct.
 const PERKS = [
   `The Talent Agency &amp; Manager Directory &mdash; all ${DIR.total} across Los Angeles and New York`,
-  "The Casting Companies Directory &mdash; 131 active casting offices in Los Angeles and New York, and which ones accept headshots",
+  "The Casting Companies Directory &mdash; 161 active casting offices in LA, New York and across the US, and the 74 that accept headshots",
   "The full Acting &amp; Film School Directory &mdash; 351 acting schools and film programs in Los Angeles and New York",
   "Unlimited submissions (free accounts get one submission, total)",
   "Actor Business Card with QR code",
