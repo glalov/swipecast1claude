@@ -4501,6 +4501,46 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-mlhead b{font-size:15px;font-weight:800;color:var(--t1);}
 .tad-mlhead span{font-size:12.5px;color:var(--t2);}
 .mll-open{position:relative;}
+.mll2-saved{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#146B31;margin:14px 0 0;line-height:1.45;}
+.mll2-saved svg{flex:none;}.mll2-saved.off{color:#9A5B0E;}.mll2-saved.off svg{stroke:#9A5B0E;}
+.mll2-moved{display:flex;gap:10px;align-items:flex-start;background:#EAF4EE;border:1px solid #C5DFCF;border-radius:10px;padding:11px 14px;margin-top:12px;font-size:13px;color:#1F4D33;line-height:1.5;}
+.mll2-moved button{margin-left:auto;background:none;border:0;font-size:18px;line-height:1;color:#1F4D33;cursor:pointer;padding:0 2px;}
+.mll2-lists{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 0;align-items:center;}
+.mll2-chip{border:1px solid var(--bdr);background:var(--s1);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;display:inline-flex;gap:7px;align-items:center;}
+.mll2-chip i{font-style:normal;font-size:11.5px;color:var(--t3);font-weight:700;}
+.mll2-chip.on{background:#1A1A2E;border-color:#1A1A2E;color:#fff;}.mll2-chip.on i{color:#C9C9DA;}
+.mll2-chip.new{border-style:dashed;color:var(--teal);}
+.mll2-listbar{margin-top:10px;font-size:12.5px;color:var(--t3);}.mll2-listbar b{color:var(--t1);}
+.mll2-listbar button{background:none;border:0;font-family:inherit;font-size:12.5px;color:var(--t2);text-decoration:underline;cursor:pointer;padding:0;}
+.tad-mlhead button:disabled{opacity:.45;cursor:default;}
+.mll2-item{position:relative;}
+.mll2-dates{font-weight:500;color:var(--t3);}
+.mll2-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+.mll2-tag{font-size:11.5px;font-weight:700;background:var(--s2);color:var(--t2);border-radius:999px;padding:3px 9px;}
+.mll2-addl{font-size:11.5px;font-weight:700;color:var(--teal);background:none;border:1px dashed #9CC7B8;border-radius:999px;padding:3px 9px;cursor:pointer;font-family:inherit;}
+.mll2-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.mll2-pop{position:absolute;z-index:20;left:57px;margin-top:6px;background:#fff;border:1px solid var(--bdr);border-radius:10px;box-shadow:0 12px 30px -12px rgba(0,0,0,.3);padding:10px 12px;min-width:240px;}
+.mll2-poph{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--t3);margin-bottom:4px;text-transform:uppercase;}
+.mll2-pop label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer;color:var(--t1);}
+.mll2-pop label input{width:auto;margin:0;}
+.mll2-none{font-size:12.5px;color:var(--t3);padding:4px 0;}
+.mll2-nl{display:flex;gap:6px;margin-top:6px;border-top:1px solid var(--bdr);padding-top:8px;}
+.mll2-nl input{flex:1;min-width:0;font-family:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--bdr);border-radius:6px;}
+.mll2-modal{position:fixed;inset:0;background:rgba(20,20,35,.45);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px;}
+.mll2-modal>div{background:var(--s1);border-radius:14px;padding:22px;width:min(380px,100%);box-shadow:0 20px 50px -20px rgba(0,0,0,.4);}
+.mll2-modal h3{margin:0 0 12px;font-size:18px;}
+.mll2-modal input{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--bdr);border-radius:8px;margin-bottom:10px;}
+.mll2-sugg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.mll2-sugg button{font-family:inherit;font-size:12px;border:1px solid var(--bdr);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--t2);}
+.mll2-mrow{display:flex;gap:8px;justify-content:flex-end;}
+.mll2-lock{text-align:center;padding:44px 24px;}
+.mll2-lock h3{margin:12px 0 8px;font-size:21px;font-weight:800;color:var(--t1);}
+.mll2-lock p{margin:0 auto 18px;max-width:470px;font-size:13.5px;color:var(--t2);line-height:1.6;}
+.mll2-kept{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 20px;}
+.mll2-kept div{background:var(--s2);border-radius:10px;padding:10px 14px;min-width:120px;}
+.mll2-kept b{display:block;font-size:20px;color:var(--t1);}.mll2-kept span{font-size:12px;color:var(--t3);}
+.tad-mlitem.mll2-item.popopen{opacity:1;z-index:30;}
+@media(max-width:760px){.mll2-right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;}.mll2-pop{left:10px;right:10px;min-width:0;}}
 .mll-open i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#C2412D;color:#fff;border-radius:999px;padding:2px 6px;line-height:1.3;}
 .mll-ov{position:fixed;inset:0;background:rgba(20,20,35,.45);z-index:300;}
 .mll-panel{position:fixed;top:0;right:0;bottom:0;width:min(980px,100vw);background:var(--bg);box-shadow:-10px 0 40px rgba(0,0,0,.2);z-index:301;overflow:auto;overscroll-behavior:contain;color:var(--t1);}
@@ -25721,6 +25761,7 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   // mailing list (see SharedMailList) — useNameSet keeps both sheets in sync.
   const [picked,togglePick]=useNameSet(TAD_PICK_KEY);
   const [cdPicked]=useNameSet(CDX_PICK_KEY);
+  useMailListSync();
 
   useEffect(()=>{
     if(!open)return;
@@ -25959,8 +26000,8 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
               </>)}
 
             {tab==="list"&&(!isPremium
-              ? lockPane("Your mailing list is a Premium feature",
-                  "Tick the agencies you want to write to and CastSlate keeps the list, the addresses and a record of who you've already sent to.")
+              ? <MailListLocked onUnlock={()=>{setOpen(false);setClosing(false);onNavigate("membership");}} fallback={lockPane("Your mailing list is a Premium feature",
+                  "Tick the agencies you want to write to and CastSlate keeps the list, the addresses and a record of who you've already sent to.")}/>
               : <SharedMailList emptyHint={<>Go to the <b>Agencies</b> tab and hit <b>+ Add to mailing list</b> on any agency marked <b>Mail OK</b>.</>}/>)}
           </div>
       </div>
@@ -26169,6 +26210,151 @@ function readNameSet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"
 function writeNameSet(k,s){
   try{localStorage.setItem(k,JSON.stringify([...s]));}catch(_){}
   try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}
+  if(typeof mlTouch==="function")mlTouch();
+}
+// ── Mailing list saved to the member's account (owner approved the demo 2026-12-20) ──
+// localStorage stays the fast copy every directory component reads; the account row in
+// public.member_mailing_lists (RLS: own row only) is the source of truth. It survives
+// another device, cleared browser data, Safari's 7-day storage purge and a paused
+// membership (kept forever). Shape: {v,ag:[names],cd:[names],hist:{"cd:Name":["YYYY-MM-DD"|"?"]},
+// lists:[{id,name,items:["cd:Name"]}]}. "?" = an old yes/no "sent" mark with no date.
+const ML_HIST_KEY="cs_maillist_hist_v1";
+const ML_LISTS_KEY="cs_maillist_lists_v1";
+const ML_OWNER_KEY="cs_maillist_owner_v1";
+const ML_DIRTY_KEY="cs_maillist_dirty_v1";
+const ML_MOVED_KEY="cs_maillist_moved_v1";
+const mlTodayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function mlReadJSON(k,def){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?def:v;}catch(_){return def;}}
+function mlWriteJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}}
+function mlFoldLegacySent(){
+  let hist=null;
+  [["ag","cs_agency_sent_v1"],["cd","cs_casting_sent_v1"]].forEach(([kind,key])=>{
+    let raw=null;try{raw=localStorage.getItem(key);}catch(_){}
+    if(raw==null)return;
+    hist=hist||mlReadJSON(ML_HIST_KEY,{});
+    readNameSet(key).forEach(n=>{const k=kind+":"+n;if(!(hist[k]&&hist[k].length))hist[k]=["?"];});
+    try{localStorage.removeItem(key);}catch(_){}
+  });
+  if(hist)mlWriteJSON(ML_HIST_KEY,hist);
+}
+function mlSnapshot(){
+  mlFoldLegacySent();
+  return {v:1,ag:[...readNameSet("cs_agency_maillist_v1")],cd:[...readNameSet("cs_casting_maillist_v1")],hist:mlReadJSON(ML_HIST_KEY,{}),lists:mlReadJSON(ML_LISTS_KEY,[])};
+}
+const mlIsEmpty=d=>!d||(!(d.ag||[]).length&&!(d.cd||[]).length&&!Object.keys(d.hist||{}).length&&!(d.lists||[]).length);
+function mlApplyLocal(d){
+  d=d||{};
+  try{localStorage.setItem("cs_agency_maillist_v1",JSON.stringify(d.ag||[]));localStorage.setItem("cs_casting_maillist_v1",JSON.stringify(d.cd||[]));}catch(_){}
+  mlWriteJSON(ML_HIST_KEY,d.hist||{});mlWriteJSON(ML_LISTS_KEY,Array.isArray(d.lists)?d.lists:[]);
+  try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}
+}
+function mlMerge(a,b){
+  const u=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
+  const hist={...(a.hist||{})};
+  Object.entries(b.hist||{}).forEach(([k,v])=>{hist[k]=u(hist[k],v).sort();});
+  const lists=(a.lists||[]).map(l=>({...l,items:[...(l.items||[])]}));
+  (b.lists||[]).forEach(l=>{
+    const m=lists.find(x=>x.id===l.id)||lists.find(x=>String(x.name).trim().toLowerCase()===String(l.name).trim().toLowerCase());
+    if(m)m.items=u(m.items,l.items);else lists.push({...l,items:[...(l.items||[])]});
+  });
+  return {v:1,ag:u(a.ag,b.ag),cd:u(a.cd,b.cd),hist,lists};
+}
+const ML={uid:null,status:"idle",timer:null,lastPull:0,busy:false};
+function mlSetStatus(st){ML.status=st;try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
+async function mlUid(){try{const{data:{session}}=await window.sb.auth.getSession();return session&&session.user?session.user.id:null;}catch(_){return null;}}
+async function mlPush(){
+  if(!window.sb)return false;
+  const uid=ML.uid||await mlUid();if(!uid)return false;
+  mlSetStatus("saving");
+  try{
+    const {error}=await window.sb.from("member_mailing_lists").upsert({user_id:uid,data:mlSnapshot(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error){mlSetStatus("offline");return false;}
+  }catch(_){mlSetStatus("offline");return false;}
+  try{localStorage.removeItem(ML_DIRTY_KEY);}catch(_){}
+  mlSetStatus("saved");return true;
+}
+function mlTouch(){
+  if(ML.applying)return;
+  try{localStorage.setItem(ML_DIRTY_KEY,"1");}catch(_){}
+  if(!ML.uid)return;
+  clearTimeout(ML.timer);ML.timer=setTimeout(mlPush,700);
+}
+async function mlSync(force){
+  if(!window.sb||ML.busy)return;
+  ML.busy=true;
+  try{
+    const uid=await mlUid();
+    if(!uid){ML.uid=null;mlSetStatus("idle");return;}
+    if(!force&&ML.uid===uid&&Date.now()-ML.lastPull<60000)return;
+    let res;try{res=await window.sb.from("member_mailing_lists").select("data").eq("user_id",uid).maybeSingle();}catch(_){res={error:1};}
+    if(res.error){ML.uid=uid;mlSetStatus("offline");return;}
+    ML.uid=uid;ML.lastPull=Date.now();
+    const cd=res.data&&res.data.data;const cloud=cd&&Object.keys(cd).length?cd:null;
+    let owner=null,dirty=false;try{owner=localStorage.getItem(ML_OWNER_KEY);dirty=localStorage.getItem(ML_DIRTY_KEY)==="1";}catch(_){}
+    if(owner&&owner!==uid){ // a different account used this browser before: never mix lists
+      ML.applying=true;mlApplyLocal(cloud||{});ML.applying=false;
+      try{localStorage.setItem(ML_OWNER_KEY,uid);localStorage.removeItem(ML_DIRTY_KEY);localStorage.removeItem(ML_MOVED_KEY);}catch(_){}
+      mlSetStatus("saved");return;
+    }
+    if(!owner){ // first visit since this shipped: move what was saved in this browser into the account
+      const local=mlSnapshot();
+      const merged=cloud?mlMerge(cloud,local):local;
+      ML.applying=true;mlApplyLocal(merged);ML.applying=false;
+      try{localStorage.setItem(ML_OWNER_KEY,uid);}catch(_){}
+      if(!mlIsEmpty(local)){try{localStorage.setItem(ML_MOVED_KEY,"1");}catch(_){}}
+      if(mlIsEmpty(merged)&&!cloud){mlSetStatus("saved");return;}
+      await mlPush();return;
+    }
+    if(dirty){await mlPush();return;} // changes made here while offline: this copy wins
+    ML.applying=true;mlApplyLocal(cloud||{});ML.applying=false;
+    mlSetStatus("saved");
+  }finally{ML.busy=false;}
+}
+let mlBooted=false;
+function useMailListSync(){
+  useEffect(()=>{
+    mlSync(true);
+    if(mlBooted)return;mlBooted=true;
+    try{window.sb&&window.sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>mlSync(true),0);});}catch(_){}
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")mlSync(false);});
+    window.addEventListener("online",()=>{let d=null;try{d=localStorage.getItem(ML_DIRTY_KEY);}catch(_){}if(d)mlPush();});
+  },[]);
+}
+function useMlState(){
+  const [tick,setTick]=useState(0);
+  useEffect(()=>{
+    const f=()=>setTick(x=>x+1);
+    window.addEventListener(MAILLIST_EVT,f);window.addEventListener("storage",f);
+    return()=>{window.removeEventListener(MAILLIST_EVT,f);window.removeEventListener("storage",f);};
+  },[]);
+  return {tick,hist:mlReadJSON(ML_HIST_KEY,{}),lists:mlReadJSON(ML_LISTS_KEY,[]),status:ML.status,uid:ML.uid};
+}
+function mlSetHist(h){mlWriteJSON(ML_HIST_KEY,h);mlTouch();try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
+function mlSetLists(l){mlWriteJSON(ML_LISTS_KEY,l);mlTouch();try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
+const ML_CLOUD_SVG=(sz)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke="#146B31" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.7 8.4 4.8 4.8 0 0 1 17 18z"/><path d="M9.5 13l2 2 3.5-3.5"/></svg>;
+function MailListLocked({fallback,onUnlock}){
+  const [agPick]=useNameSet("cs_agency_maillist_v1");const [cdPick]=useNameSet("cs_casting_maillist_v1");const ms=useMlState();
+  const n=agPick.size+cdPick.size;
+  if(!n&&!ms.lists.length)return fallback;
+  const mails=Object.values(ms.hist).reduce((t,a)=>t+(a||[]).length,0);
+  return(<div className="mll2-lock">
+    {ML_CLOUD_SVG(34)}
+    <h3>Your mailing list is saved</h3>
+    <p>Everything you built is kept in your account: your offices, your lists and every mailing you logged. Rejoin Premium and it opens exactly as you left it, on any device.</p>
+    <div className="mll2-kept"><div><b>{n}</b><span>offices &amp; agencies</span></div><div><b>{ms.lists.length}</b><span>lists of your own</span></div><div><b>{mails}</b><span>mailings logged</span></div></div>
+    <button className="btn-p" onClick={onUnlock}>Rejoin Premium <Tri/></button>
+  </div>);
+}
+function MlNameModal({title,initial,ok,onOk,onClose}){
+  const [v,setV]=useState(initial||"");
+  useEffect(()=>{const k=e=>{if(e.key==="Escape")onClose();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[onClose]);
+  const go=()=>{const t=v.trim().slice(0,40);if(t)onOk(t);};
+  return(<div className="mll2-modal" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><div role="dialog" aria-label={title}>
+    <h3>{title}</h3>
+    <input autoFocus value={v} maxLength={40} placeholder="List name" onChange={e=>setV(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")go();}}/>
+    {!initial&&<div className="mll2-sugg">{["NY casting directors","LA casting directors","Auditioned for","Comedy offices","Agents to query"].map(x=><button key={x} type="button" onClick={()=>setV(x)}>{x}</button>)}</div>}
+    <div className="mll2-mrow"><button className="btn-s" onClick={onClose}>Cancel</button><button className="btn-p" onClick={go}>{ok}</button></div>
+  </div></div>);
 }
 // Monthly re-check status (cdx-recheck edge fn, public.get_directory_status): names whose
 // website link was hidden automatically because the domain was hijacked or parked (the
@@ -26381,18 +26567,52 @@ function AddressLabelsPanel({items,onClose}){
 }
 
 function SharedMailList({emptyHint}){
+  useState(()=>{mlFoldLegacySent();return 0;});
   const [agPick,toggleAgPick]=useNameSet(TAD_PICK_KEY);
-  const [agSent,toggleAgSent]=useNameSet(TAD_SENT_KEY);
   const [cdPick,toggleCdPick]=useNameSet(CDX_PICK_KEY);
-  const [cdSent,toggleCdSent]=useNameSet(CDX_SENT_KEY);
+  const ms=useMlState();
+  const hist=ms.hist,lists=ms.lists;
+  const [cur,setCur]=useState("all");
+  const [pop,setPop]=useState(null);
+  const [modal,setModal]=useState(null);
+  const [newName,setNewName]=useState("");
+  const [moved,setMoved]=useState(false);
+  useEffect(()=>{try{if(localStorage.getItem(ML_MOVED_KEY)==="1")setMoved(true);}catch(_){}},[ms.tick]);
+  const hideMoved=()=>{setMoved(false);try{localStorage.removeItem(ML_MOVED_KEY);}catch(_){}};
   const [copied,setCopied]=useState(false);
   const [labelsOpen,setLabelsOpen]=useState(false);
+  const cl=lists.find(l=>l.id===cur)||null;
+  useEffect(()=>{if(cur!=="all"&&!cl)setCur("all");},[cur,cl]);
+  useEffect(()=>{
+    if(pop==null)return;
+    const f=e=>{if(!(e.target.closest&&e.target.closest(".mll2-pop,.mll2-addl")))setPop(null);};
+    document.addEventListener("mousedown",f);document.addEventListener("touchstart",f);
+    return()=>{document.removeEventListener("mousedown",f);document.removeEventListener("touchstart",f);};
+  },[pop]);
+  const mk=(it)=>{const key=it.kind+":"+it.n;const h=hist[key]||[];return {...it,key,hist:h,sent:h.length>0};};
   // Agencies keep their own shape: a.a is [[label,address]], a.v marks verified.
-  const ag=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc,sent:agSent.has(a.n)}));
-  const cd=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",sent:cdSent.has(a.n)}));
-  const all=ag.concat(cd);
-  const toggleSent=(it)=>it.kind==="ag"?toggleAgSent(it.n):toggleCdSent(it.n);
-  const remove=(it)=>it.kind==="ag"?toggleAgPick(it.n):toggleCdPick(it.n);
+  const agAll=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>mk({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc}));
+  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v"}));
+  const inCur=it=>!cl||(cl.items||[]).includes(it.key);
+  const ag=agAll.filter(inCur),cd=cdAll.filter(inCur);
+  const all=ag.concat(cd),everyone=agAll.concat(cdAll);
+  const today=mlTodayISO();
+  const fmtD=d=>d==="?"?"date not recorded":new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+  const histText=h=>(h.length===1?"Mailed once":"Mailed "+h.length+" times");
+  const histDates=h=>h.filter(x=>x!=="?").sort().reverse().concat(h.filter(x=>x==="?")).map(fmtD).join(" · ");
+  const toggleToday=it=>{const h={...hist};const a=(h[it.key]||[]).slice();const i=a.indexOf(today);if(i>=0)a.splice(i,1);else a.push(today);if(a.length)h[it.key]=a;else delete h[it.key];mlSetHist(h);};
+  const again=it=>{const h={...hist};h[it.key]=(h[it.key]||[]).concat(today);mlSetHist(h);};
+  const remove=it=>{
+    (it.kind==="ag"?toggleAgPick:toggleCdPick)(it.n);
+    if(lists.some(l=>(l.items||[]).includes(it.key)))mlSetLists(lists.map(l=>({...l,items:(l.items||[]).filter(x=>x!==it.key)})));
+  };
+  const offList=it=>mlSetLists(lists.map(l=>l.id===cl.id?{...l,items:(l.items||[]).filter(x=>x!==it.key)}:l));
+  const toggleIn=(lid,key)=>mlSetLists(lists.map(l=>l.id!==lid?l:{...l,items:(l.items||[]).includes(key)?l.items.filter(x=>x!==key):(l.items||[]).concat(key)}));
+  const mkId=()=>"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const newList=(name,addKey)=>{const id=mkId();mlSetLists(lists.concat({id,name,items:addKey?[addKey]:[]}));if(!addKey)setCur(id);};
+  const renameList=name=>mlSetLists(lists.map(l=>l.id===cl.id?{...l,name}:l));
+  const delList=()=>{if(window.confirm('Delete the list "'+cl.name+'"? The offices stay under Everyone, with their mailing history.')){mlSetLists(lists.filter(l=>l.id!==cl.id));setCur("all");}};
+  const where=cl?cl.name:"My Mailing List";
   const copyAll=async()=>{
     const txt=all.filter(it=>it.addr.length).map(it=>it.n+"\n"+it.addr.join("\n")).join("\n\n");
     try{await navigator.clipboard.writeText(txt);setCopied(true);setTimeout(()=>setCopied(false),1400);}catch(_){}
@@ -26405,8 +26625,8 @@ function SharedMailList({emptyHint}){
       '<div class="item'+(it.sent?" done":"")+'"><div class="box">'+(it.sent?"&#10003;":"")+'</div><div class="body"><h3>'+esc(it.n)+'</h3>'
       +(it.addr.length?it.addr.map(x=>'<div class="ln">'+esc(x)+'</div>').join(""):'<div class="pend">No confirmed address — check the directory before sending.</div>')
       +(it.unconf&&it.addr.length?'<div class="pend">Address not yet confirmed — check their website first.</div>':"")
-      +(it.sent?'<div class="sent">Sent</div>':'<div class="todo">Not sent yet</div>')+'</div></div>').join(""):"";
-    const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>My Mailing List</title><style>'
+      +(it.sent?'<div class="sent">'+esc(histText(it.hist))+' &middot; '+esc(histDates(it.hist))+'</div>':'<div class="todo">Not mailed yet</div>')+'</div></div>').join(""):"";
+    const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(where)+'</title><style>'
       +'@page{margin:16mm;}*{box-sizing:border-box;}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1A1A2E;font-size:12pt;}'
       +'header{border-bottom:2px solid #1A1A2E;padding-bottom:10px;margin-bottom:14px;}h1{margin:0 0 4px;font-size:19pt;}header p{margin:0;font-size:9.5pt;color:#5A5A72;}'
       +'h2{font-size:10pt;letter-spacing:.12em;text-transform:uppercase;color:#5A5A72;margin:18px 0 4px;}'
@@ -26415,7 +26635,7 @@ function SharedMailList({emptyHint}){
       +'h3{margin:0 0 3px;font-size:12.5pt;}.ln{font-size:10.5pt;line-height:1.45;}.pend{font-size:9.5pt;font-style:italic;color:#8E8EA0;}'
       +'.sent{font-size:9pt;font-weight:700;color:#146B31;margin-top:3px;}.todo{font-size:9pt;color:#8E8EA0;margin-top:3px;}'
       +'footer{margin-top:20px;padding-top:10px;border-top:1px solid #E5DFD2;font-size:9pt;color:#5A5A72;line-height:1.5;}'
-      +'</style></head><body><header><h1>My Mailing List</h1><p>CastSlate &middot; '+esc(today)+'</p></header>'
+      +'</style></head><body><header><h1>'+esc(where)+'</h1><p>CastSlate &middot; '+esc(today)+'</p></header>'
       +sect("Talent agencies & management",ag)+sect("Casting offices",cd)
       +'<footer><strong>One at a time.</strong> A handful of offices you actually researched will beat forty sent blind. Two handwritten lines on the back of your CastSlate card &mdash; nothing more.</footer></body></html>';
     const frame=document.createElement("iframe");
@@ -26426,15 +26646,18 @@ function SharedMailList({emptyHint}){
     frame.onload=()=>{try{const w=frame.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}};
     const d=frame.contentWindow.document;d.open();d.write(doc);d.close();
   };
-  if(!all.length)return(
+  if(!everyone.length)return(
     <div className="tad-mlempty">
       <div style={{marginBottom:12}}><Ico n="mail" s={32}/></div>
       <h4>Nothing on your list yet</h4>
       <p>{emptyHint} Agencies and casting offices collect here together, with their addresses, so you can write them all in one sitting and tick them off as they go out.</p>
     </div>);
-  const item=(it)=>(
-    <div className={"tad-mlitem"+(it.sent?" done":"")} key={it.kind+it.n}>
-      <div className={"tad-mlcb"+(it.sent?" on":"")} onClick={()=>toggleSent(it)}>{it.sent&&<Ico n="check" s={13}/>}</div>
+  const item=(it)=>{
+    const inLists=lists.filter(l=>(l.items||[]).includes(it.key));
+    const doneToday=it.hist.includes(today);
+    return(
+    <div className={"tad-mlitem mll2-item"+(it.sent?" done":"")+(pop===it.key?" popopen":"")} key={it.key}>
+      <div className={"tad-mlcb"+(doneToday?" on":"")} title={doneToday?"Mailed today (click to undo)":"Mark as mailed today"} onClick={()=>toggleToday(it)}>{doneToday&&<Ico n="check" s={13}/>}</div>
       <div>
         <h4>{it.n}</h4>
         {it.addr.length
@@ -26442,22 +26665,48 @@ function SharedMailList({emptyHint}){
           : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>No confirmed address — check the directory before sending.</div>}
         {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address not yet confirmed — check their website first.</div>:null}
         {it.pc?<div className="sentmark">Accepts postcards — your card can go on its own</div>:null}
-        {it.sent&&<div className="sentmark">Marked as sent</div>}
+        {it.sent&&<div className="sentmark">{histText(it.hist)} <span className="mll2-dates">· {histDates(it.hist)}</span></div>}
+        <div className="mll2-tags">
+          {inLists.map(l=><span key={l.id} className="mll2-tag">{l.name}</span>)}
+          <button type="button" className="mll2-addl" onClick={()=>{setNewName("");setPop(pop===it.key?null:it.key);}}>+ Add to list</button>
+        </div>
+        {pop===it.key&&<div className="mll2-pop">
+          <div className="mll2-poph">Add to lists</div>
+          {lists.length?lists.map(l=><label key={l.id}><input type="checkbox" checked={(l.items||[]).includes(it.key)} onChange={()=>toggleIn(l.id,it.key)}/> {l.name}</label>)
+            :<div className="mll2-none">No lists yet. Name your first one below.</div>}
+          <div className="mll2-nl"><input type="text" value={newName} maxLength={40} placeholder="New list name" onChange={e=>setNewName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&newName.trim()){newList(newName.trim(),it.key);setNewName("");}}}/><button type="button" className="tad-b" onClick={()=>{if(newName.trim()){newList(newName.trim(),it.key);setNewName("");}}}>Add</button></div>
+        </div>}
       </div>
-      <button className="tad-b" onClick={()=>remove(it)}>Remove</button>
+      <div className="mll2-right">
+        {it.sent&&!doneToday?<button className="tad-b" onClick={()=>again(it)}>Mailed again today</button>:null}
+        {cl?<button className="tad-b" onClick={()=>offList(it)}>Take off this list</button>:<button className="tad-b" onClick={()=>remove(it)}>Remove</button>}
+      </div>
     </div>);
+  };
   return(<>
+    {ms.uid?<div className={"mll2-saved"+(ms.status==="offline"?" off":"")}>{ML_CLOUD_SVG(16)}{ms.status==="offline"
+      ?<span><b>Not saved yet.</b> You seem to be offline. It saves to your account as soon as you're back.</span>
+      :<span><b>Saved to your account.</b> Same list on your phone and computer, and it stays saved even if your membership pauses.</span>}</div>:null}
+    {moved?<div className="mll2-moved"><span>We moved the list that was saved on this device into your account, so nothing was lost.</span><button type="button" onClick={hideMoved} aria-label="Dismiss">×</button></div>:null}
+    <div className="mll2-lists">
+      <button type="button" className={"mll2-chip"+(!cl?" on":"")} onClick={()=>setCur("all")}>Everyone <i>{everyone.length}</i></button>
+      {lists.map(l=><button type="button" key={l.id} className={"mll2-chip"+(cl&&cl.id===l.id?" on":"")} onClick={()=>setCur(l.id)}>{l.name} <i>{everyone.filter(x=>(l.items||[]).includes(x.key)).length}</i></button>)}
+      <button type="button" className="mll2-chip new" onClick={()=>setModal({mode:"new"})}>+ New list</button>
+    </div>
+    {cl?<div className="mll2-listbar">Showing <b>{cl.name}</b> · <button type="button" onClick={()=>setModal({mode:"rename"})}>Rename</button> · <button type="button" onClick={delList}>Delete list</button></div>:null}
     <div className="tad-mlhead">
       <div>
-        <b>{all.length} on your list</b><br/>
-        <span>{ag.length} {ag.length===1?"agency":"agencies"} · {cd.length} casting {cd.length===1?"office":"offices"} · {all.filter(it=>it.sent).length} sent</span>
+        <b>{all.length} on {cl?"this list":"your list"}</b><br/>
+        <span>{ag.length} {ag.length===1?"agency":"agencies"} · {cd.length} casting {cd.length===1?"office":"offices"} · {all.filter(it=>it.sent).length} mailed</span>
       </div>
       <span style={{flex:1}}/>
-      <button className="tad-b" onClick={copyAll}>{copied?"Copied":"Copy all addresses"}</button>
-      <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList}>Print my list</button>
-      <button className="btn-p mll-open" style={{padding:"11px 18px",fontSize:12.5}} onClick={()=>setLabelsOpen(true)}>Print address labels<i>New</i></button>
+      <button className="tad-b" onClick={copyAll} disabled={!all.length}>{copied?"Copied":"Copy addresses"}</button>
+      <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList} disabled={!all.length}>Print my list</button>
+      <button className="btn-p mll-open" style={{padding:"11px 18px",fontSize:12.5}} onClick={()=>setLabelsOpen(true)} disabled={!all.length}>Print address labels<i>New</i></button>
     </div>
     {labelsOpen&&<BodyPortal><AddressLabelsPanel items={all} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
+    {modal&&<BodyPortal><MlNameModal title={modal.mode==="new"?"New list":"Rename list"} initial={modal.mode==="rename"&&cl?cl.name:""} ok={modal.mode==="new"?"Create list":"Save"} onClose={()=>setModal(null)} onOk={name=>{if(modal.mode==="new")newList(name);else renameList(name);setModal(null);}}/></BodyPortal>}
+    {!all.length?<div className="tad-mlempty" style={{padding:"34px 20px"}}><p>Nothing on this list yet. Go to <b>Everyone</b> and use <b>+ Add to list</b> on any office.</p></div>:null}
     {ag.length?<div className="tad-gh"><h3>Talent agencies &amp; management</h3><span className="ln"/><span className="ct">{ag.length}</span></div>:null}
     {ag.map(item)}
     {cd.length?<div className="tad-gh"><h3>Casting offices</h3><span className="ln"/><span className="ct">{cd.length}</span></div>:null}
@@ -26486,6 +26735,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   const [copied,setCopied]=useState(null);
   const [picked,togglePick]=useNameSet(CDX_PICK_KEY);
   const [agPicked]=useNameSet(TAD_PICK_KEY);
+  useMailListSync();
 
   useEffect(()=>{
     if(!open)return;
@@ -26696,8 +26946,8 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
               </>)}
 
             {tab==="list"&&(!isPremium
-              ? lockPane("Your mailing list is a Premium feature",
-                  "Tick the casting offices and agencies you want to write to and CastSlate keeps one list, the addresses, and a record of who you've already sent to.")
+              ? <MailListLocked onUnlock={()=>{setOpen(false);setClosing(false);onNavigate("membership");}} fallback={lockPane("Your mailing list is a Premium feature",
+                  "Tick the casting offices and agencies you want to write to and CastSlate keeps one list, the addresses, and a record of who you've already sent to.")}/>
               : <SharedMailList emptyHint={<>Go to <b>Casting offices</b> and hit <b>+ Add to mailing list</b> on any office that accepts headshots by mail.</>}/>)}
           </div>
       </div>
