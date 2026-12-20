@@ -830,7 +830,24 @@ function fmtMoney(n){
 }
 // Estimated total for one role. Returns null when the CD never entered a rate,
 // which is the case for every casting posted before this feature shipped.
-function roleTotalPay(r){
+// Hours in one working day, read from the listing's own pay / schedule text
+// ("four-hour minimum", "about 4 hours", "a 6-hour shift"). Owner 2026-12-20:
+// a $30/hour table read of "about four hours" showed an estimated $240 because
+// every hourly role was priced at 8 hours. Overtime phrases ("after ten hours")
+// are ignored; with nothing stated the estimate stays at an 8-hour day.
+const HRS_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+function hoursPerDay(text){
+  const t=String(text||"").toLowerCase();
+  if(!t)return 8;
+  const N="(\\d{1,2}(?:\\.5)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
+  const num=x=>HRS_WORDS[x]!=null?HRS_WORDS[x]:parseFloat(x);
+  const pats=[new RegExp(N+"[- ]hours? minimum"),new RegExp("minimum of "+N+" hours?"),
+    new RegExp("(?:about|around|roughly|approximately|up to|just) "+N+" hours?"),
+    new RegExp(N+"[- ]hours? (?:day|shift|session|call|block|read)")];
+  for(const re of pats){const m=t.match(re);if(m){const h=num(m[1]);if(isFinite(h)&&h>=1&&h<=12)return h;}}
+  return 8;
+}
+function roleTotalPay(r,hpd){
   if(!r)return null;
   const rate=parseFloat(r.rate_amount);
   if(!isFinite(rate)||rate<=0)return null;
@@ -838,7 +855,7 @@ function roleTotalPay(r){
   const days=Math.max(1,parseFloat(r.est_days)||1);
   if(unit==="flat")return rate;
   if(unit==="week")return rate*Math.max(1,Math.ceil(days/5));
-  if(unit==="hour")return rate*8*days;   // estimate at an 8-hour day
+  if(unit==="hour")return rate*(hpd>0?hpd:8)*days;   // hours stated in the listing, else an 8-hour day
   return rate*days;                       // per day
 }
 // The highest PER-UNIT rate on a casting (per day beats per session beats per
@@ -859,11 +876,11 @@ function fmtTopRate(t){return t?`${fmtMoney(t.amount)}${t.unit==="flat"?" flat":
 // Top rate + full-cast budget across a casting's roles. `top` is null when no
 // role carries a structured rate, so callers can fall back to the legacy
 // free-text `pay` string instead of showing "$0".
-function castingPayRollup(roles){
+function castingPayRollup(roles,hpd){
   const list=Array.isArray(roles)?roles:[];
   let top=null,sum=0,priced=0;
   list.forEach(r=>{
-    const t=roleTotalPay(r);
+    const t=roleTotalPay(r,hpd);
     if(t==null)return;
     priced++;sum+=t;
     if(top==null||t>top)top=t;
@@ -19949,6 +19966,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
   };
   if(!casting)return(<div className="page"><p>Casting not found.</p><button className="btn-s" onClick={onBack}>{backLabel}</button></div>);
   const c=getTranslatedCasting(casting,lang);
+  const hpdC=hoursPerDay([c&&c.pay,c&&c.schedule_note].join(" "));   // hourly roles: hours stated in the listing
   const castingExpired=castingIsExpired(c);
   const castingArchived=c.status==="archived";
   const castingScheduled=castingIsScheduled(c);
@@ -20216,7 +20234,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
       const verified=c.is_admin_created?(c.admin_verified===true):(cdProfile&&cdProfile.identity_verified===true&&cdProfile.can_post_castings===true&&cdProfile.verification_status==="verified");
       const bgChecked=!c.is_admin_created&&cdProfile&&cdProfile.identity_verified===true&&cdProfile.background_check_status==="passed";
       const showTrust=!applicationsClosed&&(verified||bgChecked);
-      const roll=castingPayRollup(c.roles);
+      const roll=castingPayRollup(c.roles,hpdC);
       const wwLine=whereWhenLine(c);
       const wwNote=scheduleNoteAddendum(c.schedule_note);
       const roleCount=c.roles?.length||0;
@@ -20415,9 +20433,9 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
               className={"rb-item"+(ii===sel?" on":"")} onClick={()=>selectRole(ii)}>
               <div className="nm">{rr.name}</div>
               <div className="mt">{[rr.type,roleAgeLabel(rr.ageRange)].filter(Boolean).join(" · ")}</div>
-              {roleTotalPay(rr)!=null&&<div className="amt">{fmtMoney(rr.rate_amount)}{unitSfx(rr.rate_unit)}</div>}
+              {roleTotalPay(rr,hpdC)!=null&&<div className="amt">{fmtMoney(rr.rate_amount)}{unitSfx(rr.rate_unit)}</div>}
             </button>);
-          const total=roleTotalPay(r);
+          const total=roleTotalPay(r,hpdC);
           return(
           <div className="rb-wrap">
             <div className="rb-rail" ref={railRef} role="tablist" aria-label="Roles">
@@ -20479,7 +20497,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
           // A single-role casting opens by default: hiding the only brief on the
           // page behind a click buys nothing. Any explicit click still wins.
           const open=(i in descOpen)?!!descOpen[i]:sorted.length===1;
-          const total=roleTotalPay(r);
+          const total=roleTotalPay(r,hpdC);
           // Facets are spans rather than a joined string so the separators can
           // be greyed back and the facts left dark. The role type is no longer
           // among them — it is a label above the name now.
@@ -20639,7 +20657,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
             {(()=>{
               const r=applyRole;
               const facets=[r.type,roleGenderLabel(r.gender),roleAgeLabel(r.ageRange)].filter(Boolean);
-              const total=roleTotalPay(r);
+              const total=roleTotalPay(r,hpdC);
               const sfx=(u)=>u==="flat"?" flat":u==="week"?"/wk":u==="hour"?"/hr":"/day";
               const pay=total!=null?`${fmtMoney(r.rate_amount)}${sfx(r.rate_unit)}`:(String(r.pay||"").trim().length<=28?String(r.pay||"").trim():"");
               const story=String(c.synopsis||c.tagline||"").trim();
@@ -33959,7 +33977,7 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
           {TALENT_SCOPES.map(s=><option key={s} value={s}>{s}</option>)}
         </select>
         {(()=>{
-          const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})));
+          const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})),hoursPerDay([f.pay,f.schedule_note].join(" ")));
           if(roll.top==null)return <p style={{fontSize:11,color:"var(--t3)",marginTop:8,lineHeight:1.5}}>Add a rate to any role below and the “paid roles up to” line is calculated for you.</p>;
           return(
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
@@ -34045,7 +34063,7 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
             <label className="label">Estimated days of work</label>
             <input className="input" type="number" min="1" step="1" value={r.est_days} onChange={e=>setRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/>
           </div>}
-          {(()=>{const tot=roleTotalPay({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days});
+          {(()=>{const tot=roleTotalPay({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days},hoursPerDay([f.pay,f.schedule_note].join(" ")));
             return tot==null?null:<div style={{marginTop:8,fontSize:12,fontWeight:700,color:"#15803d"}}>Estimated total for this role: {fmtMoney(tot)}</div>;})()}
 
           <div className="form-group" style={{marginTop:10,marginBottom:0}}>
@@ -62572,7 +62590,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
         <option value="">— Not specified —</option>
         {TALENT_SCOPES.map(s=><option key={s} value={s}>{s}</option>)}
       </select>
-      {(()=>{const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})));
+      {(()=>{const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})),hoursPerDay([form.pay,form.schedule_note].join(" ")));
         if(roll.top==null)return null;
         return <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
           <span className="badge" style={{background:"rgba(21,128,61,0.10)",color:"#15803d",border:"1px solid rgba(21,128,61,0.25)"}}>Top rate {fmtTopRate(roleTopRate(roles))}</span>
@@ -62684,7 +62702,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
           </div>
           {role.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated days of work</label>
             <input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_days||""} onChange={e=>updateRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div>}
-          {(()=>{const tot=roleTotalPay({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days});
+          {(()=>{const tot=roleTotalPay({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days},hoursPerDay([form.pay,form.schedule_note].join(" ")));
             return tot==null?null:<div style={{marginTop:6,fontSize:11,fontWeight:700,color:"#15803d"}}>Estimated total: {fmtMoney(tot)}</div>;})()}
           <div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Submit with</label>
             <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
