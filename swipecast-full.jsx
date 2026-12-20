@@ -4734,6 +4734,8 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-row.cdx-dim{opacity:.72;}
 .cdx-ok{color:#146B31;letter-spacing:.04em;margin-left:6px;}
 .cdx-unc{color:#9A5B0E;letter-spacing:.04em;margin-left:6px;}
+.cdx-being{font-size:12px;font-style:italic;color:#9A5B0E;line-height:1.45;margin:2px 0 6px;}
+.cdx-being .tad-web{font-style:normal;font-size:12px;}
 .cdx-an{font-size:11.5px;font-weight:700;color:#8a5210;background:rgba(232,144,42,.1);border-radius:6px;padding:4px 8px;width:fit-content;}
 .cdx-sizecard{display:flex;flex-direction:column;min-width:0;}
 .cdx-sample{position:relative;width:100%;min-width:0;margin:0 0 16px;overflow:hidden;border-radius:10px;filter:drop-shadow(0 10px 22px rgba(26,26,46,.13));}
@@ -26666,7 +26668,7 @@ function AddressLabelsPanel({groups,initialFor,where,onClose,onPrinted}){
           </div>
           {(noAddr.length||unconf.length||skippedSent)?<div className="mll-grp"><h3>Heads up</h3><div className="mll-notes">
             {noAddr.length?<div><b>Left out (no confirmed address):</b> {noAddr.join(", ")}. Check their website for where to send.</div>:null}
-            {unconf.length?<div><b>Address not yet confirmed:</b> {unconf.join(", ")}. Check their website before mailing.</div>:null}
+            {unconf.length?<div><b>Address being confirmed:</b> {unconf.join(", ")}. Check their website for where to send.</div>:null}
             {skippedSent&&which==="unsent"?<div>{skippedSent} already mailed {skippedSent===1?"is":"are"} not printed.</div>:null}
           </div></div>:null}
         </div>
@@ -26797,7 +26799,7 @@ function SharedMailList({emptyHint}){
     const sect=(title,items)=>items.length?'<h2>'+esc(title)+'</h2>'+items.map(it=>
       '<div class="item'+(it.sent?" done":"")+'"><div class="box">'+(it.sent?"&#10003;":"")+'</div><div class="body"><h3>'+esc(it.n)+'</h3>'
       +(it.addr.length?it.addr.map(x=>'<div class="ln">'+esc(x)+'</div>').join(""):'<div class="pend">No confirmed address — check the directory before sending.</div>')
-      +(it.unconf&&it.addr.length?'<div class="pend">Address not yet confirmed — check their website first.</div>':"")
+      +(it.unconf&&it.addr.length?'<div class="pend">Address being confirmed — check their website for where to send.</div>':"")
       +(it.sent?'<div class="sent">'+esc(histText(it.hist))+' &middot; '+esc(histDates(it.hist))+'</div>':'<div class="todo">Not mailed yet</div>')+'</div></div>').join(""):"";
     const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(where)+'</title><style>'
       +'@page{margin:16mm;}*{box-sizing:border-box;}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1A1A2E;font-size:12pt;}'
@@ -26845,7 +26847,7 @@ function SharedMailList({emptyHint}){
         {it.addr.length
           ? it.addr.map(x=><div className="ad" key={x}>{x}</div>)
           : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>{it.noCity?"No "+ML_CITY[city]+" address on file yet — check their website before mailing.":"No confirmed address — check the directory before sending."}</div>}
-        {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address not yet confirmed — check their website first.</div>:null}
+        {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address being confirmed — check their website for where to send.</div>:null}
         {it.pc?<div className="sentmark">Accepts postcards — your card can go on its own</div>:null}
         <div className="mll2-log">
           {it.sent?<>
@@ -26995,7 +26997,8 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
         <div className="tad-meta">
           <span className={"tad-sc "+P[0]}><Ico n={P[1]} s={13}/>{P[2]}</span>
           {a.a.length
-            ? a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}{a.av==="v"?<span className="cdx-ok">✓ Confirmed</span>:<span className="cdx-unc">Not yet confirmed</span>}</span>{x[1]}</div>)
+            ? <>{a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}{a.av==="v"?<span className="cdx-ok">✓ Confirmed</span>:null}</span>{x[1]}</div>)}
+              {a.av!=="v"?<div className="cdx-being">Address being confirmed — check {a.w&&!linkOff.has(a.n)?<a className="tad-web" href={"https://"+a.w} target="_blank" rel="noopener noreferrer">their website ↗</a>:"their website"} for where to send.</div>:null}</>
             : <div className="tad-pend">{a.av==="x"?"Address withheld — our sources disagree on where they are now.":"No street address on file."} <a className="tad-web" href={gUrl(a)} target="_blank" rel="noopener noreferrer">Search on Google ↗</a></div>}
           {a.an?<div className="cdx-an">{a.an}</div>:null}
           {a.a.length?(
