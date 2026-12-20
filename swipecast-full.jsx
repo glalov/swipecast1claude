@@ -9837,7 +9837,7 @@ const MEMBERSHIP_PLANS={
 //     Identical lists in every card left price as the only visible variable
 //     and pushed the buttons below the fold.
 // Spanish versions for the Membership page (2026-11-30). Prices and keys come from the English objects.
-const PREMIUM_SHARED_FEATURES_ES=[["Postulaciones","ilimitadas a castings"],["Fotos","y galería ilimitadas"],["Videos","ilimitados"],["Actor Slate Video","— presentación de 7 segundos"],["Tarjetas de actor con QR","de presentación, postal y para agentes"],["Manager Mode","seguimiento mensual"],["Eventos mensuales de la industria","Nueva York y LA, elegidos por nuestro equipo"],["Directorio de agencias y mánagers","más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","159 oficinas de casting activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas de cine"]];
+const PREMIUM_SHARED_FEATURES_ES=[["Postulaciones","ilimitadas a castings"],["Fotos","y galería ilimitadas"],["Videos","ilimitados"],["Actor Slate Video","— presentación de 7 segundos"],["Tarjetas de actor con QR","de presentación, postal y para agentes"],["Manager Mode","seguimiento mensual"],["Eventos mensuales de la industria","Nueva York y LA, elegidos por nuestro equipo"],["Directorio de agencias y mánagers","más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","161 oficinas de casting activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas de cine"]];
 const PLAN_ES={yearly:{label:"Anual",save:"Ahorra $86 al año frente al mensual",chip:"Ahorra $86/año",note:"Se cobra una vez al año, y $129 cada año después."},six_month:{label:"6 meses",save:"Ahorra $28 frente al mensual",chip:"Ahorra $28",note:"Se cobra cada seis meses, al mismo precio."},monthly:{label:"Mensual",save:"",chip:"",note:"Se cobra cada mes."}};
 const PLAN_EXCLUSIVES_ES={yearly:["Tu tarifa de $10.75/mes nunca sube: sin descuento del primer año que luego aumenta","Un solo pago y nada más en qué pensar durante un año"],six_month:["Tu tarifa de $13.17/mes nunca sube"],monthly:["Pagas mes a mes"]};
 const PREMIUM_SHARED_FEATURES=[
@@ -9849,7 +9849,7 @@ const PREMIUM_SHARED_FEATURES=[
   ["Manager Mode","monthly check-ins"],
   ["Monthly industry events","New York & LA, vetted by our team"],
   ["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],
-  ["Casting Companies Directory","159 active casting offices"],
+  ["Casting Companies Directory","161 active casting offices"],
   ["Acting & Film School Directory","351 schools & film programs"]
 ];
 
@@ -9908,7 +9908,7 @@ function pendingApplyMeta(pending){
   const r=pending.role||null;
   return {pending_apply:{casting_id:String(c.id),role_id:r&&r.id?String(r.id):null,role_name:r&&r.name||null,ts:Date.now()}};
 }
-const UPGRADE_MSG=`You've used your free submission. Upgrade to Premium for unlimited submissions, unlimited photos, unlimited videos, Actor Slate Video, Actor Business Card, Manager Mode, monthly industry events in New York and LA, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (159 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more.`;
+const UPGRADE_MSG=`You've used your free submission. Upgrade to Premium for unlimited submissions, unlimited photos, unlimited videos, Actor Slate Video, Actor Business Card, Manager Mode, monthly industry events in New York and LA, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (161 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more.`;
 // ─── Contact-info filter — bio / cover note / messages must not carry links,
 //     phone numbers, emails, or social handles (mirrored by a DB trigger).
 const CONTACT_INFO_MSG="Links, phone numbers, emails, and social handles aren't allowed here.";
@@ -11072,7 +11072,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     ["Your own actor website","8 page designs, on a domain you own."],
     ["Unlimited photos & videos","Your full gallery, plus Cast Me As."],
     ["Every industry event",evEn],
-    ["Casting Directory","159 active casting offices."],
+    ["Casting Directory","161 active casting offices."],
     ["Manager Mode","Monthly check-ins on what to improve."],
     ["Business Card with QR","Your profile, one scan away."],
     ["One-page résumé","Industry-standard, ready to download."],
@@ -11085,7 +11085,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     ["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo."],
     ["Fotos y videos ilimitados","Tu galería completa, más Cast Me As."],
     ["Todos los eventos de la industria",evEs],
-    ["Directorio de casting","159 oficinas de casting activas."],
+    ["Directorio de casting","161 oficinas de casting activas."],
     ["Manager Mode","Revisiones mensuales de qué mejorar."],
     ["Tarjeta de presentación con QR","Tu perfil, a un escaneo."],
     ["Currículum de una página","Formato de la industria, listo para descargar."],
@@ -14017,7 +14017,7 @@ const FAQ_CATEGORIES=[
   {id:"getting-started",label:"Getting Started",icon:"movie",blurb:"Creating your account, first steps, and how CastSlate works.",items:[
     {q:"What is CastSlate?",a:"CastSlate is a casting platform built for working actors. Profiles are free and your first submission is free. Casting directors review submissions one at a time, full-screen, or in a grid, with a review system built so every submission gets a real look."},
     {q:"Is CastSlate legit?",a:"Yes. CastSlate (castslate.com) is a live casting platform where actors submit to roles and casting directors and producers find talent. It was founded by a collective of filmmakers, producers, casting directors, actors and product builders who believe casting should be faster, fairer and more transparent.\n\nWe built it for two reasons. Legacy casting sites can cost actors hundreds of dollars a year. And casting directors get buried in grids of hundreds of headshots and miss great talent. On CastSlate, review can happen one submission at a time, built so each one gets a real look, and membership costs well below what legacy sites charge.\n\nCreating a profile is free, and your first submission is free. Premium is optional ($129 a year, $79 for 6 months, or $17.99 a month). Payments are processed securely by Stripe. CastSlate will never ask you to pay to audition or to be cast. Questions? Reach us anytime through the Contact page."},
-    {q:"Do I need a membership to create a profile?",a:"No. Profiles are free for everyone. A free account includes one headshot and your first casting submission. Premium is $129 a year ($10.75/month) and stays $129 every year, or $79 for 6 months, or $17.99/month. Premium adds unlimited submissions, unlimited photos and videos, Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the directories: 650+ talent agencies and management companies in Los Angeles and New York, 159 casting offices across the US, and 351 acting and film schools."},
+    {q:"Do I need a membership to create a profile?",a:"No. Profiles are free for everyone. A free account includes one headshot and your first casting submission. Premium is $129 a year ($10.75/month) and stays $129 every year, or $79 for 6 months, or $17.99/month. Premium adds unlimited submissions, unlimited photos and videos, Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the directories: 650+ talent agencies and management companies in Los Angeles and New York, 161 casting offices across the US, and 351 acting and film schools."},
     {q:"Where is CastSlate available?",a:"Anywhere with a browser. Castings are organised by city, so you'll see roles in your market — but creating a profile and browsing castings works from anywhere."},
     {q:"How do I get started as an actor?",a:"Create a free account, upload a headshot, fill out your stats, and add a short bio. Then browse Open Castings and apply. Your first submission is free. After that, Premium gives you unlimited submissions: $129 a year ($10.75/month, and it stays $129 every year), $79 for 6 months, or $17.99/month. Premium also adds unlimited photos and videos, Actor Slate Video, the Actor Business Card, Manager Mode, the full Industry Events list, and full access to the agency, casting office and school directories."},
     {q:"How do I get started as a casting director or producer?",a:"Create a free industry account, then click 'Post a Casting' from your dashboard. Submit your casting for free — it goes live after admin approval."}
@@ -14097,7 +14097,7 @@ const FAQ_CATEGORIES=[
 ];
 // /faq Help Center (owner 2026-11-26): question lists match the homepage FAQ: divider lines, smooth fold (FaqShell), all closed.
 // "Why CastSlate" cards at the top of /faq (owner 2026-12-07). Keep every line true to the product.
-const FAQ_WHY=[["Seen one at a time", "Casting directors can review each submission full-screen, never as a thumbnail in a wall of headshots."], ["Free to start, one honest price", "A free profile and your first submission. Premium is $129 a year and never rises at renewal, or $79 for 6 months, or $17.99 a month."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "650+ talent agencies and management companies, 159 casting offices across the US and acting schools in LA and New York."], ["Industry events every month", "Film festivals, screenings, panels and mixers in New York and LA, 12 months a year, so you meet filmmakers face to face."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
+const FAQ_WHY=[["Seen one at a time", "Casting directors can review each submission full-screen, never as a thumbnail in a wall of headshots."], ["Free to start, one honest price", "A free profile and your first submission. Premium is $129 a year and never rises at renewal, or $79 for 6 months, or $17.99 a month."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "650+ talent agencies and management companies, 161 casting offices across the US and acting schools in LA and New York."], ["Industry events every month", "Film festivals, screenings, panels and mixers in New York and LA, 12 months a year, so you meet filmmakers face to face."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
 function FaqPage({onNavigate}){
   // Redesign 2026-12-07 (owner-approved demo): big search + popular chips, sticky topic list
   // (tabs on phones), every question on one page, thin + that turns into an X (FaqIcon).
@@ -16400,11 +16400,11 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const premGroups=L([
     ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"],["Your own actor website","8 page designs, on a domain you own"]]],
     ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in "+evw.en+", New York\u00a0&\u00a0LA":"New York & LA"]]],
-    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","159 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
+    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","161 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
   ],[
     ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"],["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo"]]],
     ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Todos los eventos de la industria",evCount?evCount+" en "+evw.es+", Nueva York y LA":"Nueva York y LA"]]],
-    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","159 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
+    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","161 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
   ]);
 
   return(
@@ -16474,7 +16474,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
             {PRC_EQ
               ?<><div className="prc-2c">{premGroups.slice(0,2).map(([g,items])=><div key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</div>)}</div>
                  <div className="prc-eqdir"><div className="prc-grp">{premGroups[2][0]}</div>
-                   <div className="prc-dirs">{L([["650+","Talent agencies & managers"],["159","Casting offices"],["351","Acting & film schools"]],[["650+","Agencias y mánagers"],["131","Oficinas de casting"],["351","Escuelas de actuación y cine"]]).map(([n,l])=><div key={n}><b>{n}</b><span>{l}</span></div>)}</div></div></>
+                   <div className="prc-dirs">{L([["650+","Talent agencies & managers"],["161","Casting offices"],["351","Acting & film schools"]],[["650+","Agencias y mánagers"],["161","Oficinas de casting"],["351","Escuelas de actuación y cine"]]).map(([n,l])=><div key={n}><b>{n}</b><span>{l}</span></div>)}</div></div></>
               :premGroups.map(([g,items])=><React.Fragment key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</React.Fragment>)}
           </div>
           {isPremium
@@ -16521,7 +16521,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           {row(L("Manager Mode","Manager Mode"),"no","yes")}
           {row(L("Industry events (New York & LA)","Eventos de la industria (Nueva York y LA)"),L("1 a month per city","1 al mes por ciudad"),L("Every event","Todos los eventos"))}
           {row(L("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","Directorio de agencias y mánagers (más de 650, LA, Beverly Hills y NYC)"),"no","yes")}
-          {row(L("Casting Companies Directory (159 active casting offices)","Directorio de empresas de casting (159 oficinas activas)"),"no","yes")}
+          {row(L("Casting Companies Directory (161 active casting offices)","Directorio de empresas de casting (161 oficinas activas)"),"no","yes")}
           {row(L("Acting & Film School Directory (351 schools & film programs)","Directorio de escuelas de actuación y cine (351 escuelas y programas)"),L("2 schools","2 escuelas"),L("All 351","Las 351"))}
           {row(L("Price","Precio"),t('pricing.freeLabel'),L(PREMIUM_PRICE,"desde $10.75/mes"),"prc-tprice")}
         </div>
@@ -26229,7 +26229,9 @@ const CASTING_OFFICES=[
 {"n":"EB Casting Co.","c":["NY","LA"],"w":"ebcastingco.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"email","pt":"Submissions by email to the address given for each project on its Currently Casting page.","st":"active"},
 {"n":"The TRC Company","c":["NY"],"w":"thetrccompany.com","a":[["New York","1501 Broadway, Suite 2900, New York, NY 10036"]],"av":"v","an":"Formerly Tara Rubin Casting. Address from their own website (Dec 2026)","p":"email","pt":"Headshot/resume by email, with the project name in the subject line.","st":"active"},
 {"n":"Susan Shopmaker Casting","c":["NY"],"w":"susanshopmakercasting.com","a":[],"av":"n","an":"No mailing address on their website; submissions by email","p":"email","pt":"Headshot/resume by email only. No calls. No drop-offs.","st":"active"},
-{"n":"HDB Casting","c":["NY"],"w":"hdbcasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Submissions through Actors Access for each project.","st":"active"}
+{"n":"HDB Casting","c":["NY"],"w":"hdbcasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Submissions through Actors Access for each project.","st":"active"},
+{"n":"JV8INC (Jennifer Venditti)","c":["NY"],"w":"jv8inc.com","a":[],"av":"n","an":"","p":"email","pt":"Talent submissions by email to casting8@jv8inc.com: a short bio, measurements and 2 natural snapshots (face and body). Address by request, appointment only.","st":"active"},
+{"n":"Cassandra Kulukundis Casting","c":["NY","LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"Works project by project with no permanent public office. Reach her through your agent or manager.","st":"active"}
 ];
 // Office cities. LA and NY are the two home markets; the rest are the other US film cities (added 2026-12-20).
 const CDX_CITY={LA:"Los Angeles",NY:"New York",ATL:"Atlanta",NC:"North Carolina",NOLA:"New Orleans",ATX:"Austin",NM:"New Mexico",AZ:"Arizona",OK:"Oklahoma",BOS:"Boston",PIT:"Pittsburgh",CLE:"Cleveland",CHI:"Chicago",DC:"Washington, DC",KC:"Kansas City",MO:"Missouri",PDX:"Portland",SF:"San Francisco"};
@@ -36620,11 +36622,11 @@ const ADX_SLIDES=[
    h:["Learn in an afternoon","what took everyone else","years."],
    lede:"For every company: the mailing address, the website, the division to write to, how big they are, and whether they take unsolicited mail at all — plus the ones charging a fee, flagged so you walk away.",
    meta:["354 agencies","309 management companies","Re-checked every few months"],fields:ADX_FIELDS,to:null},
-  {tab:"Casting",eyebrow:"Premium — Casting Companies Directory",num:159,plus:false,
+  {tab:"Casting",eyebrow:"Premium — Casting Companies Directory",num:161,plus:false,
    cap:"Active casting offices · LA, New York + 16 more cities",
    h:["Know which casting offices","want your headshot,","and which don't."],
    lede:"For every office: whether it accepts headshots, its stated submission policy, the website and a mailing address — and the ones that only take submissions through agents, flagged so you don't waste a stamp.",
-   cta:"See the Casting Directory",meta:["159 active offices","LA, New York + 16 more","Re-checked every month"],to:"casting-directory",
+   cta:"See the Casting Directory",meta:["161 active offices","LA, New York + 16 more","Re-checked every month"],to:"casting-directory",
    fields:[["Accepts headshots","Yes"],["Submission policy","On file"],["Mailing address","Confirmed"],["Website","On file"],["Agents only","Flagged"],["No unsolicited mail","Flagged"],["Los Angeles office","On file"],["New York office","On file"],["Recent projects","Confirmed"],["Last re-checked","This month"],["Closed since last check","Removed"],["Address not yet confirmed","Marked"],["Still casting","Confirmed"],["Where to mail your card","On file"],["Mailing postcard","Best fit"],["Agent promo card","Best fit"],["Mailing list","One click"],["Already sent","Tracked"],["Policy not published","Noted"],["Shared list with agencies","Yes"],["Hand-checked","One by one"],["Mail from anywhere","Yes"]]},
   {tab:"Schools",eyebrow:"New — Acting & Film School Directory",num:351,plus:false,
    cap:"Acting schools & film programs · LA + New York",
@@ -36641,7 +36643,7 @@ const ADX_SLIDES_ES={
   Casting:{tab:"Casting",eyebrow:"Premium: Directorio de empresas de casting",cap:"Oficinas de casting activas · LA, Nueva York y 16 ciudades más",
     h:["Descubre qué oficinas de casting","quieren tu headshot","y cuáles no."],
     lede:"De cada oficina: si acepta headshots, su política de envíos, el sitio web y una dirección postal. Las que solo aceptan envíos a través de agentes están marcadas para que no gastes un sello.",
-    cta:"Ver el directorio de casting",meta:["159 oficinas activas","LA, Nueva York y 16 más","Revisado cada mes"]},
+    cta:"Ver el directorio de casting",meta:["161 oficinas activas","LA, Nueva York y 16 más","Revisado cada mes"]},
   Schools:{tab:"Escuelas",eyebrow:"Nuevo: Directorio de escuelas de actuación y cine",cap:"Escuelas de actuación y programas de cine · LA y Nueva York",
     h:["Encuentra dónde formarte","y las escuelas de cine","que buscan actores."],
     lede:"Cada escuela está elegida y revisada una por una, así que solo ves las que dan clases ahora mismo, sin estudios cerrados ni sitios web caídos. Estudios Meisner, escuelas de improvisación, talleres de audición, conservatorios y programas de cine cuyos estudiantes necesitan actores cada semestre.",
@@ -37134,7 +37136,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             <p><b>Free to start.</b> Your first headshot and first casting submission are free.</p>
             <p><b>Premium: $129 a year</b> ($10.75/month), and it stays $129 every year. Or <b>$79</b> for 6 months ($13.17/month), or <b>$17.99</b> month to month.</p>
             <div className="fq-k">Every Premium plan includes</div>
-            <ul><li>Unlimited submissions and media uploads</li><li>Actor Slate Video and Business Card with QR code</li><li>Manager Mode monthly career check-ins</li><li>Monthly industry events in New York and LA</li><li>Directories: 650+ agencies &amp; managers, 159 casting offices, 351 schools</li></ul>
+            <ul><li>Unlimited submissions and media uploads</li><li>Actor Slate Video and Business Card with QR code</li><li>Manager Mode monthly career check-ins</li><li>Monthly industry events in New York and LA</li><li>Directories: 650+ agencies &amp; managers, 161 casting offices, 351 schools</li></ul>
             <p className="fq-foot">No hidden tiers. No per-submission fees. No introductory rate that rises later.</p></div>},
           {q:"How is CastSlate different from legacy casting websites?",a:<div className="fq-new">
             <p><b>Every submission is seen full-screen, one at a time.</b></p>
@@ -37153,7 +37155,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             <p><b>Gratis para empezar.</b> Tu primer headshot y tu primera postulación a un casting son gratis.</p>
             <p><b>Premium: $129 al año</b> ($10.75/mes), y se mantiene en $129 cada año. O <b>$79</b> por 6 meses ($13.17/mes), o <b>$17.99</b> mes a mes.</p>
             <div className="fq-k">Todos los planes Premium incluyen</div>
-            <ul><li>Postulaciones y archivos ilimitados</li><li>Actor Slate Video y tarjeta de presentación con código QR</li><li>Manager Mode: seguimiento mensual de tu carrera</li><li>Eventos mensuales de la industria en Nueva York y LA</li><li>Directorios: más de 650 agencias y mánagers, 159 oficinas de casting, 351 escuelas</li></ul>
+            <ul><li>Postulaciones y archivos ilimitados</li><li>Actor Slate Video y tarjeta de presentación con código QR</li><li>Manager Mode: seguimiento mensual de tu carrera</li><li>Eventos mensuales de la industria en Nueva York y LA</li><li>Directorios: más de 650 agencias y mánagers, 161 oficinas de casting, 351 escuelas</li></ul>
             <p className="fq-foot">Sin niveles ocultos. Sin cargos por postulación. Sin precio de entrada que suba después.</p></div>},
           {q:"¿En qué se diferencia CastSlate de los sitios de casting tradicionales?",a:<div className="fq-new">
             <p><b>Cada postulación se ve a pantalla completa, una a la vez.</b></p>
@@ -70292,7 +70294,7 @@ const PAGE_PATH={
 const PAGE_SEO={
   "home":{title:"CastSlate: Casting Calls, Auditions & Acting Jobs — Film, TV & Theater",desc:"CastSlate is a modern casting platform where actors get seen, submit to roles, and casting teams review talent one profile at a time. Free to join for actors."},
   "search":{title:"Casting Calls & Auditions in NYC and Nationwide | CastSlate",desc:"Browse open casting calls for film, TV, theater, and commercials. Submit your actor profile to roles that match your look and skills."},
-  "pricing":{title:"Pricing — Free to Join, Premium from $10.75/mo | CastSlate",desc:"CastSlate is free to join for actors and your first submission is free. Upgrade to Premium from $10.75/mo for unlimited submissions, Actor Slate Video, Actor Business Card, Manager Mode, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (159 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more. See all plans and what's included."},
+  "pricing":{title:"Pricing — Free to Join, Premium from $10.75/mo | CastSlate",desc:"CastSlate is free to join for actors and your first submission is free. Upgrade to Premium from $10.75/mo for unlimited submissions, Actor Slate Video, Actor Business Card, Manager Mode, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (161 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more. See all plans and what's included."},
   "classes":{title:"Acting Classes in NYC & Online | CastSlate",desc:"Online and in-person acting classes taught by working industry professionals. Sharpen your craft and get camera-ready."},
   "actor-toolkit":{title:"Actor Toolkit: Agencies, Castings & Career Tools | CastSlate",desc:"There's no secret actor toolkit — just talent, and the right places to be found. Find agencies, apply to castings that fit, and run your own career with CastSlate."},
   "resources":{title:"Resources for Actors & Casting Directors | CastSlate",desc:"Guides and resources for actors and casting directors on the CastSlate platform."},
