@@ -8940,6 +8940,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .hiw-card-body{padding:6px clamp(4px,1vw,14px) 6px 0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .hiw-card-steps{display:flex;flex-direction:column;gap:10px;margin:4px 0;}
 .hiw-card-step{display:flex;align-items:flex-start;gap:12px;font-size:14px;color:var(--t2);line-height:1.5;}
+/* "Review one actor at a time" steps bigger + darker (owner 2026-12-20, demo text-ba-review-actor.jpg); 15.5px, not 16, so each step stays on one line. */
+.hiw-card-body .hiw-card-step{font-size:15.5px;color:var(--t1);}
 .hiw-step-num{width:22px;height:22px;min-width:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;margin-top:2px;}
 /* TABLET: stack at <=1000px — see the matching note on .cinema-feature-inner. */
 @media(max-width:1000px){
@@ -36385,7 +36387,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             video that extra height became uneven white space above/below it (57px vs 75px).
             Keep any future wording short enough to wrap at 2 lines in a ~280px column. */}
             {L("Review one actor at a time.","Revisa un actor a la vez.")}</h2>
-          <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.7,margin:0}}>{L("Instead of burying actors in crowded thumbnail grids, CastSlate presents each profile clearly — headshots, credits, skills, résumé, and reels organized for faster decisions.","En lugar de enterrar a los actores en cuadrículas llenas de miniaturas, CastSlate presenta cada perfil con claridad: headshots, créditos, habilidades, currículum y reels organizados para decidir más rápido.")}</p>
+          <p style={{color:"var(--t1)",fontSize:17,lineHeight:1.6,margin:0}}>{L("Instead of burying actors in crowded thumbnail grids, CastSlate presents each profile clearly — headshots, credits, skills, résumé, and reels organized for faster decisions.","En lugar de enterrar a los actores en cuadrículas llenas de miniaturas, CastSlate presenta cada perfil con claridad: headshots, créditos, habilidades, currículum y reels organizados para decidir más rápido.")}</p>
           <div className="hiw-card-steps">
             {/* Step labels stay short enough to hold ONE line at the narrowest desktop
                 copy column (280px at 1001-1100px). "Shortlist and message faster." wrapped
