@@ -4540,6 +4540,14 @@ body.sheet-push .b2t-cube{display:none;}
 .mll2-kept div{background:var(--s2);border-radius:10px;padding:10px 14px;min-width:120px;}
 .mll2-kept b{display:block;font-size:20px;color:var(--t1);}.mll2-kept span{font-size:12px;color:var(--t3);}
 .tad-mlitem.mll2-item.popopen{opacity:1;z-index:30;}
+.mll2-dpop{position:fixed;z-index:320;width:270px;max-height:min(420px,80vh);overflow:auto;background:#fff;border:1px solid var(--bdr);border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.35);padding:12px 14px;color:var(--t1);}
+.mll2-dh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#146B31;}
+.mll2-dsub{font-size:12.5px;color:var(--t2);margin:6px 0 4px;line-height:1.45;}
+.mll2-dpop label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer;}
+.mll2-dpop label input{width:auto;margin:0;}
+.mll2-dfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
+.mll2-dfoot .btn-p{padding:7px 16px;font-size:12.5px;}
+.mll2-drem{background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#B23A3A;text-decoration:underline;cursor:pointer;}
 @media(max-width:760px){.mll2-right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;}.mll2-pop{left:10px;right:10px;min-width:0;}}
 .mll-open i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#C2412D;color:#fff;border-radius:999px;padding:2px 6px;line-height:1.3;}
 .mll-ov{position:fixed;inset:0;background:rgba(20,20,35,.45);z-index:300;}
@@ -25847,7 +25855,7 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
           {a.v&&a.a.length?(
             <div className="tad-acts">
               <button className="tad-b" onClick={()=>copyText(a.a.map(x=>x[1]).join("\n"),a.n)}>{copied===a.n?"Copied":"Copy address"}</button>
-              <button className={"tad-b add"+(isPicked?" on":"")} onClick={()=>togglePick(a.n)}>{isPicked?"On my list":"+ Add to mailing list"}</button>
+              <MlAddButton kind="ag" name={a.n} isPicked={isPicked} togglePick={togglePick}/>
             </div>
           ):null}
         </div>
@@ -26345,6 +26353,55 @@ function MailListLocked({fallback,onUnlock}){
     <button className="btn-p" onClick={onUnlock}>Rejoin Premium <Tri/></button>
   </div>);
 }
+// Directory "+ Add to mailing list" button (2026-12-20, owner: filing an office in two trips was
+// redundant). First click adds the office as before; if the member has lists of their own a small
+// menu opens right there to tick lists. "On my list" opens the same menu (lists + remove).
+// Rendered through BodyPortal with fixed coordinates so the scrolling sheet can't clip or trap it.
+function MlAddButton({kind,name,isPicked,togglePick}){
+  const ms=useMlState();const lists=ms.lists;const key=kind+":"+name;
+  const btn=useRef(null);
+  const [pos,setPos]=useState(null);
+  const [nn,setNn]=useState("");
+  const close=useCallback(()=>setPos(null),[]);
+  const open=()=>{
+    const r=btn.current.getBoundingClientRect();const w=270;
+    const left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8));
+    setNn("");
+    setPos(window.innerHeight-r.bottom>300?{left,top:r.bottom+6}:{left,bottom:window.innerHeight-r.top+6});
+  };
+  useEffect(()=>{
+    if(!pos)return;
+    const inside=t=>t&&t.closest&&(t.closest(".mll2-dpop")||(btn.current&&btn.current.contains(t)));
+    const f=e=>{if(!inside(e.target))close();};
+    const sc=e=>{if(!inside(e.target))close();};
+    const k=e=>{if(e.key==="Escape")close();};
+    document.addEventListener("mousedown",f);document.addEventListener("touchstart",f);
+    window.addEventListener("scroll",sc,true);window.addEventListener("resize",close);window.addEventListener("keydown",k);
+    return()=>{document.removeEventListener("mousedown",f);document.removeEventListener("touchstart",f);
+      window.removeEventListener("scroll",sc,true);window.removeEventListener("resize",close);window.removeEventListener("keydown",k);};
+  },[pos,close]);
+  const click=()=>{
+    if(!isPicked){togglePick(name);if(lists.length)open();}
+    else if(pos)close();else open();
+  };
+  const toggleIn=lid=>mlSetLists(lists.map(l=>l.id!==lid?l:{...l,items:(l.items||[]).includes(key)?l.items.filter(x=>x!==key):(l.items||[]).concat(key)}));
+  const addNew=()=>{const t=nn.trim().slice(0,40);if(!t)return;mlSetLists(lists.concat({id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:t,items:[key]}));setNn("");};
+  const remove=()=>{
+    if(isPicked)togglePick(name);
+    if(lists.some(l=>(l.items||[]).includes(key)))mlSetLists(lists.map(l=>({...l,items:(l.items||[]).filter(x=>x!==key)})));
+    close();
+  };
+  return(<>
+    <button ref={btn} className={"tad-b add"+(isPicked?" on":"")} onClick={click} aria-haspopup="dialog" aria-expanded={!!pos}>{isPicked?<>On my list <span aria-hidden="true" style={{fontSize:9,marginLeft:2}}>▾</span></>:"+ Add to mailing list"}</button>
+    {pos&&<BodyPortal><div className="mll2-dpop" role="dialog" aria-label="Mailing lists" style={pos}>
+      <div className="mll2-dh"><Ico n="check" s={13}/> On your mailing list</div>
+      {lists.length?<div className="mll2-dsub">Add it to a list too:</div>:<div className="mll2-dsub">Sort your offices into lists, like NY casting directors or Auditioned for.</div>}
+      {lists.map(l=><label key={l.id}><input type="checkbox" checked={(l.items||[]).includes(key)} onChange={()=>toggleIn(l.id)}/> {l.name}</label>)}
+      <div className="mll2-nl"><input type="text" value={nn} maxLength={40} placeholder="New list name" onChange={e=>setNn(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")addNew();}}/><button type="button" className="tad-b" onClick={addNew}>Add</button></div>
+      <div className="mll2-dfoot"><button type="button" className="mll2-drem" onClick={remove}>Remove from mailing list</button><button type="button" className="btn-p" onClick={close}>Done</button></div>
+    </div></BodyPortal>}
+  </>);
+}
 function MlNameModal({title,initial,ok,onOk,onClose}){
   const [v,setV]=useState(initial||"");
   useEffect(()=>{const k=e=>{if(e.key==="Escape")onClose();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[onClose]);
@@ -26801,7 +26858,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
           {a.a.length?(
             <div className="tad-acts">
               <button className="tad-b" onClick={()=>copyText(a.a.map(x=>x[1]).join("\n"),a.n)}>{copied===a.n?"Copied":"Copy address"}</button>
-              {canMail&&<button className={"tad-b add"+(isPicked?" on":"")} onClick={()=>togglePick(a.n)}>{isPicked?"On my list":"+ Add to mailing list"}</button>}
+              {canMail&&<MlAddButton kind="cd" name={a.n} isPicked={isPicked} togglePick={togglePick}/>}
             </div>
           ):null}
         </div>
