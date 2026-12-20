@@ -27129,7 +27129,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
                   </div>);
                 });})()}
                 {!shown.length&&<div style={{padding:"40px 0",textAlign:"center",color:"var(--t3)",fontSize:14}}>No casting offices match those filters.</div>}
-                <div className="tad-fn"><b>Curated by hand, not scraped, and re-checked every month</b> (last check: {dirCheckedLabel(dirSt,"cdx")}). Every office here was checked one by one by the CastSlate team to make sure it is an active casting office with projects happening now, not a closed office padding the number. Policies are quoted as each office publishes them. Offices move: if an address says “Not yet confirmed”, check their site before you post anything.</div>
+                <div className="tad-fn"><b>Curated by hand, not scraped, and re-checked every month</b> (last check: {dirCheckedLabel(dirSt,"cdx")}). Every office here was checked one by one by the CastSlate team to make sure it is an active casting office with projects happening now, not a closed office padding the number. Policies are quoted as each office publishes them. Offices move: if an address says “Address being confirmed”, check their website for where to send before you post anything.</div>
               </>)}
             </>}
 
