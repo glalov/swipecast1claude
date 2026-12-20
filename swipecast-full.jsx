@@ -8721,6 +8721,12 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-flow .agd-step h5{font-size:17px;margin-bottom:4px;}
 .agd-flow .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
 .agd-flow .agd-step .n{width:32px;height:32px;font-size:14px;}
+/* Same bigger + darker text on two more directory sections (owner 2026-12-19, before/after photos text-ba-1-agency.jpg + text-ba-2-casting.jpg): Agency "Kept alive" cards and Casting Directory card steps + card sizes. Scoped to .agd-big. */
+.agd-big .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
+.agd-big .agd-step h5{font-size:17px;margin-bottom:4px;}
+.agd-big .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
+.agd-big .agd-card h5{font-size:16.5px;}
+.agd-big .agd-card p{font-size:16px;line-height:1.55;color:var(--t1);}
 .agd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;}
 /* Without this the three cards stayed in a 3-column grid at 375px: ~120px wide
    each, a 438px-wide block inside a 375px viewport, clipped on the right. */
@@ -17232,7 +17238,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
     </div>
 
     <div className="agd-wrap">
-      <section className="agd-blk">
+      <section className="agd-blk agd-big">
         <div className="section-label">Why this list and not a free one</div>
         <h2 className="agd-h2">Kept alive, not scraped once.</h2>
         <p className="agd-sub">Free agency lists float around for years after the companies on them have closed or moved.</p>
@@ -26651,7 +26657,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
     </section></div>
 
     <div className="agdx-band">
-      <div className="agd-wrap"><section className="agd-blk">
+      <div className="agd-wrap"><section className="agd-blk agd-big">
         <div className="section-label">Directory + Actor Business Card</div>
         <h2 className="agd-h2">Put your face on a casting director's desk.</h2>
         <div className="agd-steps">
