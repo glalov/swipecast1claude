@@ -6256,11 +6256,16 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 @media(max-width:960px){.agd-hand{width:560px;max-width:100%;margin-left:auto;margin-right:auto;}}
 @media(max-width:600px){.agd-hand{width:100vw;max-width:none;margin-left:calc(50% - 50vw);height:calc(548px + clamp(34px,5vw,58px));}.agd-hand-in{transform:scale(.85);}}
 /* Business-card section text, bigger + darker (owner 2026-12-19, demo text-bigger-demo.jpg, modelled on anthropic.com/company body text). Scoped to .agd-flow so the other agd-sub/agd-steps uses (Casting Directory page, other blocks) are unchanged. */
-.agd-flow .agd-sub{font-size:17.5px;line-height:1.6;color:var(--t1);}
-.agd-flow .agd-steps{gap:22px;margin-top:48px;}
+.agd-flow .agd-sub{font-size:17.5px;line-height:1.6;color:var(--t1);max-width:460px;text-wrap:pretty;}
 .agd-flow .agd-step h5{font-size:17px;margin-bottom:4px;}
 .agd-flow .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
-.agd-flow .agd-step .n{width:32px;height:32px;font-size:14px;}
+/* Version B "symmetrical" (owner 2026-12-20, demo bizcard-demo-B2.jpg): Fraunces numerals instead of filled circles, equal-height steps
+   so 1/2/3 sit evenly apart, every step balanced to two lines (p max 380px), tighter intro→steps gap; text block nudged 34px down on desktop
+   so it centres on the phone + hand. */
+.agd-flow .agd-steps{display:grid;grid-auto-rows:1fr;gap:22px;margin-top:34px;max-width:490px;}
+.agdx .agd-flow .agd-step p{max-width:380px;text-wrap:balance;}
+.agdx .agd-flow .agd-step .n{background:transparent;border-radius:0;width:30px;height:auto;display:block;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:30px;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#33826A;margin-top:-2px;}
+@media(min-width:961px){.agd-flow>div:first-child{position:relative;top:34px;}}
 /* Same bigger + darker text on two more directory sections (owner 2026-12-19, before/after photos text-ba-1-agency.jpg + text-ba-2-casting.jpg): Agency "Kept alive" cards and Casting Directory card steps + card sizes. Scoped to .agd-big. */
 .agd-big .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
 .agd-big .agd-step h5,.cdxx .agdx-band .agd-big .agd-step h5{font-size:17px;margin-bottom:4px;}
