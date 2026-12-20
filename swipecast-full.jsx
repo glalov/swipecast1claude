@@ -26083,7 +26083,7 @@ const CASTING_OFFICES=[
 {"n":"Orpheus Casting Group","c":["NY"],"w":"orpheusgroupnyc.blogspot.com","a":[["New York office","1600 Broadway, Ste 410, New York, NY 10002"],["New York office","630 Ninth Ave., Ste. 411, New York, NY 10036"]],"av":"u","an":"","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"likely"},
 {"n":"Paladino Casting","c":["NY"],"w":"paladinocasting.com","a":[["New York","313 Church Street, 2nd Floor, New York, NY 10013"]],"av":"u","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume by mail or email, email preferred. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
 {"n":"Sanford Casting","c":["LA"],"w":"sanfordcasting.com","a":[["Los Angeles","645 W. 9th St., #507, Los Angeles, CA 90015"]],"av":"v","an":"","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"active"},
-{"n":"Stark Naked Productions","c":["NY"],"w":"starknakedproductions.com","a":[["New York","99-32 66th Road, #5N, New York, NY 11374"]],"av":"u","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume by email or mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Stark Naked Productions","c":["NY"],"w":"http://starknakedproductions.com","a":[["New York","99-32 66th Road, #5N, New York, NY 11374"]],"av":"v","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume by email or mail only. No calls. No drop-offs.","st":"active"},
 {"n":"Susan Johnston Casting","c":["LA"],"w":"susanjohnstoncasting.com","a":[],"av":"n","an":"","p":"email","pt":"Submissions accepted through email only. No mail. No calls. No drop-offs.","st":"active"},
 {"n":"The Telsey Office","c":["NY"],"w":"thetelseyoffice.com","a":[["New York","322 W 52nd Street, Box 2282, New York, NY 10019"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. Additional submission options may be available on a project to project basis. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
 {"n":"Casting by Howard Meltzer","c":["LA"],"w":"castingbyhowardmeltzer.com","a":[],"av":"x","an":"Sources disagree on the building number","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
@@ -26126,7 +26126,7 @@ const CASTING_OFFICES=[
 {"n":"Dream Big Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"email","pt":"Accepts invitations by email. No calls. No drop-offs.","st":"active"},
 {"n":"Eve Battaglia Casting","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"email","pt":"Headshot/resume by email. No drop-offs.","st":"active"},
 {"n":"Metal Flowers Media","c":["LA"],"w":"metalflowersmedia.com","a":[["Los Angeles","6715 Hollywood Boulevard, Suite 103, Hollywood, CA 90028"]],"av":"v","an":"","p":"","pt":"","st":"active"},
-{"n":"Binder Casting","c":["NY"],"w":"castingbyarc.com","a":[["New York","34-01 38th Avenue, Suite 302, New York, NY 11101"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Binder Casting","c":["NY"],"w":"castingbyarc.com","a":[["New York","34-01 38th Avenue, Suite 302, New York, NY 11101"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Currently Casting","c":["LA"],"w":"currentlycasting.net","a":[["Los Angeles","13636 Ventura Blvd, Suite 411, Sherman Oaks, CA 91423"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"Envision Casting","c":["LA"],"w":"envisioncasting.com","a":[["Los Angeles","7083 Hollywood Blvd, Los Angeles, CA 90028"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Findley Davidson Casting","c":["NY"],"w":"findleydavidsoncasting.com","a":[["New York","195 Chrystie Street, New York, NY 10002"]],"av":"u","an":"","p":"","pt":"","st":"active"},
@@ -26139,7 +26139,7 @@ const CASTING_OFFICES=[
 {"n":"Uncut Casting Services","c":["LA"],"w":"launcut.com","a":[["Los Angeles","3877 Grand View Blvd Suite B, Los Angeles, CA 90066"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"Arab American Casting","c":["LA"],"w":"arabamericancasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
 {"n":"Black Sheep Casting","c":["LA","NY"],"w":"blacksheepcasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
-{"n":"WC Casting","c":["NY"],"w":"wccasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
+{"n":"WC Casting","c":["NY"],"w":"http://wccasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
 {"n":"Broad Range Casting","c":["LA"],"w":"","a":[["Los Angeles","5631 Hollywood Blvd, Suite E, Hollywood, CA 90028"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Caparelliotis Casting","c":["NY"],"w":"","a":[["New York","260 W 44th St, 3rd Floor, New York, NY 10036"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"CFB Casting","c":["LA"],"w":"","a":[["Los Angeles","8265 Sunset Blvd, West Hollywood, CA 90046"]],"av":"v","an":"","p":"","pt":"","st":"active"},
@@ -26188,7 +26188,7 @@ const CASTING_OFFICES=[
 {"n":"Denise Chamian Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Danielle Eskinazi","c":["LA"],"w":"daniellecasting.com","a":[["Los Angeles","10950 Burbank Blvd, North Hollywood, CA 91601"]],"av":"v","an":"Moved from an old c/o address","p":"no","pt":"Submissions through agents or managers only. No unsolicited emails. No calls. No drop-offs.","st":"likely"},
 {"n":"McCorkle Casting","c":["NY"],"w":"mccorklecasting.com","a":[],"av":"n","an":"","p":"no","pt":"No open headshot submissions. Email only about a specific project they are casting.","st":"active"},
-{"n":"Cricket Feet","c":["LA"],"w":"cricketfeet.com","a":[["Los Angeles","PO Box 1138, Santa Monica, CA 90406"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. No calls.","st":"active"},
+{"n":"Cricket Feet","c":["LA"],"w":"cricketfeet.com","a":[["Los Angeles","PO Box 1417, Hollywood, CA 90028"]],"av":"v","an":"Mailing address from their own contact page (Dec 2026)","p":"no","pt":"No unsolicited submissions. No calls.","st":"active"},
 {"n":"Kara Sullivan Casting (KSC)","c":["LA"],"w":"karasullivancasting.com","a":[["Los Angeles","350 N, La Jolla Ave, Los Angeles, CA"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions.","st":"active"},
 {"n":"Matthew Messinger Casting","c":["NY"],"w":"matthewmessingercasting.com","a":[["New York","244 W 72nd St, New York, NY 10023"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. No drop-offs.","st":"likely"},
 {"n":"O'Haver & Company","c":["LA"],"w":"ohavercasting.com","a":[["Los Angeles","On Your Mark Studios, 13425 Ventura Blvd. 2nd Floor, Sherman Oaks, Los Angeles, CA 91423"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. SAG-AFTRA and nonunion. No calls. No drop-offs.","st":"likely"},
@@ -26977,6 +26977,9 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
     try{await navigator.clipboard.writeText(text);setCopied(key);setTimeout(()=>setCopied(null),1400);}catch(_){}
   };
   const gUrl=(a)=>"https://www.google.com/search?q="+encodeURIComponent(a.n+" casting "+(a.c.includes("LA")?"Los Angeles":"New York"));
+  // Most sites are https; a few only answer on plain http, so their w keeps the scheme.
+  const wHref=(w)=>/^https?:\/\//.test(w)?w:"https://"+w;
+  const wShow=(w)=>w.replace(/^https?:\/\//,"");
 
   const row=(a)=>{
     const P=CDX_POL[a.p]||CDX_POL[""];
@@ -26991,14 +26994,14 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
           </div>
           <p className="tad-note">{a.pt?"“"+a.pt+"”":"No submission policy published."}</p>
           {a.w&&!linkOff.has(a.n)
-            ? <a className="tad-web" href={"https://"+a.w} target="_blank" rel="noopener noreferrer">{a.w} ↗</a>
+            ? <a className="tad-web" href={wHref(a.w)} target="_blank" rel="noopener noreferrer">{wShow(a.w)} ↗</a>
             : <a className="tad-web tad-find" href={gUrl(a)} target="_blank" rel="noopener noreferrer">No website on file — search for them on Google ↗</a>}
         </div>
         <div className="tad-meta">
           <span className={"tad-sc "+P[0]}><Ico n={P[1]} s={13}/>{P[2]}</span>
           {a.a.length
             ? <>{a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}{a.av==="v"?<span className="cdx-ok">✓ Confirmed</span>:null}</span>{x[1]}</div>)}
-              {a.av!=="v"?<div className="cdx-being">Address being confirmed — check {a.w&&!linkOff.has(a.n)?<a className="tad-web" href={"https://"+a.w} target="_blank" rel="noopener noreferrer">their website ↗</a>:"their website"} for where to send.</div>:null}</>
+              {a.av!=="v"?<div className="cdx-being">Address being confirmed — check {a.w&&!linkOff.has(a.n)?<a className="tad-web" href={wHref(a.w)} target="_blank" rel="noopener noreferrer">their website ↗</a>:"their website"} for where to send.</div>:null}</>
             : <div className="tad-pend">{a.av==="x"?"Address withheld — our sources disagree on where they are now.":"No street address on file."} <a className="tad-web" href={gUrl(a)} target="_blank" rel="noopener noreferrer">Search on Google ↗</a></div>}
           {a.an?<div className="cdx-an">{a.an}</div>:null}
           {a.a.length?(
