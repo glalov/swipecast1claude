@@ -4500,6 +4500,42 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-mlhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:15px 18px;margin:18px 0 12px;}
 .tad-mlhead b{font-size:15px;font-weight:800;color:var(--t1);}
 .tad-mlhead span{font-size:12.5px;color:var(--t2);}
+.mll-open{position:relative;}
+.mll-open i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#C2412D;color:#fff;border-radius:999px;padding:2px 6px;line-height:1.3;}
+.mll-ov{position:fixed;inset:0;background:rgba(20,20,35,.45);z-index:300;}
+.mll-panel{position:fixed;top:0;right:0;bottom:0;width:min(980px,100vw);background:var(--bg);box-shadow:-10px 0 40px rgba(0,0,0,.2);z-index:301;overflow:auto;overscroll-behavior:contain;color:var(--t1);}
+.mll-ph{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--bdr);position:sticky;top:0;background:var(--bg);z-index:2;}
+.mll-ph h2{margin:0;font-size:22px;}
+.mll-x{margin-left:auto;border:0;background:none;font-size:28px;cursor:pointer;color:var(--t2);line-height:1;padding:0 4px;}
+.mll-pb{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;padding:20px 24px 40px;}
+.mll-pb>div{min-width:0;}
+@media(max-width:820px){.mll-pb{grid-template-columns:minmax(0,1fr);padding:16px 16px 40px;}}
+.mll-grp{margin-bottom:18px;}
+.mll-grp h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);margin:0 0 8px;font-family:inherit;font-weight:700;}
+.mll-grp h3 span{text-transform:none;letter-spacing:0;font-weight:400;}
+.mll-std{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;}
+.mll-std b{font-size:14px;}.mll-std span{color:var(--t3);}
+.mll-opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer;}
+.mll-opt input{margin-top:3px;flex:none;width:auto;}
+.mll-multi{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;margin:6px 0;}
+.mll-multi select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:6px;border:1px solid var(--bdr);background:var(--s1);color:var(--t1);}
+.mll-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--s1);border:1px solid var(--bdr);border-radius:8px;padding:8px;width:180px;}
+.mll-mini div{height:12px;border-radius:2px;background:#EEE7D8;cursor:pointer;}
+.mll-mini div.used{background:repeating-linear-gradient(45deg,#D9D2C3 0 2px,#EEE7D8 2px 4px);}
+.mll-mini div.start{background:var(--acc);}
+.mll-mini div.fill{background:#9CC9C4;}
+.mll-hint{font-size:12px;color:var(--t3);line-height:1.45;margin-top:6px;}
+.mll-in{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--bdr);border-radius:7px;margin-top:6px;background:var(--s1);color:var(--t1);}
+.mll-notes{font-size:12.5px;line-height:1.5;background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;color:#6B4A10;}
+.mll-notes div+div{margin-top:4px;}
+.mll-cap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--t2);margin-bottom:8px;}
+.mll-cap label{display:flex;gap:6px;align-items:center;cursor:pointer;}
+.mll-box{position:relative;overflow:hidden;width:100%;}
+.mll-prev{position:absolute;top:0;left:0;width:816px;transform-origin:top left;}
+.mll-prev .sheet{box-shadow:0 2px 10px rgba(0,0,0,.12);margin-bottom:12px;}
+.mll-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.mll-how{font-size:12.5px;line-height:1.55;background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;margin-top:14px;}
+.mll-how ol{margin:6px 0 0;padding-left:18px;}
 .tad-mlitem{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:14px 17px;margin-bottom:9px;display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:start;}
 .tad-mlitem.done{opacity:.62;border-color:var(--grn);background:rgba(27,135,62,.03);}
 .tad-mlcb{width:20px;height:20px;border:2px solid var(--bdr);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:2px;}
@@ -26183,15 +26219,177 @@ function useNameSet(k){
   return [s,toggle];
 }
 
+// ── Address labels for the mailing list (owner approved the demo 2026-12-20) ──
+// Prints on the standard Avery 5160 / 8160 sheet: US Letter, 30 labels 2.625 x 1 in,
+// 3 columns x 10 rows, top margin 0.5 in, side margins 0.1875 in, 0.125 in between
+// columns, no gap between rows. Positions are absolute inches; @page margin 0 so the
+// browser adds no header/footer. Verified against the template from a Chrome PDF.
+const AVERY5160={top:0.5,left:0.1875,w:2.625,h:1,gapX:0.125,pitchY:1,cols:3,rows:10};
+const LBL_CSS='.sheet{position:relative;width:8.5in;height:11in;overflow:hidden;background:#fff}'
+  +'.lbl{position:absolute;width:2.625in;height:1in;padding:0.08in 0.16in;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font-family:Helvetica,Arial,sans-serif;color:#000;box-sizing:border-box}'
+  +'.lbl .l{white-space:nowrap;line-height:1.18}.lbl .l1{font-weight:700}.lbl.ret .l1{font-weight:600}'
+  +'.sheet.guides .lbl{outline:0.5pt dashed #9aa}.lbl.skip{background:repeating-linear-gradient(45deg,#f3f3f3 0 4px,#fff 4px 8px)}';
+const lblName=n=>String(n).replace(/\s*\((Los Angeles|New York|NY|LA)\)\s*$/i,"");
+// "3940 Laurel Canyon Blvd, Ste 1158, Studio City, CA 91604" -> street line + "Studio City, CA 91604"
+function lblSplitAddr(s){
+  const m=String(s).match(/^(.*?),\s*([^,]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)\s*$/);
+  return m?[m[1],m[2]]:[String(s)];
+}
+// Shrink a long line a little (to 8pt), then let it wrap, and never let text leave the label.
+function lblFit(root){
+  root.querySelectorAll(".lbl").forEach(l=>{
+    const ls=[...l.querySelectorAll(".l")];if(!ls.length)return;
+    const cs=l.ownerDocument.defaultView.getComputedStyle(l);
+    const maxW=l.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const maxH=l.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    let pt=9.5;
+    const apply=()=>ls.forEach(x=>{x.style.fontSize=pt+"pt";});
+    const wide=()=>ls.some(x=>x.scrollWidth>maxW+0.5);
+    const tall=()=>ls.reduce((h,x)=>h+x.getBoundingClientRect().height,0)>maxH+0.5;
+    apply();
+    while(pt>8&&wide()){pt-=0.25;apply();}
+    if(wide())ls.forEach(x=>{if(x.scrollWidth>maxW+0.5)x.style.whiteSpace="normal";});
+    while(pt>6.5&&tall()){pt-=0.25;apply();}
+  });
+}
+function lblSheetsHTML(cells,guides,forPrint){
+  const A=AVERY5160,per=A.cols*A.rows;
+  const esc=(v)=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sheets=Math.max(1,Math.ceil(cells.length/per));
+  let h="";
+  for(let s=0;s<sheets;s++){
+    h+='<div class="sheet'+(guides?' guides':'')+'">';
+    for(let k=0;k<per;k++){
+      const c=cells[s*per+k];
+      const col=k%A.cols,row=Math.floor(k/A.cols);
+      const pos='left:'+(A.left+col*(A.w+A.gapX))+'in;top:'+(A.top+row*A.pitchY)+'in';
+      if(!c){if(guides)h+='<div class="lbl" style="'+pos+'"></div>';continue;}
+      if(c.skip){h+='<div class="lbl'+(forPrint?'':' skip')+'" style="'+pos+'"></div>';continue;}
+      h+='<div class="lbl'+(c.ret?' ret':'')+'" style="'+pos+'">'+c.lines.map((t,j)=>'<div class="l l'+(j+1)+'">'+esc(t)+'</div>').join("")+'</div>';
+    }
+    h+='</div>';
+  }
+  return {html:h,sheets};
+}
+const LBL_RET_KEY="cs-label-return";
+function AddressLabelsPanel({items,onClose}){
+  const [which,setWhich]=useState("unsent");
+  const [startAt,setStartAt]=useState(0);
+  const [picks,setPicks]=useState({});
+  const [guides,setGuides]=useState(true);
+  const [ret,setRet]=useState(()=>{try{return JSON.parse(localStorage.getItem(LBL_RET_KEY)||"null")||{on:false,l1:"",l2:"",l3:""};}catch(_){return {on:false,l1:"",l2:"",l3:""};}});
+  useEffect(()=>{try{localStorage.setItem(LBL_RET_KEY,JSON.stringify(ret));}catch(_){}},[ret]);
+  useEffect(()=>{const k=(e)=>{if(e.key==="Escape")onClose();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[onClose]);
+  const pool=items.filter(it=>which==="all"||!it.sent);
+  const multi=pool.filter(it=>(it.offices||[]).length>1);
+  const noAddr=[],unconf=[],out=[];
+  pool.forEach(it=>{
+    const offs=it.offices||[];
+    if(!offs.length){noAddr.push(it.n);return;}
+    if(it.unconf)unconf.push(it.n);
+    const o=offs[Math.min(picks[it.kind+it.n]||0,offs.length-1)];
+    out.push([lblName(it.n)].concat(lblSplitAddr(o[1])));
+  });
+  const skippedSent=items.length-pool.length;
+  const cells=useMemo(()=>{
+    const c=[];
+    for(let i=0;i<startAt;i++)c.push({skip:true});
+    out.forEach(l=>c.push({lines:l}));
+    const r=[ret.l1,ret.l2,ret.l3].map(x=>(x||"").trim()).filter(Boolean);
+    if(ret.on&&r.length){const rem=(30-c.length%30)%30;for(let i=0;i<rem;i++)c.push({lines:r,ret:true});}
+    return c;
+  },[JSON.stringify(out),startAt,ret]);
+  const prevRef=useRef(null),boxRef=useRef(null);
+  const [scale,setScale]=useState(0.6);
+  const prev=lblSheetsHTML(cells,guides,false);
+  useLayoutEffect(()=>{
+    if(prevRef.current)lblFit(prevRef.current);
+    const fit=()=>{const w=boxRef.current?boxRef.current.clientWidth:500;setScale(Math.min(1,w/816));};
+    fit();window.addEventListener("resize",fit);return()=>window.removeEventListener("resize",fit);
+  },[prev.html]);
+  const print=(test)=>{
+    const r=lblSheetsHTML(cells,test,true);
+    const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Address labels - Avery 5160</title><style>'
+      +'@page{size:8.5in 11in;margin:0}html,body{margin:0;padding:0;background:#fff}*{box-sizing:border-box}'+LBL_CSS
+      +'.sheet{page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}'
+      +'</style></head><body>'+r.html+'</body></html>';
+    const f=document.createElement("iframe");
+    f.setAttribute("aria-hidden","true");
+    f.style.cssText="position:fixed;right:0;bottom:0;width:8.5in;height:11in;border:0;visibility:hidden;";
+    document.body.appendChild(f);
+    const cleanup=()=>{try{document.body.removeChild(f);}catch(_){}};
+    const d=f.contentWindow.document;d.open();d.write(doc);d.close();
+    setTimeout(()=>{try{lblFit(d);const w=f.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}},150);
+  };
+  const n=out.length,used=startAt;
+  return(<>
+    <div className="mll-ov" onClick={onClose}/>
+    <div className="mll-panel" role="dialog" aria-label="Print address labels">
+      <div className="mll-ph"><h2>Print address labels</h2><button className="mll-x" onClick={onClose} aria-label="Close">×</button></div>
+      <div className="mll-pb">
+        <div>
+          <div className="mll-grp"><h3>Label sheet</h3>
+            <div className="mll-std"><b>Avery 5160</b> (or 8160 for inkjet)<br/>30 labels per sheet · 1" × 2⅝" · US Letter<br/><span>Store brands that say "compatible with Avery 5160" use the same layout.</span></div>
+          </div>
+          <div className="mll-grp"><h3>Which addresses</h3>
+            <label className="mll-opt"><input type="radio" checked={which==="unsent"} onChange={()=>setWhich("unsent")}/> Only offices I haven't marked as sent</label>
+            <label className="mll-opt"><input type="radio" checked={which==="all"} onChange={()=>setWhich("all")}/> Everyone on my list</label>
+          </div>
+          {multi.length?<div className="mll-grp"><h3>Which office</h3>
+            {multi.map(it=><div key={it.kind+it.n} className="mll-multi"><b>{lblName(it.n)}</b>
+              <select value={picks[it.kind+it.n]||0} onChange={e=>setPicks(p=>({...p,[it.kind+it.n]:+e.target.value}))}>
+                {it.offices.map((o,k)=><option key={k} value={k}>{o[0]} office</option>)}
+              </select></div>)}
+          </div>:null}
+          <div className="mll-grp"><h3>Start on label</h3>
+            <div className="mll-mini">{Array.from({length:30},(_,i)=><div key={i} title={"Label "+(i+1)} className={i<used?"used":i===used?"start":i<used+n?"fill":""} onClick={()=>setStartAt(i)}/>)}</div>
+            <div className="mll-hint">Using a sheet you already peeled some labels from? Click the first empty label. The labels before it stay blank.</div>
+          </div>
+          <div className="mll-grp"><h3>My return address <span>(optional)</span></h3>
+            <label className="mll-opt"><input type="checkbox" checked={ret.on} onChange={e=>setRet(r=>({...r,on:e.target.checked}))}/> Fill the rest of the sheet with my return address</label>
+            <input className="mll-in" placeholder="Your name" value={ret.l1} onChange={e=>setRet(r=>({...r,l1:e.target.value}))}/>
+            <input className="mll-in" placeholder="Street and apartment" value={ret.l2} onChange={e=>setRet(r=>({...r,l2:e.target.value}))}/>
+            <input className="mll-in" placeholder="City, State ZIP" value={ret.l3} onChange={e=>setRet(r=>({...r,l3:e.target.value}))}/>
+          </div>
+          {(noAddr.length||unconf.length||skippedSent)?<div className="mll-grp"><h3>Heads up</h3><div className="mll-notes">
+            {noAddr.length?<div><b>Left out (no confirmed address):</b> {noAddr.join(", ")}. Check their website for where to send.</div>:null}
+            {unconf.length?<div><b>Address not yet confirmed:</b> {unconf.join(", ")}. Check their website before mailing.</div>:null}
+            {skippedSent&&which==="unsent"?<div>{skippedSent} already marked as sent {skippedSent===1?"is":"are"} not printed.</div>:null}
+          </div></div>:null}
+        </div>
+        <div>
+          <div className="mll-cap"><span>{n} label{n===1?"":"s"} · {prev.sheets} sheet{prev.sheets===1?"":"s"}</span><label><input type="checkbox" checked={guides} onChange={e=>setGuides(e.target.checked)}/> Show label outlines</label></div>
+          <div ref={boxRef} className="mll-box" style={{height:Math.round(1056*prev.sheets*scale+(prev.sheets-1)*12*scale)}}>
+            <style>{LBL_CSS.replace(/(^|\})\./g,"$1.mll-prev .")}</style>
+            <div ref={prevRef} className="mll-prev" style={{transform:"scale("+scale+")"}} dangerouslySetInnerHTML={{__html:prev.html}}/>
+          </div>
+          <div className="mll-actions">
+            <button className="btn-p" disabled={!n} onClick={()=>print(false)}>Print labels</button>
+            <button className="btn-s" onClick={()=>print(true)}>Test print on plain paper</button>
+          </div>
+          <div className="mll-how"><b>For labels that line up</b>
+            <ol>
+              <li>In the print window, set <b>Scale</b> to <b>100%</b> (or "Actual size"). Never "Fit to page".</li>
+              <li>Turn <b>Headers and footers</b> off.</li>
+              <li>Do the <b>test print</b> on plain paper first, hold it against a label sheet up to a window, then load the label sheet.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </>);
+}
+
 function SharedMailList({emptyHint}){
   const [agPick,toggleAgPick]=useNameSet(TAD_PICK_KEY);
   const [agSent,toggleAgSent]=useNameSet(TAD_SENT_KEY);
   const [cdPick,toggleCdPick]=useNameSet(CDX_PICK_KEY);
   const [cdSent,toggleCdSent]=useNameSet(CDX_SENT_KEY);
   const [copied,setCopied]=useState(false);
+  const [labelsOpen,setLabelsOpen]=useState(false);
   // Agencies keep their own shape: a.a is [[label,address]], a.v marks verified.
-  const ag=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],pc:a.pc,sent:agSent.has(a.n)}));
-  const cd=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),unconf:a.av!=="v",sent:cdSent.has(a.n)}));
+  const ag=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc,sent:agSent.has(a.n)}));
+  const cd=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",sent:cdSent.has(a.n)}));
   const all=ag.concat(cd);
   const toggleSent=(it)=>it.kind==="ag"?toggleAgSent(it.n):toggleCdSent(it.n);
   const remove=(it)=>it.kind==="ag"?toggleAgPick(it.n):toggleCdPick(it.n);
@@ -26257,7 +26455,9 @@ function SharedMailList({emptyHint}){
       <span style={{flex:1}}/>
       <button className="tad-b" onClick={copyAll}>{copied?"Copied":"Copy all addresses"}</button>
       <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList}>Print my list</button>
+      <button className="btn-p mll-open" style={{padding:"11px 18px",fontSize:12.5}} onClick={()=>setLabelsOpen(true)}>Print address labels<i>New</i></button>
     </div>
+    {labelsOpen&&<BodyPortal><AddressLabelsPanel items={all} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
     {ag.length?<div className="tad-gh"><h3>Talent agencies &amp; management</h3><span className="ln"/><span className="ct">{ag.length}</span></div>:null}
     {ag.map(item)}
     {cd.length?<div className="tad-gh"><h3>Casting offices</h3><span className="ln"/><span className="ct">{cd.length}</span></div>:null}
