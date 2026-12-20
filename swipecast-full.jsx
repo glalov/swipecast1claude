@@ -8726,6 +8726,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agdx .agd-flow .agd-step p{max-width:380px;text-wrap:balance;}
 .agdx .agd-flow .agd-step .n{background:transparent;border-radius:0;width:30px;height:auto;display:block;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:30px;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#33826A;margin-top:-2px;}
 @media(min-width:961px){.agd-flow>div:first-child{position:relative;top:34px;}}
+/* Owner 2026-12-20 (demo bizcard-gap-demo.jpg): text slides 90px toward the hand on wide desktops; moving the hand instead cuts its sleeve off. */
+@media(min-width:1200px){.agd-flow>div:first-child{left:90px;}}
 @media(max-width:960px){.agd-flow .agd-steps{grid-auto-rows:auto;}.agdx .agd-flow .agd-step p{max-width:none;text-wrap:pretty;}}
 /* Same bigger + darker text on two more directory sections (owner 2026-12-19, before/after photos text-ba-1-agency.jpg + text-ba-2-casting.jpg): Agency "Kept alive" cards and Casting Directory card steps + card sizes. Scoped to .agd-big. */
 .agd-big .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
