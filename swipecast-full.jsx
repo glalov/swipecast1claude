@@ -8991,6 +8991,13 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-new{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#C9A24A;border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px;}
 .lh-site-ck li{align-items:flex-start;}
 .lh-site-ck li .ti{margin-top:2px;}
+/* Bigger "Skip the website builder" text (owner 2026-12-20, demo text-v2-home-*.jpg): every list title the same 16px, sub-lines 14px, note + the three blurbs below grow to match. */
+.lh-site .lh-site-lede{font-size:17px;line-height:1.6;color:var(--t1);}
+.lh-site-ck li{font-size:16px;}
+.lh-site-ck .lh-site-sm{font-size:14px;line-height:1.45;}
+.lh-site .lh-site-note{font-size:15px;line-height:1.55;color:var(--t1);}
+.lh-site-ben b{font-size:16.5px;}
+.lh-site-ben p{font-size:15.5px;line-height:1.55;color:var(--t1);}
 @media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-lk{transition:none!important;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
@@ -15967,6 +15974,13 @@ const PRC2_CSS=`
 .prc2 .prc-prem .prc-f{color:rgba(255,255,255,.86);}
 .prc2 .prc-prem .prc-f .prc-ck{color:#7FC4AE;}
 .prc2 .prc-prem .prc-f small{color:rgba(255,255,255,.5);}
+/* Bigger plan-card text (owner 2026-12-20, demo text-v2-pricing.jpg). Sub-lines stay one step under the feature name; the profile URL stays on one line at 13.5px; directory number boxes unchanged. */
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f{font-size:16px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f small{font-size:14px;line-height:1.45;}
+.prc2 .prc-eq .prc-prem .prc-f{font-size:15px;}
+.prc2 .prc-eq .prc-prem .prc-f small{font-size:13.5px;}
+.prc2 .prc-eq .prc-f small.prc-url{font-size:13.5px;white-space:nowrap;overflow-wrap:normal;}
+.prc2 .prc-eq>.prc-card .prc-fine{font-size:14px;line-height:1.5;color:var(--t1);}
 .prc2 .prc-prem .prc-btn{margin-top:28px;}
 /* Section heads */
 .prc2 .prc-sec{width:100%;max-width:1080px;margin:0 auto 80px;padding:0 20px;box-sizing:border-box;}
@@ -16235,7 +16249,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   if(session?.user&&!myProfile)return(<div className="page" style={{minHeight:"60vh",display:"flex",alignItems:"center",justifyContent:"center"}}><CastSlateLoader text="Loading…"/></div>);
 
   const ck=<span className="prc-ck"><Ico n="check" s={18}/></span>;
-  const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small>{b}</small>}</span></div>);};
+  const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small className={b.startsWith("castslate.com/")?"prc-url":undefined}>{b}</small>}</span></div>);};
   const cell=(v)=>v==="yes"?<span className="prc-yes"><Ico n="check" s={18}/></span>:v==="no"?<span className="prc-no" aria-label="No"/>:v;
   const row=(label,free,premium,cls)=>(<div className={"prc-tr"+(cls?" "+cls:"")} key={typeof label==="string"?label:undefined}>
     <span className="lb">{label}</span><span className="fv">{cell(free)}</span><span className="pv">{cell(premium)}</span>
