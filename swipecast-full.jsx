@@ -4552,6 +4552,32 @@ body.sheet-push .b2t-cube{display:none;}
 .mll2-kept div{background:var(--s2);border-radius:10px;padding:10px 14px;min-width:120px;}
 .mll2-kept b{display:block;font-size:20px;color:var(--t1);}.mll2-kept span{font-size:12px;color:var(--t3);}
 .tad-mlitem.mll2-item.popopen{opacity:1;z-index:30;}
+.tad-mlitem.mll2-item{grid-template-columns:minmax(0,1fr) auto;}
+.tad-mlitem.mll2-item.hasmail{border-color:#BFD9C6;}
+.mll2-item .mll2-pop{left:17px;}
+.mll2-log{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}
+.mll2-loglbl{font-size:12px;font-weight:800;color:#146B31;margin-right:2px;}
+.mll2-lognone{font-size:12px;color:var(--t3);}
+.mll2-dchip{display:inline-flex;align-items:center;background:#E8F3EB;color:#146B31;border:1px solid #CFE6D6;border-radius:999px;font-size:12px;font-weight:700;padding-left:7px;}
+.mll2-dchip.unk{background:#F6EEDD;color:#8A5410;border-color:#EADBBE;}
+.mll2-dchip button{border:0;background:none;font-family:inherit;font-size:12px;font-weight:700;color:inherit;cursor:pointer;padding:3px;}
+.mll2-dchip button.x{padding:3px 8px 3px 3px;opacity:.6;}.mll2-dchip button.x:hover{opacity:1;}
+.mll2-logbtn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #146B31;color:#146B31;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;cursor:pointer;white-space:nowrap;}
+.mll2-logbtn.more{border-width:1px;border-style:dashed;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;}
+.mll2-dpk{position:absolute;z-index:20;left:17px;margin-top:8px;width:280px;max-width:calc(100% - 34px);background:#fff;border:1px solid var(--bdr);border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.35);padding:12px 14px;}
+.mll2-dpk label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer;color:var(--t1);}
+.mll2-dpk label input{width:auto;margin:0;}
+.mll2-date{font-family:inherit;font-size:13px;border:1px solid var(--bdr);border-radius:7px;padding:5px 7px;margin:2px 0 0 24px;width:calc(100% - 24px);}
+.mll2-derr{color:#B23A3A;font-size:12px;margin:6px 0 0 24px;}
+.mll2-dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;}
+.mll2-dfoot .btn-p{padding:7px 16px;font-size:12.5px;}
+.mll2-ban{position:sticky;bottom:14px;z-index:25;margin-top:14px;background:#1A1A2E;color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 14px 34px -12px rgba(0,0,0,.45);}
+.mll2-ban .t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;}
+.mll2-ban .t b{font-size:14.5px;}.mll2-ban .t span{font-size:12.5px;color:#C9C9DA;}
+.mll2-ban select,.mll2-ban input{font-family:inherit;font-size:13px;border-radius:7px;border:0;padding:6px 8px;color:#1A1A2E;background:#fff;width:auto;}
+.mll2-ban .btn-p{background:#7FD3B5;color:#10202A;padding:8px 14px;font-size:12.5px;}
+.mll2-ban .skip{background:none;border:0;color:#C9C9DA;font-family:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;}
+@media(max-width:760px){.tad-mlitem.mll2-item{grid-template-columns:minmax(0,1fr);}.mll2-item .mll2-right{grid-column:1;}.mll2-dpk{left:12px;right:12px;width:auto;max-width:none;}}
 .mll2-dpop{position:fixed;z-index:320;width:270px;max-height:min(420px,80vh);overflow:auto;background:#fff;border:1px solid var(--bdr);border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.35);padding:12px 14px;color:var(--t1);}
 .mll2-dh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#146B31;}
 .mll2-dsub{font-size:12.5px;color:var(--t2);margin:6px 0 4px;line-height:1.45;}
@@ -26550,7 +26576,7 @@ function lblSheetsHTML(cells,guides,forPrint){
   return {html:h,sheets};
 }
 const LBL_RET_KEY="cs-label-return";
-function AddressLabelsPanel({groups,initialFor,where,onClose}){
+function AddressLabelsPanel({groups,initialFor,where,onClose,onPrinted}){
   const [forT,setForT]=useState(initialFor||"all");
   const gcd=groups.cd||[],gag=groups.ag||[];
   // Casting offices print first, then agencies, so the two never mix on a sheet.
@@ -26564,13 +26590,13 @@ function AddressLabelsPanel({groups,initialFor,where,onClose}){
   useEffect(()=>{const k=(e)=>{if(e.key==="Escape")onClose();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[onClose]);
   const pool=items.filter(it=>which==="all"||!it.sent);
   const multi=pool.filter(it=>(it.offices||[]).length>1);
-  const noAddr=[],unconf=[],out=[];
+  const noAddr=[],unconf=[],out=[],outKeys=[];
   pool.forEach(it=>{
     const offs=it.offices||[];
     if(!offs.length){noAddr.push(it.n);return;}
     if(it.unconf)unconf.push(it.n);
     const o=offs[Math.min(picks[it.kind+it.n]||0,offs.length-1)];
-    out.push([lblName(it.n)].concat(lblSplitAddr(o[1])));
+    out.push([lblName(it.n)].concat(lblSplitAddr(o[1])));outKeys.push(it.key);
   });
   const skippedSent=items.length-pool.length;
   const cells=useMemo(()=>{
@@ -26601,7 +26627,8 @@ function AddressLabelsPanel({groups,initialFor,where,onClose}){
     document.body.appendChild(f);
     const cleanup=()=>{try{document.body.removeChild(f);}catch(_){}};
     const d=f.contentWindow.document;d.open();d.write(doc);d.close();
-    setTimeout(()=>{try{lblFit(d);const w=f.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}},150);
+    setTimeout(()=>{try{lblFit(d);const w=f.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}
+      if(!test&&onPrinted)onPrinted(outKeys.slice());},150);
   };
   const n=out.length,used=startAt;
   return(<>
@@ -26618,7 +26645,7 @@ function AddressLabelsPanel({groups,initialFor,where,onClose}){
             <div className="mll-std"><b>Avery 5160</b> (or 8160 for inkjet)<br/>30 labels per sheet · 1" × 2⅝" · US Letter<br/><span>Store brands that say "compatible with Avery 5160" use the same layout.</span></div>
           </div>
           <div className="mll-grp"><h3>Which addresses</h3>
-            <label className="mll-opt"><input type="radio" checked={which==="unsent"} onChange={()=>setWhich("unsent")}/> Only offices I haven't marked as sent</label>
+            <label className="mll-opt"><input type="radio" checked={which==="unsent"} onChange={()=>setWhich("unsent")}/> Only offices I haven't mailed yet</label>
             <label className="mll-opt"><input type="radio" checked={which==="all"} onChange={()=>setWhich("all")}/> Everyone on my list</label>
           </div>
           {multi.length?<div className="mll-grp"><h3>Which office</h3>
@@ -26640,7 +26667,7 @@ function AddressLabelsPanel({groups,initialFor,where,onClose}){
           {(noAddr.length||unconf.length||skippedSent)?<div className="mll-grp"><h3>Heads up</h3><div className="mll-notes">
             {noAddr.length?<div><b>Left out (no confirmed address):</b> {noAddr.join(", ")}. Check their website for where to send.</div>:null}
             {unconf.length?<div><b>Address not yet confirmed:</b> {unconf.join(", ")}. Check their website before mailing.</div>:null}
-            {skippedSent&&which==="unsent"?<div>{skippedSent} already marked as sent {skippedSent===1?"is":"are"} not printed.</div>:null}
+            {skippedSent&&which==="unsent"?<div>{skippedSent} already mailed {skippedSent===1?"is":"are"} not printed.</div>:null}
           </div></div>:null}
         </div>
         <div>
@@ -26686,6 +26713,10 @@ function SharedMailList({emptyHint}){
   const [cur,setCur]=useState("all");
   const [type,setType]=useState("all");
   const [pop,setPop]=useState(null);
+  const [dp,setDp]=useState(null);   // date picker: {key,edit,w:"t"|"o",d,err}
+  const [ban,setBan]=useState(null); // after printing: {keys:[...]}
+  const [banW,setBanW]=useState("t");
+  const [banD,setBanD]=useState("");
   const [modal,setModal]=useState(null);
   const [newName,setNewName]=useState("");
   const [moved,setMoved]=useState(false);
@@ -26697,6 +26728,12 @@ function SharedMailList({emptyHint}){
   const cl=city?null:(lists.find(l=>l.id===cur)||null);
   useEffect(()=>{if(cur!=="all"&&!city&&!cl)setCur("all");},[cur,cl,city]);
   useEffect(()=>{mlSeedStarter();},[ms.uid,ms.status]);
+  useEffect(()=>{
+    if(dp==null)return;
+    const f=e=>{if(!(e.target.closest&&e.target.closest(".mll2-dpk,.mll2-logbtn,.mll2-dchip")))setDp(null);};
+    document.addEventListener("mousedown",f);document.addEventListener("touchstart",f);
+    return()=>{document.removeEventListener("mousedown",f);document.removeEventListener("touchstart",f);};
+  },[dp]);
   useEffect(()=>{
     if(pop==null)return;
     const f=e=>{if(!(e.target.closest&&e.target.closest(".mll2-pop,.mll2-addl")))setPop(null);};
@@ -26718,8 +26755,26 @@ function SharedMailList({emptyHint}){
   const fmtD=d=>d==="?"?"date not recorded":new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
   const histText=h=>(h.length===1?"Mailed once":"Mailed "+h.length+" times");
   const histDates=h=>h.filter(x=>x!=="?").sort().reverse().concat(h.filter(x=>x==="?")).map(fmtD).join(" · ");
-  const toggleToday=it=>{const h={...hist};const a=(h[it.key]||[]).slice();const i=a.indexOf(today);if(i>=0)a.splice(i,1);else a.push(today);if(a.length)h[it.key]=a;else delete h[it.key];mlSetHist(h);};
-  const again=it=>{const h={...hist};h[it.key]=(h[it.key]||[]).concat(today);mlSetHist(h);};
+  // Mailing log (owner approved the demo 2026-12-20): any past date, every date editable/removable.
+  const isoShift=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+  const shortD=d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const setDates=(key,arr)=>{const h={...hist};if(arr.length)h[key]=arr;else delete h[key];mlSetHist(h);};
+  const delDate=(key,d)=>{const a=(hist[key]||[]).slice();const i=a.indexOf(d);if(i>=0)a.splice(i,1);setDates(key,a);};
+  const saveDp=()=>{
+    const d=dp.w==="t"?today:(dp.d||"");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today){setDp({...dp,err:"Pick a date that isn't in the future."});return;}
+    const a=(hist[dp.key]||[]).slice();
+    if(dp.edit!=null){const i=a.indexOf(dp.edit);if(i>=0)a.splice(i,1);}
+    if(a.includes(d)){setDp({...dp,err:"That date is already logged."});return;}
+    a.push(d);setDates(dp.key,a.sort());setDp(null);
+  };
+  const logBatch=()=>{
+    const d=banW==="t"?today:banW==="y"?isoShift(1):banD;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today)return;
+    const h={...hist};ban.keys.forEach(k=>{const a=(h[k]||[]).slice();if(!a.includes(d))a.push(d);h[k]=a.sort();});
+    mlSetHist(h);setBan(null);
+  };
+  const askAfterPrint=keys=>{const ks=[...new Set(keys)];if(ks.length){setBanW("t");setBanD(isoShift(1));setBan({keys:ks});}};
   const remove=it=>{
     (it.kind==="ag"?toggleAgPick:toggleCdPick)(it.n);
     if(lists.some(l=>(l.items||[]).includes(it.key)))mlSetLists(lists.map(l=>({...l,items:(l.items||[]).filter(x=>x!==it.key)})));
@@ -26762,6 +26817,7 @@ function SharedMailList({emptyHint}){
     document.body.appendChild(frame);
     const cleanup=()=>{try{document.body.removeChild(frame);}catch(_){}};
     frame.onload=()=>{try{const w=frame.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}};
+    const notYet=all.filter(it=>!it.sent);askAfterPrint((notYet.length?notYet:all).map(it=>it.key));
     const d=frame.contentWindow.document;d.open();d.write(doc);d.close();
   };
   if(!everyone.length)return(
@@ -26770,12 +26826,20 @@ function SharedMailList({emptyHint}){
       <h4>Nothing on your list yet</h4>
       <p>{emptyHint} Agencies and casting offices collect here together, with their addresses, so you can write them all in one sitting and tick them off as they go out.</p>
     </div>);
+  const dpBox=()=>(<div className="mll2-dpk" role="dialog" aria-label="Mailing date">
+    <div className="mll2-poph">{dp.edit!=null?"Change this date":"When did you mail it?"}</div>
+    <label><input type="radio" checked={dp.w==="t"} onChange={()=>setDp({...dp,w:"t",err:""})}/> Today ({shortD(today)})</label>
+    <label><input type="radio" checked={dp.w==="o"} onChange={()=>setDp({...dp,w:"o",err:""})}/> Another date</label>
+    {dp.w==="o"?<input type="date" className="mll2-date" max={today} value={dp.d||""} onChange={e=>setDp({...dp,d:e.target.value,err:""})}/>:null}
+    {dp.err?<div className="mll2-derr">{dp.err}</div>:null}
+    <div className="mll2-dfoot"><button type="button" className="tad-b" onClick={()=>setDp(null)}>Cancel</button><button type="button" className="btn-p" onClick={saveDp}>Save</button></div>
+  </div>);
   const item=(it)=>{
     const inLists=lists.filter(l=>(l.items||[]).includes(it.key));
-    const doneToday=it.hist.includes(today);
+    const sortedH=it.hist.filter(x=>x!=="?").sort().reverse().concat(it.hist.filter(x=>x==="?"));
+    const openDp=edit=>setDp({key:it.key,edit,w:edit==null?"t":"o",d:edit&&edit!=="?"?edit:isoShift(edit==="?"?30:3),err:""});
     return(
-    <div className={"tad-mlitem mll2-item"+(it.sent?" done":"")+(pop===it.key?" popopen":"")} key={it.key}>
-      <div className={"tad-mlcb"+(doneToday?" on":"")} title={doneToday?"Mailed today (click to undo)":"Mark as mailed today"} onClick={()=>toggleToday(it)}>{doneToday&&<Ico n="check" s={13}/>}</div>
+    <div className={"tad-mlitem mll2-item"+(it.sent?" hasmail":"")+(pop===it.key||(dp&&dp.key===it.key)?" popopen":"")} key={it.key}>
       <div>
         <h4>{it.n}</h4>
         {it.addr.length
@@ -26783,7 +26847,14 @@ function SharedMailList({emptyHint}){
           : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>{it.noCity?"No "+ML_CITY[city]+" address on file yet — check their website before mailing.":"No confirmed address — check the directory before sending."}</div>}
         {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address not yet confirmed — check their website first.</div>:null}
         {it.pc?<div className="sentmark">Accepts postcards — your card can go on its own</div>:null}
-        {it.sent&&<div className="sentmark">{histText(it.hist)} <span className="mll2-dates">· {histDates(it.hist)}</span></div>}
+        <div className="mll2-log">
+          {it.sent?<>
+            <span className="mll2-loglbl">{histText(it.hist)}</span>
+            {sortedH.map(d=><span key={d} className={"mll2-dchip"+(d==="?"?" unk":"")}><button type="button" title={d==="?"?"Add the real date":"Change this date"} onClick={()=>openDp(d)}>{fmtD(d)}</button><button type="button" className="x" aria-label={"Remove "+fmtD(d)} onClick={()=>delDate(it.key,d)}>×</button></span>)}
+            <button type="button" className="mll2-logbtn more" onClick={()=>openDp(null)}>+ Log another mailing</button>
+          </>:<span className="mll2-lognone">Not mailed yet</span>}
+        </div>
+        {dp&&dp.key===it.key?dpBox():null}
         <div className="mll2-tags">
           {inLists.map(l=><span key={l.id} className="mll2-tag">{l.name}</span>)}
           <button type="button" className="mll2-addl" onClick={()=>{setNewName("");setPop(pop===it.key?null:it.key);}}>+ Add to list</button>
@@ -26796,7 +26867,7 @@ function SharedMailList({emptyHint}){
         </div>}
       </div>
       <div className="mll2-right">
-        {it.sent&&!doneToday?<button className="tad-b" onClick={()=>again(it)}>Mailed again today</button>:null}
+        {!it.sent?<button type="button" className="mll2-logbtn" onClick={()=>openDp(null)}><Ico n="check" s={13}/> Log a mailing</button>:null}
         {cl?<button className="tad-b" onClick={()=>offList(it)}>Take off this list</button>:<button className="tad-b" onClick={()=>remove(it)}>Remove</button>}
       </div>
     </div>);
@@ -26826,13 +26897,20 @@ function SharedMailList({emptyHint}){
       <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList} disabled={!all.length}>Print my list</button>
       <button className="btn-p mll-open" style={{padding:"11px 18px",fontSize:12.5}} onClick={()=>setLabelsOpen(true)} disabled={!all.length}>Print address labels<i>New</i></button>
     </div>
-    {labelsOpen&&<BodyPortal><AddressLabelsPanel groups={{cd,ag}} initialFor={type} where={city?ML_CITY[city]:(cl?cl.name:"")} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
+    {labelsOpen&&<BodyPortal><AddressLabelsPanel onPrinted={keys=>{setLabelsOpen(false);askAfterPrint(keys);}} groups={{cd,ag}} initialFor={type} where={city?ML_CITY[city]:(cl?cl.name:"")} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
     {modal&&<BodyPortal><MlNameModal title={modal.mode==="new"?"New list":"Rename list"} initial={modal.mode==="rename"&&cl?cl.name:""} ok={modal.mode==="new"?"Create list":"Save"} onClose={()=>setModal(null)} onOk={name=>{if(modal.mode==="new")newList(name);else renameList(name);setModal(null);}}/></BodyPortal>}
     {!all.length?<div className="tad-mlempty" style={{padding:"34px 20px"}}><p>{city?<>Nothing {type==="all"?"":"of this kind "}in {ML_CITY[city]} on your list yet. Add offices from the directory and they show up here by themselves.</>:cl?<>Nothing on this list yet. Go to <b>Everyone</b> and use <b>+ Add to list</b> on any office.</>:<>Nothing of this kind on your list yet.</>}</p></div>:null}
     {ag.length?<div className="tad-gh"><h3>Talent agencies &amp; management</h3><span className="ln"/><span className="ct">{ag.length}</span></div>:null}
     {ag.map(item)}
     {cd.length?<div className="tad-gh"><h3>Casting offices</h3><span className="ln"/><span className="ct">{cd.length}</span></div>:null}
     {cd.map(item)}
+    {ban?<div className="mll2-ban" role="region" aria-label="Log this mailing">
+      <div className="t"><b>Did you mail {ban.keys.length===1?"this office":"these "+ban.keys.length+" offices"}?</b><span>Log {ban.keys.length===1?"it":"them all"} as mailed, so next time you'll know.</span></div>
+      <select value={banW} onChange={e=>setBanW(e.target.value)} aria-label="When"><option value="t">Today ({shortD(today)})</option><option value="y">Yesterday</option><option value="o">Another date…</option></select>
+      {banW==="o"?<input type="date" max={today} value={banD} onChange={e=>setBanD(e.target.value)} aria-label="Date"/>:null}
+      <button type="button" className="btn-p" onClick={logBatch}>{ban.keys.length===1?"Log mailing":"Log "+ban.keys.length+" mailings"}</button>
+      <button type="button" className="skip" onClick={()=>setBan(null)}>Not yet</button>
+    </div>:null}
     <div className="tad-fn"><b>One at a time.</b> A handful of offices you actually researched will beat forty sent blind.</div>
   </>);
 }
