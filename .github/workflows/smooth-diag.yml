@@ -48,6 +48,8 @@ jobs:
           ENGINE: ${{ matrix.engine }}
           PROFILE: ${{ matrix.profile }}
           LABEL: ${{ matrix.label }}
+          WAITMS: "12000"
+          REPS: "3"
         run: |
           C=$(curl -s https://www.castslate.com/sitemap.xml | grep -o 'https://www.castslate.com/casting/[^<]*' | head -1 | sed 's#https://www.castslate.com##')
           export CASTING="$C"

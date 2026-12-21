@@ -14,11 +14,12 @@ Q = r"""() => { const o = {};
   return o; }"""
 async def main():
     base = sys.argv[1]; engine = os.environ.get("ENGINE"); prof = os.environ.get("PROFILE"); label = os.environ.get("LABEL")
-    kbps, rtt, cpu = PROFILES[prof]
     async with async_playwright() as p:
+      for prof in prof.split("+"):
+        kbps, rtt, cpu = PROFILES[prof]
         for path in os.environ.get("MPAGES", "/,/login").split(","):
             for rep in range(int(os.environ.get("REPS", "4"))):
-                port = 24000 + rep + (100 if path != "/" else 0)
+                port = 24000 + rep + (100 if path != "/" else 0) + 10 * list(PROFILES).index(prof)
                 px = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "throttle_proxy.py"), str(port), str(kbps), str(rtt)]); await asyncio.sleep(0.8)
                 b0 = base
                 try:
@@ -35,7 +36,7 @@ async def main():
                     for pat in BLOCK: await ctx.route(pat, lambda r: r.abort())
                     page = await ctx.new_page()
                     await page.goto(b0 + path, wait_until="commit", timeout=120000)
-                    await page.wait_for_timeout(20000)
+                    await page.wait_for_timeout(int(os.environ.get("WAITMS","20000")))
                     o = await page.evaluate(Q)
                     await b.close()
                 except Exception as ex:
