@@ -294,7 +294,7 @@ const PERKS = [
 ];
 const DIR_STATS: [string, string][] = [
   ["650+", "Agencies &amp; managers"],
-  ["161", "Casting offices"],
+  ["222", "Casting offices"],
   ["351", "Acting &amp; film schools"],
 ];
 

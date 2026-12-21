@@ -299,7 +299,7 @@ const PERKS = [
   "Actor Business Card + QR code",
   "Manager Mode monthly check-ins",
   "Agency &amp; Manager Directory — 650+ in LA &amp; NY",
-  "Casting Companies Directory — 161 active offices, 74 accept headshots",
+  "Casting Companies Directory — 222 active offices, 93 accept headshots",
   "Acting &amp; Film School Directory — 351 schools &amp; film programs",
 ];
 
