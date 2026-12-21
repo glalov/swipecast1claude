@@ -63134,8 +63134,10 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="seo-agent"&&isSuperAdmin&&<AdminSeoAgent/>}
       {section==="growth-agent"&&isSuperAdmin&&<AdminGrowthAgent/>}
       {section==="blog"&&isSuperAdmin&&<AdminBlog/>}
-      <div style={{marginTop:40}}><Footer onNavigate={onNavigate}/></div>
     </div>
+    {/* Footer spans both grid columns: it centres itself on its parent (left:50% / 100vw), so inside
+        the right-hand column it sat 124px off to the right (owner 2026-12-21). */}
+    <div style={{gridColumn:"1 / -1",marginTop:12}}><Footer onNavigate={onNavigate}/></div>
   </div>);
 }
 // ─── Admin → CastSlate Submit ──────────────────────────────────────────────
