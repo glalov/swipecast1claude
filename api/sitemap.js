@@ -51,6 +51,8 @@ const STATIC_PAGES = [
   { loc: "/resources", changefreq: "weekly", priority: "0.7" },
   { loc: "/trust-safety", changefreq: "monthly", priority: "0.7" },
   { loc: "/pay-talent", changefreq: "monthly", priority: "0.7" },
+  { loc: "/studios", changefreq: "monthly", priority: "0.7", lastmod: "2026-12-21" },
+  { loc: "/fair-casting", changefreq: "monthly", priority: "0.5", lastmod: "2026-12-21" },
   { loc: "/about", changefreq: "monthly", priority: "0.6" },
   { loc: "/blog", changefreq: "weekly", priority: "0.6" },
   { loc: "/careers", changefreq: "monthly", priority: "0.5" },

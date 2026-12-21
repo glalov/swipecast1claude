@@ -1384,6 +1384,7 @@ ROUTES = [
     ("accessibility.html",    "/accessibility",   "Accessibility | CastSlate", "How CastSlate works to be usable by everyone: the WCAG 2.2 AA standard we aim to meet, what works today, where we are still improving, and how to get help."),
     ("casting-policy.html",   "/casting-policy",  "Casting Policy | CastSlate", "The few kinds of castings CastSlate never accepts because they put real people in danger, and what happens when a casting breaks these rules."),
     ("fair-casting.html",     "/fair-casting",    "Fair Casting & Inclusion | CastSlate", "CastSlate has zero tolerance for discrimination and harassment. How role requirements work, how your personal details stay private, and how to report a problem."),
+    ("studios.html",          "/studios",         "Casting for Studios & Production Companies | CastSlate", "Post your breakdown for free, review actor submissions role by role, collect self-tapes in one place and let every actor know where they stand."),
     ("news.html",             "/news",            "Film, TV & Theater News for Actors | CastSlate", "Industry news for actors from the trades: film, TV, theater and casting headlines, updated daily and archived by month."),
     ("events.html",           "/events",          "Industry Events for Actors in New York and Los Angeles | CastSlate", "Film festivals, screenings, panels and mixers in New York and Los Angeles, curated every month to help actors and filmmakers meet in person."),
     ("manager-mode.html",     "/manager-mode",    "Manager Mode — Career Check-ins for Actors | CastSlate", "CastSlate Manager Mode is a premium weekly career check-in that helps actors improve their profiles, understand casting lanes, and receive one focused task each week to become more castable."),
@@ -1503,9 +1504,38 @@ def _res_seo():
     return "".join(out)
 _RES_MORE = _res_seo()
 
+# /studios + /fair-casting crawler copy (2026-12-21): the page's own visible headings,
+# paragraphs and list items, read from the JSX so Google gets what visitors read.
+# Decorative mock-ups (aria-hidden) and anything with a JSX expression are skipped.
+def _page_text_seo(fn):
+    import re as _re, html as _h
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    a = src.find("function " + fn + "(")
+    b = src.find("\nfunction ", a + 10)
+    if a < 0 or b < a:
+        print(f"  ! {fn} not found in the JSX - built without page text")
+        return ""
+    block = src[a:b]
+    block = _re.sub(r'<div className="stx-(?:mock|pcard)[^>]*aria-hidden="true">.*?(?=\n    </div></header>|\n      <div className="stx-fu">)', "", block, flags=_re.S)
+    block = _re.sub(r'<C c="[^"]*" h="([^"]*)">(.*?)</C>', r"<h3>\1</h3><p>\2</p>", block, flags=_re.S)
+    block = _re.sub(r'<div className="fci-tag[^"]*">(.*?)</div>', r"<h3>\1</h3>", block)  # "Welcome" / "Never allowed" must stay with their lists
+    out = []
+    for m in _re.finditer(r"<(h1|h2|h3|p|li)(?:\s[^>]*)?>(.*?)</\1>", block, _re.S):
+        tag, inner = m.group(1), m.group(2)
+        inner = _re.sub(r"<a [^>]*onClick=\{[^}]*\}[^>]*>", "", inner)
+        inner = _re.sub(r"<i>\d+</i>", "", inner).replace("</b><span>", ": ").replace("<br/>", " ")
+        t = " ".join(_h.unescape(_re.sub(r"<[^>]+>", "", inner)).split())
+        if not t or "{" in t or "=>" in t: continue
+        tag = "h2" if tag == "h1" else tag  # the block already opens with the page's h1
+        out.append(f"<{tag}>{_h.escape(t, quote=False)}</{tag}>")
+    if not out:
+        print(f"  ! no text parsed from {fn}")
+    return "".join(out)
+_STUDIOS_MORE, _FAIR_MORE = _page_text_seo("StudiosPage"), _page_text_seo("FairCastingPage")
+
 for filename, path, title, desc in ROUTES:
     canonical = SITE + ("/" if path == "/" else path)
-    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else ("", "")
+    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
     open(filename, "w", encoding="utf-8").write(
         render_page(title, desc, canonical, route_preload_tags(path), *extra))
 
