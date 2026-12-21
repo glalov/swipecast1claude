@@ -10949,6 +10949,63 @@ function pastDueState(p){
   if(p.stripe_subscription_id)return {kind:"paused",ends:null};
   return null;
 }
+// Unpaid-month rule (owner, 2026-12-21; FAQ + Terms 10.3). Monthly plan: if a
+// member cancels while this month's payment is unpaid, that month is still owed
+// and they keep Premium until it ends (enforce_past_due_downgrades leaves them
+// alone, and puts an already paused member back). Stripe stops collecting when
+// the subscription ends. 6-month and yearly: cancelling drops the unpaid
+// renewal and ends Premium (card-update edge fn, hourly).
+function owedState(p){
+  const st=pastDueState(p);
+  if(!st)return null;
+  const end=p.current_period_end?new Date(p.current_period_end):null;
+  const live=end&&!isNaN(end)&&end>new Date();
+  return {...st,
+    monthly:(p.plan_type||"monthly")==="monthly",
+    cancelled:!!p.cancel_at_period_end,
+    until:live?end.toLocaleDateString(undefined,{month:"long",day:"numeric"}):null,
+    amount:p.plan_price!=null?`$${Number(p.plan_price).toFixed(2)}`:null};
+}
+const DUE_BOX={margin:"12px 0",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55};
+function PaymentDueNotice({profile,onError}){
+  const o=owedState(profile);
+  if(!o)return null;
+  const until=o.until||"this month ends";
+  let head,body;
+  if(o.monthly&&o.cancelled){
+    head="You’ve cancelled. One payment is still due.";
+    body=`We may still charge ${o.amount||"your card"} for ${o.until?`the month ending ${o.until}`:"this month"}. You have Premium until ${until}, and after that we won’t charge your card again.`;
+  }else if(o.monthly){
+    head="This month’s payment is still due";
+    body=`Your ${o.amount?o.amount+" ":""}payment ${o.until?`for the month ending ${o.until} `:""}hasn’t gone through. If you cancel now, future months stop, but this one is still owed. You’ll have Premium until ${until}.`;
+  }else if(o.cancelled){
+    head="You’ve cancelled";
+    body="Your unpaid renewal is being dropped, so you don’t owe it. Your account moves to the free plan within about an hour.";
+  }else{
+    head="Your renewal payment hasn’t gone through";
+    body="Update your card to keep Premium. If you cancel instead, we drop the unpaid renewal, you don’t owe it, and your account moves to the free plan.";
+  }
+  return(<div style={DUE_BOX}>
+    <strong style={{fontSize:14}}>{head}</strong>
+    <div style={{marginTop:3}}>{body}</div>
+    {!o.monthly&&o.cancelled?null:<div style={{marginTop:10}}><UpdateCardButton onError={onError}/></div>}
+  </div>);
+}
+// Shown in Account Settings during the last 30 days before a 6-month or yearly
+// plan renews. In-app only: the owner chose no email (2026-12-21).
+function RenewalNotice({profile}){
+  if(!profile||profile.membership_status!=="active"||profile.subscription_status!=="active"||!profile.stripe_subscription_id||profile.cancel_at_period_end)return null;
+  const name={yearly:"yearly",six_month:"6-month"}[profile.plan_type];
+  const end=profile.current_period_end?new Date(profile.current_period_end):null;
+  if(!name||!end||isNaN(end))return null;
+  const left=end-Date.now();
+  if(left<=0||left>30*86400000)return null;
+  const amt=profile.plan_price!=null?`$${Number(profile.plan_price).toFixed(2).replace(/\.00$/,"")}`:null;
+  return(<div style={{margin:"12px 0",padding:"12px 14px",borderRadius:10,background:"#fff",border:"1px solid #D9CFBB",fontSize:13,color:"var(--t2)",lineHeight:1.55}}>
+    <strong style={{fontSize:14,color:"var(--t1)"}}>Your {name} plan renews on {end.toLocaleDateString(undefined,{month:"long",day:"numeric"})}</strong>
+    <div style={{marginTop:3}}>{amt?`We’ll charge ${amt} to your card.`:"We’ll charge your card for the next term."} To change your card or your plan, open Manage subscription before then.</div>
+  </div>);
+}
 // Sends the member to pay their open invoice (Stripe's hosted page, where they
 // can enter a new card), or to the billing portal when there is no open
 // invoice. Never starts a new checkout: that would open a second subscription
@@ -10985,15 +11042,19 @@ function UpdateCardButton({label="Update card",className="btn-p btn-sm",style,on
 function PastDueBanner({myProfile,session,page}){
   const AUTH_PAGES=["login","register-talent","register-cd","reset-password","auth-gate"];
   if(!session?.user||AUTH_PAGES.includes(page))return null;
-  const st=pastDueState(myProfile);
+  const st=owedState(myProfile);
   if(!st)return null;
+  // Cancelled: a dropped 6-month/yearly renewal needs no card; a monthly one is still owed.
+  if(st.cancelled&&!st.monthly)return null;
   const day=st.ends?st.ends.toLocaleDateString(undefined,{month:"long",day:"numeric"}):null;
-  const full=st.kind==="paused"
+  const full=st.cancelled
+    ?`You’ve cancelled, but this month’s payment is still due.${st.until?` You have Premium until ${st.until}.`:""}`
+    :st.kind==="paused"
     ?"Your Premium is paused because your last payment didn’t go through. Update your card to restore it."
     :(day&&st.ends>new Date()
       ?`Your last payment didn’t go through. Update your card by ${day} to keep Premium.`
       :"Your last payment didn’t go through. Update your card to keep Premium.");
-  const short=st.kind==="paused"?"Premium paused: payment failed.":"Payment failed. Update your card.";
+  const short=st.cancelled?"This month’s payment is still due.":st.kind==="paused"?"Premium paused: payment failed.":"Payment failed. Update your card.";
   return(<div className="pastdue-banner" role="status">
     <span className="pd-full">{full}</span>
     <span className="pd-short">{short}</span>
@@ -14140,10 +14201,10 @@ const FAQ_CATEGORIES=[
     {q:"How much does the talent membership cost?",a:"Actor accounts are free. You can create a profile, upload one headshot and make your first casting submission at no cost. Premium is $129 a year ($10.75/month), and it stays $129 every year: we do not discount your first year and raise it later. You can also choose $79 for 6 months or $17.99/month. Every plan includes unlimited submissions, unlimited media uploads (photos, videos, Cast Me As clips), Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the agency, casting office and school directories."},
     {q:"What are CastSlate's monthly industry events?",a:"CastSlate lists in-person film events in New York and Los Angeles, such as festivals, screenings with filmmaker Q&As, panels and mixers. They are collected from venues and event sites and checked every day. New events are added every month, 12 months a year. The events are run by their own organizers; we find them and tell you where and when. Premium members see the full list for both cities at castslate.com/events, and free members see one event in each city."},
     {q:"How much does it cost to post a casting?",a:"Casting posts are free. Create a free industry account and submit your casting breakdown. It goes live after admin review and approval."},
-    {q:"How do I cancel Premium?",a:"Go to Account Settings → Subscription Info and click Manage subscription. That opens your secure Stripe billing page, where you can cancel in a few clicks. There's no cancellation fee.\n\nYou keep full Premium access until the end of the period you've already paid for. After that your account moves to the free plan automatically, and you won't be charged again. If you'd rather we do it for you, write to the team from the Contact page."},
+    {q:"How do I cancel Premium?",a:"Go to Account Settings → Subscription Info and click Manage subscription. That opens your secure Stripe billing page, where you can cancel in a few clicks. There's no cancellation fee.\n\nYou keep full Premium access until your current period ends. After that your account moves to the free plan automatically, and your plan won't renew.\n\nIf you pay monthly and this month's payment hasn't gone through yet, that month is still owed, and we may charge your card for it until the month ends. After that, we won't charge you again.\n\nIf you'd rather we do it for you, write to the team from the Contact page."},
     {q:"Does Premium renew automatically?",a:"Yes. Every plan renews automatically for the same length of time, at the same price you paid, until you cancel. Your renewal date is always shown in Account Settings → Subscription Info.\n\nThe price never goes up at renewal: the yearly plan stays $129 every year."},
     {q:"What happens to my profile if Premium ends?",a:"Your profile stays live with your main headshot, and you can keep using CastSlate on the free plan. Gallery photos and videos are Premium features, so they're hidden while you're on the free plan.\n\nNothing is deleted. If you rejoin Premium, everything comes back exactly as it was."},
-    {q:"Are payments refundable?",a:"Membership payments are non-refundable, except where the law requires a refund. If you cancel, you keep full Premium access until the end of the period you've already paid for, and you won't be charged again.\n\nIf you were charged twice, or a technical problem on our side caused a charge, contact the team and we'll put it right."},
+    {q:"Are payments refundable?",a:"Membership payments are non-refundable, except where the law requires a refund. If you cancel, you keep full Premium access until your current period ends, and your plan won't renew. A monthly payment that's already due is still owed until that month ends.\n\nIf you were charged twice, or a technical problem on our side caused a charge, contact the team and we'll put it right."},
     {q:"What payment methods do you accept?",a:"All major credit and debit cards. Payments are processed securely by our payment provider — CastSlate never stores your card details."},
     {q:"Can I get a receipt?",a:"Yes. Go to Account Settings → Payment & Billing to open Stripe's secure billing page, where you can download past invoices."}
   ]},
@@ -15411,6 +15472,9 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const accessUntilLabel=accessUntil&&!isNaN(accessUntil)
     ? accessUntil.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})
     : null;
+  const cancelOwed=owedState(myProfile);
+  const owedMonth=!!cancelOwed?.monthly;
+  const droppedRenewal=!!cancelOwed&&!cancelOwed.monthly;
   const [sending,setSending]=useState(false);
   const [error,setError]=useState("");
   const send=async()=>{
@@ -15487,11 +15551,11 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
           <h3>Cancellation request received</h3>
           <p>We'll confirm by email within one business day. Here's exactly what happens:</p>
           <ul>
-            {accessUntilLabel
-              ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong> — the period you've already paid for.</li>
+            {droppedRenewal?null:accessUntilLabel
+              ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong>{owedMonth?".":" — the period you've already paid for."}</li>
               :<li>You keep full Premium access until the end of your current billing period.</li>}
-            <li>You will not be charged again.</li>
-            <li>{accessUntilLabel?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
+            <li>{owedMonth?"This month’s unpaid payment is still owed, and we may charge your card for it until the month ends. After that, we won’t charge you again.":droppedRenewal?"Your unpaid renewal is dropped, so you don’t owe it.":"You will not be charged again."}</li>
+            <li>{accessUntilLabel&&!droppedRenewal?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
             <li>Nothing is deleted — your profile, media and application history stay.</li>
           </ul>
         </div>:<div className="ct-done">
@@ -15515,11 +15579,11 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
           {isCancel&&<div className="ct-cancel">
             <b>What happens when you cancel</b>
             <ul>
-              {accessUntilLabel
-                ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong> — the period you've already paid for.</li>
+              {droppedRenewal?null:accessUntilLabel
+                ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong>{owedMonth?".":" — the period you've already paid for."}</li>
                 :<li>You keep full Premium access until the end of your current billing period.</li>}
-              <li>You will not be charged again.</li>
-              <li>{accessUntilLabel?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
+              <li>{owedMonth?"This month’s unpaid payment is still owed, and we may charge your card for it until the month ends. After that, we won’t charge you again.":droppedRenewal?"Your unpaid renewal is dropped, so you don’t owe it.":"You will not be charged again."}</li>
+              <li>{accessUntilLabel&&!droppedRenewal?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
               <li>Nothing is deleted — your profile, media and application history stay.</li>
             </ul>
           </div>}
@@ -40392,6 +40456,8 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
     // until the period ends, so this flag is what turns "Renews" into "Access
     // until" everywhere below.
     const isCancelling=isPremiumMember&&hasStripe&&!!profile?.cancel_at_period_end;
+    const owed=owedState(profile);
+    const dropped=!!(owed&&owed.cancelled&&!owed.monthly);
     const endDateObj=renewDate?new Date(renewDate):null;
     const endLabel=endDateObj&&!isNaN(endDateObj)
       ? endDateObj.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})
@@ -40416,7 +40482,7 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             }}>
               {["talent","actor"].includes(role)?isPremiumMember?"PREMIUM":"FREE":isAdminRole?"ADMIN":"CREATOR"}
             </span>
-            {isCancelling&&<span style={{background:"rgba(200,137,31,0.13)",color:"#C8891F",padding:"6px 14px",borderRadius:20,fontSize:11,fontWeight:700}}>{endLabel?`ENDS ${endLabel.toUpperCase()}`:"ENDS AT PERIOD END"}</span>}
+            {isCancelling&&<span style={{background:"rgba(200,137,31,0.13)",color:"#C8891F",padding:"6px 14px",borderRadius:20,fontSize:11,fontWeight:700}}>{dropped?"ENDING":endLabel?`ENDS ${endLabel.toUpperCase()}`:"ENDS AT PERIOD END"}</span>}
             {isOverride&&<span style={{background:"rgba(99,60,180,0.1)",color:"var(--acc)",padding:"6px 14px",borderRadius:20,fontSize:11,fontWeight:700}}>TEST/ADMIN OVERRIDE</span>}
           </div>
         </div>
@@ -40429,9 +40495,9 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
                   up for, so showing today's pricing here would be a lie. If we
                   have no stored amount, show nothing rather than a wrong number. */}
               {hasStripe&&profile?.plan_price!=null&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Billing:</span> <strong>${Number(profile.plan_price).toFixed(2)}{(profile?.plan_type||"monthly")==="monthly"?"/month":(profile.plan_type==="yearly"?"/year":" every 6 months")}</strong></div>}
-              <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> <strong style={{color:renewExpired?"var(--red)":isCancelling?"var(--amber,#C8891F)":"var(--grn)"}}>{renewExpired?"Expired":isCancelling?"Cancelling":"Active"}</strong></div>
-              {endLabel&&hasStripe&&<div style={{fontSize:13,color:renewExpired?"var(--red)":"var(--t2)"}}>
-                <span style={{color:"var(--t3)"}}>{isCancelling?"Access until:":"Renewal:"}</span> <strong>{endLabel}</strong>
+              <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> <strong style={{color:renewExpired?"var(--red)":isCancelling?"var(--amber,#C8891F)":owed?"var(--red)":"var(--grn)"}}>{renewExpired?"Expired":isCancelling?"Cancelling":owed?"Payment past due":"Active"}</strong></div>
+              {endLabel&&hasStripe&&!(owed&&!owed.monthly)&&<div style={{fontSize:13,color:renewExpired?"var(--red)":"var(--t2)"}}>
+                <span style={{color:"var(--t3)"}}>{isCancelling?"Access until:":owed?"Period ends:":"Renewal:"}</span> <strong>{endLabel}</strong>
               </div>}
             </div>
             {isOverride&&<p style={{fontSize:12,color:"var(--t3)",marginTop:10,marginBottom:0}}>Premium access granted via admin/test override. No real Stripe subscription is attached to this account.</p>}
@@ -40458,7 +40524,8 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
         ):hasStripe?(
           isCancelling?(
             <div style={{color:"var(--t2)",fontSize:13}}>
-              Your membership is cancelled and will not renew.{endLabel?<> You keep full Premium access until <strong style={{color:"var(--t1)"}}>{endLabel}</strong>, then your account returns to the free plan automatically.</>:<> You keep full Premium access until the end of your current billing period, then your account returns to the free plan automatically.</>} Nothing is deleted — your profile, media and application history stay.
+              <PaymentDueNotice profile={profile} onError={m=>showMsg(m,true)}/>
+              Your membership is cancelled and will not renew.{dropped?null:endLabel?<> You keep full Premium access until <strong style={{color:"var(--t1)"}}>{endLabel}</strong>, then your account returns to the free plan automatically.</>:<> You keep full Premium access until the end of your current billing period, then your account returns to the free plan automatically.</>} Nothing is deleted — your profile, media and application history stay.
               <div style={{marginTop:12,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
                 <ManageBillingBtn label="Manage subscription"/>
                 <span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600,fontSize:13}} onClick={()=>onNavigate("contact",{subject:"Billing or payment question"})}>Ask us for help →</span>
@@ -40467,12 +40534,14 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             </div>
           ):(
             <div style={{color:"var(--t2)",fontSize:13}}>
-              Your subscription is managed through Stripe.{endLabel?<> It renews automatically on <strong style={{color:"var(--t1)"}}>{endLabel}</strong>.</>:null}
+              <PaymentDueNotice profile={profile} onError={m=>showMsg(m,true)}/>
+              <RenewalNotice profile={profile}/>
+              Your subscription is managed through Stripe.{endLabel&&!owed?<> It renews automatically on <strong style={{color:"var(--t1)"}}>{endLabel}</strong>.</>:null}
               <div style={{marginTop:12,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
                 <ManageBillingBtn label="Manage subscription"/>
                 <span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600,fontSize:13}} onClick={()=>onNavigate("contact",{subject:CANCEL_SUBJECT})}>Prefer we do it? Contact us →</span>
               </div>
-              <div style={{marginTop:8,fontSize:12,color:"var(--t3)"}}>Opens your secure Stripe billing page — update your card, download invoices, or cancel. Cancelling keeps your Premium access until the end of the period you already paid for.</div>
+              <div style={{marginTop:8,fontSize:12,color:"var(--t3)"}}>Opens your secure Stripe billing page — update your card, download invoices, or cancel.{owed?null:" Cancelling keeps your Premium access until the end of the period you already paid for."}</div>
             </div>
           )
         ):(
@@ -40506,16 +40575,18 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             <div style={{fontSize:28}}><Ico n="credit-card" s={22}/></div>
             <div>
               <div style={{fontWeight:700,fontSize:16}}>Stripe Billing Connected</div>
-              <div style={{color:"var(--t2)",fontSize:13,marginTop:2}}>Your subscription is active and managed through Stripe.</div>
+              <div style={{color:"var(--t2)",fontSize:13,marginTop:2}}>{pastDueState(profile)||profile?.cancel_at_period_end?"Your subscription is managed through Stripe.":"Your subscription is active and managed through Stripe."}</div>
             </div>
           </div>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"6px 24px",marginBottom:16}}>
             <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Plan:</span> <strong>{planInfo.label}</strong></div>
             <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Billing:</span> <strong>${planInfo.monthly.toFixed(2)}/month</strong></div>
-            {renewDate&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Renews:</span> <strong>{new Date(renewDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</strong></div>}
-            <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> {pastDueState(profile)?.kind==="grace"?<strong style={{color:"var(--red)"}}>Payment past due</strong>:<strong style={{color:"var(--grn)"}}>Active</strong>}</div>
+            {renewDate&&!(owedState(profile)&&!owedState(profile).monthly)&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>{profile?.cancel_at_period_end?"Access until:":pastDueState(profile)?"Period ends:":"Renews:"}</span> <strong>{new Date(renewDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</strong></div>}
+            <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> {profile?.cancel_at_period_end?<strong style={{color:"var(--amber,#C8891F)"}}>Cancelling</strong>:pastDueState(profile)?.kind==="grace"?<strong style={{color:"var(--red)"}}>Payment past due</strong>:<strong style={{color:"var(--grn)"}}>Active</strong>}</div>
           </div>
-          {pastDueState(profile)?.kind==="grace"&&<div style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55}}>
+          {owedState(profile)?.cancelled&&<PaymentDueNotice profile={profile} onError={m=>showMsg(m,true)}/>}
+          <RenewalNotice profile={profile}/>
+          {pastDueState(profile)?.kind==="grace"&&!profile.cancel_at_period_end&&<div style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55}}>
             Your last payment didn’t go through. {pastDueState(profile).ends&&pastDueState(profile).ends>new Date()?<>Update your card by <strong>{pastDueState(profile).ends.toLocaleDateString(undefined,{month:"long",day:"numeric"})}</strong> to keep Premium.</>:"Update your card to keep Premium."}
             <div style={{marginTop:10}}><UpdateCardButton onError={m=>showMsg(m,true)}/></div>
           </div>}
