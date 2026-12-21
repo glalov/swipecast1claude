@@ -3112,7 +3112,6 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx-fields{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;font-weight:600;color:var(--t2);}
 .agdx-fields span{position:relative;padding-left:14px;}
 .agdx-fields span::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#33826A;}
-.agdx #agd-inside{padding-bottom:0;}
 .agdx .agd-step .n{background:#33826A;}
 .agdx .agd-card .ic{color:#33826A;}
 .agdx .agd-faq{gap:0;max-width:none;border-top:1px solid #D9D0BE;-webkit-font-smoothing:antialiased;}
