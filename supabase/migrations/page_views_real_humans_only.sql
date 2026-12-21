@@ -14,7 +14,8 @@ select
   or (p_ua ~ '(iPhone|iPad|iPod).* OS [0-9]+_' and p_ua ~ 'Version/[0-9]+'
       and ((regexp_match(p_ua, ' OS ([0-9]+)_'))[1])::int <= 17
       and (regexp_match(p_ua, ' OS ([0-9]+)_'))[1] <> (regexp_match(p_ua, 'Version/([0-9]+)'))[1])
-  or coalesce(p_as_org,'') ~* '(amazon|aws|google cloud|google llc|microsoft|azure|digitalocean|linode|akamai|ovh|hetzner|vultr|oracle|alibaba|tencent|choopa|leaseweb|contabo|m247|datacamp|cdn77|hostinger|scaleway|gthost|hosting|data ?center|server|cloud)'
+  -- Cloudflare and Akamai are NOT listed: iCloud Private Relay and WARP send real people through them.
+  or regexp_replace(coalesce(p_as_org,''), 'cloudflare', '', 'gi') ~* '(amazon|aws|google cloud|google llc|microsoft|azure|digitalocean|linode|ovh|hetzner|vultr|oracle|alibaba|tencent|choopa|leaseweb|contabo|m247|datacamp|cdn77|hostinger|scaleway|gthost|hosting|data ?center|server|cloud)'
   or (p_asn is null and p_city in ('San Antonio','San Jose') and p_ua ~ '(Version/26\.4 |Firefox/150\.0)')
 $function$;
 
@@ -30,7 +31,9 @@ where not is_test and (
      and (user_agent ~ 'Macintosh.*\(KHTML, like Gecko\)$'
        or (user_agent ~ 'Macintosh.*Version/26\.4 Safari' and asn is null))));
 
-alter table public.page_views alter column is_bot set expression as (public.pv_is_bot(user_agent, as_org, city, asn) or is_test);
+-- A signed-in member is never hidden because of their network (VPNs).
+alter table public.page_views alter column is_bot set expression as
+  (public.pv_is_bot(user_agent, case when is_logged_in then null else as_org end, city, asn) or is_test);
 
 -- Every visitor report now reads the one stored flag.
 do $$
