@@ -9,11 +9,11 @@ permissions:
 jobs:
   media:
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        site: [main, smooth-slow-lines]
+        site: [main, smooth-v2]
         mbps: ["0", "1.6"]
     steps:
       - uses: actions/checkout@v4
