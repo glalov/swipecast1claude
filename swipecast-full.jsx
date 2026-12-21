@@ -3248,7 +3248,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .cdxx-hand .box{position:relative;width:100%;height:calc(844px*var(--s));overflow:hidden;}
 .cdxx-hand .in{position:absolute;left:calc(-218px*var(--s));top:calc(-216px*var(--s));width:848px;height:1060px;transform:scale(var(--s));transform-origin:0 0;}
 .cdxx-hand .ph{position:absolute;left:0;top:0;width:848px;height:auto;max-width:none;display:block;}
-.cdxx-hand .scr{position:absolute;left:0;top:0;width:272px;height:600px;box-sizing:border-box;border-radius:32px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transform-origin:0 0;transform:matrix3d(0.962091,0,0,0,0.00188958,0.965352,0,6.60691e-06,0,0,1,0,286,234,0,1);}
+.cdxx-hand .scr{position:absolute;left:0;top:0;width:272px;height:600px;box-sizing:border-box;border-radius:32px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transform-origin:0 0;transform:matrix(.960189,0,0,.96,286,234.361);}
 .cdxx-hand .in:not(.ld) .scr{visibility:hidden;}
 .cdxx-hand .sb{position:absolute;top:0;left:0;right:0;height:38px;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:15px;font-weight:700;color:#1A1A2E;}
 .cdxx-hand .sb i{position:absolute;left:50%;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#000;}
@@ -17459,18 +17459,9 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
             <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
           </div>
         </div>
-        <div><div className="agd-hand"><div className="agd-hand-in"><img className="agd-hand-ph" src="/assets/agd-cards/agd-hand-suit.jpg?v=2" alt="" width="848" height="1114" decoding="async" ref={el=>{if(el&&el.complete)el.parentNode.classList.add("ld");}} onLoad={e=>e.currentTarget.parentNode.classList.add("ld")} onError={e=>e.currentTarget.parentNode.classList.add("ld")}/><div className="agd-scr"><div className="agd-sb" aria-hidden="true"><span>9:41</span><i>▂▄▆ ◔ ▮</i></div><div className="agd-isl" aria-hidden="true"/>
-          <div className="top" style={{overflow:"hidden",backgroundImage:'url("'+AGD_LQIP["/assets/agd-cards/agd-phone-julian.jpg"]+'")',backgroundSize:"cover",backgroundPosition:"center top"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" fetchpriority="high" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%",color:"transparent"}}/><div className="tg">▶ Slate video · 0:07</div></div>
-          <div className="info">
-            <h6>Ryan Mitchell</h6>
-            <div className="mt">Actor · Film &amp; Theatre · Beverly Hills</div>
-            <span className="agd-mediapill">◉ Photos + videos + social links</span>
-            <div className="lk">
-              <div><b>Reel</b><span>Video ↗</span></div>
-              <div><b>Credits</b><span>Resume ↗</span></div>
-              <div><b>Contact</b><span>Tap to email</span></div>
-            </div>
-          </div>
+        <div><div className="agd-hand"><div className="agd-hand-in"><img className="agd-hand-ph" src="/assets/agd-cards/agd-hand-suit.jpg?v=2" alt="" width="848" height="1114" decoding="async" ref={el=>{if(el&&el.complete)el.parentNode.classList.add("ld");}} onLoad={e=>e.currentTarget.parentNode.classList.add("ld")} onError={e=>e.currentTarget.parentNode.classList.add("ld")}/><div className="agd-scr" aria-hidden="true" style={{backgroundImage:'url("'+AGD_LQIP["/assets/agd-cards/agd-phone-julian.jpg"]+'")',backgroundSize:"100% 363px",backgroundRepeat:"no-repeat"}}>
+          {/* One picture, not live text (2026-12-21): Firefox breaks up letters inside a perspective matrix3d. Re-make agd-screen-ryan.jpg to change the words. */}
+          <img alt="" src="/assets/agd-cards/agd-screen-ryan.jpg" width="612" height="1408" fetchpriority="high" style={{display:"block",width:"100%",height:"100%",color:"transparent"}}/>
         </div></div></div></div>
       </div></section></div>
     </div>
