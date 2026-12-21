@@ -55,4 +55,8 @@ jobs:
           export CASTING="$C"
           T="${{ matrix.target }}"; [ -z "$T" ] && T="$TARGET"
           [ -n "${{ matrix.pages }}" ] && export PAGES="${{ matrix.pages }}" && export MPAGES="${{ matrix.pages }}"
+          curl -s https://www.castslate.com/ | grep -o 'app.js?v=[0-9-]*' | head -1
+          A=$(curl -s https://www.castslate.com/ | grep -o 'app.js?v=[0-9-]*' | head -1 | cut -d= -f2); curl -s "https://www.castslate.com/app.js?v=$A" | grep -o 'admin.js?v=[0-9-]*' | head -1 | sed 's/^/LIVE /'
+          B=$(curl -s "https://www.castslate.com/app.js?v=$A" | grep -o 'admin.js?v=[0-9-]*' | head -1); curl -s -o /dev/null -w "LIVE admin %{http_code} %{size_download}\n" "https://www.castslate.com/$B"
+          for f in assets/video/lite/login-fog-v3-lite.mp4 assets/video/lite/auth-mirror-v1-lite.mp4; do curl -s -o /dev/null -r 0-99 -w "LIVE $f %{http_code}\n" "https://www.castslate.com/$f"; done
           python -u diag/tools/smooth-diag/${{ matrix.script }} "$T"
