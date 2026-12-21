@@ -4459,6 +4459,7 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-res{font-size:12px;color:var(--t3);margin:2px 0 6px;font-weight:600;}
 .tad-green{background:rgba(27,135,62,.08);border:1px solid rgba(27,135,62,.28);border-radius:11px;padding:13px 16px;font-size:13px;color:#146B31;font-weight:700;line-height:1.55;margin:12px 0 2px;}
 .tad-gh{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px;}
+.cdx-tier{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:16px 0 8px;}.cdx-tier span{font-weight:600;margin-left:4px;}
 .tad-gh h3{margin:0;font-size:15px;font-weight:800;color:var(--t1);}
 .tad-gh .ln{flex:1;height:1px;background:var(--bdr);align-self:center;}
 .tad-gh .ct{font-size:11.5px;color:var(--t3);font-weight:700;}
@@ -26365,11 +26366,15 @@ const CDX_POL={
   no:["cdx-nosub","ban","No unsolicited submissions"]
 };
 const CDX_ACC=new Set(["mail","both","email","web"]);
-const cdxGroup=a=>CDX_ACC.has(a.p)?(a.w?"accw":"acc"):(a.p==="agents"?"agents":a.p==="no"?"no":"unk");
+const cdxGroup=a=>CDX_ACC.has(a.p)?"acc":(a.p==="agents"?"agents":a.p==="no"?"no":"unk");
+// Owner 2026-12-21: inside each section, the most mail-ready offices come first.
+// 1 confirmed address + website, 2 confirmed address, 3 address being confirmed
+// + website, 4 address being confirmed, 5 website only, 6 nothing yet.
+const cdxReady=a=>a.a&&a.a.length?(a.av==="v"?(a.w?1:2):(a.w?3:4)):(a.w?5:6);
+const cdxByReady=(x,y)=>cdxReady(x)-cdxReady(y)||x.n.localeCompare(y.n);
 // Order is the reading order: the open doors first, the closed ones last.
 const CDX_GROUPS=[
-  ["accw","Accept headshots — with a website","Start here. These offices say they accept headshots directly, and each has a working website where you can read the details before you send anything."],
-  ["acc","Accept headshots","These offices accept headshots directly too, but have no working website on file. Use the Google link to double-check before you post."],
+  ["acc","Accept headshots","Start here. These offices say they accept headshots directly. The ones at the top have a confirmed address; read each office's policy before you send anything."],
   ["unk","Policy not published","No published submission policy. Look them up first — many only take submissions through agents."],
   ["agents","Agents & managers only","These offices only take submissions from agents and managers. Don't mail them — reach them through representation."],
   ["no","No unsolicited submissions","Listed so you know who they are. Please don't send anything unless they post a breakdown you fit."]
@@ -26894,7 +26899,7 @@ function SharedMailList({emptyHint}){
   const mk=(it)=>{const key=it.kind+":"+it.n;const h=hist[key]||[];return {...it,key,hist:h,sent:h.length>0};};
   // Agencies keep their own shape: a.a is [[label,address]], a.v marks verified.
   const agAll=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>mk({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc,cities:a.c||[]}));
-  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",noWeb:!a.w,cities:a.c||[]}));
+  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).slice().sort(cdxByReady).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",noWeb:!a.w,cities:a.c||[]}));
   // City views fill in by themselves from the directory: an office counts if it works in that
   // city or has an address there; when it has an address there, only that address is shown/printed.
   const inCity=(it,c)=>(it.cities||[]).includes(c)||(it.offices||[]).some(o=>mlOfficeCity(o)===c);
@@ -27106,15 +27111,14 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   const linkOff=useMemo(()=>dirBlocked(dirSt,"cdx"),[dirSt]);
   const counts=useMemo(()=>{
     const c={all:CASTING_OFFICES.length,acc:0,agents:0,no:0,unk:0,conf:0,tips:CDX_TIPS.length};
-    CASTING_OFFICES.forEach(a=>{const g=cdxGroup(a);if(g==="accw"||g==="acc")c.acc++;else c[g]++;if(a.av==="v")c.conf++;});
+    CASTING_OFFICES.forEach(a=>{const g=cdxGroup(a);c[g]=(c[g]||0)+1;if(a.av==="v")c.conf++;});
     return c;
   },[]);
   const shown=useMemo(()=>{
     const needle=q.trim().toLowerCase();
     return CASTING_OFFICES.filter(a=>{
       const g=cdxGroup(a);
-      if(pol==="acc"&&g!=="accw"&&g!=="acc")return false;
-      if(pol!=="all"&&pol!=="acc"&&g!==pol)return false;
+      if(pol!=="all"&&g!==pol)return false;
       if(city==="US"?!cdxElsewhere(a):city!=="all"&&!a.c.includes(city))return false;
       if(confOnly&&a.av!=="v")return false;
       if(needle&&!(a.n+" "+a.pt+" "+a.a.map(x=>x[1]).join(" ")).toLowerCase().includes(needle))return false;
@@ -27271,13 +27275,17 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
                   Read the policy on each row before you send anything. Where an office takes mail, send your CastSlate card. The Mailing Postcard (6 × 4 in) or the Agent Promo Card (7 × 5 in) land best, with two lines on the back by hand and no envelope. Where it says email only, don't post.
                 </div>
                 {(()=>{let budget=settled?Infinity:SHEET_FIRST_ROWS;return CDX_GROUPS.map(([g,title,blurb])=>{
-                  const all=shown.filter(a=>cdxGroup(a)===g);
+                  const all=shown.filter(a=>cdxGroup(a)===g).sort(cdxByReady);
                   if(!all.length||budget<=0)return null;
                   const list=all.slice(0,budget);budget-=list.length;
+                  // Accept-headshots only: two small dividers, ready to mail vs check first
+                  const ready=g==="acc"?list.filter(a=>cdxReady(a)<=2):[],rest=g==="acc"?list.filter(a=>cdxReady(a)>2):list;
                   return(<div key={g}>
                     <div className="tad-gh"><h3>{title}</h3><span className="ln"/><span className="ct">{all.length}</span></div>
                     <p className="tad-gsub">{blurb}</p>
-                    <div className="tad-rows">{list.map(row)}</div>
+                    {g==="acc"&&ready.length?<><div className="cdx-tier">Ready to mail <span>{ready.length}</span></div><div className="tad-rows">{ready.map(row)}</div></>:null}
+                    {g==="acc"&&ready.length&&rest.length?<div className="cdx-tier">Check before you send <span>{rest.length}</span></div>:null}
+                    {rest.length?<div className="tad-rows">{rest.map(row)}</div>:null}
                   </div>);
                 });})()}
                 {!shown.length&&<div style={{padding:"40px 0",textAlign:"center",color:"var(--t3)",fontSize:14}}>No casting offices match those filters.</div>}
@@ -72218,7 +72226,7 @@ function App(){
               <button role="menuitem" className={page==="agency-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("agency-directory");}}>
                 <i className="ic"><Ico n="building-bank" s={17}/></i><b>{navT('nav.agencyDirectory')}</b><small>650+ talent agencies &amp; managers · LA + NY</small></button>
               <button role="menuitem" className={page==="casting-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("casting-directory");}}>
-                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} active casting offices · {CASTING_OFFICES.filter(o=>{const g=cdxGroup(o);return g==="acc"||g==="accw";}).length} accept headshots</small></button>
+                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} active casting offices · {CASTING_OFFICES.filter(o=>{const g=cdxGroup(o);return g==="acc";}).length} accept headshots</small></button>
               <button role="menuitem" className={page==="school-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("school-directory");}}>
                 <i className="ic"><Ico n="school" s={17}/></i><b>{navT('nav.schoolDirectory')}</b><small>351 schools &amp; film programs · LA + NY</small></button>
               {/* Bottom row (owner 2026-11-21, demo castslate-nav-option1-states-demo.html): same structure as Manager Mode; Premium members get "Open…" instead of the sales line. */}
