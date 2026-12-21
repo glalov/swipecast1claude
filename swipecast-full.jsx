@@ -64704,6 +64704,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
   const [audit,setAudit]=useState([]);
   const [pendingBookings,setPendingBookings]=useState(null);
   const [err,setErr]=useState("");
+  const extraLateRef=useRef(null); // traffic tiles arrive after the overview renders
   // Member drill-down: clicking the Premium / Paid tiles opens a list of those members.
   const [members,setMembers]=useState({premium:[],paid:[]});
   const [memberList,setMemberList]=useState(null); // {title, rows} when the list modal is open
@@ -64716,13 +64717,14 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       // the catalog was fixed: a .limit(5000) does not lift PostgREST's
       // 1000-row response cap, so these tiles quietly stopped counting the
       // newest rows the moment a table crossed 1000.
-      const [pu,cu,a,au,br,xs]=await Promise.all([
+      // Traffic tiles (admin_extra_stats) can take seconds when the DB is slow; load them AFTER the overview shows (owner 2026-12-21).
+      window.sb.rpc("admin_extra_stats").then(xs=>{const d=(xs&&!xs.error&&xs.data)?xs.data:null;extraLateRef.current=d;if(d)setStats(st=>st?{...st,extra:d}:st);}).catch(()=>{});
+      const [pu,cu,a,au,br]=await Promise.all([
         fetchAllRows(()=>window.sb.from("profiles").select("id,display_name,headshot_url,user_type,banned,suspended,verified,featured,verification_status,can_post_castings,membership_status,plan_type,subscription_status,created_at").order("created_at",{ascending:false})).then(rows=>scWithPrivate(rows)),
         fetchAllRows(()=>window.sb.from("castings").select("status,featured").order("created_at",{ascending:false})),
         window.sb.rpc("admin_application_stats"),
         window.sb.from("audit_logs").select("*").order("created_at",{ascending:false}).limit(10),
-        window.sb.from("class_booking_requests").select("id,status",{count:"exact"}).eq("status","pending_review").limit(5),
-        window.sb.rpc("admin_extra_stats")
+        window.sb.from("class_booking_requests").select("id,status",{count:"exact"}).eq("status","pending_review").limit(5)
       ]);
       if(a.error||au.error){setErr((a.error||au.error).message);return;}
       const ap=a.data||{};
@@ -64755,7 +64757,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
         // in — those are members inside the retry window, not lost revenue.
         plan_monthly:pu.filter(x=>isPayingSub(x)&&x.plan_type==="monthly").length,
         plan_yearly:pu.filter(x=>isPayingSub(x)&&x.plan_type==="yearly").length,
-        extra:(xs&&!xs.error&&xs.data)?xs.data:null
+        extra:extraLateRef.current
       });
       const byNewest=(arr)=>arr.slice().sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
       setMembers({
