@@ -8969,7 +8969,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-final p{font-size:15px;line-height:1.7;color:var(--t2);max-width:580px;margin:0 auto 22px;}
 .agd-guarantee{font-size:12px;color:var(--t3);margin-top:14px;}
 .agd-coasts{font-size:13.5px;line-height:1.7;color:var(--t2);max-width:520px;margin:20px 0 0;padding-left:13px;border-left:2px solid rgba(232,144,42,.45);}
-@media(max-width:960px){.agd-hero-grid,.agd-flow{grid-template-columns:1fr;}}
+/* minmax(0,1fr), not 1fr: WebKit (every iPhone browser) let the 100vw hand stretch the column past the screen and cut the text off (owner 2026-12-21). */
+@media(max-width:960px){.agd-hero-grid,.agd-flow{grid-template-columns:minmax(0,1fr);}}
 @media(max-width:560px){
   .agd-cities{flex-direction:column;align-items:stretch;padding:0;}
   .agd-city{font-size:17px;letter-spacing:.09em;padding:11px 0;border-bottom:1px solid rgba(26,26,46,.16);}
