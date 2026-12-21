@@ -13561,6 +13561,15 @@ function csAuthSrc(C){
   try{ const t=document.createElement('video'); if(t.canPlayType&&t.canPlayType('video/mp4; codecs="hvc1"')) src=C.base+size+'-hevc.mp4'; }catch(_){}
   return src;
 }
+// SLOW LINES ONLY (owner 2026-12-21: "Do 1 and 2" — fast lines keep today's full-quality files, slow ones get a
+// lighter copy instead of freezing). The sign-up/sign-in clips are 4-11.5 MB at 1.2-2.4 Mbit/s, more than a slow
+// 4G line can carry, so they froze or sat on their still. On a line measured below 2.5 Mbit/s (csSlowNet: app.js
+// download, or this device's last reading) the clip is the 720-wide copy in /assets/video/lite/ (~1.8 MB,
+// ~0.37 Mbit/s, made from the xl file with the same colour tags). Every faster line is unchanged.
+function csAuthPlaySrc(C){
+  try{ if(csSlowNet()) return C.base.replace('/assets/video/','/assets/video/lite/')+'lite.mp4'; }catch(_){}
+  return csAuthSrc(C);
+}
 function csFogVideo(clip){
   if(!CS_AUTH_CLIPS[clip]) clip='fog';
   if(csAuthVids[clip]) return csAuthVids[clip];
@@ -13571,7 +13580,7 @@ function csFogVideo(clip){
   v.setAttribute('preload','auto'); v.setAttribute('poster',csAuthPoster(C));
   // Made from the 4K original (owner 2026-11-11). Two sizes: phones (card ~full screen width at
   // 3x) need ~1100px wide -> xl 1088x1712; computers/iPads (card ~440pt at 2x) need ~880 -> hd.
-  v.setAttribute('src',csAuthSrc(C));
+  v.setAttribute('src',csAuthPlaySrc(C));
   // Sign-up and sign-in clips (owner 2026-12-17: "sits still a second or two, then starts"; later "both"): they
   // start as soon as they can play, not after the whole clip has buffered. Only a line measured below 2.5 Mbit/s
   // still waits.
@@ -35779,6 +35788,9 @@ const csNet=(function(){
   const MAX=2, active=new Map(), wait=[];
   let gateOpen=false, gateAt=0, seq=0, tk=0;
   const onScreen=function(el){ try{ const r=el.getBoundingClientRect(); return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
+  // On screen, or within about one screen below/half a screen above the visible area (where a visitor scrolling
+  // down arrives within a few seconds). Horizontal position is ignored so a moving reel row counts while it is in view.
+  const nearScreen=function(el){ try{ const r=el.getBoundingClientRect(), H=innerHeight; return r.width>0&&r.height>0&&r.bottom>-0.5*H&&r.top<2*H&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
   const full=function(v){ try{ const d=v.duration,b=v.buffered; return d>0&&isFinite(d)&&b&&b.length>0&&b.end(b.length-1)>=d-0.25; }catch(_){ return false; } };
   const photosIn=function(){
     try{
@@ -35811,11 +35823,14 @@ const csNet=(function(){
     for(let i=wait.length-1;i>=0;i--){ if(wait[i].v.isConnected===false) wait.splice(i,1); }
     if(!gateOpen&&wait.length){ if(!gateAt) gateAt=Date.now(); if(photosIn()||Date.now()-gateAt>3000) gateOpen=true; }
     while(gateOpen&&wait.length){
-      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
-      // A clip the visitor is looking at never waits behind downloads for clips that scrolled away:
-      // it may take one extra slot as long as fewer than MAX on-screen clips are loading.
-      let seen=0; active.forEach(function(a,v){ if(onScreen(v)) seen++; });
-      if(!(active.size<MAX||(onScreen(wait[0].v)&&seen<MAX&&active.size<MAX+1))) break;
+      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(nearScreen(b.v)-nearScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
+      // A clip the visitor is looking at (or is about to scroll to) never waits behind downloads for clips that
+      // scrolled away: it starts as long as fewer than MAX such clips are loading, however many others are.
+      // (2026-12-21, measured on a 9 Mbit/s desktop line: the "Seen full-screen" film waited 7 s on screen behind
+      // three off-screen downloads, because the old extra slot was capped at MAX+1, and only got its file after
+      // the visitor had scrolled past the whole section. Same files, same quality; only the order changed.)
+      let seen=0; active.forEach(function(a,v){ if(nearScreen(v)) seen++; });
+      if(!(active.size<MAX||(nearScreen(wait[0].v)&&seen<MAX))) break;
       begin(wait.shift());
     }
     if(wait.length||active.size) ensureTick();
@@ -69275,7 +69290,6 @@ function AdminClassInvitations({session}){
     )}
   </>);
 }
-// @@CS-ADMIN-CHUNK-END
 
 // ─── Admin edit-casting modal (fixes spelling, tweaks fields, edits roles)
 function EditCastingModal({casting,onClose,onSaved}){
@@ -69565,6 +69579,7 @@ function EditCastingModal({casting,onClose,onSaved}){
   </div></div>);
 }
 
+// @@CS-ADMIN-CHUNK-END
 // ═══════════════════════════════════════════
 // URL ↔ PAGE ROUTING HELPERS
 // ═══════════════════════════════════════════

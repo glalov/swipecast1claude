@@ -111,8 +111,10 @@ MAX_ATTEMPTS = 5
 # otherwise the build stops, because that name would not exist for visitors.
 ADMIN_START, ADMIN_END = "// @@CS-ADMIN-CHUNK-START", "// @@CS-ADMIN-CHUNK-END"
 admin_raw = None
-if not DEV_RUNTIME_BABEL and ADMIN_START in jsx_raw:
-    _a = jsx_raw.index(ADMIN_START); _b = jsx_raw.index(ADMIN_END) + len(ADMIN_END)
+_ma = re.search(r'^' + re.escape(ADMIN_START) + r'$', jsx_raw, flags=re.M)
+_mb = re.search(r'^' + re.escape(ADMIN_END) + r'$', jsx_raw, flags=re.M)
+if not DEV_RUNTIME_BABEL and _ma and _mb:
+    _a = _ma.start(); _b = _mb.end()
     admin_raw = jsx_raw[_a:_b]
     _main = jsx_raw[:_a] + jsx_raw[_b:]
     _names = re.findall(r'^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)', admin_raw, flags=re.M)
