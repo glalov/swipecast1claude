@@ -1088,14 +1088,37 @@ serve(async (req) => {
       outbox.push({ userId:p.id, email, subject:subjectFor(slot,batch.length,runHero), html:addUtm(buildEmail(first,batch.map((c:any)=>withLeadRole(c,fit)),p.id,slot,runHero,askUrl),slot) });
     }
 
+    // ── WAVES (owner 2026-12-21): sending ~550-700 emails in one minute flooded
+    //    the database with delivery/open webhook writes and took the whole site
+    //    down. The cron now calls this every 5 minutes with {wave, cap}; each wave
+    //    sends at most `cap` people who have NOT been claimed for this slot in the
+    //    last 20h. No cap given = old one-shot behaviour (admin "run now"). ──
+    const cap=Number.isFinite(Number(body.cap))&&Number(body.cap)>0?Math.floor(Number(body.cap)):0;
+    const wave=Number.isFinite(Number(body.wave))&&Number(body.wave)>0?Math.floor(Number(body.wave)):1;
+    let pending=outbox;
+    if(cap){
+      const done=new Set<string>();
+      const since=new Date(Date.now()-20*3600000).toISOString();
+      let from=0;
+      while(true){
+        const{data,error}=await sb.from("email_send_ledger").select("email").eq("kind",`premium_upsell_${slot}`).eq("ref","").gt("claimed_at",since).range(from,from+999);
+        if(error){ console.error("[premium-upsell] ledger read failed; sending nothing this wave",error); return res({error:"ledger read failed"},500); }
+        (data||[]).forEach((r:any)=>done.add(String(r.email).toLowerCase()));
+        if(!data||data.length<1000) break; from+=1000;
+      }
+      pending=outbox.filter((o)=>!done.has(String(o.email).trim().toLowerCase())).slice(0,cap);
+      if(wave>1){ for(let i=logs.length-1;i>=0;i--) if(logs[i].status==="skipped") logs.splice(i,1); }
+      if(!pending.length && !logs.length) return res({ok:true,slot,wave,sent:0,message:"Nothing left for this slot"});
+    }
+
     // ── Universal repeat-send guard: one copy per slot per address per ~day,
     //    enforced by the database even if premium_upsell_logs ever fails to write. ──
     const guardKind=`premium_upsell_${slot}`;
-    const claimed=await claimSends(sb,guardKind,outbox.map((o)=>o.email),"20 hours");
+    const claimed=await claimSends(sb,guardKind,pending.map((o)=>o.email),"20 hours");
     if(!claimed) return res({error:"send-guard claim failed; nothing sent"},500);
-    const blocked=outbox.filter((o)=>!claimed.has(String(o.email).toLowerCase()));
+    const blocked=pending.filter((o)=>!claimed.has(String(o.email).toLowerCase()));
     if(blocked.length){ console.error(`[premium-upsell] send-guard blocked ${blocked.length} repeat recipient(s)`); skipReasons["send_guard_repeat"]=blocked.length; skipped+=blocked.length; }
-    const guarded=outbox.filter((o)=>claimed.has(String(o.email).toLowerCase()));
+    const guarded=pending.filter((o)=>claimed.has(String(o.email).toLowerCase()));
 
     // ── Phase 2: send in batches of 100 via Resend, log each result. ──
     const BATCH=100;
@@ -1117,7 +1140,7 @@ serve(async (req) => {
       try{ await sb.from("premium_upsell_logs").insert(logs.slice(i,i+500)); }catch(e){ console.error("[premium-upsell] log insert failed",e); }
     }
 
-    const summary={ok:true,slot,sent,skipped,failed,total_users:profiles.length,skip_reasons:skipReasons};
+    const summary={ok:true,slot,wave,cap,sent,skipped,failed,total_users:profiles.length,skip_reasons:skipReasons};
     console.log("[premium-upsell] run complete",JSON.stringify(summary));
     return res(summary);
   }catch(e){
