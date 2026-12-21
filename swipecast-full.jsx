@@ -3233,11 +3233,11 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .cdxx .cdx-sw .dot .ti{font-size:13px !important;}
 @media (max-width:900px){.cdxx .cdx-colors-row{grid-template-columns:repeat(6,minmax(0,1fr));max-width:300px;}.cdxx .cdx-sw .dot{width:34px;height:34px;}}
 /* Card section: scan scene (card -> phone) beside the steps, then the three sizes drawn to true scale (--u = one inch) */
-.cdxx-top{display:grid;grid-template-columns:minmax(0,374px) minmax(0,1fr);gap:24px 32px;align-items:end;}
+.cdxx-top{display:grid;grid-template-columns:minmax(0,358px) minmax(0,1fr);gap:24px;align-items:end;}
 .cdxx-top>div:first-child{padding-bottom:34px;}
 .cdxx .agdx-band .cdxx-top .agd-steps{grid-template-columns:1fr;gap:0;margin-top:22px;}
 .cdxx .agdx-band .cdxx-top .agd-step{flex-direction:row;gap:16px;padding:18px 0;}
-.cdxx-scan{display:grid;grid-template-columns:minmax(0,1fr) 28px auto;gap:12px;align-items:center;margin-bottom:-14px;}
+.cdxx-scan{display:grid;grid-template-columns:minmax(0,1fr) 24px auto;gap:8px;align-items:center;margin-bottom:-14px;}
 .cdxx-scan>div:first-child{padding-bottom:70px;}.cdxx-scan .go{padding-bottom:106px;}
 .cdxx-scan .cdx-sample{margin:0;}
 .cdxx-scan .go{color:#2F7D66;font-size:30px;line-height:1;text-align:center;}
@@ -3267,6 +3267,23 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .cdxx-sizes .s1 .cdx-sample{width:90%;}
 .cdxx-icrow{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
 .cdxx-icrow .ic{margin:0 !important;}
+/* Click a sample card to see it large (desktop only; phones already show it full width). */
+.cdxx-top .agd-step p{text-wrap:pretty;}
+.cdz-open{display:none;}
+@media (min-width:761px){
+.cdxx-stage .cdx-sample,.cdxx-scan .cdx-sample{cursor:zoom-in;transition:transform .18s ease;}
+.cdxx-stage .cdx-sample:hover,.cdxx-scan .cdx-sample:hover{transform:translateY(-3px);}
+.cdz-open{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:inherit;font-size:13.5px;font-weight:600;color:#2F7D66;cursor:zoom-in;white-space:nowrap;}
+.cdz-open:hover{text-decoration:underline;text-underline-offset:3px;}
+.cdxx-icrow .cdz-open{margin-left:auto;}
+.cdxx-scan .cdz-open{display:flex;margin:4px auto 0;}
+}
+.cdz{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(14,12,11,.86);animation:cdzIn .16s ease-out;}
+@keyframes cdzIn{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.cdz{animation:none;}}
+.cdz-card{position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.cdz-cap{margin:0;color:#fff;font-size:15px;font-weight:600;text-align:center;}
+.cdz-x{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .cdxx-best{display:inline-block;padding:3px 9px;border-radius:100px;background:#E3EFE9;color:#1F5F4D;font-size:11.5px;font-weight:700;vertical-align:2px;white-space:nowrap;}
 @media (max-width:1180px){.cdxx-top{gap:24px;grid-template-columns:minmax(0,300px) minmax(0,1fr);}.cdxx-scan{grid-template-columns:minmax(0,1fr) 20px auto;gap:8px;}.cdxx-hand{--s:.45;}.cdxx-scan .go{font-size:22px;}}
 @media (max-width:900px){.cdxx-top{grid-template-columns:minmax(0,1fr);}.cdxx-top>div:first-child{padding-bottom:0;}.cdxx-hand{--s:.55;}}
@@ -27491,7 +27508,38 @@ const CDX_SAMPLES=[
   {formatKey:"agent",displayName:"Luca Varga",headline:"Actor · Film & TV",location:"Los Angeles, CA",tags:["Fluent Italian","Dance"],unionStatus:"Non-Union",img:"/assets/cdx-cards/cdx-card-3.jpg",slug:"luca-varga",posY:40}
 ];
 const CDX_SCAN={formatKey:"postcard",displayName:"Talia Lang",headline:"Actor · Film & TV",location:"New York, NY",tags:["Improv","Dance"],unionStatus:"SAG-AFTRA",img:"/assets/cdx-cards/cdx-scan-talia.jpg",slug:"talia-lang",posY:40};
-function CdxCardSample({s,bg='#ffffff'}){
+// The same sample card, drawn large over the page. Esc, the X or a click outside closes it.
+function CdxCardZoom({s,bg,onClose}){
+  const base=s.formatKey==="business"?390:520;
+  const f=ABC_CARD_FORMATS[s.formatKey];
+  const xRef=useRef(null);
+  const fit=()=>Math.min(760,window.innerWidth-48,(window.innerHeight-170)*f.width/f.height);
+  const [w,setW]=useState(fit);
+  useEffect(()=>{
+    const back=document.activeElement;
+    const key=e=>{if(e.key==="Escape")onClose();else if(e.key==="Tab"){e.preventDefault();if(xRef.current)xRef.current.focus();}};
+    const size=()=>setW(fit());
+    const old=document.body.style.overflow;document.body.style.overflow="hidden";
+    document.addEventListener("keydown",key);window.addEventListener("resize",size);
+    if(xRef.current)xRef.current.focus();
+    return()=>{document.body.style.overflow=old;document.removeEventListener("keydown",key);window.removeEventListener("resize",size);if(back&&back.focus)back.focus({preventScroll:true});};
+  },[]);
+  const k=w/base;
+  const label={business:"Business Card · 3.5 × 2 in",postcard:"Mailing Postcard · 6 × 4 in",agent:"Agent Promo Card · 7 × 5 in"}[s.formatKey];
+  return ReactDOM.createPortal(
+    <div className="cdz" role="dialog" aria-modal="true" aria-label={label+", example card for "+s.displayName} onClick={onClose}>
+      <button type="button" ref={xRef} className="cdz-x" aria-label="Close" onClick={onClose}><Ico n="x" s={22}/></button>
+      <div className="cdz-card" style={{width:w,height:base*f.height/f.width*k}} onClick={e=>e.stopPropagation()}>
+        <div style={{position:"absolute",top:0,left:0,width:base,transform:"scale("+k+")",transformOrigin:"top left",pointerEvents:"none"}}>
+          <ActorCardPreview cardBg={bg} formatKey={s.formatKey} side="front" displayName={s.displayName} headline={s.headline}
+            showLocation={true} location={s.location} tags={s.tags} showUnion={true} unionStatus={s.unionStatus}
+            headshotUrl={s.img} publicSlug={s.slug} qrDataUrl={agdQr(s.slug)} photoZoom={1} photoPosX={50} photoPosY={s.posY} photoFit="cover"/>
+        </div>
+      </div>
+      <p className="cdz-cap">{label}</p>
+    </div>,document.body);
+}
+function CdxCardSample({s,bg='#ffffff',onOpen}){
   const base=s.formatKey==="business"?390:520;
   const f=ABC_CARD_FORMATS[s.formatKey];
   const ref=useRef(null);
@@ -27513,7 +27561,7 @@ function CdxCardSample({s,bg='#ffffff'}){
   const k=w?Math.min(1,w/base):0;
   const qr=agdQr(s.slug);
   return(
-    <div ref={ref} className="cdx-sample" style={{height:k?Math.round(base*f.height/f.width*k)+2:undefined,aspectRatio:k?undefined:f.width+"/"+f.height}} aria-hidden="true">
+    <div ref={ref} className="cdx-sample" onClick={onOpen?()=>{if(window.innerWidth>760)onOpen(s);}:undefined} style={{height:k?Math.round(base*f.height/f.width*k)+2:undefined,aspectRatio:k?undefined:f.width+"/"+f.height}} aria-hidden="true">
       {k?<div style={{position:"absolute",top:0,left:0,width:base,transform:"scale("+k+")",transformOrigin:"top left",pointerEvents:"none"}}>
         <ActorCardPreview cardBg={bg} formatKey={s.formatKey} side="front" displayName={s.displayName} headline={s.headline}
           showLocation={true} location={s.location} tags={s.tags} showUnion={true} unionStatus={s.unionStatus}
@@ -27522,6 +27570,8 @@ function CdxCardSample({s,bg='#ffffff'}){
     </div>);
 }
 function CastingDirectoryPage({onNavigate,isPremium=false}){
+  const [zoomCard,setZoomCard]=useState(null);
+  const zoomBtn=c=><button type="button" className="cdz-open" aria-label={"Enlarge "+c.displayName+"'s example card"} onClick={()=>setZoomCard(c)}><Ico n="zoom-in" s={17}/>Enlarge</button>;
   // Card color swatches above the sample cards: anyone (signed in or out, free or
   // premium) can flip the three samples through the same tints the studio offers.
   const [sampleColor,setSampleColor]=useState('black-gold');
@@ -27607,6 +27657,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
 
     <div className="agdx-band">
       <div className="agd-wrap"><section className="agd-blk agd-big">
+        {zoomCard&&<CdxCardZoom s={zoomCard} bg={sampleBg} onClose={()=>setZoomCard(null)}/>}
         <div className="cdxx-top">
           <div>
         <div className="section-label">Directory + Actor Business Card</div>
@@ -27618,7 +27669,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         </div>
           </div>
           <div className="cdxx-scan">
-            <div><CdxCardSample bg={sampleBg} s={CDX_SCAN}/><p className="cap">They scan the code on your card</p></div>
+            <div><CdxCardSample bg={sampleBg} s={CDX_SCAN} onOpen={setZoomCard}/><p className="cap">They scan the code on your card</p>{zoomBtn(CDX_SCAN)}</div>
             <div className="go" aria-hidden="true"><Tri/></div>
             <div className="cdxx-hand"><p className="cap">Your live profile opens</p><div className="box" aria-hidden="true"><div className="in">
               <img className="ph" src="/assets/cdx-cards/cdx-hand-camel.jpg" alt="" width="848" height="1060" decoding="async" ref={el=>{if(el&&el.complete)el.parentNode.classList.add("ld");}} onLoad={e=>e.currentTarget.parentNode.classList.add("ld")} onError={e=>e.currentTarget.parentNode.classList.add("ld")}/>
@@ -27632,9 +27683,9 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         </div>
         <div className="cdxx-sizes">
         <div className="agd-trust">
-          <div className="agd-card cdx-sizecard s0"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]}/></div><div className="ic"><Ico n="id" s={18}/></div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
-          <div className="agd-card cdx-sizecard s1"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="mail" s={18}/></div><span className="cdxx-best">Best for mailing</span></div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for mailing. Big enough to pin on a casting board, with nothing to open.</p></div>
-          <div className="agd-card cdx-sizecard s2"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]}/></div><div className="ic"><Ico n="star" s={18}/></div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
+          <div className="agd-card cdx-sizecard s0"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]} onOpen={setZoomCard}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="id" s={18}/></div>{zoomBtn(CDX_SAMPLES[0])}</div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
+          <div className="agd-card cdx-sizecard s1"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]} onOpen={setZoomCard}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="mail" s={18}/></div><span className="cdxx-best">Best for mailing</span>{zoomBtn(CDX_SAMPLES[1])}</div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for mailing. Big enough to pin on a casting board, with nothing to open.</p></div>
+          <div className="agd-card cdx-sizecard s2"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]} onOpen={setZoomCard}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="star" s={18}/></div>{zoomBtn(CDX_SAMPLES[2])}</div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
         </div>
         </div>
         <div className="cdx-colors" role="radiogroup" aria-label="Card color">
