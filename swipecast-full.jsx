@@ -3233,6 +3233,46 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .cdxx .cdx-sw .dot{width:32px;height:32px;}
 .cdxx .cdx-sw .dot .ti{font-size:13px !important;}
 @media (max-width:900px){.cdxx .cdx-colors-row{grid-template-columns:repeat(6,minmax(0,1fr));max-width:300px;}.cdxx .cdx-sw .dot{width:34px;height:34px;}}
+/* Card section: scan scene (card -> phone) beside the steps, then the three sizes drawn to true scale (--u = one inch) */
+.cdxx-top{display:grid;grid-template-columns:minmax(0,374px) minmax(0,1fr);gap:24px 32px;align-items:end;}
+.cdxx-top>div:first-child{padding-bottom:34px;}
+.cdxx .agdx-band .cdxx-top .agd-steps{grid-template-columns:1fr;gap:0;margin-top:22px;}
+.cdxx .agdx-band .cdxx-top .agd-step{flex-direction:row;gap:16px;padding:18px 0;}
+.cdxx-scan{display:grid;grid-template-columns:minmax(0,1fr) 28px auto;gap:12px;align-items:center;margin-bottom:-14px;}
+.cdxx-scan>div:first-child{padding-bottom:70px;}.cdxx-scan .go{padding-bottom:106px;}
+.cdxx-scan .cdx-sample{margin:0;}
+.cdxx-scan .go{color:#2F7D66;font-size:30px;line-height:1;text-align:center;}
+.cdxx-scan .cap{font-size:13.5px;line-height:1.45;font-weight:600;color:var(--t2);margin:14px 0 0;text-align:center;text-wrap:balance;}
+/* A casting director's hand (camel blazer) with an Android phone: no left keys, centred punch-hole. Nothing sits over the actor's face. Photo wall is baked to --s2. --s = photo px to page px. Sleeve runs behind the size cards. */
+.cdxx-hand{--s:.58;width:calc(592px*var(--s));}
+.cdxx-hand .cap{margin:0 0 10px;width:calc(394px*var(--s));white-space:nowrap;}
+.cdxx-hand .box{position:relative;width:100%;height:calc(844px*var(--s));overflow:hidden;}
+.cdxx-hand .in{position:absolute;left:calc(-218px*var(--s));top:calc(-216px*var(--s));width:848px;height:1060px;transform:scale(var(--s));transform-origin:0 0;}
+.cdxx-hand .ph{position:absolute;left:0;top:0;width:848px;height:auto;max-width:none;display:block;}
+.cdxx-hand .scr{position:absolute;left:0;top:0;width:272px;height:600px;box-sizing:border-box;border-radius:32px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transform-origin:0 0;transform:matrix3d(0.962091,0,0,0,0.00188958,0.965352,0,6.60691e-06,0,0,1,0,286,234,0,1);}
+.cdxx-hand .in:not(.ld) .scr{visibility:hidden;}
+.cdxx-hand .sb{position:absolute;top:0;left:0;right:0;height:38px;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:15px;font-weight:700;color:#1A1A2E;}
+.cdxx-hand .sb i{position:absolute;left:50%;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#000;}
+.cdxx-hand .sb b{width:10px;height:17px;border-radius:3px;background:#1A1A2E;}
+.cdxx-hand .pic{flex:none;height:362px;overflow:hidden;}
+.cdxx-hand .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;}
+.cdxx-hand .inf{flex:1;padding:13px 20px 0;}
+.cdxx-hand .nm{font-size:27px;line-height:1.15;font-weight:800;color:#1A1A2E;letter-spacing:-.5px;}
+.cdxx-hand .mt{font-size:16px;font-weight:600;color:var(--t2);margin:2px 0 10px;}
+.cdxx-hand .r{display:flex;justify-content:space-between;border-top:1px solid #E4DCCB;padding:11px 0;font-size:16.5px;line-height:1.3;color:var(--t2);}
+.cdxx-hand .r b{color:#1A1A2E;}.cdxx-hand .r.v b{color:#2F7D66;}
+.cdxx-hand .gest{position:absolute;left:50%;bottom:7px;width:92px;height:4px;margin-left:-46px;border-radius:4px;background:#1A1A2E;}
+.cdxx-sizes{margin-top:0;position:relative;z-index:1;}
+.cdxx-sizes .agd-trust{margin-top:0;}
+.cdxx-sizes .s0 .cdx-sample{width:80%;}
+.cdxx-sizes .s1 .cdx-sample{width:90%;}
+.cdxx-icrow{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+.cdxx-icrow .ic{margin:0 !important;}
+.cdxx-best{display:inline-block;padding:3px 9px;border-radius:100px;background:#E3EFE9;color:#1F5F4D;font-size:11.5px;font-weight:700;vertical-align:2px;white-space:nowrap;}
+@media (max-width:1180px){.cdxx-top{gap:24px;grid-template-columns:minmax(0,300px) minmax(0,1fr);}.cdxx-scan{grid-template-columns:minmax(0,1fr) 20px auto;gap:8px;}.cdxx-hand{--s:.45;}.cdxx-scan .go{font-size:22px;}}
+@media (max-width:900px){.cdxx-top{grid-template-columns:minmax(0,1fr);}.cdxx-top>div:first-child{padding-bottom:0;}.cdxx-hand{--s:.55;}}
+@media (max-width:760px){.cdxx-sizes .cdxx-stage{aspect-ratio:auto;}}
+@media (max-width:640px){.cdxx-scan{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;}.cdxx-scan>div:first-child{width:100%;padding-bottom:0;}.cdxx-scan .go{transform:rotate(90deg);padding:0;}.cdxx-hand{--s:.52;}.cdxx-hand .cap{width:100%;}}
 .cdxx-link{color:#1A1A2E;font-weight:700;text-decoration:underline;text-decoration-color:#D9D0BE;text-underline-offset:4px;white-space:nowrap;}
 .cdxx-link:hover{text-decoration-color:#1A1A2E;}
 @media (max-width:560px){.cdxx-link{white-space:normal;}}
@@ -27379,6 +27419,7 @@ const CDX_SAMPLES=[
   {formatKey:"postcard",displayName:"Elena Marsh",headline:"Actor · Theatrical",location:"New York, NY",tags:["Meisner","Period Drama"],unionStatus:"SAG-AFTRA",img:"/assets/cdx-cards/cdx-postcard-elena.jpg",slug:"elena-marsh",posY:40},
   {formatKey:"agent",displayName:"Luca Varga",headline:"Actor · Film & TV",location:"Los Angeles, CA",tags:["Fluent Italian","Dance"],unionStatus:"Non-Union",img:"/assets/cdx-cards/cdx-card-3.jpg",slug:"luca-varga",posY:40}
 ];
+const CDX_SCAN={formatKey:"postcard",displayName:"Talia Lang",headline:"Actor · Film & TV",location:"New York, NY",tags:["Improv","Dance"],unionStatus:"SAG-AFTRA",img:"/assets/cdx-cards/cdx-scan-talia.jpg",slug:"talia-lang",posY:40};
 function CdxCardSample({s,bg='#ffffff'}){
   const base=s.formatKey==="business"?390:520;
   const f=ABC_CARD_FORMATS[s.formatKey];
@@ -27495,12 +27536,35 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
 
     <div className="agdx-band">
       <div className="agd-wrap"><section className="agd-blk agd-big">
+        <div className="cdxx-top">
+          <div>
         <div className="section-label">Directory + Actor Business Card</div>
         <h2 className="agd-h2">Put your face on a casting director's desk.</h2>
         <div className="agd-steps">
           <div className="agd-step"><div className="n">1</div><div><h5>Pick your offices</h5><p>Start with the ones that accept headshots and cast the kind of work you fit.</p></div></div>
-          <div className="agd-step"><div className="n">2</div><div><h5 className="cdx-prem-h">Design your card <span className="cdx-prem-pill">Premium</span></h5><p>In the Actor Card Studio, pick your photo, colors and layout, print it in one of three sizes, write two lines on the back and post it.</p></div></div>
-          <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
+          <div className="agd-step"><div className="n">2</div><div><h5 className="cdx-prem-h">Design your card <span className="cdx-prem-pill">Premium</span></h5><p>In the Actor Card Studio, pick your photo, colors and layout, print it in one of three sizes, write two lines on the back and mail it.</p></div></div>
+          <div className="agd-step"><div className="n">3</div><div><h5>Never reprint for an update</h5><p>New reel or new credit? Update your profile, and every card you've already mailed opens the new version.</p></div></div>
+        </div>
+          </div>
+          <div className="cdxx-scan">
+            <div><CdxCardSample bg={sampleBg} s={CDX_SCAN}/><p className="cap">They scan the code on your card</p></div>
+            <div className="go" aria-hidden="true"><Tri/></div>
+            <div className="cdxx-hand"><p className="cap">Your live profile opens</p><div className="box" aria-hidden="true"><div className="in">
+              <img className="ph" src="/assets/cdx-cards/cdx-hand-camel.jpg" alt="" width="848" height="1060" decoding="async" ref={el=>{if(el&&el.complete)el.parentNode.classList.add("ld");}} onLoad={e=>e.currentTarget.parentNode.classList.add("ld")} onError={e=>e.currentTarget.parentNode.classList.add("ld")}/>
+              <div className="scr"><div className="sb"><span>9:41</span><i/><b/></div>
+                <div className="pic"><img src="/assets/cdx-cards/cdx-scan-talia.jpg" alt=""/></div>
+                <div className="inf"><div className="nm">Talia Lang</div><div className="mt">Actor · New York, NY</div>
+                  <div className="r v"><b>▶ Slate video</b><span>0:07</span></div><div className="r"><b>Credits</b><span>Resume</span></div><div className="r"><b>Contact</b><span>Email</span></div></div>
+                <div className="gest"/></div>
+            </div></div></div>
+          </div>
+        </div>
+        <div className="cdxx-sizes">
+        <div className="agd-trust">
+          <div className="agd-card cdx-sizecard s0"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]}/></div><div className="ic"><Ico n="id" s={18}/></div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
+          <div className="agd-card cdx-sizecard s1"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="mail" s={18}/></div><span className="cdxx-best">Best for mailing</span></div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for mailing. Big enough to pin on a casting board, with nothing to open.</p></div>
+          <div className="agd-card cdx-sizecard s2"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]}/></div><div className="ic"><Ico n="star" s={18}/></div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
+        </div>
         </div>
         <div className="cdx-colors" role="radiogroup" aria-label="Card color">
           <span className="cdx-colors-l">Try a card color <span className="cdxx-cur">{(ABC_CARD_COLORS.find(c=>c.key===sampleColor)||ABC_CARD_COLORS[0]).name}</span></span>
@@ -27511,11 +27575,6 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
                 <span className="nm">{c.name}</span>
               </button>);})}
           </div>
-        </div>
-        <div className="agd-trust" style={{marginTop:16}}>
-          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]}/></div><div className="ic"><Ico n="id" s={18}/></div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
-          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]}/></div><div className="ic"><Ico n="mail" s={18}/></div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for the post. Big enough to pin on a casting board, with nothing to open.</p></div>
-          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]}/></div><div className="ic"><Ico n="star" s={18}/></div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
         </div>
         <div className="cdxx-cta">
           <button className="agd-btn line" onClick={()=>onNavigate("actor-business-card")}>Design your card <Tri/></button>
@@ -69750,7 +69809,7 @@ function ActorCardPreview({cardBg='#ffffff',formatKey='business',side='front',ma
       ):(
         <>
           <div ref={photoRef} style={{width:`${format.photoPct*100}%`,flexShrink:0,position:'relative',marginTop:5,overflow:'hidden',cursor:headshotUrl&&onPhotoMouseDown?(isDragging?'grabbing':'grab'):'default',background:'#E8E8F2',userSelect:'none'}} onMouseDown={onPhotoMouseDown} onTouchStart={onPhotoTouchStart}>
-            {headshotUrl?<><div data-abc-photo="1" style={{position:'absolute',inset:0,backgroundImage:`url(${headshotUrl})`,backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:`${photoPosX}% ${photoPosY}%`,transform:`translate(${photoOffX}%,${photoOffY}%) scale(${photoZoom})`,transformOrigin:`${photoPosX}% ${photoPosY}%`,pointerEvents:'none',userSelect:'none'}}/>{!large&&!exportMode&&<div style={{position:'absolute',bottom:0,left:0,right:0,background:'linear-gradient(transparent,rgba(26,26,46,0.45))',padding:'10px 0 4px',pointerEvents:'none',zIndex:1,color:'#fff'}}><div style={{fontSize:7,textAlign:'center',color:'rgba(255,255,255,0.85)',letterSpacing:0.5,fontWeight:600}}>{photoZoom>1.05?'drag to reposition':'zoom in to crop'}</div></div>}</>:<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:36,color:'#C0C0D0'}}><Ico n="user" s={22}/></div>}
+            {headshotUrl?<><div data-abc-photo="1" style={{position:'absolute',inset:0,backgroundImage:`url(${headshotUrl})`,backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:`${photoPosX}% ${photoPosY}%`,transform:`translate(${photoOffX}%,${photoOffY}%) scale(${photoZoom})`,transformOrigin:`${photoPosX}% ${photoPosY}%`,pointerEvents:'none',userSelect:'none'}}/>{!large&&!exportMode&&onPhotoMouseDown&&<div style={{position:'absolute',bottom:0,left:0,right:0,background:'linear-gradient(transparent,rgba(26,26,46,0.45))',padding:'10px 0 4px',pointerEvents:'none',zIndex:1,color:'#fff'}}><div style={{fontSize:7,textAlign:'center',color:'rgba(255,255,255,0.85)',letterSpacing:0.5,fontWeight:600}}>{photoZoom>1.05?'drag to reposition':'zoom in to crop'}</div></div>}</>:<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:36,color:'#C0C0D0'}}><Ico n="user" s={22}/></div>}
           </div>
           <div style={{flex:1,padding:large?'22px 22px 15px':'16px 14px 12px',display:'flex',flexDirection:'column',minWidth:0,marginTop:5,overflow:'hidden'}}>
             <div style={{marginBottom:large?13:7,flexShrink:0}}>{logo}</div>
