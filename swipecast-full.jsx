@@ -9615,7 +9615,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-ring-1{left:66px;top:64px;border-color:rgba(232,144,42,.85);animation:mmClickRing var(--mm-loop) ease infinite;}
 .mm-ring-2{left:376px;top:279px;border-color:rgba(159,196,181,.72);animation:mmClickRing2 var(--mm-loop) ease infinite;}
 .mm-ring-3{left:27px;bottom:25px;border-color:rgba(232,144,42,.78);animation:mmClickRing3 var(--mm-loop) ease infinite;}
-.mm-logo-click-ring{position:absolute;left:0;top:0;width:54px;height:54px;border:2px solid rgba(240,184,96,.86);border-radius:16px;opacity:0;transform:translate(-8px,-8px);pointer-events:none;z-index:8;animation:mmLogoClickRing var(--mm-loop) ease infinite;}
+.mm-logo-click-ring{position:absolute;left:0;top:0;width:62px;height:62px;border:2px solid rgba(240,184,96,.86);border-radius:18px;opacity:0;transform:translate(-8px,-8px);pointer-events:none;z-index:8;animation:mmLogoClickRing var(--mm-loop) ease infinite;}
 @keyframes mmPremiumPillBreathe{0%,100%{box-shadow:0 0 0 0 rgba(240,184,96,0);}50%{box-shadow:0 0 0 5px rgba(240,184,96,.09),0 0 22px rgba(240,184,96,.22);}}
 @keyframes mmPremiumDotGlow{0%,100%{box-shadow:0 0 10px #F0B860;transform:scale(1);}50%{box-shadow:0 0 18px #F0B860;transform:scale(1.12);}}
 @keyframes mmInboxFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
@@ -16865,7 +16865,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
   },[]);
 
   const CSLogo=({size=36,className=""})=>(
-    <div className={className} style={{width:size,height:size,background:"rgba(255,255,255,0.13)",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,border:"1px solid rgba(255,255,255,0.2)",color:"#fff",overflow:"hidden"}}>
+    <div className={className} style={{width:size,height:size,background:"#FFF6E6",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,border:"1px solid #FFF6E6",color:"#1A1A2E",overflow:"hidden"}}>
       <LogoMark/>
     </div>
   );
@@ -16903,7 +16903,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
           <div className="mm-hero-brand" style={{display:"flex",alignItems:"center",gap:10,marginBottom:24,position:"relative"}}>
             <div className="mm-logo-click-ring"/>
             <svg className="mm-restart-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
-            <CSLogo size={38} className="mm-hero-logo"/>
+            <CSLogo size={46} className="mm-hero-logo"/>
             <div>
               <div style={{fontSize:13,fontWeight:800,color:"#fff",letterSpacing:0.3}}>CastSlate</div>
               <div style={{fontSize:11,color:"rgba(255,255,255,0.5)",letterSpacing:0.2}}>castslate.com</div>
