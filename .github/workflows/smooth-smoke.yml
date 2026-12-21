@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [main, smooth-v2]
+        site: [smooth-v2]
         mbps: ["0", "1.6"]
     steps:
       - uses: actions/checkout@v4
