@@ -6541,6 +6541,13 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-helps-card p{color:var(--t2);font-size:13.5px;line-height:1.55;margin:0;}
 @media (max-width:900px){.mm-helps-grid{grid-template-columns:1fr 1fr;}}
 @media (max-width:560px){.mm-helps-grid{grid-template-columns:1fr;}.mm-pile-in{align-items:flex-start;}.mm-helps-card{padding:14px 16px;}}
+/* No cards (owner 2026-12-21, demo v2 approved): items sit under a hairline instead of in boxes; bigger, darker text. */
+.mm-helps-grid{gap:36px 48px;margin-top:16px;}
+.mm-helps-card{background:none;border:0;border-top:1px solid #BFB39C;border-radius:0;padding:22px 0 0;}
+.mm-helps-top{margin-bottom:10px;}
+.mm-helps-card h3{font-size:17px;}
+.mm-helps-card p{font-size:16px;line-height:1.55;color:var(--t1);text-wrap:pretty;}
+@media (max-width:560px){.mm-helps-grid{gap:26px;}.mm-helps-card{padding:18px 0 0;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
 .mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) clamp(52px,7.2vw,80px);max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
 .mm-ev-lead h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.6px;line-height:1.08;margin:0 0 12px;}
@@ -8944,6 +8951,14 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-big .agd-step p,.cdxx .agdx-band .agd-big .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
 .agd-big .agd-card h5{font-size:16.5px;}
 .agd-big .agd-card p{font-size:16px;line-height:1.55;color:var(--t1);}
+/* Agency "Kept alive" items without cards (owner 2026-12-21, demo v2 approved). Only .agd-plain, so the casting-directory size cards keep their boxes. */
+.agd-big .agd-trust.agd-plain{gap:30px 48px;margin-top:14px;}
+.agd-big .agd-plain .agd-card{background:none;border:0;border-top:1px solid #BFB39C;border-radius:0;padding:24px 0 0;box-shadow:none;}
+.agd-big .agd-plain .agd-card:hover{transform:none;border-color:#BFB39C;}
+.agd-big .agd-plain .agd-card .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;}
+.agd-big .agd-plain .agd-card .ic svg{width:22px;height:22px;}
+.agd-big .agd-plain .agd-card h5{font-size:17px;margin:16px 0 6px;}
+.agd-big .agd-plain .agd-card p{text-wrap:pretty;}
 .agd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;}
 /* Without this the three cards stayed in a 3-column grid at 375px: ~120px wide
    each, a 438px-wide block inside a 375px viewport, clipped on the right. */
@@ -17530,7 +17545,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
         <div className="section-label">Why this list and not a free one</div>
         <h2 className="agd-h2">Kept alive, not scraped once.</h2>
         <p className="agd-sub">Free agency lists float around for years after the companies on them have closed or moved.</p>
-        <div className="agd-trust">
+        <div className="agd-trust agd-plain">
           <div className="agd-card"><div className="ic"><Ico n="check" s={18}/></div><h5>Checked against the franchised list</h5><p>SAG-AFTRA franchised offices are marked, verified against the union's own list rather than whatever a blog post said three years ago.</p></div>
           <div className="agd-card"><div className="ic"><Ico n="layout-list" s={18}/></div><h5>Sorted by size</h5><p>Small and boutique, mid-size, major and management are separated, so you know who to write to first.</p></div>
           <div className="agd-card"><div className="ic"><Ico n="refresh" s={18}/></div><h5>Re-checked, and pruned</h5><p>Companies that have closed since the last pass are removed rather than left in to pad the number.</p></div>
