@@ -1531,59 +1531,11 @@ def _page_text_seo(fn):
     if not out:
         print(f"  ! no text parsed from {fn}")
     return "".join(out)
-# /casting-directory + /school-directory crawler copy (2026-12-21): only text visitors
-# already see on the page (no design change), plus FAQPage JSON-LD from the same questions.
-def _tags_to_html(block):
-    import re as _re, html as _h
-    out = []
-    for m in _re.finditer(r"<(h1|h2|h3|h5|p)(?:\s[^>]*)?>(.*?)</\1>", block, _re.S):
-        t = " ".join(_h.unescape(_re.sub(r"<[^>]+>", " ", m.group(2))).split()).replace(" .", ".").replace(" ,", ",").replace(" :", ":")
-        if not t or "{" in t or "=>" in t or "every month" in t or t.startswith("Questions actors ask"): continue
-        t = t.replace("Design your card Premium", "Design your card")
-        tag = {"h1": "h2", "h5": "h3"}.get(m.group(1), m.group(1))
-        out.append(f"<{tag}>{_h.escape(t, quote=False)}</{tag}>")
-    return "".join(out)
-def _faq_block(qa, heading):
-    import html as _h, json as _j
-    e = lambda t: _h.escape(t, quote=False)
-    ld = {"@context": "https://schema.org", "@type": "FAQPage",
-          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
-    head = '  <script type="application/ld+json">' + _j.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
-    return f"<h2>{e(heading)}</h2>" + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in qa), head
-def _cdx_seo():
-    import re as _re, json as _j
-    src = open("swipecast-full.jsx", encoding="utf-8").read()
-    fm = _re.search(r"const CDX_FAQ=(\[.*?\n\]);\n", src, _re.S)
-    om = _re.search(r"const CASTING_OFFICES=\[(.*?)\n\];", src, _re.S)
-    a = src.find("function CastingDirectoryPage("); b = src.find("\nfunction ", a + 10)
-    if not fm or not om or a < 0 or b < a:
-        print("  ! casting directory text not found - built without it"); return "", ""
-    rows = [l for l in om.group(1).split("\n") if l.startswith('{"n":')]
-    city = lambda c: sum(1 for l in rows if f'"{c}"' in _re.search(r'"c":\[(.*?)\]', l).group(1))
-    nums = {"n": len(rows), "acc": sum(1 for l in rows if _re.search(r'"p":"(mail|both|email|web)"', l)), "la": city("LA"), "ny": city("NY")}
-    block = src[a:b]
-    for k, v in nums.items(): block = block.replace("{" + k + "}", str(v))
-    print(f"  casting directory crawler text: {nums}")
-    # two answers wait for the owner's wording fix (monthly re-check, travel paid): left out of the Google copy
-    qa = [(q, x) for q, x in _j.loads(fm.group(1)) if "every month" not in x and "hotel included" not in x]
-    faq, head = _faq_block(qa, "Questions actors ask about casting directors")
-    return _tags_to_html(block) + faq, head
-def _school_seo():
-    import re as _re, json as _j, html as _h
-    m = _re.search(r"^const SCHOOL_DIR_HTML=(.*?);?$", open("swipecast-full.jsx", encoding="utf-8").read(), _re.M)
-    if not m:
-        print("  ! SCHOOL_DIR_HTML not found - /school-directory built without its text"); return "", ""
-    v = _j.loads(m.group(1).rstrip(";"))
-    clean = lambda t: " ".join(_h.unescape(_re.sub(r"<[^>]+>", " ", t)).split()).replace(" .", ".").replace(" ,", ",").replace(" :", ":")
-    qa = [(clean(q), clean(x)) for q, x in _re.findall(r'<details><summary><span>(.*?)</span>.*?</summary><div class="a">(.*?)</div></details>', v, _re.S)]
-    faq, head = _faq_block(qa, "Questions actors ask about acting and film schools")
-    return _tags_to_html(_re.sub(r"<details>.*?</details>", "", v, flags=_re.S)) + faq, head
-(_CDX_MORE, _CDX_LD), (_SCH_MORE, _SCH_LD) = _cdx_seo(), _school_seo()
 _STUDIOS_MORE, _FAIR_MORE = _page_text_seo("StudiosPage"), _page_text_seo("FairCastingPage")
 
 for filename, path, title, desc in ROUTES:
     canonical = SITE + ("/" if path == "/" else path)
-    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_CDX_MORE, _CDX_LD) if path == "/casting-directory" else (_SCH_MORE, _SCH_LD) if path == "/school-directory" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
+    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
     open(filename, "w", encoding="utf-8").write(
         render_page(title, desc, canonical, route_preload_tags(path), *extra))
 
