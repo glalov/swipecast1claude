@@ -191,19 +191,19 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261221-214805" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261221-231754" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/assets/contact/contact-map-navy-streets2.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261221-214805 -->
-  <meta name="build-version" content="20261221-214805"/>
+  <!-- BUILD: 20261221-231754 -->
+  <meta name="build-version" content="20261221-231754"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261221-214805";
+        var B="20261221-231754";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -556,7 +556,9 @@
            only starts if, after the page has loaded, app.js proves the line can carry it (>=2.5 Mbit/s). */
         var csC=navigator.connection,csConnSlow=false;
         try{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}catch(e){}
-        var csKbps=function(re){var best=0;try{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){var k=e.transferSize*8/ms;if(k>best)best=k;}});}catch(e){}return best;};
+        var csKbps=function(re){var best=0;try{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){var k=e.transferSize*8/ms;if(/\/app\.js/.test(e.name))k*=1.25;if(k>best)best=k;}});}catch(e){}return best;};
+        /* app.js readings x1.25 (2026-12-21): app.js is 43% smaller since the admin split and reads 3-19% slower on the same
+           line; the factor keeps every banner/photo choice as before. Same factor as CS_APP_KF in swipecast-full.jsx. */
         /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
            from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
            pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
@@ -1040,7 +1042,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261221-214805"
+        "/app.js?v=20261221-231754"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1105,7 +1107,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261221-214805';
+      s.src='/castoria.js?v=20261221-231754';
       s.async=true;
       document.body.appendChild(s);
     }

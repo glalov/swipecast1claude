@@ -13518,12 +13518,20 @@ try{ if(csIsFirefoxMac) document.documentElement.classList.add('cs-ffmac'); }cat
 // start of ANY connection, so the HTML alone flagged good wifi as slow and served blurry clips (owner, 2026-11-22).
 // Falls back to the shell's early guess only if app.js has no timing entry.
 let csSlowCache,csLineK;
+// SPLIT BUNDLE CORRECTION (2026-12-21). app.js is 43% smaller since the admin area moved to admin.js, and a smaller
+// file reads slower on the same line (the connection's ramp-up is a bigger share of a shorter download). Measured on
+// throttled lines from 2 to 12 Mbit/s, phone and desktop Chrome and iPhone Safari's engine: the new app.js read 3-19%
+// slower than the old one. Every speed decision (slow-line photos, light video copies, banner size) was tuned on the
+// old reading, so app.js readings are scaled by 1.25: at every measured speed each line gets the same choice as
+// before (never a lighter video than today). The page shell (build-html.py, csKbps) applies the same factor.
+const CS_APP_KF=1.25;
 // Measured line speed in kbit/s from app.js (0 = no reading, e.g. app.js came from cache).
 function csLineKbps(){ if(csLineK===undefined){ csSlowNet(); } return csLineK||0; }
 function csSlowNet(){
   if(csSlowCache!==undefined) return csSlowCache;
   let size=0,kbps=0;
   try{ performance.getEntriesByType('resource').forEach(function(e){ if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return; const ms=e.responseEnd-e.responseStart; const big=/\/app\.js/.test(e.name)?1e12:e.transferSize; if(e.transferSize>60000&&ms>20&&big>size){ size=big; kbps=e.transferSize*8/ms; } }); }catch(_){} // app.js first; never videos (they stream slowly on purpose)
+  if(size===1e12) kbps*=CS_APP_KF; // see CS_APP_KF
   if(size>0){ csLineK=kbps; csSlowCache=kbps<2500; if(size===1e12) try{ localStorage.setItem('cs_line_k',String(Math.round(kbps))); }catch(_){} return csSlowCache; }
   // no reading yet: don't cache, ask again next time
   try{ return window.__csSlowNet===true||csSavedSlow(); }catch(_){ return false; }
@@ -35549,7 +35557,7 @@ function csMeasureKbps(){
       const ms=e.responseEnd-e.responseStart;
       if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return;
       const big=/\/app\.js/.test(e.name)?1e12:e.transferSize;
-      if(e.transferSize>60000&&ms>20&&big>bestSize){ bestSize=big; best=e.transferSize*8/ms; }
+      if(e.transferSize>60000&&ms>20&&big>bestSize){ bestSize=big; best=e.transferSize*8/ms*(big===1e12?CS_APP_KF:1); }
     });
   }catch(_){}
   return best;
@@ -36286,7 +36294,11 @@ function HomeEcho({onNavigate}){
         csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
       // Slow line (2026-12-21, measured on slow 4G phone): starting the film 200px early left it a still for ~10 s
       // while the visitor scrolled through the whole section. Now it starts one screen ahead. Same file as before.
-      try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'100% 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
+      // On a slow line the film's still (.he-poster, a lazy photo) comes first: the film waits until the still has
+      // arrived (6 s at most), so the visitor never looks at an empty box while the film downloads.
+      const goSlow=()=>{const p=hePoster();if(!p||(p.complete&&p.naturalWidth>0)||vid.__csPW){go();return;}vid.__csPW=1;let d=false;const f=()=>{if(d)return;d=true;go();};
+        try{p.loading='eager';}catch(_){}p.addEventListener('load',f,{once:true});p.addEventListener('error',f,{once:true});setTimeout(f,6000);};
+      try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){if(csSlowNet())goSlow();else go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'100% 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),seg=(p,a,b)=>clamp((p-a)/(b-a),0,1),ease=t=>t*t*(3-2*t);
     // FLY (default since 2026-11-15, owner): instead of fading the cream, the camera flies into a letter — the cream stays
     // solid, the stroke grows until the film fills the screen, then the line appears.

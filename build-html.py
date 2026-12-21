@@ -820,7 +820,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
            only starts if, after the page has loaded, app.js proves the line can carry it (>=2.5 Mbit/s). */
         var csC=navigator.connection,csConnSlow=false;
         try{{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}}catch(e){{}}
-        var csKbps=function(re){{var best=0;try{{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){{if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){{var k=e.transferSize*8/ms;if(k>best)best=k;}}}});}}catch(e){{}}return best;}};
+        var csKbps=function(re){{var best=0;try{{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){{if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){{var k=e.transferSize*8/ms;if(/\/app\.js/.test(e.name))k*=1.25;if(k>best)best=k;}}}});}}catch(e){{}}return best;}};
+        /* app.js readings x1.25 (2026-12-21): app.js is 43% smaller since the admin split and reads 3-19% slower on the same
+           line; the factor keeps every banner/photo choice as before. Same factor as CS_APP_KF in swipecast-full.jsx. */
         /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
            from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
            pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
