@@ -24,7 +24,7 @@ async def main():
         await ctx.add_init_script(INIT)
         page = await ctx.new_page()
         await page.goto(b0 + "/login", wait_until="commit", timeout=120000)
-        await page.wait_for_timeout(int(os.environ.get("WAITMS", "45000")))
+        await page.wait_for_timeout(int(os.environ.get("ATWAITMS", "45000")))
         L = await page.evaluate("() => window.__at")
         last = None
         for x in L:
