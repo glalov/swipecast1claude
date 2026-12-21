@@ -5951,7 +5951,7 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iev-h{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:23px;line-height:1.12;letter-spacing:-.3px;color:#fff;margin:0;}
 .iev-why{font-size:14.5px;line-height:1.48;opacity:.94;margin:0;}
 .iev-cta{align-self:flex-start;margin-top:auto;background:#fff;color:#141414;font-weight:800;font-size:13.5px;border-radius:10px;padding:9px 14px;display:inline-flex;gap:6px;align-items:center;}
-.iev-src{position:absolute;right:10px;top:10px;z-index:2;font-size:11px;background:rgba(0,0,0,.5);border-radius:999px;padding:3px 9px;}
+.iev-city{position:absolute;left:14px;top:14px;z-index:2;font-size:13px;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase;background:#1A1A2E;color:#FFFFFF;border-radius:6px;padding:7px 12px;}
 .iev-mon-f{margin-bottom:5px;}
 .iev-free{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;font-weight:700;color:var(--t1);margin:0 0 16px;}
 .iev-free span{background:#1A1A2E;color:#FFFFFF;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;border-radius:999px;padding:5px 11px;}
@@ -24243,8 +24243,7 @@ function IevCard({ev}){
   const [poster,setPoster]=useState(!!a.whole);
   const lines=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,3):[];
   const word=(ev.marquee_word||ev.title.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0]).join("").slice(0,6)).toUpperCase();
-  let host="";try{host=new URL(ev.url).hostname.replace(/^www\./,"");}catch(_){}
-  return(<a className={"iev fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  return(<a className={"iev fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+", "+(ev.city==="los-angeles"?"Los Angeles":"New York")+" (opens the event's website)"}>
     <div className="iev-art" aria-hidden="true">
       {bad||!ev.image_url
         ?<div className="iev-word"><small>NOW SHOWING</small><b>{word}</b><i>{ev.city==="los-angeles"?"LOS ANGELES":"NEW YORK"}</i></div>
@@ -24259,7 +24258,7 @@ function IevCard({ev}){
       {lines.length>0&&<div className="fev-when">{lines.map((w,i)=><span key={i}><i className={"ti ti-"+String((w&&w[0])||"calendar-event").replace(/[^a-z0-9-]/g,"")} aria-hidden="true"/>{w&&w[1]}</span>)}</div>}
       <span className="iev-cta"><Lx en="See the event" es="Ver el evento"/><i className="ti ti-external-link" aria-hidden="true"/></span>
     </div>
-    {host&&<span className="iev-src">{host}</span>}
+    <span className="iev-city">{ev.city==="los-angeles"?"Los Angeles":"New York"}</span>
   </a>);
 }
 function IevEnded({ev}){
