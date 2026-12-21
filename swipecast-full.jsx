@@ -36372,14 +36372,16 @@ function HomeEcho({onNavigate}){
       vid.addEventListener('waiting',()=>{clearTimeout(heStillT);heStillT=setTimeout(()=>{if(vid.readyState<3){const p=hePoster();if(p)p.style.visibility='';}},1000);});
       vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
       vid.addEventListener('play',()=>{if(heSlow&&!heReady&&vid.readyState<4){try{vid.pause();}catch(_){}}});
-      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
+      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&!/-m2\.mp4/.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
       // csNet (2026-12-10): the film's file is handed out by csNet.load (max 2 clips downloading at once, photos
       // first) and taken back on unmount; vid.__csQ stops a second request while it waits for its turn.
       const go=()=>{if(!vid.src&&!vid.__csQ){vid.__csQ=1;const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
+        // Phones (2026-12-21): the 'mid' phone copy (634x900, 2.0 MB) is bigger AND lower-res than the normal phone file
+        // (760x1080, 1.5 MB; SSIM 0.978 between them), so a slow phone now keeps the normal file: less to download, same look.
         // Film quality by line speed (owner 2026-11-22: the small copy looked blurry): full HD normally, 720p below
         // 2.5 Mbit/s, the small copy only on a one-bar line (<1 Mbit/s, or the shell's early guess with no reading).
         heSlow=(k>0&&k<2500)||(k===0&&early)||csVidMode==='lite';if(heSlow)setTimeout(()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}},25000);
-        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
+        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500&&!mobile())?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
       // Slow line (2026-12-21, measured on slow 4G phone): starting the film 200px early left it a still for ~10 s
       // while the visitor scrolled through the whole section. Now it starts one screen ahead. Same file as before.
       // On a slow line the film's still (.he-poster, a lazy photo) comes first: the film waits until the still has
