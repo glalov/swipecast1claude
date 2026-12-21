@@ -8950,6 +8950,10 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 @media(max-width:960px){.agd-flow .agd-steps{grid-auto-rows:auto;}.agdx .agd-flow .agd-step p{max-width:none;text-wrap:pretty;}}
 /* Same bigger + darker text on two more directory sections (owner 2026-12-19, before/after photos text-ba-1-agency.jpg + text-ba-2-casting.jpg): Agency "Kept alive" cards and Casting Directory card steps + card sizes. Scoped to .agd-big. */
 .agd-big .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
+/* Owner 2026-12-21 (demo approved): directory hero lede + "What's behind the lock" paragraphs match the 17px dark body text. */
+.agdx .agd-lede{font-size:17px;line-height:1.6;color:var(--t1);max-width:600px;}
+.agdx .agdx-head .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
+.cdxx #cdx-inside .agdx-head .agd-sub{max-width:820px;}
 .agd-big .agd-step h5,.cdxx .agdx-band .agd-big .agd-step h5{font-size:17px;margin-bottom:4px;}
 .agd-big .agd-step p,.cdxx .agdx-band .agd-big .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
 .agd-big .agd-card h5{font-size:16.5px;}
