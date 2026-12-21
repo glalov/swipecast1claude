@@ -22,14 +22,21 @@ const cap = (s: unknown, n: number) => (typeof s === "string" && s.trim() ? s.tr
 // Skip bots, crawlers, headless tools, and previewers so counts reflect real people.
 const BOT_RE = /bot|crawl|spider|slurp|dataprovider|headless|phantom|puppeteer|playwright|lighthouse|python|curl|wget|httpclient|java\/|go-http|facebookexternalhit|embedly|bingpreview|ahrefs|semrush|mj12|dotbot|petalbot|yandex|baidu|duckduck|applebot|whatsapp|telegrambot|discordbot|preview|scan|monitor|uptime/i;
 
+// Only real people (owner 2026-12-21): Claude's own browser, and local copies of the site (which ping
+// this function directly from localhost), are never recorded.
+const TEST_UA_RE = / (Claude|Electron)\//;
+const LOCAL_RE = /^(null|file:.*|https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\]|10\.|192\.168\.).*)$/i;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response("ok", { headers: cors });
   try {
     const ua = req.headers.get("user-agent") || "";
     if (!ua || BOT_RE.test(ua)) return new Response("ok", { headers: cors }); // ignore bots / empty UA
+    if (TEST_UA_RE.test(ua) || LOCAL_RE.test(req.headers.get("origin") || "")) return new Response("ok", { headers: cors });
     const body = await req.json().catch(() => ({}));
     if (body && body.skip === true) return new Response("ok", { headers: cors }); // client asked to skip (e.g. admin)
+    if (body && LOCAL_RE.test(String(body.referrer || ""))) return new Response("ok", { headers: cors });
     const geo = (body && typeof body.geo === "object" && body.geo) || {};
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
     await sb.from("page_views").insert({

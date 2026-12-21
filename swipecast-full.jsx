@@ -11686,6 +11686,21 @@ function csIsStaffDevice(){try{return localStorage.getItem(CS_STAFF_DEV)==="1";}
     if(csIsStaffDevice())window.__csStaff=true;
   }catch(_){}
 })();
+// ── Only real people count as visitors (owner 2026-12-21). Automated page checks and local copies of the
+// site send no visit ping. Claude's browser is also marked for good, because its phone view hides its name.
+// A bare Mac webview with no touch screen is a test script; the same name WITH touch is a real iPad in-app browser.
+const CS_TEST_VISIT=(()=>{
+  try{
+    const ua=navigator.userAgent||"", local=/^(localhost|127\.|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(local|localhost|test)$/i;
+    let refHost="";try{refHost=document.referrer?new URL(document.referrer).hostname:"";}catch(_){}
+    const claude=/ (Claude|Electron)\//.test(ua);
+    const t=claude||navigator.webdriver===true||/Headless/i.test(ua)||location.protocol==="file:"||local.test(location.hostname)||local.test(refHost)
+      ||(/Macintosh.*\(KHTML, like Gecko\)$/.test(ua)&&!(navigator.maxTouchPoints>0));
+    if(claude){try{localStorage.setItem(CS_STAFF_DEV,"1");}catch(_){}}
+    if(t)window.__csStaff=true;
+    return t;
+  }catch(_){return false;}
+})();
 const CS_FT_KEY="cs_first_touch";
 (function csCaptureFirstTouch(){
   try{
@@ -14802,7 +14817,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     try{
       if(cookieOptedOut("analytics"))return;
       if(myProfile&&["admin","super_admin"].includes(myProfile.user_type))return;
-      if(csIsStaffDevice())return;
+      if(CS_TEST_VISIT||csIsStaffDevice())return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
       const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
@@ -71860,7 +71875,7 @@ function App(){
 
   // Staff browsing never counts in the homepage media-health report either (read when it sends).
   // An admin sign-in also marks this browser for good, so it stays out of the numbers after sign-out (owner 12-16).
-  useEffect(()=>{try{const adm=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));if(adm)localStorage.setItem(CS_STAFF_DEV,"1");window.__csStaff=adm||csIsStaffDevice();}catch(_){}},[myProfile]);
+  useEffect(()=>{try{const adm=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));if(adm)localStorage.setItem(CS_STAFF_DEV,"1");window.__csStaff=adm||CS_TEST_VISIT||csIsStaffDevice();}catch(_){}},[myProfile]);
   // Lightweight pageview tracking for site traffic (visitors/pageviews). Fire-and-forget
   // beacon on each route change; never blocks or errors the UI. Aggregated in admin-stats.
   useEffect(()=>{
@@ -71874,7 +71889,7 @@ function App(){
       // Never count staff/owner browsing, and never count admin pages.
       if(myProfile&&["admin","super_admin"].includes(myProfile.user_type))return;
       // Owner's own browsers stay out even when signed out (marked below or via ?notrack=1).
-      if(csIsStaffDevice())return;
+      if(CS_TEST_VISIT||csIsStaffDevice())return;
       if(typeof window!=="undefined"&&(window.location.pathname||"").startsWith("/admin"))return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
