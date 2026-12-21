@@ -686,9 +686,17 @@ Deno.serve(async (req) => {
   }
 
   // ── send ──
+  // PACED (2026-12-21): 20 emails every 20s (~60/min) and stop after ~90s.
+  // Sending 500+ in one minute floods the database with delivery/open webhook
+  // writes and took the whole site down on 2026-12-21. Whatever is left is
+  // returned as `remaining`; the admin panel calls again until it is 0, and
+  // the log table makes sure nobody is emailed twice.
   let sent = 0; const errors:string[] = [];
-  for (let i = 0; i < outbox.length; i += 100) {
-    const chunk = outbox.slice(i, i + 100);
+  const CHUNK = 20, PAUSE_MS = 20_000, BUDGET_MS = 90_000, started = Date.now();
+  let i = 0;
+  for (; i < outbox.length; i += CHUNK) {
+    if (i > 0) { if (Date.now() - started + PAUSE_MS > BUDGET_MS) break; await new Promise((r) => setTimeout(r, PAUSE_MS)); }
+    const chunk = outbox.slice(i, i + CHUNK);
     const r = await sendBatch(chunk);
     if (!r.ok) { errors.push(r.err ?? "send failed"); continue; }
     const rows = chunk.map((c, n) => ({
@@ -701,5 +709,5 @@ Deno.serve(async (req) => {
     sent += chunk.length;
   }
 
-  return res({ ok: errors.length === 0, ...counts, sent, errors: errors.slice(0, 5) });
+  return res({ ok: errors.length === 0, ...counts, sent, remaining: Math.max(0, outbox.length - i), errors: errors.slice(0, 5) });
 });

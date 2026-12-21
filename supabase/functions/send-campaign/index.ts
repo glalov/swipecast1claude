@@ -595,7 +595,9 @@ ${rest.map((c, i) => lateCell(c, i === 0 ? "left" : "right")).join("\n")}
           if (temporary) { deferred++; rateLimitStreak++; if (e.includes("quota") || e.includes("daily") || rateLimitStreak >= 3) { quotaHit = true; break; } await new Promise((res2) => setTimeout(res2, 1000)); continue; }
           await sb.from("email_campaign_recipients").update({ status: "failed", error_message: out.err }).eq("id", r.id); failed++; rateLimitStreak = 0;
         }
-        await new Promise((res2) => setTimeout(res2, 250));
+        // 1 email per second (was 250ms) = at most ~60/min: a faster burst floods the
+        // database with delivery/open webhook writes (site outage 2026-12-21).
+        await new Promise((res2) => setTimeout(res2, 1000));
       }
       const cnt = async (status: string) => (await sb.from("email_campaign_recipients").select("*", { count: "exact", head: true }).eq("campaign_id", campaign_id).eq("status", status)).count ?? 0;
       const [totalSent, totalFailed, remaining] = await Promise.all([cnt("sent"), cnt("failed"), cnt("queued")]);

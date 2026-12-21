@@ -63810,7 +63810,18 @@ function AdminMemberAnnounce({session,SUPA}){
       +preview.premium+" will get the Premium version\n"+preview.free+" will get the Free version\n\n"
       +"This sends real email and cannot be undone.")) return;
     setErr("");setBusy(true);
-    try{ setResult(await call({action:"run",audience,confirm:true})); await doCount(); }
+    // The function now sends ~60 a minute and stops after ~90s (2026-12-21 outage);
+    // keep calling until nothing is left. The log table means nobody gets it twice.
+    try{
+      let total=0,errs=[],guard=0,d=null;
+      while(guard++<60){
+        d=await call({action:"run",audience,confirm:true});
+        total+=d.sent||0; if(d.errors?.length) errs=errs.concat(d.errors);
+        setResult({...d,sent:total,errors:errs.slice(0,5),progress:(d.remaining>0?d.remaining:0)});
+        if(!(d.remaining>0)||!(d.sent>0)) break;
+      }
+      await doCount();
+    }
     catch(e){ setErr(e.message); }
     finally{ setBusy(false); }
   };
@@ -63849,7 +63860,7 @@ function AdminMemberAnnounce({session,SUPA}){
     </div>}
 
     {result&&<div style={{background:"rgba(27,135,62,.08)",border:"1px solid rgba(27,135,62,.3)",borderRadius:10,padding:"12px 14px",marginBottom:12,fontSize:13,color:"#146B31",fontWeight:600}}>
-      Sent {result.sent} email{result.sent===1?"":"s"}.{result.errors?.length?" Errors: "+result.errors.join("; "):""}
+      Sent {result.sent} email{result.sent===1?"":"s"}.{busy&&result.progress>0?" Still sending, about 60 a minute — "+result.progress+" to go. Keep this page open.":""}{result.errors?.length?" Errors: "+result.errors.join("; "):""}
     </div>}
 
     <div style={{borderTop:"1px solid var(--bdr)",paddingTop:12,display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
