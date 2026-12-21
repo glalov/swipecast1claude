@@ -6,14 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - id: m
+        run: echo "m=$(cat tools/smooth-diag/matrix.json | tr -d '\n')" >> "$GITHUB_OUTPUT"
   diag:
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        engine: [phone, desktop, webkit]
-        profile: [3G, slow4G, 4G]
+        include: ${{ fromJSON(needs.plan.outputs.m) }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, path: diag}
@@ -34,8 +43,9 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
           PROFILE: ${{ matrix.profile }}
+          LABEL: ${{ matrix.label }}
         run: |
           C=$(curl -s https://www.castslate.com/sitemap.xml | grep -o 'https://www.castslate.com/casting/[^<]*' | head -1 | sed 's#https://www.castslate.com##')
-          echo "casting page: $C"
           export CASTING="$C"
-          python -u diag/tools/smooth-diag/measure.py "$TARGET"
+          T="${{ matrix.target }}"; [ -z "$T" ] && T="$TARGET"
+          python -u diag/tools/smooth-diag/${{ matrix.script }} "$T"

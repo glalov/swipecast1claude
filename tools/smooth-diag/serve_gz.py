@@ -10,6 +10,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         fs = self.translate_path(path)
         if os.path.isdir(fs):
             fs = os.path.join(fs, "index.html")
+        if not os.path.exists(fs) and "." not in os.path.basename(path) and os.path.isfile(fs + ".html"):
+            fs = fs + ".html"
         if not os.path.exists(fs) and "." not in os.path.basename(path):
             fs = os.path.join(ROOT, "index.html")
         if os.path.isfile(fs) and fs.endswith((".js", ".html", ".css", ".json", ".svg")):
