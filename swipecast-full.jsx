@@ -6594,6 +6594,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-bc-cream h3{color:#3A322A;}
 .mm-bc-cream .mm-bc-lede,.mm-bc-cream .mm-bc-feat span{color:#433B32;}
 .mm-bc-cream .mm-bc-feat b{color:#1A1A2E;}
+/* Owner 2026-12-21 (demo approved, desktop + phone): feature notes bigger and darker. !important to beat the phone text rules, same as the demo. */
+.mm-bc-cream .mm-bc-feat span{font-size:15.5px!important;color:var(--t1)!important;line-height:1.5!important;}
+.mm-bc-cream .mm-bc-grid{gap:18px 22px;}
 .mm-bc-cream .mm-bc-tile{background:#fff;border-color:#E4DCCB;color:#2E3050;}
 .mm-bc-cream .mm-bc-btn{color:#1A1A2E;border-bottom-color:#33826A;}
 .mm-bc-cream .mm-bc-btn:hover{color:#276551;}
