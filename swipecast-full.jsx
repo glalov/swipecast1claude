@@ -6544,7 +6544,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 /* Manager Mode: slim statement band + compact 3x2 benefit cards (approved 2026-09-13). */
 .mm-pile{padding:28px clamp(20px,5vw,40px);background:var(--s1);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}
 .mm-pile-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:22px;}
-.mm-pile-logo{width:48px;height:48px;border-radius:12px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 8px 24px rgba(26,26,46,.18);}
+.mm-pile-logo{width:46px;height:46px;border-radius:11px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
 .mm-pile h3{font-weight:800;font-size:clamp(18px,2vw,22px);letter-spacing:-.6px;margin:0 0 4px;line-height:1.2;}
 .mm-pile p{color:var(--t2);font-size:14.5px;line-height:1.55;margin:0;}
 .mm-helps{padding:clamp(44px,6vw,64px) clamp(16px,5vw,40px);max-width:1140px;margin:0 auto;box-sizing:border-box;}
@@ -16771,7 +16771,7 @@ const InboxMockup=({mobile,mmPreview,mmLines,mmCards,mmTask,mmCycle})=>{
           ))}
           </div>
           <div style={{padding:pd("14px 18px","10px 13px"),borderBottom:"1px solid #EDEDF0",background:"rgba(26,26,46,0.025)",display:"flex",alignItems:"flex-start",gap:mobile?8:10}}>
-            <div style={{width:mobile?28:34,height:mobile?28:34,borderRadius:"50%",background:"#1A1A2E",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:"0 2px 8px rgba(26,26,46,0.25)"}}>
+            <div style={{width:mobile?28:34,height:mobile?28:34,borderRadius:"50%",background:"#1A1A2E",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
             <span style={{display:"block",width:mobile?22:27,height:mobile?22:27,color:"#fff"}}><LogoMark/></span>
           </div>
           <div style={{flex:1,minWidth:0}}>
