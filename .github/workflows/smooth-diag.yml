@@ -52,5 +52,5 @@ jobs:
           C=$(curl -s https://www.castslate.com/sitemap.xml | grep -o 'https://www.castslate.com/casting/[^<]*' | head -1 | sed 's#https://www.castslate.com##')
           export CASTING="$C"
           T="${{ matrix.target }}"; [ -z "$T" ] && T="$TARGET"
-          [ -n "${{ matrix.pages }}" ] && export PAGES="${{ matrix.pages }}"
+          [ -n "${{ matrix.pages }}" ] && export PAGES="${{ matrix.pages }}" && export MPAGES="${{ matrix.pages }}"
           python -u diag/tools/smooth-diag/${{ matrix.script }} "$T"

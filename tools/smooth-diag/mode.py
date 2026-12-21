@@ -16,7 +16,7 @@ async def main():
     base = sys.argv[1]; engine = os.environ.get("ENGINE"); prof = os.environ.get("PROFILE"); label = os.environ.get("LABEL")
     kbps, rtt, cpu = PROFILES[prof]
     async with async_playwright() as p:
-        for path in ["/", "/login"]:
+        for path in os.environ.get("MPAGES", "/,/login").split(","):
             for rep in range(int(os.environ.get("REPS", "4"))):
                 port = 24000 + rep + (100 if path != "/" else 0)
                 px = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "throttle_proxy.py"), str(port), str(kbps), str(rtt)]); await asyncio.sleep(0.8)

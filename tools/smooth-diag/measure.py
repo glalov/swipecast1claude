@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 BLOCK = ["**/functions/v1/track-view*", "**/functions/v1/media-health*", "**/functions/v1/track*", "**/api/track*",
          "**/connect.facebook.net/**", "**/googletagmanager.com/**", "**/google-analytics.com/**",
          "**/googleads.g.doubleclick.net/**", "**/clarity.ms/**"]
-PROFILES = {"3G": (750, 300, 4), "slow4G": (1600, 150, 4), "4G": (9000, 60, 2), "fast": (50000, 20, 1)}
+PROFILES = {"3G": (750, 300, 4), "slow4G": (1600, 150, 4), "4G": (9000, 60, 2), "fast": (50000, 20, 1), "2.5M": (2500, 120, 2), "3.2M": (3200, 100, 2), "5M": (5000, 80, 2), "7M": (7000, 60, 2), "12M": (12000, 40, 1), "20M": (20000, 30, 1)}
 INIT = r"""
 (() => {
   const T = () => Math.round(performance.now());
