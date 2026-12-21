@@ -4036,7 +4036,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-helps-card{background:none;border:0;border-top:1px solid #BFB39C;border-radius:0;padding:22px 0 0;}
 .mm-helps-top{margin-bottom:10px;}
 .mm-helps-card h3{font-size:17px;}
-.mm-helps-card p{font-size:16px;line-height:1.55;color:var(--t1);text-wrap:pretty;}
+.mm-helps-card p{font-size:17px;line-height:1.55;color:var(--t1);text-wrap:pretty;}
 @media (max-width:560px){.mm-helps-grid{gap:26px;}.mm-helps-card{padding:18px 0 0;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
 .mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) clamp(52px,7.2vw,80px);max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
