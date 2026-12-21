@@ -4059,8 +4059,8 @@ body.fbsp-open #castoria-root{display:none!important;}
 /* Manager Mode ending: full-width soft navy stripe (approved 2026-09-13). */
 /* Break out of the page container to run edge to edge, the same way .site-footer does. */
 .mm-end{position:relative;width:100vw;left:50%;margin-left:-50vw;box-sizing:border-box;background:linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);padding:clamp(56px,8vw,88px) clamp(20px,5vw,40px);text-align:center;color:#fff;}
-/* Owner 2026-12-21: glow removed from .mm-end; logo tile kept as it was. */
-.mm-end-logo{width:52px;height:52px;border-radius:14px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;overflow:hidden;}
+/* Owner 2026-12-21: glow removed from .mm-end; logo tile is cream with a navy mark (owner picked B, 2026-12-21). */
+.mm-end-logo{width:52px;height:52px;border-radius:14px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:#FFF6E6;border:1px solid #FFF6E6;color:#1A1A2E;overflow:hidden;}
 .mm-end-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(240,184,96,.12);border:1px solid rgba(240,184,96,.34);color:#FFE6C2;font-size:10.5px;font-weight:800;letter-spacing:1.8px;padding:6px 14px;border-radius:100px;margin-bottom:16px;text-transform:uppercase;}
 .mm-end-tag i{width:5px;height:5px;border-radius:50%;background:#F0B860;box-shadow:0 0 8px #F0B860;}
 .mm-end h2{font-weight:800;font-size:clamp(26px,3.4vw,42px);letter-spacing:-1.3px;line-height:1.06;margin:0 auto 26px;color:#fff;max-width:760px;text-wrap:balance;}
