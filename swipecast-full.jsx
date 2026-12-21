@@ -12052,6 +12052,33 @@ function CastSlateLoader({text="Loading...",size="page"}){
 function PageLoader({text}){
   return <CastSlateLoader size="page" text={text||"Loading..."}/>;
 }
+// Admin area in its own file (2026-12-21, see @@CS-ADMIN-CHUNK-START): loaded the first time an admin opens the
+// Admin page. In a --dev build everything is one file and AdminPage already exists, so it renders at once.
+const CS_ADMIN_SRC="/admin.js?v=__CS_BUILD_VERSION__";
+let csAdminLoad=null;
+function csLoadAdmin(){
+  if(typeof AdminPage!=="undefined") return Promise.resolve();
+  if(!csAdminLoad) csAdminLoad=new Promise(function(ok,bad){
+    const sc=document.createElement("script"); sc.src=CS_ADMIN_SRC; sc.async=true;
+    sc.onload=function(){ ok(); }; sc.onerror=function(){ csAdminLoad=null; bad(new Error("admin.js failed to load")); };
+    document.head.appendChild(sc);
+  });
+  return csAdminLoad;
+}
+function CsAdminLazy(props){
+  const [st,setSt]=useState(typeof AdminPage!=="undefined"?"ok":"loading");
+  useEffect(function(){
+    if(st==="ok") return;
+    let live=true;
+    csLoadAdmin().then(function(){ if(live) setSt("ok"); },function(){ if(live) setSt("err"); });
+    return function(){ live=false; };
+  },[st]);
+  if(st==="ok") return <AdminPage {...props}/>;
+  if(st==="err") return (<div style={{padding:"60px 20px",textAlign:"center"}}>
+    <p style={{color:"var(--t2)",margin:"0 0 14px"}}>The admin area didn't load. Check your connection and try again.</p>
+    <button className="btn-p" onClick={function(){ setSt("loading"); }}>Try again</button></div>);
+  return <PageLoader text="Loading admin…"/>;
+}
 
 // ═══════════════════════════════════════════
 // FOOTER (shared across all pages)
@@ -13546,12 +13573,20 @@ try{ if(csIsFirefoxMac) document.documentElement.classList.add('cs-ffmac'); }cat
 // start of ANY connection, so the HTML alone flagged good wifi as slow and served blurry clips (owner, 2026-11-22).
 // Falls back to the shell's early guess only if app.js has no timing entry.
 let csSlowCache,csLineK;
+// SPLIT BUNDLE CORRECTION (2026-12-21). app.js is 43% smaller since the admin area moved to admin.js, and a smaller
+// file reads slower on the same line (the connection's ramp-up is a bigger share of a shorter download). Measured on
+// throttled lines from 2 to 12 Mbit/s, phone and desktop Chrome and iPhone Safari's engine: the new app.js read 3-19%
+// slower than the old one. Every speed decision (slow-line photos, light video copies, banner size) was tuned on the
+// old reading, so app.js readings are scaled by 1.25: at every measured speed each line gets the same choice as
+// before (never a lighter video than today). The page shell (build-html.py, csKbps) applies the same factor.
+const CS_APP_KF=1.25;
 // Measured line speed in kbit/s from app.js (0 = no reading, e.g. app.js came from cache).
 function csLineKbps(){ if(csLineK===undefined){ csSlowNet(); } return csLineK||0; }
 function csSlowNet(){
   if(csSlowCache!==undefined) return csSlowCache;
   let size=0,kbps=0;
   try{ performance.getEntriesByType('resource').forEach(function(e){ if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return; const ms=e.responseEnd-e.responseStart; const big=/\/app\.js/.test(e.name)?1e12:e.transferSize; if(e.transferSize>60000&&ms>20&&big>size){ size=big; kbps=e.transferSize*8/ms; } }); }catch(_){} // app.js first; never videos (they stream slowly on purpose)
+  if(size===1e12) kbps*=CS_APP_KF; // see CS_APP_KF
   if(size>0){ csLineK=kbps; csSlowCache=kbps<2500; if(size===1e12) try{ localStorage.setItem('cs_line_k',String(Math.round(kbps))); }catch(_){} return csSlowCache; }
   // no reading yet: don't cache, ask again next time
   try{ return window.__csSlowNet===true||csSavedSlow(); }catch(_){ return false; }
@@ -13589,6 +13624,15 @@ function csAuthSrc(C){
   try{ const t=document.createElement('video'); if(t.canPlayType&&t.canPlayType('video/mp4; codecs="hvc1"')) src=C.base+size+'-hevc.mp4'; }catch(_){}
   return src;
 }
+// SLOW LINES ONLY (owner 2026-12-21: "Do 1 and 2" — fast lines keep today's full-quality files, slow ones get a
+// lighter copy instead of freezing). The sign-up/sign-in clips are 4-11.5 MB at 1.2-2.4 Mbit/s, more than a slow
+// 4G line can carry, so they froze or sat on their still. On a line measured below 2.5 Mbit/s (csSlowNet: app.js
+// download, or this device's last reading) the clip is the 720-wide copy in /assets/video/lite/ (~1.8 MB,
+// ~0.37 Mbit/s, made from the xl file with the same colour tags). Every faster line is unchanged.
+function csAuthPlaySrc(C){
+  try{ if(csSlowNet()) return C.base.replace('/assets/video/','/assets/video/lite/')+'lite.mp4'; }catch(_){}
+  return csAuthSrc(C);
+}
 function csFogVideo(clip){
   if(!CS_AUTH_CLIPS[clip]) clip='fog';
   if(csAuthVids[clip]) return csAuthVids[clip];
@@ -13599,7 +13643,7 @@ function csFogVideo(clip){
   v.setAttribute('preload','auto'); v.setAttribute('poster',csAuthPoster(C));
   // Made from the 4K original (owner 2026-11-11). Two sizes: phones (card ~full screen width at
   // 3x) need ~1100px wide -> xl 1088x1712; computers/iPads (card ~440pt at 2x) need ~880 -> hd.
-  v.setAttribute('src',csAuthSrc(C));
+  v.setAttribute('src',csAuthPlaySrc(C));
   // Sign-up and sign-in clips (owner 2026-12-17: "sits still a second or two, then starts"; later "both"): they
   // start as soon as they can play, not after the whole clip has buffered. Only a line measured below 2.5 Mbit/s
   // still waits.
@@ -35601,7 +35645,7 @@ function csMeasureKbps(){
       const ms=e.responseEnd-e.responseStart;
       if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return;
       const big=/\/app\.js/.test(e.name)?1e12:e.transferSize;
-      if(e.transferSize>60000&&ms>20&&big>bestSize){ bestSize=big; best=e.transferSize*8/ms; }
+      if(e.transferSize>60000&&ms>20&&big>bestSize){ bestSize=big; best=e.transferSize*8/ms*(big===1e12?CS_APP_KF:1); }
     });
   }catch(_){}
   return best;
@@ -35840,6 +35884,9 @@ const csNet=(function(){
   const MAX=2, active=new Map(), wait=[];
   let gateOpen=false, gateAt=0, seq=0, tk=0;
   const onScreen=function(el){ try{ const r=el.getBoundingClientRect(); return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
+  // On screen, or within about one screen below/half a screen above the visible area (where a visitor scrolling
+  // down arrives within a few seconds). Horizontal position is ignored so a moving reel row counts while it is in view.
+  const nearScreen=function(el){ try{ const r=el.getBoundingClientRect(), H=innerHeight; return r.width>0&&r.height>0&&r.bottom>-0.5*H&&r.top<2*H&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
   const full=function(v){ try{ const d=v.duration,b=v.buffered; return d>0&&isFinite(d)&&b&&b.length>0&&b.end(b.length-1)>=d-0.25; }catch(_){ return false; } };
   const photosIn=function(){
     try{
@@ -35872,11 +35919,14 @@ const csNet=(function(){
     for(let i=wait.length-1;i>=0;i--){ if(wait[i].v.isConnected===false) wait.splice(i,1); }
     if(!gateOpen&&wait.length){ if(!gateAt) gateAt=Date.now(); if(photosIn()||Date.now()-gateAt>3000) gateOpen=true; }
     while(gateOpen&&wait.length){
-      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
-      // A clip the visitor is looking at never waits behind downloads for clips that scrolled away:
-      // it may take one extra slot as long as fewer than MAX on-screen clips are loading.
-      let seen=0; active.forEach(function(a,v){ if(onScreen(v)) seen++; });
-      if(!(active.size<MAX||(onScreen(wait[0].v)&&seen<MAX&&active.size<MAX+1))) break;
+      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(nearScreen(b.v)-nearScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
+      // A clip the visitor is looking at (or is about to scroll to) never waits behind downloads for clips that
+      // scrolled away: it starts as long as fewer than MAX such clips are loading, however many others are.
+      // (2026-12-21, measured on a 9 Mbit/s desktop line: the "Seen full-screen" film waited 7 s on screen behind
+      // three off-screen downloads, because the old extra slot was capped at MAX+1, and only got its file after
+      // the visitor had scrolled past the whole section. Same files, same quality; only the order changed.)
+      let seen=0; active.forEach(function(a,v){ if(nearScreen(v)) seen++; });
+      if(!(active.size<MAX||(nearScreen(wait[0].v)&&seen<MAX))) break;
       begin(wait.shift());
     }
     if(wait.length||active.size) ensureTick();
@@ -36322,15 +36372,23 @@ function HomeEcho({onNavigate}){
       vid.addEventListener('waiting',()=>{clearTimeout(heStillT);heStillT=setTimeout(()=>{if(vid.readyState<3){const p=hePoster();if(p)p.style.visibility='';}},1000);});
       vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
       vid.addEventListener('play',()=>{if(heSlow&&!heReady&&vid.readyState<4){try{vid.pause();}catch(_){}}});
-      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
+      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&!/-m2\.mp4/.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
       // csNet (2026-12-10): the film's file is handed out by csNet.load (max 2 clips downloading at once, photos
       // first) and taken back on unmount; vid.__csQ stops a second request while it waits for its turn.
       const go=()=>{if(!vid.src&&!vid.__csQ){vid.__csQ=1;const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
+        // Phones (2026-12-21): the 'mid' phone copy (634x900, 2.0 MB) is bigger AND lower-res than the normal phone file
+        // (760x1080, 1.5 MB; SSIM 0.978 between them), so a slow phone now keeps the normal file: less to download, same look.
         // Film quality by line speed (owner 2026-11-22: the small copy looked blurry): full HD normally, 720p below
         // 2.5 Mbit/s, the small copy only on a one-bar line (<1 Mbit/s, or the shell's early guess with no reading).
         heSlow=(k>0&&k<2500)||(k===0&&early)||csVidMode==='lite';if(heSlow)setTimeout(()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}},25000);
-        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
-      try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'200px 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
+        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500&&!mobile())?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
+      // Slow line (2026-12-21, measured on slow 4G phone): starting the film 200px early left it a still for ~10 s
+      // while the visitor scrolled through the whole section. Now it starts one screen ahead. Same file as before.
+      // On a slow line the film's still (.he-poster, a lazy photo) comes first: the film waits until the still has
+      // arrived (6 s at most), so the visitor never looks at an empty box while the film downloads.
+      const goSlow=()=>{const p=hePoster();if(!p||(p.complete&&p.naturalWidth>0)||vid.__csPW){go();return;}vid.__csPW=1;let d=false;const f=()=>{if(d)return;d=true;go();};
+        try{p.loading='eager';}catch(_){}p.addEventListener('load',f,{once:true});p.addEventListener('error',f,{once:true});setTimeout(f,6000);};
+      try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){if(csSlowNet())goSlow();else go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'100% 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),seg=(p,a,b)=>clamp((p-a)/(b-a),0,1),ease=t=>t*t*(3-2*t);
     // FLY (default since 2026-11-15, owner): instead of fading the cream, the camera flies into a letter — the cream stays
     // solid, the stroke grows until the film fills the screen, then the line appears.
@@ -41047,6 +41105,12 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
   </>);
 }
 
+// @@CS-ADMIN-CHUNK-START
+// SPLIT BUNDLE (2026-12-21, owner: "smooth on slow connections"). Everything from here to @@CS-ADMIN-CHUNK-END is
+// the admin area (casting generator data, admin pages). build-html.py compiles it into its own file, /admin.js,
+// which loads only when an admin opens the Admin page (CsAdminLazy). Visitors no longer download or run ~40% of
+// the app. Nothing outside this block may use a name declared inside it except AdminPage (via CsAdminLazy);
+// build-html.py checks that and stops the build if it changes.
 // ═══════════════════════════════════════════
 // ADMIN: CASTING GENERATOR
 // Platform-led casting drafts posted by CastSlate.
@@ -69632,6 +69696,7 @@ function EditCastingModal({casting,onClose,onSaved}){
   </div></div>);
 }
 
+// @@CS-ADMIN-CHUNK-END
 // ═══════════════════════════════════════════
 // URL ↔ PAGE ROUTING HELPERS
 // ═══════════════════════════════════════════
@@ -71046,6 +71111,10 @@ function App(){
   const emailMatchesOwner=!!(session?.user?.email&&session.user.email.toLowerCase()===adminEmail);
   const isSuperAdmin=myProfile?.user_type==="super_admin"||(emailMatchesOwner&&!myProfile);
   const isAdmin=["admin","super_admin"].includes(myProfile?.user_type)||isSuperAdmin||(emailMatchesOwner&&!myProfile);
+  // Admins: fetch the admin file in a quiet moment after sign-in, so the Admin page opens at once (2026-12-21).
+  useEffect(()=>{ if(!isAdmin) return; const go=()=>{ csLoadAdmin().catch(()=>{}); };
+    const t=setTimeout(()=>{ if(typeof requestIdleCallback==="function") requestIdleCallback(go,{timeout:4000}); else go(); },3000);
+    return ()=>clearTimeout(t); },[isAdmin]);
 
   const loadProfile=useCallback(async(uid)=>{
     const _dbg=()=>{window.__SC_DBG=window.__SC_DBG||{};return window.__SC_DBG;};
@@ -72724,7 +72793,7 @@ function App(){
           :<PageLoader/>)}
         {page==="admin"&&(!authReady?<PageLoader/>:isLoggedIn&&isAdmin?
           <ErrorBoundary label="Admin" onReset={()=>navigate("home")}>
-            <AdminPage session={session} profile={myProfile} isSuperAdmin={isSuperAdmin} onNavigate={navigate}/>
+            <CsAdminLazy session={session} profile={myProfile} isSuperAdmin={isSuperAdmin} onNavigate={navigate}/>
           </ErrorBoundary>
           :isLoggedIn?<PageLoader/>:<PageLoader/>)}
         {/* Registration pages are guarded — a logged-in user with an existing
