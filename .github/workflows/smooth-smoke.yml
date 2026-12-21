@@ -1,4 +1,5 @@
-# TEMPORARY check (smooth-smoke branch only, never merged).
+# TEMPORARY check (smooth-smoke branch only, never merged): the repo's own first-visit media check
+# on local copies of main and the fix branch, real WebKit on macOS.
 name: Smooth smoke
 on:
   push:
@@ -6,21 +7,27 @@ on:
 permissions:
   contents: read
 jobs:
-  smoke:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+  media:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [main, smooth-slow-lines]
+        mbps: ["0", "1.6"]
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, path: diag}
       - uses: actions/checkout@v4
-        with: {ref: main, fetch-depth: 1, path: site-main, lfs: false}
-      - uses: actions/checkout@v4
-        with: {ref: smooth-slow-lines, fetch-depth: 1, path: site-fix, lfs: false}
+        with: {ref: "${{ matrix.site }}", fetch-depth: 1, path: site, lfs: false}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python -m pip install --quiet playwright==1.60.0 && python -m playwright install --with-deps webkit && (python -m playwright install chrome || true)
       - run: |
-          nohup python diag/tools/smooth-diag/serve_gz.py site-main 8001 >/dev/null 2>&1 &
-          nohup python diag/tools/smooth-diag/serve_gz.py site-fix 8002 >/dev/null 2>&1 &
+          python -m pip install --quiet playwright==1.60.0
+          python -m playwright install webkit firefox
+          python -m playwright install chrome || echo "Chrome already on the runner"
+      - run: |
+          nohup python diag/tools/smooth-diag/serve_gz.py site 8002 >/dev/null 2>&1 &
           sleep 2
-          python -u diag/tools/smooth-diag/smoke.py main=http://localhost:8001 fix=http://localhost:8002
+          cd site && python tests/media/check_media.py --base http://127.0.0.1:8002 --pages "/,/login,/register-talent,/agency-directory,/school-directory" --throttle-mbps ${{ matrix.mbps }} --out ../report || true
+          cat ../report/report.json | head -c 20000 || true
