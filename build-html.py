@@ -243,7 +243,7 @@ SITE = "https://www.castslate.com"
 # Keep this route-scoped — preloading the studio strip on all 18 routes would
 # spend the budget on pages that never show it.
 STUDIO_LOGOS = ["warner", "universal", "disney", "sony", "paramount", "marvel"]
-CDX_STUDIO_LOGOS = ["netflix", "hbo", "appletv", "primevideo", "disneyplus", "nbc"]
+CDX_STUDIO_LOGOS = ["netflix", "hbo", "appletv", "newline", "dcstudios", "columbia"]
 ROUTE_PRELOADS = {
     "/agency-directory": [(f"/logos/{n}.svg", "image") for n in STUDIO_LOGOS],
     "/casting-directory": [(f"/logos/{n}.svg", "image") for n in CDX_STUDIO_LOGOS]

@@ -3222,7 +3222,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 @media (max-width:760px){.cdxx .agdx-band .agd-steps{grid-template-columns:1fr;gap:20px;}.cdxx .agdx-band .agd-step{flex-direction:row;gap:14px;}}
 .cdxx #cdx-inside .agdx-head{max-width:none;margin-bottom:40px;}
 .cdxx #cdx-inside .agdx-head .agd-sub{max-width:760px;}
-.cdxx .agd-studios img[alt="NBC"]{filter:grayscale(1) brightness(.55) contrast(1.4);}
+.cdxx .agd-studios img[alt="DC Studios"]{filter:none;}
 .cdxx-lock{width:60px;height:60px;border-radius:50%;background:#1A1A2E;color:#fff;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(26,26,46,.18);}
 .cdxx .cdx-colors{flex-direction:column;align-items:flex-start;gap:12px;}
 .cdxx .cdx-colors-l{font-size:13px;font-weight:700;color:var(--t2);}
@@ -27458,20 +27458,20 @@ const CDX_FAQ=[
 // photo slot (400x662) like /assets/agd-cards. k2 is the middle card of the fan.
 // Logo strip for /casting-directory, built like AGD_STUDIOS (h = desktop px, hm = phone px,
 // a = aspect ratio from each SVG's own viewBox, so the row reserves its width before the
-// files arrive). Only networks/streamers that offices IN THIS DIRECTORY have cast for:
+// files arrive). Only studios/streamers that offices IN THIS DIRECTORY have cast for:
 // Netflix (Stranger Things, Carmen Cuba), HBO (Curb Your Enthusiasm, Allison Jones),
-// Apple TV+ (The Morning Show, Vickie Thomas), Prime Video (Mr. & Mrs. Smith, Carmen Cuba),
-// Disney+ (Loki, Sarah Finn; Daredevil: Born Again, Bowling/Miscia), NBC (Suits: LA,
-// Zane/Pillsbury). Past work, not a partnership; the line under the row says so.
+// Apple TV+ (The Morning Show, Vickie Thomas), New Line Cinema (Weapons, Allison Jones),
+// DC Studios (Superman 2025, John Papsidera / Automatic Sweat), Columbia Pictures (Once Upon
+// a Time in Hollywood, Vickie Thomas). Past work, not a partnership; the line under the row says so.
 // If one of those offices leaves the list, re-check that its logo still has a credit behind it.
 // SVGs from Wikimedia Commons.
 const CDX_STUDIOS=[
   {n:"Netflix",    f:"/logos/netflix.svg",   h:34,hm:20,a:3.700},
   {n:"HBO",        f:"/logos/hbo.svg",       h:40,hm:23,a:2.427},
   {n:"Apple TV+",  f:"/logos/appletv.svg",   h:40,hm:23,a:2.636},
-  {n:"Prime Video",f:"/logos/primevideo.svg",h:42,hm:24,a:3.249},
-  {n:"Disney+",    f:"/logos/disneyplus.svg",h:54,hm:31,a:1.842},
-  {n:"NBC",        f:"/logos/nbc.svg",       h:62,hm:36,a:1.015}
+  {n:"New Line Cinema",  f:"/logos/newline.svg",  h:65,hm:43,a:1.896},
+  {n:"DC Studios",       f:"/logos/dcstudios.svg",h:74,hm:48,a:0.819},
+  {n:"Columbia Pictures",f:"/logos/columbia.svg", h:43,hm:24,a:3.720}
 ];
 const CDX_CARDS=[
   {name:"Darius Cole",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"darius-cole",
