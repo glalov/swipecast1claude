@@ -103,22 +103,54 @@ jsx_raw += "\ntry{var __seo=document.getElementById('cs-seo');if(__seo)__seo.rem
 DEV_RUNTIME_BABEL = ("--dev" in sys.argv) or (os.environ.get("CASTSLATE_DEV") == "1")
 MAX_ATTEMPTS = 5
 
-compiled_js, compile_err = None, None
-if DEV_RUNTIME_BABEL:
-    print("  --dev: skipping build-time compile (in-browser Babel — LOCAL PREVIEW ONLY)")
-else:
-    print("  Compiling JSX…")
+# ── Split bundle (2026-12-21) ────────────────────────────────────────────────
+# The admin area (casting generator data + admin pages, ~40% of the source) is compiled into its own file,
+# admin.js, loaded only when an admin opens the Admin page (CsAdminLazy in the JSX). Every visitor downloads
+# and runs a much smaller app.js. Both files are classic scripts, so admin.js sees app.js's top-level names.
+# Guard: nothing outside the block may use a name declared inside it, except AdminPage (through CsAdminLazy);
+# otherwise the build stops, because that name would not exist for visitors.
+ADMIN_START, ADMIN_END = "// @@CS-ADMIN-CHUNK-START", "// @@CS-ADMIN-CHUNK-END"
+admin_raw = None
+if not DEV_RUNTIME_BABEL and ADMIN_START in jsx_raw:
+    _a = jsx_raw.index(ADMIN_START); _b = jsx_raw.index(ADMIN_END) + len(ADMIN_END)
+    admin_raw = jsx_raw[_a:_b]
+    _main = jsx_raw[:_a] + jsx_raw[_b:]
+    _names = re.findall(r'^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)', admin_raw, flags=re.M)
+    _names = [x or y for x, y in _names]
+    _leaks = [n for n in _names if n != "AdminPage" and re.search(r'(?<![\w$.])' + re.escape(n) + r'(?![\w$])', _main)]
+    if _leaks or "AdminPage" not in _names:
+        print(f"  ✗ BUILD ABORTED — admin split: names used outside the admin block: {_leaks or 'AdminPage missing'}")
+        print("    Move the shared code out of the @@CS-ADMIN-CHUNK block. NO files were changed.")
+        sys.exit(1)
+    jsx_raw = _main
+
+def compile_with_retries(src, what):
+    out, err = None, None
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        compiled_js, compile_err = compile_jsx(jsx_raw)
-        if compiled_js:
+        out, err = compile_jsx(src)
+        if out:
             note = "" if attempt == 1 else f" — succeeded on attempt {attempt}"
-            print(f"  ✓ JSX pre-compiled ({len(compiled_js):,} chars){note}")
-            break
-        print(f"  ⚠ compile attempt {attempt}/{MAX_ATTEMPTS} failed: {compile_err}")
+            print(f"  ✓ {what} pre-compiled ({len(out):,} chars){note}")
+            return out, None
+        print(f"  ⚠ {what} compile attempt {attempt}/{MAX_ATTEMPTS} failed: {err}")
         if attempt < MAX_ATTEMPTS:
             wait = 2 * attempt
             print(f"    retrying in {wait}s (compile failures are usually transient)…")
             time.sleep(wait)
+    return None, err
+
+compiled_js, compile_err = None, None
+compiled_admin = None
+if DEV_RUNTIME_BABEL:
+    print("  --dev: skipping build-time compile (in-browser Babel — LOCAL PREVIEW ONLY)")
+else:
+    print("  Compiling JSX…")
+    compiled_js, compile_err = compile_with_retries(jsx_raw, "JSX")
+    if compiled_js and admin_raw is not None:
+        compiled_admin, compile_err = compile_with_retries(admin_raw, "Admin JSX")
+        if not compiled_admin or "function AdminPage(" not in compiled_admin:
+            compiled_js = None
+            compile_err = compile_err or "admin.js has no AdminPage"
 
 if compiled_js:
     USE_BABEL_RUNTIME = False
@@ -143,7 +175,10 @@ else:
 # HTML file per crawlable route without duplicating the (huge) app on disk.
 if not USE_BABEL_RUNTIME:
     APP_FILE = "app.js"
+    compiled_js = compiled_js.replace("__CS_BUILD_VERSION__", BUILD_VERSION)
     open(APP_FILE, "w", encoding="utf-8").write(compiled_js)
+    if compiled_admin:
+        open("admin.js", "w", encoding="utf-8").write(compiled_admin)
     # Sequenced boot (see loader below): the intro owns the main thread for
     # its opening beat. All payloads start DOWNLOADING at t=0 via preload
     # hints; EXECUTION of react -> react-dom -> supabase -> client init ->

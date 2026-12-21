@@ -11997,6 +11997,33 @@ function CastSlateLoader({text="Loading...",size="page"}){
 function PageLoader({text}){
   return <CastSlateLoader size="page" text={text||"Loading..."}/>;
 }
+// Admin area in its own file (2026-12-21, see @@CS-ADMIN-CHUNK-START): loaded the first time an admin opens the
+// Admin page. In a --dev build everything is one file and AdminPage already exists, so it renders at once.
+const CS_ADMIN_SRC="/admin.js?v=__CS_BUILD_VERSION__";
+let csAdminLoad=null;
+function csLoadAdmin(){
+  if(typeof AdminPage!=="undefined") return Promise.resolve();
+  if(!csAdminLoad) csAdminLoad=new Promise(function(ok,bad){
+    const sc=document.createElement("script"); sc.src=CS_ADMIN_SRC; sc.async=true;
+    sc.onload=function(){ ok(); }; sc.onerror=function(){ csAdminLoad=null; bad(new Error("admin.js failed to load")); };
+    document.head.appendChild(sc);
+  });
+  return csAdminLoad;
+}
+function CsAdminLazy(props){
+  const [st,setSt]=useState(typeof AdminPage!=="undefined"?"ok":"loading");
+  useEffect(function(){
+    if(st==="ok") return;
+    let live=true;
+    csLoadAdmin().then(function(){ if(live) setSt("ok"); },function(){ if(live) setSt("err"); });
+    return function(){ live=false; };
+  },[st]);
+  if(st==="ok") return <AdminPage {...props}/>;
+  if(st==="err") return (<div style={{padding:"60px 20px",textAlign:"center"}}>
+    <p style={{color:"var(--t2)",margin:"0 0 14px"}}>The admin area didn't load. Check your connection and try again.</p>
+    <button className="btn-p" onClick={function(){ setSt("loading"); }}>Try again</button></div>);
+  return <PageLoader text="Loading admin…"/>;
+}
 
 // ═══════════════════════════════════════════
 // FOOTER (shared across all pages)
@@ -40959,6 +40986,12 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
   </>);
 }
 
+// @@CS-ADMIN-CHUNK-START
+// SPLIT BUNDLE (2026-12-21, owner: "smooth on slow connections"). Everything from here to @@CS-ADMIN-CHUNK-END is
+// the admin area (casting generator data, admin pages). build-html.py compiles it into its own file, /admin.js,
+// which loads only when an admin opens the Admin page (CsAdminLazy). Visitors no longer download or run ~40% of
+// the app. Nothing outside this block may use a name declared inside it except AdminPage (via CsAdminLazy);
+// build-html.py checks that and stops the build if it changes.
 // ═══════════════════════════════════════════
 // ADMIN: CASTING GENERATOR
 // Platform-led casting drafts posted by CastSlate.
@@ -69242,6 +69275,7 @@ function AdminClassInvitations({session}){
     )}
   </>);
 }
+// @@CS-ADMIN-CHUNK-END
 
 // ─── Admin edit-casting modal (fixes spelling, tweaks fields, edits roles)
 function EditCastingModal({casting,onClose,onSaved}){
@@ -70945,6 +70979,10 @@ function App(){
   const emailMatchesOwner=!!(session?.user?.email&&session.user.email.toLowerCase()===adminEmail);
   const isSuperAdmin=myProfile?.user_type==="super_admin"||(emailMatchesOwner&&!myProfile);
   const isAdmin=["admin","super_admin"].includes(myProfile?.user_type)||isSuperAdmin||(emailMatchesOwner&&!myProfile);
+  // Admins: fetch the admin file in a quiet moment after sign-in, so the Admin page opens at once (2026-12-21).
+  useEffect(()=>{ if(!isAdmin) return; const go=()=>{ csLoadAdmin().catch(()=>{}); };
+    const t=setTimeout(()=>{ if(typeof requestIdleCallback==="function") requestIdleCallback(go,{timeout:4000}); else go(); },3000);
+    return ()=>clearTimeout(t); },[isAdmin]);
 
   const loadProfile=useCallback(async(uid)=>{
     const _dbg=()=>{window.__SC_DBG=window.__SC_DBG||{};return window.__SC_DBG;};
@@ -72623,7 +72661,7 @@ function App(){
           :<PageLoader/>)}
         {page==="admin"&&(!authReady?<PageLoader/>:isLoggedIn&&isAdmin?
           <ErrorBoundary label="Admin" onReset={()=>navigate("home")}>
-            <AdminPage session={session} profile={myProfile} isSuperAdmin={isSuperAdmin} onNavigate={navigate}/>
+            <CsAdminLazy session={session} profile={myProfile} isSuperAdmin={isSuperAdmin} onNavigate={navigate}/>
           </ErrorBoundary>
           :isLoggedIn?<PageLoader/>:<PageLoader/>)}
         {/* Registration pages are guarded — a logged-in user with an existing
