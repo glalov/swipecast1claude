@@ -5359,7 +5359,7 @@ html.ddm-open .nav{background:transparent;border-bottom-color:transparent;}
    (no cream box, no line; desktop only, not on the dark cinematic profile theme); 2) mouse on the bar
    (html.nav-hover): a white rounded card forms around it; 3) menu open (html.ddm-open): the same card grows
    down into the menu. Once scrolled the bar stays solid cream so content never shows behind the links. */
-.nav::before{content:"";position:absolute;left:var(--ddL,20px);right:var(--ddR,20px);top:6px;height:calc(100% - 12px);background:#fff;border-radius:16px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 10px 30px -12px rgba(26,26,46,.22);transition:opacity .22s ease,height .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;}
+.nav::before{content:"";position:absolute;left:var(--ddL,20px);right:var(--ddR,20px);top:6px;height:calc(100% - 12px);background:#fff;border-radius:16px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 6px 16px -8px rgba(10,10,20,.24);transition:opacity .22s ease,height .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;}
 .nav[data-hov]::before{opacity:1;} /* attribute on the nav itself (React never overwrites it) (was html.nav-hover): a class on <html> restyled the whole page on every hover */
 html.ddm-open .nav::before{opacity:1;height:var(--ddH,300px);box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
 @media(min-width:901px){
