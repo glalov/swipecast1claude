@@ -1,18 +1,16 @@
 # First-visit media check (added 2026-12-10 after the Apple Store report).
 # Runs tests/media/check_media.py against www.castslate.com:
-#   - after every successful Cloudflare deploy of main (Workers Builds posts a "Workers Builds:
-#     castslate" check run; changed 2026-12-17, the site is served by Cloudflare since 2026-12-15,
-#     so a Vercel deploy no longer changes what visitors get),
 #   - every night,
 #   - or by hand from the Actions tab.
+# Until 2026-12-21 it also ran after every deploy. Owner's decision to stop that: each run loads the
+# live site and its small free database many times, and several updates in a day added up. After a
+# change to photos or videos, start it by hand.
 # A failure turns the deploy's commit red and opens (or comments on) a "media-check" issue,
 # so the owner gets a GitHub notification. macOS runner on purpose: its WebKit uses Apple's
 # own video decoders, like real Safari. Public repo, so runner minutes are free.
 name: Media check (first visit)
 
 on:
-  check_run:
-    types: [completed]
   schedule:
     - cron: "17 11 * * *"
   workflow_dispatch:
@@ -23,14 +21,6 @@ permissions:
 
 jobs:
   media:
-    if: >-
-      github.event_name != 'check_run' ||
-      (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
-       github.event.check_run.conclusion == 'success' &&
-       github.event.check_run.check_suite.head_branch == 'main')
-    # On the job, not the workflow: every finished check run (Vercel, this job's own) starts a
-    # run of this workflow that is then skipped, and a workflow-level group let those skipped
-    # runs cancel the real check (seen 2026-12-18). A skipped job never joins the group.
     concurrency:
       group: media-check
       cancel-in-progress: true
@@ -52,10 +42,6 @@ jobs:
           python -m pip install --quiet playwright==1.60.0
           python -m playwright install webkit firefox
           python -m playwright install chrome || echo "Chrome already on the runner"
-
-      - name: Let the new deploy reach the edge
-        if: github.event_name == 'check_run'
-        run: sleep 75
 
       - name: Check videos and photos on a first visit
         run: python tests/media/check_media.py --base https://www.castslate.com --out media-check-report
