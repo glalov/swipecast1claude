@@ -63288,7 +63288,12 @@ function AdminDisputeRadar(){
   const [data,setData]=useState(null);
   const [err,setErr]=useState("");
   const [busy,setBusy]=useState(false);
-  const [ask,setAsk]=useState(null); // "refund:cus_…" | "cancel:cus_…"
+  const [ask,setAskRaw]=useState(null); // "refund:cus_…" | "cancel:cus_…"
+  // The "Yes" button appears where the first button was, so it stays off for a second:
+  // a double-click must never move money.
+  const [armed,setArmed]=useState(false);
+  const setAsk=(v)=>{setArmed(false);setAskRaw(v);};
+  useEffect(()=>{if(!ask)return;const t=setTimeout(()=>setArmed(true),1000);return()=>clearTimeout(t);},[ask]);
   const call=async(body)=>{
     const{data:d,error}=await window.sb.functions.invoke("dispute-radar",{body});
     if(error){let m=error.message;try{m=(await error.context.json()).error||m;}catch(_){}throw new Error(m);}
@@ -63339,10 +63344,10 @@ function AdminDisputeRadar(){
           {m.can_refund&&<div style={{marginTop:10,fontSize:12.5,color:"var(--t2)"}}>Refund now: {usd(c.amount)}. If they dispute and win: {usd(c.amount+1500)}.</div>}
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14,alignItems:"center"}}>
             {m.subscription&&(ask==="cancel:"+cid
-              ?<><button className="btn-p btn-sm" disabled={busy} onClick={()=>act({action:"cancel",customer_id:cid})}>Yes, stop billing now</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Keep it</button></>
+              ?<><button className="btn-p btn-sm" disabled={busy||!armed} onClick={()=>act({action:"cancel",customer_id:cid})}>Yes, stop billing now</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Keep it</button></>
               :<button className="btn-s btn-sm" disabled={busy} onClick={()=>setAsk("cancel:"+cid)}>Cancel subscription</button>)}
             {m.can_refund&&(ask==="refund:"+cid
-              ?<><button className="btn-p btn-sm" disabled={busy} onClick={()=>act({action:"refund",customer_id:cid,charge_id:c.id,amount:c.amount})}>Yes, refund {usd(c.amount)}</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Don't refund</button></>
+              ?<><button className="btn-p btn-sm" disabled={busy||!armed} onClick={()=>act({action:"refund",customer_id:cid,charge_id:c.id,amount:c.amount})}>Yes, refund {usd(c.amount)}</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Don't refund</button></>
               :<button className="btn-s btn-sm" disabled={busy} onClick={()=>setAsk("refund:"+cid)}>Refund {usd(c.amount)}</button>)}
             <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12.5,color:"var(--t2)",cursor:"pointer"}}>
               <input type="checkbox" checked={m.auto_refund} disabled={busy} onChange={e=>act({action:"auto",customer_id:cid,on:e.target.checked})}/>
