@@ -9628,7 +9628,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 @keyframes mmClickRing2{0%,42.6%{opacity:0;transform:scale(.28);}43.2%{opacity:.9;transform:scale(.28);}49%{opacity:0;transform:scale(1.5);}100%{opacity:0;}}
 @keyframes mmClickRing3{0%,54.6%{opacity:0;transform:scale(.28);}55.2%{opacity:.9;transform:scale(.28);}61%{opacity:0;transform:scale(1.5);}100%{opacity:0;}}
 @keyframes mmLogoClickRing{0%,92.8%{opacity:0;transform:translate(-8px,-8px) scale(.45);}93.2%{opacity:.95;transform:translate(-8px,-8px) scale(.45);}98%{opacity:0;transform:translate(-8px,-8px) scale(1.45);}100%{opacity:0;}}
-@keyframes mmHeroLogoPulse{0%,92%{transform:scale(1);box-shadow:inset 0 0 14px rgba(255,255,255,.06);}94%{transform:scale(.92);box-shadow:inset 0 0 14px rgba(255,255,255,.06),0 0 0 7px rgba(240,184,96,.13),0 0 28px rgba(240,184,96,.35);}98%,100%{transform:scale(1);box-shadow:inset 0 0 14px rgba(255,255,255,.06);}}
+@keyframes mmHeroLogoPulse{0%,92%{transform:scale(1);}94%{transform:scale(.92);}98%,100%{transform:scale(1);}}
 .mm-card-outer{width:100%;overflow:hidden;}
 @media(max-width:860px){
   .mm-show-desktop{display:none !important;}
@@ -16909,7 +16909,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
   },[]);
 
   const CSLogo=({size=36,className=""})=>(
-    <div className={className} style={{width:size,height:size,background:"#FFF6E6",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,border:"1px solid #FFF6E6",color:"#1A1A2E",overflow:"hidden"}}>
+    <div className={className} style={{width:size,height:size,background:"#000",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:"#fff",overflow:"hidden"}}>
       <LogoMark/>
     </div>
   );
@@ -16945,7 +16945,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
       <div className="mm-hero-row" style={{maxWidth:1160,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div style={{flex:"1 1 300px",minWidth:0,width:"100%"}}>
           <div className="mm-hero-brand" style={{display:"flex",alignItems:"center",gap:10,marginBottom:24,position:"relative"}}>
-            <div className="mm-logo-click-ring"/>
             <svg className="mm-restart-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
             <CSLogo size={46} className="mm-hero-logo"/>
             <div>
