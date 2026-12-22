@@ -14688,10 +14688,10 @@ let _classesCache=null,_classSlotsCache=null;
 // Warm the classes cache on app startup so even the FIRST open is instant.
 // Mirrors ClassesPage's own fetch+sort+slot-grouping (keep in sync).
 async function prefetchClasses(){
-  if(_classesCache||typeof window==="undefined"||!window.sb)return;
+  if(_classesCache||typeof window==="undefined")return;
   try{
-    const{data,error}=await window.sb.from("classes").select("*").eq("active",true).neq("is_visible",false);
-    if(error||!Array.isArray(data))return;
+    const{classes:data,slots:sd}=await csClasses();
+    if(!Array.isArray(data))return;
     const cls=data.sort((a,b)=>{
       if(a.is_featured&&!b.is_featured)return -1;
       if(!a.is_featured&&b.is_featured)return 1;
@@ -14709,7 +14709,6 @@ async function prefetchClasses(){
       }
     }catch(_){}
     if(cls.length){
-      const{data:sd}=await window.sb.from("class_time_slots").select("*").in("class_id",cls.map(c=>c.id)).eq("active",true).order("day_of_week");
       const map={};for(const s of sd||[]){if(!map[s.class_id])map[s.class_id]=[];map[s.class_id].push(s);}
       _classSlotsCache=map;
     }
@@ -14763,8 +14762,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
 
   useEffect(()=>{(async()=>{
     try{
-      const{data,error}=await window.sb.from("classes").select("*").eq("active",true).neq("is_visible",false);
-      if(error)throw error;
+      const{classes:data,slots:sd}=await csClasses();
       const cls=(data||[]).sort((a,b)=>{
         if(a.is_featured&&!b.is_featured)return -1;
         if(!a.is_featured&&b.is_featured)return 1;
@@ -14783,9 +14781,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
         if(onClassOpened)onClassOpened();
       }
       if(cls.length){
-        const{data:sd,error:se}=await window.sb.from("class_time_slots")
-          .select("*").in("class_id",cls.map(c=>c.id)).eq("active",true).order("day_of_week");
-        if(!se){
+        if(sd){
           const map={};
           for(const s of sd||[]){if(!map[s.class_id])map[s.class_id]=[];map[s.class_id].push(s);}
           setSlots(map);_classSlotsCache=map;
@@ -24041,6 +24037,69 @@ function csCastingsFeed(){
   p.then(()=>{if(_feedInflight===p)_feedInflight=null;});
   return p;
 }
+// Public info every page needs (on/off settings, classes, newest news and blog posts; film events
+// separately) from /api/public-info: one copy kept at Cloudflare for 60 s, instead of every visitor
+// asking Supabase for the same rows (2026-12-21: about 40% of all database requests; the homepage
+// asked for the same settings row 4-5 times). Null on any problem: the caller then asks Supabase.
+const _pubGot={},_pubBusy={};
+function csPublic(part){
+  const g=_pubGot[part];
+  if(g&&Date.now()-g.at<30000)return Promise.resolve(g.d);
+  if(_pubBusy[part])return _pubBusy[part];
+  const p=(async()=>{
+    let t;
+    try{
+      const ac=typeof AbortController!=="undefined"?new AbortController():null;
+      t=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},8000);
+      const r=await fetch("/api/public-info?part="+part,ac?{signal:ac.signal}:{});
+      if(!r.ok)return null;
+      const d=await r.json();
+      if(!d||typeof d!=="object")return null;
+      _pubGot[part]={d,at:Date.now()};
+      return d;
+    }catch(_){return null;}
+    finally{clearTimeout(t);_pubBusy[part]=null;}
+  })();
+  _pubBusy[part]=p;
+  return p;
+}
+// The public settings row (same shape as the direct query's {data}); one shared direct query as the backup.
+let _setBusy=null;
+async function csSettings(){
+  const p=await csPublic("core");
+  if(p&&p.settings)return {data:p.settings};
+  if(!_setBusy){
+    _setBusy=(async()=>{if(!window.sb)throw new Error("no client yet");return await window.sb.from("site_settings").select("news_section_enabled,tagline_under_marquee,classes_section_enabled,castoria_enabled,dashboard_cards_v2_enabled,events_card_art").eq("id",1).maybeSingle();})();
+    const done=()=>{setTimeout(()=>{_setBusy=null;},5000);};
+    _setBusy.then(done,done);
+  }
+  return _setBusy;
+}
+// Active classes and their time slots: {classes,slots}. Throws like the direct query did.
+async function csClasses(){
+  const p=await csPublic("core");
+  if(p&&Array.isArray(p.classes)&&Array.isArray(p.slots))return {classes:p.classes.slice(),slots:p.slots};
+  const{data,error}=await window.sb.from("classes").select("*").eq("active",true).neq("is_visible",false);
+  if(error)throw error;
+  const cls=data||[];
+  if(!cls.length)return {classes:cls,slots:[]};
+  const{data:sd,error:se}=await window.sb.from("class_time_slots").select("*").in("class_id",cls.map(c=>c.id)).eq("active",true).order("day_of_week");
+  return {classes:cls,slots:se?null:(sd||[])};
+}
+// A film event's photo at the size the page shows (Cloudflare resizes it; worker/image.js eventPhoto).
+// Organisers upload photos up to several MB. Eventbrite's are already sized. If the small copy fails,
+// evImgErr puts the original back, and only then does the page fall back to its text design.
+function evImg(ev,w){
+  const u=ev&&ev.image_url;
+  if(!u||!CS_ON_LIVE||!ev.id||!/^https:\/\//.test(u)||/^https:\/\/img\.evbuc\.com\//.test(u)||/\.(svg|gif)(\?|$)/i.test(u))return u;
+  let h=5381;for(let i=0;i<u.length;i++)h=((h*33)^u.charCodeAt(i))>>>0;
+  return "/api/event-photo?id="+ev.id+"&w="+(w>960?1280:960)+"&v="+h.toString(36);
+}
+function evImgErr(e,ev,gone){
+  const t=e.currentTarget;
+  if(ev&&ev.image_url&&t.dataset.f!==ev.image_url&&t.getAttribute("src")!==ev.image_url){t.dataset.f=ev.image_url;t.src=ev.image_url;return;}
+  if(gone)gone();
+}
 // Film event banner on Browse (owner, 2026-11-07): one per results page, after the 8th
 // casting, only when the page shows 9+ castings. Events come from public.film_events,
 // filled every 3 days by the events-refresh agent (own-page check, own og:image art).
@@ -24056,9 +24115,10 @@ function loadFilmEvents(){
   _filmEventsLoad=(async()=>{
     for(let attempt=0;attempt<3;attempt++){
       try{
-        if(!window.sb)throw new Error("no client yet");
         const today=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
-        const {data,error}=await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette").eq("status","published").eq("city","new-york").gte("ends_on",today).order("starts_on",{ascending:true}).limit(60);
+        const pub=await csPublic("events");
+        if(!(pub&&Array.isArray(pub.events))&&!window.sb)throw new Error("no client yet");
+        const {data,error}=pub&&Array.isArray(pub.events)?{data:pub.events.filter(e=>e.city==="new-york"&&e.ends_on>=today).slice(0,60)}:await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette").eq("status","published").eq("city","new-york").gte("ends_on",today).order("starts_on",{ascending:true}).limit(60);
         if(error)throw error;
         // Order (owner, 2026-11-08): events whose artwork is a real photo first (a wide JPEG/WebP;
         // logos and text graphics are PNG or narrower), then everything else; each group soonest
@@ -24101,8 +24161,8 @@ function FilmEventCard({ev,compact}){
       {style==="marquee"
         ?<div className="fev-marq"><small>NOW SHOWING</small><b>{word}</b><i>{ev.city==="los-angeles"?"LOS ANGELES":"NEW YORK"}</i></div>
         :style==="cover"
-          ?<img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setImgBad(true)}/>
-          :<div className="fev-logo"><img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setImgBad(true)}/></div>}
+          ?<img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setImgBad(true))}/>
+          :<div className="fev-logo"><img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setImgBad(true))}/></div>}
     </div>
     {host&&<span className="fev-src">{host}</span>}
   </a>);
@@ -24197,8 +24257,8 @@ function EventStripe({ev,alt,tone}){
     <span className="evs-art" aria-hidden="true">
       {noArt?<span className="evs-word">{word}</span>
         :a.row?<span className="evs-row">{a.row.slice(0,3).map(u=><img key={u} src={u} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";}}/>)}</span>
-        :a.logo?<span className={"evs-chip"+(a.dark?" dk":"")}><img src={ev.image_url} alt="" referrerPolicy="no-referrer" onError={()=>setBad(true)}/></span>
-        :<>{poster&&<img className="evs-bg" src={ev.image_url} alt="" referrerPolicy="no-referrer"/>}<img className={poster?"evs-fg":"evs-cov"} src={ev.image_url} alt="" referrerPolicy="no-referrer" style={!poster&&a.pos?{objectPosition:String(a.pos)}:undefined} onError={()=>setBad(true)} onLoad={e=>{if(a.cover)return;const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
+        :a.logo?<span className={"evs-chip"+(a.dark?" dk":"")}><img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" onError={e=>evImgErr(e,ev,()=>setBad(true))}/></span>
+        :<>{poster&&<img className="evs-bg" src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" onError={e=>evImgErr(e,ev)}/>}<img className={poster?"evs-fg":"evs-cov"} src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" style={!poster&&a.pos?{objectPosition:String(a.pos)}:undefined} onError={e=>evImgErr(e,ev,()=>setBad(true))} onLoad={e=>{if(a.cover)return;const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
     </span>
   </a>);
 }
@@ -24231,7 +24291,7 @@ function ManagerModeEvents({isPremium,onNavigate}){
     </div>
     <div className="iemb2-r"><div className="iemb2-g">
       {pick.map((e,i)=>{const st=stub(e);return(<button type="button" key={e.id} className="iemb2-tk" onClick={()=>onNavigate("events")}>
-        <span className="iemb2-ph"><img src={e.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" style={e.art&&e.art.pos?{objectPosition:e.art.pos}:null}/><i>{e.city==="new-york"?"New York":"Los Angeles"}</i></span>
+        <span className="iemb2-ph"><img src={evImg(e,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={x=>evImgErr(x,e)} style={e.art&&e.art.pos?{objectPosition:e.art.pos}:null}/><i>{e.city==="new-york"?"New York":"Los Angeles"}</i></span>
         <span className="iemb2-tx"><em>{st.m.charAt(0)+st.m.slice(1).toLowerCase()} {st.d}</em><b>{e.title}</b><small>See the event <Tri/></small></span>
       </button>);})}
       </div>{more>0&&<div className="iemb2-more">{isPremium?"+ "+more+" more this month":<><Ico n="lock" s={14}/> {more} more this month for Premium members</>}</div>}
@@ -24254,9 +24314,10 @@ function loadAllEvents(){
   _allEventsLoad=(async()=>{
     for(let attempt=0;attempt<3;attempt++){
       try{
-        if(!window.sb)throw new Error("no client yet");
         const today=ievToday();
-        const {data,error}=await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette,city,category,art,featured_rank").eq("status","published").gte("ends_on",today.slice(0,7)+"-01").order("starts_on",{ascending:true}).limit(300);
+        const pub=await csPublic("events");
+        if(!(pub&&Array.isArray(pub.events))&&!window.sb)throw new Error("no client yet");
+        const {data,error}=pub&&Array.isArray(pub.events)?{data:pub.events}:await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette,city,category,art,featured_rank").eq("status","published").gte("ends_on",today.slice(0,7)+"-01").order("starts_on",{ascending:true}).limit(300);
         if(error)throw error;
         const rows=(data||[]).filter(e=>e&&e.title&&e.url).map(e=>({...e,_ended:e.ends_on<today,_on:e.starts_on<=today&&e.ends_on>=today,_photo:e.art_style==="cover"&&/\.(jpe?g|webp)(\?|$)/i.test(String(e.image_url||""))}));
         rows.sort((a,b)=>((a.featured_rank??99)-(b.featured_rank??99))||(b._photo-a._photo)||((b._on?1:0)-(a._on?1:0))||String(a.starts_on).localeCompare(String(b.starts_on)));
@@ -24287,7 +24348,7 @@ function useEventsCardArt(){
   const [art,setArt]=useState(_ievArt);
   useEffect(()=>{
     if(_ievArt)return;let live=true;
-    (async()=>{for(let i=0;i<4&&live;i++){try{if(!window.sb)throw 0;const{data}=await window.sb.from("site_settings").select("events_card_art").eq("id",1).maybeSingle();const a=data?.events_card_art;_ievArt=(a&&a.url)?{url:a.url,pos:a.pos||"50% 40%"}:IEV_CARD_FALLBACK;if(live)setArt(_ievArt);return;}catch(_){await new Promise(r=>setTimeout(r,1200));}}
+    (async()=>{for(let i=0;i<4&&live;i++){try{const{data}=await csSettings();const a=data?.events_card_art;_ievArt=(a&&a.url)?{url:a.url,pos:a.pos||"50% 40%"}:IEV_CARD_FALLBACK;if(live)setArt(_ievArt);return;}catch(_){await new Promise(r=>setTimeout(r,1200));}}
       _ievArt=IEV_CARD_FALLBACK;if(live)setArt(_ievArt);})();
     return()=>{live=false;};
   },[]);
@@ -24323,8 +24384,8 @@ function IevCard({ev}){
       {bad||!ev.image_url
         ?<div className="iev-word"><small>NOW SHOWING</small><b>{word}</b><i>{ev.city==="los-angeles"?"LOS ANGELES":"NEW YORK"}</i></div>
         :a.row?<div className="iev-row">{a.row.slice(0,3).map(u=><img key={u} src={u} alt="" referrerPolicy="no-referrer" loading="lazy"/>)}</div>
-        :a.logo?<div className={"iev-chip"+(a.dark?" dk":"")}><img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setBad(true)}/></div>
-        :<>{poster&&<img className="iev-bg" src={ev.image_url} alt="" referrerPolicy="no-referrer"/>}<img className={poster?"iev-fg":"iev-ph"} src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setBad(true)} onLoad={e=>{const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
+        :a.logo?<div className={"iev-chip"+(a.dark?" dk":"")}><img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setBad(true))}/></div>
+        :<>{poster&&<img className="iev-bg" src={evImg(ev,1280)} alt="" referrerPolicy="no-referrer" onError={e=>evImgErr(e,ev)}/>}<img className={poster?"iev-fg":"iev-ph"} src={evImg(ev,1280)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setBad(true))} onLoad={e=>{const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
     </div>
     <div className="iev-tx">
       <div className="iev-k">{ev._on&&<span className="fev-on">On now</span>}<span>{ev.kicker}</span></div>
@@ -24342,7 +24403,7 @@ function IevEnded({ev}){
   const word=ev.marquee_word||ev.title.split(/\s+/)[0];
   const showImg=ev.image_url&&!bad&&!(ev.art&&ev.art.logo);
   return(<div className="iev-p">
-    <div className="iev-pa" aria-hidden="true">{showImg?<img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setBad(true)}/>:<span>{word}</span>}</div>
+    <div className="iev-pa" aria-hidden="true">{showImg?<img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setBad(true))}/>:<span>{word}</span>}</div>
     <div className="iev-pt"><span className="iev-end">Ended</span><b>{ev.title}</b>{date&&<small>{date}</small>}</div>
   </div>);
 }
@@ -28254,9 +28315,10 @@ function DashNews({onNavigate,maxRows=3}){
     let alive=true;
     (async()=>{
       try{
-        const{data:ss}=await window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle();
+        const{data:ss}=await csSettings();
         if(ss&&ss.news_section_enabled===false){if(alive)setItems([]);return;}
-        const{data}=await window.sb.from("news_articles")
+        const pub=await csPublic("core");
+        const{data}=pub&&Array.isArray(pub.news)?{data:pub.news}:await window.sb.from("news_articles")
           .select("slug,headline,category,image_url,source_name,source_url,original_headline,original_image_url,written_at")
           .eq("published",true).eq("status","published")
           .order("written_at",{ascending:false}).limit(40);
@@ -28349,7 +28411,7 @@ function TalentDashboard({session,myProfile,onNavigate,onViewCastingById,casting
     // Per-device preview override: set localStorage cs_dash_v2_preview="1" to see
     // v2 on THIS browser only, without enabling it for everyone (for owner testing).
     let preview=false;try{preview=localStorage.getItem("cs_dash_v2_preview")==="1";}catch(_){}
-    try{const{data}=await window.sb.from("site_settings").select("dashboard_cards_v2_enabled").eq("id",1).maybeSingle();if(alive)setDashV2(preview||data?.dashboard_cards_v2_enabled===true);}catch(_){if(alive)setDashV2(preview);/* else stay on the safe original row */}
+    try{const{data}=await csSettings();if(alive)setDashV2(preview||data?.dashboard_cards_v2_enabled===true);}catch(_){if(alive)setDashV2(preview);/* else stay on the safe original row */}
   })();return()=>{alive=false;};},[]);
 
   // ── Role matcher (Premium): ONE strict age+gender-matched role per day, shared
@@ -35325,9 +35387,10 @@ function NewsSection({onNavigate}){
     let alive=true;
     (async()=>{
       try{
-        const{data:ss}=await window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle();
+        const{data:ss}=await csSettings();
         if(alive&&ss)setEnabled(ss.news_section_enabled!==false);
-        const{data}=await window.sb.from("news_articles")
+        const pub=await csPublic("core");
+        const{data}=pub&&Array.isArray(pub.news)?{data:pub.news.slice(0,20)}:await window.sb.from("news_articles")
           .select("slug,headline,excerpt,category,image_url,source_name,source_url,original_headline,original_image_url,written_at")
           .eq("published",true).eq("status","published")
           .order("written_at",{ascending:false}).limit(20);
@@ -35969,7 +36032,8 @@ const csNet=(function(){
         const im=e.target; if(!im||im.tagName!=='IMG'||im.__csRetried) return;
         const s=im.currentSrc||im.src||''; if(!s||s.indexOf(location.origin+'/')!==0) return;
         im.__csRetried=true;
-        setTimeout(function(){ try{ im.src=s+(s.indexOf('?')<0?'?':'&')+'r=1'; }catch(_){} },800);
+        const was=im.src; // skipped if the picture has already switched to its original (evImgErr, CsImg)
+        setTimeout(function(){ try{ if(im.src!==was) return; im.src=s+(s.indexOf('?')<0?'?':'&')+'r=1'; }catch(_){} },800);
       },true);
     }
   }catch(_){}
@@ -37230,7 +37294,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     let alive=true;
     (async()=>{
       try{
-        const{data}=await window.sb.from("site_settings").select("tagline_under_marquee").eq("id",1).maybeSingle();
+        const{data}=await csSettings();
         if(alive&&data)setTaglineOn(data.tagline_under_marquee!==false);
       }catch(_){}
     })();
@@ -71050,7 +71114,7 @@ function App(){
   const [classesOn,setClassesOn]=useState(()=>{try{return window.__SC_CLASSES_ON!==false;}catch(_){return true;}});
   useEffect(()=>{(async()=>{
     try{
-      const{data}=await window.sb.from("site_settings").select("classes_section_enabled").eq("id",1).maybeSingle();
+      const{data}=await csSettings();
       const on=data?.classes_section_enabled!==false;
       try{window.__SC_CLASSES_ON=on;}catch(_){}
       setClassesOn(on);
@@ -71179,7 +71243,7 @@ function App(){
     let alive=true;
     (async()=>{
       try{
-        const{data}=await window.sb.from("site_settings").select("castoria_enabled").eq("id",1).maybeSingle();
+        const{data}=await csSettings();
         if(!alive||data?.castoria_enabled!==false)return;
         window.__CS_CASTORIA_OFF=true;
         const host=document.getElementById("castoria-root");
@@ -72232,10 +72296,11 @@ function App(){
   const loadBlogNav=useCallback(()=>{
     if(window.__csBlogNavP)return window.__csBlogNavP.then(d=>{setBlogNav(d);return d;});
     window.__csBlogNavP=(async()=>{try{
-      const [b,n,ss]=await Promise.all([
+      const pub=await csPublic("core");
+      const [b,n,ss]=pub&&Array.isArray(pub.news)&&Array.isArray(pub.blog)&&pub.settings?[{data:pub.blog},{data:pub.news.slice(0,10)},{data:pub.settings}]:await Promise.all([
         window.sb.from("blog_posts").select("slug,title,category,published_at,image").eq("status","published").order("sort_at",{ascending:false}).limit(2),
         window.sb.from("news_articles").select("slug,headline,category,image_url,source_name,source_url,written_at").eq("published",true).eq("status","published").order("written_at",{ascending:false}).limit(10),
-        window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle()]);
+        csSettings()]);
       const seen=new Set();
       const news=(ss?.data?.news_section_enabled===false)?[]:(n.data||[]).filter(a=>{const k=a.source_url||a.slug;if(!a.image_url||seen.has(k))return false;seen.add(k);return true;});
       return {posts:(b.data||[]).filter(x=>x.slug),news};

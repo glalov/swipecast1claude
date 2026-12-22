@@ -8,6 +8,8 @@
 //   /news, /sitemap.xml        page functions from api/ (unchanged Vercel code, run via node-adapter),
 //                              kept at the edge as long as their own s-maxage says (cache.js)
 //   /api/castings-feed         worker/feed.js   (R2 binding instead of S3 keys)
+//   /api/public-info          worker/public-info.js (settings, classes, news, events: one saved copy)
+//   /api/event-photo          worker/image.js  (film event photos at the size shown)
 //   /api/storage, r2-put/get   worker/storage.js (uploads without R2 keys)
 //   /api/casting-card, blog-card  worker/cards.js (pictures drawn by Supabase og-card, kept on R2)
 //   /_vercel/image             worker/image.js  (photo resizer the app already calls)
@@ -24,7 +26,8 @@ import { withEdgeCache } from "./cache.js";
 import { castingsFeed } from "./feed.js";
 import { storageApi, r2Put, r2Get } from "./storage.js";
 import { shareCard } from "./cards.js";
-import { resizeImage } from "./image.js";
+import { resizeImage, eventPhoto } from "./image.js";
+import { publicInfo } from "./public-info.js";
 import { serveVideo } from "./video.js";
 import { trackView } from "./track.js";
 import castingOg from "../api/casting-og.js";
@@ -125,6 +128,11 @@ async function route(request, env, ctx) {
     switch (path.replace(/\/$/, "")) {
       case "/api/tv": return trackView(request, ctx); // visit ping + approximate place (track.js)
       case "/api/castings-feed": return withEdgeCache(request, ctx, ns, () => castingsFeed(request, env, ctx));
+      case "/api/public-info": return withEdgeCache(request, ctx, ns, () => publicInfo(request, env, ctx));
+      case "/api/event-photo": {
+        const fmt = /image\/webp/.test(request.headers.get("accept") || "") ? "webp" : "orig";
+        return withEdgeCache(request, ctx, "img", () => eventPhoto(request), { _fmt: fmt });
+      }
       case "/api/storage": return storageApi(request, env);
       case "/api/r2-put": return r2Put(request, env);
       case "/api/r2-get": return r2Get(request, env);

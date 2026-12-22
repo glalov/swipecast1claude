@@ -171,11 +171,10 @@
        round trip before any text could paint. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@1,9..40,400&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"/>
   <!-- Tabler line-icon webfont (replaces emoji UI icons). Loaded async so a
-       slow CDN can never block the first paint — the intro must start
+       slow line can never block the first paint — the intro must start
        instantly; icons are only consumed after React mounts anyway. -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" onload="this.onload=null;this.rel='stylesheet'"/>
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"/></noscript>
+  <link rel="preload" as="style" href="/vendor/icons/tabler-e96401be.css" onload="this.onload=null;this.rel='stylesheet'"/>
+  <noscript><link rel="stylesheet" href="/vendor/icons/tabler-e96401be.css"/></noscript>
   <!-- Structured Data: WebSite -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","@id":"https://www.castslate.com/#website","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/","inLanguage":"en-US","publisher":{"@id":"https://www.castslate.com/#organization"}}
@@ -191,7 +190,7 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261222-024731" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261222-032241" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/logos/netflix.svg"/>
   <link rel="preload" as="image" href="/logos/hbo.svg"/>
   <link rel="preload" as="image" href="/logos/appletv.svg"/>
@@ -203,15 +202,15 @@
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261222-024731 -->
-  <meta name="build-version" content="20261222-024731"/>
+  <!-- BUILD: 20261222-032241 -->
+  <meta name="build-version" content="20261222-032241"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261222-024731";
+        var B="20261222-032241";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1052,7 +1051,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261222-024731"
+        "/app.js?v=20261222-032241"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1117,7 +1116,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261222-024731';
+      s.src='/castoria.js?v=20261222-032241';
       s.async=true;
       document.body.appendChild(s);
     }

@@ -1,0 +1,2 @@
+tabler-e96401be.css
+tabler-used-a4e4467a.woff2

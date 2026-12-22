@@ -9,6 +9,8 @@ BABEL_CACHE = os.path.expanduser("~/.castslate_babel_standalone.js")
 # shape late). Same files/axes Google served — no visual change. Other subsets in
 # this CSS still point at fonts.gstatic.com and only load if those characters appear.
 SELF_FONTS_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor/fonts/fonts.css"), encoding="utf-8").read().strip()
+# Icon stylesheet + small icon font made by tools/build-icons.py (its two file names, one per line).
+ICONS_CSS, ICONS_FONT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor/icons/current.txt"), encoding="utf-8").read().split()
 SELF_FONT_PRELOADS = ["/vendor/fonts/dmsans-latin-206ef647.woff2", "/vendor/fonts/serif-latin-0d04bb72.woff2", "/vendor/fonts/fraunces-latin-9fe3e924.woff2"]
 SELF_FONT_PRELOAD_TAGS = "\n".join(f'  <link rel="preload" as="font" type="font/woff2" href="{u}" crossorigin/>' for u in SELF_FONT_PRELOADS)
 
@@ -439,11 +441,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        round trip before any text could paint. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@1,9..40,400&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"/>
   <!-- Tabler line-icon webfont (replaces emoji UI icons). Loaded async so a
-       slow CDN can never block the first paint — the intro must start
+       slow line can never block the first paint — the intro must start
        instantly; icons are only consumed after React mounts anyway. -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" onload="this.onload=null;this.rel='stylesheet'"/>
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"/></noscript>
+  <link rel="preload" as="style" href="/vendor/icons/{ICONS_CSS}" onload="this.onload=null;this.rel='stylesheet'"/>
+  <noscript><link rel="stylesheet" href="/vendor/icons/{ICONS_CSS}"/></noscript>
   <!-- Structured Data: WebSite -->
   <script type="application/ld+json">
   {{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.castslate.com/#website","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/","inLanguage":"en-US","publisher":{{"@id":"https://www.castslate.com/#organization"}}}}
