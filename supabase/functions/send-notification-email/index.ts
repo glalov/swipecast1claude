@@ -561,6 +561,8 @@ function newActorWelcomeHtml(firstName: string): string {
   // the morning upsell. Step icons are PNGs (email/step-icons/*-clay.png)
   // because emoji are a font and render differently, or as a tofu box, across
   // clients; regenerate with tools/make-step-icons.py, never edit the PNGs.
+  // Logo (2026-12-22, owner): the website's real arrow on the cream tile and the DM Sans
+  // name, as PNGs. logo-email.png is an older, fatter black arrow; don't use it here.
   // Backdrop (2026-09-22): daytime "Stage gels" — terracotta, honey, teal and
   // plum washes, email/backgrounds/welcome-free-gels.jpg on the outer table,
   // fading to CS_CREAM above the card bottom (footer stays on cream). Made by
@@ -605,12 +607,10 @@ function newActorWelcomeHtml(firstName: string): string {
       <tr><td class="mast-pad" style="background:#2E3050;background:radial-gradient(ellipse 72% 125% at 50% 102%,rgba(242,179,96,.36) 0%,rgba(240,176,96,.11) 46%,rgba(240,176,96,0) 72%),linear-gradient(118deg,#26273F 0%,#33355A 52%,#3E4168 100%);border-top:3px solid #4A4C74;padding:34px 36px 32px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
           <td valign="middle" style="width:52px">
-            <span style="display:inline-block;background:#ffffff;border-radius:12px;padding:9px;line-height:0;box-shadow:0 4px 14px rgba(0,0,0,0.20)">
-              <img src="${APP_URL}/logo-email.png" alt="CastSlate" width="30" height="30" style="display:block"/>
-            </span>
+            <img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="48" height="48" style="display:block;border:0"/>
           </td>
           <td valign="middle" style="padding-left:14px">
-            <div class="mast-word" style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.1">CastSlate</div>
+            <img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="115" height="30" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:30px"/>
             <div class="mast-sub" style="margin-top:4px;font-size:11px;font-weight:600;color:#CFCFE4;letter-spacing:2px;text-transform:uppercase">Get seen. Get cast.</div>
           </td>
           <td class="mast-pill" valign="middle" align="right" style="padding-left:12px">
