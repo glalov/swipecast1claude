@@ -5369,7 +5369,7 @@ html.ddm-open .nav::before{opacity:1;height:var(--ddH,300px);box-shadow:0 0 0 1p
   .nav{padding-left:max(40px,calc((100vw - 1200px)/2 + 40px));padding-right:max(40px,calc((100vw - 1200px)/2 + 40px));}
   html:not(.pl-body-dark) .nav.scrolled{background:transparent;border-bottom-color:transparent;box-shadow:none;}
   html:not(.pl-body-dark) .site-top:has(.nav.scrolled){background:transparent;}
-  html:not(.pl-body-dark) .nav.scrolled::before{opacity:1;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 14px 34px -12px rgba(10,10,20,.35);}
+  html:not(.pl-body-dark) .nav.scrolled::before{opacity:1;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 6px 16px -8px rgba(10,10,20,.24);}
   html:not(.pl-body-dark).ddm-open .nav.scrolled::before{box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
   html:not(.pl-body-dark) .nav.scrolled::after{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-2;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);}
   html.ddm-open .nav.scrolled::after{display:none;}
