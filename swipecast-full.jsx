@@ -7814,7 +7814,7 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-card-center{opacity:1;filter:none;transform:scale(1);z-index:2;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 /* Centre and side cards share this rest shadow, so a slide never changes it; only hover does, fading like Browse (.25s). */
 .fcs-card-center{transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .45s cubic-bezier(.4,0,.2,1),box-shadow .25s ease;}
-.fcs-card-center:hover{transform:scale(1);box-shadow:0 6px 22px -8px rgba(26,26,46,.16),0 1px 2px rgba(26,26,46,.05);border-color:var(--bdr);}
+.fcs-card-center:hover{transform:scale(1);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);border-color:var(--bdr);}
 .fcs-card-side{opacity:0.5;filter:saturate(.75);transform:scale(.955);}
 .fcs-card-side:hover{opacity:0.78;filter:none;transform:scale(.975);}
 .fcs-card-far{opacity:0.26;}
@@ -24993,7 +24993,9 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             return(<React.Fragment key={c.id}>
             {exactN>=0&&closeTags.size>0&&(pg-1)*10+ci===exactN&&<p className="brw-note">{t(exactN===0?'search.noExact':'search.closeMore')}</p>}
             <div className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
-              onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="0 6px 22px -8px rgba(26,26,46,.16),0 1px 2px rgba(26,26,46,.05)";}}
+              /* Hover keeps the crisp edge and adds one small shadow (owner, 2026-12-22): the old
+                 wide glow made the card look like it lifted. Same values on .fcs-card-center:hover. */
+              onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20)";}}
               onMouseLeave={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow=restShadow;}}
               onClick={()=>{if(isClosedCard)return;if(window.innerWidth<=768)return;openSheet(rawC);}}>
               {isArchived&&<div className="cs-archived-stamp" aria-hidden="true"><Lx en="Archived" es="Archivado"/></div>}
