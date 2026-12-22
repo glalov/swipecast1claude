@@ -9217,6 +9217,9 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .hiw-card-img{position:relative;aspect-ratio:16/9;}
 .hiw-card-img .slv-wrap{position:absolute;inset:0;}
 .hiw-card-img video{height:100%;}
+/* Owner 2026-12-22 (iPhone): Safari still drew the picture one row short, so the video's light background showed as a line.
+   The video runs 2px taller (about 1%) and the rounded frame trims it; owner approved the size change. */
+.hiw-card-img video{height:calc(100% + 2px);background:transparent;}
 /* Owner 2026-11-26 (cd-video-card-demo Option B): no white card; video ~20% bigger (1240 section, 2.75fr), copy column unchanged. */
 .hiw-card-body{padding:6px clamp(4px,1vw,14px) 6px 0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .hiw-card-steps{display:flex;flex-direction:column;gap:10px;margin:4px 0;}
