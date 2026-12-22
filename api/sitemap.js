@@ -105,11 +105,10 @@ async function fetchCastings() {
       },
       signal: controller.signal,
     });
-    if (!resp.ok) return [];
+    if (!resp.ok) throw new Error("castings " + resp.status);
     const rows = await resp.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (_) {
-    return [];
+    if (!Array.isArray(rows)) throw new Error("castings: not a list");
+    return rows;
   } finally {
     clearTimeout(timer);
   }
@@ -124,11 +123,13 @@ function urlEntry({ loc, lastmod, changefreq, priority }) {
 }
 
 module.exports = async (req, res) => {
-  let castings = [];
+  // If any list can't be read, answer 503 instead of a sitemap with pages missing: Google then keeps
+  // the last full one (2026-12-22; a freeze used to serve a sitemap without castings for an hour).
+  let castings = [], failed = null;
   try {
     castings = await fetchCastings();
-  } catch (_) {
-    castings = [];
+  } catch (e) {
+    failed = e;
   }
 
   const entries = STATIC_PAGES.map(urlEntry);
@@ -152,7 +153,7 @@ module.exports = async (req, res) => {
         entries.push(urlEntry({ loc: `/casting-calls/${d.key}`, changefreq: "daily", priority: "0.7" }));
       }
     }
-  } catch (_) { /* landing pages are optional in the sitemap */ }
+  } catch (e) { failed = failed || e; }
 
   // Only castings that are still live (2026-10-02). Expired ones used to stay in
   // here because their status remains "open" after the date passes, so Google
@@ -182,25 +183,39 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?status=eq.published&slug=not.is.null&select=slug,updated_at,published_at,sort_at&order=sort_at.desc&limit=1000`, {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      signal: AbortSignal.timeout(6000),
     });
-    const posts = r.ok ? await r.json() : [];
+    if (!r.ok) throw new Error("blog_posts " + r.status);
+    const posts = await r.json();
     for (const p of Array.isArray(posts) ? posts : []) {
       if (!/^[a-z0-9-]+$/.test(String(p.slug || ""))) continue;
       entries.push(urlEntry({ loc: `/blog/${p.slug}`, lastmod: toLastmod(p.updated_at || p.published_at || p.sort_at), changefreq: "monthly", priority: "0.6" }));
     }
-  } catch (_) { /* blog posts are optional in the sitemap */ }
+  } catch (e) { failed = failed || e; }
 
   // Class pages (/classes/<slug>, api/lists.js) since 2026-12-08.
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/classes?active=eq.true&is_visible=neq.false&slug=not.is.null&select=slug,updated_at`, {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      signal: AbortSignal.timeout(6000),
     });
-    const rows = r.ok ? await r.json() : [];
+    if (!r.ok) throw new Error("classes " + r.status);
+    const rows = await r.json();
     for (const c of Array.isArray(rows) ? rows : []) {
       if (!/^[a-z0-9-]+$/.test(String(c.slug || ""))) continue;
       entries.push(urlEntry({ loc: `/classes/${c.slug}`, lastmod: toLastmod(c.updated_at), changefreq: "weekly", priority: "0.6" }));
     }
-  } catch (_) { /* class pages are optional in the sitemap */ }
+  } catch (e) { failed = failed || e; }
+
+  if (failed) {
+    console.error("[sitemap]", failed && failed.message);
+    res.statusCode = 503;
+    res.setHeader("Retry-After", "600");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end("The sitemap is unavailable for a moment. Please try again later.");
+    return;
+  }
 
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +

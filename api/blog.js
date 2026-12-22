@@ -32,13 +32,26 @@ function readShell() {
   return null;
 }
 
+// Supabase not answering is NOT "this page doesn't exist". On 2026-12-21 Google visited a new post during
+// a freeze, got a permanent redirect to /blog and dropped the post. So a failed read throws, and the
+// answer is 503 "try again later" (Google keeps what it had and comes back). The body is still the normal
+// page, so a visitor's app loads as always. Never cached.
 async function rest(q) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?${q}`, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    signal: AbortSignal.timeout(6000),
   });
-  if (!r.ok) return [];
+  if (!r.ok) throw new Error("blog_posts " + r.status);
   const rows = await r.json();
-  return Array.isArray(rows) ? rows : [];
+  if (!Array.isArray(rows)) throw new Error("blog_posts: not a list");
+  return rows;
+}
+function tryLater(res, html) {
+  res.statusCode = 503;
+  res.setHeader("Retry-After", "600");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(html);
 }
 
 function setHead(html, { title, desc, url, type, image }) {
@@ -126,7 +139,7 @@ module.exports = async (req, res) => {
     } else {
       html = listPage(shell, await rest("status=eq.published&select=title,slug,excerpt&order=sort_at.desc&limit=500"));
     }
-  } catch (_) { html = shell; }
+  } catch (e) { console.error("[blog]", slug, e && e.message); return tryLater(res, shell); }
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate, s-maxage=600, stale-while-revalidate=60");
