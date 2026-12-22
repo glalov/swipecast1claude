@@ -2966,6 +2966,11 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .fqx-wl{grid-template-columns:1fr;}.fqx-wl li:nth-last-child(2){border-bottom:0;}.fqx-wl h3{font-size:21px;}
   .fqx-q>button{font-size:16px;padding:18px 0;}.fqx-a p{padding-right:0;font-size:15.5px;}
 }
+/* Topic strip stutter on iPhone (owner 2026-12-22): the -20px edges made the sticky strip 4-6px wider than the screen,
+   so it hung past the page's sideways clip, which iPhone Safari redraws while scrolling. Edges now match the page padding
+   exactly (16px, 14px on small phones): same look, the strip just fits the screen. */
+@media (max-width:900px){.fqx-side{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;}}
+@media (max-width:560px){.fqx-side{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}}
 /* Blog page (2026-12-07 redesign): featured story, topic tabs, light cards with topic colour line, no visible dates. */
 .bjx{font-family:"DM Sans",system-ui,sans-serif;}
 .bjx-in{animation:bjxIn .6s ease both;}
