@@ -3199,6 +3199,9 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx-band{background:var(--s2);box-shadow:0 0 0 100vmax var(--s2);clip-path:inset(0 -100vmax);}
 .agdx .agd-card:hover{border-color:rgba(26,26,46,.35);}
 .agdx-band .agd-card{background:#fff;border-color:rgba(26,26,46,.07);box-shadow:0 1px 2px rgba(26,26,46,.04),0 14px 30px -18px rgba(26,26,46,.22);}
+/* Three card-size boxes: thin edge, no lift; only the printed cards inside keep a soft shadow (owner 2026-12-22). */
+.agdx-band .agd-card.cdx-sizecard{box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
+.agd-card.cdx-sizecard:hover{transform:none;}
 .agdx .agd-card .ic{background:#E6F0EC;}
 .agdx .agd-step p{max-width:720px;}
 .agdx .agd-table{border-color:#D9D0BE;}
@@ -3271,8 +3274,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .cdxx-top .agd-step p{text-wrap:pretty;}
 .cdz-open{display:none;}
 @media (min-width:761px){
-.cdxx-stage .cdx-sample,.cdxx-scan .cdx-sample{cursor:zoom-in;transition:transform .18s ease;}
-.cdxx-stage .cdx-sample:hover,.cdxx-scan .cdx-sample:hover{transform:translateY(-3px);}
+.cdxx-stage .cdx-sample,.cdxx-scan .cdx-sample{cursor:zoom-in;}
 .cdz-open{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:inherit;font-size:13.5px;font-weight:600;color:#2F7D66;cursor:zoom-in;white-space:nowrap;}
 .cdz-open:hover{text-decoration:underline;text-underline-offset:3px;}
 .cdxx-icrow .cdz-open{margin-left:auto;}
