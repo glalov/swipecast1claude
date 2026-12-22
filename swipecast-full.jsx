@@ -6768,7 +6768,7 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 .nlp-stack{position:relative;padding:0 0 18px;}
 .nlp-stack::before,.nlp-stack::after{content:"";position:absolute;left:22px;right:22px;bottom:9px;height:40px;border-radius:18px;background:#fff;border:1px solid #E6E0D5;}
 .nlp-stack::after{left:44px;right:44px;bottom:0;opacity:.7;}
-.nlp-mail{position:relative;z-index:1;background:#fff;border:1px solid #E6E0D5;border-radius:18px;box-shadow:0 24px 60px rgba(26,26,46,.10);overflow:hidden;}
+.nlp-mail{position:relative;z-index:1;background:#fff;border:1px solid #E6E0D5;border-radius:18px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);overflow:hidden;}
 .nlp-mail-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #E6E0D5;font-size:13px;color:#6E655B;}
 .nlp-mail-top b{display:block;color:#1A1A2E;font-size:14px;}
 .nlp-mi{flex:none;width:28px;height:28px;border-radius:7px;background:#1A1A2E;color:#fff;display:flex;overflow:hidden;}
