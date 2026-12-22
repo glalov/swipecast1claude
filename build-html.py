@@ -1485,6 +1485,70 @@ def _agd_seo():
     return more, head
 _AGD_MORE, _AGD_LD = _agd_seo()
 
+# Casting + School Directory: the pages' own visible copy and questions for Google
+# (2026-12-22), read from the JSX so it can never drift. No office or school names.
+def _faq_ld(qa):
+    import json as _j
+    ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    return '  <script type="application/ld+json">' + _j.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+
+def _cdx_seo():
+    import html as _h, json as _j, re as _re
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    m = _re.search(r"const CDX_FAQ=(\[.*?\]);\n", src, _re.S)
+    i = src.find("const CASTING_OFFICES=[")
+    pa, pb = src.find("function CastingDirectoryPage("), src.find("PAGE: TALENT DASHBOARD", src.find("function CastingDirectoryPage("))
+    if not m or i < 0 or pa < 0 or pb < 0:
+        print("  ! CDX_FAQ / CASTING_OFFICES not found in the JSX — /casting-directory built without its text")
+        return "", ""
+    rows = [_j.loads(l.strip().rstrip(",")) for l in src[i:src.find("\n];", i)].split("\n") if l.strip().startswith("{")]
+    acc = [r for r in rows if r.get("p") in ("mail", "both", "email", "web")]
+    mail = [r for r in rows if r.get("p") in ("mail", "both")]
+    city = lambda rs, c: sum(c in r["c"] for r in rs)
+    N = {"ALL": len(rows), "ACC": len(acc), "MAIL": len(mail), "MAIL_NY": city(mail, "NY"), "MAIL_LA": city(mail, "LA")}
+    page = src[pa:pb].replace("{n}", str(N["ALL"])).replace("{acc}", str(N["ACC"]))
+    e = lambda t: _h.escape(_h.unescape(t), quote=False)
+    clean = lambda x: " ".join(x.split()) if x and "{" not in x and "<" not in x else ""
+    body = []
+    for cls in ("agd-h1", "agd-lede", "agdx-coast"):
+        x = _re.search(r'className="%s"[^>]*>(.*?)</' % cls, page, _re.S)
+        if x and clean(x.group(1)): body.append(f"<p>{e(clean(x.group(1)))}</p>")
+    body.append(f"<p>{N['ALL']} active casting offices: {city(rows, 'LA')} in Los Angeles, {city(rows, 'NY')} in New York, and more in other US film cities. {N['ACC']} accept headshots.</p>")
+    for x in _re.finditer(r'className="agd-h2"[^>]*>(.*?)</h2>(?:\s*<p className="agd-sub"[^>]*>(.*?)</p>)?', page, _re.S):
+        h2, sub = clean(x.group(1)), clean(x.group(2) or "")
+        if h2 and not h2.startswith("Questions actors ask"):
+            body.append(f"<h2>{e(h2)}</h2>" + (f"<p>{e(sub)}</p>" if sub else ""))
+    for x in _re.finditer(r"<h5[^>]*>(.*?)</h5><p>(.*?)</p>", page, _re.S):
+        h5 = clean(_re.sub(r"<span className=\"cdx-prem-pill\">.*?</span>|<[^>]+>", "", x.group(1)))
+        if h5 and clean(x.group(2)): body.append(f"<h3>{e(h5)}</h3><p>{e(clean(x.group(2)))}</p>")
+    qa = [(q, _re.sub(r"\{([A-Z_]+)\}", lambda k: str(N[k.group(1)]), a)) for q, a in _j.loads(m.group(1))]
+    return ("".join(body) + "<h2>Questions actors ask about casting directors</h2>"
+            + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in qa)), _faq_ld(qa)
+
+def _fsd_seo():
+    import html as _h, json as _j, re as _re
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    m = _re.search(r'const SCHOOL_DIR_HTML=(".*?");?\n', src, _re.S)
+    if not m:
+        print("  ! SCHOOL_DIR_HTML not found in the JSX — /school-directory built without its text")
+        return "", ""
+    page = _j.loads(m.group(1))
+    txt = lambda x: " ".join(_h.unescape(_re.sub(r"<[^>]+>", "", _re.sub(r"</p>|<br ?/?>", " ", x))).split())
+    e = lambda t: _h.escape(t, quote=False)
+    qa = [(txt(q), txt(a)) for q, a in _re.findall(r"<details><summary><span>(.*?)</span>.*?<div class=\"a\">(.*?)</div></details>", page, _re.S)]
+    rest = page[:page.find('<div class="agd-faq">')]
+    body = []
+    for x in _re.finditer(r"<(h1|h2|h5|p)\b[^>]*>(.*?)</\1>", rest, _re.S):
+        t = txt(x.group(2))
+        if len(t) < 4 or t.startswith("Questions actors ask"): continue
+        tag = {"h1": "p", "h2": "h2", "h5": "h3", "p": "p"}[x.group(1)]
+        body.append(f"<{tag}>{e(t)}</{tag}>")
+    return ("".join(body) + "<h2>Questions actors ask about acting classes and student films</h2>"
+            + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in qa)), _faq_ld(qa)
+_CDX_MORE, _CDX_LD = _cdx_seo()
+_FSD_MORE, _FSD_LD = _fsd_seo()
+
 # /faq crawler copy (2026-10-06): every FAQ_CATEGORIES question + answer as plain
 # HTML in #cs-seo, plus FAQPage JSON-LD, so Google (and its AI answers) can read
 # "Is CastSlate legit?" etc. without running the app. Read straight from the JSX
@@ -1577,7 +1641,7 @@ _STUDIOS_MORE, _FAIR_MORE = _page_text_seo("StudiosPage"), _page_text_seo("FairC
 
 for filename, path, title, desc in ROUTES:
     canonical = SITE + ("/" if path == "/" else path)
-    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
+    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_CDX_MORE, _CDX_LD) if path == "/casting-directory" else (_FSD_MORE, _FSD_LD) if path == "/school-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
     open(filename, "w", encoding="utf-8").write(
         render_page(title, desc, canonical, route_preload_tags(path), *extra))
 
