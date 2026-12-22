@@ -9194,7 +9194,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Corner hairline fix (owner 2026-11-26): ONE rounded edge. The .slv-wrap clips the video at 18px and carries the shadow;
    the video itself is square-cornered (a 14px wrapper + 18px video let the poster peek through as dark corner slivers).
    The shadow sits on .hiw-card-img (a mask on .slv-wrap would cut it off); translateZ(0) + the mask keep Safari's clip crisp. */
-.hiw-card-img{border-radius:18px;box-shadow:0 18px 44px -26px rgba(26,26,46,.45);}
+/* Owner 2026-12-22: the casting cards' thin crisp edge instead of the wide soft shadow (it looked like it floated). */
+.hiw-card-img{border-radius:18px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .hiw-card-img .slv-wrap{border-radius:18px;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);}
 /* Owner 2026-11-26 (cd-video-card-demo Option B): no white card; video ~20% bigger (1240 section, 2.75fr), copy column unchanged. */
 .hiw-card-body{padding:6px clamp(4px,1vw,14px) 6px 0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
