@@ -4947,6 +4947,8 @@ body.sheet-push .b2t-cube{display:none;}
 @keyframes ctrot{from{opacity:0;transform:translateY(30%);filter:blur(4px);}to{opacity:1;transform:none;filter:blur(0);}}
 .ct-lead{font-size:15px;line-height:1.6;color:#C9C7D8;margin:0 0 24px;max-width:360px;}
 .ct-live{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;margin-bottom:28px;}
+.ct-live.has-n{margin-bottom:12px;}
+.ct-note{margin:0 0 24px;font-size:14px;line-height:1.5;color:#B9B9CC;}
 .ct-dot{width:8px;height:8px;border-radius:50%;background:#3FD08A;flex:none;animation:ctlive 2s infinite;}
 .ct-dot.off{background:#9A958C;animation:none;}
 @keyframes ctlive{0%{box-shadow:0 0 0 0 rgba(63,208,138,.55);}70%{box-shadow:0 0 0 9px rgba(63,208,138,0);}100%{box-shadow:0 0 0 0 rgba(63,208,138,0);}}
@@ -15542,6 +15544,32 @@ const CONTACT_SUBJECTS=[
   CANCEL_SUBJECT
 ];
 
+/* Contact page office status, New York time (owner-approved 2026-12-22). Open Mon-Fri 9-18 except
+   CT_HOLIDAYS. The pill and the three steps always name the same reopening day. No lunch break. */
+function ctHoliday(y,m,d){
+  const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  if(m===1&&d===1)return"New Year’s Day";
+  if(m===5&&wd===1&&d>24)return"Memorial Day";
+  if(m===7&&d===4)return"July 4th";
+  if(m===9&&wd===1&&d<8)return"Labor Day";
+  if(m===11&&wd===4&&d>21&&d<29)return"Thanksgiving";
+  if(m===12&&d===25)return"Christmas Day";
+  return"";
+}
+function ctOfficeStatus(now){
+  const d=now||new Date(),tz="America/New_York";
+  const time=d.toLocaleTimeString("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit"});
+  const p={};new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=+x.value;});
+  const h=p.hour%24,DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const day=n=>{const u=new Date(Date.UTC(p.year,p.month-1,p.day+n)),wd=u.getUTCDay(),hol=ctHoliday(u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate());return{wd,hol,work:wd>0&&wd<6&&!hol};};
+  const t=day(0);
+  if(t.work&&h>=9&&h<18)return{open:true,pill:"Team online · New York "+time,note:"",steps:[["Usually within hours","Typical reply time"],["1–2 business days","During busy periods"],["A little longer","Nights, weekends and holidays"]]};
+  let n=t.work&&h<9?0:1;while(!day(n).work)n++;
+  const back=n===0?"today":n===1&&t.wd!==0?"tomorrow":DAYS[day(n).wd];
+  const named=t.hol||(t.wd===0||t.wd===6||(t.wd===5&&h>=18)?DAYS[t.wd]:"");
+  return{open:false,pill:(t.hol?"Holiday break":"Office closed")+" · Back "+back+" at 9 AM",note:"It’s "+(named?named+", ":"")+time+" in New York.",
+    steps:[["Now","Send your message, it will be waiting for us"],[back.charAt(0).toUpperCase()+back.slice(1)+" at 9 AM","We’re back and start replying"],["1–2 business days","If it’s a busy time"]]};
+}
 function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const [sent,setSent]=useState(false);
   const [name,setName]=useState(myProfile?.display_name||myProfile?.company_name||"");
@@ -15597,15 +15625,8 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const ctMeasure=()=>{const m=ctMeasRef.current;if(!m)return;const fs=parseFloat(getComputedStyle(m).fontSize)||1;setCtRotW(m.offsetWidth/fs);};
   useLayoutEffect(ctMeasure,[ctOut,ctWord]);
   useEffect(()=>{try{document.fonts&&document.fonts.ready.then(ctMeasure);}catch(_){}},[]);
-  const ctNow=()=>{
-    const d=new Date();
-    const time=d.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
-    const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hour12:false}).formatToParts(d);
-    const wd=(p.find(x=>x.type==="weekday")||{}).value,h=+((p.find(x=>x.type==="hour")||{}).value||0)%24;
-    return{time,open:wd!=="Sat"&&wd!=="Sun"&&h>=9&&h<18};
-  };
-  const [ctClock,setCtClock]=useState(ctNow);
-  useEffect(()=>{const t=setInterval(()=>setCtClock(ctNow()),15000);return()=>clearInterval(t);},[]);
+  const [ctClock,setCtClock]=useState(()=>ctOfficeStatus());
+  useEffect(()=>{const t=setInterval(()=>setCtClock(ctOfficeStatus()),15000);return()=>clearInterval(t);},[]);
   const [ctFly,setCtFly]=useState(false);
   const ctSend=async e=>{
     if(e)e.preventDefault();
@@ -15620,11 +15641,10 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
         <div className="ct-eb">Contact</div>
         <h1>Got a<br/><span className="ct-rot" style={ctRotW?{width:ctRotW+"em"}:undefined}><span key={ctWord} className={"ct-rw"+(ctOut?" out":"")}>{CT_WORDS[ctWord]}</span><span ref={ctMeasRef} className="ct-rm" aria-hidden="true">{CT_WORDS[ctOut?(ctWord+1)%CT_WORDS.length:ctWord]}</span></span>?</h1>
         <p className="ct-lead">Questions, partnerships or support. A real person on our team reads every message.</p>
-        <div className="ct-live"><span className={"ct-dot"+(ctClock.open?"":" off")}/><span>{ctClock.open?"Team online":"Office closed · we reply next business day"} · New York {ctClock.time}</span></div>
+        <div className={"ct-live"+(ctClock.note?" has-n":"")}><span className={"ct-dot"+(ctClock.open?"":" off")}/><span>{ctClock.pill}</span></div>
+        {ctClock.note?<p className="ct-note">{ctClock.note}</p>:null}
         <div className="ct-tl">
-          <div className="ct-st"><b>Usually within hours</b><span>Typical reply time</span></div>
-          <div className="ct-st"><b>1–2 business days</b><span>During busy periods</span></div>
-          <div className="ct-st"><b>A little longer</b><span>On weekends</span></div>
+          {ctClock.steps.map((x,i)=><div className="ct-st" key={i}><b>{x[0]}</b><span>{x[1]}</span></div>)}
         </div>
         <div className="ct-map">
           {/* Self-hosted static map (OSM z16 tiles stitched 2026-11-21, pin at the image centre) instead of the OSM iframe,
