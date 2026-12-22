@@ -2955,7 +2955,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .fqx-top{padding:8px 0 40px;}.fqx-top h1{font-size:36px;}.fqx-top>p{font-size:16px;}
   .fqx-search input{height:56px;}
   .fqx-wrap{display:block;padding:0;}
-  .fqx-side{position:sticky;top:var(--site-top-h,65px);background:var(--bg,#F7F5F0);margin:0 -20px 28px;padding:12px 20px 0;z-index:3;border-bottom:1px solid #E6E1D6;}
+  .fqx-side{position:sticky;top:var(--site-top-h,65px);background:var(--bg,#F7F5F0);margin:0 -20px 28px;padding:12px 20px 0;z-index:3;border-bottom:1px solid #E6E1D6;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);}
   .fqx-side h6{display:none;}
   .fqx-side nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;}
   .fqx-side nav::-webkit-scrollbar{display:none;}
@@ -14393,7 +14393,12 @@ function FaqPage({onNavigate}){
     rootRef.current.querySelectorAll(".fqx-sec[id]").forEach(el=>io.observe(el));
     return()=>io.disconnect();
   },[!!matches]);
-  useEffect(()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;const a=rootRef.current&&rootRef.current.querySelector(".fqx-side a.on");if(a&&a.parentNode)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:"smooth"});}catch(_){}},[active]);
+  // Phones (owner 2026-12-22, iPhone): sliding the topic strip sideways WHILE the page was still gliding made the
+  // strip and the page stutter. The strip now re-centres the active topic once scrolling has settled.
+  useEffect(()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;
+    const go=()=>{const a=rootRef.current&&rootRef.current.querySelector(".fqx-side a.on");if(a&&a.parentNode)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:"smooth"});};
+    if(window.__csScrolling){window.addEventListener("cs:scroll-idle",go,{once:true});return()=>window.removeEventListener("cs:scroll-idle",go);}
+    go();}catch(_){}},[active]);
   const jump=(e,id)=>{e.preventDefault();const el=document.getElementById("fqx-"+id);if(!el)return;const calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;el.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});};
   const openPopular=q=>{const c=FAQ_CATEGORIES.find(x=>x.items.some(i=>i.q===q));if(!c)return;const k=c.id+"|"+q;setOpen(o=>({...o,[k]:true}));setTimeout(()=>{const el=document.querySelector('[data-fqk="'+CSS.escape(k)+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},60);};
   // Plain function (not a component) so rows are never remounted: the answer folds open and shut smoothly via FaqShell.
