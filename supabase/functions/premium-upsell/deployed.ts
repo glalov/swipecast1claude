@@ -974,6 +974,15 @@ serve(async (req) => {
         (data||[]).forEach((r:any)=>{ if(r?.user_id) tierMap[r.user_id]=String(r.tier||"cooling"); });
       }
     }
+    // First-submission day (owner 2026-12-22): anyone getting the "your first submission
+    // is on us" email today gets no Premium email that day. If the lookup fails, the
+    // campaign carries on as before.
+    const firstSubHold=new Set<string>();
+    {
+      const{data,error}=await sb.rpc("first_submission_hold");
+      if(error) console.error("[premium-upsell] first_submission_hold failed",error);
+      ((data||[]) as any[]).forEach((r:any)=>{ if(r?.user_id) firstSubHold.add(String(r.user_id)); });
+    }
     // Cold users get one email a WEEK, and the day is derived from their own id
     // so the cold cohort spreads across all seven days instead of landing as one
     // spike every Tuesday.
@@ -1058,6 +1067,8 @@ serve(async (req) => {
       else if(!email)                         skipReason="no_email";
       else if(suppressed.has(String(email).trim().toLowerCase())) skipReason="suppressed";
       if(skipReason){ skipped++; bump(skipReason); logs.push({user_id:p.id,email,slot,status:"skipped",reason:skipReason}); continue; }
+
+      if(firstSubHold.has(String(p.id))){ skipped++; bump("first_submission_day"); logs.push({user_id:p.id,email,slot,status:"skipped",reason:"first_submission_day"}); continue; }
 
       // Frequency gate. Logged as its own skip reason per tier so the admin page
       // shows exactly how much volume the tiering is saving on each run.

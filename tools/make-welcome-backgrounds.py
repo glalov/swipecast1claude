@@ -47,6 +47,9 @@ CD = dict(H=1450, FADE_START=880, FADE_END=1360)
 # Confirm-signup, casting-director branch — same card as CONFIRM (measured 2026-09-26).
 CONFIRM_CD = dict(H=1140, FADE_START=550, FADE_END=920)
 
+# First-submission email. Card bottom about 1316px on desktop (2026-12-22).
+FIRST_SUB = dict(H=1500, FADE_START=930, FADE_END=1360)
+
 
 def fade_mask(H, f0, f1, edge=160):
     """Opaque above f0, smoothstep to clear at f1; side edges fade too."""
@@ -179,6 +182,14 @@ def main():
         (1200, 620, 420, 300, (226, 222, 236), 0.55),
     ]), "confirm-signup-cd-sapphire.jpg", CONFIRM_CD)
 
+    # First-submission email: "Golden hour" (approved 2026-12-22, A Star Is Born).
+    save(stage_gels(FIRST_SUB, (247, 234, 222), [
+        (560, 240, 640, 440, (240, 176, 104), 0.88),
+        (1840, 260, 640, 440, (120, 158, 196), 0.72),
+        (460, 960, 560, 420, (212, 130, 128), 0.62),
+        (1920, 1000, 540, 420, (236, 186, 140), 0.70),
+        (1200, 620, 440, 320, (248, 216, 180), 0.60),
+    ]), "first-submission-golden.jpg", FIRST_SUB)
 
 if __name__ == "__main__":
     main()
