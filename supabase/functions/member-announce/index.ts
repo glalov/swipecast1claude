@@ -177,8 +177,8 @@ function cityFacts(loc: string | null): string {
 // white one: the navy tile was a dark square on a black bar, so it disappeared.
 function masthead(tag: string): string {
   return `<tr><td class="cs-mast" style="background:#000000;padding:26px 24px 20px;text-align:center">
-    <img src="${APP_URL}/logo-email-tile-white.png" alt="" width="46" height="46" style="display:inline-block;width:46px;height:46px;border-radius:11px"/>
-    <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;color:${T.cream};letter-spacing:.2px;margin:11px 0 0;line-height:1.1">CastSlate</div>
+    <img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="46" height="46" style="display:inline-block;width:46px;height:46px;border:0"/>
+    <div style="margin:11px 0 0"><img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="123" height="32" style="display:inline-block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:32px"/></div>
     <div style="margin:13px 0 0"><span style="display:inline-block;border:1px solid rgba(240,184,96,.5);border-radius:999px;padding:5px 13px;font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:${T.gold}">${tag}</span></div>
   </td></tr>`;
 }

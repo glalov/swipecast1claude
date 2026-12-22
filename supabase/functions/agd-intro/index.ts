@@ -125,8 +125,8 @@ function introHtml(first: string, unsubUrl: string, hasHeadshot = true): string 
 
  <tr><td class="m" style="background:${T.mast};padding:22px 32px">
   <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
-   <td valign="middle" style="width:48px"><img src="${APP_URL}/logo-email-tile-white.png" width="38" height="38" alt="CastSlate" style="display:block;border:0;border-radius:9px"/></td>
-   <td valign="middle"><div style="font-size:21px;font-weight:800;letter-spacing:-.4px;color:#fff;line-height:1.1">CastSlate</div></td>
+   <td valign="middle" style="width:48px"><img src="${APP_URL}/logo-email-mark-cream.png" width="38" height="38" alt="" style="display:block;border:0"/></td>
+   <td valign="middle"><img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="107" height="28" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:28px"/></td>
    <td valign="middle" align="right"><span style="font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:${T.mastMute}">Agency Directory</span></td>
   </tr></table>
  </td></tr>
