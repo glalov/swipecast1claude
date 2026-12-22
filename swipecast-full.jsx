@@ -2971,10 +2971,10 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
    exactly (16px, 14px on small phones): same look, the strip just fits the screen. */
 @media (max-width:900px){.fqx-side{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;}}
 @media (max-width:560px){.fqx-side{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}}
-/* iPhone test variants for the topic strip (?cstest=s1/s2/s3), owner 2026-12-22. Remove once settled. */
-html.cst-s2,html.cst-s2 body,html.cst-s2 main{overflow-x:visible !important;}
-@media (max-width:900px){html.cst-s1 .fqx-side.fqx-fixed{position:fixed;left:0;right:0;margin:0;top:var(--site-top-h,65px);}
-  html.cst-s1 .fqx-side.fqx-fixed+.fqx-main{margin-top:var(--fqx-sh,74px);}}
+/* Topic strip stutter on iPhone, solved (owner tested on his iPhone 2026-12-22, test 1): on phones the strip is pinned with
+   position:fixed once it reaches the header (the FAQ page's scroll effect toggles .fqx-fixed), instead of position:sticky. */
+@media (max-width:900px){.fqx-side.fqx-fixed{position:fixed;left:0;right:0;margin:0;top:var(--site-top-h,65px);}
+  .fqx-side.fqx-fixed+.fqx-main{margin-top:var(--fqx-sh,74px);}}
 /* Blog page (2026-12-07 redesign): featured story, topic tabs, light cards with topic colour line, no visible dates. */
 .bjx{font-family:"DM Sans",system-ui,sans-serif;}
 .bjx-in{animation:bjxIn .6s ease both;}
@@ -9229,13 +9229,10 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Owner 2026-12-22 (iPhone): Safari still drew the picture one row short, so the video's light background showed as a line.
    The video runs 2px taller (about 1%) and the rounded frame trims it; owner approved the size change. */
 .hiw-card-img video{height:calc(100% + 2px);background:transparent;}
-/* iPhone test variants (?cstest=...), owner 2026-12-22. Remove once the line under the video is settled. */
-html.cst-v1 .hiw-card-img .slv-wrap{transform:none;-webkit-mask-image:none;}
-html.cst-v1 .hiw-card-img{overflow:hidden;isolation:isolate;}
-html.cst-v2 .hiw-card-img .slv-wrap{bottom:-3px;}
-html.cst-v2 .hiw-card-img{overflow:hidden;transform:translateZ(0);}
-html.cst-v3 .hiw-card-img{box-shadow:none;filter:drop-shadow(1px 2px 1.5px rgba(26,26,46,.38));}
-html.cst-v4 .hiw-card-img video{filter:none;}
+/* Line under the video on iPhone, solved (owner tested on his iPhone 2026-12-22, test 1): Safari drew the masked,
+   translateZ wrapper short of the box that casts the shadow. The box with the shadow now does the rounded clip itself. */
+.hiw-card-img .slv-wrap{transform:none;-webkit-mask-image:none;}
+.hiw-card-img{overflow:hidden;isolation:isolate;}
 /* Owner 2026-11-26 (cd-video-card-demo Option B): no white card; video ~20% bigger (1240 section, 2.75fr), copy column unchanged. */
 .hiw-card-body{padding:6px clamp(4px,1vw,14px) 6px 0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .hiw-card-steps{display:flex;flex-direction:column;gap:10px;margin:4px 0;}
@@ -13618,9 +13615,6 @@ function csAuthSize(){ try{ const w=window.innerWidth<=560?window.innerWidth:460
 // .cs-ffmac): the video replaces the matching still in one step and tab clicks cut cleanly.
 const csIsFirefoxMac=(function(){ try{ const u=navigator.userAgent||''; return /Firefox\//.test(u)&&/Macintosh/.test(u); }catch(_){ return false; } })();
 try{ if(csIsFirefoxMac) document.documentElement.classList.add('cs-ffmac'); }catch(_){}
-// iPhone test switches (owner 2026-12-22): ?cstest=v1 (or s2, ...) adds html class "cst-v1" so a fix can be tried on a
-// real phone before it goes to everyone. No class without the parameter, so visitors see nothing different.
-try{ const _t=new URLSearchParams(location.search).get('cstest'); if(_t&&/^[a-z][0-9]$/.test(_t)) document.documentElement.classList.add('cst-'+_t); }catch(_){}
 // SLOW-MODE (2026-11-21): set by the page shell when the HTML itself arrived slowly (weak wifi / one bar).
 // Judged by app.js (1.4 MB, a reliable speed reading), not by the tiny HTML: small files arrive slowly at the
 // start of ANY connection, so the HTML alone flagged good wifi as slow and served blurry clips (owner, 2026-11-22).
@@ -14415,10 +14409,10 @@ function FaqPage({onNavigate}){
     rootRef.current.querySelectorAll(".fqx-sec[id]").forEach(el=>io.observe(el));
     return()=>io.disconnect();
   },[!!matches]);
-  useEffect(()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;const a=rootRef.current&&rootRef.current.querySelector(".fqx-side a.on");if(a&&a.parentNode)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:document.documentElement.classList.contains("cst-s3")?"auto":"smooth"});}catch(_){}},[active]);
-  // Test ?cstest=s1 (owner 2026-12-22): on phones the strip is pinned with position:fixed once it reaches the header,
-  // instead of position:sticky, to see whether iPhone Safari scrolls it smoothly that way.
-  useEffect(()=>{if(!document.documentElement.classList.contains("cst-s1")||matches||!rootRef.current)return;
+  useEffect(()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;const a=rootRef.current&&rootRef.current.querySelector(".fqx-side a.on");if(a&&a.parentNode)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:"smooth"});}catch(_){}},[active]);
+  // Phones (owner tested on his iPhone 2026-12-22): position:sticky made the strip stutter in iPhone Safari, so the strip
+  // is pinned with position:fixed once it reaches the header, and goes back into the page at the end of the questions.
+  useEffect(()=>{if(matches||!rootRef.current)return;
     const side=rootRef.current.querySelector(".fqx-side"),wrap=rootRef.current.querySelector(".fqx-wrap");if(!side||!wrap)return;
     let raf=0,on=false;const upd=()=>{raf=0;if(!window.matchMedia("(max-width:900px)").matches){if(on){on=false;side.classList.remove("fqx-fixed");}return;}
       const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-top-h"))||65;const w=wrap.getBoundingClientRect();
