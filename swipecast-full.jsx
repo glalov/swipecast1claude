@@ -3144,6 +3144,8 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fsdx .tad-res.fsdx-dup{display:none;}
 .fsdx .tad-meta .tad-addr:has(> .agd-redact){display:none;}
 .fsdx .tad-gsub + .tad-rows{grid-auto-rows:1fr;}
+.fsdx .tad-gsub + .tad-rows:has(> :nth-child(3)){grid-auto-rows:auto;}
+.fsdx .fsd-teach{margin-top:14px;}.fsdx .fsd-teach .tad-addr{margin:0 0 8px;}.fsdx .fsd-teach .fsd-chips{margin:0;}
 .fsdx .tad-row{background:#fff;border-color:rgba(26,26,46,.08);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);transition:box-shadow .2s ease,border-color .2s ease;}
 .fsdx .tad-row:hover{border-color:rgba(26,26,46,.14);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);}
 .fsdx .fsd-lockl{border:0;background:none;padding:0;color:#6B6358;font-weight:600;font-size:13px;}
@@ -27974,17 +27976,19 @@ function fsdMount(root,ctx){
         ${o?"":`<button class="fsd-unlockbtn" ${actFor(s)}><i class="ti ti-lock"></i><span class="t">${lockCtaFor(s,"Unlock all with Premium")}</span></button>`}
       </div></div>`;}
   function arow(s){const K=AK[s.k]||AK.studio;const o=isOpen(s);
+    // Open cards show their tags under the description (wide column), locked ones in the side column.
+    const teach=s.tags.length?`<div class="tad-addr"><span class="lb">Teaches &amp; offers</span></div><div class="fsd-chips">${(o?s.tags.filter(x=>x!=="Kids & teens"):(st.tech!=="all"&&s.tags.includes(st.tech)?[st.tech]:[]).concat(s.tags.filter(x=>x!==st.tech&&x!=="Kids & teens")).slice(0,3)).map(x=>`<span class="${x===st.tech?"hit":""}">${esc(x)}</span>`).join("")}${!o&&s.tags.filter(x=>x!=="Kids & teens").length>3?`<span class="lk"><i class="ti ti-lock"></i>+${s.tags.filter(x=>x!=="Kids & teens").length-3} more</span>`:""}</div>`:"";
     return `<div class="tad-row${o&&isRev(s)?" fsd-justopen":""}"><div>
         <div class="tad-nm">${o?`<h4>${esc(s.n)}</h4>`:`<span class="agd-redact fsd-rname" style="width:${NAMEW(s)}px" aria-label="Hidden school name"></span>`}<span class="tad-cityb">${s.c==="LA"?"Los Angeles":"New York"}</span>${o&&isRev(s)?'<span class="fsd-unl"><i class="ti ti-lock-open"></i>Unlocked</span>':""}</div>
         <p class="tad-note">${o?esc(s.d):esc(blurb(s))}</p>
-        ${o?`<div class="fsd-links"><a class="tad-web" href="https://${esc(s.w)}" target="_blank" rel="noopener noreferrer">${esc(host(s.w))} ↗</a></div>`:`<div class="fsd-links"><span class="fsd-lockl"><i class="ti ti-lock"></i>Name, teachers &amp; website open with a free account</span></div>`}</div>
+        ${o?`<div class="fsd-links"><a class="tad-web" href="https://${esc(s.w)}" target="_blank" rel="noopener noreferrer">${esc(host(s.w))} ↗</a></div>${teach?`<div class="fsd-teach">${teach}</div>`:""}`:`<div class="fsd-links"><span class="fsd-lockl"><i class="ti ti-lock"></i>Name, teachers &amp; website open with a free account</span></div>`}</div>
       <div class="tad-meta">
         <span class="tad-sc ${K[0]}"><i class="ti ti-${K[1]}" style="font-size:13px"></i>${K[2]}</span>
         <div class="tad-addr"><span class="lb">Where</span>${esc(s.a)}</div>
         ${o&&s.addr?`<div class="tad-addr"><span class="lb">Address</span>${esc(s.addr)}</div>`:""}
         ${o&&s.teach?`<div class="tad-addr"><span class="lb">Teachers</span>${esc(s.teach)}</div>`:""}
         ${!o&&s.tl>0?`<div class="tad-addr"><span class="lb">Teachers</span><span class="agd-redact" style="width:${90+(s.tl*7)%90}px"></span></div>`:""}
-        ${s.tags.length?`<div class="tad-addr"><span class="lb">Teaches &amp; offers</span></div><div class="fsd-chips">${(o?s.tags.filter(x=>x!=="Kids & teens"):(st.tech!=="all"&&s.tags.includes(st.tech)?[st.tech]:[]).concat(s.tags.filter(x=>x!==st.tech&&x!=="Kids & teens")).slice(0,3)).map(x=>`<span class="${x===st.tech?"hit":""}">${esc(x)}</span>`).join("")}${!o&&s.tags.filter(x=>x!=="Kids & teens").length>3?`<span class="lk"><i class="ti ti-lock"></i>+${s.tags.filter(x=>x!=="Kids & teens").length-3} more</span>`:""}</div>`:""}
+        ${o?"":teach}
         ${o?`<span class="fsd-casts"><i class="ti ti-circle-check" style="font-size:13px"></i>Active · checked by hand</span>`
           :`<button class="fsd-unlockbtn" ${actFor(s)}><i class="ti ti-lock"></i><span class="t">${lockCtaFor(s,`Unlock all ${ACT.length} with Premium`)}</span></button>`}
       </div></div>`;}
