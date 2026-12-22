@@ -5351,6 +5351,7 @@ body.sheet-push .b2t-cube{display:none;}
    Phone menus (.join-dd-menu-m, burger sheet) are unchanged. */
 html .nav-ddm,html .nav-ddm.nav-mm,html .join-dd-menu{position:fixed;top:var(--dd4-top,86px);left:var(--ddL,20px);right:var(--ddR,20px);width:auto;min-width:0;transform:none;padding:36px 0 40px;background:transparent;border:0;border-top:1px solid #EFE8DA;border-radius:0;box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;row-gap:0;z-index:200;animation:none;}
 html .nav-ddm:not(.nav-mm){grid-template-columns:repeat(3,minmax(0,1fr));}
+html .nav-ddm.nav-dirs{grid-template-columns:repeat(2,minmax(0,1fr));}
 html .nav-ddm::before,html .nav-ddm::after,html .join-dd-menu::before,html .join-dd-menu::after{display:none;}
 html.ddm-open .site-top{background:transparent;}
 html.ddm-open .nav{background:transparent;border-bottom-color:transparent;}
@@ -12879,8 +12880,8 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           {/* Owner 2026-11-26 (footer-fixes-demo): own Directories column so the columns end level (7/5/5/6). */}
           <div className="sf-col sf-dirs">
             <h4 className="site-footer-heading">{t('footer.directories')}</h4>
-            <L to="agency-directory"><Lx en="Agencies Directory" es="Directorio de agencias"/></L>
             <L to="casting-directory"><Lx en="Casting Directory" es="Directorio de casting"/></L>
+            <L to="agency-directory"><Lx en="Agencies Directory" es="Directorio de agencias"/></L>
             <L to="school-directory"><Lx en="School Directory" es="Directorio de escuelas"/></L>
             <L to="events">{t('footer.events')}</L>
             <L to="resources">{t('footer.resources')}</L>
@@ -72711,14 +72712,13 @@ function App(){
             onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);clearTimeout(mmTimer.current);setMmOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setDirOpen(true);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);dirTimer.current=setTimeout(()=>setDirOpen(false),180);}}}>
             {navT('nav.directories')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
-            {dirOpen&&<div className="nav-ddm" role="menu" onClick={e=>e.stopPropagation()}>
+            {dirOpen&&<div className="nav-ddm nav-dirs" role="menu" onClick={e=>e.stopPropagation()}>
               <div className="ddx-lbl">{navT('nav.directories')}</div>
+              {/* Owner 2026-12-22: Casting first, schools live in the footer only. */}
+              <button role="menuitem" className={page==="casting-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("casting-directory");}}>
+                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} casting offices · printable actor cards</small></button>
               <button role="menuitem" className={page==="agency-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("agency-directory");}}>
                 <i className="ic"><Ico n="building-bank" s={17}/></i><b>{navT('nav.agencyDirectory')}</b><small>650+ talent agencies &amp; managers · LA + NY</small></button>
-              <button role="menuitem" className={page==="casting-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("casting-directory");}}>
-                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} active casting offices · {CASTING_OFFICES.filter(o=>{const g=cdxGroup(o);return g==="acc";}).length} accept headshots</small></button>
-              <button role="menuitem" className={page==="school-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("school-directory");}}>
-                <i className="ic"><Ico n="school" s={17}/></i><b>{navT('nav.schoolDirectory')}</b><small>351 schools &amp; film programs · LA + NY</small></button>
               {/* Bottom row (owner 2026-11-21, demo castslate-nav-option1-states-demo.html): same structure as Manager Mode; Premium members get "Open…" instead of the sales line. */}
               {/* p, not span: .nav-links span (bold, padding) would otherwise leak in. Premium: no link, the columns are the links. */}
               <div className="ddx-foot">
@@ -72886,9 +72886,8 @@ function App(){
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <button className="mm-link" onClick={()=>navThen("search")}>{navT('nav.browse')}</button>
             <div className="mm-sect">{navT('nav.directories')}</div>
-            <button className="mm-link" onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
             <button className="mm-link" onClick={()=>navThen("casting-directory")}>{navT('nav.castingDirectory')}</button>
-            <button className="mm-link" onClick={()=>navThen("school-directory")}>{navT('nav.schoolDirectory')}</button>
+            <button className="mm-link" onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
             <button className="mm-link" style={{marginTop:10}} onClick={()=>navThen("manager-mode")}>{navT('nav.managerMode')}<small className="mm-link-sub">{navT('nav.mmSub')}</small></button>
             <button className="mm-link" onClick={()=>navThen("blog")}>{navT('nav.blog')}<small className="mm-link-sub">{navT('nav.blogMob')}</small></button>
             <button className="mm-link" onClick={()=>navThen("about")}>{navT('nav.about')}</button>
