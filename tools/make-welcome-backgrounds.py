@@ -49,6 +49,7 @@ CONFIRM_CD = dict(H=1140, FADE_START=550, FADE_END=920)
 
 # First-submission email. Card bottom about 1316px on desktop (2026-12-22).
 FIRST_SUB = dict(H=1500, FADE_START=930, FADE_END=1360)
+FIRST_SUB_REM = dict(H=1500, FADE_START=930, FADE_END=1330)   # day-10 reminder, card bottom 1292px
 
 
 def fade_mask(H, f0, f1, edge=160):
@@ -190,6 +191,14 @@ def main():
         (1920, 1000, 540, 420, (236, 186, 140), 0.70),
         (1200, 620, 440, 320, (248, 216, 180), 0.60),
     ]), "first-submission-golden.jpg", FIRST_SUB)
+    # First-submission day-10 reminder: amber and rose (approved 2026-12-22).
+    save(stage_gels(FIRST_SUB_REM, (246, 234, 222), [
+        (560, 240, 640, 440, (206, 128, 72), 0.85),
+        (1840, 260, 640, 440, (150, 84, 92), 0.72),
+        (460, 960, 560, 420, (226, 176, 104), 0.75),
+        (1920, 1000, 540, 420, (120, 120, 160), 0.50),
+        (1200, 620, 440, 320, (244, 206, 160), 0.60),
+    ]), "first-submission-reminder.jpg", FIRST_SUB_REM)
 
 if __name__ == "__main__":
     main()

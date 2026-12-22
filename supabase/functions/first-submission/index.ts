@@ -3,7 +3,7 @@
 // never submitted. Welcome-email layout, A Star Is Born still, golden-hour backdrop.
 //
 // POST { action:"dry_run" }                                 -> who would be mailed now (no send)
-// POST { action:"test", to_email, first_name?, has_photo? } -> one preview, never logged
+// POST { action:"test", to_email, first_name?, has_photo?, reminder? } -> one preview, never logged
 // POST { action:"run", cap?, force_hour? }                  -> one small wave (default 60)
 // GET  ?action=unsubscribe&uid=<id>                         -> announce_optout
 //
@@ -13,13 +13,17 @@
 // so a big day never floods the database. premium-upsell skips these people that day
 // through public.first_submission_hold().
 // ONCE-ONLY: email_send_ledger claim before sending + member_announce_logs after.
-// NOTE: the day-10 reminder is NOT built here; it waits for the owner's OK on its design.
+// DAY 10: public.first_submission_reminder_eligible() = got the first email 7+ days ago and
+// still has no submission. Sent in the same noon wave, after the day-3 people, once only
+// (key first_submission_d10). Design in reminder.ts, castings from _shared/casting-pick.ts.
 //
 // Auth: service-role key or ADMIN_CAMPAIGN_SECRET as Bearer (verify_jwt is FALSE because
 // the unsubscribe link is a plain browser GET).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { claimSends, releaseSends } from "../_shared/send-guard.ts";
+import { loadOpenCastings, pickCastings, rateText, typeSlug } from "../_shared/casting-pick.ts";
+import { reminderHtml, type ReminderRow } from "./reminder.ts";
 
 const SUPABASE_URL         = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -28,8 +32,8 @@ const FROM_EMAIL     = Deno.env.get("NOTIFY_FROM_EMAIL") ?? "CastSlate <notifica
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const ADMIN_SECRET   = Deno.env.get("ADMIN_CAMPAIGN_SECRET") ?? "";
 
-const GUARD_KIND   = "first_submission_d3";
-const ANNOUNCE_KEY = "first_submission_d3";
+const CONTACT_EMAIL = Deno.env.get("CONTACT_EMAIL") ?? "team@castslate.com"; // reminder says "reply to this email"
+const DAY3 = "first_submission_d3", DAY10 = "first_submission_d10";
 const VARIANT      = "free";            // member_announce_logs has a CHECK on variant
 const WINDOW_START_NY = 12, WINDOW_END_NY = 14;
 const UNSUB_BASE   = `${SUPABASE_URL}/functions/v1/first-submission`;
@@ -190,16 +194,33 @@ ${hasPhoto ? `        <a href="${link}" style="display:inline-block;background:#
 </body></html>`;
 }
 
+// deno-lint-ignore no-explicit-any
+function reminderMail(first: string, hasPhoto: boolean, castings: any[], unsub: string): { subject: string; html: string } {
+  const utm = "utm_source=email&utm_medium=email&utm_campaign=first_submission_d10";
+  const rows: ReminderRow[] = castings.map((c) => ({
+    icon: typeSlug(c.type), kind: esc(c.type || "Casting"),
+    title: esc(String(c.title ?? "").trim().slice(0, 70)) || "Open casting",
+    detail: [String(c.location ?? "").split(",")[0].trim(), rateText(c)].filter(Boolean).map(esc).join(" &middot; "),
+    href: `${APP_URL}/casting/${encodeURIComponent(String(c.slug))}?${utm}`,
+  }));
+  return {
+    subject: first ? `Still looking for the right role, ${first}?` : "Still looking for the right role?",
+    html: reminderHtml({ first: esc(first), hasPhoto, rows, appUrl: APP_URL,
+      link: `${APP_URL}/${hasPhoto ? "browse-castings" : "my-profile"}?${utm}`,
+      footer: csFooterA("You&rsquo;re receiving this because you created a CastSlate account and haven&rsquo;t sent your first submission yet.", "#9A4127", unsub) }),
+  };
+}
+
 interface Mail { email: string; subject: string; html: string; unsub: string }
-async function sendBatch(items: Mail[]): Promise<{ ok: boolean; ids: (string | null)[]; err: string | null }> {
+async function sendBatch(items: Mail[], campaign: string): Promise<{ ok: boolean; ids: (string | null)[]; err: string | null }> {
   if (!RESEND_API_KEY) return { ok:false, ids:[], err:"RESEND_API_KEY not set" };
   const r = await fetch("https://api.resend.com/emails/batch", {
     method:"POST",
     headers:{ Authorization:`Bearer ${RESEND_API_KEY}`, "Content-Type":"application/json" },
     body: JSON.stringify(items.map((i) => ({
-      from:FROM_EMAIL, to:[i.email], subject:i.subject, html:i.html,
+      from:FROM_EMAIL, to:[i.email], reply_to:CONTACT_EMAIL, subject:i.subject, html:i.html,
       headers:{ "List-Unsubscribe":`<${i.unsub}>` },
-      tags:[{ name:"campaign", value:"first_submission_d3" }],
+      tags:[{ name:"campaign", value:campaign }],
     }))),
   });
   const txt = await r.text();
@@ -250,7 +271,13 @@ Deno.serve(async (req) => {
     if (!to) return res({ error:"to_email required" }, 400);
     const first = String(body.first_name ?? "").trim(), photo = body.has_photo !== false;
     const unsub = `${UNSUB_BASE}?action=unsubscribe&uid=preview`;
-    const r = await sendBatch([{ email:to, subject:`[TEST] ${subjectFor(first, photo)}`, html:firstSubmissionHtml(first, photo, unsub), unsub }]);
+    let m = { subject: subjectFor(first, photo), html: firstSubmissionHtml(first, photo, unsub) };
+    if (body.reminder === true) {
+      const open = await loadOpenCastings(sb);
+      if (!open) return res({ error:"castings unavailable" }, 500);
+      m = reminderMail(first, photo, pickCastings(open, { gender:"Male", age:30 }, {}), unsub);
+    }
+    const r = await sendBatch([{ email:to, subject:`[TEST] ${m.subject}`, html:m.html, unsub }], body.reminder === true ? DAY10 : DAY3);
     return res({ ok:r.ok, error:r.err });
   }
   if (!["dry_run","run"].includes(action)) return res({ error:"Unknown action" }, 400);
@@ -258,31 +285,64 @@ Deno.serve(async (req) => {
   const cap = Math.min(100, Math.max(1, Math.floor(Number(body.cap) || 60)));
   const hour = hourInNewYork();
   const inWindow = (hour >= WINDOW_START_NY && hour < WINDOW_END_NY) || body.force_hour === true;
-  const { data, error } = await sb.rpc("first_submission_eligible", { p_limit: action === "run" ? cap : 1000 });
-  if (error) return res({ error:`eligibility: ${error.message}` }, 500);
-  const people = (data ?? []) as { id: string; first_name: string | null; email: string; has_headshot: boolean }[];
-  if (action === "dry_run") return res({ ok:true, dry_run:true, eligible:people.length, with_photo:people.filter((p) => p.has_headshot).length });
-  if (!inWindow) return res({ ok:true, sent:0, note:"outside the noon window", ny_hour:hour });
-  if (!people.length) return res({ ok:true, sent:0 });
+  // deno-lint-ignore no-explicit-any
+  type Person = { id: string; first_name: string | null; email: string; has_headshot: boolean; [k: string]: any };
+  const load = async (key: string, limit: number): Promise<Person[]> => {
+    const { data, error } = await sb.rpc(key === DAY3 ? "first_submission_eligible" : "first_submission_reminder_eligible", { p_limit: limit });
+    if (error) throw new Error(`eligibility ${key}: ${error.message}`);
+    return (data ?? []) as Person[];
+  };
 
-  const claimed = await claimSends(sb, GUARD_KIND, people.map((p) => p.email), "3650 days");
-  if (!claimed) return res({ ok:false, error:"send-guard claim failed; nothing sent" }, 500);
-  const go = people.filter((p) => claimed.has(p.email.toLowerCase()));
-  if (!go.length) return res({ ok:true, sent:0, blocked:people.length });
+  // One group: claim, send, log. Returns how many were mailed.
+  const wave = async (key: string, limit: number) => {
+    const people = await load(key, limit);
+    if (!people.length) return { sent:0, blocked:0, error:null as string | null };
+    let open: unknown[] = [], prefs: Record<string, unknown> = {};
+    if (key === DAY10) {
+      const o = await loadOpenCastings(sb);
+      if (!o) return { sent:0, blocked:0, error:"castings unavailable; no reminders sent" };
+      open = o;
+      const { data: pf, error: pe } = await sb.from("email_preferences").select("user_id,preferred_cities,preferred_project_types,union_preference,paid_only").in("user_id", people.map((p) => p.id));
+      if (pe) return { sent:0, blocked:0, error:`preferences: ${pe.message}` };
+      prefs = Object.fromEntries((pf ?? []).map((x: { user_id: string }) => [x.user_id, x]));
+    }
+    const claimed = await claimSends(sb, key, people.map((p) => p.email), "3650 days");
+    if (!claimed) return { sent:0, blocked:0, error:"send-guard claim failed; nothing sent" };
+    const go = people.filter((p) => claimed.has(p.email.toLowerCase()));
+    const blocked = people.length - go.length;
+    if (!go.length) return { sent:0, blocked, error:null };
+    const mails = go.map((p): Mail => {
+      const first = p.first_name && p.first_name !== "there" ? p.first_name : "";
+      const unsub = `${UNSUB_BASE}?action=unsubscribe&uid=${p.id}`;
+      const m = key === DAY10
+        ? reminderMail(first, p.has_headshot, pickCastings(open, p, prefs[p.id]), unsub)
+        : { subject:subjectFor(first, p.has_headshot), html:firstSubmissionHtml(first, p.has_headshot, unsub) };
+      return { email:p.email, ...m, unsub };
+    });
+    const r = await sendBatch(mails, key);
+    if (!r.ok) {
+      console.error(`${key} batch failed:`, r.err);
+      await releaseSends(sb, key, go.map((p) => p.email));
+      return { sent:0, blocked, error:r.err };
+    }
+    const { error: logErr } = await sb.from("member_announce_logs").upsert(
+      go.map((p, k) => ({ announce_key:key, user_id:p.id, email:p.email, variant:VARIANT, provider_id:r.ids[k] ?? null })),
+      { onConflict:"announce_key,user_id", ignoreDuplicates:true });
+    if (logErr) console.error(`${key} log failed (people WERE mailed):`, logErr.message);
+    return { sent:go.length, blocked, error:logErr ? `log: ${logErr.message}` : null };
+  };
 
-  const r = await sendBatch(go.map((p) => {
-    const first = p.first_name && p.first_name !== "there" ? p.first_name : "";
-    const unsub = `${UNSUB_BASE}?action=unsubscribe&uid=${p.id}`;
-    return { email:p.email, subject:subjectFor(first, p.has_headshot), html:firstSubmissionHtml(first, p.has_headshot, unsub), unsub };
-  }));
-  if (!r.ok) {
-    console.error("first-submission batch failed:", r.err);
-    await releaseSends(sb, GUARD_KIND, go.map((p) => p.email));
-    return res({ ok:false, sent:0, error:r.err }, 502);
+  try {
+    if (action === "dry_run") {
+      const [a, b] = await Promise.all([load(DAY3, 1000), load(DAY10, 1000)]);
+      return res({ ok:true, dry_run:true, day3:a.length, day10:b.length });
+    }
+    if (!inWindow) return res({ ok:true, sent:0, note:"outside the noon window", ny_hour:hour });
+    const day3 = await wave(DAY3, cap);
+    const room = cap - day3.sent;
+    const day10 = room > 0 && !day3.error ? await wave(DAY10, room) : { sent:0, blocked:0, error:null };
+    return res({ ok:!day3.error && !day10.error, day3, day10 });
+  } catch (e) {
+    return res({ error:(e as Error).message }, 500);
   }
-  const { error: logErr } = await sb.from("member_announce_logs").upsert(
-    go.map((p, k) => ({ announce_key:ANNOUNCE_KEY, user_id:p.id, email:p.email, variant:VARIANT, provider_id:r.ids[k] ?? null })),
-    { onConflict:"announce_key,user_id", ignoreDuplicates:true });
-  if (logErr) console.error("first-submission log failed (people WERE mailed):", logErr.message);
-  return res({ ok:true, sent:go.length, blocked:people.length - go.length, log_error:logErr?.message ?? null });
 });
