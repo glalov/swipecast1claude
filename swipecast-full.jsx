@@ -63217,6 +63217,85 @@ Disclosure shown (v${r.policy_version}):
   </div>);
 }
 
+// ─── Dispute Radar: risk of a chargeback for the members on the watch list (2026-12-21).
+//     All data and actions go through the dispute-radar edge function (super admin only).
+//     Refunds and cancellations here need two clicks; only bank signals refund by themselves.
+function AdminDisputeRadar(){
+  const [data,setData]=useState(null);
+  const [err,setErr]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [ask,setAsk]=useState(null); // "refund:cus_…" | "cancel:cus_…"
+  const call=async(body)=>{
+    const{data:d,error}=await window.sb.functions.invoke("dispute-radar",{body});
+    if(error){let m=error.message;try{m=(await error.context.json()).error||m;}catch(_){}throw new Error(m);}
+    return d;
+  };
+  const load=async()=>{
+    setBusy(true);setErr("");
+    try{setData(await call({action:"list"}));}catch(e){setErr(e.message||"Could not load the radar.");}
+    setBusy(false);
+  };
+  useEffect(()=>{load();},[]);
+  const act=async(body)=>{
+    setBusy(true);setErr("");setAsk(null);
+    try{await call(body);await load();}catch(e){setErr(e.message||"That did not work.");setBusy(false);}
+  };
+  const usd=(c)=>"$"+(c/100).toFixed(2);
+  const day=(s)=>new Date(s*1000).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});
+  const LV={urgent:["Urgent","#b3261e"],high:["High risk","#b3261e"],watch:["Watch","#8a5a00"],fine:["Fine","#14785f"]};
+  const DID={refunded:"Refunded",canceled:"Subscription cancelled",needs_you:"Needs your decision",too_late:"Too late to refund"};
+  const nameOf=(id)=>(data?.members.find(m=>m.customer_id===id)||{}).name||"Member";
+  return(<div>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:6}}>
+      <h2 style={{fontSize:22,fontWeight:800,margin:0}}>Dispute Radar</h2>
+      <button className="btn-s btn-sm" disabled={busy} onClick={load}>{busy?"Checking…":"Check now"}</button>
+    </div>
+    <p style={{fontSize:13,color:"var(--t2)",marginBottom:18,maxWidth:720,lineHeight:1.55}}>
+      Watches the members below for signs of a dispute. A fraud warning or a question from their bank refunds a charge of $20 or less and stops their billing. Everything else waits for you. It cannot see a dispute before the bank files it, so some $15 fees can still get through.
+    </p>
+    {err&&<div role="alert" style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14}}>{err}</div>}
+    {!data&&!err&&<div style={{fontSize:13,color:"var(--t3)"}}>Checking Stripe…</div>}
+    {data&&<div style={{display:"flex",flexDirection:"column",gap:14}}>
+      {data.members.map(m=>{const[label,color]=LV[m.level];const c=m.last_charge;const cid=m.customer_id;return(
+        <div key={cid} style={{border:"1px solid var(--bdr)",borderRadius:12,padding:"16px 18px",background:"var(--s2)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"flex-start",flexWrap:"wrap"}}>
+            <div>
+              <div style={{fontWeight:700,fontSize:16,color:"var(--t1)"}}>{m.name}</div>
+              <div style={{fontSize:12.5,color:"var(--t2)",marginTop:3}}>
+                {c?`Last charge ${usd(c.amount)} on ${day(c.created)}${c.brand?" · "+c.brand[0].toUpperCase()+c.brand.slice(1):""}${c.refunded?" · refunded":""}`:"No charges"}
+              </div>
+              <div style={{fontSize:12.5,color:"var(--t2)",marginTop:3}}>
+                {m.subscription?(m.subscription.next_charge?`Subscription running, charges again ${day(m.subscription.next_charge)}`:"Subscription ends without another charge"):"No subscription running"}
+              </div>
+            </div>
+            <span style={{fontSize:12,fontWeight:800,padding:"4px 11px",borderRadius:99,color:"#fff",background:color}}>{label}</span>
+          </div>
+          {m.signals.length>0?<ul style={{margin:"12px 0 0",paddingLeft:18,fontSize:13.5,lineHeight:1.6,color:"var(--t1)"}}>{m.signals.map(s=><li key={s.text}>{s.text}</li>)}</ul>
+            :<div style={{marginTop:12,fontSize:13.5,color:"var(--t2)"}}>No warning signs.</div>}
+          {m.can_refund&&<div style={{marginTop:10,fontSize:12.5,color:"var(--t2)"}}>Refund now: {usd(c.amount)}. If they dispute and win: {usd(c.amount+1500)}.</div>}
+          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14,alignItems:"center"}}>
+            {m.subscription&&(ask==="cancel:"+cid
+              ?<><button className="btn-p btn-sm" disabled={busy} onClick={()=>act({action:"cancel",customer_id:cid})}>Yes, stop billing now</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Keep it</button></>
+              :<button className="btn-s btn-sm" disabled={busy} onClick={()=>setAsk("cancel:"+cid)}>Cancel subscription</button>)}
+            {m.can_refund&&(ask==="refund:"+cid
+              ?<><button className="btn-p btn-sm" disabled={busy} onClick={()=>act({action:"refund",customer_id:cid,charge_id:c.id,amount:c.amount})}>Yes, refund {usd(c.amount)}</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Don't refund</button></>
+              :<button className="btn-s btn-sm" disabled={busy} onClick={()=>setAsk("refund:"+cid)}>Refund {usd(c.amount)}</button>)}
+            <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12.5,color:"var(--t2)",cursor:"pointer"}}>
+              <input type="checkbox" checked={m.auto_refund} disabled={busy} onChange={e=>act({action:"auto",customer_id:cid,on:e.target.checked})}/>
+              Refund automatically if the bank sends a warning
+            </label>
+          </div>
+        </div>);})}
+      <h3 style={{fontSize:14,fontWeight:800,margin:"8px 0 0"}}>What the radar did</h3>
+      {data.logs.length===0?<div style={{fontSize:13,color:"var(--t2)"}}>Nothing yet. No bank signals have come in.</div>
+        :data.logs.map(l=><div key={l.id} style={{fontSize:13,color:"var(--t2)",borderTop:"1px solid var(--bdr)",paddingTop:9}}>
+          <strong style={{color:"var(--t1)"}}>{DID[l.action]||l.action}</strong> · {nameOf(l.customer_id)}{l.amount?" · "+usd(l.amount):""} · {new Date(l.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+          {l.detail&&<div>{l.detail}</div>}
+        </div>)}
+    </div>}
+  </div>);
+}
+
 function AdminPage({session,profile,isSuperAdmin,onNavigate}){
   // Read initial section from URL hash (e.g. /admin#users)
   const [section,setSection]=useState(()=>{
@@ -63284,6 +63363,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {isSuperAdmin&&<AdminNavLink current={section} target="news-controls" label="News Controls" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="legal-pages" label="Legal Pages" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="terms-acceptance" label="Terms Acceptance" onClick={goToSection}/>}
+      {isSuperAdmin&&<AdminNavLink current={section} target="dispute-radar" label="Dispute Radar" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="dispute-evidence" label="Dispute Evidence" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="emails" label="Emails Sent" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="email-digests" label="Email Digests" onClick={goToSection}/>}
@@ -63326,6 +63406,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="news-controls"&&isSuperAdmin&&<AdminNews session={session}/>}
       {section==="legal-pages"&&isSuperAdmin&&<AdminLegalPages/>}
       {section==="terms-acceptance"&&isSuperAdmin&&<AdminTermsAcceptance session={session}/>}
+      {section==="dispute-radar"&&isSuperAdmin&&<AdminDisputeRadar/>}
       {section==="dispute-evidence"&&isSuperAdmin&&<AdminDisputeEvidence/>}
       {section==="emails"&&isSuperAdmin&&<AdminEmailLog/>}
       {section==="email-digests"&&isSuperAdmin&&<AdminEmailDigests/>}
