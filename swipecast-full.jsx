@@ -9212,6 +9212,11 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Owner 2026-12-22: the casting cards' thin crisp edge instead of the wide soft shadow (it looked like it floated). */
 .hiw-card-img{border-radius:18px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .hiw-card-img .slv-wrap{border-radius:18px;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);}
+/* Thin light line under the video on iPhone (owner 2026-12-22): Safari drew the video a hair shorter than its box, so the
+   page showed between the video and the crisp bottom edge. The box now sets the 16:9 size and the video fills it exactly. */
+.hiw-card-img{position:relative;aspect-ratio:16/9;}
+.hiw-card-img .slv-wrap{position:absolute;inset:0;}
+.hiw-card-img video{height:100%;}
 /* Owner 2026-11-26 (cd-video-card-demo Option B): no white card; video ~20% bigger (1240 section, 2.75fr), copy column unchanged. */
 .hiw-card-body{padding:6px clamp(4px,1vw,14px) 6px 0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .hiw-card-steps{display:flex;flex-direction:column;gap:10px;margin:4px 0;}
@@ -9273,6 +9278,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site .lh-site-lede{font-size:17px;line-height:1.6;color:var(--t1);}
 .lh-site-ck li{font-size:16px;}
 .lh-site-ck .lh-site-sm{font-size:14px;line-height:1.45;}
+.lh-site-ck li>span{min-width:0;overflow-wrap:break-word;}
 .lh-site .lh-site-note{font-size:15px;line-height:1.55;color:var(--t1);}
 .lh-site-ben b{font-size:16.5px;}
 .lh-site-ben p{font-size:15.5px;line-height:1.55;color:var(--t1);}
@@ -24319,6 +24325,9 @@ function ManagerModeEvents({isPremium,onNavigate}){
   const byDate=(x,y)=>String(x.starts_on).localeCompare(String(y.starts_on));
   const ny=list.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=list.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
   const pick=[ny[0],la[0]].filter(Boolean); // one per city, same as what free members see on /events
+  // Late in the month one city can run out of photo events (2026-12-22: every LA one had ended), which left one card
+  // in a two-card row. Fill the empty slot with the next event from the other city.
+  if(pick.length<2){const rest=ny.slice(1).concat(la.slice(1)).sort(byDate);for(const e of rest){if(pick.length>=2)break;pick.push(e);}}
   const more=Math.max(0,nyN+laN-pick.length);
   const stub=e=>{const s=String(e.starts_on),d=String(e.ends_on||s);return{m:MON[+s.slice(5,7)-1],d:s===d?String(+s.slice(8,10)):(s.slice(0,7)===d.slice(0,7)?(+s.slice(8,10))+"–"+(+d.slice(8,10)):String(+s.slice(8,10)))};};
   return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2" style={{maxWidth:1140,margin:"0 auto"}}>
@@ -37554,7 +37563,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
             {/* 2026-11-29: own domain added. 2026-11-30 (owner): + Your look (layouts/themes/accents) and QR actor card; gallery + reel merged. 5 Free + 6 Premium. Keep counts true to PL_LAYOUTS (+Photo grid) / PL_THEMES. */}
-            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b.split("/").map((p,i)=>i?<React.Fragment key={i}>/<wbr/>{p}</React.Fragment>:p)}</small>}</span></li>;})}</ul></div>
             <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 colour themes, accent colours"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
