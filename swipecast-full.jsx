@@ -3131,6 +3131,8 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx .agd-final p{max-width:560px;margin-left:auto;margin-right:auto;}
 /* School Directory (2026-12-06): .agdx gives the shared directory look; .fsdx = this page only. */
 .fsdx .fsdx-rooms{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start;}
+/* The Agency page nudges its .agd-flow text 90px right / 34px down; here that pushed the title into the paragraph and the film video into its title. */
+.fsdx .fsdx-rooms>div:first-child,.fsdx .fsdx-film>div:first-child{top:0;left:0;}
 .fsdx .fsdx-rooms .agd-sub:first-child{margin-top:6px;}
 @media (max-width:900px){.fsdx .fsdx-rooms{grid-template-columns:1fr;gap:8px;}}
 .fsdx .fsd-band2{background:none;color:#1A1A2E;border-radius:0;border-top:1px solid var(--bdr);padding:30px 0 0;margin-top:30px;}
