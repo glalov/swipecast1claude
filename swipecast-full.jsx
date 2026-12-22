@@ -3144,8 +3144,8 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fsdx .tad-res.fsdx-dup{display:none;}
 .fsdx .tad-meta .tad-addr:has(> .agd-redact){display:none;}
 .fsdx .tad-gsub + .tad-rows{grid-auto-rows:1fr;}
-.fsdx .tad-row{background:#fff;border-color:rgba(26,26,46,.08);transition:box-shadow .2s ease,border-color .2s ease;}
-.fsdx .tad-row:hover{border-color:rgba(26,26,46,.14);box-shadow:0 8px 24px -14px rgba(26,26,46,.22);}
+.fsdx .tad-row{background:#fff;border-color:rgba(26,26,46,.08);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);transition:box-shadow .2s ease,border-color .2s ease;}
+.fsdx .tad-row:hover{border-color:rgba(26,26,46,.14);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);}
 .fsdx .fsd-lockl{border:0;background:none;padding:0;color:#6B6358;font-weight:600;font-size:13px;}
 .fsdx .fsd-lockl:hover{color:#1A1A2E;}
 .fsdx .fsd-chips span.lk{background:var(--s2);color:#6B6358;}
@@ -9731,7 +9731,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .fsd-msub{font-size:12px;color:var(--t3);margin-top:8px;}
 .fsd-rname{height:17px;vertical-align:middle;}
 .fsd-unl{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#276551;background:#E6F2EF;border-radius:6px;padding:3px 7px;}
-.tad-row.fsd-justopen{border-color:#33826A;box-shadow:0 0 0 3px rgba(51,130,106,.12);}
+.tad-row.fsd-justopen,.fsdx .tad-row.fsd-justopen{border-color:#33826A;box-shadow:0 0 0 3px rgba(51,130,106,.12);}
 .fsd-unlockbtn{display:flex;align-items:center;gap:10px;width:100%;border:1.5px dashed rgba(200,118,27,.6);background:rgba(232,144,42,.07);border-radius:11px;padding:10px 12px;cursor:pointer;text-align:left;font-family:inherit;transition:background .15s;}
 .fsd-unlockbtn:hover{background:rgba(232,144,42,.14);}
 .fsd-unlockbtn>i{font-size:20px;color:#C8761B;flex:0 0 auto;}
