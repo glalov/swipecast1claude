@@ -281,8 +281,8 @@ SITE = "https://www.castslate.com"
 # scripts, so the bytes are in cache before React ever mounts the element.
 # Keep this route-scoped — preloading the studio strip on all 18 routes would
 # spend the budget on pages that never show it.
-STUDIO_LOGOS = ["warner", "universal", "disney", "sony", "paramount", "marvel"]
-CDX_STUDIO_LOGOS = ["netflix", "hbo", "appletv", "newline", "dcstudios", "columbia"]
+STUDIO_LOGOS = ["netflix", "hbo", "disney", "sony", "paramount", "marvel"]
+CDX_STUDIO_LOGOS = ["warner-mono", "universal-pad", "miramax", "newline", "dcstudios", "columbia"]
 ROUTE_PRELOADS = {
     "/agency-directory": [(f"/logos/{n}.svg", "image") for n in STUDIO_LOGOS],
     "/casting-directory": [(f"/logos/{n}.svg", "image") for n in CDX_STUDIO_LOGOS]

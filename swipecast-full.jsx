@@ -17425,8 +17425,8 @@ const AGD_FIELDS=[
    front and the logos fade into space that was always theirs. Re-derive these
    from the viewBox if a logo file is ever replaced. */
 const AGD_STUDIOS=[
-  {n:"Warner Bros. Pictures",f:"/logos/warner.svg",   h:74,hm:40,a:0.881},
-  {n:"Universal Pictures",   f:"/logos/universal.svg",h:52,hm:30,a:1.892},
+  {n:"Netflix",    f:"/logos/netflix.svg",   h:34,hm:20,a:3.700},
+  {n:"HBO",        f:"/logos/hbo.svg",       h:40,hm:23,a:2.427},
   {n:"Walt Disney Studios",  f:"/logos/disney.svg",   h:30,hm:17,a:4.219},
   {n:"Sony Pictures",        f:"/logos/sony.svg",     h:62,hm:36,a:0.645},
   {n:"Paramount Pictures",   f:"/logos/paramount.svg",h:66,hm:38,a:1.270},
@@ -17604,9 +17604,9 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
       <div className="k">The productions their clients are cast in</div>
       <div className="row">
         {AGD_STUDIOS.map(s=>(
-          <img key={s.f} src={s.f==="/logos/warner.svg"?"/logos/warner-mono.svg":s.f==="/logos/universal.svg"?"/logos/universal-pad.svg":s.f} alt={s.n}
+          <img key={s.f} src={s.f} alt={s.n}
                fetchpriority="high" decoding="async" loading="eager"
-               style={{height:Math.round(isNarrow?s.hm*1.15:s.h*1.3)+"px",aspectRatio:String(s.f==="/logos/universal.svg"?1.967:s.a)}}/>
+               style={{height:Math.round(isNarrow?s.hm*1.15:s.h*1.3)+"px",aspectRatio:String(s.a)}}/>
         ))}
       </div>
     </div>
@@ -27647,16 +27647,17 @@ const CDX_FAQ=[
 // Logo strip for /casting-directory, built like AGD_STUDIOS (h = desktop px, hm = phone px,
 // a = aspect ratio from each SVG's own viewBox, so the row reserves its width before the
 // files arrive). Only studios/streamers that offices IN THIS DIRECTORY have cast for:
-// Netflix (Stranger Things, Carmen Cuba), HBO (Curb Your Enthusiasm, Allison Jones),
-// Apple TV+ (The Morning Show, Vickie Thomas), New Line Cinema (Weapons, Allison Jones),
+// Warner Bros. (Barbie, Allison Jones), Universal (Bridesmaids, Allison Jones),
+// Miramax (The Holdovers, Susan Shopmaker), New Line Cinema (Weapons, Allison Jones),
 // DC Studios (Superman 2025, John Papsidera / Automatic Sweat), Columbia Pictures (Once Upon
 // a Time in Hollywood, Vickie Thomas). Past work, not a partnership; the line under the row says so.
 // If one of those offices leaves the list, re-check that its logo still has a credit behind it.
-// SVGs from Wikimedia Commons.
+// SVGs from Wikimedia Commons (miramax.svg: their wordmark, with the classic FILMS line redrawn).
+// Owner 2026-12-22: Warner + Universal swapped with Netflix + HBO from the agencies page; Miramax replaced Apple TV+.
 const CDX_STUDIOS=[
-  {n:"Netflix",    f:"/logos/netflix.svg",   h:34,hm:20,a:3.700},
-  {n:"HBO",        f:"/logos/hbo.svg",       h:40,hm:23,a:2.427},
-  {n:"Apple TV+",  f:"/logos/appletv.svg",   h:40,hm:23,a:2.636},
+  {n:"Warner Bros. Pictures",f:"/logos/warner-mono.svg",  h:74,hm:40,a:0.881},
+  {n:"Universal Pictures",   f:"/logos/universal-pad.svg",h:52,hm:30,a:1.967},
+  {n:"Miramax Films",        f:"/logos/miramax.svg",      h:31,hm:20,a:4.505},
   {n:"New Line Cinema",  f:"/logos/newline.svg",  h:65,hm:43,a:1.896},
   {n:"DC Studios",       f:"/logos/dcstudios.svg",h:74,hm:48,a:0.819},
   {n:"Columbia Pictures",f:"/logos/columbia.svg", h:43,hm:24,a:3.720}
