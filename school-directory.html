@@ -268,18 +268,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-050353" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-073033" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-050353 -->
-  <meta name="build-version" content="20261223-050353"/>
+  <!-- BUILD: 20261223-073033 -->
+  <meta name="build-version" content="20261223-073033"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-050353";
+        var B="20261223-073033";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -347,6 +347,13 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
       will-change:transform;
     }
     #cs-intro.cs-go .cs-intro-hold{-webkit-animation:cs-mark-up 1.6s ease forwards;animation:cs-mark-up 1.6s ease forwards;}
+    /* Moonlight (owner, 2026-12-23): homepage only. A soft cool glow just above the falling edge, so the black curtain
+       is visible over the dark film. Sibling of the curtain (which clips), moves with the same keyframes. Transform/opacity only. */
+    #cs-intro .cs-edge{display:none;}
+    html.mon #cs-intro .cs-edge{display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;will-change:transform;}
+    #cs-intro .cs-edge i{position:absolute;left:0;right:0;bottom:100%;height:190px;opacity:0;-webkit-transition:opacity .3s ease;transition:opacity .3s ease;will-change:opacity;background:radial-gradient(58% 100% at 50% 100%,rgba(196,212,236,.2),rgba(196,212,236,.085) 36%,rgba(196,212,236,.025) 68%,rgba(196,212,236,0));}
+    html.mon #cs-intro.cs-go .cs-edge{-webkit-animation:cs-bg-down 1.6s ease forwards;animation:cs-bg-down 1.6s ease forwards;}
+    #cs-intro.cs-go .cs-edge i{opacity:1;}
     #cs-intro .cs-intro-mark{
       display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:16px;
       opacity:0;-webkit-transform:translateY(28px) scale(.965);transform:translateY(28px) scale(.965);
@@ -714,6 +721,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
        away top-down (no fade, no movement) while revealing the site (~4.0s). The whole
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
+    <div class="cs-edge"><i></i></div>
     <div id="cs-intro-bg">
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
@@ -1143,7 +1151,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-050353"
+        "/app.js?v=20261223-073033"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1208,7 +1216,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-050353';
+      s.src='/castoria.js?v=20261223-073033';
       s.async=true;
       document.body.appendChild(s);
     }

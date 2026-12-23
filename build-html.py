@@ -541,6 +541,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       will-change:transform;
     }}
     #cs-intro.cs-go .cs-intro-hold{{-webkit-animation:cs-mark-up 1.6s ease forwards;animation:cs-mark-up 1.6s ease forwards;}}
+    /* Moonlight (owner, 2026-12-23): homepage only. A soft cool glow just above the falling edge, so the black curtain
+       is visible over the dark film. Sibling of the curtain (which clips), moves with the same keyframes. Transform/opacity only. */
+    #cs-intro .cs-edge{{display:none;}}
+    html.mon #cs-intro .cs-edge{{display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;will-change:transform;}}
+    #cs-intro .cs-edge i{{position:absolute;left:0;right:0;bottom:100%;height:190px;opacity:0;-webkit-transition:opacity .3s ease;transition:opacity .3s ease;will-change:opacity;background:radial-gradient(58% 100% at 50% 100%,rgba(196,212,236,.2),rgba(196,212,236,.085) 36%,rgba(196,212,236,.025) 68%,rgba(196,212,236,0));}}
+    html.mon #cs-intro.cs-go .cs-edge{{-webkit-animation:cs-bg-down 1.6s ease forwards;animation:cs-bg-down 1.6s ease forwards;}}
+    #cs-intro.cs-go .cs-edge i{{opacity:1;}}
     #cs-intro .cs-intro-mark{{
       display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:16px;
       opacity:0;-webkit-transform:translateY(28px) scale(.965);transform:translateY(28px) scale(.965);
@@ -908,6 +915,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        away top-down (no fade, no movement) while revealing the site (~4.0s). The whole
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
+    <div class="cs-edge"><i></i></div>
     <div id="cs-intro-bg">
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
