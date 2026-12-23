@@ -90,3 +90,5 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}}
 /* phone held sideways: the film always reaches both edges */
 @media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}
+/* computers: one step smaller, 78% of the screen (owner 2026-12-23); phones and upright tablets stay at 85% */
+@media(min-width:901px) and (min-height:521px){#mon{height:78vh;height:max(78svh,min(100svh,520px))}#mon h2{font-size:min(7.5vw,12vh)}#mon p{font-size:19px;margin-top:.8em}#mon .film{top:12%}}

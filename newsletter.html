@@ -116,6 +116,8 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}}
 /* phone held sideways: the film always reaches both edges */
 @media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}
+/* computers: one step smaller, 78% of the screen (owner 2026-12-23); phones and upright tablets stay at 85% */
+@media(min-width:901px) and (min-height:521px){#mon{height:78vh;height:max(78svh,min(100svh,520px))}#mon h2{font-size:min(7.5vw,12vh)}#mon p{font-size:19px;margin-top:.8em}#mon .film{top:12%}}
 </style>
   <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>Casting Calls by Email: Get New Roles in Your Inbox | CastSlate</title>
@@ -285,18 +287,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-193135" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-194054" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-193135 -->
-  <meta name="build-version" content="20261223-193135"/>
+  <!-- BUILD: 20261223-194054 -->
+  <meta name="build-version" content="20261223-194054"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-193135";
+        var B="20261223-194054";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1172,7 +1174,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-193135"
+        "/app.js?v=20261223-194054"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1237,7 +1239,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-193135';
+      s.src='/castoria.js?v=20261223-194054';
       s.async=true;
       document.body.appendChild(s);
     }
