@@ -7836,8 +7836,9 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-row-more .b5-bar{background:transparent;}
 .fcs-row-more .b5-rname{color:var(--teal-dk);}
 @media(max-width:767px){.fcs-rows{padding:14px 16px 16px;}}
-/* stacked card: a one-role casting starts at the top, no gap above the title (2026-12-22) */
-@media(max-width:900px){.fcs-card-b5 .fcs-b5{grid-template-rows:auto 1fr;}.fcs-card-b5 .b5-main{align-content:start;}.fcs-card-b5 .fcs-rows{justify-content:flex-start;}}
+/* stacked card (owner 2026-12-22, swiper demo 2): all cards share one height; the spare pixels go between the lines and
+   into the role rows, so no card ends in an empty block. Works because every casting here has 3+ roles (FCS_MIN_ROLES). */
+@media(max-width:900px){.fcs-card-b5 .fcs-b5{display:flex;flex-direction:column;}.fcs-card-b5 .b5-main{flex:5 0 auto;align-content:space-between;}.fcs-card-b5 .fcs-rows{flex:3 0 auto;}.fcs-card-b5 .fcs-row{flex:1 0 auto;}}
 .fcs-count{font-size:11px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;font-weight:700;white-space:nowrap;}
 /* Owner 2026-11-26: centre card matches the Browse card exactly (same rest shadow, shadow-only hover, no lift). */
 .fcs-card-center{opacity:1;filter:none;transform:scale(1);z-index:2;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
@@ -34647,6 +34648,8 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
 // Owner 2026-11-28: six castings, then an end card ("Find the role that fits you." + four
 // more open castings with their real deadlines + Browse all). Was 12 cards with dots.
 const FCS_SHOW=6;
+// Owner 2026-12-22: only castings with more than 2 roles belong in this section (others stay on Browse).
+const FCS_MIN_ROLES=3;
 function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=useState([]);
@@ -34778,8 +34781,9 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
       // Owner 2026-12-12: at most 2 CastSlate Picks lead, and only while posted in the last
       // 14 days; everything else (older Picks included, badge kept) runs newest first.
       const fcsPosted=c=>Date.parse(c.go_live_at||c.created_at||"")||0;
-      const fcsLive=mapped
-        .filter(c=>c.status!=="archived"&&!castingIsExpired(c)&&!castingIsScheduled(c))
+      const fcsOpen=mapped.filter(c=>c.status!=="archived"&&!castingIsExpired(c)&&!castingIsScheduled(c));
+      const fcsBig=fcsOpen.filter(c=>c.roles.length>=FCS_MIN_ROLES);
+      const fcsLive=(fcsBig.length?fcsBig:fcsOpen) // never an empty section
         .slice()
         .sort((a,b)=>fcsPosted(b)-fcsPosted(a));
       const fcsLead=fcsLive.filter(c=>c.featured&&Date.now()-fcsPosted(c)<14*864e5).slice(0,2);
@@ -71341,7 +71345,7 @@ function App(){
     // the previous person's first name until the next poll tick.
     try{ window.dispatchEvent(new CustomEvent("cs:assistant-identity")); }catch(_){}
   },[isLoggedIn,myProfile?.membership_status,myProfile?.display_name]);
-  // The floating launcher steps aside while it sits on an Apply button (2026-12-22) and fades back 0.4s after it is clear,
+  // The floating launcher steps aside while it sits on an Apply button or the homepage swiper's Next (2026-12-22) and fades back 0.4s after it is clear,
   // so scrolling a list of roles hides it once instead of blinking per role.
   useEffect(()=>{
     let raf=0,back=0,hid=false;
@@ -71350,7 +71354,7 @@ function App(){
     const run=()=>{raf=0;const sr=hostEl()?.shadowRoot;const L=sr&&sr.getElementById("launch");if(!L)return;
       if(!sr.getElementById("cs-aside-css")){const st=document.createElement("style");st.id="cs-aside-css";st.textContent=":host(.cs-aside) .launch:not(.open){opacity:0!important;visibility:hidden!important;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s!important;}";sr.appendChild(st);}
       const a=L.getBoundingClientRect();let over=false;
-      if(a.width)for(const b of document.querySelectorAll(".b5-apply,.apply-cta,.trec-apply")){const r=b.getBoundingClientRect();
+      if(a.width)for(const b of document.querySelectorAll(".b5-apply,.apply-cta,.trec-apply,.fcs-ctrl-next")){const r=b.getBoundingClientRect();
         if(r.width&&r.right>a.left-4&&r.left<a.right+4&&r.bottom>a.top-4&&r.top<a.bottom+4){over=true;break;}}
       if(over){clearTimeout(back);back=0;if(!hid)put(true);}
       else if(hid&&!back)back=setTimeout(()=>{back=0;put(false);},400);};
