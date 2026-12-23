@@ -8009,9 +8009,11 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fmt-desc{font-size:13px;line-height:1.4;font-weight:400;color:rgba(255,255,255,.92);margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5),0 1px 12px rgba(0,0,0,.65);max-width:92%;}
 @media (max-width:768px){
   .fmt-card{width:80vw;max-width:300px;margin-right:14px;}
-  /* Lighter, narrower edge fade on phones — only the outer ~18px, so the video
-     cards stay visible and cinematic, not washed out. Desktop keeps a stronger fade. */
-  .fmt-reel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);}
+  /* Phones (owner 2026-12-22): no edge fade (dark clips fading to cream read as milky strips; the screen edge is enough),
+     half speed (a card was fully visible only 2-3s), and a soft fade behind the words on the Theater card only. */
+  .fmt-reel{-webkit-mask-image:none;mask-image:none;}
+  .fmt-track{animation-duration:121.45s;}
+  .fmt-card-th .fmt-shade{background:linear-gradient(180deg,rgba(10,10,14,0) 58%,rgba(10,10,14,.38) 78%,rgba(10,10,14,.68) 100%);}
   /* Force the category title + description to show on mobile and keep them
      above the video overlay (see .fmt-body note); text inside the rounded card. */
   .fmt-body{display:block!important;padding:46px 18px 20px;z-index:3!important;}
@@ -36857,6 +36859,8 @@ function BufferedLoopVideo(props){
 // stills made by ffmpeg, so a card visibly "lit up" when its clip took over (2026-11-15). WebKit gets stills
 // captured from WebKit's own rendering of each clip's first frame (<file>-sf.jpg); Chrome/Firefox matched already.
 const CS_WEBKIT_VIDEO=(function(){try{const u=navigator.userAgent;return /iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\//.test(u)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(u));}catch(_){return false;}})();
+// Phones only (owner 2026-12-22): most exciting clip first. FormatReel puts the first one fully on screen.
+const FORMAT_PHONE_ORDER=["musical4s70","feature4","stage2","commercials3","voiceover6","student3","indie3"];
 function FormatReel(){
   const reelRef=React.useRef(null);
   // Decided once, at first render (app.js has finished downloading by then, so
@@ -36871,9 +36875,10 @@ function FormatReel(){
     const w=phone?Math.min(vw*0.8,300):Math.min(300,Math.max(236,vw*0.24)), step=w+(phone?14:20);
     const x=Math.max(0,vw-w-(phone?18:40));
     const k=Math.min(n-1,Math.ceil(x/step));
-    const cards=FORMAT_CARDS.map(function(_,i){ return FORMAT_CARDS[(i-k+n)%n]; });
-    const delay=k*step>x?((k*step-x)/step)*8.675:0;
-    return {cards:cards,delay:'-'+delay.toFixed(3)+'s'};
+    const list=phone?FORMAT_PHONE_ORDER.map(function(f){ return FORMAT_CARDS.find(function(c){ return c.file===f; }); }).filter(Boolean):FORMAT_CARDS;
+    const cards=list.map(function(_,i){ return list[(i-k+n)%n]; });
+    const delay=k*step>x?((k*step-x)/step)*(phone?17.35:8.675):0; // seconds per card = animation-duration / 7
+    return {cards:cards,delay:'-'+delay.toFixed(3)+'s',wait:phone&&typeof IntersectionObserver!=='undefined'};
   });
   React.useEffect(function(){
     const reel=reelRef.current; if(!reel) return;
@@ -36883,6 +36888,17 @@ function FormatReel(){
     const wrap=reel.parentNode||reel;
     const offs=vids.map(csArmLoopVideo);
     const n=FORMAT_CARDS.length, timers=[], unhooks=[];
+    // Phones (owner 2026-12-22): the row holds still until it is on screen, so everyone sees the first card first. The clips
+    // keep playing meanwhile; as the row comes into view they go back to their first frame (the dancers' lift).
+    if(reelStart.wait){
+      const track=reel.querySelector('.fmt-track'); let rewound=false;
+      const io=new IntersectionObserver(function(es){ es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        if(!rewound){ rewound=true; vids.slice(0,n).forEach(function(v){ try{ if(v.readyState>=2&&v.currentTime>.5) v.currentTime=0; }catch(_){} }); }
+        if(e.intersectionRatio>=.5){ track.classList.remove('fmt-wait'); io.disconnect(); }
+      }); },{threshold:[0,.5]});
+      io.observe(reel); unhooks.push(function(){ io.disconnect(); });
+    }
     let gone=false, begun=false, nearIo=null;
     const urlOf=function(v){ return csVideoMode()==='lite'?csLiteUrl(v.dataset.src):v.dataset.src; };
     // csNet: at most 2 clips download at once, cards on screen first; the second copy of the row last.
@@ -37005,9 +37021,9 @@ function FormatReel(){
   return (
     <div className="fmt-reel-wrap">
       <div className="fmt-reel" ref={reelRef} role="list" aria-label="Production formats">
-        <div className="fmt-track" style={{animationDelay:reelStart.delay}}>
+        <div className={'fmt-track'+(reelStart.wait?' fmt-wait':'')} style={{animationDelay:reelStart.delay}}>
           {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel6/'+c.file+'.mp4'; return (
-            <article className={'fmt-card'+(c.light?' fmt-card-light':'')} role="listitem" tabIndex={0} key={c.file+'-'+i} aria-hidden={first?undefined:'true'}>
+            <article className={'fmt-card'+(c.light?' fmt-card-light':'')+(c.file==='stage2'?' fmt-card-th':'')} role="listitem" tabIndex={0} key={c.file+'-'+i} aria-hidden={first?undefined:'true'}>
               <img className="fmt-poster" src={'/video-formats/reel5/'+c.file+(CS_WEBKIT_VIDEO?'-sf':'')+'.jpg'} alt={c.cat+' — production footage'} decoding="async"/>
               <video className="fmt-video" data-src={url} muted loop playsInline autoPlay preload="auto" aria-hidden="true"/>
               <div className="fmt-shade"/>
