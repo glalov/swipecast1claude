@@ -9273,6 +9273,15 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site .lh-site-lede{font-size:17px;line-height:1.6;color:var(--t1);}
 .lh-site-ck li{font-size:16px;}
 .lh-site-ck .lh-site-sm{font-size:14px;line-height:1.45;}
+/* 2026-12-22 (owner): the icon's inline line-height:0 drew the checks 8px above their words; on phones Free
+   sits on top (short items in two columns) and Premium gets the full width below a thin line. */
+.lh-site-ck li>i{line-height:1!important;height:17px;}
+@media(max-width:600px){
+  .lh-site-tiers{grid-template-columns:minmax(0,1fr);gap:0;}
+  .lh-site-tiers>div:first-child .lh-site-ck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;}
+  .lh-site-tiers>div:first-child .lh-site-ck li:first-child{grid-column:1/-1;}
+  .lh-site-tiers>div+div{border-top:1px solid #E6E1D6;margin-top:22px;padding-top:20px;}
+}
 .lh-site .lh-site-note{font-size:15px;line-height:1.55;color:var(--t1);}
 .lh-site-ben b{font-size:16.5px;}
 .lh-site-ben p{font-size:15.5px;line-height:1.55;color:var(--t1);}
@@ -37548,14 +37557,14 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         <div className="lh-site-copy">
           <p className="lh-site-eyebrow">{L("Your profile, your website","Tu perfil, tu sitio web")}</p>
           <h2>{L("Skip the website builder.","Olvídate de crear un sitio web.")}</h2>
-          <p className="lh-site-lede">{L(<>Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colours, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</>,<>Tu perfil de CastSlate es tu sitio web de actor. Con Premium, <b>dale tu estilo</b>: elige un diseño y colores y, si quieres, ábrelo con tu propio nombre, como ninaross.com. Sin creadores de sitios web, nada que configurar.</>)}</p>
+          <p className="lh-site-lede">{L(<>Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colors, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</>,<>Tu perfil de CastSlate es tu sitio web de actor. Con Premium, <b>dale tu estilo</b>: elige un diseño y colores y, si quieres, ábrelo con tu propio nombre, como ninaross.com. Sin creadores de sitios web, nada que configurar.</>)}</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
             {/* 2026-11-29: own domain added. 2026-11-30 (owner): + Your look (layouts/themes/accents) and QR actor card; gallery + reel merged. 5 Free + 6 Premium. Keep counts true to PL_LAYOUTS (+Photo grid) / PL_THEMES. */}
             <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
-            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 colour themes, accent colours"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 color themes, accent colors"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
             <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>{L("Create my free profile","Crear mi perfil gratis")} <Tri/></button>
