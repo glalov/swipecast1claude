@@ -28501,6 +28501,50 @@ function SchoolDirectoryPage({onNavigate,session}){
 // broken-image handling as the main page's NewsSection, but starts after its 8 stories so
 // nothing repeats, and leaves out upsetting stories and AI stories on a member's own dashboard.
 const DASH_NEWS_SKIP=/\b(shoot|shooting|shot dead|kill|killed|killing|murder|murdered|dead|dies|died|death|suicide|rape|assault|abuse|massacre|war|terror|bomb|whiteface|blackface|AI|artificial intelligence)\b/i;
+// ── One subject, one story (owner 2026-12-23: "no news should repeat in the same day and website
+// section"). Two headlines are the same subject when they share a film/show title, a two-word name
+// (person, company) or 3+ names. Checked on all 1,131 headlines. The news agent uses the SAME rule
+// (supabase/functions/news-refresh/index.ts): change both together.
+const SUBJ_STOP=new Set("the a an and of in on at to for with from by as is are its it his her their after over new film films movie movies tv series season first trailer teaser review reviews exclusive studio studios festival festivals award awards show shows star stars starring cast casting director directors netflix hbo max disney amazon mgm apple prime video hulu peacock nbc bbc cbs abc fox warner universal sony hollywood broadway off-broadway says say sets set gets get lands joins join will how why what who when where up out back off into than dies dead was were has have more most best worst top world premiere premieres release date dates golden globe globes oscar oscars emmy emmys tony tonys grammy grammys sag-aftra box office york los angeles london paris red carpet photos photo watch january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday one two three four five part chapter episode executive producer producers musical documentary doc drama thriller comedy horror opening weekend million billion ceo international national theater theatre actor actors actress writer book game games live us uk interview renewed renewal returns return look reveals revealed unveils drops takes among about during asian european be to-be honored honor honors signs sign management literary leaders industry global content selects feature race works progress i i'm i've i'd i'll it's don't we we're you you're he he's she she's they my me our not no yes can could should would might must do does did just like got getting make makes made making take taking go going goes come comes coming see seen know think want wants need talk talks talking explains explain tells tell told all any some every other another own much many still again always never ever here there now then so if or but nor yet too very really even only also because while until before between against without within through across around behind beyond under above near this that these those which whose being been am done ahead early late latest old young big bigger biggest small great good bad high low long short full top-grossing highest-grossing second third fourth fifth final next last 1st 2nd 3rd day days week weeks month year years time times today night morning team company studio's head chief officer president boss founder names named name joined joining star's returning debut debuts drama's series' summit karlovy vary zurich venice toronto cannes berlin sundance tiff doha locarno busan tribeca annecy market awards' people life love story stories update updates friday's deal rights sales sells acquires picks buys lead leads led adds add boards board wins win winner winners nominees nominations nominated reaction reactions critics performance performances concert music song songs album artist artists filmmaker filmmakers producing production productions development distribution streaming streamer broadcast network networks channel digital creative entertainment media group pictures pics partners partnership launches launch inside look's watch's listen photos' video's clip clips scene scenes role roles character characters part's set's original special event events live-action animated animation action supernatural psychological crime mystery sci-fi fantasy biopic reboot sequel prequel spinoff franchise adaptation remake revival tour stage play plays opens open closes closing extends extension".split(" "));
+function subjNorm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d]/g,'"');}
+function subjNames(t){const out=[];for(let w of t.replace(/'s\b/g,"").split(/[^A-Za-z0-9'-]+/)){w=w.replace(/^['-]+|['-]+$/g,"");if(w.length<2||!/^[A-Z0-9]/.test(w)||/^\d+$/.test(w))continue;const l=w.toLowerCase();if(!SUBJ_STOP.has(l))out.push(l);}return out;}
+function subjKey(t){
+  const s=subjNorm(t),titles=[],pairs=[];
+  const re=/(^|[\s(:;,-])['"]([A-Z0-9].*?)['"](?=$|[\s).,:;!?-])/g;let m;
+  while((m=re.exec(s))){
+    const ws=m[2].split(/\s+/);
+    if(ws.length>1&&ws.some(w=>w.length>4&&/^[a-z]/.test(w)))continue; // a spoken quote, not a title
+    const q=m[2].toLowerCase().replace(/[^a-z0-9: ]+/g,"").replace(/^the /,"").trim();
+    if(q.length>=4&&q.split(" ").length<=9&&!SUBJ_STOP.has(q))titles.push(q);
+  }
+  const W=s.replace(/'s\b/g,"").split(/\s+/);
+  for(let i=1;i<W.length;i++){
+    if(/[,.:;!?)'"]$/.test(W[i-1])||/^['"(]/.test(W[i]))continue;
+    const a=subjNames(W[i-1]),b=subjNames(W[i]);
+    if(a.length===1&&b.length===1)pairs.push(a[0]+" "+b[0]);
+  }
+  return {titles,names:new Set(subjNames(s)),pairs:new Set(pairs)};
+}
+function sameSubject(a,b){
+  for(const x of a.titles)for(const y of b.titles){
+    if(x===y||x.split(":")[0]===y||y.split(":")[0]===x)return true;
+    const s=x.length<y.length?x:y,l=s===x?y:x;
+    if(s.includes(" ")&&s.length>=8&&(" "+l+" ").includes(" "+s+" "))return true;
+  }
+  let n=0;for(const x of a.names)if(b.names.has(x)&&++n>=3)return true;
+  for(const p of a.pairs)if(b.pairs.has(p))return true;
+  return false;
+}
+function newsPhoto(a){const m=String(a.original_image_url||a.image_url||"").split("?")[0].match(/([^\/]{9,})$/);return m?m[1].toLowerCase():"";}
+// Newest first; keeps the first story on each subject. days = how far apart a repeat still counts.
+function newsUnique(list,days=Infinity){
+  const kept=[];
+  for(const a of list||[]){
+    const k=subjKey(a.original_headline||a.headline),t=new Date(a.written_at).getTime(),ph=newsPhoto(a);
+    if(!kept.some(b=>Math.abs(b.t-t)<days*86400000&&((ph&&ph===b.ph)||sameSubject(k,b.k))))kept.push({a,k,t,ph});
+  }
+  return kept.map(x=>x.a);
+}
 function DashNews({onNavigate,maxRows=3}){
   const[items,setItems]=React.useState(null);
   const[bad,setBad]=React.useState(()=>new Set());
@@ -28517,7 +28561,7 @@ function DashNews({onNavigate,maxRows=3}){
           .order("written_at",{ascending:false}).limit(40);
         const seen=new Set();
         const list=(data||[]).filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;});
-        if(alive)setItems(list.slice(8).filter(a=>!DASH_NEWS_SKIP.test(a.original_headline||a.headline||"")));
+        if(alive)setItems(newsUnique(list).slice(8).filter(a=>!DASH_NEWS_SKIP.test(a.original_headline||a.headline||"")));
       }catch(_){if(alive)setItems([]);}
     })();
     return()=>{alive=false;};
@@ -35596,7 +35640,7 @@ function NewsSection({onNavigate}){
         // Safety net: never render the same story twice (dedupe by source/slug).
         const seen=new Set();
         const deduped=(data||[]).filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;});
-        if(alive)setItems(deduped);
+        if(alive)setItems(newsUnique(deduped)); // never two stories on one subject
       }catch(_){ if(alive)setItems([]); }
     })();
     return()=>{alive=false;};
@@ -35673,25 +35717,6 @@ function NewsSection({onNavigate}){
 // News archive /news (owner 2026-11-25): every published story, newest first, grouped by month,
 // 20 at a time, category chips + "Jump to" months. Reads in pages of 1000 (PostgREST row cap).
 const NAR_PAGE=24; // whole rows of 4
-// Same event from two outlets (Deadline + Variety on the same death, casting, review...): hide the
-// older copy. Names in the headlines, within 2 days. Tuned on all 970 headlines (2026-11-25):
-// 3+ shared names covering 60%+ of the shorter headline, or 2 that cover all of it.
-const NAR_STOP=new Set("The A An And Of In On At To For With From By As Is Are Its After Over New Film Films Movie TV Series Season First Trailer Review Exclusive Studio Studios Festival Awards Award Show Star Stars Cast Casting Director Directors Netflix HBO Disney Amazon Apple Hollywood Broadway Says Sets Gets Lands Joins Will How Why What Who Up Out Back Off Into Than Dies Dead Was Were Has Have Had Be Been Box Office Weekend Year Years Old Best Top World Premiere Wins Win Takes Debut Debuts Release Releases Date Deal Talks Book Books Return Returns Final Last Next Two Three One Day Night Not No Your You Our All More Most About This That These Those Her His Their Him She He They It We Big Inside Watch Live Here Now Get Make Makes Made Set Story Stories Life Love Home Man Woman Women Men Girl Boy Family House Black White Red Blue Green Part Chapter Comedy Drama Horror Thriller Documentary Doc Musical Play Theater Theatre Stage Music Album Song Songs Video Pictures Media Entertainment News Report Reports Update Original Officially Official Small Short Long Feature Features Special Episode Episodes Shows Network Streaming Streamer Global Million Billion Oscars Oscar Emmy Emmys Tony Tonys Selects International Critics Saying Actor Actress Producer Filmmaker".split(" "));
-function narNames(t){const out=new Set();String(t||"").replace(/[\u2019']s\b/g,"").split(/\s+/).forEach(w=>{w=w.replace(/[^A-Za-z0-9\u00C0-\u00FF'-]/g,"");if(w.length>=3&&/^[A-Z\u00C0-\u00DD]/.test(w)&&!NAR_STOP.has(w))out.add(w.toLowerCase());});return out;}
-function narDedupe(list){
-  const kept=[];
-  for(const a of list){
-    const A=narNames(a.original_headline||a.headline),ta=new Date(a.written_at).getTime();
-    const dup=A.size>0&&kept.some(k=>{
-      if(Math.abs(k._t-ta)>2*86400000)return false;
-      let n=0;A.forEach(x=>{if(k._n.has(x))n++;});
-      const r=n/Math.min(A.size,k._n.size);
-      return (n>=3&&r>=0.6)||(n>=2&&r>=1);
-    });
-    if(!dup)kept.push(Object.assign({},a,{_n:A,_t:ta}));
-  }
-  return kept;
-}
 function NewsArchivePage({onNavigate}){
   const[items,setItems]=useState(null);
   const[cat,setCat]=useState("All");
@@ -35711,7 +35736,7 @@ function NewsArchivePage({onNavigate}){
           if(!data||data.length<1000)break;
         }
         const seen=new Set();
-        const list=narDedupe(all.filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;}));
+        const list=newsUnique(all.filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;}),2.5);
         if(alive)setItems(list);
       }catch(_){if(alive)setItems([]);}
     })();

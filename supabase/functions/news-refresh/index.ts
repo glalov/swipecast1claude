@@ -294,6 +294,48 @@ async function geminiRewrite(key: string, title: string, desc: string, source: s
   } catch (_) { return null; }
 }
 
+// ─── One subject, one story (owner, 2026-12-23) ─────────────────────────────
+// "No news should repeat in the same day and website section." Two outlets, or two angles, on
+// the same film / person / report count as a repeat for 2.5 days (what the homepage shows).
+// Needs no AI, so it works when Gemini is unavailable (which let Zelda through on 12-22).
+// The website uses the SAME rule (newsUnique in swipecast-full.jsx): change both together.
+type SubjKey = { titles: string[]; names: Set<string>; pairs: Set<string> };
+const SUBJ_STOP=new Set("the a an and of in on at to for with from by as is are its it his her their after over new film films movie movies tv series season first trailer teaser review reviews exclusive studio studios festival festivals award awards show shows star stars starring cast casting director directors netflix hbo max disney amazon mgm apple prime video hulu peacock nbc bbc cbs abc fox warner universal sony hollywood broadway off-broadway says say sets set gets get lands joins join will how why what who when where up out back off into than dies dead was were has have more most best worst top world premiere premieres release date dates golden globe globes oscar oscars emmy emmys tony tonys grammy grammys sag-aftra box office york los angeles london paris red carpet photos photo watch january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday one two three four five part chapter episode executive producer producers musical documentary doc drama thriller comedy horror opening weekend million billion ceo international national theater theatre actor actors actress writer book game games live us uk interview renewed renewal returns return look reveals revealed unveils drops takes among about during asian european be to-be honored honor honors signs sign management literary leaders industry global content selects feature race works progress i i'm i've i'd i'll it's don't we we're you you're he he's she she's they my me our not no yes can could should would might must do does did just like got getting make makes made making take taking go going goes come comes coming see seen know think want wants need talk talks talking explains explain tells tell told all any some every other another own much many still again always never ever here there now then so if or but nor yet too very really even only also because while until before between against without within through across around behind beyond under above near this that these those which whose being been am done ahead early late latest old young big bigger biggest small great good bad high low long short full top-grossing highest-grossing second third fourth fifth final next last 1st 2nd 3rd day days week weeks month year years time times today night morning team company studio's head chief officer president boss founder names named name joined joining star's returning debut debuts drama's series' summit karlovy vary zurich venice toronto cannes berlin sundance tiff doha locarno busan tribeca annecy market awards' people life love story stories update updates friday's deal rights sales sells acquires picks buys lead leads led adds add boards board wins win winner winners nominees nominations nominated reaction reactions critics performance performances concert music song songs album artist artists filmmaker filmmakers producing production productions development distribution streaming streamer broadcast network networks channel digital creative entertainment media group pictures pics partners partnership launches launch inside look's watch's listen photos' video's clip clips scene scenes role roles character characters part's set's original special event events live-action animated animation action supernatural psychological crime mystery sci-fi fantasy biopic reboot sequel prequel spinoff franchise adaptation remake revival tour stage play plays opens open closes closing extends extension".split(" "));
+function subjNorm(t: string){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d]/g,'"');}
+function subjNames(t: string){const out: string[]=[];for(let w of t.replace(/'s\b/g,"").split(/[^A-Za-z0-9'-]+/)){w=w.replace(/^['-]+|['-]+$/g,"");if(w.length<2||!/^[A-Z0-9]/.test(w)||/^\d+$/.test(w))continue;const l=w.toLowerCase();if(!SUBJ_STOP.has(l))out.push(l);}return out;}
+function subjKey(t: string){
+  const s=subjNorm(t),titles: string[]=[],pairs: string[]=[];
+  const re=/(^|[\s(:;,-])['"]([A-Z0-9].*?)['"](?=$|[\s).,:;!?-])/g;let m;
+  while((m=re.exec(s))){
+    const ws=m[2].split(/\s+/);
+    if(ws.length>1&&ws.some(w=>w.length>4&&/^[a-z]/.test(w)))continue; // a spoken quote, not a title
+    const q=m[2].toLowerCase().replace(/[^a-z0-9: ]+/g,"").replace(/^the /,"").trim();
+    if(q.length>=4&&q.split(" ").length<=9&&!SUBJ_STOP.has(q))titles.push(q);
+  }
+  const W=s.replace(/'s\b/g,"").split(/\s+/);
+  for(let i=1;i<W.length;i++){
+    if(/[,.:;!?)'"]$/.test(W[i-1])||/^['"(]/.test(W[i]))continue;
+    const a=subjNames(W[i-1]),b=subjNames(W[i]);
+    if(a.length===1&&b.length===1)pairs.push(a[0]+" "+b[0]);
+  }
+  return {titles,names:new Set(subjNames(s)),pairs:new Set(pairs)};
+}
+function sameSubject(a: SubjKey,b: SubjKey){
+  for(const x of a.titles)for(const y of b.titles){
+    if(x===y||x.split(":")[0]===y||y.split(":")[0]===x)return true;
+    const s=x.length<y.length?x:y,l=s===x?y:x;
+    if(s.includes(" ")&&s.length>=8&&(" "+l+" ").includes(" "+s+" "))return true;
+  }
+  let n=0;for(const x of a.names)if(b.names.has(x)&&++n>=3)return true;
+  for(const p of a.pairs)if(b.pairs.has(p))return true;
+  return false;
+}
+// Same photo under another outlet's address (Deadline and Variety share picture files).
+function photoName(u: string): string {
+  const m = String(u || "").split("?")[0].match(/([^\/]{9,})$/);
+  return m ? m[1].toLowerCase() : "";
+}
+
 // ─── Same-story guard (owner, 2026-11-17) ───────────────────────────────────
 // Different outlets cover the same news (Deadline + Variety both ran the Jafar Panahi
 // sentence story). The source_url/image dedupe can't see that, so before writing a
@@ -411,6 +453,9 @@ serve(async (req) => {
     // Per-source cap so one feed can't dominate; overall cap keeps it compact.
     const PER_SOURCE = 3;
     const candidates: { item: FeedItem; source: string; category: Category }[] = [];
+    // Next stories in each feed, used only when a first pick is a repeat or has no good photo.
+    const spare: typeof candidates = [];
+    const PER_SOURCE_SPARE = 5;
 
     for (const feed of FEEDS) {
       try {
@@ -420,15 +465,17 @@ serve(async (req) => {
         const items = parseRss(xml).filter((it) => it.title && it.link);
         let taken = 0;
         for (const it of items) {
-          if (taken >= PER_SOURCE) break;
+          if (taken >= PER_SOURCE + PER_SOURCE_SPARE) break;
           const hay = `${it.title} ${it.description}`;
           if (!RELEVANT.test(hay)) continue;
           if (!it.image) continue; // source-only images: skip items with no own image
-          candidates.push({ item: it, source: feed.name, category: pickCategory(hay, feed.defaultCat) });
+          (taken < PER_SOURCE ? candidates : spare).push({ item: it, source: feed.name, category: pickCategory(hay, feed.defaultCat) });
           taken++;
         }
       } catch (_) { /* skip a failing feed, keep going */ }
     }
+
+    candidates.push(...spare);
 
     // Dedupe against what we already stored (by source_url and by image).
     const existing = new Set<string>();
@@ -439,19 +486,23 @@ serve(async (req) => {
       for (const r of (recent || []) as Array<{ source_url: string; image_url: string; original_image_url: string }>) {
         if (r.source_url) existing.add(r.source_url);
         if (r.image_url) usedImg.add(r.image_url);
-        if (r.original_image_url) usedImg.add(r.original_image_url);
+        if (r.original_image_url) { usedImg.add(r.original_image_url); usedImg.add(photoName(r.original_image_url)); }
       }
     }
 
+    usedImg.delete("");
+
     // Headlines published in the last 4 days (ours + the source's), for the same-story guard.
     const recentTitles: string[] = [];
+    const recentSubjects: SubjKey[] = [];
     {
       const since = new Date(Date.now() - 4 * 864e5).toISOString();
-      const { data: rec } = await sb.from("news_articles").select("headline,original_headline")
+      const { data: rec } = await sb.from("news_articles").select("headline,original_headline,written_at")
         .eq("published", true).gte("written_at", since).order("written_at", { ascending: false }).limit(80);
-      for (const r of (rec || []) as Array<{ headline: string; original_headline: string }>) {
+      for (const r of (rec || []) as Array<{ headline: string; original_headline: string; written_at: string }>) {
         if (r.original_headline) recentTitles.push(r.original_headline);
         else if (r.headline) recentTitles.push(r.headline);
+        if (Date.now() - Date.parse(r.written_at) < 2.5 * 864e5) recentSubjects.push(subjKey(r.original_headline || r.headline));
       }
     }
 
@@ -466,7 +517,9 @@ serve(async (req) => {
 
       // SOURCE-ONLY, LANDSCAPE-ONLY image gate (before the costly rewrite).
       const srcImg = c.item.image;
-      if (!srcImg || usedImg.has(srcImg)) continue;
+      if (!srcImg || usedImg.has(srcImg) || usedImg.has(photoName(srcImg))) continue;
+      const subject = subjKey(c.item.title);
+      if (recentSubjects.some((s) => sameSubject(subject, s))) { skippedSameStory.push(`${c.source}: ${c.item.title}`); continue; }
       if (!(await isLandscapeImage(srcImg))) { skippedNoImg++; continue; }
       if (await isSameStory(geminiKey, c.item.title, recentTitles)) { skippedSameStory.push(`${c.source}: ${c.item.title}`); continue; }
 
@@ -479,6 +532,7 @@ serve(async (req) => {
       const written = new Date().toISOString();
       const fetched = c.item.pubDate ? new Date(c.item.pubDate).toISOString() : written;
       usedImg.add(srcImg);
+      if (photoName(srcImg)) usedImg.add(photoName(srcImg));
       const { error } = await sb.from("news_articles").insert({
         slug,
         headline: rewritten.headline,
@@ -497,7 +551,7 @@ serve(async (req) => {
         fetched_at: isNaN(Date.parse(fetched)) ? written : fetched,
         written_at: written,
       });
-      if (!error) { added++; recentTitles.unshift(c.item.title); }
+      if (!error) { added++; recentTitles.unshift(c.item.title); recentSubjects.push(subject); }
       // Pace requests to stay under Gemini's free-tier per-minute limit.
       if (geminiKey && added < MAX_NEW) await sleep(3000);
     }
