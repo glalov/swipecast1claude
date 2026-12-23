@@ -63883,7 +63883,7 @@ function AdminGrowthAgent(){
   const [showSet,setShowSet]=useState(false);
   const [form,setForm]=useState(null);
   const [qText,setQText]=useState("");
-  const [nQ,setNQ]=useState(2);
+  const [nQ,setNQ]=useState(0); /* 0 = keep going until GA_TARGET actors found */
   const [run,setRun]=useState(null);
   const stopRef=useRef(false);
   const [busy,setBusy]=useState("");
@@ -63910,22 +63910,24 @@ function AdminGrowthAgent(){
   const find=async()=>{
     const list=qText.split("\n").map(s=>s.trim()).filter(Boolean);
     if(!list.length){setMsg("✕ Add at least one search.");return;}
-    const queries=Array.from({length:nQ},()=>list);
+    const auto=nQ===0,GA_TARGET=150,GA_MAX_SEARCHES=250;
     stopRef.current=false;setMsg("");
-    let added=0,checked=0,total=0;const why={};
-    setRun({phase:"Searching…",added,checked,total});
-    for(const q of queries){
-      if(stopRef.current)break;
-      const s=await growthCall("search",{queries:q});
+    let added=0,checked=0,total=0,searches=0,fails=0;const why={};
+    setRun({phase:"Searching…",added,checked,total,searches});
+    while(!stopRef.current&&(auto?(added<GA_TARGET&&searches<GA_MAX_SEARCHES):searches<nQ)){
+      const q=list;searches++;
+      let s=await growthCall("search",{queries:q});
+      if(!s.ok&&auto&&/network|fetch|50\d|timeout/i.test(s.error||"")&&fails<5){fails++;await new Promise(r=>setTimeout(r,5000));continue;}
+      if(!s.ok){setMsg("✕ "+s.error+(added?` (found ${added} before this)`:""));break;}
       if(!s.ok){setMsg("✕ "+s.error);break;}
       total+=s.candidates.length;
       for(const c of s.candidates){
         if(stopRef.current)break;
-        setRun({phase:"Checking "+(c.url.replace(/^https?:\/\//,"").slice(0,60)),added,checked,total});
+        setRun({phase:"Checking "+(c.url.replace(/^https?:\/\//,"").slice(0,60)),added,checked,total,searches});
         const r=await growthCall("check",c);
         checked++;
-        if(r.added)added++;else if(r.reason)why[r.reason]=(why[r.reason]||0)+1;
-        setRun({phase:"Checking",added,checked,total});
+        if(r.added){added++;if(added%10===0)load();}else if(r.reason)why[r.reason]=(why[r.reason]||0)+1;
+        setRun({phase:"Checking",added,checked,total,searches});
       }
     }
     const top=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>v+" "+k).join(" · ");
@@ -64027,13 +64029,14 @@ function AdminGrowthAgent(){
       <textarea value={qText} onChange={e=>setQText(e.target.value)} rows={5} style={{...inp,height:"auto",padding:"10px 12px",lineHeight:1.5,resize:"vertical"}}/>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginTop:12}}>
         <select style={{...inp,width:"auto"}} value={nQ} onChange={e=>setNQ(Number(e.target.value))}>
+          <option value={0}>Keep going until 150 found</option>
           {[1,2,3,4,5].map(n=><option key={n} value={n}>Run {n} search{n>1?"es":""}</option>)}
         </select>
         {!run&&<button className="btn-p" disabled={!S.has_tavily} onClick={find}>Find actors</button>}
         {run&&!run.sending&&<button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button>}
         <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. Changed searches are saved with Save settings.</span>
       </div>
-      {run&&!run.sending&&<p style={{margin:"12px 0 0",fontSize:13,color:"var(--t2)"}}>{run.phase} · {run.checked}/{run.total||"?"} checked · <b>{run.added} found</b></p>}
+      {run&&!run.sending&&<p style={{margin:"12px 0 0",fontSize:13,color:"var(--t2)"}}>{run.phase} · search {run.searches||1} · {run.checked}/{run.total||"?"} checked · <b>{run.added} found</b>{nQ===0?" of 150 — keep this tab open (it can sit in the background); Stop any time":""}</p>}
     </div>
 
     {msg&&<p style={{margin:"0 0 14px",fontWeight:600,color:msg.startsWith("✓")?"var(--grn)":"var(--red)"}}>{msg}</p>}
