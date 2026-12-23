@@ -268,18 +268,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-073958" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-084256" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-073958 -->
-  <meta name="build-version" content="20261223-073958"/>
+  <!-- BUILD: 20261223-084256 -->
+  <meta name="build-version" content="20261223-084256"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-073958";
+        var B="20261223-084256";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -969,7 +969,11 @@ function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&
 function go(){if(on||!home)return;on=true;m.classList.add('on');setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
 window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
-var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;go()}},40)}
+/* A refresh puts the browser back where it was. A few pixels down shows a cream stripe under the film, so as the
+   curtain starts to fall (the bottom is still covered) a small offset goes back to the top. Not earlier: that cancels
+   the browser's own restore. Further down the page is left alone. */
+function snap(){if(home&&scrollY>0&&scrollY<160)scrollTo({top:0,behavior:'instant'})}
+var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
 addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
 </script>
@@ -1151,7 +1155,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-073958"
+        "/app.js?v=20261223-084256"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1216,7 +1220,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-073958';
+      s.src='/castoria.js?v=20261223-084256';
       s.async=true;
       document.body.appendChild(s);
     }
