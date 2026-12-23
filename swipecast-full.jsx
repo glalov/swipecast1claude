@@ -237,7 +237,7 @@ const TRANSLATIONS = {
     'casting.pay':'Pay / Rate','casting.auditionFormat':'Audition Format',
     'casting.shoots':'Shoot Dates','casting.rehearsal':'Rehearsal',
     'casting.submissions':'Submissions','casting.director':'Director',
-    'casting.production':'Production','casting.roles':'Roles','casting.details':'Details','casting.hide':'Hide','casting.chooseRole':'Choose your role','casting.chooseSub':'{n} open · select the role you want to apply for.','casting.applyFor':'Apply for','casting.auditionFor':'Audition for',
+    'casting.production':'Production','casting.roles':'Roles','casting.details':'Details','casting.hide':'Hide','casting.chooseSub':'Select one to apply.','casting.applyFor':'Apply for','casting.auditionFor':'Audition for',
     'casting.synopsis':'About the Project','casting.story':'The Story',
     'casting.role.lead':'Lead','casting.role.supporting':'Supporting','casting.role.featured':'Featured',
     'casting.role.seriesRegular':'Series Regular','casting.role.recurring':'Recurring',
@@ -497,7 +497,7 @@ const TRANSLATIONS = {
     'casting.pay':'Pago / Tarifa','casting.auditionFormat':'Formato de audición',
     'casting.shoots':'Fechas de rodaje','casting.rehearsal':'Ensayo',
     'casting.submissions':'Postulaciones','casting.director':'Director',
-    'casting.production':'Producción','casting.roles':'Papeles','casting.details':'Detalles','casting.hide':'Ocultar','casting.chooseRole':'Elige tu papel','casting.chooseSub':'{n} abiertos · selecciona el papel al que quieres postular.','casting.applyFor':'Postular a','casting.auditionFor':'Audicionar para',
+    'casting.production':'Producción','casting.roles':'Papeles','casting.details':'Detalles','casting.hide':'Ocultar','casting.chooseSub':'Selecciona uno para postularte.','casting.applyFor':'Postular a','casting.auditionFor':'Audicionar para',
     'casting.synopsis':'Sobre el proyecto','casting.story':'La historia',
     'casting.role.lead':'Protagonista','casting.role.supporting':'Secundario','casting.role.featured':'Destacado',
     'casting.role.seriesRegular':'Regular de serie','casting.role.recurring':'Recurrente',
@@ -20665,12 +20665,9 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
     <section id="roles-section" style={{marginBottom:40,scrollMarginTop:90}}>
       <div className="flex-between" style={{marginBottom:16}}>
         <div>
-          <div className="section-label">{t('casting.roles')}</div>
-          {/* Two or more open roles in the ledger: the roles are options to choose from (owner, 2026-11-05). */}
-          {(!applicationsClosed&&(c.roles?.length||0)>1&&(c.roles?.length||0)<ROLE_BOARD_MIN)
-            ?<><h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{t('casting.chooseRole')}</h2>
-              <p style={{margin:"4px 0 0",fontSize:14.5,color:"var(--t2)"}}>{t('casting.chooseSub').replace('{n}',c.roles.length)}</p></>
-            :<h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{c.roles?.length||0} {(c.roles?.length||0)===1?t('search.role'):t('search.roles')} {applicationsClosed?L("Listed","publicados"):L("Open","abiertos")}</h2>}
+          {/* The count is the title, said once: "5 open roles" + "Select one to apply." (owner 2026-12-23: "Choose your role" felt cheesy). */}
+          {(()=>{const n=c.roles?.length||0,one=n===1;return <h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,margin:0}}>{applicationsClosed?L(one?"1 role listed":n+" roles listed",one?"1 papel publicado":n+" papeles publicados"):L(one?"1 open role":n+" open roles",one?"1 papel abierto":n+" papeles abiertos")}</h2>;})()}
+          {!applicationsClosed&&(c.roles?.length||0)>1&&(c.roles?.length||0)<ROLE_BOARD_MIN&&<p style={{margin:"4px 0 0",fontSize:14.5,color:"var(--t2)"}}>{t('casting.chooseSub')}</p>}
         </div>
       </div>
       {(()=>{
@@ -23270,7 +23267,7 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
           {story&&<p className="cg-tag" style={{whiteSpace:"pre-line"}}>{story}</p>}
           {facts.length>0&&<div className="cg-facts">{facts.map(f=><div key={f[0]}><span className="cg-fk">{f[0]}</span><b className={f[3]?"cg-fpay":undefined}>{f[1]}</b>{f[2]?<span className="cg-fsub">{f[2]}</span>:null}</div>)}</div>}
           {roles.length>0&&<>
-            <h2 className="cg-h">{roles.length>1?"Pick your role":"The role"}</h2>
+            <h2 className="cg-h">{roles.length>1?roles.length+" open roles":"The role"}</h2>
             {roles.length>1&&<p className="cg-hint">Tap the one you're going for. Your application goes to that role.</p>}
             <div className="cg-roles" role="radiogroup" aria-label="Roles">
             {roles.map((r,i)=>{const on=isPicked(r);const rr=fmtTopRate(roleTopRate([r]));return <button type="button" role="radio" aria-checked={on} className={"cg-role"+(on?" on":"")} key={r.id||i} onClick={()=>{onPickRole(r);if(window.innerWidth<=900)setTimeout(toForm,30);}}>
