@@ -1,6 +1,8 @@
 import re, datetime, subprocess, os, sys, tempfile, shutil, time
 
 BUILD_VERSION = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S")
+MON_CSS = open("assets/mon/mon.css", encoding="utf-8").read()
+MON_JS = open("assets/mon/mon.js", encoding="utf-8").read()
 JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
 BABEL_CACHE = os.path.expanduser("~/.castslate_babel_standalone.js")
 # Self-hosted @font-face rules for DM Sans + Source Serif 4 (2026-10-21). Their
@@ -331,8 +333,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     }}catch(e){{}}
   }})();
   </script>
-  <!-- /?mon=1 = private test of the full-screen film opening (owner, 2026-12-22). Does nothing for visitors. -->
-  <script>if(location.pathname==='/'&&/[?&]mon=1/.test(location.search))(function(){{var d=document,l=d.createElement('link'),s=d.createElement('script');d.documentElement.className+=' mon';l.rel='stylesheet';l.href='/assets/mon/mon.css?v={BUILD_VERSION}';s.src='/assets/mon/mon.js?v={BUILD_VERSION}';s.async=false;d.head.appendChild(l);d.head.appendChild(s);}})();</script>
+  <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
+  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon mon-top';</script>
+  <style>{MON_CSS}</style>
   <style>html.cs-pre,html.cs-pre body{{background:#0A0A0A}}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
   <title>{title}</title>
   <meta name="description" content="{desc}"/>
@@ -786,6 +789,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       function pick(){{
         var w=window.innerWidth||1280,d=window.devicePixelRatio||1,ph=false;
         try{{ph=window.matchMedia("(max-width: 768px)").matches;}}catch(e){{}}
+        if(window.__csMon)return w<=600?"/assets/banner/moon-film-p4.mp4":(window.innerHeight||800)*1.1*d>1250?"/assets/banner/moon-film-d4-xl.mp4":"/assets/banner/moon-film-d4.mp4";
         if(ph)return "/assets/banner/moon-set-v6-m.mp4";
         return (w*0.68*d>1800)?"/assets/banner/moon-set-v6-xl.mp4":"/assets/banner/moon-set-v6.mp4"; /* v6 2026-12-10: same frames, half the bytes (Apple Store first-visit fix) */
       }}
@@ -807,7 +811,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         v.muted=true;v.defaultMuted=true;
         ["muted","playsinline","webkit-playsinline","loop","autoplay"].forEach(function(a){{v.setAttribute(a,"");}});
         v.setAttribute("aria-hidden","true");v.setAttribute("tabindex","-1");
-        v.setAttribute("poster","/assets/banner/moon-set-v4.jpg");
+        var csPoster=window.__csMon?"/assets/mon/moon-film-"+((window.innerWidth||1280)<=600?"p4":"d4")+".jpg":"/assets/banner/moon-set-v4.jpg";v.setAttribute("poster",csPoster);
         try{{v.disableRemotePlayback=true;}}catch(e){{}}
         v.preload="auto";
         /* ANDROID ONLY: slow connections the browser can report (navigator.connection)
@@ -848,7 +852,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
            blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
            page is drawn. The 100 ms check is only the backup. */
-        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u="/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
+        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u=window.__csMon?"/assets/banner/moon-film-d4.mp4":"/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
         window.__csBannerGo=csLate;
         /* 2026-12-21: app.js now often arrives before this check runs (it is 43% smaller); it then takes the same size rule as
            a late start (csLate: light copy under 5 Mbit/s), so the banner file per line speed is the same as before the split. */
@@ -857,7 +861,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
-        window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4/.test(pick());var L=ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4|moon-film-p4\.mp4/.test(pick());var L=window.__csMon?(ph?"/assets/banner/moon-film-p4-lite.mp4":"/assets/banner/moon-film-d4-lite.mp4"):ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
         /* 2026-12-17 (owner: "Fix the photos too"): on a slow line the front deck photo only started once app.js had arrived
            and drawn the page, then took another 2-4 s on 2 Mbit/s (an empty card). Start its small copy (70 KB) now, next to
            app.js; the deck shows this same file on its first card (LANDING_SWIPE_DEMO, swipecast-full.jsx). If the deck's
@@ -875,13 +879,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
              (connection API says so, or the poster is slow too) keep the old path. */
           var settled=false;
           var slowPath=function(){{if(settled)return;settled=true;vt("slow path");csDeckPre();var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};var fired=false,once=function(){{if(fired)return;fired=true;after();}};if(document.readyState==="complete")once();else{{window.addEventListener("load",once);setTimeout(once,4500);}}}};
-          var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
+          var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg|moon-film-[pd]4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
             if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
             if(!cached&&kp>0&&kp<2500)csDeckPre(); /* under 2.5 Mbit/s the deck uses the small photos (csSlowNet), even when the banner may play */
             vt("poster "+(cached?"cached":Math.round(kp)+"k")+" dt="+dt);
             if(cached||kp>=1500){{settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}}else slowPath();}};
           if(csConnSlow)slowPath();
-          else{{var im=new Image(),t0=performance.now();im.onload=function(){{var dt=Math.round(performance.now()-t0);setTimeout(function(){{probe(dt);}},0);}};im.src="/assets/banner/moon-set-v4.jpg";setTimeout(slowPath,4000);}}
+          else{{var im=new Image(),t0=performance.now();im.onload=function(){{var dt=Math.round(performance.now()-t0);setTimeout(function(){{probe(dt);}},0);}};im.src=csPoster;setTimeout(slowPath,4000);}}
         }};
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){{if(document.readyState!=="loading"){{document.removeEventListener("readystatechange",f);csDecide();}}}});
@@ -1133,6 +1137,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     <button onclick="window.location.reload()" data-t="Reload"></button>
   </div>
   <div id="root"></div>
+  <script>{MON_JS}</script>
   <div id="cs-seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0"><h1>{_seo_h1}</h1><p>{_seo_p}</p>{seo_more}</div>
   <!-- Crawlable fallback for search engines that don't execute JavaScript -->
   <noscript>

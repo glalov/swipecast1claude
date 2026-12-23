@@ -1,9 +1,11 @@
 html.mon .mq-stripe,html.mon .featured-class-stripe{display:none!important}
-html.mon{--site-top-pad:0px!important;--site-top-h:65px!important}
+html.mon{--site-top-pad:0px!important}
 html.mon .site-top{background:transparent!important}
 html:not(.mon) #mon{display:none}
 #mon{position:relative;height:100vh;height:100svh;overflow:hidden;background:#020405;z-index:0;isolation:isolate}
-#mon .film{object-fit:cover;background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d4.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
+#mon .film{background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d4.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
+#mon .film video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:none}
+#mon .sky,#mon .dark,#mon .tx{pointer-events:none}
 #mon .push{position:absolute;inset:0;transform-origin:50% 62%;transform:scale(1.09);will-change:transform}
 #mon .sky{position:absolute;inset:0;background:linear-gradient(180deg,#020405 10%,rgba(2,4,5,0) 17%,rgba(2,4,5,0) 74%,rgba(2,4,5,.72) 100%)}
 #mon .dark{position:absolute;inset:0;background:#020405;will-change:opacity}
@@ -31,10 +33,10 @@ html.mon-top:not(.ddm-open) .nav .btn-s{background:transparent!important;border-
 html.mon-top [class*=castoria],html.mon-top [id*=castoria]{opacity:0!important;pointer-events:none!important}
 @media(min-width:901px){
 html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
-html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root h2.mon-h{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
+html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
 @media(max-width:900px){#mon .tx{top:12vh}#mon h2{font-size:min(17.6vw,11vh);line-height:.98}#mon p{font-size:16px;margin-top:.8em;max-width:290px}#mon h2 span{display:block}#mon h2 span:nth-of-type(2){margin-top:.02em}
 #mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
-html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root h2.mon-h{font-size:38px!important;line-height:1.05!important}}
+html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:38px!important;line-height:1.05!important}}
 
 html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
 /* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
@@ -44,3 +46,7 @@ html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-li
 html.mon-top:not(.ddm-open) .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
 html.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}html.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}html.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
 html.mon-top:not(.ddm-open) .nav{background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%) 0 0/100% 100% no-repeat border-box!important}
+/* signed-in bars (See Premium / Update card) sit above the menu: move the title down by their height */
+html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin-top:36px}
+/* iPad upright: film a little lower so the line of text clears the helmet */
+@media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}

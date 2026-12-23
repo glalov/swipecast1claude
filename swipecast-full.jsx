@@ -10444,7 +10444,7 @@ function csMoonVideo(){
     v.muted=true;v.defaultMuted=true;
     ["muted","playsinline","webkit-playsinline","loop","autoplay"].forEach(a=>v.setAttribute(a,""));
     v.setAttribute("aria-hidden","true");v.setAttribute("tabindex","-1");
-    v.setAttribute("poster","/assets/banner/moon-set-v4.jpg");
+    v.setAttribute("poster",window.__csMon?"/assets/mon/moon-film-"+(window.innerWidth<=600?"p4":"d4")+".jpg":"/assets/banner/moon-set-v4.jpg");
     try{v.disableRemotePlayback=true;}catch(_){}
     v.preload="auto";
     v.src=csMoonSrc();
@@ -10466,7 +10466,8 @@ function FeaturedClassBanner({onNavigate}){
   // and the landing clips. Plays under Reduce Motion too, like every other homepage video (2026-12-10:
   // Apple Store Macs with Reduce Motion on showed only the still, which looked frozen).
   useEffect(()=>{
-    const host=vidHostRef.current;if(!host)return;
+    // 2026-12-22: the film is the whole first screen (assets/mon); same clip, same guards, just a bigger home.
+    const host=window.__csMonHost||vidHostRef.current;if(!host)return;
     const v=csMoonVideo();
     if(v.parentNode!==host)host.appendChild(v);
     // csNet (2026-12-10): a banner whose download we stopped when the visitor left Home gets its file back;
@@ -10620,7 +10621,7 @@ function FeaturedClassBanner({onNavigate}){
     try{
       if(typeof window==="undefined")return false;
       if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
-      if(window.__CS_INSPIRE_PLAYED)return false;
+      if(window.__csMon||window.__CS_INSPIRE_PLAYED)return false;
       window.__CS_INSPIRE_PLAYED=true;
       try{if(sessionStorage.getItem("cs_inspire_seen"))return false;}catch(_){}
       try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(key&&/^sb-.*-auth-token$/.test(key)){const v=localStorage.getItem(key);if(v&&v.indexOf("access_token")>-1)return false;}}}catch(_){}
@@ -72630,6 +72631,7 @@ function App(){
   // varies by page (promo is home-only) and account (free-talent banner), and
   // by viewport, so we re-measure on resize and whenever those inputs change.
   const siteTopRef=useRef(null);
+  useLayoutEffect(()=>{window.__csMonNav=navigate;if(window.__csMonPage)window.__csMonPage(page==="home");},[page,navigate]);
   useLayoutEffect(()=>{
     const el=siteTopRef.current;
     if(!el)return;
@@ -72853,7 +72855,7 @@ function App(){
       <div className="site-top" ref={siteTopRef}>
       {/* Thin sliding marquee directly above the featured-class banner —
           homepage only. Folds away in sync with the banner on scroll. */}
-      {page==="home"&&<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>}
+      {page==="home"&&!window.__csMon&&<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>}
       {/* Featured-class banner — homepage only. Replaces the old yearly promo
           stripe in this slot. Uses the Scene Study Workshop artwork as-is; the
           "view classes" hotspot routes to the Classes page. */}

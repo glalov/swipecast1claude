@@ -1,13 +1,17 @@
-/* Test of the full-screen film opening. Only runs on /?mon=1 (see build-html.py). */
-(()=>{const h=document.documentElement,start=()=>{const root=document.getElementById('root');if(!root||document.getElementById('mon'))return;
-const phone=innerWidth<=600;let again=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
+/* Homepage opening: the moon-set film as the whole first screen (owner, live 2026-12-22). Inlined by build-html.py right after #root.
+   The film itself is the page's one banner video (window.__csMoonVid), placed here by FeaturedClassBanner, so every
+   iPhone / slow-line / frozen-video guard still applies. /?mon=0 shows the previous homepage. */
+(function(){if(!window.__csMon)return;var h=document.documentElement,root=document.getElementById('root');if(!root)return;
+var again=false,home=null,on=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
 try{again=again||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
-const m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
-m.innerHTML='<div class="push"><video class="film" muted loop playsinline preload="auto" aria-hidden="true"></video></div><div class="sky"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
-root.parentNode.insertBefore(m,root);const v=m.querySelector('video');v.muted=true;v.src=phone?'/assets/banner/moon-film-p4.mp4':innerHeight*1.1*(devicePixelRatio||1)>1250?'/assets/banner/moon-film-d4-xl.mp4':'/assets/banner/moon-film-d4.mp4';
-const top=()=>{const home=location.pathname==='/';h.classList.toggle('mon',home);h.classList.toggle('mon-top',home&&scrollY<m.offsetHeight-70)};top();
-addEventListener('scroll',top,{passive:true});addEventListener('resize',top);setInterval(top,250);
-let done=0;const go=()=>{if(done)return;done=1;v.play().catch(()=>{});m.classList.add('on');try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}};
-const t=setInterval(()=>{const i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')){clearInterval(t);go()}},40);setTimeout(go,15000);
-setInterval(()=>document.querySelectorAll('.lh-site h2,.hm-b h2').forEach(e=>e.classList.add('mon-h')),1500)};
-document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start()})();
+var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
+m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
+root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');
+m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
+function top(){h.classList.toggle('mon-top',!!home&&scrollY<m.offsetHeight-70)}
+function go(){if(on||!home)return;on=true;m.classList.add('on');try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+/* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
+window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);top();if(is)wait()};
+var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;go()}},40)}
+addEventListener('scroll',top,{passive:true});addEventListener('resize',top);
+window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
