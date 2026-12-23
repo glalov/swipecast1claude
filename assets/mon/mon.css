@@ -23,13 +23,13 @@ html:not(.mon) #mon{display:none}
 @keyframes monL{from{opacity:1}to{opacity:0}}@keyframes monP{from{transform:scale(1.09)}to{transform:none}}@keyframes monT{from{transform:translateY(112%)}to{transform:none}}@keyframes monF{from{opacity:0}to{opacity:1}}
 /* the menu floats on the film until the first screen has passed */
 html.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.mon-top:not(.ddm-open) .nav-links,html.mon-top:not(.ddm-open) .nav-links>*,html.mon-top .nlf-word,html.mon-top .nlf-word *,html.mon-top:not(.ddm-open) .nav .btn-s{color:#FBF7EE!important}
+html.mon-top:not(.ddm-open) .nav-links,html.mon-top:not(.ddm-open) .nav-links>*,html.mon-top:not(.ddm-open) .nlf-word,html.mon-top:not(.ddm-open) .nlf-word *,html.mon-top:not(.ddm-open) .nav .btn-s{color:#FBF7EE!important}
 html.mon-top:not(.ddm-open) .nav .act{background:rgba(251,247,238,.14)!important}
 html.mon-top:not(.ddm-open) .nav.scrolled::before,html.mon-top:not(.ddm-open) .nav::before{opacity:0!important;box-shadow:none!important}html.mon-top .nav.scrolled::after{display:none!important}
 html.mon-top .nav-burger span,html.mon-top .nav-burger i{background:#FBF7EE!important}html.mon-top .nav-burger{color:#FBF7EE!important}html.mon-top .nav-burger line,html.mon-top .nav-burger path{stroke:#FBF7EE!important}
 html.mon-top:not(.ddm-open) .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
 html.mon-top [class*=castoria],html.mon-top [id*=castoria]{opacity:0!important;pointer-events:none!important}
-@media(min-width:901px){html.mon #mon{position:sticky;top:0}html.mon #root{position:relative;z-index:1;background:#F7F5F0}
+@media(min-width:901px){
 html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
 html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root h2.mon-h{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
 @media(max-width:900px){#mon .tx{top:12vh}#mon h2{font-size:min(17.6vw,11vh);line-height:.98}#mon p{font-size:16px;margin-top:.8em;max-width:290px}#mon h2 span{display:block}#mon h2 span:nth-of-type(2){margin-top:.02em}
@@ -40,7 +40,7 @@ html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-li
 /* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
 @media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
 #mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
-/* Phones: over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
-@media(max-width:900px){html.mon-top .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
+/* Over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
+html.mon-top:not(.ddm-open) .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
 html.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}html.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}html.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
-html.mon-top .nav{background:linear-gradient(180deg,rgba(2,4,5,.82) 0%,rgba(2,4,5,.55) 60%,rgba(2,4,5,0) 100%) 0 0/100% 100% no-repeat border-box!important}}
+html.mon-top:not(.ddm-open) .nav{background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%) 0 0/100% 100% no-repeat border-box!important}
