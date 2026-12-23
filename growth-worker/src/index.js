@@ -264,8 +264,34 @@ async function api(req, env, me, body, base) {
     const snippet = unescapeHtml(rSnippet).replace(/\s+/g, " ").trim().slice(0, 800);
     const summary = pageSummary(page);
     if (!isActorProfile(title, snippet, summary, page)) return mark("not an individual actor's site");
-    const email = pickEmail(page, host);
-    if (!email) return mark("no public email on the page");
+    let email = pickEmail(page, host);
+    if (!email) {
+      // Many actor sites keep the address on a separate Contact/About page: try up to 3 of those on the same site.
+      const cands = [];
+      const add = (href) => {
+        try {
+          const v = new URL(href, url);
+          if (v.host !== u.host || !/^https?:$/.test(v.protocol)) return;
+          v.hash = "";
+          const k = v.toString();
+          if (k !== url && !cands.includes(k)) cands.push(k);
+        } catch (_) {}
+      };
+      for (const m of page.matchAll(/<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
+        const txt = (m[1] + " " + m[2].replace(/<[^>]+>/g, " ")).toLowerCase();
+        if (/contact|about|get in touch|reach me|bio/.test(txt)) add(m[1]);
+      }
+      const base = u.origin + (/\.wixsite\.com$/i.test(u.host) ? "/" + (u.pathname.split("/")[1] || "") : "");
+      add(base.replace(/\/$/, "") + "/contact");
+      add(base.replace(/\/$/, "") + "/");
+      for (const c of cands.slice(0, 3)) {
+        const cu = new URL(c);
+        if (!robotsAllows(robots, cu.pathname + cu.search, UA)) continue;
+        const extra = await fetchText(c, 6000, 400000, true);
+        if (extra && (email = pickEmail(extra, host))) break;
+      }
+    }
+    if (!email) return mark("no public email on the site");
     const fit = emergingFit(title, snippet, summary, page, email, url);
     if (!fit) return mark("established, represented, under 18, or not early-career");
     const name = cleanName(title, email) || cleanName(pageTitle(page), email);
