@@ -35070,9 +35070,9 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
     {/* Owner 2026-11-26 (Option A, featured-align-demo): heading + Browse all share the centre card's edges on desktop. */}
     <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,marginBottom:18,flexWrap:"wrap",...(isMobileVpw?{}:{maxWidth:cardWidth,marginLeft:"auto",marginRight:"auto"})}}>
       <div style={{flex:1,minWidth:0}}>
-        <div className="section-label"><Lx en="Featured Castings" es="Castings destacados"/></div>
-        <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}><Lx en="Roles open right now." es="Papeles abiertos ahora mismo."/></h2>
-        {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}><Lx en="Updated live — same listings as Browse Castings. Tap any card to view full role breakdown and apply." es="Actualizado en vivo, con los mismos anuncios que Convocatorias. Toca cualquier tarjeta para ver los papeles y postular."/></p>}
+        {/* Owner 2026-12-23: "Roles open right now." repeated the count on the opening film. */}
+        <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}><Lx en="Featured castings" es="Castings destacados"/></h2>
+        {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}><Lx en="Open any casting to see the roles and apply." es="Abre cualquier casting para ver los papeles y postularte."/></p>}
       </div>
       {/* Teal button again (owner 2026-11-29): the header is what everyone sees; the end card button is a navy outline. */}
       {onNavigate&&<button className="btn-teal" style={{flexShrink:0,padding:"11px 22px",fontSize:14}} onClick={()=>onNavigate("search")}><Lx en="Browse all" es="Ver todos"/> <Tri/></button>}
