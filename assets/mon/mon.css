@@ -60,7 +60,8 @@ html.mon .nav .nav-tl,html.mon .nav .nav-ib{transition:background-color .18s eas
 html:not(.ddm-open) .site-top.mon-top .nav .nav-tl,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib{color:#FBF7EE}
 html:not(.ddm-open) .site-top.mon-top .nav .nav-tl:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-links>span:hover{background:rgba(251,247,238,.14)}
 html:not(.ddm-open) .site-top.mon-top .nav .nav-ib-n{box-shadow:0 0 0 2px #020405}
-html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:rgba(251,247,238,.14)!important;border-color:rgba(251,247,238,.85)!important;color:#FBF7EE!important}
+/* outline buttons over the film fill cream at once, the light-page navy fill turned around (owner 2026-12-23) */
+html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:#FBF7EE!important;border-color:#FBF7EE!important;color:#1A1A2E!important;transition:none!important}
 /* the set's studio lamp (75-81% across, 3-15% down) hung in the black sky with its stand hidden and read as a glitch (owner 2026-12-22): melt that corner into the dark. The phone film is cropped without it. */
 @media(min-width:601px){#mon .film::after{content:"";position:absolute;left:56%;top:-1%;width:50%;height:53%;pointer-events:none;background:radial-gradient(50% 100% at 50% 0,#020405 46%,rgba(2,4,5,.8) 62%,rgba(2,4,5,.35) 82%,rgba(2,4,5,0) 100%)}}
 /* live count of open roles above the button, with a soft shade under it; both appear only once the number is known */

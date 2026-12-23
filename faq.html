@@ -86,7 +86,8 @@ html.mon .nav .nav-tl,html.mon .nav .nav-ib{transition:background-color .18s eas
 html:not(.ddm-open) .site-top.mon-top .nav .nav-tl,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib{color:#FBF7EE}
 html:not(.ddm-open) .site-top.mon-top .nav .nav-tl:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-links>span:hover{background:rgba(251,247,238,.14)}
 html:not(.ddm-open) .site-top.mon-top .nav .nav-ib-n{box-shadow:0 0 0 2px #020405}
-html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:rgba(251,247,238,.14)!important;border-color:rgba(251,247,238,.85)!important;color:#FBF7EE!important}
+/* outline buttons over the film fill cream at once, the light-page navy fill turned around (owner 2026-12-23) */
+html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:#FBF7EE!important;border-color:#FBF7EE!important;color:#1A1A2E!important;transition:none!important}
 /* the set's studio lamp (75-81% across, 3-15% down) hung in the black sky with its stand hidden and read as a glitch (owner 2026-12-22): melt that corner into the dark. The phone film is cropped without it. */
 @media(min-width:601px){#mon .film::after{content:"";position:absolute;left:56%;top:-1%;width:50%;height:53%;pointer-events:none;background:radial-gradient(50% 100% at 50% 0,#020405 46%,rgba(2,4,5,.8) 62%,rgba(2,4,5,.35) 82%,rgba(2,4,5,0) 100%)}}
 /* live count of open roles above the button, with a soft shade under it; both appear only once the number is known */
@@ -290,18 +291,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-211843" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-213441" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-211843 -->
-  <meta name="build-version" content="20261223-211843"/>
+  <!-- BUILD: 20261223-213441 -->
+  <meta name="build-version" content="20261223-213441"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-211843";
+        var B="20261223-213441";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1231,7 +1232,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-211843"
+        "/app.js?v=20261223-213441"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1296,7 +1297,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-211843';
+      s.src='/castoria.js?v=20261223-213441';
       s.async=true;
       document.body.appendChild(s);
     }
