@@ -4500,6 +4500,13 @@ body.sheet-push main{transform:translate3d(-50vw,0,0);}
    push. Hidden while a sheet is open — a floating back-to-top over a shoved-aside page
    is wrong anyway. */
 body.sheet-push .b2t-cube{display:none;}
+/* Phones: the tapped Browse card grows into its casting (csGrow in this file), so the page stays put. */
+html.cs-grow body.sheet-push main{transform:none;}
+.csg-plate,.csg-layer{position:fixed;left:0;right:0;bottom:0;pointer-events:none;}
+.csg-plate{z-index:114;background:var(--bg,#F7F5F0);transform-origin:0 0;will-change:transform;border-radius:10px;}
+.csg-layer{z-index:116;overflow:hidden;}
+.csg-layer .b5-card{position:absolute;margin:0 !important;box-shadow:none !important;visibility:visible;will-change:transform,opacity;}
+.csg-title{position:absolute;white-space:nowrap;transform-origin:0 0;will-change:transform;}
 @media(prefers-reduced-motion:reduce){.tad-sheet,.tad-sheet.closing{animation:none;}body.sheet-push main{transform:none;}main{transition:none;}}
 .tad-head{background:#1A1A2E;color:#fff;padding:24px 28px 22px;position:relative;}
 .tad-eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#EAC080;}
@@ -24559,6 +24566,67 @@ function ClapperBreak({passed,onNavigate}){
     <button type="button" className="clap-btn" onClick={()=>onNavigate("register-talent")}>Create My Free Profile<Tri/></button>
   </section>;
 }
+// ── Card grows into its casting (owner, 2026-12-22; phones only) ─────────────
+// The tapped Browse card opens up into the casting sheet and folds back on close.
+// Transform + opacity only (WAAPI), nothing tied to scroll. Lives outside React: a cream
+// plate scales from the card to the full sheet, a copy of the card fades away, the title
+// flies to the page's h1. Returns false when it can't run, and the normal slide plays.
+// ?grow=0 turns it off for comparing.
+const CS_GROW_OFF=(()=>{try{return /[?&]grow=0/.test(window.location.search);}catch(_){return true;}})();
+let _csg=null;
+function csGrowEnd(){const g=_csg;_csg=null;if(!g)return;
+  g.anims.forEach(a=>{try{a.cancel();}catch(_){}});g.nodes.forEach(n=>n.remove());
+  if(g.h1)g.h1.style.visibility="";if(g.card)g.card.style.visibility="";
+  if(g.sheet){g.sheet.style.removeProperty("background");g.sheet.style.removeProperty("box-shadow");}}
+function csGrow(sheet,id,closing,flyTitle,listY){
+  try{
+    csGrowEnd();
+    if(CS_GROW_OFF||!sheet||!sheet.animate||window.innerWidth>768||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return false;
+    const card=[...document.querySelectorAll(".b5-card[data-cid]")].find(e=>e.getAttribute("data-cid")===String(id));
+    if(!card)return false;
+    // Going back, the app reads scroll 0 for one moment before the list position returns:
+    // measure the card where it will be, not where it is right then.
+    const vh=window.innerHeight,off=listY==null?0:window.scrollY-listY;
+    const at=b=>new DOMRect(b.left,b.top+off,b.width,b.height),c=at(card.getBoundingClientRect());
+    if(!c.width||c.bottom<90||c.top>vh-40)return false;
+    sheet.style.setProperty("animation","none","important");
+    const s=sheet.getBoundingClientRect(),T=s.top;
+    // One line on both sides or the title doesn't fly (it would re-wrap mid-air).
+    const h1=sheet.querySelector("h1"),ct=card.querySelector(".cc-title");
+    const box=n=>{const g=document.createRange();g.selectNodeContents(n);return{b:g.getBoundingClientRect(),n:g.getClientRects().length};};
+    const H=h1&&box(h1),C=ct&&box(ct);if(C)C.b=at(C.b);
+    const fly=!!(flyTitle&&H&&C&&H.n===1&&C.n===1&&H.b.width&&H.b.top>T+40&&H.b.bottom<vh&&C.b.top>T&&h1.textContent===ct.textContent);
+    const dy=fly?(C.b.top+C.b.height/2)-(H.b.top+H.b.height/2):(closing?0:36);
+    const plate=document.createElement("div");plate.className="csg-plate";plate.style.top=T+"px";
+    const layer=document.createElement("div");layer.className="csg-layer";layer.style.top=T+"px";layer.setAttribute("aria-hidden","true");
+    const cl=card.cloneNode(true);cl.style.left=c.left+"px";cl.style.top=(c.top-T)+"px";cl.style.width=c.width+"px";cl.style.height=c.height+"px";layer.appendChild(cl);
+    let tt=null,from="";
+    if(fly){
+      const cs=getComputedStyle(h1),k=C.b.width/H.b.width;
+      cl.querySelector(".cc-title").style.visibility="hidden";
+      tt=document.createElement("div");tt.className="csg-title";tt.textContent=h1.textContent;
+      tt.style.cssText=`font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variation-settings:${cs.fontVariationSettings};line-height:${H.b.height}px;color:${cs.color};left:${H.b.left}px;top:${H.b.top-T}px`;
+      from=`translate(${C.b.left-H.b.left}px,${C.b.top+C.b.height/2-H.b.top-H.b.height*k/2}px) scale(${k})`;
+      layer.appendChild(tt);
+    }
+    document.body.appendChild(plate);document.body.appendChild(layer);
+    const small=`translate(${c.left}px,${c.top-T}px) scale(${c.width/s.width},${c.height/s.height})`;
+    const D=closing?440:560,E="cubic-bezier(.32,.72,0,1)",an=[];
+    const A=(el,a,b,dur,o)=>{const k=closing?[b,a]:[a,b];const x=el.animate(k,Object.assign({duration:dur,easing:E,fill:"both"},o||{}));an.push(x);return x;};
+    const main=A(plate,{transform:small},{transform:"none"},D);
+    A(sheet,{transform:`translateY(${dy}px)`},{transform:"none"},D);
+    if(tt)A(tt,{transform:from},{transform:"none"},D);
+    A(cl,{transform:"none"},{transform:`translateY(${-dy}px)`},D);
+    if(closing){A(sheet,{opacity:0},{opacity:1},110,{easing:"linear"});A(cl,{opacity:1},{opacity:0},150,{delay:90,easing:"linear"});}
+    else{A(cl,{opacity:1},{opacity:0},110,{easing:"linear"});A(sheet,{opacity:0},{opacity:1},220,{delay:100,easing:"linear"});}
+    sheet.style.background="transparent";sheet.style.boxShadow="none";
+    card.style.visibility="hidden";if(tt)h1.style.visibility="hidden";
+    const g=_csg={anims:an,nodes:[plate,layer],h1:tt?h1:null,card,sheet};
+    // Opening cleans up after itself. Closing holds its last frame until React removes the sheet.
+    if(!closing)main.finished.then(()=>{if(_csg===g)csGrowEnd();}).catch(()=>{});
+    return true;
+  }catch(_){csGrowEnd();if(sheet)sheet.style.removeProperty("animation");return false;}
+}
 function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,onRequireAuth,onRequireLogin,castingsVersion=0,session,myProfile,active=true,authReady=true,restoreCasting=null,onRestoreConsumed,onPendingApply,onAuthComplete}){
   const t=useT();
   const {lang}=useLanguage();
@@ -24617,6 +24685,20 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     else b.classList.remove("sheet-push");
     return()=>b.classList.remove("sheet-push");
   },[sheetCasting,sheetClosing]);
+  // Phones: the tapped card grows into the sheet (csGrow). growRef is set by openSheet.
+  const growRef=useRef(null);
+  React.useLayoutEffect(()=>{
+    if(!sheetCasting)return;
+    const el=sheetElRef.current,g=growRef.current;
+    if(!sheetClosing){
+      growRef.current=null;
+      if(g&&csGrow(el,sheetCasting.id,false,!g.focus))document.documentElement.classList.add("cs-grow");
+    }else if(document.documentElement.classList.contains("cs-grow")&&!csGrow(el,sheetCasting.id,true,true,sheetScrollY.current)&&el)el.style.removeProperty("animation");
+  },[sheetCasting&&sheetCasting.id,sheetClosing]);
+  React.useLayoutEffect(()=>{
+    if(!sheetCasting){csGrowEnd();document.documentElement.classList.remove("cs-grow");}
+  },[sheetCasting]);
+  useEffect(()=>()=>{csGrowEnd();document.documentElement.classList.remove("cs-grow");},[]);
   // `role` opens that role's application directly. The card's Apply button no
   // longer passes it (owner, 2026-10-21): the form over the casting hid what the
   // casting was about, so Apply now opens the casting scrolled to that role,
@@ -24644,6 +24726,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     // address back to Browse itself.
     const restore=!!(opts&&opts.restore);
     if(!replace&&!restore)sheetScrollY.current=window.scrollY;
+    growRef.current=replace||restore?null:{focus:!!((opts&&opts.focus)||role)};
     setSheetRole(role||null);
     setSheetFocus((opts&&opts.focus)||role||null);
     setSheetClosing(false);
@@ -25068,7 +25151,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const isNewCard=newIds.has(rawC.id)&&!isFeat;
             return(<React.Fragment key={c.id}>
             {exactN>=0&&closeTags.size>0&&(pg-1)*10+ci===exactN&&<p className="brw-note">{t(exactN===0?'search.noExact':'search.closeMore')}</p>}
-            <div className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
+            <div data-cid={c.id} className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
               /* Hover keeps the crisp edge and adds one small shadow (owner, 2026-12-22): the old
                  wide glow made the card look like it lifted. Same values on .fcs-card-center:hover. */
               onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20)";}}
