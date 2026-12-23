@@ -5,9 +5,11 @@
 var again=false,home=null,on=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
 try{again=again||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
 var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
-m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"><span>Take your time.</span> <span>Find the part that’s you.</span></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
+m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
+/* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
+window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';m.classList.toggle('num',ok)};
 /* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
 var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
 function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}

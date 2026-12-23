@@ -34794,6 +34794,9 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
       // below returns); Supabase directly only if that fails.
       const feed=await csCastingsFeed();
       let data=feed?feed.filter(c=>c.status==="open").slice(0,48):null,error=null;
+      // Opening film: "N roles open right now." above the button. Same rules as Browse's own count (openRoles), full list only.
+      if(feed&&window.__csMonRoles)window.__csMonRoles(feed.reduce((n,c)=>{const x={...c,deadline:c.deadline||(c.expires_at?c.expires_at.slice(0,10):"")};
+        return castingSortBucket(x)===0&&!castingIsScheduled(x)&&Array.isArray(c.roles)?n+c.roles.length:n;},0));
       if(!data){
         const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("FCS timed out after 10s")),10000);});
         ({data,error}=await Promise.race([
