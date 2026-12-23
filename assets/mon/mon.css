@@ -3,7 +3,7 @@ html.mon{--site-top-pad:0px!important;--site-top-h:65px!important}
 html.mon .site-top{background:transparent!important}
 html:not(.mon) #mon{display:none}
 #mon{position:relative;height:100vh;height:100svh;overflow:hidden;background:#020405;z-index:0;isolation:isolate}
-#mon .film{object-fit:cover;background:#020405 center/cover no-repeat url(/assets/mon/moon-hero-d1.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2560/1072;transform:translateX(-46.2%);max-width:none}
+#mon .film{object-fit:cover;background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d2.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
 #mon .push{position:absolute;inset:0;transform-origin:50% 62%;transform:scale(1.09);will-change:transform}
 #mon .sky{position:absolute;inset:0;background:linear-gradient(180deg,#020405 10%,rgba(2,4,5,0) 17%,rgba(2,4,5,0) 74%,rgba(2,4,5,.72) 100%)}
 #mon .dark{position:absolute;inset:0;background:#020405;will-change:opacity}
@@ -37,5 +37,5 @@ html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root h2.mon-h{font-size
 html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root h2.mon-h{font-size:38px!important;line-height:1.05!important}}
 
 html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
-@media(max-width:600px){#mon .film{aspect-ratio:800/1072;transform:translateX(-50%);background-image:url(/assets/mon/moon-hero-p1.jpg)}}
+@media(max-width:600px){#mon .film{aspect-ratio:806/1080;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p2.jpg)}}
 @media(max-width:600px) and (max-height:720px){#mon .film{top:12.5%;height:101%}}
