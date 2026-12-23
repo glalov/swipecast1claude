@@ -63988,6 +63988,7 @@ function AdminGrowthAgent(){
       <div><b>{cnt("approved")}</b> approved</div>
       <div><b>{st.sent_today}</b> / {S.daily_cap} sent today</div>
       <div><b>{(st.counts.sent||0)+(st.counts.replied||0)}</b> sent in total</div>
+      <div><b>{(st.joined||[]).length}</b> joined CastSlate</div>
       <div><b>{st.suppressed}</b> do not contact</div>
       <div style={{flex:"1 1 100%",fontSize:13,fontWeight:600,color:st.sending_problem?"#8A6420":"var(--grn)"}}>{st.sending_problem?"Sending is off: "+st.sending_problem:"✓ Sending is ready ("+S.smtp_from+")."}</div>
     </div>
@@ -64065,7 +64066,7 @@ function AdminGrowthAgent(){
         <div style={{marginTop:12}}>
           <input style={inp} value={e.subject??l.subject} disabled={!editable} onChange={ev=>set("subject",ev.target.value)}/>
           <textarea value={e.body??l.body} disabled={!editable} onChange={ev=>set("body",ev.target.value)} rows={9} style={{...inp,height:"auto",marginTop:8,padding:"10px 12px",lineHeight:1.5,resize:"vertical"}}/>
-          {editable&&<p style={small}>Your name, postal address and an unsubscribe link are added under the message when it's sent.</p>}
+          {editable&&<p style={small}>Your name, postal address and a "reply no thanks to opt out" line are added under the message when it's sent. When someone replies no thanks, click Do not contact on their card.</p>}
         </div>
         {editable&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
           {l.status!=="approved"&&<button className="btn-p" disabled={!!busy} onClick={()=>act(l,"approve")}>Approve</button>}

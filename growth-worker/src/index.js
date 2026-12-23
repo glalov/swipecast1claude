@@ -125,8 +125,7 @@ function finalBody(body, lead, s, base) {
   return body.trim() + "\n\n--\n" +
     `${s.sender_name}, ${s.sender_title || "Founder"}, CastSlate · https://www.castslate.com\n` +
     `${s.company_address}\n` +
-    "You're getting this one note because your contact email is published on your acting website. " +
-    `If you'd rather not hear from us again: ${base}/u/${lead.token}`;
+    "I found your email on your acting website. If you'd rather not hear from me, just reply \"no thanks\" and I won't write again.";
 }
 
 // ---------------------------------------------------------------- sending
@@ -150,14 +149,12 @@ async function smtpSend(s, to, subject, text, unsubUrl) {
   const domain = s.smtp_from.split("@")[1];
   const messageId = `<${crypto.randomUUID()}@${domain}>`;
   const headers = { "Message-ID": messageId };
-  if (unsubUrl) {
-    headers["List-Unsubscribe"] = `<${unsubUrl}>`;
-    headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
-  }
+  // No List-Unsubscribe headers on purpose: they label a message as bulk marketing. The opt-out is a reply
+  // ("no thanks"), which the footer of every email offers; mark those people Do not contact in Admin.
   await WorkerMailer.send(
     { host: s.smtp_host, port, secure: port === 465, startTls: port !== 465, credentials: { username: s.smtp_user, password: s.smtp_pass },
       authType: ["plain", "login"], socketTimeoutMs: 20000, responseTimeoutMs: 15000 },
-    { from: { name: `${s.sender_name} · CastSlate`, email: s.smtp_from }, to, reply: s.reply_to || s.smtp_from, subject, text, headers },
+    { from: { name: `${s.sender_name} from CastSlate`, email: s.smtp_from }, to, reply: s.reply_to || s.smtp_from, subject, text, headers },
   );
   return messageId;
 }
@@ -190,9 +187,23 @@ async function api(req, env, me, body, base) {
     const { results: events } = await db.prepare("SELECT * FROM events ORDER BY id DESC LIMIT 40").all();
     const counts = await db.prepare("SELECT status, COUNT(*) n FROM leads GROUP BY status").all();
     const supp = await db.prepare("SELECT COUNT(*) n FROM suppression").first();
+    // "Joined": emailed actors whose address now belongs to a CastSlate account (read with the owner's session).
+    const sentRows = leads.filter((l) => ["sent", "replied"].includes(l.status));
+    const joined = [];
+    for (let i = 0; i < sentRows.length; i += 40) {
+      const chunk = sentRows.slice(i, i + 40);
+      const list = chunk.map((l) => '"' + l.email.toLowerCase().replace(/"/g, "") + '"').join(",");
+      try {
+        const r = await fetch(env.SUPABASE_URL + "/rest/v1/profiles?select=email&email=in.(" + encodeURIComponent(list) + ")",
+          { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + me.token } });
+        const rows = r.ok ? await r.json() : [];
+        const have = new Set(rows.map((x) => String(x.email || "").toLowerCase()));
+        for (const l of chunk) if (have.has(l.email.toLowerCase())) joined.push(l.id);
+      } catch (_) {}
+    }
     return json(req, {
       ok: true, leads, events, counts: Object.fromEntries(counts.results.map((r) => [r.status, r.n])),
-      suppressed: supp?.n || 0, sent_today: await sentToday(db),
+      suppressed: supp?.n || 0, sent_today: await sentToday(db), joined,
       settings: {
         sender_name: s.sender_name || "", sender_title: s.sender_title || "Founder", company_address: s.company_address || "",
         smtp_host: s.smtp_host || "", smtp_port: s.smtp_port || "465", smtp_user: s.smtp_user || "", smtp_from: s.smtp_from || "",
