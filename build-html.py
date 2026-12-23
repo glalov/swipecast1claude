@@ -2,7 +2,7 @@ import re, datetime, subprocess, os, sys, tempfile, shutil, time
 
 BUILD_VERSION = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S")
 MON_CSS = open("assets/mon/mon.css", encoding="utf-8").read()
-MON_JS = open("assets/mon/mon.js", encoding="utf-8").read()
+MON_JS = open("assets/mon/snow.js", encoding="utf-8").read() + "\n" + open("assets/mon/mon.js", encoding="utf-8").read()  # snow first: mon.js starts it
 JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
 BABEL_CACHE = os.path.expanduser("~/.castslate_babel_standalone.js")
 # Self-hosted @font-face rules for DM Sans + Source Serif 4 (2026-10-21). Their

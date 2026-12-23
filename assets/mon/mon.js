@@ -13,7 +13,7 @@ window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textC
 /* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
 var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
 function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
-function go(){if(on||!home)return;on=true;m.classList.add('on');setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+function go(){if(on||!home)return;on=true;m.classList.add('on');if(window.__csSnow)window.__csSnow(m);setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
 window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
 /* A refresh puts the browser back where it was. A few pixels down shows a cream stripe under the film, so as the
