@@ -224,8 +224,15 @@ async function api(req, env, me, body, base) {
   if (a === "search") {
     const s = await settings(db);
     if (!s.tavily_key) return json(req, { ok: false, error: "Add your Tavily key in Settings first." });
-    const query = String(body.query || "").trim();
-    if (!query) return json(req, { ok: false, error: "Empty search." });
+    // The page sends the whole search list; the Worker keeps a cursor so every click moves on to searches
+    // not run before. After the list is used up, the same searches run again with a city added.
+    const list = (Array.isArray(body.queries) ? body.queries : [body.query]).map((q) => String(q || "").trim()).filter(Boolean).slice(0, 50);
+    if (!list.length) return json(req, { ok: false, error: "Empty search." });
+    const CITIES = ["New York", "Los Angeles", "Chicago", "Atlanta", "Brooklyn", "New Jersey", "Philadelphia", "Boston", "Austin", "Orlando", "Miami", "Nashville", "Seattle", "San Francisco", "Dallas", "Houston", "Denver", "Washington DC", "San Diego", "Pittsburgh", "Minneapolis", "Portland", "New Orleans", "Detroit", "Phoenix"];
+    const pos = Math.max(0, parseInt(s.query_pos || "0", 10) || 0) % (list.length * (CITIES.length + 1));
+    const round = Math.floor(pos / list.length);
+    const query = list[pos % list.length] + (round ? " " + CITIES[round - 1] : "");
+    await db.prepare("INSERT INTO settings(key,value) VALUES('query_pos',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(pos + 1)).run();
     const r = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.tavily_key },
@@ -243,7 +250,7 @@ async function api(req, env, me, body, base) {
       out.push({ url, title: it.title || "", snippet: String(it.content || "").slice(0, 800) });
     }
     await log(db, null, "search", `"${query.slice(0, 80)}": ${out.length} new pages to check, ${skipped} skipped`);
-    return json(req, { ok: true, candidates: out, skipped });
+    return json(req, { ok: true, candidates: out, skipped, query });
   }
 
   if (a === "check") {

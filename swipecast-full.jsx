@@ -63908,14 +63908,15 @@ function AdminGrowthAgent(){
     setMsg("✓ Saved.");load();
   };
   const find=async()=>{
-    const queries=qText.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,nQ);
-    if(!queries.length){setMsg("✕ Add at least one search.");return;}
+    const list=qText.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!list.length){setMsg("✕ Add at least one search.");return;}
+    const queries=Array.from({length:nQ},()=>list);
     stopRef.current=false;setMsg("");
     let added=0,checked=0,total=0;const why={};
     setRun({phase:"Searching…",added,checked,total});
     for(const q of queries){
       if(stopRef.current)break;
-      const s=await growthCall("search",{query:q});
+      const s=await growthCall("search",{queries:q});
       if(!s.ok){setMsg("✕ "+s.error);break;}
       total+=s.candidates.length;
       for(const c of s.candidates){
@@ -63929,7 +63930,7 @@ function AdminGrowthAgent(){
     }
     const top=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>v+" "+k).join(" · ");
     setRun(null);
-    setMsg(`✓ Checked ${checked} page${checked===1?"":"s"}, found ${added} actor${added===1?"":"s"}.`+(top?" Skipped: "+top+".":""));
+    setMsg(`✓ Checked ${checked} new page${checked===1?"":"s"}, found ${added} actor${added===1?"":"s"}.`+(top?" Skipped: "+top+".":"")+(!checked?" Those searches only brought back pages already checked; click Find actors again to move on to the next ones.":""));
     setTab("drafted");load();
   };
   const sendAll=async()=>{
