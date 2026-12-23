@@ -2754,7 +2754,7 @@ html.cs-lf-go .nav .logo-i.logo-2s{transform:none;animation:cs-logo-turnover .9s
 .cg-ap{flex:none;font-size:13px;font-weight:700;color:#fff;background:#33826A;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit}
 .cg-ap:hover{background:#276551}
 .cg-lock{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;color:var(--t1);margin-top:16px;line-height:1.5}
-.cg-lock>:first-child{color:#33826A;flex:none;margin-top:1px}
+.cg-lock>:first-child{color:#33826A;flex:none;margin-top:1px;line-height:1!important;height:18px}
 .cg-lock b{font-weight:700}
 .cg-side{position:sticky;top:96px;min-width:0;scroll-margin-top:90px}
 .cg-card{background:#fff;border:1px solid var(--bdr);border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(36,31,25,.07)}
@@ -5898,17 +5898,17 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-list>.evs.evs-tk{margin:8px 0;}
 /* phones: same slim idea, date | text | photo in one row */
 @media(max-width:760px){
-.evs.evs-tk{grid-template-columns:60px minmax(0,1fr) 96px;align-items:stretch;}
+.evs.evs-tk{grid-template-columns:58px minmax(0,1fr) 78px;align-items:stretch;}
 .evs-tk .evs-st{grid-column:1;grid-row:1;}
 .evs-tk .evs-tx{grid-column:2;grid-row:1;padding:12px 10px 12px 0;gap:0;}
 .evs-tk .evs-art{grid-column:3;grid-row:1;order:0;width:auto;height:auto;min-height:100%;}
 .evs-tk .evs-st small{font-size:10px;}
 .evs-tk .evs-st b{font-size:22px;line-height:1;}
 .evs-tk .evs-st b.rng,.evs-tk .evs-st b.sm{font-size:15px;letter-spacing:-.3px;}
-.evs-tk .evs-k{font-size:9.5px;margin-bottom:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.evs-tk .evs-t{font-size:17px;line-height:1.2;}
+.evs-tk .evs-k{font-size:9.5px;line-height:1.4;margin-bottom:4px;max-width:100%;}
+.evs-tk .evs-t{font-size:17px;line-height:1.2;-webkit-line-clamp:3;}
 .evs-tk .evs-ln{width:100%;margin-top:4px;}
-.evs-tk .evs-w{font-size:12.5px;max-width:100%;}
+.evs-tk .evs-w{font-size:12.5px;line-height:1.35;max-width:100%;white-space:normal;}
 .evs-tk .evs-go{font-size:12.5px;margin:4px 0 0;}
 .evs-tk .evs-fg{top:6px;height:calc(100% - 12px);left:50%;right:auto;margin:0;transform:translateX(-50%);max-width:calc(100% - 12px);}
 }
@@ -6092,8 +6092,11 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .cs-idv-b{letter-spacing:.01em;}
 .cs-idv.xs{font-size:12px;}
 .b5-urgent{font-size:12.5px;font-weight:700;color:#B3261E;background:#FCE4E1;border-radius:6px;padding:3px 8px;white-space:nowrap;}
-.b5-meta{color:var(--t3);font-size:15px;display:flex;flex-wrap:wrap;row-gap:4px;}
-.b5-meta span+span::before{content:"·";margin:0 8px;color:var(--bdr);}
+/* iPhone and iPad zoom the page when a field under 16px is tapped (2026-12-22) */
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important;}}
+/* Every fact carries its dot; the row sits 19px left and clips it, so a wrapped line never opens on a lone dot (2026-12-22) */
+.b5-meta{color:var(--t3);font-size:15px;display:flex;flex-wrap:wrap;row-gap:4px;margin-left:-19px;clip-path:inset(-4px -4px -4px 19px);}
+.b5-meta span::before{content:"·";display:inline-block;width:19px;text-align:center;color:var(--bdr);}
 .b5-meta .pay{color:var(--teal);font-weight:600;}
 .b5-meta .open{color:#276551;font-weight:600;}
 .b5-when{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;color:var(--t2);}
@@ -7833,6 +7836,8 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-row-more .b5-bar{background:transparent;}
 .fcs-row-more .b5-rname{color:var(--teal-dk);}
 @media(max-width:767px){.fcs-rows{padding:14px 16px 16px;}}
+/* stacked card: a one-role casting starts at the top, no gap above the title (2026-12-22) */
+@media(max-width:900px){.fcs-card-b5 .fcs-b5{grid-template-rows:auto 1fr;}.fcs-card-b5 .b5-main{align-content:start;}.fcs-card-b5 .fcs-rows{justify-content:flex-start;}}
 .fcs-count{font-size:11px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;font-weight:700;white-space:nowrap;}
 /* Owner 2026-11-26: centre card matches the Browse card exactly (same rest shadow, shadow-only hover, no lift). */
 .fcs-card-center{opacity:1;filter:none;transform:scale(1);z-index:2;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
@@ -8743,6 +8748,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Flex-wrap left Marvel alone on a second line (5 + 1). A 3-column grid at
    phone width gives a balanced 3 + 3 instead. */
 @media(max-width:560px){.agd-studios .row{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;align-items:center;gap:22px 8px;}}
+/* tablets: two even rows of three (was 4+2 / 5+1) */
+@media(min-width:561px) and (max-width:1100px){.agd-studios .row{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;align-items:center;gap:30px 24px;max-width:680px;}}
 .agd-map{background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:14px 16px;margin:26px auto 0;max-width:680px;width:100%;}
 .agd-map svg{width:100%;height:auto;display:block;}
 .agd-route{fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-dasharray:7 9;opacity:.75;animation:agddash 3.4s linear infinite;}
@@ -16409,6 +16416,7 @@ const PRC2_CSS=`
 .prc2 .prc-feats{flex:1;}
 .prc2 .prc-f{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.45;color:var(--t2);}
 .prc2 .prc-f .prc-ck{flex-shrink:0;color:var(--prc-sage);margin-top:1px;display:inline-flex;}
+.prc2 .prc-f .prc-ck>i{line-height:1!important;height:18px;} /* Ico is line-height:0, which sat the check above its text (2026-12-22) */
 .prc2 .prc-f small{display:block;font-size:12px;color:var(--t3);margin-top:1px;}
 .prc2 .prc-fine{font-size:11.5px;color:var(--t3);line-height:1.6;margin-top:14px;padding-top:14px;border-top:1px dashed var(--prc-line);}
 .prc2 .prc-btn{width:100%;height:46px;border-radius:10px;margin-top:26px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
@@ -17433,7 +17441,7 @@ function TapeLinkPage({onNavigate}){
 // Answers may use a blank line (\n\n) between paragraphs and **bold**; an optional
 // third item is a badge shown on that question (e.g. "Best answer").
 const AGD_FAQ=[
-  ["How do I get an acting agent?","Get your materials ready first: a professional headshot, a résumé, and a short reel or a couple of self-tapes. Then comes the hard part: knowing **who to send them to**. Most actors spend years piecing that together on their own, guessing which agencies are real, which are still open, and which would even look at someone new.\n\nThat's exactly what the **CastSlate Agencies Directory** hands you. **650+ talent agencies and management companies** in Los Angeles, Beverly Hills and New York, kept up to date rather than copied once and left to go stale, so companies that close are taken out. Each one is sorted by size (**small and boutique, mid-size or major**), marked if it's **SAG-AFTRA franchised**, and comes with its current **office address, website, and how it takes submissions**: by post, email, online form or referral. You'll know who's who, who to write to first, and exactly how to reach them.\n\nThen send each one a short, personal note through the route they ask for, and keep working while you wait. Classes, student films and showcases give agents something new to see.","Best answer"],
+  ["How do I get an acting agent?","Get your materials ready first: a professional headshot, a résumé, and a short reel or a couple of self-tapes. Then comes the hard part: knowing **who to send them to**. Most actors spend years piecing that together on their own, guessing which agencies are real, which are still open, and which would even look at someone new.\n\nThat's exactly what the **CastSlate Agencies Directory** hands you. **650+ talent agencies and management companies** in Los Angeles, Beverly Hills and New York, kept up to date rather than copied once and left to go stale, so companies that close are taken out. Each one is sorted by size (**small and boutique, mid-size or major**), marked if it's **SAG-AFTRA franchised**, and comes with its current **office address, website, and how it takes submissions**: by mail, email, online form or referral. You'll know who's who, who to write to first, and exactly how to reach them.\n\nThen send each one a short, personal note through the route they ask for, and keep working while you wait. Classes, student films and showcases give agents something new to see.","Best answer"],
 
   ["What's the difference between a talent agent and a manager?","A talent agent submits you for auditions and negotiates your bookings, and is usually paid around 10% of what you earn. In states like New York and California, talent agencies must be licensed. A manager guides your career more broadly: your materials, your type, and finding you an agent. Managers often take on newer actors and usually charge 10–20%. Many working actors have both."],
   ["Do real agents or managers charge a fee to sign you?","No. Legitimate agents and managers are paid a commission only when you are paid for work. If they ask you for an upfront fee or a monthly fee to represent you, that's a red flag. Walk away."],
@@ -17493,7 +17501,7 @@ const AGD_CARDS=[
   {name:"Marcus Johnson",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"marcus-johnson",
    tags:["Improv","Stage Combat"],img:"/assets/agd-cards/agd-card-2.jpg",pos:"center 50%"},
   // Owner 2026-12-06: front card is Theo Calloway (was Clara Moss).
-  {name:"Ryan Mitchell",head:"Actor · Film & Theatre",loc:"Beverly Hills, CA",slug:"ryan-mitchell",
+  {name:"Ryan Mitchell",head:"Actor · Film & Theater",loc:"Beverly Hills, CA",slug:"ryan-mitchell",
    tags:["Period Drama","British RP"],img:"/assets/agd-cards/agd-card-julian.jpg",pos:"center 30%",zoom:1.12,dx:"4%"}
 ];
 // Slow wifi (2026-10-08): each hero-card photo carries a 16px blurred copy of
@@ -17626,7 +17634,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
         <div>
           <div className="section-label agdx-label">Included with Premium</div>
           <h1 className="agd-h1">650+ talent agencies and managers, and how to reach each one.</h1>
-          <p className="agd-lede">Office addresses, websites, size, SAG-AFTRA status and how each company takes submissions: by post, email, web form or referral.</p>
+          <p className="agd-lede">Office addresses, websites, size, SAG-AFTRA status and how each company takes submissions: by mail, email, web form or referral.</p>
           <div className="agd-ctas">
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("agd-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
@@ -17691,8 +17699,8 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
           <h2 className="agd-h2">Put your whole reel in an agent's hand — on a card.</h2>
           <p className="agd-sub" style={{marginBottom:0}}>Premium prints your Actor Business Card: headshot, details, and a QR code that opens your live profile. Nothing to download, nothing that expires.</p>
           <div className="agd-steps">
-            <div className="agd-step"><div className="n">1</div><div><h5>Pull your list</h5><p>Filter to the talent agencies in your city that accept post.</p></div></div>
-            <div className="agd-step"><div className="n">2</div><div><h5>Send the card</h5><p>Print the sheet from your dashboard and post it to the office on file.</p></div></div>
+            <div className="agd-step"><div className="n">1</div><div><h5>Pull your list</h5><p>Filter to the talent agencies in your city that accept mail.</p></div></div>
+            <div className="agd-step"><div className="n">2</div><div><h5>Send the card</h5><p>Print the sheet from your dashboard and mail it to the office on file.</p></div></div>
             <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
           </div>
         </div>
@@ -25672,7 +25680,7 @@ const TALENT_AGENCIES=[
   {n:"Visionary Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"visionarytalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at West Hollywood 90046 · (323) 890-6160.",a:[]},
   {n:"Vox, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"voxusa.net",note:"Represents actors, commercials, hosting and voice-over. Matches SAG-AFTRA's Los Angeles 90048 listing · (323) 655-8699.",a:[["Los Angeles","6420 Wilshire Blvd, Suite 1080, Los Angeles, CA 90048"]]},
   {n:"Ward Agency (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical talent. Street address from SAG-AFTRA's franchised agents list · (323) 466-7566.",a:[["Los Angeles","1617 N El Centro Ave, Suite 15, Los Angeles, CA 90028"]]},
-  {n:"The Wayne Agency",sag:1,t:"small",c:["LA"],v:0,s:"mail",w:"thewayneagency.com",note:"SAG-AFTRA franchised and WGA signatory, and openly seeking new AEA talent right now. Hard-copy submissions accepted by post. SAG-AFTRA's franchise record lists this agency in Indio, CA (92203), not Los Angeles — we have pulled the street address until we can confirm which office is current.",a:[]},
+  {n:"The Wayne Agency",sag:1,t:"small",c:["LA"],v:0,s:"mail",w:"thewayneagency.com",note:"SAG-AFTRA franchised and WGA signatory, and openly seeking new AEA talent right now. Hard-copy submissions accepted by mail. SAG-AFTRA's franchise record lists this agency in Indio, CA (92203), not Los Angeles — we have pulled the street address until we can confirm which office is current.",a:[]},
   {n:"Who Management",t:"small",c:["LA"],v:1,s:"check",w:"whomanagement.com",note:"Los Angeles talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Los Angeles","1201 S Grand Ave, Los Angeles, CA 90015"]]},
   {n:"Wildflowers Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"wildflowersagency.com",note:"Boutique modelling and talent agency representing actors, commercials, children and dancers. Los Angeles-based — there is no New York office · (323) 908-0999.",a:[["Los Angeles","1751 Colorado Blvd, Suite 401, Los Angeles, CA 90041"]]},
   {n:"World Class Sports (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"worldclass-sports.com",note:"Represents theatrical and commercial talent. SAG-AFTRA's franchised list shows this Century Blvd office · (310) 665-9400.",a:[["Los Angeles","5777 W Century Blvd, Suite 1070, Los Angeles, CA 90045"]]},
@@ -26692,7 +26700,7 @@ const CDX_SENT_KEY="cs_casting_sent_v1";
 const CDX_POL={
   mail:["tad-mail","mail","Accepts headshots by mail"],
   both:["tad-mail","mail","Accepts headshots by mail or email"],
-  email:["tad-email","send","Headshots by email only — don't post"],
+  email:["tad-email","send","Headshots by email only — don't mail"],
   web:["tad-email","device-laptop","Submit through their website"],
   inv:["tad-form","send","Invitations by email"],
   other:["tad-form","info-circle","See their submission policy"],
@@ -26716,7 +26724,7 @@ const CDX_GROUPS=[
 ];
 const CDX_TIPS=[
   {k:"Where to start",h:"Start with the offices that ask for headshots",p:[
-    {t:"p",x:"The top of the list is every office that says it accepts headshots directly — by mail, by email or through its website. Those are the doors that are actually open. Read the exact policy on each row: <b>“by mail only”</b> means don't email, and <b>“email only”</b> means don't post."}]},
+    {t:"p",x:"The top of the list is every office that says it accepts headshots directly — by mail, by email or through its website. Those are the doors that are actually open. Read the exact policy on each row: <b>“by mail only”</b> means don't email, and <b>“email only”</b> means don't mail."}]},
   {k:"From anywhere",h:"It doesn't matter where you're mailing from",p:[
     {t:"p",x:"New York, Los Angeles, another state or another country: the post reaches their desk all the same. Casting directors are looking for the right face and the right energy, not the nearest address."},
     {t:"p",x:"If you're right for a role, distance won't stop them. The first meeting is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office in LA or New York, flight and hotel included."},
@@ -26728,12 +26736,12 @@ const CDX_TIPS=[
     {t:"p",x:"Those offices are on the list so you know who they are, not so you can mail them. Sending anyway doesn't make you look keen — it makes you look like someone who doesn't read instructions, and casting directors remember names."}]},
   {k:"The card",h:"A card, not an envelope",p:[
     {t:"p",x:"A CastSlate card goes straight onto a desk or a pinboard. An envelope has to be opened first, and most aren't. Write two lines by hand on the back. Nothing more."},
-    {t:"p",x:"For mailing, go bigger: the <b>Mailing Postcard (6 × 4 in)</b> or the <b>Agent Promo Card (7 × 5 in)</b>, both printed from your dashboard. The 3.5 × 2 in Business Card is made for handing over in person; in the post, the larger sizes are the ones that get pinned up."},
+    {t:"p",x:"For mailing, go bigger: the <b>Mailing Postcard (6 × 4 in)</b> or the <b>Agent Promo Card (7 × 5 in)</b>, both printed from your dashboard. The 3.5 × 2 in Business Card is made for handing over in person; in the mail, the larger sizes are the ones that get pinned up."},
     {t:"script",lbl:"Example note",x:"Loved your casting on [project]. I'm a [city]-based actor — my reel's on the QR code. I'd love to be on your radar for [type of role]."}]},
   {k:"Follow-up",h:"Send again when you have news",p:[
     {t:"p",x:"One card is easy to forget. A second one three or four months later — when you've booked something, shot a new reel or opened in a play — is what turns a stranger into a familiar face. Give them a reason each time."}]},
   {k:"Never",h:"Don't call, don't drop by",p:[
-    {t:"dodont",do:["Follow each office's own policy exactly","Check the address on their site before posting","Submit properly when they post a breakdown"],
+    {t:"dodont",do:["Follow each office's own policy exactly","Check the address on their site before mailing","Submit properly when they post a breakdown"],
      dont:["Phone the office","Turn up at the door","Email offices that ask for mail only"]}]}
 ];
 
@@ -27607,7 +27615,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
                 </div>
               ):(<>
                 <div className="tad-green">
-                  Read the policy on each row before you send anything. Where an office takes mail, send your CastSlate card. The Mailing Postcard (6 × 4 in) or the Agent Promo Card (7 × 5 in) land best, with two lines on the back by hand and no envelope. Where it says email only, don't post.
+                  Read the policy on each row before you send anything. Where an office takes mail, send your CastSlate card. The Mailing Postcard (6 × 4 in) or the Agent Promo Card (7 × 5 in) land best, with two lines on the back by hand and no envelope. Where it says email only, don't mail.
                 </div>
                 {(()=>{let budget=settled?Infinity:SHEET_FIRST_ROWS;return CDX_GROUPS.map(([g,title,blurb])=>{
                   const all=shown.filter(a=>cdxGroup(a)===g).sort(cdxByReady);
@@ -27679,7 +27687,7 @@ const CDX_FAQ=[
   ["What should I send to a casting director?","Your headshot, your résumé, and a way to watch your work: a link or a QR code to your reel or self-tapes. Add one or two short lines about who you are and the kind of roles you play. Skip the long cover letter, and check the office's policy first, because some want union actors only or take submissions by email only."],
   ["Do I need an agent to be seen by casting directors?","Not always. Some offices only take submissions from agents and managers, but {ACC} offices in the directory accept headshots straight from actors. Many smaller films, student films and commercials also cast from open casting calls, where you apply yourself. An agent helps most with bigger film and TV roles that are never posted publicly."],
   ["What's the difference between a casting director and an agent?","A casting director works for the production: they find actors for specific roles on specific projects. An agent works for you: they submit you to casting directors and negotiate when you book. You approach an agent to be represented, and a casting office so they know you exist when the right role comes up."],
-  ["I don't live in Los Angeles or New York. Can I still mail them?","Yes, and you should. Where you live doesn't decide who you can approach. Actors post cards to LA and New York offices from all over the US and from around the world. If you're the right face and the right energy for a role, distance won't stop a casting office: the first step is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office, flight and hotel included."],
+  ["I don't live in Los Angeles or New York. Can I still mail them?","Yes, and you should. Where you live doesn't decide who you can approach. Actors mail cards to LA and New York offices from all over the US and from around the world. If you're the right face and the right energy for a role, distance won't stop a casting office: the first step is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office, flight and hotel included."],
   ["Can I send my headshot straight to a casting office?","Some offices welcome it, many don't. That's why every office in the directory shows its own submission policy: by mail, by email, through its website, agents and managers only, or no unsolicited submissions at all. The ones that accept headshots are listed first."],
   ["Why send a card instead of an email?","An email lands in an inbox with a few hundred others. A CastSlate card lands on a desk: your headshot, your details and a QR code that opens your live profile with your reel. Where an office asks for email only, follow that instead."],
   ["How do you know these offices are still active?","Because we check again every month. Every office on this list is checked one by one by the CastSlate team, by hand, and the whole list is re-checked on the first of each month: current and upcoming projects, whether the website still works, the address, and the submission policy. We only keep offices that are active right now, with projects recently cast or in the works. Offices that have closed, gone quiet or stopped casting are taken off rather than left in to pad the number. Addresses are marked confirmed only once we have matched them against a current source, and each office's submission policy is shown as the office itself publishes it."]
@@ -27800,7 +27808,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
   const acc=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).length;
   const la=CASTING_OFFICES.filter(a=>a.c.includes("LA")).length;
   const ny=CASTING_OFFICES.filter(a=>a.c.includes("NY")).length;
-  const sample=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).slice(0,5).map((a,i)=>[a.c.length>1?"LA + New York":a.c[0]==="LA"?"Los Angeles":"New York",(CDX_POL[a.p]||CDX_POL[""])[2].replace(" — don't post",""),a.w?"On file":"—",[134,152,120,146,128][i]]);
+  const sample=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).slice(0,5).map((a,i)=>[a.c.length>1?"LA + New York":a.c[0]==="LA"?"Los Angeles":"New York",(CDX_POL[a.p]||CDX_POL[""])[2].replace(" — don't mail",""),a.w?"On file":"—",[134,152,120,146,128][i]]);
   return(<div className="page agdx cdxx">
     {isPremium&&<CastingDirectoryCard isPremium onNavigate={onNavigate} sheetOnly/>}
     <div className="agd-herobg"><div className="agd-wrap">
@@ -27813,7 +27821,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("cdx-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
           </div>
-          <p className="agdx-coast">Mail from anywhere. An actor in London or Lagos can post a card to an LA or New York office just like someone down the street.</p>
+          <p className="agdx-coast">Mail from anywhere. An actor in London or Lagos can mail a card to an LA or New York office just like someone down the street.</p>
         </div>
         <div className="agd-fan" ref={fanRef}>
           {CDX_CARDS.map((c,i)=><AgdCard key={c.slug} c={c} k={"k"+(i+1)}/>)}
@@ -71333,6 +71341,24 @@ function App(){
     // the previous person's first name until the next poll tick.
     try{ window.dispatchEvent(new CustomEvent("cs:assistant-identity")); }catch(_){}
   },[isLoggedIn,myProfile?.membership_status,myProfile?.display_name]);
+  // The floating launcher steps aside while it sits on an Apply button (2026-12-22) and fades back 0.4s after it is clear,
+  // so scrolling a list of roles hides it once instead of blinking per role.
+  useEffect(()=>{
+    let raf=0,back=0,hid=false;
+    const hostEl=()=>document.getElementById("castoria-root");
+    const put=on=>{hid=on;const h=hostEl();if(h)h.classList.toggle("cs-aside",on);};
+    const run=()=>{raf=0;const sr=hostEl()?.shadowRoot;const L=sr&&sr.getElementById("launch");if(!L)return;
+      if(!sr.getElementById("cs-aside-css")){const st=document.createElement("style");st.id="cs-aside-css";st.textContent=":host(.cs-aside) .launch:not(.open){opacity:0!important;visibility:hidden!important;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s!important;}";sr.appendChild(st);}
+      const a=L.getBoundingClientRect();let over=false;
+      if(a.width)for(const b of document.querySelectorAll(".b5-apply,.apply-cta,.trec-apply")){const r=b.getBoundingClientRect();
+        if(r.width&&r.right>a.left-4&&r.left<a.right+4&&r.bottom>a.top-4&&r.top<a.bottom+4){over=true;break;}}
+      if(over){clearTimeout(back);back=0;if(!hid)put(true);}
+      else if(hid&&!back)back=setTimeout(()=>{back=0;put(false);},400);};
+    const on=()=>{if(!raf)raf=requestAnimationFrame(run);};
+    document.addEventListener("scroll",on,{passive:true,capture:true});window.addEventListener("resize",on);
+    const wt=setInterval(on,1000);on();
+    return()=>{document.removeEventListener("scroll",on,{capture:true});window.removeEventListener("resize",on);clearInterval(wt);clearTimeout(back);if(raf)cancelAnimationFrame(raf);put(false);};
+  },[]);
   // Kill switch. site_settings.castoria_enabled=false turns the assistant off
   // site-wide with no deploy. The column does not have to exist: a missing one
   // throws, we swallow it, and the assistant stays on — so this can only ever
