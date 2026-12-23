@@ -15,7 +15,7 @@ import {
 } from "./filters.js";
 
 const UA = "CastSlateGrowthAgent/1.0 (+https://www.castslate.com; public professional contact discovery)";
-const SIGNUP = "https://www.castslate.com/?utm_source=growth_agent&utm_medium=email&utm_campaign=actor_outreach";
+const SIGNUP = "https://www.castslate.com"; // plain link on purpose: tracking codes look spammy
 const ORIGINS = ["https://www.castslate.com", "https://castslate.com", "https://cf-test.castslate.com", "http://localhost:8000", "http://127.0.0.1:8000"];
 // Bulk-mail services whose terms forbid cold email, plus the services CastSlate's own member mail uses.
 const BLOCKED_SMTP = /amazonaws|amazonses|resend|brevo|sendinblue|sender\.net|sendersrv|mailgun|sendgrid|postmark|mandrill|mailchimp|mailjet|sparkpost/i;
