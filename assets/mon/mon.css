@@ -3,7 +3,7 @@ html.mon{--site-top-pad:0px!important;--site-top-h:65px!important}
 html.mon .site-top{background:transparent!important}
 html:not(.mon) #mon{display:none}
 #mon{position:relative;height:100vh;height:100svh;overflow:hidden;background:#020405;z-index:0;isolation:isolate}
-#mon .film{object-fit:cover;background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d2.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
+#mon .film{object-fit:cover;background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d4.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
 #mon .push{position:absolute;inset:0;transform-origin:50% 62%;transform:scale(1.09);will-change:transform}
 #mon .sky{position:absolute;inset:0;background:linear-gradient(180deg,#020405 10%,rgba(2,4,5,0) 17%,rgba(2,4,5,0) 74%,rgba(2,4,5,.72) 100%)}
 #mon .dark{position:absolute;inset:0;background:#020405;will-change:opacity}
@@ -38,5 +38,5 @@ html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,h
 
 html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
 /* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
-@media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p3.jpg)}
+@media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
 #mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
