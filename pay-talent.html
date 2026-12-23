@@ -81,6 +81,11 @@ html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35
 #mon .tx{margin-top:max(0px,calc(var(--site-top-h,65px) - 72px))}
 /* iPad upright: film a little lower so the line of text clears the helmet */
 @media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}
+/* signed-in items (Dashboard, My Profile, inbox) and hovers over the film: light text on a faint light pill */
+html.mon .nav .nav-tl,html.mon .nav .nav-ib{transition:background-color .18s ease,color .28s ease}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-tl,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib{color:#FBF7EE}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-tl:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-links>span:hover{background:rgba(251,247,238,.14)}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-ib-n{box-shadow:0 0 0 2px #020405}
 </style>
   <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>Pay Talent — Actor Payments for Productions | CastSlate</title>
@@ -250,18 +255,18 @@ html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-042208" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-043819" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-042208 -->
-  <meta name="build-version" content="20261223-042208"/>
+  <!-- BUILD: 20261223-043819 -->
+  <meta name="build-version" content="20261223-043819"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-042208";
+        var B="20261223-043819";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1123,7 +1128,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-042208"
+        "/app.js?v=20261223-043819"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1188,7 +1193,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-042208';
+      s.src='/castoria.js?v=20261223-043819';
       s.async=true;
       document.body.appendChild(s);
     }
