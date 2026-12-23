@@ -92,3 +92,5 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}
 /* computers: one step smaller, 78% of the screen (owner 2026-12-23); phones and upright tablets stay at 85% */
 @media(min-width:901px) and (min-height:521px){#mon{height:78vh;height:max(78svh,min(100svh,520px))}#mon h2{font-size:min(7.5vw,12vh)}#mon p{font-size:19px;margin-top:.8em}#mon .film{top:12%}}
+/* computers: the count and button start on the same line as the logo and the page text; the next headline is quieter than the film one (owner 2026-12-23) */
+@media(min-width:901px){#mon .say,#mon .go{left:max(40px,calc(50% - 560px))}#mon .shade{width:70%}html.mon .landing-hero-title{font-size:56px!important;line-height:1.06!important}}
