@@ -7970,7 +7970,8 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 @media (prefers-reduced-motion:reduce){.scale-tagline .st-lead,.scale-tagline .st-trail,.scale-tagline .st-names span{opacity:1!important;transform:none!important;transition:none!important;}.scale-tagline.st-in .st-a24,.scale-tagline.st-in .st-neon,.scale-tagline.st-in .st-netflix,.scale-tagline.st-in .st-neon::after,.scale-tagline.st-in .st-netflix::after{animation:none!important;}}
 /* ─── Casting Across Every Format — premium video-card carousel ─── */
 .fmt-reel-wrap{position:relative;}
-.fmt-reel{overflow:hidden;padding:10px 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);}
+/* No side fades at any width (owner 2026-12-22): dark clips fading to cream read as white haze; the window edge is enough. */
+.fmt-reel{overflow:hidden;padding:10px 0 16px;}
 /* GPU-composited marquee: transform animation runs off the main thread, so the
    slide stays perfectly smooth while every video keeps decoding/playing. */
 .fmt-track{display:flex;width:max-content;will-change:transform;animation:fmtSlide 60.725s linear infinite;}
@@ -8009,9 +8010,7 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fmt-desc{font-size:13px;line-height:1.4;font-weight:400;color:rgba(255,255,255,.92);margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5),0 1px 12px rgba(0,0,0,.65);max-width:92%;}
 @media (max-width:768px){
   .fmt-card{width:80vw;max-width:300px;margin-right:14px;}
-  /* Phones (owner 2026-12-22): no edge fade (dark clips fading to cream read as milky strips; the screen edge is enough),
-     half speed (a card was fully visible only 2-3s), and a soft fade behind the words on the Theater card only. */
-  .fmt-reel{-webkit-mask-image:none;mask-image:none;}
+  /* Phones (owner 2026-12-22): half speed (a card was fully visible only 2-3s), and a soft fade behind the words on the Theater card only. */
   .fmt-track{animation-duration:121.45s;}
   .fmt-card-th .fmt-shade{background:linear-gradient(180deg,rgba(10,10,14,0) 58%,rgba(10,10,14,.38) 78%,rgba(10,10,14,.68) 100%);}
   /* Force the category title + description to show on mobile and keep them
