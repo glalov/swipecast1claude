@@ -331,6 +331,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     }}catch(e){{}}
   }})();
   </script>
+  <!-- /?mon=1 = private test of the full-screen film opening (owner, 2026-12-22). Does nothing for visitors. -->
+  <script>if(location.pathname==='/'&&/[?&]mon=1/.test(location.search))(function(){{var d=document,l=d.createElement('link'),s=d.createElement('script');d.documentElement.className+=' mon';l.rel='stylesheet';l.href='/assets/mon/mon.css?v={BUILD_VERSION}';s.src='/assets/mon/mon.js?v={BUILD_VERSION}';s.async=false;d.head.appendChild(l);d.head.appendChild(s);}})();</script>
   <style>html.cs-pre,html.cs-pre body{{background:#0A0A0A}}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
   <title>{title}</title>
   <meta name="description" content="{desc}"/>
