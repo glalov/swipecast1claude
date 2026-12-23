@@ -1,4 +1,4 @@
-html.mon .mq-stripe,html.mon .featured-class-stripe{display:none!important}
+html.mon .site-top .mq-stripe,html.mon .featured-class-stripe{display:none!important}
 html.mon{--site-top-pad:0px!important}
 html.mon .site-top{background:transparent!important}
 html:not(.mon) #mon{display:none}
@@ -32,7 +32,7 @@ html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) 
 html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
 #mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
 @media(min-width:901px){
-html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
+html.mon .landing-hero{padding-top:52px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
 html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
 @media(max-width:900px){#mon .tx{top:12vh}#mon h2{font-size:min(17.6vw,11vh);line-height:.98}#mon p{font-size:16px;margin-top:.8em;max-width:290px}#mon h2 span{display:block}#mon h2 span:nth-of-type(2){margin-top:.02em}
 #mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
@@ -72,3 +72,21 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @media(max-height:520px){#mon .say,#mon .shade{display:none}}
 /* phone held sideways: headline on one line, clear of the menu bar */
 @media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}#mon h2 span{display:inline-block}#mon p{max-width:none}}
+
+/* Smaller film (85% of the screen) with the live castings rolling along its bottom edge; the next section shows underneath (owner 2026-12-23).
+   Short phones keep enough height for the text. */
+#mon{height:85vh;height:max(85svh,min(100svh,560px))}
+#mon .mq{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;background:rgba(2,4,5,.72);border-top:1px solid rgba(251,247,238,.16);box-sizing:border-box;overflow:hidden;opacity:0}
+#mon .mq .mq-stripe{height:100%;background:transparent}
+#mon.on .mq{animation:monF .6s ease 1.8s both}#mon.again .mq{animation:none!important;opacity:1}
+#mon:not(.top) .mq-track{animation-play-state:paused}
+#mon .go{bottom:68px}#mon .say{bottom:142px}
+@media(min-width:901px){#mon .tx{top:12vh}#mon h2{font-size:min(8.2vw,13vh)}#mon p{font-size:20px;margin-top:.9em}#mon .film{top:11%;height:max(102%,44.5vw);transform:translateX(-48.6%)}}
+@media(max-width:900px){#mon .mq{height:30px}#mon h2{font-size:min(16.2vw,10vh)}#mon .go{height:52px;bottom:50px}#mon .say{bottom:114px}}
+@media(min-width:601px) and (max-width:900px){#mon .film{top:24%}#mon .sky{background:linear-gradient(180deg,#020405 24.5%,rgba(2,4,5,0) 40%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}}
+@media(max-width:600px){#mon .say{font-size:23px;bottom:112px}#mon .film{top:24.5%}#mon .sky{background:linear-gradient(180deg,#020405 25%,rgba(2,4,5,0) 45%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
+/* phone held sideways keeps the full height */
+@media(max-height:520px){#mon{height:100svh}}
+@media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}}
+/* phone held sideways: the film always reaches both edges */
+@media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}

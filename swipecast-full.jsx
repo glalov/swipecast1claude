@@ -72885,7 +72885,7 @@ function App(){
       <div className="site-top" ref={siteTopRef}>
       {/* Thin sliding marquee directly above the featured-class banner —
           homepage only. Folds away in sync with the banner on scroll. */}
-      {page==="home"&&!window.__csMon&&<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>}
+      {page==="home"&&(!window.__csMon?<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>:window.__csMonMq?ReactDOM.createPortal(<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>,window.__csMonMq):null)}
       {/* Featured-class banner — homepage only. Replaces the old yearly promo
           stripe in this slot. Uses the Scene Study Workshop artwork as-is; the
           "view classes" hotspot routes to the Classes page. */}

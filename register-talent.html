@@ -24,7 +24,7 @@
   </script>
   <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
   <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon';</script>
-  <style>html.mon .mq-stripe,html.mon .featured-class-stripe{display:none!important}
+  <style>html.mon .site-top .mq-stripe,html.mon .featured-class-stripe{display:none!important}
 html.mon{--site-top-pad:0px!important}
 html.mon .site-top{background:transparent!important}
 html:not(.mon) #mon{display:none}
@@ -58,7 +58,7 @@ html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) 
 html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
 #mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
 @media(min-width:901px){
-html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
+html.mon .landing-hero{padding-top:52px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
 html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
 @media(max-width:900px){#mon .tx{top:12vh}#mon h2{font-size:min(17.6vw,11vh);line-height:.98}#mon p{font-size:16px;margin-top:.8em;max-width:290px}#mon h2 span{display:block}#mon h2 span:nth-of-type(2){margin-top:.02em}
 #mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
@@ -98,6 +98,24 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @media(max-height:520px){#mon .say,#mon .shade{display:none}}
 /* phone held sideways: headline on one line, clear of the menu bar */
 @media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}#mon h2 span{display:inline-block}#mon p{max-width:none}}
+
+/* Smaller film (85% of the screen) with the live castings rolling along its bottom edge; the next section shows underneath (owner 2026-12-23).
+   Short phones keep enough height for the text. */
+#mon{height:85vh;height:max(85svh,min(100svh,560px))}
+#mon .mq{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;background:rgba(2,4,5,.72);border-top:1px solid rgba(251,247,238,.16);box-sizing:border-box;overflow:hidden;opacity:0}
+#mon .mq .mq-stripe{height:100%;background:transparent}
+#mon.on .mq{animation:monF .6s ease 1.8s both}#mon.again .mq{animation:none!important;opacity:1}
+#mon:not(.top) .mq-track{animation-play-state:paused}
+#mon .go{bottom:68px}#mon .say{bottom:142px}
+@media(min-width:901px){#mon .tx{top:12vh}#mon h2{font-size:min(8.2vw,13vh)}#mon p{font-size:20px;margin-top:.9em}#mon .film{top:11%;height:max(102%,44.5vw);transform:translateX(-48.6%)}}
+@media(max-width:900px){#mon .mq{height:30px}#mon h2{font-size:min(16.2vw,10vh)}#mon .go{height:52px;bottom:50px}#mon .say{bottom:114px}}
+@media(min-width:601px) and (max-width:900px){#mon .film{top:24%}#mon .sky{background:linear-gradient(180deg,#020405 24.5%,rgba(2,4,5,0) 40%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}}
+@media(max-width:600px){#mon .say{font-size:23px;bottom:112px}#mon .film{top:24.5%}#mon .sky{background:linear-gradient(180deg,#020405 25%,rgba(2,4,5,0) 45%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
+/* phone held sideways keeps the full height */
+@media(max-height:520px){#mon{height:100svh}}
+@media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}}
+/* phone held sideways: the film always reaches both edges */
+@media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}
 </style>
   <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>Create Your Free Actor Profile | CastSlate</title>
@@ -267,18 +285,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-094108" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-193135" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-094108 -->
-  <meta name="build-version" content="20261223-094108"/>
+  <!-- BUILD: 20261223-193135 -->
+  <meta name="build-version" content="20261223-193135"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-094108";
+        var B="20261223-193135";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -957,8 +975,8 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 var again=false,home=null,on=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
 try{again=again||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
 var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
-m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
-root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');
+m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a><div class="mq"></div>';
+root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
 window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';m.classList.toggle('num',ok)};
@@ -1154,7 +1172,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-094108"
+        "/app.js?v=20261223-193135"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1219,7 +1237,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-094108';
+      s.src='/castoria.js?v=20261223-193135';
       s.async=true;
       document.body.appendChild(s);
     }
