@@ -60,3 +60,4 @@ html.mon .nav .nav-tl,html.mon .nav .nav-ib{transition:background-color .18s eas
 html:not(.ddm-open) .site-top.mon-top .nav .nav-tl,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib{color:#FBF7EE}
 html:not(.ddm-open) .site-top.mon-top .nav .nav-tl:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-links>span:hover{background:rgba(251,247,238,.14)}
 html:not(.ddm-open) .site-top.mon-top .nav .nav-ib-n{box-shadow:0 0 0 2px #020405}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:rgba(251,247,238,.14)!important;border-color:rgba(251,247,238,.85)!important;color:#FBF7EE!important}
