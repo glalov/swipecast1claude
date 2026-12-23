@@ -23,7 +23,7 @@
   })();
   </script>
   <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
-  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon mon-top';</script>
+  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon';</script>
   <style>html.mon .mq-stripe,html.mon .featured-class-stripe{display:none!important}
 html.mon{--site-top-pad:0px!important}
 html.mon .site-top{background:transparent!important}
@@ -50,13 +50,13 @@ html:not(.mon) #mon{display:none}
 #mon.again .dark{display:none}#mon.again .push,#mon.again h2 i{animation:none!important;transform:none}#mon.again p,#mon.again .go{animation:none!important;opacity:1}
 @keyframes monL{from{opacity:1}to{opacity:0}}@keyframes monP{from{transform:scale(1.09)}to{transform:none}}@keyframes monT{from{transform:translateY(112%)}to{transform:none}}@keyframes monF{from{opacity:0}to{opacity:1}}
 /* the menu floats on the film until the first screen has passed */
-html.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.mon-top:not(.ddm-open) .nav-links,html.mon-top:not(.ddm-open) .nav-links>*,html.mon-top:not(.ddm-open) .nlf-word,html.mon-top:not(.ddm-open) .nlf-word *,html.mon-top:not(.ddm-open) .nav .btn-s{color:#FBF7EE!important}
-html.mon-top:not(.ddm-open) .nav .act{background:rgba(251,247,238,.14)!important}
-html.mon-top:not(.ddm-open) .nav.scrolled::before,html.mon-top:not(.ddm-open) .nav::before{opacity:0!important;box-shadow:none!important}html.mon-top .nav.scrolled::after{display:none!important}
-html.mon-top .nav-burger span,html.mon-top .nav-burger i{background:#FBF7EE!important}html.mon-top .nav-burger{color:#FBF7EE!important}html.mon-top .nav-burger line,html.mon-top .nav-burger path{stroke:#FBF7EE!important}
-html.mon-top:not(.ddm-open) .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
-html.mon-top [class*=castoria],html.mon-top [id*=castoria]{opacity:0!important;pointer-events:none!important}
+.site-top.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links,html:not(.ddm-open) .site-top.mon-top .nav-links>*,html:not(.ddm-open) .site-top.mon-top .nlf-word,html:not(.ddm-open) .site-top.mon-top .nav .btn-s{color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .act{background:rgba(251,247,238,.14)!important}
+html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) .site-top.mon-top .nav::before{opacity:0!important;box-shadow:none!important}.site-top.mon-top .nav.scrolled::after{display:none!important}
+.site-top.mon-top .nav-burger span,.site-top.mon-top .nav-burger i{background:#FBF7EE!important}.site-top.mon-top .nav-burger{color:#FBF7EE!important}.site-top.mon-top .nav-burger line,.site-top.mon-top .nav-burger path{stroke:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
+#mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
 @media(min-width:901px){
 html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
 html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
@@ -64,16 +64,21 @@ html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.m
 #mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
 html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:38px!important;line-height:1.05!important}}
 
-html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links>* svg,html:not(.ddm-open) .site-top.mon-top .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
 /* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
 @media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
 #mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
 /* Over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
-html.mon-top:not(.ddm-open) .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
-html.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}html.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}html.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
-html.mon-top:not(.ddm-open) .nav{background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%) 0 0/100% 100% no-repeat border-box!important}
-/* signed-in bars (See Premium / Update card) sit above the menu: move the title down by their height */
-html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin-top:36px}
+html:not(.ddm-open) .site-top.mon-top .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
+.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}.site-top.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
+html.mon .site-top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .28s ease;background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%)}
+html:not(.ddm-open) .site-top.mon-top::before{opacity:1}
+/* dark bar <-> white bar is a soft change, not a jump */
+html.mon .nav{transition:box-shadow .22s ease,background-color .28s ease}html.mon .nav-links>*{transition:color .28s ease,background-color .15s ease}
+html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35,1),color .28s ease}html.mon .nav .logo-2s .lf-a{transition:background-color .28s ease,color .28s ease}
+#mon.done .dark{display:none}#mon.done .push,#mon.done h2 i{will-change:auto}
+/* signed-in bars (See Premium / Update card) make the top bar taller (--site-top-h, set by the app): move the title down by the same */
+#mon .tx{margin-top:max(0px,calc(var(--site-top-h,65px) - 72px))}
 /* iPad upright: film a little lower so the line of text clears the helmet */
 @media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}
 </style>
@@ -246,7 +251,7 @@ html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-040802" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-042208" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/logos/warner-mono.svg"/>
   <link rel="preload" as="image" href="/logos/universal-pad.svg"/>
   <link rel="preload" as="image" href="/logos/miramax.svg"/>
@@ -258,15 +263,15 @@ html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-040802 -->
-  <meta name="build-version" content="20261223-040802"/>
+  <!-- BUILD: 20261223-042208 -->
+  <meta name="build-version" content="20261223-042208"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-040802";
+        var B="20261223-042208";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -940,12 +945,14 @@ var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','
 m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
-function top(){h.classList.toggle('mon-top',!!home&&scrollY<m.offsetHeight-70)}
-function go(){if(on||!home)return;on=true;m.classList.add('on');try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+/* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
+var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
+function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
+function go(){if(on||!home)return;on=true;m.classList.add('on');setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
-window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);top();if(is)wait()};
+window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
 var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;go()}},40)}
-addEventListener('scroll',top,{passive:true});addEventListener('resize',top);
+addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
 </script>
   <div id="cs-seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0"><h1>Casting Companies Directory — Active Casting Offices in LA, NYC &amp; Across the US</h1><p>CastSlate's Premium directory of active casting offices, re-checked by hand every month, in Los Angeles, New York and other US film cities: each office's own submission policy, website and mailing address, with the offices that accept headshots listed first.</p><p>222 active casting offices, and which ones want your headshot.</p><p>Each office's submission policy, website and mailing address. The 93 that accept headshots come first.</p><p>Mail from anywhere. An actor in London or Lagos can mail a card to an LA or New York office just like someone down the street.</p><p>222 active casting offices: 126 in Los Angeles, 72 in New York, and more in other US film cities. 93 accept headshots.</p><h2>Every office still casting. Checked again every month.</h2><p>Most casting director lists are out of date: offices that closed, moved or stopped casting years ago are still on them. Ours is re-checked by hand every month, and offices that have gone quiet come off. For each of the 222 left, you see whether it will actually open a headshot from an actor it's never met.</p><h2>Put your face on a casting director's desk.</h2><h3>Pick your offices</h3><p>Start with the ones that accept headshots and cast the kind of work you fit.</p><h3>Design your card</h3><p>In the Actor Card Studio, pick your photo, colors and layout, print it in one of three sizes, write two lines on the back and mail it.</p><h3>Never reprint for an update</h3><p>New reel or new credit? Update your profile, and every card you've already mailed opens the new version.</p><h3>Business Card · 3.5 × 2 in</h3><p>Ten to a sheet. For auditions, workshops and handing over in person.</p><h3>Mailing Postcard · 6 × 4 in</h3><p>Made for mailing. Big enough to pin on a casting board, with nothing to open.</p><h3>Agent Promo Card · 7 × 5 in</h3><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p><h2>Questions actors ask about casting directors</h2><h3>Which casting offices accept headshots by mail?</h3><p>46 of the 222 active casting offices in the CastSlate directory take headshots by mail, including 15 in New York and 29 in Los Angeles. Others prefer email or a form on their website, and some only accept submissions from agents and managers. Most offices that take mail also ask for no phone calls and no drop-offs, so mail it and let your headshot do the talking. The directory shows each office's policy next to its name.</p><h3>What should I send to a casting director?</h3><p>Your headshot, your résumé, and a way to watch your work: a link or a QR code to your reel or self-tapes. Add one or two short lines about who you are and the kind of roles you play. Skip the long cover letter, and check the office's policy first, because some want union actors only or take submissions by email only.</p><h3>Do I need an agent to be seen by casting directors?</h3><p>Not always. Some offices only take submissions from agents and managers, but 93 offices in the directory accept headshots straight from actors. Many smaller films, student films and commercials also cast from open casting calls, where you apply yourself. An agent helps most with bigger film and TV roles that are never posted publicly.</p><h3>What's the difference between a casting director and an agent?</h3><p>A casting director works for the production: they find actors for specific roles on specific projects. An agent works for you: they submit you to casting directors and negotiate when you book. You approach an agent to be represented, and a casting office so they know you exist when the right role comes up.</p><h3>I don't live in Los Angeles or New York. Can I still mail them?</h3><p>Yes, and you should. Where you live doesn't decide who you can approach. Actors mail cards to LA and New York offices from all over the US and from around the world. If you're the right face and the right energy for a role, distance won't stop a casting office: the first step is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office, flight and hotel included.</p><h3>Can I send my headshot straight to a casting office?</h3><p>Some offices welcome it, many don't. That's why every office in the directory shows its own submission policy: by mail, by email, through its website, agents and managers only, or no unsolicited submissions at all. The ones that accept headshots are listed first.</p><h3>Why send a card instead of an email?</h3><p>An email lands in an inbox with a few hundred others. A CastSlate card lands on a desk: your headshot, your details and a QR code that opens your live profile with your reel. Where an office asks for email only, follow that instead.</p><h3>How do you know these offices are still active?</h3><p>Because we check again every month. Every office on this list is checked one by one by the CastSlate team, by hand, and the whole list is re-checked on the first of each month: current and upcoming projects, whether the website still works, the address, and the submission policy. We only keep offices that are active right now, with projects recently cast or in the works. Offices that have closed, gone quiet or stopped casting are taken off rather than left in to pad the number. Addresses are marked confirmed only once we have matched them against a current source, and each office's submission policy is shown as the office itself publishes it.</p></div>
@@ -1126,7 +1133,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-040802"
+        "/app.js?v=20261223-042208"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1191,7 +1198,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-040802';
+      s.src='/castoria.js?v=20261223-042208';
       s.async=true;
       document.body.appendChild(s);
     }

@@ -334,7 +334,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
   }})();
   </script>
   <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
-  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon mon-top';</script>
+  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon';</script>
   <style>{MON_CSS}</style>
   <style>html.cs-pre,html.cs-pre body{{background:#0A0A0A}}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
   <title>{title}</title>

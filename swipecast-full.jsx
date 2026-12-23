@@ -10483,7 +10483,7 @@ function FeaturedClassBanner({onNavigate}){
     const onGesture=()=>{
       gestures.forEach(e=>window.removeEventListener(e,onGesture,true));
       armed=false;
-      if(!gone&&v.paused)tryPlay();
+      if(!gone&&v.paused&&inView)tryPlay();
     };
     const tryPlay=()=>{
       let p;try{p=v.play();}catch(_){}
@@ -10520,7 +10520,7 @@ function FeaturedClassBanner({onNavigate}){
     // resumes is indistinguishable from "it never stopped".
     let wt=0;
     const wake=()=>{
-      if(document.hidden||gone)return;
+      if(document.hidden||gone||(window.__csMonHost&&!inView))return;
       if(v.paused||v.ended)tryPlay();
       const at=v.currentTime;
       window.clearTimeout(wt);
@@ -10541,7 +10541,9 @@ function FeaturedClassBanner({onNavigate}){
     // layer), then reload. A clip that is still downloading, or playing normally, is never touched.
     let inView=true,frames=0,lastCt=-1,stuck=0,blind=0,fixes=0,lastProg=Date.now();
     let bio=null;
-    try{if(typeof IntersectionObserver!=="undefined"){bio=new IntersectionObserver(es=>{es.forEach(e=>{inView=e.isIntersecting;});});bio.observe(v);}}catch(_){}
+    try{if(typeof IntersectionObserver!=="undefined"){bio=new IntersectionObserver(es=>{es.forEach(e=>{inView=e.isIntersecting;});
+      // Full-screen film: rest while it is off the screen (it kept decoding a 1440p film under the whole page), back just before it returns.
+      if(window.__csMonHost&&!gone){if(!inView)v.pause();else if(v.paused&&v.getAttribute("src"))tryPlay();}},{rootMargin:window.__csMonHost?"200px 0px":"0px"});bio.observe(host);}}catch(_){}
     const hasRvfc=typeof v.requestVideoFrameCallback==="function";
     const onFrame=()=>{frames++;if(!gone)try{v.requestVideoFrameCallback(onFrame);}catch(_){}};
     if(hasRvfc)try{v.requestVideoFrameCallback(onFrame);}catch(_){}
@@ -10722,6 +10724,7 @@ function FeaturedClassBanner({onNavigate}){
     };
   },[]);
   useEffect(()=>{
+    if(window.__csMon)return;
     const onScroll=()=>setCollapsed(window.scrollY>40);
     onScroll();
     window.addEventListener("scroll",onScroll,{passive:true});
@@ -10820,6 +10823,7 @@ function MarqueeStripe({onNavigate,onViewCastingById}){
     return()=>{dead=true;clearTimeout(t1);clearInterval(tid);};
   },[]);
   useEffect(()=>{
+    if(window.__csMon)return;
     const onScroll=()=>setCollapsed(window.scrollY>40);
     onScroll();
     window.addEventListener("scroll",onScroll,{passive:true});
@@ -72656,14 +72660,15 @@ function App(){
 
   // Show a soft shadow under the white nav only after scrolling a hair down;
   // none at the very top. Matches the Backstage-style scroll affordance.
-  const [navScrolled,setNavScrolled]=useState(false);
-  useEffect(()=>{navCardEdges();const t=setTimeout(navCardEdges,1200);window.addEventListener('resize',navCardEdges);return()=>{clearTimeout(t);window.removeEventListener('resize',navCardEdges);};},[navScrolled]);
+  // 2026-12-22 (owner: slight stutter when scrolling): this used to be app state, so the first and last pixel of every
+  // scroll re-rendered the whole app (~50 ms). The class now goes straight onto the bar. className below stays constant.
+  useEffect(()=>{navCardEdges();const t=setTimeout(navCardEdges,1200);window.addEventListener('resize',navCardEdges);return()=>{clearTimeout(t);window.removeEventListener('resize',navCardEdges);};},[page,isLoggedIn]);
   useEffect(()=>{
-    const onScroll=()=>setNavScrolled(window.scrollY>4);
+    const onScroll=()=>{const n=document.querySelector(".site-top>.nav");if(n){const on=window.scrollY>4;if(n.classList.contains("scrolled")!==on)n.classList.toggle("scrolled",on);}};
     onScroll();
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
-  },[]);
+  },[page]);
 
   // ─── First-run headshot step gate ───────────────────────────────────────
   // Talent with no headshot get asked for one on their first authenticated
@@ -72868,7 +72873,7 @@ function App(){
       {/* Removed from Browse 2026-11-21 (owner): read as a promo bar, off-palette, repeated Join Free + "Updated live";
           photo was also an unlicensed iStock preview. Component kept; flip BJS_ON to bring it back. */}
       {BJS_ON&&<BrowseJoinStripe page={page} session={session} myProfile={myProfile} authReady={authReady} onNavigate={navigate}/>}
-      <nav className={"nav"+(navScrolled?" scrolled":"")}
+      <nav className="nav"
         onPointerEnter={e=>{if(e.pointerType!=="mouse"||window.innerWidth<=900)return;clearTimeout(window.__navHoverT);navCardEdges();e.currentTarget.setAttribute("data-hov","");}}
         onPointerLeave={e=>{if(e.pointerType!=="mouse")return;clearTimeout(window.__navHoverT);const nv=e.currentTarget;window.__navHoverT=setTimeout(()=>nv.removeAttribute("data-hov"),120);}}>
         <NavLogoFold onClick={()=>navThen("home")}/>

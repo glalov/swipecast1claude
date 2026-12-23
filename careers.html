@@ -23,7 +23,7 @@
   })();
   </script>
   <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
-  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon mon-top';</script>
+  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon';</script>
   <style>html.mon .mq-stripe,html.mon .featured-class-stripe{display:none!important}
 html.mon{--site-top-pad:0px!important}
 html.mon .site-top{background:transparent!important}
@@ -50,13 +50,13 @@ html:not(.mon) #mon{display:none}
 #mon.again .dark{display:none}#mon.again .push,#mon.again h2 i{animation:none!important;transform:none}#mon.again p,#mon.again .go{animation:none!important;opacity:1}
 @keyframes monL{from{opacity:1}to{opacity:0}}@keyframes monP{from{transform:scale(1.09)}to{transform:none}}@keyframes monT{from{transform:translateY(112%)}to{transform:none}}@keyframes monF{from{opacity:0}to{opacity:1}}
 /* the menu floats on the film until the first screen has passed */
-html.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.mon-top:not(.ddm-open) .nav-links,html.mon-top:not(.ddm-open) .nav-links>*,html.mon-top:not(.ddm-open) .nlf-word,html.mon-top:not(.ddm-open) .nlf-word *,html.mon-top:not(.ddm-open) .nav .btn-s{color:#FBF7EE!important}
-html.mon-top:not(.ddm-open) .nav .act{background:rgba(251,247,238,.14)!important}
-html.mon-top:not(.ddm-open) .nav.scrolled::before,html.mon-top:not(.ddm-open) .nav::before{opacity:0!important;box-shadow:none!important}html.mon-top .nav.scrolled::after{display:none!important}
-html.mon-top .nav-burger span,html.mon-top .nav-burger i{background:#FBF7EE!important}html.mon-top .nav-burger{color:#FBF7EE!important}html.mon-top .nav-burger line,html.mon-top .nav-burger path{stroke:#FBF7EE!important}
-html.mon-top:not(.ddm-open) .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
-html.mon-top [class*=castoria],html.mon-top [id*=castoria]{opacity:0!important;pointer-events:none!important}
+.site-top.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links,html:not(.ddm-open) .site-top.mon-top .nav-links>*,html:not(.ddm-open) .site-top.mon-top .nlf-word,html:not(.ddm-open) .site-top.mon-top .nav .btn-s{color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .act{background:rgba(251,247,238,.14)!important}
+html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) .site-top.mon-top .nav::before{opacity:0!important;box-shadow:none!important}.site-top.mon-top .nav.scrolled::after{display:none!important}
+.site-top.mon-top .nav-burger span,.site-top.mon-top .nav-burger i{background:#FBF7EE!important}.site-top.mon-top .nav-burger{color:#FBF7EE!important}.site-top.mon-top .nav-burger line,.site-top.mon-top .nav-burger path{stroke:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
+#mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
 @media(min-width:901px){
 html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
 html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
@@ -64,16 +64,21 @@ html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.m
 #mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
 html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:38px!important;line-height:1.05!important}}
 
-html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links>* svg,html:not(.ddm-open) .site-top.mon-top .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
 /* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
 @media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
 #mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
 /* Over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
-html.mon-top:not(.ddm-open) .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
-html.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}html.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}html.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
-html.mon-top:not(.ddm-open) .nav{background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%) 0 0/100% 100% no-repeat border-box!important}
-/* signed-in bars (See Premium / Update card) sit above the menu: move the title down by their height */
-html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin-top:36px}
+html:not(.ddm-open) .site-top.mon-top .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
+.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}.site-top.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
+html.mon .site-top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .28s ease;background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%)}
+html:not(.ddm-open) .site-top.mon-top::before{opacity:1}
+/* dark bar <-> white bar is a soft change, not a jump */
+html.mon .nav{transition:box-shadow .22s ease,background-color .28s ease}html.mon .nav-links>*{transition:color .28s ease,background-color .15s ease}
+html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35,1),color .28s ease}html.mon .nav .logo-2s .lf-a{transition:background-color .28s ease,color .28s ease}
+#mon.done .dark{display:none}#mon.done .push,#mon.done h2 i{will-change:auto}
+/* signed-in bars (See Premium / Update card) make the top bar taller (--site-top-h, set by the app): move the title down by the same */
+#mon .tx{margin-top:max(0px,calc(var(--site-top-h,65px) - 72px))}
 /* iPad upright: film a little lower so the line of text clears the helmet */
 @media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}
 </style>
@@ -245,18 +250,18 @@ html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261223-040802" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261223-042208" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261223-040802 -->
-  <meta name="build-version" content="20261223-040802"/>
+  <!-- BUILD: 20261223-042208 -->
+  <meta name="build-version" content="20261223-042208"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261223-040802";
+        var B="20261223-042208";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -930,12 +935,14 @@ var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','
 m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
-function top(){h.classList.toggle('mon-top',!!home&&scrollY<m.offsetHeight-70)}
-function go(){if(on||!home)return;on=true;m.classList.add('on');try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+/* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
+var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
+function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
+function go(){if(on||!home)return;on=true;m.classList.add('on');setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
-window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);top();if(is)wait()};
+window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
 var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;go()}},40)}
-addEventListener('scroll',top,{passive:true});addEventListener('resize',top);
+addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
 </script>
   <div id="cs-seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0"><h1>Careers at CastSlate</h1><p>Join the team building the future of casting. Open roles at CastSlate.</p></div>
@@ -1116,7 +1123,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261223-040802"
+        "/app.js?v=20261223-042208"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1181,7 +1188,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261223-040802';
+      s.src='/castoria.js?v=20261223-042208';
       s.async=true;
       document.body.appendChild(s);
     }

@@ -24,13 +24,13 @@ html:not(.mon) #mon{display:none}
 #mon.again .dark{display:none}#mon.again .push,#mon.again h2 i{animation:none!important;transform:none}#mon.again p,#mon.again .go{animation:none!important;opacity:1}
 @keyframes monL{from{opacity:1}to{opacity:0}}@keyframes monP{from{transform:scale(1.09)}to{transform:none}}@keyframes monT{from{transform:translateY(112%)}to{transform:none}}@keyframes monF{from{opacity:0}to{opacity:1}}
 /* the menu floats on the film until the first screen has passed */
-html.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.mon-top:not(.ddm-open) .nav-links,html.mon-top:not(.ddm-open) .nav-links>*,html.mon-top:not(.ddm-open) .nlf-word,html.mon-top:not(.ddm-open) .nlf-word *,html.mon-top:not(.ddm-open) .nav .btn-s{color:#FBF7EE!important}
-html.mon-top:not(.ddm-open) .nav .act{background:rgba(251,247,238,.14)!important}
-html.mon-top:not(.ddm-open) .nav.scrolled::before,html.mon-top:not(.ddm-open) .nav::before{opacity:0!important;box-shadow:none!important}html.mon-top .nav.scrolled::after{display:none!important}
-html.mon-top .nav-burger span,html.mon-top .nav-burger i{background:#FBF7EE!important}html.mon-top .nav-burger{color:#FBF7EE!important}html.mon-top .nav-burger line,html.mon-top .nav-burger path{stroke:#FBF7EE!important}
-html.mon-top:not(.ddm-open) .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
-html.mon-top [class*=castoria],html.mon-top [id*=castoria]{opacity:0!important;pointer-events:none!important}
+.site-top.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links,html:not(.ddm-open) .site-top.mon-top .nav-links>*,html:not(.ddm-open) .site-top.mon-top .nlf-word,html:not(.ddm-open) .site-top.mon-top .nav .btn-s{color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .act{background:rgba(251,247,238,.14)!important}
+html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) .site-top.mon-top .nav::before{opacity:0!important;box-shadow:none!important}.site-top.mon-top .nav.scrolled::after{display:none!important}
+.site-top.mon-top .nav-burger span,.site-top.mon-top .nav-burger i{background:#FBF7EE!important}.site-top.mon-top .nav-burger{color:#FBF7EE!important}.site-top.mon-top .nav-burger line,.site-top.mon-top .nav-burger path{stroke:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
+#mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
 @media(min-width:901px){
 html.mon .landing-hero{padding-top:120px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
 html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
@@ -38,15 +38,20 @@ html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.m
 #mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
 html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:38px!important;line-height:1.05!important}}
 
-html.mon-top:not(.ddm-open) .nav-links>* svg,html.mon-top:not(.ddm-open) .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links>* svg,html:not(.ddm-open) .site-top.mon-top .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
 /* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
 @media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
 #mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
 /* Over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
-html.mon-top:not(.ddm-open) .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
-html.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}html.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}html.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
-html.mon-top:not(.ddm-open) .nav{background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%) 0 0/100% 100% no-repeat border-box!important}
-/* signed-in bars (See Premium / Update card) sit above the menu: move the title down by their height */
-html.mon:has(.site-top>.member-banner,.site-top>.pastdue-banner) #mon .tx{margin-top:36px}
+html:not(.ddm-open) .site-top.mon-top .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
+.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}.site-top.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
+html.mon .site-top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .28s ease;background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%)}
+html:not(.ddm-open) .site-top.mon-top::before{opacity:1}
+/* dark bar <-> white bar is a soft change, not a jump */
+html.mon .nav{transition:box-shadow .22s ease,background-color .28s ease}html.mon .nav-links>*{transition:color .28s ease,background-color .15s ease}
+html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35,1),color .28s ease}html.mon .nav .logo-2s .lf-a{transition:background-color .28s ease,color .28s ease}
+#mon.done .dark{display:none}#mon.done .push,#mon.done h2 i{will-change:auto}
+/* signed-in bars (See Premium / Update card) make the top bar taller (--site-top-h, set by the app): move the title down by the same */
+#mon .tx{margin-top:max(0px,calc(var(--site-top-h,65px) - 72px))}
 /* iPad upright: film a little lower so the line of text clears the helmet */
 @media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}

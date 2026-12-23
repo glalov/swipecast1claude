@@ -8,10 +8,12 @@ var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','
 m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a>';
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
-function top(){h.classList.toggle('mon-top',!!home&&scrollY<m.offsetHeight-70)}
-function go(){if(on||!home)return;on=true;m.classList.add('on');try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+/* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
+var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
+function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
+function go(){if(on||!home)return;on=true;m.classList.add('on');setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
-window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);top();if(is)wait()};
+window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
 var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;go()}},40)}
-addEventListener('scroll',top,{passive:true});addEventListener('resize',top);
+addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
