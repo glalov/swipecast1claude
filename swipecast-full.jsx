@@ -55990,7 +55990,7 @@ const ACG = (()=>{
     const r=Math.random();
     const read=/^(Table Read|Workshop \/ Staged Reading)$/.test(type);
     const tail=a=>{const used=x=>(C.h&&C.h.r22Tails&&C.h.r22Tails.has(clean(x)))||(C.res&&C.res._r22Tails&&C.res._r22Tails.has(clean(x)));const f=cgShuffle(a).find(x=>!used(x));if(f)extra.push(f);};
-    if(r<0.35)tail(stage||read?["Paid weekly.","Checks go out every Friday.","Paid at the end of each week.","Paid by check at closing.","Paid on the night."].slice(read?3:0,read?5:4):["Paid within two weeks of wrap.","Payroll runs the Friday after wrap.","Direct deposit within 30 days.","You'll be paid at the end of the shoot.","Payment goes out within ten days.","Paid by check on the day.","Invoices are paid net 15.","Paid through a payroll company, so bring ID.","Checks are mailed the week after wrap.","Same-day payment by Zelle or Venmo.","Paid on the last shoot day.","Money goes out the Monday after we wrap.","Payment within one week, by direct deposit.","Paid in full before the edit starts."]);
+    if(r<0.35)tail(stage||read?["Paid weekly.","Checks go out every Friday.","Paid at the end of each week.","Paid by check at closing.","Paid on the night."].slice(read?3:0,read?5:4):["Paid within two weeks of wrap.","Payroll runs the Friday after wrap.","Direct deposit within 30 days.","You'll be paid at the end of the shoot.","Payment goes out within ten days.","Paid by check on the day.","Invoices are paid net 15.","Paid through a payroll company, so bring ID.","Checks are mailed the week after wrap.","Paid in full at wrap.","Paid on the last shoot day.","Money goes out the Monday after we wrap.","Payment within one week, by direct deposit.","Paid in full before the edit starts."]);
     else if(r<0.7&&!/^(audio|anim)$/.test(v3Fam(type))&&st!=="stipendFlat")tail(read?["Coffee and pastries at the table.","Snacks provided.","Dinner after the read is on us."]:stage?["Program credit included.","Coffee and snacks at every call.","Two comp tickets come with it."]:["Meals on set.","Lunch is on us.","Credit and a hot lunch included.","Snacks all day and a real lunch.","Footage for your reel as well.","A copy of the final cut comes with it.","Coffee, lunch and a credit.","You get your scenes once the edit locks.","Lunch and parking are covered.","Credit in the end titles.","Everyone gets fed properly.","Craft table all day.","Breakfast and lunch on the day.","A link to the finished piece when it is out."]);
     (item._r18Mark=chosen.m);
     return [line].concat(extra).join(" ").replace(/\s{2,}/g," ").trim();
@@ -57509,7 +57509,7 @@ const ACG = (()=>{
         if(mode==="terse"){
           const xs=nouns(rand(0,2,1));
           const days1=Math.max(...(item._roles||[]).map(r=>+r.est_days||1))<=1;
-          out=pick([`${R}${xs.length?". "+capFirst(xs.join(", "))+".":"."}`,`${R}, paid by ${pick(["Venmo or Zelle","direct deposit","check"])} within ${pick(["7","10","14","15"])} days${xs.length?", plus "+xs[0]:""}.`,`Pay: ${R} (about ${pick(["8","9","10"])} hours a day)${xs.length?". "+capFirst(xs[0])+".":"."}`,`${R} + ${(xs.length?xs:["meals"]).join(" + ")}.`,days1?`Paid same day: ${A}${low===top?"":" for the biggest part"}.`:`${R}, paid the Friday after wrap.`,`${R}${xs.length?" + "+xs.join(" + "):""}.`,`Day rate: ${R}${xs.length?"; "+xs.join("; "):""}.`.replace("Day rate","Rate"),`See roles. ${low===top?A:`${L} to ${A}`}${per}${xs.length?", "+xs[0]:""}.`,`${R}, ${pick(["guaranteed","non-negotiable","firm","per performer"])}${xs.length?". "+capFirst(xs[0])+".":"."}`]);
+          out=pick([`${R}${xs.length?". "+capFirst(xs.join(", "))+".":"."}`,`${R}, paid by ${pick(["direct deposit","check","bank transfer"])} within ${pick(["7","10","14","15"])} days${xs.length?", plus "+xs[0]:""}.`,`Pay: ${R} (about ${pick(["8","9","10"])} hours a day)${xs.length?". "+capFirst(xs[0])+".":"."}`,`${R} + ${(xs.length?xs:["meals"]).join(" + ")}.`,days1?`Paid same day: ${A}${low===top?"":" for the biggest part"}.`:`${R}, paid the Friday after wrap.`,`${R}${xs.length?" + "+xs.join(" + "):""}.`,`Day rate: ${R}${xs.length?"; "+xs.join("; "):""}.`.replace("Day rate","Rate"),`See roles. ${low===top?A:`${L} to ${A}`}${per}${xs.length?", "+xs[0]:""}.`,`${R}, ${pick(["guaranteed","non-negotiable","firm","per performer"])}${xs.length?". "+capFirst(xs[0])+".":"."}`]);
         }else if(mode==="line"){
           const xs=nouns(rand(1,2,1));
           const head=low===top?pick([`Everyone gets ${A}${per}`,`It pays ${A}${per} for every part`,`${A}${per} across the board`,`The rate is ${A}${per}, same for everyone`]):pick([`The leads get ${A}${per} and smaller parts ${L}`,`Pay goes from ${L} up to ${A}${per}`,`${A}${per} for the biggest parts, ${L} for the smallest`,`Somewhere between ${L} and ${A}${per}, depending on the part`,`Rates are set by part: up to ${A}${per}`]);
@@ -58484,16 +58484,19 @@ const ACG = (()=>{
     if(!stage&&item.shoot_start&&item.shoot_end){const d=Math.round((Date.parse(item.shoot_end)-Date.parse(item.shoot_start))/864e5)+1;if(d>=1&&d<=30)days=d;}
     const daysTxt=days?(days===1?"one shoot day":`${v3Words(days)} shoot days`):"";
     let top=0;roles.forEach(r=>{let a=+r.rate_amount||0;if(a&&!/day/i.test(String(r.rate_unit||"")))a=0;if(!a){const m=String(r.pay||"").match(/\$(\d{2,4})\s*(?:\/|a |per )\s*day/i);if(m)a=+m[1];}if(a>top)top=a;});
-    const payTxt=top>0?`up to $${top} a day`:"";
+    // Owner 2026-12-23: loglines never carry pay (it prints from its own field), and more of
+    // them are technical lines about the project rather than story: ~35% technical,
+    // ~30% story hook + format tail, ~35% pure story.
+    const payTxt="";
     const roll=Math.random();
     // Owner 2026-12-07: mix 2/2/1 (story / hook+tail / practical), was 3/1/1.
     // Hooks up to 18 words take a tail; without shoot dates the tail is just format + place.
     const canB=hook.split(/\s+/).length<=18;
-    if(roll<0.40&&canB){
+    if(roll>=0.35&&roll<0.65&&canB){
       // hook + practical tail; only short hooks, so the line stays readable
       const tail=(stage||!daysTxt)?`${capFirst(fmt)} in ${place}.`:`${capFirst(fmt)}, ${daysTxt.replace(" shoot","")} in ${place}.`;
       item.tagline=`${hook.replace(/[.!?]*$/,".")} ${tail}`;if(res)res._r39B=(res._r39B||0)+1;
-    }else if((roll>=0.40&&roll<0.68)||(roll<0.40&&Math.random()<0.2)){
+    }else if(roll<0.35||(roll<0.65&&Math.random()<0.3)){
       // practical line, two shapes so it never reads as one template
       if(main<1||!(daysTxt||payTxt))return;
       const parts=`${v3Words(main)} ${main===1?"part":"parts"}`;
