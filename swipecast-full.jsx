@@ -71169,7 +71169,7 @@ const PAGE_SEO={
   "actor-toolkit":{title:"Actor Toolkit: Agencies, Castings & Career Tools | CastSlate",desc:"There's no secret actor toolkit — just talent, and the right places to be found. Find agencies, apply to castings that fit, and run your own career with CastSlate."},
   "resources":{title:"Resources for Actors & Casting Directors | CastSlate",desc:"Guides and resources for actors and casting directors on the CastSlate platform."},
   "trust-safety":{title:"Casting Standards: Trust & Safety for Actors | CastSlate",desc:"The standards every casting on CastSlate meets: no audition fees, approved casting teams, clear pay labels and audition rules that keep performers safe."},
-  "pay-talent":{title:"Pay Talent — Actor Payments for Productions | CastSlate",desc:"Fast, secure talent payments for casting directors and producers. Pay actors directly through CastSlate."},
+  "pay-talent":{title:"CastSlate Pay: Coming Soon | CastSlate",desc:"Coming soon: a way for productions to pay actors where they cast them. CastSlate Pay is not open yet. Request early access."},
   "about":{title:"About CastSlate — The Casting Platform Built for Actors",desc:"CastSlate is a modern casting platform built for working actors and the industry professionals who discover them."},
   "blog":{title:"Casting News & Actor Tips — CastSlate Blog",desc:"Casting industry news, actor tips, and platform updates from the CastSlate team."},
   "careers":{title:"Careers at CastSlate",desc:"Join the team building the future of casting. Open roles at CastSlate."},
@@ -71261,7 +71261,8 @@ function setPageSEO(page,opts){
       if(!rb.dataset.orig)rb.dataset.orig=rb.getAttribute("content")||"index, follow";
       const onCs=/(^|\.)castslate\.com$/.test(window.location.hostname);
       // News story pages are template text over another outlet's story: kept out of Google too (owner 2026-12-14; vercel.json header as well).
-      rb.setAttribute("content",(page==="talent-public"&&onCs)||page==="news-article"?"noindex, follow":rb.dataset.orig);
+      // Pay Talent stays out until payments really open (owner 2026-12-24; headers too).
+      rb.setAttribute("content",(page==="talent-public"&&onCs)||page==="news-article"||page==="pay-talent"?"noindex, follow":rb.dataset.orig);
     }
   }catch(_){}
 }

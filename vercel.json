@@ -210,6 +210,15 @@
             ]
         },
         {
+            "source": "/pay-talent",
+            "headers": [
+                {
+                    "key": "X-Robots-Tag",
+                    "value": "noindex, follow"
+                }
+            ]
+        },
+        {
             "source": "/news/:path+",
             "headers": [
                 {

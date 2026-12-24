@@ -1169,7 +1169,6 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         <li><a href="/actor-toolkit" style="color:#6366f1;font-weight:600;">Actor Toolkit</a></li>
         <li><a href="/classes" style="color:#6366f1;font-weight:600;">Acting Classes</a></li>
         <li><a href="/resources" style="color:#6366f1;font-weight:600;">Resources</a></li>
-        <li><a href="/pay-talent" style="color:#6366f1;font-weight:600;">Pay Talent</a></li>
         <li><a href="/manager-mode" style="color:#6366f1;font-weight:600;">Manager Mode</a></li>
         <li><a href="/about" style="color:#6366f1;font-weight:600;">About</a></li>
         <li><a href="/blog" style="color:#6366f1;font-weight:600;">Blog</a></li>
@@ -1430,7 +1429,7 @@ ROUTES = [
     ("actor-toolkit.html",    "/actor-toolkit",   "Actor Toolkit: Agencies, Castings & Career Tools | CastSlate", "There's no secret actor toolkit — just talent, and the right places to be found. Find agencies, apply to castings that fit, and run your own career with CastSlate."),
     ("resources.html",        "/resources",       "Resources for Actors & Casting Directors | CastSlate", "Guides and resources for actors and casting directors on the CastSlate platform."),
     ("trust-safety.html",     "/trust-safety",    "Casting Standards: Trust & Safety for Actors | CastSlate", "The standards every casting on CastSlate meets: no audition fees, approved casting teams, clear pay labels and audition rules that keep performers safe."),
-    ("pay-talent.html",       "/pay-talent",      "Pay Talent — Actor Payments for Productions | CastSlate", "Fast, secure talent payments for casting directors and producers. Pay actors directly through CastSlate."),
+    ("pay-talent.html",       "/pay-talent",      "CastSlate Pay: Coming Soon | CastSlate", "Coming soon: a way for productions to pay actors where they cast them. CastSlate Pay is not open yet. Request early access."),
     ("about.html",            "/about",           "About CastSlate — The Casting Platform Built for Actors", "CastSlate is a modern casting platform built for working actors and the industry professionals who discover them."),
     ("blog.html",             "/blog",            "Casting News & Actor Tips — CastSlate Blog", "Casting industry news, actor tips, and platform updates from the CastSlate team."),
     ("careers.html",          "/careers",         "Careers at CastSlate", "Join the team building the future of casting. Open roles at CastSlate."),

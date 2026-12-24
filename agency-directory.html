@@ -301,7 +301,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261224-194655" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261224-200010" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/logos/netflix.svg"/>
   <link rel="preload" as="image" href="/logos/hbo.svg"/>
   <link rel="preload" as="image" href="/logos/disney.svg"/>
@@ -310,15 +310,15 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="image" href="/logos/marvel.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261224-194655 -->
-  <meta name="build-version" content="20261224-194655"/>
+  <!-- BUILD: 20261224-200010 -->
+  <meta name="build-version" content="20261224-200010"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261224-194655";
+        var B="20261224-200010";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1125,7 +1125,6 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         <li><a href="/actor-toolkit" style="color:#6366f1;font-weight:600;">Actor Toolkit</a></li>
         <li><a href="/classes" style="color:#6366f1;font-weight:600;">Acting Classes</a></li>
         <li><a href="/resources" style="color:#6366f1;font-weight:600;">Resources</a></li>
-        <li><a href="/pay-talent" style="color:#6366f1;font-weight:600;">Pay Talent</a></li>
         <li><a href="/manager-mode" style="color:#6366f1;font-weight:600;">Manager Mode</a></li>
         <li><a href="/about" style="color:#6366f1;font-weight:600;">About</a></li>
         <li><a href="/blog" style="color:#6366f1;font-weight:600;">Blog</a></li>
@@ -1280,7 +1279,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261224-194655"
+        "/app.js?v=20261224-200010"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1345,7 +1344,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261224-194655';
+      s.src='/castoria.js?v=20261224-200010';
       s.async=true;
       document.body.appendChild(s);
     }

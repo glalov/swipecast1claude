@@ -25,6 +25,10 @@ https://cf-test.castslate.com/*
 /news/*
   X-Robots-Tag: noindex, follow
 
+# Coming-soon page: out of Google until payments open (owner 2026-12-24).
+/pay-talent
+  X-Robots-Tag: noindex, follow
+
 /robots.txt
   Cache-Control: public, max-age=86400
 
