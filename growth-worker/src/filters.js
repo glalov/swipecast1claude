@@ -18,16 +18,37 @@ const BAD_LOCAL = new Set(["noreply", "no-reply", "donotreply", "do-not-reply", 
 const ROLE_WORDS = ["voice actor", "voiceover", "voice-over", "actor", "actress", "improviser", "improv",
   "theater", "theatre", "commercial", "motion capture", "stunt", "singer", "dancer"];
 
+// {place} is filled in by the Worker, New York area first (PLACES). A line without {place} gets it in front.
+// 2026-12-24: the place is IN the search (quoted), not tacked on the end; tacking it on returned the same pages.
 export const DEFAULT_QUERIES = [
-  '"seeking representation" actor portfolio wixsite.com contact',
-  'actor "available for work" portfolio wixsite.com contact',
-  'acting student portfolio wixsite.com contact',
-  '"aspiring actor" "welcome to my" portfolio',
-  'actor student film portfolio wixsite.com contact',
-  'voice actor portfolio wixsite.com contact',
-  'actor portfolio weebly.com contact',
-  'actor portfolio carrd.co contact',
+  '"{place}" actor headshots resume reel contact',
+  '"{place}" based actress headshots resume contact',
+  '"{place}" based actor official website "my resume"',
+  '"{place}" actor "seeking representation"',
+  '"{place}" BFA acting graduate actor website',
+  '"{place}" musical theatre performer website resume headshots',
+  '"{place}" voice actor demo reel contact',
+  '"{place}" actor wixsite',
+  '"{place}" actress squarespace headshots reel',
+  '"{place}" actor "student film" credits contact',
 ];
+// CastSlate has no Los Angeles castings yet (owner 2026-12-24): mostly NYC, then elsewhere; no LA/Hollywood.
+export const PLACES = ["New York City", "NYC", "Brooklyn", "Queens", "Manhattan", "Harlem", "the Bronx", "Staten Island",
+  "Long Island", "Westchester", "Jersey City", "Hoboken", "New Jersey", "Connecticut", "Philadelphia", "Boston", "Chicago",
+  "Atlanta", "Washington DC", "Baltimore", "Pittsburgh", "Nashville", "Orlando", "Miami", "Austin", "Dallas", "Houston",
+  "New Orleans", "Denver", "Seattle", "Portland Oregon", "Minneapolis", "Detroit", "Phoenix"];
+
+// True when the person is in the Los Angeles area and not also in New York (bicoastal NYC actors stay).
+const LA_RE = /\b(los angeles|hollywood|burbank|santa monica|studio city|sherman oaks|culver city|pasadena|long beach|glendale,? ca|san fernando valley|l\.a\.-based|la-based|la based|based in la|based in l\.a)\b/i;
+const NY_RE = /\b(new york|nyc|brooklyn|queens|manhattan|bronx|staten island|long island|new jersey|bicoastal|bi-coastal)\b/i;
+export function laOnly(text) { const t = String(text || ""); return LA_RE.test(t) && !NY_RE.test(t); }
+
+// A newspaper/press page about an actor, not the actor's own site (its email is the outlet's).
+const NEWS_LOCAL = /^(news|newstips|tips|editor|editors|editorial|letters|newsroom|press|advertising|ads|sales|subscriptions|circulation)$/i;
+export function newsPage(url, email) {
+  const local = String(email || "").split("@")[0];
+  return NEWS_LOCAL.test(local) || /\/(article|articles|news|story|stories)[\/-]/i.test(String(url || ""));
+}
 
 const NON_NAME = new Set(("home welcome official website site online page portfolio resume bio about contact blog news press " +
   "media gallery photos videos actor actors actress actresses acting voiceover voice voice-over singer singers dancer dancers " +

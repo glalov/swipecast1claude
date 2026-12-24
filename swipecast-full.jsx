@@ -63953,27 +63953,29 @@ function AdminGrowthAgent(){
     if(!list.length){setMsg("✕ Add at least one search.");return;}
     const auto=nQ===0,GA_TARGET=150,GA_MAX_SEARCHES=250;
     stopRef.current=false;setMsg("");
-    let added=0,checked=0,total=0,searches=0,fails=0;const why={};
+    let added=0,checked=0,total=0,searches=0,fails=0,dry=0,stopNote="";const why={};
     setRun({phase:"Searching…",added,checked,total,searches});
     while(!stopRef.current&&(auto?(added<GA_TARGET&&searches<GA_MAX_SEARCHES):searches<nQ)){
       const q=list;searches++;
       let s=await growthCall("search",{queries:q});
       if(!s.ok&&auto&&/network|fetch|50\d|timeout/i.test(s.error||"")&&fails<5){fails++;await new Promise(r=>setTimeout(r,5000));continue;}
       if(!s.ok){setMsg("✕ "+s.error+(added?` (found ${added} before this)`:""));break;}
-      if(!s.ok){setMsg("✕ "+s.error);break;}
       total+=s.candidates.length;
-      for(const c of s.candidates){
-        if(stopRef.current)break;
-        setRun({phase:"Checking "+(c.url.replace(/^https?:\/\//,"").slice(0,60)),added,checked,total,searches});
-        const r=await growthCall("check",c);
-        checked++;
+      // 2026-12-24: a run once spun for an hour on searches that only returned pages already checked. Stop after 12 in a row.
+      if(!s.candidates.length){dry++;if(auto&&dry>=12){stopNote=" Stopped: the last 12 searches only brought back pages already checked. Add new searches or click Find actors again later.";break;}continue;}
+      dry=0;
+      // 4 sites checked at a time (was 1): about 4x faster.
+      const queue=s.candidates.slice();
+      const worker=async()=>{while(queue.length&&!stopRef.current&&!(auto&&added>=GA_TARGET)){const c=queue.shift();
+        setRun({phase:"Checking "+(c.url.replace(/^https?:\/\//,"").slice(0,60))+` · search ${searches}`+(s.total?` of ${s.total}`:""),added,checked,total,searches});
+        const r=await growthCall("check",c);checked++;
         if(r.added){added++;if(added%10===0)load();}else if(r.reason)why[r.reason]=(why[r.reason]||0)+1;
-        setRun({phase:"Checking",added,checked,total,searches});
-      }
+        setRun({phase:"Checking",added,checked,total,searches});}};
+      await Promise.all([worker(),worker(),worker(),worker()]);
     }
     const top=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>v+" "+k).join(" · ");
     setRun(null);
-    setMsg(`✓ Checked ${checked} new page${checked===1?"":"s"}, found ${added} actor${added===1?"":"s"}.`+(top?" Skipped: "+top+".":"")+(!checked?" Those searches only brought back pages already checked; click Find actors again to move on to the next ones.":""));
+    setMsg(`✓ Checked ${checked} new page${checked===1?"":"s"}, found ${added} actor${added===1?"":"s"}.`+(top?" Skipped: "+top+".":"")+(stopNote||(!checked?" Those searches only brought back pages already checked; click Find actors again to move on to the next ones.":"")));
     setTab("drafted");load();
   };
   const sendAll=async()=>{
@@ -64075,7 +64077,7 @@ function AdminGrowthAgent(){
         </select>
         {!run&&<button className="btn-p" disabled={!S.has_tavily} onClick={find}>Find actors</button>}
         {run&&!run.sending&&<button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button>}
-        <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. Changed searches are saved with Save settings.</span>
+        <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. {place} in a search is filled in with a city, New York area first; Los Angeles is skipped. Changed searches are saved with Save settings.</span>
       </div>
       {run&&!run.sending&&<p style={{margin:"12px 0 0",fontSize:13,color:"var(--t2)"}}>{run.phase} · search {run.searches||1} · {run.checked}/{run.total||"?"} checked · <b>{run.added} found</b>{nQ===0?" of 150 — keep this tab open (it can sit in the background); Stop any time":""}</p>}
     </div>

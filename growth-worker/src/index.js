@@ -11,7 +11,7 @@
 import { WorkerMailer } from "worker-mailer";
 import {
   DEFAULT_QUERIES, SKIP_DOMAINS, urlRejectReason, hostOf, isSkippedHost, pageTitle, pageSummary, pickEmail,
-  cleanName, isActorProfile, emergingFit, detectRole, robotsAllows, unescapeHtml,
+  cleanName, isActorProfile, emergingFit, detectRole, robotsAllows, unescapeHtml, PLACES, laOnly, newsPage,
 } from "./filters.js";
 
 const UA = "CastSlateGrowthAgent/1.0 (+https://www.castslate.com; public professional contact discovery)";
@@ -241,11 +241,13 @@ async function api(req, env, me, body, base) {
     // not run before. After the list is used up, the same searches run again with a city added.
     const list = (Array.isArray(body.queries) ? body.queries : [body.query]).map((q) => String(q || "").trim()).filter(Boolean).slice(0, 50);
     if (!list.length) return json(req, { ok: false, error: "Empty search." });
-    const CITIES = ["New York", "Los Angeles", "Chicago", "Atlanta", "Brooklyn", "New Jersey", "Philadelphia", "Boston", "Austin", "Orlando", "Miami", "Nashville", "Seattle", "San Francisco", "Dallas", "Houston", "Denver", "Washington DC", "San Diego", "Pittsburgh", "Minneapolis", "Portland", "New Orleans", "Detroit", "Phoenix"];
-    const pos = Math.max(0, parseInt(s.query_pos || "0", 10) || 0) % (list.length * (CITIES.length + 1));
-    const round = Math.floor(pos / list.length);
-    const query = list[pos % list.length] + (round ? " " + CITIES[round - 1] : "");
-    await db.prepare("INSERT INTO settings(key,value) VALUES('query_pos',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(pos + 1)).run();
+    // Every search names a place (New York area first, never Los Angeles), so each one brings back different pages.
+    // Cursor: place-major, so all searches run for New York City before Brooklyn, and so on (owner 2026-12-24).
+    const total = list.length * PLACES.length;
+    const pos = Math.max(0, parseInt(s.query_pos2 || "0", 10) || 0) % total;
+    const place = PLACES[Math.floor(pos / list.length)], phrase = list[pos % list.length];
+    const query = phrase.includes("{place}") ? phrase.split("{place}").join(place) : `"${place}" ${phrase}`;
+    await db.prepare("INSERT INTO settings(key,value) VALUES('query_pos2',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(pos + 1)).run();
     const r = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.tavily_key },
@@ -263,7 +265,7 @@ async function api(req, env, me, body, base) {
       out.push({ url, title: it.title || "", snippet: String(it.content || "").slice(0, 800) });
     }
     await log(db, null, "search", `"${query.slice(0, 80)}": ${out.length} new pages to check, ${skipped} skipped`);
-    return json(req, { ok: true, candidates: out, skipped, query });
+    return json(req, { ok: true, candidates: out, skipped, query, pos: pos + 1, total });
   }
 
   if (a === "check") {
@@ -284,6 +286,7 @@ async function api(req, env, me, body, base) {
     const snippet = unescapeHtml(rSnippet).replace(/\s+/g, " ").trim().slice(0, 800);
     const summary = pageSummary(page);
     if (!isActorProfile(title, snippet, summary, page)) return mark("not an individual actor's site");
+    if (laOnly([title, snippet, summary].join(" "))) return mark("based in Los Angeles");
     let email = pickEmail(page, host);
     if (!email) {
       // Many actor sites keep the address on a separate Contact/About page: try up to 3 of those on the same site.
@@ -312,6 +315,7 @@ async function api(req, env, me, body, base) {
       }
     }
     if (!email) return mark("no public email on the site");
+    if (newsPage(url, email)) return mark("a news article, not the actor's own site");
     const fit = emergingFit(title, snippet, summary, page, email, url);
     if (!fit) return mark("established, represented, under 18, or not early-career");
     const name = cleanName(title, email) || cleanName(pageTitle(page), email);
