@@ -36322,6 +36322,35 @@ const csNet=(function(){
     if(hasRvfc) ask(); else bv.addEventListener("timeupdate",bMark);
     bv.addEventListener("waiting",function(){ if(bStart!==null&&!done) bStalls++; });
   }
+  // 2026-12-24 (owner: "Fix the number"): banner_start_ms counts from page start, while the banner is still hidden
+  // behind the opening curtain and, on a first visit, the "Be Inspired" veil (tested Dec 21: on 35 of 36 first visits
+  // the cosmonaut was already moving by the time anyone could see it). bShown = the moment the visitor can first see
+  // it: curtain on its way down (400 ms into the fall) or gone, any veil or dark layer over it lifted (rules below),
+  // video in place and on screen, tab visible.
+  // banner_wait_ms = how long they then looked at a still cosmonaut (0 = already moving when first seen).
+  // Homepage film (#mon, assets/mon/mon.js, since 2026-12-22): the film sits under a black layer that lifts when the curtain
+  // falls ("lights come up": .dark, 2.4 s from 0.25 s after .on), so it counts as seen 1.25 s after .on; with the "Be Inspired"
+  // words (.bi, signed-out, once per session) when their black halves part, 1.9 s after .bi appears; later pages (.again) at once.
+  let bShown=null, goSeen=0, veilGoSeen=0, biSeen=false;
+  const bShownTick=function(){
+    if(done||bShown!==null||!bv) return;
+    const t=now();
+    const cur=document.getElementById("cs-intro");
+    if(cur&&!cur.classList.contains("cs-go")) return;
+    if(!goSeen) goSeen=t;   // the fall began (or the curtain was already gone when this started counting)
+    const monEl=document.getElementById("mon"), mon=(monEl&&monEl.contains(bv))?monEl:null;
+    if(monEl&&monEl.querySelector(".bi")) biSeen=true;   // added with .on, as the fall begins
+    if(document.hidden||held()||!bv.__mhIn) return;
+    if(cur&&t-goSeen<400) return;
+    if(mon){
+      if(biSeen){ if(t-goSeen<1900) return; }
+      else if(!mon.classList.contains("again")&&!mon.classList.contains("done")&&mon.classList.contains("on")){ if(t-goSeen<1250) return; }
+    }
+    const host=bv.closest?bv.closest(".featured-class-stripe"):null;
+    if(host&&host.querySelector(".fci-veil")){ if(!host.classList.contains("fci-go")) return; if(!veilGoSeen) veilGoSeen=t; if(t-veilGoSeen<2020) return; }
+    bShown=visNow();
+  };
+  const bShownIv=setInterval(function(){ bShownTick(); if(done||bShown!==null) clearInterval(bShownIv); },100);
   const clips=new Map(), photos=new Map();
   let pSeen=0, pSlow=0, pFail=0, pMax=0;
   const fold=function(p,t){
@@ -36333,6 +36362,7 @@ const csNet=(function(){
   const introDone=function(){ return window.__CS_INTRO_DONE!==false; };
   let last=now(), tk=0;
   const sample=function(){
+    try{ bShownTick(); }catch(_){}
     const t=now(), dt=t-last; last=t;
     const vis=!document.hidden;
     if(bv){
@@ -36376,7 +36406,7 @@ const csNet=(function(){
     if(location.pathname===path0) try{ sample(); }catch(_){}
     done=true;
     const t=now(), vms=visNow();
-    try{ clearInterval(tk); if(io) io.disconnect(); }catch(_){}
+    try{ clearInterval(tk); clearInterval(bShownIv); if(io) io.disconnect(); }catch(_){}
     document.removeEventListener("visibilitychange",onVis); document.removeEventListener("visibilitychange",onHide);
     window.removeEventListener("pagehide",onPageHide); if(bv) bv.removeEventListener("timeupdate",bMark);
     try{ if(HTMLMediaElement.prototype.play===mhPlay) HTMLMediaElement.prototype.play=prevPlay; }catch(_){}
@@ -36403,6 +36433,7 @@ const csNet=(function(){
         conn:nc&&nc.effectiveType||null, save_data:nc?!!nc.saveData:null, reduced_motion:rm,
         first_visit:firstVisit, sw:swCtl, slow_line:slow, light:window.__csLight===true,
         banner_file:bMounted?bFile:null, banner_start_ms:bMounted?bStart:null, banner_seen_ms:bMounted?Math.round(bSeen):null,
+        banner_wait_ms:(bMounted&&bShown!==null)?Math.max(0,(bStart!==null?bStart:vms)-bShown):null,
         banner_stalls:bStalls, banner_freezes:fr, banner_frozen:fr>0, banner_blocked:blocked,
         banner_lite:!!(bFile&&/lite/.test(bFile)),
         clips_seen:cSeen, clips_started:cStarted, clips_late:cLate,
@@ -65573,13 +65604,13 @@ function MediaHealthPanel(){
       <h3 style={{fontWeight:800,fontSize:15,margin:0,color:"var(--t2)"}}>Media health · homepage videos and photos</h3>
       <div style={{display:"flex",gap:6}}>{[1,7,30].map(x=><button key={x} className={days===x?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setDays(x)}>{x===1?"24 hours":x+" days"}</button>)}</div>
     </div>
-    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px",lineHeight:1.55}}>One anonymous report from each real visitor who lands on the homepage (since 10 Dec 2026; no staff, no bots, cookie choices respected). A <b>problem visit</b> = the cosmonaut never started, its picture froze, a looping clip sat still 8 s or more, or a photo failed to load. Waits on a slow connection and phones in Low Power Mode are shown but not counted: the site keeps a still on purpose there. A daily email goes out if problem visits pass about 2% (20+ visits, 3+ problems).</p>
+    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px",lineHeight:1.55}}>One anonymous report from each real visitor who lands on the homepage (since 10 Dec 2026; no staff, no bots, cookie choices respected). The cosmonaut is timed from the moment a visitor can first see the banner, after the opening curtain and the "Be Inspired" opening (since 24 Dec 2026; older visits were timed from page load, ≤4 s counted as on time). A <b>problem visit</b> = the cosmonaut never started (or sat still 8 s+ once seen), its picture froze, a looping clip sat still 8 s or more, or a photo failed to load. Waits on a slow connection and phones in Low Power Mode are shown but not counted: the site keeps a still on purpose there. A daily email goes out if problem visits pass about 2% (20+ visits, 3+ problems).</p>
     {err&&<p style={{color:"#c0392b",fontSize:13,margin:"0 0 12px"}}>{err}</p>}
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,marginBottom:16}}>
       <StatTile num={d?visits:"—"} label="Visits reported"/>
       <StatTile num={d?n("problem_visits")+" ("+pct(n("problem_visits"),visits)+")":"—"} label="Problem visits" danger={n("problem_visits")>0}/>
-      <StatTile num={d?pct(n("banner_ok"),bv):"—"} label="Cosmonaut moving by curtain (≤4 s)"/>
-      <StatTile num={d?n("banner_late"):"—"} label="Cosmonaut late (4–10 s)"/>
+      <StatTile num={d&&n("banner_shown")?pct(n("banner_moving_seen"),n("banner_shown")):"—"} label="Cosmonaut moving when first seen"/>
+      <StatTile num={d?n("banner_late"):"—"} label="Cosmonaut late (still ½–8 s once seen)"/>
       <StatTile num={d?n("banner_never"):"—"} label="Cosmonaut never started" danger={n("banner_never")>0}/>
       <StatTile num={d?n("banner_frozen"):"—"} label="Cosmonaut picture froze" danger={n("banner_frozen")>0}/>
       <StatTile num={d?n("clips_late"):"—"} label="Clip still 8 s+" danger={n("clips_late")>0}/>
@@ -65593,14 +65624,14 @@ function MediaHealthPanel(){
         <table style={{width:"100%",borderCollapse:"collapse",minWidth:640}}>
           <thead><tr>
             <th style={{...head,textAlign:"left"}}>Browser and device</th><th style={head}>Visits</th><th style={head}>Problems</th>
-            <th style={head}>Cosmonaut ≤4 s</th><th style={head}>Never</th><th style={head}>Froze</th><th style={head}>Clip still</th>
+            <th style={head}>Moving when seen</th><th style={head}>Never</th><th style={head}>Froze</th><th style={head}>Clip still</th>
             <th style={head}>Photo 5 s+</th><th style={head}>Photo failed</th><th style={head}>Slow line</th>
           </tr></thead>
           <tbody>{d.groups.map((g,i)=><tr key={i}>
             <td style={{...cell,textAlign:"left",fontWeight:700}}>{mhWhere(g)}</td>
             <td style={cell}>{g.visits}</td>
             <td style={{...cell,...bad(g.problem_visits)}}>{g.problem_visits} <span style={{color:"var(--t3)",fontWeight:400}}>({pct(g.problem_visits,g.visits)})</span></td>
-            <td style={cell}>{pct(g.banner_ok,g.banner_visits)}</td>
+            <td style={cell}>{g.banner_shown?pct(g.banner_moving_seen,g.banner_shown):"—"}</td>
             <td style={{...cell,...bad(g.banner_never)}}>{g.banner_never}</td>
             <td style={{...cell,...bad(g.banner_frozen)}}>{g.banner_frozen}</td>
             <td style={{...cell,...bad(g.clips_late)}}>{g.clips_late}</td>
@@ -65617,6 +65648,7 @@ function MediaHealthPanel(){
         {d.recent.map((r,i)=>{
           const bits=[];
           if(r.b_never)bits.push("cosmonaut never started");
+          else if(r.banner_wait_ms!=null)bits.push(r.banner_wait_ms<=500?"cosmonaut moving when first seen":"cosmonaut still "+(r.banner_wait_ms/1000).toFixed(1)+" s after it could be seen");
           else if(r.banner_start_ms!=null)bits.push("cosmonaut moving at "+(r.banner_start_ms/1000).toFixed(1)+" s");
           if(r.b_frozen)bits.push("cosmonaut froze "+(r.banner_freezes||1)+"×");
           if(r.clips_late>0)bits.push(r.clips_late+" of "+r.clips_seen+" clips still 8 s+");
