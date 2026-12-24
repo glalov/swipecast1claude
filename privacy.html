@@ -121,6 +121,13 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @media(min-width:901px) and (min-height:521px){#mon{height:78vh;height:max(78svh,min(100svh,520px))}#mon h2{font-size:min(7.5vw,12vh)}#mon p{font-size:19px;margin-top:.8em}#mon .film{top:12%}}
 /* computers: the count and button start on the same line as the logo and the page text (owner 2026-12-23). The next headline stays 72px: at 56px it left "look." alone and a hole under the buttons */
 @media(min-width:901px){#mon .say,#mon .go{left:max(40px,calc(50% - 560px))}#mon .shade{width:70%}}
+
+/* Title card above the headline (owner 2026-12-23, "option 2"): the name first, like a studio card before a film title */
+#mon .tc{margin:0 auto 1.15em;padding-left:.42em;color:rgba(246,241,231,.92);font:600 15px/1 'DM Sans',sans-serif;letter-spacing:.42em;text-transform:uppercase;opacity:0}
+#mon.on .tc{animation:monF .6s ease .8s both}
+#mon.again .tc{animation:none!important;opacity:1}
+@media(max-width:900px){#mon .tc{font-size:12px;margin-bottom:1em}}
+@media(max-height:520px) and (max-width:1000px){#mon .tc{margin-bottom:.6em}}
 </style>
   <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>Privacy Policy | CastSlate</title>
@@ -290,18 +297,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261224-012215" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261224-014400" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261224-012215 -->
-  <meta name="build-version" content="20261224-012215"/>
+  <!-- BUILD: 20261224-014400 -->
+  <meta name="build-version" content="20261224-014400"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261224-012215";
+        var B="20261224-014400";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1028,7 +1035,7 @@ requestAnimationFrame(function(){c.style.opacity=1})}
 var again=false,home=null,on=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
 try{again=again||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
 var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
-m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a><div class="mq"></div>';
+m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><div class="tc">CastSlate</div><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a><div class="mq"></div>';
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
@@ -1225,7 +1232,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261224-012215"
+        "/app.js?v=20261224-014400"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1290,7 +1297,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261224-012215';
+      s.src='/castoria.js?v=20261224-014400';
       s.async=true;
       document.body.appendChild(s);
     }
