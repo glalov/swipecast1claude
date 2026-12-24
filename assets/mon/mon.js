@@ -27,6 +27,6 @@ window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&
    curtain starts to fall (the bottom is still covered) a small offset goes back to the top. Not earlier: that cancels
    the browser's own restore. Further down the page is left alone. */
 function snap(){if(home&&scrollY>0&&scrollY<160)scrollTo({top:0,behavior:'instant'})}
-var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){/* have the big letters ready before the words show */if(!again&&n%5===0)try{document.fonts.load('400 1em Anton')}catch(_){}var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
+var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){if(document.prerendering)return;/* have the big letters ready before the words show */if(!again&&n%5===0)try{document.fonts.load('400 1em Anton')}catch(_){}var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
 addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();

@@ -316,18 +316,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261224-201330" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261224-215021" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261224-201330 -->
-  <meta name="build-version" content="20261224-201330"/>
+  <!-- BUILD: 20261224-215021 -->
+  <meta name="build-version" content="20261224-215021"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261224-201330";
+        var B="20261224-215021";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -792,7 +792,10 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
       window.__CS_INTRO_DONE_AT=Date.now();
       try{window.dispatchEvent(new Event('cs:intro-done'));}catch(e){}
     }
-    (function(){
+    /* 2026-12-24 (owner: "the pen logo plays again on the first refresh"): while an address is typed, Chrome loads the page
+       in the background (prerender) and throws away what it saved in sessionStorage there, so the once-per-visit note was
+       lost. The whole opening now starts when the page is really on screen. */
+    function csIntroRun(){
       var el=document.getElementById('cs-intro');
       if(!el){csIntroDone();return;}
       var skip=false;
@@ -942,6 +945,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
         if(gone)return;
         try{document.documentElement.classList.remove('cs-pre');}catch(e){}
         gone=true;goAt=Date.now();
+        try{sessionStorage.setItem('cs_open_draw','1');}catch(e){} /* again here, for browsers that preload without saying so */
         el.classList.add('cs-go');
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
         if(!CS_CF){try{document.documentElement.classList.add('cs-lf-go');}catch(e){}}
@@ -976,7 +980,8 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
         if(e>=MIN&&flashed&&appReady()){goWhenQuiet(flashedAt+850);return;} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       })();
-    })();
+    }
+    if(document.prerendering)document.addEventListener('prerenderingchange',csIntroRun,{once:true});else csIntroRun();
   </script>
   <!-- Loading indicator — shown until React mounts -->
   <div id="cs-loading" data-nosnippet>
@@ -1114,7 +1119,7 @@ window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&
    curtain starts to fall (the bottom is still covered) a small offset goes back to the top. Not earlier: that cancels
    the browser's own restore. Further down the page is left alone. */
 function snap(){if(home&&scrollY>0&&scrollY<160)scrollTo({top:0,behavior:'instant'})}
-var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){/* have the big letters ready before the words show */if(!again&&n%5===0)try{document.fonts.load('400 1em Anton')}catch(_){}var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
+var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){if(document.prerendering)return;/* have the big letters ready before the words show */if(!again&&n%5===0)try{document.fonts.load('400 1em Anton')}catch(_){}var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
 addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
 </script>
@@ -1295,7 +1300,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261224-201330"
+        "/app.js?v=20261224-215021"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1339,9 +1344,13 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
       if(noHold||!document.getElementById('cs-intro')){once();return;}
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
-      var hold=(window.__csV2&&window.__csPenOn)?1850:900;
-      requestAnimationFrame(function(){setTimeout(once,hold);});
-      setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      function boot(){
+        var hold=(window.__csV2&&window.__csPenOn)?1850:900;
+        requestAnimationFrame(function(){setTimeout(once,hold);});
+        setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      }
+      /* loaded in the background by Chrome (prerender): start with the opening, when the page is on screen (its listener was added first) */
+      if(document.prerendering)document.addEventListener('prerenderingchange',boot,{once:true});else boot();
     })();
   </script>
   <!-- Castoria — the virtual assistant. Loaded lazily: it is a large, entirely
@@ -1360,7 +1369,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261224-201330';
+      s.src='/castoria.js?v=20261224-215021';
       s.async=true;
       document.body.appendChild(s);
     }

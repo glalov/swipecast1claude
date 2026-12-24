@@ -242,9 +242,13 @@ if not USE_BABEL_RUNTIME:
       if(noHold||!document.getElementById('cs-intro')){once();return;}
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
-      var hold=(window.__csV2&&window.__csPenOn)?1850:900;
-      requestAnimationFrame(function(){setTimeout(once,hold);});
-      setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      function boot(){
+        var hold=(window.__csV2&&window.__csPenOn)?1850:900;
+        requestAnimationFrame(function(){setTimeout(once,hold);});
+        setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      }
+      /* loaded in the background by Chrome (prerender): start with the opening, when the page is on screen (its listener was added first) */
+      if(document.prerendering)document.addEventListener('prerenderingchange',boot,{once:true});else boot();
     })();
   </script>'''
     app_tag = BOOT_LOADER.replace("__APPSRC__", f"/app.js?v={BUILD_VERSION}")
@@ -938,7 +942,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       window.__CS_INTRO_DONE_AT=Date.now();
       try{{window.dispatchEvent(new Event('cs:intro-done'));}}catch(e){{}}
     }}
-    (function(){{
+    /* 2026-12-24 (owner: "the pen logo plays again on the first refresh"): while an address is typed, Chrome loads the page
+       in the background (prerender) and throws away what it saved in sessionStorage there, so the once-per-visit note was
+       lost. The whole opening now starts when the page is really on screen. */
+    function csIntroRun(){{
       var el=document.getElementById('cs-intro');
       if(!el){{csIntroDone();return;}}
       var skip=false;
@@ -1088,6 +1095,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         if(gone)return;
         try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
         gone=true;goAt=Date.now();
+        try{{sessionStorage.setItem('cs_open_draw','1');}}catch(e){{}} /* again here, for browsers that preload without saying so */
         el.classList.add('cs-go');
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
         if(!CS_CF){{try{{document.documentElement.classList.add('cs-lf-go');}}catch(e){{}}}}
@@ -1122,7 +1130,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         if(e>=MIN&&flashed&&appReady()){{goWhenQuiet(flashedAt+850);return;}} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       }})();
-    }})();
+    }}
+    if(document.prerendering)document.addEventListener('prerenderingchange',csIntroRun,{{once:true}});else csIntroRun();
   </script>
   <!-- Loading indicator — shown until React mounts -->
   <div id="cs-loading" data-nosnippet>
