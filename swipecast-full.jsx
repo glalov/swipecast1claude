@@ -57066,9 +57066,47 @@ const ACG = (()=>{
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
     try{r42Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r42 '+e);}
     try{r43Doc(item,h,res);r43FirstLook(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r43 '+e);}
+    try{r44Paras(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r44 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
+  }
+  // ── Round 44: paragraphs (owner, 2026-12-23) ─────────────────────────────
+  // Studied Actors Access breakdowns and 77 Backstage castings: short summaries are one
+  // paragraph, but every professional long one is split into short paragraphs with a
+  // blank line between them (the project / the story / who we're casting). Long one-block
+  // summaries read as a wall of text. Runs last, so no other pass sees the line breaks.
+  const R44_ABBR=/(?:\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|vs|No|Mt|Ave|Rd|Blvd|approx|etc|Inc|Co|Ltd|Ft|Lt|Sgt|Gen|Capt|Prof|Rev)|\b[ap]\.m|\bU\.S|\b[A-Z])\.$/;
+  const R44_CUE=/^(?:We(?:'|\u2019)re (?:casting|looking|seeking)|We (?:are|need|want)|Casting\b|Looking for|Seeking|We(?:'|\u2019)ll need|You(?:'|\u2019)ll|You (?:will|should|must)|The (?:shoot|role|part|day)|Shoot|Pay\b|Submit|Please|Send|All roles|Everyone|No experience|Auditions?|Rehearsals?)/;
+  function r44Sentences(t){
+    // No lookbehind (older Safari can't parse it, which would break the whole bundle).
+    const raw=String(t).replace(/([.!?]["'\u201D\u2019)]*)\s+(?=["'\u201C\u2018(]?[A-Z0-9])/g,"$1\u0001").split("\u0001");
+    const out=[];
+    raw.forEach(x=>{if(out.length&&R44_ABBR.test(out[out.length-1].trim()))out[out.length-1]+=" "+x;else out.push(x);});
+    return out.map(x=>x.trim()).filter(Boolean);
+  }
+  const R44_TURN=/^(?:What the (?:viewer|audience|camera) sees|The (?:story|setup|idea|spot|film|play|show|premise|plot)\b|Picture\b|Imagine\b|Here(?:'|\u2019)s (?:the|what)|Then\b|Until\b|But\b|Now\b|Years later|That night|One (?:night|day|morning))/;
+  function r44Paras(item){
+    const s=String(item.synopsis||"").trim();
+    if(s.length<400||/\n/.test(s))return;
+    const S=r44Sentences(s);
+    if(S.length<3||S.join(" ").replace(/\s+/g," ")!==s.replace(/\s+/g," "))return;
+    const n=((s.length>=750&&S.length>=5)||(s.length>=550&&S.length>=7))?3:2;
+    const L=S.map(x=>x.length+1),total=L.reduce((a,b)=>a+b,0);
+    // Cost of breaking BEFORE sentence j: prefer natural seams, avoid orphaning a short line.
+    const seam=j=>{const x=S[j];let c=0;if(R44_CUE.test(x))c-=30;else if(R44_TURN.test(x))c-=20;if(x.length<32&&!R44_CUE.test(x))c+=25;if(/:$/.test(S[j-1]))c+=40;return c;};
+    let best=null;
+    const tryCuts=cuts=>{
+      const P=[];let st=0;cuts.concat([S.length]).forEach(c=>{P.push(S.slice(st,c));st=c;});
+      const lens=P.map(p=>p.reduce((a,x)=>a+x.length+1,0));
+      if(lens.some(l=>l<70||l<total*0.16))return;
+      let cost=lens.reduce((a,l)=>a+Math.abs(l-total/n),0)/total*100;
+      cuts.forEach(j=>{cost+=seam(j);});
+      if(!best||cost<best.cost)best={cost,P};
+    };
+    for(let i=1;i<S.length;i++){if(n===2)tryCuts([i]);else for(let j=i+1;j<S.length;j++)tryCuts([i,j]);}
+    if(!best)return;
+    item.synopsis=best.P.map(p=>p.join(" ")).join("\n\n");
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
   // Browse cards read "Mason / Deborah / Melissa" because every story part
