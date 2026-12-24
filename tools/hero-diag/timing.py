@@ -4,7 +4,7 @@ usage: timing.py LABEL=BASEURL [...]   env PROFILES, ENGINES, REPS"""
 import asyncio, os, subprocess, sys, time
 from playwright.async_api import async_playwright
 
-BLOCK = ["**/functions/v1/track-view*", "**/functions/v1/media-health*", "**/connect.facebook.net/**",
+BLOCK = ["**/functions/v1/track-view*", "**/connect.facebook.net/**",
          "**/googletagmanager.com/**", "**/google-analytics.com/**", "**/googleads.g.doubleclick.net/**"]
 INIT = r"""
 (() => {
@@ -64,6 +64,12 @@ async def run(p, engine, label, base, prof):
             if "127.0.0.1" in base: base = base.replace("127.0.0.1", "x-local.vercel.app")
         for pat in BLOCK:
             await ctx.route(pat, lambda r: r.abort())
+        beacons = []
+        async def mh(route):
+            try: beacons.append(route.request.post_data)
+            except Exception: pass
+            await route.fulfill(status=200, body="ok")
+        await ctx.route("**/functions/v1/media-health*", mh)
         await ctx.add_init_script(INIT)
         page = await ctx.new_page()
         if engine != "webkit" and cpu > 1:
@@ -74,7 +80,10 @@ async def run(p, engine, label, base, prof):
         while time.time() - t0 < 150:
             await page.wait_for_timeout(1000)
             o = await page.evaluate("() => window.__tmOut()")
-            if o["ctAfter"] is not None: break
+            if o["ctAfter"] is not None and (os.environ.get("BEACON") != "1" or beacons): break
+        if os.environ.get("BEACON") == "1" and not beacons:
+            try: await page.evaluate("() => window.dispatchEvent(new Event('pagehide'))"); await page.wait_for_timeout(1500)
+            except Exception: pass
         await b.close()
     finally:
         px.kill()
@@ -88,6 +97,11 @@ async def run(p, engine, label, base, prof):
           f"FIRST SEEN {g('firstSeen')}  | banner src {g('bannerSrc')} playing {g('playing')} in-place {g('bannerInPlace')} METRIC {g('movingInBanner')}  "
           f"t@seen {o and o['ctAtSeen']} +1s {o and o['ctAfter']}  {'NOT MOVING WHEN SEEN' if late else 'moving when seen'}")
     print("      files", o and o["res"])
+    import json as _j
+    for bc in beacons:
+        try:
+            d = _j.loads(bc); print(f"      BEACON start {d.get('banner_start_ms')} wait {d.get('banner_wait_ms')} first {d.get('first_visit')} file {d.get('banner_file')} vis {d.get('visible_ms')}  -> seen-moving {g('movingInBanner') is not None and g('firstSeen') is not None and g('movingInBanner') <= g('firstSeen')}")
+        except Exception as ex: print("      BEACON?", str(bc)[:200])
     return o
 
 async def main():
