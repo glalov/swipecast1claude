@@ -57,6 +57,8 @@ Deno.serve(async (req: Request) => {
       light: bool(b.light),
       banner_seen_ms: int(b.banner_seen_ms),
       banner_freezes: int(b.banner_freezes, 1000),
+      // 2026-12-24: ms the visitor looked at a still cosmonaut after they could first see it (0 = already moving).
+      banner_wait_ms: int(b.banner_wait_ms),
       user_agent: ua.slice(0, 300),
     });
   } catch (_) { /* never block the visitor */ }
