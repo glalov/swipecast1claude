@@ -70,9 +70,16 @@ async def run(p, engine, label, base, prof):
             except Exception: pass
             await route.fulfill(status=200, body="ok")
         await ctx.route("**/functions/v1/media-health*", mh)
+        def onreq(rq):
+            if "media-health" in rq.url and rq.method == "POST":
+                try:
+                    pd = rq.post_data
+                    if pd and pd not in beacons: beacons.append(pd)
+                except Exception: pass
+        ctx.on("request", onreq)
         await ctx.add_init_script(INIT)
         if os.environ.get("BEACON") == "1":
-            await ctx.add_init_script("try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});}catch(e){}try{Navigator.prototype.sendBeacon=undefined;delete Navigator.prototype.sendBeacon;}catch(e){}")
+            await ctx.add_init_script("try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});}catch(e){}")
         page = await ctx.new_page()
         if engine != "webkit" and cpu > 1:
             cdp = await ctx.new_cdp_session(page)
