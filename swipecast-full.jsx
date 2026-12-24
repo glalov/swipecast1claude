@@ -6370,17 +6370,22 @@ body.fbsp-open #castoria-root{display:none!important;}
 @keyframes b2tMarkOne{0%{transform:rotate(-90deg) scale(.9);opacity:.7;}100%{transform:none;opacity:1;}}
 .b2t-cube.leaving .mark{animation:b2tMarkOut .7s cubic-bezier(.5,0,.75,.45) both;}
 @keyframes b2tMarkOut{0%{transform:none;opacity:1;}100%{transform:rotate(90deg) scale(.9);opacity:.7;}}
-.b2t-cube .pyramid{width:24px;height:20px;position:relative;transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.7,.2,1);} /* owner 2026-11-17: still black up-triangle, lifts 2px on hover only */
-.b2t-cube .pyramid .face.white svg path{fill:#1A1A2E;stroke:#1A1A2E;} /* owner 2026-12-01: both faces the same black triangle */
-.b2t-cube .pyramid .face svg{transition:transform .25s cubic-bezier(.2,.7,.2,1);}
-.b2t-cube:hover .pyramid .face svg{transform:translateY(-2px);}
+/* Owner 2026-12-24 picked "B+" from pyramid-demo: a SOLID three-sided pyramid (was two flat triangles that thinned
+   to a sliver mid-turn), tilted 14deg toward the viewer, each side its own navy shade, a thin light line on every
+   edge (lighter face behind an inset darker one), and a slower soft-landing turn (1.4s every 10s). */
+.b2t-cube .pyramid{width:24px;height:20px;position:relative;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(-14deg);transition:translate .25s cubic-bezier(.2,.7,.2,1);}
+.b2t-cube:hover .pyramid{translate:0 -2px;}
+.b2t-cube .pyramid .pf{position:absolute;left:-.5px;bottom:0;width:25px;height:21.17px;clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;backface-visibility:hidden;background:linear-gradient(#8E8EB4,#5A5A80);}
+.b2t-cube .pyramid .pf::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 6.5%,95.2% 97.6%,4.8% 97.6%);}
+.b2t-cube .pyramid .pf:nth-child(1){transform:rotateY(0deg) translateZ(6.93px) rotateX(19.1deg);}
+.b2t-cube .pyramid .pf:nth-child(2){transform:rotateY(120deg) translateZ(6.93px) rotateX(19.1deg);}
+.b2t-cube .pyramid .pf:nth-child(3){transform:rotateY(240deg) translateZ(6.93px) rotateX(19.1deg);}
+.b2t-cube .pyramid .pf:nth-child(1)::after{background:linear-gradient(#3B3B5C,#24243C);}
+.b2t-cube .pyramid .pf:nth-child(2)::after{background:linear-gradient(#1E1E34,#121222);}
+.b2t-cube .pyramid .pf:nth-child(3)::after{background:linear-gradient(#4A4A6E,#2E2E4A);}
 /* owner 2026-12-01: the black pyramid makes one smooth 3D turn every 10s while the card rests (was still since 11-17) */
-.b2t-cube.show .pyramid{animation:b2tPyramidEvery10 10s cubic-bezier(.45,0,.25,1) 1.5s infinite;}
-@keyframes b2tPyramidEvery10{0%,91%{transform:rotateY(0deg);}100%{transform:rotateY(-360deg);}}
-.b2t-cube .pyramid .face{position:absolute;inset:0;backface-visibility:hidden;}
-.b2t-cube .pyramid .face svg{display:block;width:24px;height:20px;}
-.b2t-cube .pyramid .face.black{transform:rotateY(0deg) translateZ(7px);}
-.b2t-cube .pyramid .face.white{transform:rotateY(180deg) translateZ(7px);}
+.b2t-cube.show .pyramid{animation:b2tPyramidEvery10 10s cubic-bezier(.42,0,.08,1) 1.5s infinite;}
+@keyframes b2tPyramidEvery10{0%,86%{transform:rotateX(-14deg) rotateY(0deg);}100%{transform:rotateX(-14deg) rotateY(-360deg);}}
 .b2t-cube.dropping .pyramid,.b2t-cube.leaving .pyramid{animation-play-state:paused;}
 .b2t-cube span{line-height:1.1;}
 @keyframes b2tPyramidIdle{
@@ -12892,10 +12897,7 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
         tapelink, manager mode). Short pages scroll up in one flick, so the
         drop-down button is just noise there. */}
     {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
-      <span className="mark"><span className="pyramid">
-        <span className="face black"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 2 L22 18 L2 18 Z" fill="#1A1A2E"/></svg></span>
-        <span className="face white"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3.6 L20.6 17.2 L3.4 17.2 Z" fill="#FFFFFF" stroke="#1A1A2E" strokeWidth="1.8" strokeLinejoin="round"/></svg></span>
-      </span></span>
+      <span className="mark"><span className="pyramid" aria-hidden="true"><i className="pf"></i><i className="pf"></i><i className="pf"></i></span></span>
       <span>{t('footer.backToTop')}</span>
     </button>}
     <footer ref={footRef} className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
