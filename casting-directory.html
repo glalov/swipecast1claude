@@ -316,7 +316,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261224-215339" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261224-221428" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/logos/warner-mono.svg"/>
   <link rel="preload" as="image" href="/logos/universal-pad.svg"/>
   <link rel="preload" as="image" href="/logos/miramax.svg"/>
@@ -328,15 +328,15 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261224-215339 -->
-  <meta name="build-version" content="20261224-215339"/>
+  <!-- BUILD: 20261224-221428 -->
+  <meta name="build-version" content="20261224-221428"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261224-215339";
+        var B="20261224-221428";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -418,9 +418,10 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
          bundle executes on cold loads; without this the text re-rasters
          between frames under load and visibly flickers ("blinks"). */
       will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;
-      /* The viewpoint for the cube's 3D turn. Without it rotateY renders flat
-         and the turn reads as a squash rather than a rotation. */
-      -webkit-perspective:700px;perspective:700px;
+      /* The viewpoint for the cube's 3D turn: centre of the whole logo, 700px away. It sits inside the cs-turn keyframes
+         (2026-12-24) because Safari ignored `perspective` on this element and the card squashed flat on iPhones.
+         --cs-px = from the box centre to the logo centre = (gap + name) / 2. */
+      --cs-px:126px;
     }
     /* Animations begin only on .cs-ready — added on the second painted frame,
        so the fade always starts from a frame the user actually saw and can
@@ -436,7 +437,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
        name ("blink"). Sizes are in em so the media query below still scales it. */
     #cs-intro .cs-intro-name{position:relative;display:block;flex-shrink:0;font-size:52px;width:4.539em;height:1.302em;}
     #cs-intro .cs-intro-name svg{display:block;width:100%;height:100%;}
-    @media (max-width:359px){#cs-intro .cs-intro-name{font-size:49px;}}
+    @media (max-width:359px){#cs-intro .cs-intro-name{font-size:49px;}#cs-intro .cs-intro-mark{--cs-px:119px;}}
     /* Desktop sizing: the lockup scales with the screen (about 30vw wide, 52px
        type floor = the old size, 720px-wide cap) and sits at ~47% of the screen
        height instead of dead centre. Phones/tablets (<1024px) keep the original
@@ -444,7 +445,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
        box, gap and name stay in proportion. */
     @media (min-width:1024px){
       #cs-intro .cs-intro-hold{box-sizing:border-box;padding-bottom:6vh;}
-      #cs-intro .cs-intro-mark{font-size:clamp(52px,4.74vw,113px);gap:.3077em;}
+      #cs-intro .cs-intro-mark{font-size:clamp(52px,4.74vw,113px);gap:.3077em;--cs-px:2.4234em;}
       #cs-intro .cs-intro-box{width:1.4231em;height:1.4231em;border-radius:.3077em;}
       #cs-intro .cs-intro-name{font-size:1em;}
     }
@@ -576,10 +577,13 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
     #cs-intro.cs-flash .cs-intro-box{-webkit-animation:cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}
     #cs-intro.cs-flash .cs-intro-box::after{-webkit-animation:cs-rake .7s cubic-bezier(.42,0,.3,1) forwards;animation:cs-rake .7s cubic-bezier(.42,0,.3,1) forwards;}
     #cs-intro.cs-flash .cs-intro-box::before{-webkit-animation:cs-shade .7s ease-in-out forwards;animation:cs-shade .7s ease-in-out forwards;}
-    @-webkit-keyframes cs-turn{0%{-webkit-transform:rotateY(0) scale(1);transform:rotateY(0) scale(1);}50%{-webkit-transform:rotateY(180deg) scale(1.05);transform:rotateY(180deg) scale(1.05);}100%{-webkit-transform:rotateY(360deg) scale(1);transform:rotateY(360deg) scale(1);}}
-    @keyframes cs-turn{0%{-webkit-transform:rotateY(0) scale(1);transform:rotateY(0) scale(1);}50%{-webkit-transform:rotateY(180deg) scale(1.05);transform:rotateY(180deg) scale(1.05);}100%{-webkit-transform:rotateY(360deg) scale(1);transform:rotateY(360deg) scale(1);}}
+    @-webkit-keyframes cs-turn{0%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);}50%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);}100%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);}}
+    @keyframes cs-turn{0%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);}50%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);}100%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);}}
     @-webkit-keyframes cs-rake{0%{opacity:0;-webkit-transform:translateX(-140%);transform:translateX(-140%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(140%);transform:translateX(140%);}}
     @keyframes cs-rake{0%{opacity:0;-webkit-transform:translateX(-140%);transform:translateX(-140%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(140%);transform:translateX(140%);}}
+    /* 2026-12-24 (owner: no shine in the arrow on the phone): it crossed in ~70ms, 2-4 phone frames. Half the travel = twice as long; desktop unchanged. */
+    @-webkit-keyframes cs-rake-m{0%{opacity:0;-webkit-transform:translateX(-75%);transform:translateX(-75%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(75%);transform:translateX(75%);}}
+    @keyframes cs-rake-m{0%{opacity:0;-webkit-transform:translateX(-75%);transform:translateX(-75%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(75%);transform:translateX(75%);}}
     @-webkit-keyframes cs-shade{0%,100%{opacity:0;}50%{opacity:1;}}
     @keyframes cs-shade{0%,100%{opacity:0;}50%{opacity:1;}}
     /* The hairline through the wordmark: a glowing DUPLICATE of the word,
@@ -643,6 +647,14 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
     #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-name-halo{-webkit-animation:cs-halo-in .5s ease var(--th) forwards;animation:cs-halo-in .5s ease var(--th) forwards;}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    @media (max-width:1023px){
+      #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation-name:cs-rake-m;animation-name:cs-rake-m;}
+      #cs-intro .cs-name-halo svg{-webkit-filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));}
+      #cs-intro .cs-box-halo{box-shadow:0 0 8px rgba(255,255,255,.95),0 0 21px rgba(200,230,255,.75)!important;}
+    }
+    /* Moonlight behind the logo (owner 2026-12-24, picked "Moonlight" over "Softer moonlight" in _premium-pen-demo): pen opening on the
+       homepage only. Comes up as the logo turns white, waits for the falling curtain edge, then rides down with it. Transform/opacity only. */
+    #cs-intro .cs-carry{position:absolute;left:50%;top:50%;width:min(1100px,130vw);height:240px;margin:-120px 0 0 max(-550px,-65vw);z-index:3;pointer-events:none;opacity:0;will-change:transform,opacity;background:radial-gradient(50% 50% at 50% 50%,rgba(206,224,255,.30) 0,rgba(206,224,255,.13) 38%,rgba(206,224,255,0) 100%);}
     @media (prefers-reduced-motion: reduce){#cs-intro{display:none;}}
   </style>
 </head>
@@ -833,7 +845,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
           el.classList.add('cs-pen');
           var mw=mark.offsetWidth,mh=mark.offsetHeight;if(!mw||!mh){el.classList.remove('cs-pen');return false;}
           try{var hb=el.querySelector('.cs-box-halo');if(hb){hb.style.left=box.offsetLeft+'px';hb.style.top=box.offsetTop+'px';hb.style.width=box.offsetWidth+'px';hb.style.height=box.offsetHeight+'px';hb.style.borderRadius=getComputedStyle(box).borderRadius;}}catch(e){}
-          var pad=Math.round(mh*.9),dpr=Math.min(window.devicePixelRatio||1,2);
+          var pad=Math.round(mh*.9),small=window.innerWidth<1024,dpr=Math.min(window.devicePixelRatio||1,small?3:2);
           var bx=box.offsetLeft+pad,by=box.offsetTop+pad,bs=box.offsetWidth/32,nx=nm.offsetLeft+pad,ny=nm.offsetTop+pad,ns=nm.offsetWidth/4564;
           var NS='http://www.w3.org/2000/svg',tmp=document.createElementNS(NS,'svg');tmp.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(tmp);
           var len=function(d){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);tmp.appendChild(p);return p.getTotalLength();};
@@ -849,8 +861,8 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
           cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
           mark.appendChild(cv);
           var off=cv.transferControlToOffscreen();
-          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,G,F,GL,t0=0,on=false;function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,dash,off,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.setLineDash(dash);ctx.lineDashOffset=off;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D;ctx.stroke(it.p);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,[],0,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,[q,it.len*2],0,it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,[h,it.len*3],-(head.q-h),it.hw,9,'rgba(190,225,255,.95)');} if(T>=F){var k=Math.min(1,(T-F)/.25);if(!GL){GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D;g.drawImage(K,0,0);}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;} if(T<2.3)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);gr.total+=it.len;});});return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
-          w.postMessage({c:off,dpr:dpr,flare:1.52,groups:groups},[off]);
+          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,U,G,F,GL,t0=0,on=false;function flat(d){var t=d.match(/[MLHVQZ]|-?[0-9.]+/g),i=0,c='',x=0,y=0,sx=0,sy=0,P=[],n=function(){return +t[i++];},add=function(a,b){x=a;y=b;P.push([a,b]);};while(i<t.length){if(/[A-Z]/.test(t[i]))c=t[i++];if(c=='M'){sx=n();sy=n();add(sx,sy);c='L';}else if(c=='L'){var a=n(),b=n();add(a,b);}else if(c=='H')add(n(),y);else if(c=='V')add(x,n());else if(c=='Q'){var x0=x,y0=y,x1=n(),y1=n(),x2=n(),y2=n();for(var k=1;k<=12;k++){var u=k/12,v=1-u;add(v*v*x0+2*v*u*x1+u*u*x2,v*v*y0+2*v*u*y1+u*u*y2);}}else if(c=='Z'){if(x!=sx||y!=sy)add(sx,sy);c='';}else i++;}var L=[0];for(i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return {P:P,L:L};}function part(it,a,b){var P=it.f.P,L=it.f.L,m=L[L.length-1]/it.len,o=new Path2D(),st=false;a*=m;b*=m;var at=function(i,v){var k=(v-L[i-1])/((L[i]-L[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];};for(var i=1;i<P.length;i++){if(L[i]<=a)continue;var q;if(!st){q=at(i,a);o.moveTo(q[0],q[1]);st=true;}if(L[i]>=b){q=at(i,b);o.lineTo(q[0],q[1]);break;}o.lineTo(P[i][0],P[i][1]);}return o;}function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,pt,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D*U;ctx.stroke(pt);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,it.p,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,part(it,0,q),it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,part(it,head.q-h,head.q),it.hw,9,'rgba(190,225,255,.95)');} if(T>=F){var k=Math.min(1,(T-F)/.25);if(!GL){GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D*U;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D*U;g.drawImage(K,0,0);}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;} if(T<2.3)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;U=m.glow;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);it.f=flat(it.d);gr.total+=it.len;});});return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
+          w.postMessage({c:off,dpr:dpr,glow:small?Math.min(1,box.offsetWidth/97):1,flare:1.52,groups:groups},[off]);
           return w;
         }catch(e){try{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}catch(_){} return false;}
       }
@@ -869,11 +881,31 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
         document.addEventListener('play',onp,true);
         window.addEventListener('cs:intro-done',function(){document.removeEventListener('play',onp,true);held.forEach(function(v){try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(_){}});});
       }
+      /* moonlight: .cs-carry, see its CSS */
+      var carry=null,carryY=0;
+      function csCarryIn(){
+        try{
+          if(!document.documentElement.classList.contains('mon')||!el.animate)return;
+          var m=el.querySelector('.cs-intro-mark').getBoundingClientRect(),c=document.createElement('div');
+          c.className='cs-carry';c.setAttribute('aria-hidden','true');carryY=m.top+m.height/2;c.style.top=carryY+'px';el.appendChild(c);carry=c;
+          c.animate([{opacity:0},{opacity:.6}],{duration:900,delay:1450,easing:'ease',fill:'both'});
+        }catch(e){}
+      }
+      function csCarryFall(){ /* the curtain's own curve (ease, 1.6s): still until the edge reaches it, then down with the edge */
+        if(!carry)return;
+        try{
+          var bz=function(p){var a=0,b=1,t=0;for(var i=0;i<24;i++){t=(a+b)/2;if(3*(1-t)*(1-t)*t*.25+3*(1-t)*t*t*.25+t*t*t<p)a=t;else b=t;}return 3*(1-t)*(1-t)*t*.1+3*(1-t)*t*t+t*t*t;};
+          var H=el.clientHeight||window.innerHeight,k=[];
+          for(var i=0;i<=40;i++){var p=i/40,d=Math.max(0,bz(p)*H*1.01-carryY);
+            k.push({offset:p,transform:'translate3d(0,'+d+'px,0) scale('+(1+.5*d/H)+',1)',opacity:d?Math.max(0,.6+.25*Math.min(1,d/(H*.12))-.85*Math.pow(d/(H-carryY),1.6)):.6});}
+          carry.animate(k,{duration:1600,fill:'both'});
+        }catch(e){}
+      }
       function csReady(){
         if(el.classList.contains('cs-ready'))return;
         if(V2){readyAt=Date.now();el.style.setProperty('--td',TD+'ms');el.style.setProperty('--tg',(TD+120)+'ms');el.style.setProperty('--th',(TD+450)+'ms');el.classList.add('cs-sched');}
         el.classList.add('cs-ready');
-        if(csPenW){try{csPenW.postMessage({go:1});}catch(e){}}
+        if(csPenW){try{csPenW.postMessage({go:1});}catch(e){} csCarryIn();}
         setTimeout(csFlash,820+EXTRA);
       }
       raf(function(){raf(csReady);});
@@ -955,7 +987,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
         try{document.documentElement.classList.remove('cs-pre');}catch(e){}
         gone=true;goAt=Date.now();
         try{sessionStorage.setItem('cs_open_draw','1');}catch(e){} /* again here, for browsers that preload without saying so */
-        el.classList.add('cs-go');
+        el.classList.add('cs-go');csCarryFall();
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
         if(!CS_CF){try{document.documentElement.classList.add('cs-lf-go');}catch(e){}}
         /* 1600ms is the curtain's own fall duration (cs-bg-down), so this is
@@ -1309,7 +1341,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261224-215339"
+        "/app.js?v=20261224-221428"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1378,7 +1410,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261224-215339';
+      s.src='/castoria.js?v=20261224-221428';
       s.async=true;
       document.body.appendChild(s);
     }
