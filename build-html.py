@@ -541,11 +541,11 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       will-change:transform;
     }}
     #cs-intro.cs-go .cs-intro-hold{{-webkit-animation:cs-mark-up 1.6s ease forwards;animation:cs-mark-up 1.6s ease forwards;}}
-    /* Moonlight (owner, 2026-12-23): homepage only. A soft cool glow just above the falling edge, so the black curtain
+    /* Moonlight (owner, 2026-12-23; 2026-12-24 owner picked "Softest, gentle centre": even along the whole edge, faint wide lift in the middle). homepage only. A soft cool glow just above the falling edge, so the black curtain
        is visible over the dark film. Sibling of the curtain (which clips), moves with the same keyframes. Transform/opacity only. */
     #cs-intro .cs-edge{{display:none;}}
     html.mon #cs-intro .cs-edge{{display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;will-change:transform;}}
-    #cs-intro .cs-edge i{{position:absolute;left:0;right:0;bottom:100%;height:220px;opacity:0;-webkit-transition:opacity .3s ease;transition:opacity .3s ease;will-change:opacity;background:radial-gradient(60% 100% at 50% 100%,rgba(196,212,236,.32),rgba(196,212,236,.14) 36%,rgba(196,212,236,.045) 68%,rgba(196,212,236,0));}}
+    #cs-intro .cs-edge i{{position:absolute;left:0;right:0;bottom:100%;height:170px;opacity:0;-webkit-transition:opacity .3s ease;transition:opacity .3s ease;will-change:opacity;background:radial-gradient(85% 100% at 50% 100%,rgba(196,212,236,.06),rgba(196,212,236,.022) 45%,rgba(196,212,236,0) 80%),linear-gradient(to top,rgba(196,212,236,.08),rgba(196,212,236,.034) 36%,rgba(196,212,236,.01) 68%,rgba(196,212,236,0));}}
     html.mon #cs-intro.cs-go .cs-edge{{-webkit-animation:cs-bg-down 1.6s ease forwards;animation:cs-bg-down 1.6s ease forwards;}}
     #cs-intro.cs-go .cs-edge i{{opacity:1;}}
     #cs-intro .cs-intro-mark{{
