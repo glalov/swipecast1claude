@@ -41,7 +41,12 @@ export const PLACES = ["New York City", "NYC", "Brooklyn", "Queens", "Manhattan"
 // True when the person is in the Los Angeles area and not also in New York (bicoastal NYC actors stay).
 const LA_RE = /\b(los angeles|hollywood|burbank|santa monica|studio city|sherman oaks|culver city|pasadena|long beach|glendale,? ca|san fernando valley|l\.a\.-based|la-based|la based|based in la|based in l\.a)\b/i;
 const NY_RE = /\b(new york|nyc|brooklyn|queens|manhattan|bronx|staten island|long island|new jersey|bicoastal|bi-coastal)\b/i;
-export function laOnly(text) { const t = String(text || ""); return LA_RE.test(t) && !NY_RE.test(t); }
+export function laOnly(text) {
+  const t = String(text || "");
+  // "born and raised in New York" says where they grew up, not where they work now
+  const now = t.replace(/\b(born|raised|grew up|originally)( and raised)?( in| from)? (new york|nyc|brooklyn|queens|manhattan|the bronx|staten island|long island|new jersey)\b/gi, "");
+  return LA_RE.test(t) && !NY_RE.test(now);
+}
 
 // A newspaper/press page about an actor, not the actor's own site (its email is the outlet's).
 const NEWS_LOCAL = /^(news|newstips|tips|editor|editors|editorial|letters|newsroom|press|advertising|ads|sales|subscriptions|circulation)$/i;
