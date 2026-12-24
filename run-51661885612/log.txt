@@ -1,0 +1,16 @@
+webkit   fix    5 Mbit    mount 5188  fall 18368  gone 19898  veil None->None  FIRST SEEN 20079  | banner src 3891 playing 17963 in-place 5188 METRIC 17963  t@seen 12.362195307 +1s 13.266673855  moving when seen
+      files [['/app.js?v=20261224-202557', 910, 180, 3517]]
+      BEACON start 17963 wait 0 first True file moon-film-p4-lite.mp4 vis 20311  -> seen-moving True
+      BEACON start 17963 wait 0 first True file moon-film-p4-lite.mp4 vis 20311  -> seen-moving True
+webkit   fix    5 Mbit    mount 4242  fall 10591  gone 11922  veil None->None  FIRST SEEN 12023  | banner src 4242 playing 5163 in-place 4242 METRIC 5163  t@seen 5.400952535 +1s 6.365459122  moving when seen
+      files [['/app.js?v=20261224-202557', 910, 153, 3391]]
+      BEACON start 5163 wait 0 first True file moon-film-p4-lite.mp4 vis 20405  -> seen-moving True
+      BEACON start 5163 wait 0 first True file moon-film-p4-lite.mp4 vis 20405  -> seen-moving True
+webkit   fix    fast      mount 3100  fall 4503  gone 6007  veil None->None  FIRST SEEN 6014  | banner src 1043 playing 1628 in-place 3100 METRIC 3100  t@seen 1.148500553 +1s 1.194161804  moving when seen
+      files [['/app.js?v=20261224-202557', 910, 64, 845]]
+      BEACON start 3100 wait 0 first True file moon-film-p4.mp4 vis 20355  -> seen-moving True
+      BEACON start 3100 wait 0 first True file moon-film-p4.mp4 vis 20355  -> seen-moving True
+webkit   fix    fast      mount 3139  fall 5727  gone 7307  veil None->None  FIRST SEEN 7408  | banner src 1098 playing 1577 in-place 3139 METRIC 3139  t@seen 0.481077234 +1s 1.487656312  moving when seen
+      files [['/app.js?v=20261224-202557', 910, 77, 854]]
+      BEACON start 3139 wait 0 first True file moon-film-p4.mp4 vis 20112  -> seen-moving True
+      BEACON start 3139 wait 0 first True file moon-film-p4.mp4 vis 20112  -> seen-moving True
