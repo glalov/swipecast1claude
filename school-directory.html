@@ -300,18 +300,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261224-022355" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261224-040727" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261224-022355 -->
-  <meta name="build-version" content="20261224-022355"/>
+  <!-- BUILD: 20261224-040727 -->
+  <meta name="build-version" content="20261224-040727"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261224-022355";
+        var B="20261224-040727";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -985,7 +985,10 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <div id="root"></div>
   <script>/* Winter snow over the homepage film (owner picked version 8 "Calm + close-ups", 2026-12-23). Inlined by build-html.py before mon.js, which starts it.
    Comes on by itself December 1 and is gone after February 28, every year, New York time. Nothing to do each year.
-   To stop it early or skip a year: set ENABLED to false, build, push. /?snow=1 shows it any day, /?snow=0 hides it. */
+   To stop it early or skip a year: set ENABLED to false, build, push. /?snow=1 shows it any day, /?snow=0 hides it.
+   2026-12-23 (owner approved the demo): flakes near the astronaut move with him. astro-d4.json / astro-p4.json hold his outline
+   and how each part of him moves, measured from the computer and phone films at 10 frames a second (fetched only when snow runs).
+   Flakes settle on his helmet and shoulders, slide off curves, and are swept along or thrown off the way he moves. */
 (function(){var ENABLED=true;
 /* m = month 1-12, d = day, both in New York */
 function season(m,d){return m===12||m===1||(m===2&&d<=28)}
@@ -1005,25 +1008,60 @@ m.insertBefore(c,m.querySelector('.tx'));
 function sprite(st){var s=document.createElement('canvas');s.width=s.height=64;var g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);st.forEach(function(p){r.addColorStop(p[0],'rgba(255,255,255,'+p[1]+')')});g.fillStyle=r;g.fillRect(0,0,64,64);return s}
 var dot=sprite([[0,1],[.35,.7],[1,0]]),near=sprite([[0,.95],[.2,.78],[.45,.42],[.7,.14],[.88,.03],[1,0]]);
 var W=0,H=0,P=[],Z=[],last=0,raf=0,seen=false,slow=0;
+/* the astronaut: outline + movement, read from the pre-measured file for the film that is playing */
+var SX='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',GW=64,GH=63,LAND=53,TR=null,trName='',v=null,NB=16,
+top=new Int16Array(GW),FX=new Float32Array(256),FY=new Float32Array(256),RX_=new Float32Array(256),RY_=new Float32Array(256),lastI=-1,bx={x:0,y:0,w:0,h:0},overOn=false;
+function trk(){v=m.querySelector('.film video');if(!v)return;var src=v.currentSrc||v.getAttribute('src')||'';if(!src)return;var n=/-p4[.-]/.test(src)?'p4':'d4';if(n===trName)return;trName=n;TR=null;
+fetch('/assets/mon/astro-'+n+'.json').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.t&&j.f&&trName===n){TR=j;NB=j.nb;lastI=-1;addOver()}}).catch(function(){})}
+function vbox(){var r=v.getBoundingClientRect(),o=m.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh||!r.width)return false;
+var s=Math.max(r.width/vw,r.height/vh),dw=vw*s,dh=vh*s,ox=r.left-o.left+(r.width-dw)/2,oy=r.top-o.top+(r.height-dh)/2;bx={x:ox+TR.rx*dw,y:oy+TR.ry*dh,w:TR.rw*dw,h:TR.rh*dh};return true}
+function analyse(){if(!TR||!v||v.readyState<1)return false;var n=TR.t.length,i=Math.floor(v.currentTime*TR.fps)%n;if(i===lastI)return true;lastI=i;if(!vbox())return false;
+var t=TR.t[i],k,b;for(k=0;k<GW;k++){var y=SX.indexOf(t[k]);top[k]=y>=63?-1:y}
+var f=TR.f[i],u=bx.w/TR.fw*TR.fps,w=bx.h/TR.fh*TR.fps;for(b=0;b<NB*NB;b++){RX_[b]=(SX.indexOf(f[b*2])-TR.sr)*u;RY_[b]=(SX.indexOf(f[b*2+1])-TR.sr)*w}
+/* smoothed: each moving block takes its moving neighbours' average, blended with the last tenth of a second */
+for(var by=0;by<NB;by++)for(var bxx=0;bxx<NB;bxx++){var sx=0,sy=0,c2=0;for(var j=by-1;j<=by+1;j++)for(var i2=bxx-1;i2<=bxx+1;i2++){if(i2<0||j<0||i2>=NB||j>=NB)continue;var q=j*NB+i2;if(RX_[q]||RY_[q]){sx+=RX_[q];sy+=RY_[q];c2++}}
+b=by*NB+bxx;var own=RX_[b]||RY_[b],nx=own&&c2?sx/c2:0,ny=own&&c2?sy/c2:0;FX[b]=FX[b]*.35+nx*.65;FY[b]=FY[b]*.35+ny*.65;if(Math.abs(FX[b])<4&&Math.abs(FY[b])<4)FX[b]=FY[b]=0}return true}
+function colAt(px){var c3=Math.floor((px-bx.x)/bx.w*GW);return c3>=0&&c3<GW?c3:-1}
+function surf(c3){var t=top[c3];return t<0||t>=LAND?null:bx.y+(t/GH)*bx.h}
+var FL={x:0,y:0},ST=window.__csSnowAstro={landed:0,thrown:0};/* counts, for checking it works */
+function flowAt(px,py){FL.x=0;FL.y=0;var gx=(px-bx.x)/bx.w*NB-.5,gy=(py-bx.y)/bx.h*NB-.5;if(gx<-2.5||gy<-2.5||gx>NB+1.5||gy>NB+1.5)return FL;
+var best=0,x0=Math.round(gx),y0=Math.round(gy);for(var j=y0-2;j<=y0+2;j++)for(var i=x0-2;i<=x0+2;i++){if(i<0||j<0||i>=NB||j>=NB)continue;var b=j*NB+i,fx=FX[b],fy=FY[b];if(!fx&&!fy)continue;
+var d=Math.sqrt((i-gx)*(i-gx)+(j-gy)*(j-gy)),g=Math.max(0,1-d/2.2);g=g*g*(3-2*g);var mm=Math.sqrt(fx*fx+fy*fy)*g;if(mm>best){best=mm;FL.x=fx*g;FL.y=fy*g}}return FL}
+function overX(){return bx.w?R(bx.x-bx.w*.45,bx.x+bx.w*1.45):R(0,W)}
+/* a few more flakes drifting down around him, so the reaction can be seen */
+function addOver(){if(overOn||!W||!TR||!v||!vbox())return;overOn=true;for(var i=W<=600?70:120;i>0;i--){var z=Math.random();P.push({i:dot,r:1.8+z*2.2,vx:R(-2,4),vy:16+z*14,a:.55+z*.35,s:R(.26,.6),w:8,land:1,over:1,x:overX(),y:R(0,H),p:R(0,6.3),st:0,al:1,cool:0,ex:0,ey:0})}}
+function respawn(p){p.st=0;p.al=1;p.ex=p.ey=0;p.y=-p.r-8;p.x=p.over?overX():R(0,W)}
 function R(a,b){return a+Math.random()*(b-a)}
 /* how many (one per N px of width), picture, size, sideways, fall speed, strength, sway speed, sway width */
-function fill(){P=[];var k=W<=600?2:1;/* phones: the words leave little room, so twice as many */function add(n,f){for(var i=Math.round(n*k);i>0;i--){var o=f(Math.random());o.x=R(0,W);o.y=R(0,H);o.p=R(0,6.3);P.push(o)}}
-add(W/9,function(z){return{i:dot,r:1+z*1.3,vx:R(-1.5,4.5),vy:10+z*10,a:.3+z*.3,s:R(.26,.6),w:7}});
-add(W/22,function(z){return{i:dot,r:2.3+z*2,vx:R(-2.2,6),vy:22+z*14,a:.55+z*.3,s:R(.26,.68),w:13}});
+function fill(){P=[];var k=W<=600?2:1;/* phones: the words leave little room, so twice as many */function add(n,f){for(var i=Math.round(n*k);i>0;i--){var o=f(Math.random());o.x=R(0,W);o.y=R(0,H);o.p=R(0,6.3);o.st=0;o.al=1;o.cool=0;o.ex=0;o.ey=0;P.push(o)}}
+add(W/9,function(z){return{i:dot,r:1+z*1.3,vx:R(-1.5,4.5),vy:10+z*10,a:.3+z*.3,s:R(.26,.6),w:7,land:1}});
+add(W/22,function(z){return{i:dot,r:2.3+z*2,vx:R(-2.2,6),vy:22+z*14,a:.55+z*.3,s:R(.26,.68),w:13,land:1}});
 add(W/110,function(z){return{i:near,r:7+z*6,vx:R(-3,6.8),vy:32+z*10,a:.42+z*.12,s:R(.17,.43),w:18}});
-add(W/190,function(z){return{i:near,r:15+z*13,vx:R(-2.2,9),vy:40+z*16,a:.38-z*.12,s:R(.17,.34),w:22}})}
+add(W/190,function(z){return{i:near,r:15+z*13,vx:R(-2.2,9),vy:40+z*16,a:.38-z*.12,s:R(.17,.34),w:22}});overOn=false;addOver()}
 /* no flakes over the words or the button */
 function zones(){var o=m.getBoundingClientRect();function box(sel){var b=null;m.querySelectorAll(sel).forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||!r.height)return;r=[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top];b=b?[Math.min(b[0],r[0]),Math.min(b[1],r[1]),Math.max(b[2],r[2]),Math.max(b[3],r[3])]:r});return b}
-var h=box('.tx h2 span'),p=box('.tx p'),g=box('.say,.go');if(h&&p)h[3]=Math.max(h[3],p[3]);Z=[h,g].filter(Boolean)}
+var h=box('.tx h2 span'),p=box('.tx p'),g=box('.say,.go');if(h&&p)h[3]=Math.max(h[3],p[3]);Z=[h,g].filter(Boolean);trk();lastI=-1}
 function clear(px,py){var k=1,soft=W<=600?32:70;for(var i=0;i<Z.length;i++){var z=Z[i],dx=Math.max(z[0]-px,0,px-z[2]),dy=Math.max(z[1]-py,0,py-z[3]),d=Math.min(1,Math.sqrt(dx*dx+dy*dy)/soft);k=Math.min(k,d*d*(3-2*d))}return k}
 function size(){var w=m.clientWidth,h=m.clientHeight;if(!w||!h)return;if(w!==W||h!==H){var d=Math.min(window.devicePixelRatio||1,2),re=w!==W;c.width=Math.round(w*d);c.height=Math.round(h*d);x.setTransform(d,0,0,d,0,0);W=w;H=h;if(re||!P.length)fill()}zones()}
 function tick(t){raf=0;if(!seen)return;raf=requestAnimationFrame(tick);var gap=t-last;last=t;if(gap>1000)return;
 /* a device that can't keep up loses the snow, not its smoothness */
 slow=Math.max(0,slow+(gap>50?1:-.25));if(slow>45){stop();return}
-var dt=Math.min(gap/1000,.05);x.clearRect(0,0,W,H);
-for(var i=0;i<P.length;i++){var p=P[i],e=p.r+8;p.p+=dt*p.s;p.x+=(p.vx+Math.sin(p.p)*p.w)*dt;p.y+=p.vy*dt;
-if(p.x>W+e)p.x=-e;else if(p.x<-e)p.x=W+e;if(p.y>H+e){p.y=-e;p.x=R(0,W)}
-var a=p.a*clear(p.x,p.y);if(a<.01)continue;x.globalAlpha=a;x.drawImage(p.i,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}}
+var dt=Math.min(gap/1000,.05);x.clearRect(0,0,W,H);if(!TR&&(t|0)%1000<20)trk();var A=analyse();
+for(var i=0;i<P.length;i++){var p=P[i],e=p.r+8,py0=p.y,fl,mm;
+if(p.st===0){
+if(A&&p.land){fl=flowAt(p.x,p.y);mm=Math.sqrt(fl.x*fl.x+fl.y*fl.y);
+/* the air his body pushes: carried the way that part of him moves, then eases back to falling */
+if(mm>12){var k=Math.min(1,7*dt);p.ex+=(fl.x*1.15-p.ex)*k;p.ey+=(fl.y*1.15-p.ey)*k}else if(p.ex||p.ey){var dm=Math.pow(.2,dt);p.ex*=dm;p.ey*=dm;if(Math.abs(p.ex)+Math.abs(p.ey)<.5)p.ex=p.ey=0}}
+if(p.cool>0)p.cool-=dt;p.p+=dt*p.s;p.x+=(p.vx+Math.sin(p.p)*p.w+p.ex)*dt;p.y+=(p.vy+p.ey)*dt;
+if(A&&p.land&&p.cool<=0&&Math.abs(p.ex)+Math.abs(p.ey)<25){var cl=colAt(p.x);if(cl>=0){var s=surf(cl);if(s!==null&&py0<=s+1&&p.y>=s){p.st=1;p.y=s-p.r*.4;p.life=R(2.5,6);ST.landed++}}}
+if(p.x>W+e)p.x=-e;else if(p.x<-e)p.x=W+e;if(p.y>H+e||p.y<-60)respawn(p)}
+else{/* resting on him: rides his outline, slides off curves, thrown off the way he moves */
+if(!A){p.st=0;p.cool=.4}else{var cl2=colAt(p.x),s2=cl2>=0?surf(cl2):null;fl=flowAt(p.x,p.y);mm=Math.sqrt(fl.x*fl.x+fl.y*fl.y);
+if(mm>30){p.st=0;p.ex=fl.x*1.3+R(-15,15);p.ey=fl.y*1.3-R(15,45);p.cool=.6;ST.thrown++}
+else if(s2===null||Math.abs(s2-p.y)>bx.h*.06){p.st=0;p.cool=.4}
+else{var l=cl2>0?surf(cl2-1):null,rr=cl2<GW-1?surf(cl2+1):null,dw=bx.h/GH*1.6;if(l!==null&&l-s2>dw)p.x-=14*dt;else if(rr!==null&&rr-s2>dw)p.x+=14*dt;
+p.y+=(s2-p.r*.4-p.y)*Math.min(1,12*dt);p.life-=dt;if(p.life<0){p.al-=dt*1.2;if(p.al<=0)respawn(p)}}}}
+var a=p.a*p.al*clear(p.x,p.y);if(p.st===1)a=Math.min(1,a*1.4);if(a<.01)continue;x.globalAlpha=a;x.drawImage(p.i,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}}
 var io=null,ro=null;function stop(){seen=false;if(io)io.disconnect();if(ro)ro.disconnect();if(raf)cancelAnimationFrame(raf);raf=0;c.style.opacity=0;setTimeout(function(){c.remove()},1700)}
 size();if(window.ResizeObserver){ro=new ResizeObserver(size);[m,m.querySelector('.tx h2'),m.querySelector('.say')].forEach(function(e){ro.observe(e)})}else addEventListener('resize',size);
 /* rests while the film is off screen */
@@ -1235,7 +1273,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261224-022355"
+        "/app.js?v=20261224-040727"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1300,7 +1338,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261224-022355';
+      s.src='/castoria.js?v=20261224-040727';
       s.async=true;
       document.body.appendChild(s);
     }
