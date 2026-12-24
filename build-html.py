@@ -243,7 +243,7 @@ if not USE_BABEL_RUNTIME:
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
       function boot(){
-        var hold=(window.__csV2&&window.__csPenOn)?1850:900;
+        var hold=(window.__csV2&&window.__csPenOn)?1550:900;
         requestAnimationFrame(function(){setTimeout(once,hold);});
         setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
       }
@@ -670,17 +670,17 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     #cs-intro.cs-pen .cs-intro-mark{{position:relative;}}
     #cs-intro.cs-pen .cs-de,#cs-intro.cs-pen .cs-dh,#cs-intro.cs-pen .cs-draw-rect,#cs-intro.cs-pen .cs-draw-ol,#cs-intro.cs-pen .cs-draw-nc{{display:none;}}
     #cs-intro.cs-pen .cs-intro-name>svg{{opacity:0;will-change:opacity;}}
-    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{{-webkit-animation:csd-in .18s ease 1.72s forwards;animation:csd-in .18s ease 1.72s forwards;}}
-    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{{-webkit-animation:csd-in .18s ease 1.70s forwards;animation:csd-in .18s ease 1.70s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{{-webkit-animation:csd-in .24s ease 1.40s forwards;animation:csd-in .24s ease 1.40s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{{-webkit-animation:csd-in .24s ease 1.40s forwards;animation:csd-in .24s ease 1.40s forwards;}}
     #cs-intro .cs-pen-cv{{will-change:opacity;}}
     /* identical to demo B2: the logo appears in place (no rise, no breathing), lifts once when it ignites, and the turn
        has only the rake on the box (no hairline through the name) */
     #cs-intro.cs-pen .cs-intro-mark{{-webkit-transform:none;transform:none;}}
-    #cs-intro.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;}}
+    #cs-intro.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.38s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.38s;}}
     #cs-intro.cs-pen .cs-intro-glow{{display:none;}}
     @-webkit-keyframes csd-lift{{0%{{-webkit-transform:scale(1);transform:scale(1);}}40%{{-webkit-transform:scale(1.025);transform:scale(1.025);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
     @keyframes csd-lift{{0%{{-webkit-transform:scale(1);transform:scale(1);}}40%{{-webkit-transform:scale(1.025);transform:scale(1.025);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
-    #cs-intro.cs-pen.cs-ready .cs-pen-cv{{-webkit-animation:csd-out .42s ease 1.82s forwards;animation:csd-out .42s ease 1.82s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-pen-cv{{-webkit-animation:csd-out .42s ease 1.52s forwards;animation:csd-out .42s ease 1.52s forwards;}}
     /* 2026-12-02 glow that stays (owner, demo glow-stays.html v2): after the flash the pen glow hands over to a
        soft static halo (letters .4, card .2 so the white block doesn't bloom). The card halo turns with the card;
        both go out as the curtain falls. Static box-shadow/filter, only opacity + transform animate. Pen mode only. */
@@ -691,9 +691,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       box-shadow:0 0 11px rgba(255,255,255,.95),0 0 28px rgba(200,230,255,.75);}}
     #cs-intro.cs-pen .cs-name-halo{{display:block;position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;will-change:opacity;}}
     #cs-intro .cs-name-halo svg{{fill:#fff;-webkit-filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(200,230,255,.8));filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(200,230,255,.8));}}
-    #cs-intro.cs-pen.cs-ready .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease 1.74s forwards;animation:cs-halo-in .5s ease 1.74s forwards;}}
-    #cs-intro.cs-pen.cs-ready .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards;animation:cs-bhalo-in .5s ease 1.74s forwards;}}
-    #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease 1.44s forwards;animation:cs-halo-in .5s ease 1.44s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.44s forwards;animation:cs-bhalo-in .5s ease 1.44s forwards;}}
+    #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.44s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.44s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}}
     @-webkit-keyframes cs-halo-in{{from{{opacity:0;}}to{{opacity:.4;}}}}@keyframes cs-halo-in{{from{{opacity:0;}}to{{opacity:.4;}}}}
@@ -784,8 +784,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        below 1, which read as the letters moving backwards. Now a 1.8% swell that settles slowly and evenly, no spring. */
     @-webkit-keyframes csd-lift2{{0%{{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}}30%{{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
     @keyframes csd-lift2{{0%{{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}}30%{{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
-    #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.68s;}}
-    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
+    #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.38s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.38s;}}
+    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.44s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.44s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease var(--th) forwards;animation:cs-halo-in .5s ease var(--th) forwards;}}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
     @media (max-width:1023px){{
@@ -977,6 +977,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       if(csFirst)el.classList.add('cs-draw');
       /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
          false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
+      /* ECLIPSE (owner 2026-12-24, from _name-shine-demo): the pen draws only the box and arrow (done at 1.0s). HZ = light around
+         dark letters, painted once, comes up 1.0-1.34s; then box and name turn white together (csd-in .24s at 1.40s). */
       function csPenSetup(){{
         try{{
           if(!(window.Worker&&window.OffscreenCanvas&&window.Path2D&&HTMLCanvasElement.prototype.transferControlToOffscreen))return false;
@@ -993,24 +995,22 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
           var R='M7,0.35 H25 Q31.65,0.35 31.65,7 V25 Q31.65,31.65 25,31.65 H7 Q0.35,31.65 0.35,25 V7 Q0.35,0.35 7,0.35 Z';
           var A1='M16,12 L12,12 L12,9 L4,16 L12,23 L12,20 L16,20',A2='M16,12 L20,12 L20,9 L28,16 L20,23 L20,20 L16,20';
           var B=function(d){{return {{d:d,len:len(d),x:bx,y:by,s:bs,lw:.75,hw:1.9,hl:5.4}};}};
-          var hlN=5.4*bs/ns,items=wm.getAttribute('d').split(/(?=M)/).filter(function(x){{return x.replace(/\s/g,'');}}).map(function(d){{return {{d:d,len:len(d),x:nx,y:ny-(-992*ns)*0,s:ns,lw:33,hw:84,hl:hlN}};}});
-          items.forEach(function(it){{it.y=ny+992*ns;}});
           tmp.parentNode.removeChild(tmp);
-          var groups=[{{t0:.15,t1:.65,items:[B(R)]}},{{t0:.56,t1:.82,items:[B(A1)]}},{{t0:.74,t1:1.0,items:[B(A2)]}},{{t0:.86,t1:1.48,items:items}}];
+          var groups=[{{t0:.15,t1:.65,items:[B(R)]}},{{t0:.56,t1:.82,items:[B(A1)]}},{{t0:.74,t1:1.0,items:[B(A2)]}}];
           var cv=document.createElement('canvas');cv.className='cs-pen-cv';cv.setAttribute('aria-hidden','true');
           cv.width=Math.round((mw+pad*2)*dpr);cv.height=Math.round((mh+pad*2)*dpr);
           cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
           mark.appendChild(cv);
           var off=cv.transferControlToOffscreen();
-          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,U,G,F,GL,t0=0,on=false;function flat(d){{var t=d.match(/[MLHVQZ]|-?[0-9.]+/g),i=0,c='',x=0,y=0,sx=0,sy=0,P=[],n=function(){{return +t[i++];}},add=function(a,b){{x=a;y=b;P.push([a,b]);}};while(i<t.length){{if(/[A-Z]/.test(t[i]))c=t[i++];if(c=='M'){{sx=n();sy=n();add(sx,sy);c='L';}}else if(c=='L'){{var a=n(),b=n();add(a,b);}}else if(c=='H')add(n(),y);else if(c=='V')add(x,n());else if(c=='Q'){{var x0=x,y0=y,x1=n(),y1=n(),x2=n(),y2=n();for(var k=1;k<=12;k++){{var u=k/12,v=1-u;add(v*v*x0+2*v*u*x1+u*u*x2,v*v*y0+2*v*u*y1+u*u*y2);}}}}else if(c=='Z'){{if(x!=sx||y!=sy)add(sx,sy);c='';}}else i++;}}var L=[0];for(i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return {{P:P,L:L}};}}function part(it,a,b){{var P=it.f.P,L=it.f.L,m=L[L.length-1]/it.len,o=new Path2D(),st=false;a*=m;b*=m;var at=function(i,v){{var k=(v-L[i-1])/((L[i]-L[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];}};for(var i=1;i<P.length;i++){{if(L[i]<=a)continue;var q;if(!st){{q=at(i,a);o.moveTo(q[0],q[1]);st=true;}}if(L[i]>=b){{q=at(i,b);o.lineTo(q[0],q[1]);break;}}o.lineTo(P[i][0],P[i][1]);}}return o;}}function ease(p){{return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}}function line(ctx,it,pt,lw,blur,sc){{ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D*U;ctx.stroke(pt);}}function frame(now){{var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){{var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){{var it=gr.items[i];   if(it.cached){{acc+=it.len;continue;}}   if(done>=acc+it.len-0.0001){{line(KX,it,it.p,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}}   var q=done-acc;if(q>0){{line(X,it,part(it,0,q),it.lw,3,'rgba(255,255,255,.55)');head={{it:it,q:q}};}}   break;}}}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){{var it=head.it,h=Math.min(it.hl,head.q);line(X,it,part(it,head.q-h,head.q),it.hw,9,'rgba(190,225,255,.95)');}} if(T>=F){{var k=Math.min(1,(T-F)/.25);if(!GL){{GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D*U;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D*U;g.drawImage(K,0,0);}}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;}} if(T<2.3)requestAnimationFrame(frame);}}onmessage=function(e){{var m=e.data; if(m.c){{C=m.c;X=C.getContext('2d');D=m.dpr;U=m.glow;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){{gr.total=0;gr.items.forEach(function(it){{it.p=new Path2D(it.d);it.f=flat(it.d);gr.total+=it.len;}});}});return;}} if(m.go&&!on&&X){{on=true;t0=performance.now();requestAnimationFrame(frame);}}}};"],{{type:'text/javascript'}})));
-          w.postMessage({{c:off,dpr:dpr,glow:small?Math.min(1,box.offsetWidth/97):1,flare:1.52,groups:groups}},[off]);
+          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,U,G,F,GL,HZ,t0=0,on=false;function flat(d){{var t=d.match(/[MLHVQZ]|-?[0-9.]+/g),i=0,c='',x=0,y=0,sx=0,sy=0,P=[],n=function(){{return +t[i++];}},add=function(a,b){{x=a;y=b;P.push([a,b]);}};while(i<t.length){{if(/[A-Z]/.test(t[i]))c=t[i++];if(c=='M'){{sx=n();sy=n();add(sx,sy);c='L';}}else if(c=='L'){{var a=n(),b=n();add(a,b);}}else if(c=='H')add(n(),y);else if(c=='V')add(x,n());else if(c=='Q'){{var x0=x,y0=y,x1=n(),y1=n(),x2=n(),y2=n();for(var k=1;k<=12;k++){{var u=k/12,v=1-u;add(v*v*x0+2*v*u*x1+u*u*x2,v*v*y0+2*v*u*y1+u*u*y2);}}}}else if(c=='Z'){{if(x!=sx||y!=sy)add(sx,sy);c='';}}else i++;}}var L=[0];for(i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return {{P:P,L:L}};}}function part(it,a,b){{var P=it.f.P,L=it.f.L,m=L[L.length-1]/it.len,o=new Path2D(),st=false;a*=m;b*=m;var at=function(i,v){{var k=(v-L[i-1])/((L[i]-L[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];}};for(var i=1;i<P.length;i++){{if(L[i]<=a)continue;var q;if(!st){{q=at(i,a);o.moveTo(q[0],q[1]);st=true;}}if(L[i]>=b){{q=at(i,b);o.lineTo(q[0],q[1]);break;}}o.lineTo(P[i][0],P[i][1]);}}return o;}}function ease(p){{return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}}function line(ctx,it,pt,lw,blur,sc){{ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D*U;ctx.stroke(pt);}}function frame(now){{var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){{var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){{var it=gr.items[i];   if(it.cached){{acc+=it.len;continue;}}   if(done>=acc+it.len-0.0001){{line(KX,it,it.p,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}}   var q=done-acc;if(q>0){{line(X,it,part(it,0,q),it.lw,3,'rgba(255,255,255,.55)');head={{it:it,q:q}};}}   break;}}}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){{var it=head.it,h=Math.min(it.hl,head.q);line(X,it,part(it,head.q-h,head.q),it.hw,9,'rgba(190,225,255,.95)');}} if(T>1){{var e=Math.min(1,(T-1)/.34);X.globalAlpha=e*e*(3-2*e);X.drawImage(HZ,0,0);X.globalAlpha=1;}}if(T>=F){{var k=Math.min(1,(T-F)/.25);if(!GL){{GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D*U;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D*U;g.drawImage(K,0,0);}}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;}} if(T<2)requestAnimationFrame(frame);}}onmessage=function(e){{var m=e.data; if(m.c){{C=m.c;X=C.getContext('2d');D=m.dpr;U=m.glow;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){{gr.total=0;gr.items.forEach(function(it){{it.p=new Path2D(it.d);it.f=flat(it.d);gr.total+=it.len;}});}});var N=m.name,P=new Path2D(N.d),W=C.width,A=new OffscreenCanvas(W,C.height),a=A.getContext('2d');a.setTransform(D*N.s,0,0,D*N.s,D*N.x,D*N.y);a.fillStyle='#fff';a.fill(P);HZ=new OffscreenCanvas(W,C.height);var y=HZ.getContext('2d'),glow=function(c,b){{y.shadowColor=c;y.shadowBlur=b*D*U;y.drawImage(A,-2*W,0);}};y.shadowOffsetX=2*W;glow('rgba(255,255,255,.95)',11);glow('rgba(200,230,255,.8)',28);glow('#fff',3.5);y.shadowColor='transparent';y.globalCompositeOperation='destination-out';y.drawImage(A,0,0);return;}} if(m.go&&!on&&X){{on=true;t0=performance.now();requestAnimationFrame(frame);}}}};"],{{type:'text/javascript'}})));
+          w.postMessage({{c:off,dpr:dpr,glow:small?Math.min(1,box.offsetWidth/97):1,flare:1.02,groups:groups,name:{{d:wm.getAttribute('d'),x:nx,y:ny+992*ns,s:ns}}}},[off]);
           return w;
         }}catch(e){{try{{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}}catch(_){{}} return false;}}
       }}
       try{{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){{hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}}}catch(e){{}}
       var csPenW=csFirst?csPenSetup():false;
       window.__csPenOn=!!csPenW;
-      var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
+      var EXTRA=csFirst?(csPenW?950:1130):0; /* Eclipse: fill at 1.40, spin at ready+820+EXTRA (~1.77s); curtain check starts during the spin so the beat after it is steady */
       var flashed=false,flashedAt=0;
       function csFlash(){{ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash'); window.__csTurned=true; try{{window.dispatchEvent(new Event('cs:turn'));}}catch(e){{}}
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
@@ -1029,7 +1029,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
           if(!document.documentElement.classList.contains('mon')||!el.animate)return;
           var m=el.querySelector('.cs-intro-mark').getBoundingClientRect(),c=document.createElement('div');
           c.className='cs-carry';c.setAttribute('aria-hidden','true');carryY=m.top+m.height/2;c.style.top=carryY+'px';el.appendChild(c);carry=c;
-          c.animate([{{opacity:0}},{{opacity:.6}}],{{duration:900,delay:1450,easing:'ease',fill:'both'}});
+          c.animate([{{opacity:0}},{{opacity:.6}}],{{duration:900,delay:1150,easing:'ease',fill:'both'}});
         }}catch(e){{}}
       }}
       function csCarryFall(){{ /* the curtain's own curve (ease, 1.6s): still until the edge reaches it, then down with the edge */
