@@ -71,13 +71,15 @@ async def run(p, engine, label, base, prof):
             await route.fulfill(status=200, body="ok")
         await ctx.route("**/functions/v1/media-health*", mh)
         await ctx.add_init_script(INIT)
+        if os.environ.get("BEACON") == "1":
+            await ctx.add_init_script("try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});}catch(e){}")
         page = await ctx.new_page()
         if engine != "webkit" and cpu > 1:
             cdp = await ctx.new_cdp_session(page)
             await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu})
         t0 = time.time(); o = None
         await page.goto(base + "/", wait_until="commit", timeout=120000)
-        while time.time() - t0 < 150:
+        while time.time() - t0 < 90:
             await page.wait_for_timeout(1000)
             o = await page.evaluate("() => window.__tmOut()")
             if o["ctAfter"] is not None and (os.environ.get("BEACON") != "1" or beacons): break
