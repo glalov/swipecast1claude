@@ -6373,8 +6373,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 /* Owner 2026-12-24 picked "B+" from pyramid-demo: a SOLID three-sided pyramid (was two flat triangles that thinned
    to a sliver mid-turn), tilted 14deg toward the viewer, each side its own navy shade, a thin light line on every
    edge (lighter face behind an inset darker one), and a slower soft-landing turn (1.4s every 10s). */
-.b2t-cube .pyramid{width:24px;height:20px;position:relative;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(-14deg);transition:translate .25s cubic-bezier(.2,.7,.2,1);}
-.b2t-cube:hover .pyramid{translate:0 -2px;}
+.b2t-cube .pyramid{width:24px;height:20px;position:relative;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(-14deg);}
 .b2t-cube .pyramid .pf{position:absolute;left:-.5px;bottom:0;width:25px;height:21.17px;clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;backface-visibility:hidden;background:linear-gradient(#8E8EB4,#5A5A80);}
 .b2t-cube .pyramid .pf::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 6.5%,95.2% 97.6%,4.8% 97.6%);}
 .b2t-cube .pyramid .pf:nth-child(1){transform:rotateY(0deg) translateZ(6.93px) rotateX(19.1deg);}
@@ -6384,7 +6383,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube .pyramid .pf:nth-child(2)::after{background:linear-gradient(#1E1E34,#121222);}
 .b2t-cube .pyramid .pf:nth-child(3)::after{background:linear-gradient(#4A4A6E,#2E2E4A);}
 /* owner 2026-12-01: the black pyramid makes one smooth 3D turn every 10s while the card rests (was still since 11-17) */
-.b2t-cube.show .pyramid{animation:b2tPyramidEvery10 10s cubic-bezier(.42,0,.08,1) 1.5s infinite;}
+/* Owner 2026-12-24: on computers it turns once when the mouse comes onto the card (b2tHoverSpin in Footer, finishes the
+   turn it started); the timed turn every 10s is kept only where there is no hover (phones, tablets). */
+@media (hover:none),(pointer:coarse){.b2t-cube.show .pyramid{animation:b2tPyramidEvery10 10s cubic-bezier(.42,0,.08,1) 1.5s infinite;}}
 @keyframes b2tPyramidEvery10{0%,86%{transform:rotateX(-14deg) rotateY(0deg);}100%{transform:rotateX(-14deg) rotateY(-360deg);}}
 .b2t-cube.dropping .pyramid,.b2t-cube.leaving .pyramid{animation-play-state:paused;}
 .b2t-cube span{line-height:1.1;}
@@ -12716,6 +12717,12 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   // starves while the page scrolls. Same keyframes, easing and timing, played as a Web Animation with
   // literal px so the compositor runs it. A direction flip mid-way starts from the current pose (no snap).
   const b2tBtn=React.useRef(null), b2tWa=React.useRef(null);
+  // Owner 2026-12-24: pyramid turns once on hover (computers only); a turn in progress always finishes.
+  const b2tPyr=React.useRef(null);
+  const b2tHoverSpin=React.useCallback(()=>{const el=b2tPyr.current;if(!el||!el.animate)return;
+    try{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(_){return;}
+    if(el.__spin&&el.__spin.playState==='running')return;
+    el.__spin=el.animate([{transform:'rotateX(-14deg) rotateY(0deg)'},{transform:'rotateX(-14deg) rotateY(-360deg)'}],{duration:1400,easing:'cubic-bezier(.42,0,.08,1)'});},[]);
   const B2T_WA=typeof Element!=="undefined"&&typeof Element.prototype.animate==="function";
   React.useLayoutEffect(()=>{ // layout effect: the animation starts in the same frame the class changes (no 1-frame jump)
     const el=b2tBtn.current;
@@ -12896,8 +12903,8 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     {/* Floating back-to-top cube — only on long pages (home, browse castings,
         tapelink, manager mode). Short pages scroll up in one flick, so the
         drop-down button is just noise there. */}
-    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
-      <span className="mark"><span className="pyramid" aria-hidden="true"><i className="pf"></i><i className="pf"></i><i className="pf"></i></span></span>
+    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onMouseEnter={b2tHoverSpin} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
+      <span className="mark"><span ref={b2tPyr} className="pyramid" aria-hidden="true"><i className="pf"></i><i className="pf"></i><i className="pf"></i></span></span>
       <span>{t('footer.backToTop')}</span>
     </button>}
     <footer ref={footRef} className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
