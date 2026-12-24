@@ -64077,7 +64077,7 @@ function AdminGrowthAgent(){
         </select>
         {!run&&<button className="btn-p" disabled={!S.has_tavily} onClick={find}>Find actors</button>}
         {run&&!run.sending&&<button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button>}
-        <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. {place} in a search is filled in with a city, New York area first; Los Angeles is skipped. Changed searches are saved with Save settings.</span>
+        <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. {"{place}"} in a search is filled in with a city, New York area first; Los Angeles is skipped. Changed searches are saved with Save settings.</span>
       </div>
       {run&&!run.sending&&<p style={{margin:"12px 0 0",fontSize:13,color:"var(--t2)"}}>{run.phase} · search {run.searches||1} · {run.checked}/{run.total||"?"} checked · <b>{run.added} found</b>{nQ===0?" of 150 — keep this tab open (it can sit in the background); Stop any time":""}</p>}
     </div>
