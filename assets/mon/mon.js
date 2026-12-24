@@ -9,17 +9,24 @@ m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
-window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';m.classList.toggle('num',ok)};
+window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';if(ok&&t0)m.querySelector('.say').style.animationDelay=Math.max(0,2750-(Date.now()-t0))+'ms';m.classList.toggle('num',ok)};
 /* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
 var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
 function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
-function go(){if(on||!home)return;on=true;m.classList.add('on');if(window.__csSnow)window.__csSnow(m);setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+/* "Be Inspired. Be Inspiring." (owner 2026-12-24): visitors who are not signed in, once per browser session. Taken away by the clock,
+   not by the animation, so the black can never stay. */
+var t0=0;function inspire(){if(again)return;try{if(sessionStorage.getItem('cs_inspire_seen'))return;
+for(var k=0;k<localStorage.length;k++){var n=localStorage.key(k);if(/^sb-.*-auth-token$/.test(n)&&(localStorage.getItem(n)||'').indexOf('access_token')>-1)return}
+sessionStorage.setItem('cs_inspire_seen','1')}catch(_){return}
+var d=document.createElement('div');d.className='bi';d.setAttribute('aria-hidden','true');d.innerHTML='<i class="h l"></i><i class="h r"></i><div class="w"><b>Be Inspired.</b><b>Be Inspiring.</b></div>';
+m.appendChild(d);m.classList.add('insp');t0=Date.now();setTimeout(function(){d.remove()},2600)}
+function go(){if(on||!home)return;on=true;inspire();m.classList.add('on');if(window.__csSnow)window.__csSnow(m);setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
 window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on)m.classList.add('again');home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
 /* A refresh puts the browser back where it was. A few pixels down shows a cream stripe under the film, so as the
    curtain starts to fall (the bottom is still covered) a small offset goes back to the top. Not earlier: that cancels
    the browser's own restore. Further down the page is left alone. */
 function snap(){if(home&&scrollY>0&&scrollY<160)scrollTo({top:0,behavior:'instant'})}
-var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
+var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){/* have the big letters ready before the words show */if(!again&&n%5===0)try{document.fonts.load('400 1em Anton')}catch(_){}var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
 addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
 window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
