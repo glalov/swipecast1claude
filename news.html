@@ -315,18 +315,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261224-231458" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261224-232135" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261224-231458 -->
-  <meta name="build-version" content="20261224-231458"/>
+  <!-- BUILD: 20261224-232135 -->
+  <meta name="build-version" content="20261224-232135"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261224-231458";
+        var B="20261224-232135";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1130,7 +1130,7 @@ requestAnimationFrame(function(){c.style.opacity=1})}
 var again=false,home=null,on=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
 try{again=again||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
 var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
-m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><div class="tc">For new and working talent</div><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a><div class="mq"></div>';
+m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><div class="tc">For new and working actors</div><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a><div class="mq"></div>';
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
@@ -1333,7 +1333,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261224-231458"
+        "/app.js?v=20261224-232135"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1402,7 +1402,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261224-231458';
+      s.src='/castoria.js?v=20261224-232135';
       s.async=true;
       document.body.appendChild(s);
     }
