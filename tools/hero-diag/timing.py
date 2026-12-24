@@ -72,7 +72,7 @@ async def run(p, engine, label, base, prof):
         await ctx.route("**/functions/v1/media-health*", mh)
         await ctx.add_init_script(INIT)
         if os.environ.get("BEACON") == "1":
-            await ctx.add_init_script("try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});}catch(e){}")
+            await ctx.add_init_script("try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});}catch(e){}try{Navigator.prototype.sendBeacon=undefined;delete Navigator.prototype.sendBeacon;}catch(e){}")
         page = await ctx.new_page()
         if engine != "webkit" and cpu > 1:
             cdp = await ctx.new_cdp_session(page)
