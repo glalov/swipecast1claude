@@ -14174,7 +14174,7 @@ function AboutPage({onNavigate}){
         </div>
       </section>
     </div>
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div></>);
 }
 
@@ -14320,7 +14320,7 @@ function BlogPage({onNavigate}){
       <div className="bjx-sig"><div className="bjx-sig-n">— The Reader</div><div>Have a question for a future column? Write to <a href="mailto:team@castslate.com">team@castslate.com</a></div></div>
     </article>
     <div className="page-foot-gap" aria-hidden="true"/>
-    <Footer onNavigate={onNavigate}/></div>);
+    <Footer onNavigate={onNavigate} backToTop/></div>);
   }
   const feat=posts.find(p=>p.id===1)||posts[0];
   const items=posts.filter(p=>p.id!==(feat&&feat.id)&&TABS[tab](p));
@@ -14339,7 +14339,7 @@ function BlogPage({onNavigate}){
       <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p>{dateOf(p)&&<div className="bjx-date">{dateOf(p)}</div>}</div></article>)}</div>
     {items.length>shown&&<button className="bjx-more" onClick={()=>setShown(n=>n+9)}>Show more stories</button>}
     <div className="page-foot-gap" aria-hidden="true"/>
-    <Footer onNavigate={onNavigate}/></div></>);
+    <Footer onNavigate={onNavigate} backToTop/></div></>);
 }
 
 // ═══════════════════════════════════════════
@@ -14495,7 +14495,7 @@ function FaqPage({onNavigate}){
           <span className="l">Email the team</span><span className="t">team@castslate.com. We reply within 24 hours, including weekends.</span><span className="a">Contact us <Tri/></span></button>
       </div>
     </div>
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
 
@@ -15288,7 +15288,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
 
       {bookingTarget&&<BookingRequestModal target={bookingTarget} myProfile={myProfile} session={session} onClose={()=>setBookingTarget(null)} onSubmitted={()=>setBookingTarget(null)}/>}
       <div className="page-foot-gap" aria-hidden="true"/>
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div>);
   }
 
@@ -16030,7 +16030,7 @@ function ResourcesPage({onNavigate}){
         </div>
       </section>
       <div style={{height:"clamp(72px,9vw,104px)"}}/>
-      <Footer onNavigate={onNavigate}/></div>);
+      <Footer onNavigate={onNavigate} backToTop/></div>);
   }
 
   const shown=chap==="all"?R.map((r,i)=>[r,i]):[[R[chap],chap]];
@@ -16089,7 +16089,7 @@ function ResourcesPage({onNavigate}){
       <button className="btn-teal b" onClick={()=>onNavigate("search")}>Browse casting calls <Tri/></button>
     </section>
 
-    <Footer onNavigate={onNavigate}/></div>);
+    <Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
 // ═══════════════════════════════════════════
@@ -16227,7 +16227,7 @@ function TrustSafetyPage({onNavigate}){
       </div>
     </section>
 
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div></>);
 }
 
@@ -18119,7 +18119,7 @@ function PayTalentPage({onNavigate}){
         </div>
       </section>
 
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div>
   );
 }
@@ -18377,7 +18377,7 @@ function TermsPage({onNavigate}){
   if(dbPage){
     return(<><LegalHero kind="terms"/><div className="page lgl-page lgx">
       <LegalAccordion html={dbPage.content} active="terms" date={fmtDate(dbPage.updated_at)} onNavigate={onNavigate}/>
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div></>);
   }
   return(<><LegalHero kind="terms"/><div className="page lgl-page">
@@ -18453,7 +18453,7 @@ function TermsPage({onNavigate}){
       <button className="btn-s" onClick={()=>onNavigate("privacy")}>Privacy Policy</button>
       <button className="btn-s" onClick={()=>onNavigate("contact")}>Contact Legal</button>
     </div>
-    <Footer onNavigate={onNavigate}/></div></>);
+    <Footer onNavigate={onNavigate} backToTop/></div></>);
 }
 
 // ═══════════════════════════════════════════
@@ -18475,7 +18475,7 @@ function PrivacyPage({onNavigate}){
   if(dbPage){
     return(<><LegalHero kind="privacy"/><div className="page lgl-page lgx">
       <LegalAccordion html={dbPage.content} active="privacy" date={fmtDate(dbPage.updated_at)} intro={LEGAL_HEROES.privacy.intro} onNavigate={onNavigate}/>
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div></>);
   }
   return(<><LegalHero kind="privacy"/><div className="page lgl-page">
@@ -18578,7 +18578,7 @@ function PrivacyPage({onNavigate}){
       <button className="btn-s" onClick={()=>onNavigate("terms")}>Terms of Service</button>
       <button className="btn-s" onClick={()=>onNavigate("contact")}>Contact Privacy Team</button>
     </div>
-    <Footer onNavigate={onNavigate}/></div></>);
+    <Footer onNavigate={onNavigate} backToTop/></div></>);
 }
 
 // ═══════════════════════════════════════════
@@ -18734,7 +18734,7 @@ function FairCastingPage({onNavigate}){
       </div>
     </section>
 
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div></>);
 }
 
@@ -21431,7 +21431,7 @@ function CareersPage({onNavigate}){
       <p>CastSlate is an equal opportunity employer. We celebrate the diversity of voices, backgrounds, and experiences that make creative work great, and we prohibit discrimination or harassment on the basis of race, color, religion, sex, gender identity, sexual orientation, national origin, age, disability, veteran status, or any other legally protected characteristic. We encourage applications from candidates of all backgrounds.</p>
     </section>
 
-    <Footer onNavigate={onNavigate}/></div>);
+    <Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
 // ─────────────────────────────────────────
@@ -28471,7 +28471,7 @@ function FirstFramePage({onNavigate}){
   return(<>
     <style>{FF_CSS}</style>
     <div className="ffp" ref={rootRef} dangerouslySetInnerHTML={{__html:FF_HTML}}/>
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </>);
 }
 
@@ -28502,7 +28502,7 @@ function SchoolDirectoryPage({onNavigate,session}){
     <div ref={rootRef} dangerouslySetInnerHTML={{__html:SCHOOL_DIR_HTML}}/>
     {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
     {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
 
@@ -35789,7 +35789,7 @@ function NewsArchivePage({onNavigate}){
       {!done&&<div className="nar-more"><button type="button" className="btn-s" onClick={()=>setShown(s=>s+NAR_PAGE)}>Show older news</button></div>}
       {done&&list.length>0&&<p className="nar-end">You've reached the start of CastSlate News ({first}).</p>}
     </>}
-  </div><Footer onNavigate={onNavigate}/></div>);
+  </div><Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
 // Full article page (/news/<slug>). Fetches by slug so it survives a refresh.
