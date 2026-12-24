@@ -56942,22 +56942,22 @@ const ACG = (()=>{
       ?`${pick(["Fully clothed","Everything is fully clothed","All looks are fully clothed","Clothed looks only"])}${pick([", no swimwear."," and no lingerie.",", with hair and makeup on set.",", and we'll send the mood board ahead.","; please arrive camera-ready."])}`
       :host?`${pick(["Dress is","The dress code is","Please plan on"])} ${pick(["business casual","smart casual","a dark suit or dress","whatever you'd wear to a gallery opening"])}${pick([", no visible logos.","; a run of show comes the day before.",", and there's a teleprompter for the scripted bits.","."])}`
       :`${pick(["No experience needed","Experience is a plus, not a must","Beginners are welcome","You don't need a reel"])}${pick([", just be natural on camera.","; the lines are short and sent ahead.",". It's mostly reactions, very few lines.","; we'll walk you through every setup.",". Expect light dialogue."])}`);
+    // Owner 2026-12-23: no "Details:" block. Location, shoot date, pay and union already print
+    // from their own fields on the casting page, so repeating them in the summary was redundant.
+    // Only facts with no field of their own (usage) stay, as a plain sentence.
     const D=[];
-    const loc=String(item.shoot_location||"").trim();if(loc)D.push(["Location",loc]);
-    const dt=r42Date(item.shoot_start,item.shoot_end);if(dt)D.push([event?"Event date":"Shoot date",dt]);
-    let pay1=item.pay&&item.pay!=="null"?(v3Sentences(item.pay)[0]||String(item.pay)).replace(/[.]+$/,"").trim():"";if(!pay1){const rp=roles.map(r=>String(r.pay||"").trim()).filter(x=>/\$/.test(x));if(rp.length)pay1=rp.every(x=>x===rp[0])?rp[0]:`${rp[0]} for the lead; other parts from ${rp[rp.length-1]}`;}if(pay1)D.push(["Pay",pay1]);if(pay1&&(!item.pay||item.pay==="null"))item.pay=pay1.replace(/[.]+$/,"")+".";
+    let pay1=item.pay&&item.pay!=="null"?(v3Sentences(item.pay)[0]||String(item.pay)).replace(/[.]+$/,"").trim():"";if(!pay1){const rp=roles.map(r=>String(r.pay||"").trim()).filter(x=>/\$/.test(x));if(rp.length)pay1=rp.every(x=>x===rp[0])?rp[0]:`${rp[0]} for the lead; other parts from ${rp[rp.length-1]}`;}if(pay1&&(!item.pay||item.pay==="null"))item.pay=pay1.replace(/[.]+$/,"")+".";
     const um=(res&&res._usage)||0;
-    if(ad&&type!=="Spec Commercial"&&!/usage|airs|runs (on|online)|cable|broadcast|buyout/i.test(String(item.pay||""))){const span=um===6?"6 months":"1 year";D.push(["Usage",pick([`Social media and website, ${span}`,`Online and social, ${span}`,`Paid social and the company website, ${span}`,`Web and social channels, ${span}`])]);}
-    if(item.union_status&&Math.random()<0.6)D.push(["Union",item.union_status]);
-    const det=(Math.random()<0.5?"Details:\n":"")+D.map(x=>`${x[0]}: ${x[1]}`).join("\n");
+    if(ad&&type!=="Spec Commercial"&&!/usage|airs|runs (on|online)|cable|broadcast|buyout/i.test(String(item.pay||""))){const span=um===6?"6 months":"1 year";D.push(pick([`It runs on social media and the company website for ${span}.`,`The ${fmt} runs online and on social for ${span}.`,`Usage is paid social and the company website, ${span}.`,`It will be used on web and social channels for ${span}.`]));}
+    const det=D.join(" ");
     const close=`${pick(photo?["Please send","Apply with","Submit"]:["Please send","Apply with","Submit","Send us"])} ${pick(photo?["a recent photo and your sizes","two current photos (one full length) and your height","a clear photo and your measurements"]:["a recent photo","a current headshot or clear photo","a photo taken in the last six months","a recent photo and any on-camera experience"])}${pick([" along with your availability"," and confirm the date works",""])}.${Math.random()<0.4?" "+pick([`We hope to book by ${pick(["Friday","next week","the end of the month","mid-month"])}.`,`${pick(["Thanks","Thank you","Many thanks"])} ${pick(["for reading","for your interest","in advance","and good luck"])}${pick(["!","."])}`,`We ${pick(["look forward to","can't wait to start","are excited about"])} ${pick(["hearing from you","seeing your submissions","meeting the cast","this one"])}.`]):""}${!photo&&!host&&Math.random()<0.35?" "+`${pick(["Wardrobe:","For wardrobe,","Please bring","Bring"])} ${pick(["two or three","a couple of","three"])} ${pick(["solid-color","neutral","plain"])} ${pick(["outfits","tops","looks"])}${pick([", no logos.",", nothing with big prints.",", no visible brands.","."])}`:""}`
-    item.synopsis=S.join(" ")+"\n\n"+det+"\n\n"+close;
+    item.synopsis=S.join(" ")+"\n\n"+(det?det+" ":"")+close;
     // Logline: a practical line, never a story sentence.
     const rate=(()=>{const m=String(pay1||"").match(/\$\d[\d,]*(?:\.\d+)?/);return m?m[0].replace(/,$/,""):"";})();
     const unit=/half.?day/i.test(item.pay)?"half-day":/\bper hour|\/hr|an hour/i.test(item.pay)?"hourly":/\bflat\b/i.test(item.pay)?"flat-rate":"";
     const roleW=photo?(n===1?"model":"models"):host?(n===1?"host":"hosts"):event?(n===1?"performer":"performers"):(n===1?"on-camera role":"on-camera roles");
     const shortF={"commercial":"spot","promotional video":"promo","photo shoot":"shoot","modeling shoot":"modeling job","print campaign":"print job","branded video":"brand video","social media ad":"social ad","hosted video series":"hosting job","live event":"event"}[fmt]||fmt;
-    item.tagline=`${unit?unit+" ":""}${shortF}${town?` in ${town}`:""}: ${N} ${roleW}${rate?`, ${rate}${n>1?" each":""}`:""}${ad&&type!=="Spec Commercial"?", for social and web":""}.`.replace(/^./,m=>m.toUpperCase());
+    item.tagline=`${unit?unit+" ":""}${shortF}${town?` in ${town}`:""}: ${N} ${roleW}${ad&&type!=="Spec Commercial"?", for social and web":""}.`.replace(/^./,m=>m.toUpperCase());
   }
   const R42_NOTE=/\b(paid|cash|venmo|zelle|deposit|transfer|within|meal|meals|lunch|breakfast|dinner|craft|food|travel|metro|subway|fare|parking|overtime|time and a half|usage|footage|minimum|rehears|bump|housing|stipend|unpaid|deferred|installment|wardrobe)\b/i;
   function r42PayNote(item,res){
