@@ -122,10 +122,12 @@ function draft(lead, s) {
   return { subject, body };
 }
 function finalBody(body, lead, s, base) {
+  // Short footer: the postal address (required by CAN-SPAM) and the reply-to-opt-out line. The draft above
+  // already ends with the sender's name and title, so they are not repeated here.
+  const addr = String(s.company_address || "").replace(/\s*\n\s*/g, ", ").trim();
   return body.trim() + "\n\n--\n" +
-    `${s.sender_name}, ${s.sender_title || "Founder"}, CastSlate · https://www.castslate.com\n` +
-    `${s.company_address}\n` +
-    "I found your email on your acting website. If you'd rather not hear from me, just reply \"no thanks\" and I won't write again.";
+    (/^castslate\b/i.test(addr) ? addr.replace(/^castslate\s*,\s*/i, "CastSlate · ") : `CastSlate · ${addr}`) + "\n" +
+    "Found your email on your acting site. Reply \"no thanks\" and I won't write again.";
 }
 
 // ---------------------------------------------------------------- sending
