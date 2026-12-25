@@ -15,6 +15,12 @@
 // at the edge for 10 minutes (s-maxage), so it drops off within that.
 //
 // Fails safe: any error, slow database or unexpected page shape returns the static page untouched.
+//
+// 2026-12-25 (owner: "keep the look untouched ... hidden links"): the same block also lists the
+// search landing pages (/casting-calls/<key>, api/landing.js) that have at least 3 live castings,
+// the same rule the sitemap uses, so Google reaches them from the two strongest pages. A page that
+// drops under 3 drops off by itself. Still nothing visible.
+import landing from "../api/landing.js";
 
 const SUPABASE_URL = "https://mvqhqbjjvgkftninjcby.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
@@ -27,7 +33,7 @@ const esc = (s) => String(s == null ? "" : s)
 export async function fetchLiveCastings() {
   const now = new Date().toISOString();
   const today = now.slice(0, 10);
-  const url = `${SUPABASE_URL}/rest/v1/castings?select=title,type,location,slug` +
+  const url = `${SUPABASE_URL}/rest/v1/castings?select=title,type,location,union_status,slug` +
     `&published=eq.true&status=eq.open&slug=not.is.null` +
     `&or=(go_live_at.is.null,go_live_at.lte.${now})` +
     `&and=(or(expires_at.is.null,expires_at.gt.${now}),or(deadline.is.null,deadline.gte.${today}))` +
@@ -58,7 +64,16 @@ export function addLiveLinks(html, castings) {
     const bits = [c.type, c.location].filter(Boolean).join(" · ");
     return `<li><a href="${ORIGIN}/casting/${encodeURIComponent(c.slug)}">${esc(c.title)}</a>${bits ? ` — ${esc(bits)}` : ""}</li>`;
   }).join("");
-  const list = `<h2>Open casting calls</h2><ul>${items}</ul><p><a href="${ORIGIN}/browse-castings">Browse all casting calls</a></p>`;
+  let pages = "";
+  try {
+    const P = (landing && landing.PAGES) || {};
+    pages = Object.keys(P)
+      .filter((k) => castings.filter((c) => landing.matches(c, k)).length >= 3)
+      .map((k) => `<li><a href="${ORIGIN}/casting-calls/${k}">${esc(P[k].label)}</a></li>`).join("");
+  } catch (_) { pages = ""; }
+  const list = `<h2>Open casting calls</h2><ul>${items}</ul>` +
+    (pages ? `<h2>Casting calls by type</h2><ul>${pages}</ul>` : "") +
+    `<p><a href="${ORIGIN}/browse-castings">Browse all casting calls</a></p>`;
   const block = m[0].slice(0, -"</div>".length) + list + "</div>";
   return html.slice(0, m.index) + block + html.slice(m.index + m[0].length);
 }
