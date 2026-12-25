@@ -140,16 +140,21 @@ module.exports = async (req, res) => {
     const nowIso = new Date().toISOString(), today = nowIso.slice(0, 10);
     const live = castings.filter((c) =>
       (!c.expires_at || c.expires_at > nowIso) && (!c.deadline || String(c.deadline).slice(0, 10) >= today));
+    // lastmod = the newest matching casting (2026-12-25), so Google sees the page change when a
+    // casting is added and comes back sooner.
+    const newest = (rows) => rows.reduce((m, c) => { const d = toLastmod(c.updated_at || c.created_at); return d && (!m || d > m) ? d : m; }, null);
     for (const key of Object.keys(PAGES)) {
-      if (live.filter((c) => matches(c, key)).length >= 3) {
-        entries.push(urlEntry({ loc: `/casting-calls/${key}`, changefreq: "daily", priority: "0.8" }));
+      const hit = live.filter((c) => matches(c, key));
+      if (hit.length >= 3) {
+        entries.push(urlEntry({ loc: `/casting-calls/${key}`, lastmod: newest(hit), changefreq: "daily", priority: "0.8" }));
       }
     }
     // Pages the weekly SEO agent created (seo_landing_pages), same >= 3 rule.
     for (const d of await fetchDbPages()) {
       if (PAGES[d.key] || !/^[a-z0-9-]+$/.test(d.key)) continue;
-      if (live.filter((c) => matchRules(c, d)).length >= 3) {
-        entries.push(urlEntry({ loc: `/casting-calls/${d.key}`, changefreq: "daily", priority: "0.7" }));
+      const hit = live.filter((c) => matchRules(c, d));
+      if (hit.length >= 3) {
+        entries.push(urlEntry({ loc: `/casting-calls/${d.key}`, lastmod: newest(hit), changefreq: "daily", priority: "0.7" }));
       }
     }
   } catch (e) { failed = failed || e; }
