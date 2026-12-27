@@ -112,13 +112,13 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
    phones stack it, white above black, and it opens up and down. Under the opening curtain (z 100000), over everything else. */
 #mon-bi{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden}
 #mon-bi .s{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform}
-#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .6s cubic-bezier(.7,0,.2,1) 1.9s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .6s cubic-bezier(.7,0,.2,1) 1.9s forwards}
-#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .42s cubic-bezier(.16,1,.3,1) .4s both}
-#mon-bi .r b{animation-name:biR;animation-delay:.62s}
+#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .6s cubic-bezier(.7,0,.2,1) 1.4s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .6s cubic-bezier(.7,0,.2,1) 1.4s forwards}
+#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .42s cubic-bezier(.16,1,.3,1) .3s both}
+#mon-bi .r b{animation-name:biR;animation-delay:.48s}
 @media(max-width:700px){#mon-bi .s{width:100%;height:50.1%}#mon-bi .l{bottom:auto;animation-name:biPU}#mon-bi .r{top:auto;animation-name:biPD}#mon-bi b{font-size:min(17vw,24vh)}}
 @keyframes biPU{to{transform:translate3d(0,-101%,0)}}@keyframes biPD{to{transform:translate3d(0,101%,0)}}
 @keyframes biL{from{opacity:0;transform:translate3d(-24%,0,0)}to{opacity:1;transform:none}}@keyframes biR{from{opacity:0;transform:translate3d(24%,0,0)}to{opacity:1;transform:none}}
 @keyframes biPL{to{transform:translate3d(-101%,0,0)}}@keyframes biPR{to{transform:translate3d(101%,0,0)}}
 /* the film's own titles follow the words */
-#mon.insp.on .dark,#mon.insp.on .push{animation-delay:.8s}#mon.insp.on .tc{animation-delay:2.2s}#mon.insp.on h2 i{animation-delay:2.25s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:2.38s}
-#mon.insp.on p{animation-delay:2.7s}#mon.insp.on.num:not(.done) .say{animation-delay:2.75s}#mon.insp.on .go{animation-delay:2.8s}#mon.insp.on .mq{animation-delay:2.9s}
+#mon.insp.on .dark,#mon.insp.on .push{animation-delay:.4s}#mon.insp.on .tc{animation-delay:1.7s}#mon.insp.on h2 i{animation-delay:1.75s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:1.88s}
+#mon.insp.on p{animation-delay:2.2s}#mon.insp.on.num:not(.done) .say{animation-delay:2.25s}#mon.insp.on .go{animation-delay:2.3s}#mon.insp.on .mq{animation-delay:2.4s}
