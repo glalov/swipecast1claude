@@ -134,22 +134,22 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 
 /* "Be Inspired. Be Inspiring." before the lights come up (owner 2026-12-24, "original, faster"). Visitors who are not signed in, once per
    browser session, like the old banner: mon.js adds .insp as the curtain starts to fall and takes #mon-bi away again. Transform/opacity only. */
-/* The words stay up long enough to read, also with poor eyesight (owner 2026-12-26): don't shorten the 2.4s. */
+/* The words stay up long enough to read, also with poor eyesight (owner 2026-12-26): don't shorten the 1.9s (both lines readable ~1.4 s, owner picked it). */
 /* Black and white split (owner picked "A · side by side" 2026-12-26): one line on each side, inside the film window
    and below the menu bar, whose cream letters would vanish on the white half (owner 2026-12-26: not full screen);
    phones stack it, white above black, and it opens up and down. */
 #mon-bi{position:absolute;inset:var(--site-top-h,65px) 0 0;z-index:4;pointer-events:none;overflow:hidden}
 #mon-bi .s{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform}
-#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .6s cubic-bezier(.7,0,.2,1) 2.4s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .6s cubic-bezier(.7,0,.2,1) 2.4s forwards}
-#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .42s cubic-bezier(.16,1,.3,1) .3s both}
-#mon-bi .r b{animation-name:biR;animation-delay:.48s}
+#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .5s cubic-bezier(.7,0,.2,1) 1.9s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .5s cubic-bezier(.7,0,.2,1) 1.9s forwards}
+#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .42s cubic-bezier(.16,1,.3,1) .2s both}
+#mon-bi .r b{animation-name:biR;animation-delay:.32s}
 @media(max-width:700px){#mon-bi .s{width:100%;height:50.1%}#mon-bi .l{bottom:auto;animation-name:biPU}#mon-bi .r{top:auto;animation-name:biPD}#mon-bi b{font-size:min(17vw,24vh)}}
 @keyframes biPU{to{transform:translate3d(0,-101%,0)}}@keyframes biPD{to{transform:translate3d(0,101%,0)}}
 @keyframes biL{from{opacity:0;transform:translate3d(-24%,0,0)}to{opacity:1;transform:none}}@keyframes biR{from{opacity:0;transform:translate3d(24%,0,0)}to{opacity:1;transform:none}}
 @keyframes biPL{to{transform:translate3d(-101%,0,0)}}@keyframes biPR{to{transform:translate3d(101%,0,0)}}
 /* the film's own titles follow the words */
-#mon.insp.on .dark,#mon.insp.on .push{animation-delay:1.4s}#mon.insp.on .tc{animation-delay:2.7s}#mon.insp.on h2 i{animation-delay:2.75s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:2.88s}
-#mon.insp.on p{animation-delay:3.2s}#mon.insp.on.num:not(.done) .say{animation-delay:3.25s}#mon.insp.on .go{animation-delay:3.3s}#mon.insp.on .mq{animation-delay:3.4s}
+#mon.insp.on .dark,#mon.insp.on .push{animation-delay:1s}#mon.insp.on .tc{animation-delay:2.1s}#mon.insp.on h2 i{animation-delay:2.15s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:2.25s}
+#mon.insp.on p{animation-delay:2.5s}#mon.insp.on.num:not(.done) .say{animation-delay:2.5s}#mon.insp.on .go{animation-delay:2.5s}#mon.insp.on .mq{animation-delay:2.6s}
 </style>
   <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>FAQ — How CastSlate Works for Actors & Casting Directors</title>
@@ -320,18 +320,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261227-021502" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261227-023839" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261227-021502 -->
-  <meta name="build-version" content="20261227-021502"/>
+  <!-- BUILD: 20261227-023839 -->
+  <meta name="build-version" content="20261227-023839"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261227-021502";
+        var B="20261227-023839";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -829,6 +829,9 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
       /* First page of the visit gets the drawn-in-light opening (.cs-draw): 1300ms longer before the turn and the curtain. */
       var csFirst=false;
       try{ if(!sessionStorage.getItem('cs_open_draw')){ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); } }catch(e){}
+      /* Homepage, not signed in: the short logo opening (no drawing), because "Be Inspired" follows it (owner 2026-12-26, picked "2 - Faster",
+         about 1 s quicker). Same sign-in check as inspire() in assets/mon/mon.js. Everyone else keeps the drawn logo on the first page. */
+      if(csFirst&&window.__csMon&&/^\/(index\.html)?$/.test(location.pathname)){try{var csIn=false;for(var csK=0;csK<localStorage.length;csK++){var csN=localStorage.key(csK);if(/^sb-.*-auth-token$/.test(csN)&&(localStorage.getItem(csN)||'').indexOf('access_token')>-1)csIn=true;}if(!csIn)csFirst=false;}catch(e){}}
       if(csFirst)el.classList.add('cs-draw');
       /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
          false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
@@ -1139,7 +1142,7 @@ m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
-window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';if(ok&&t0)m.querySelector('.say').style.animationDelay=Math.max(0,3250-(Date.now()-t0))+'ms';m.classList.toggle('num',ok)};
+window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';if(ok&&t0)m.querySelector('.say').style.animationDelay=Math.max(0,2500-(Date.now()-t0))+'ms';m.classList.toggle('num',ok)};
 /* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
 var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
 function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
@@ -1149,7 +1152,7 @@ var t0=0;function inspire(){if(again)return;try{if(sessionStorage.getItem('cs_in
 for(var k=0;k<localStorage.length;k++){var n=localStorage.key(k);if(/^sb-.*-auth-token$/.test(n)&&(localStorage.getItem(n)||'').indexOf('access_token')>-1)return}
 sessionStorage.setItem('cs_inspire_seen','1')}catch(_){return}
 var d=document.createElement('div');d.id='mon-bi';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="s l"><b>Be Inspired.</b></div><div class="s r"><b>Be Inspiring.</b></div>';
-m.appendChild(d);m.classList.add('insp');t0=Date.now();setTimeout(function(){d.remove()},3200)}
+m.appendChild(d);m.classList.add('insp');t0=Date.now();setTimeout(function(){d.remove()},2600)}
 function go(){if(on||!home)return;on=true;inspire();m.classList.add('on');if(window.__csSnow)window.__csSnow(m);setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
 window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on){m.classList.add('again');var b=document.getElementById('mon-bi');if(b)b.remove()}home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
@@ -1344,7 +1347,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261227-021502"
+        "/app.js?v=20261227-023839"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1413,7 +1416,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261227-021502';
+      s.src='/castoria.js?v=20261227-023839';
       s.async=true;
       document.body.appendChild(s);
     }

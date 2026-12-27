@@ -975,6 +975,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       /* First page of the visit gets the drawn-in-light opening (.cs-draw): 1300ms longer before the turn and the curtain. */
       var csFirst=false;
       try{{ if(!sessionStorage.getItem('cs_open_draw')){{ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); }} }}catch(e){{}}
+      /* Homepage, not signed in: the short logo opening (no drawing), because "Be Inspired" follows it (owner 2026-12-26, picked "2 - Faster",
+         about 1 s quicker). Same sign-in check as inspire() in assets/mon/mon.js. Everyone else keeps the drawn logo on the first page. */
+      if(csFirst&&window.__csMon&&/^\/(index\.html)?$/.test(location.pathname)){{try{{var csIn=false;for(var csK=0;csK<localStorage.length;csK++){{var csN=localStorage.key(csK);if(/^sb-.*-auth-token$/.test(csN)&&(localStorage.getItem(csN)||'').indexOf('access_token')>-1)csIn=true;}}if(!csIn)csFirst=false;}}catch(e){{}}}}
       if(csFirst)el.classList.add('cs-draw');
       /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
          false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
