@@ -36330,7 +36330,7 @@ const csNet=(function(){
   // banner_wait_ms = how long they then looked at a still cosmonaut (0 = already moving when first seen).
   // Homepage film (#mon, assets/mon/mon.js, since 2026-12-22): the film sits under a black layer that lifts when the curtain
   // falls ("lights come up": .dark, 2.4 s from 0.25 s after .on), so it counts as seen 1.25 s after .on; with the "Be Inspired"
-  // words (.bi, signed-out, once per session) when their black halves part, 1.9 s after .bi appears; later pages (.again) at once.
+  // words (#mon-bi, signed-out, once per session) when their halves part, 1.9 s after #mon-bi appears; later pages (.again) at once.
   let bShown=null, goSeen=0, veilGoSeen=0, biSeen=false;
   const bShownTick=function(){
     if(done||bShown!==null||!bv) return;
@@ -36339,7 +36339,7 @@ const csNet=(function(){
     if(cur&&!cur.classList.contains("cs-go")) return;
     if(!goSeen) goSeen=t;   // the fall began (or the curtain was already gone when this started counting)
     const monEl=document.getElementById("mon"), mon=(monEl&&monEl.contains(bv))?monEl:null;
-    if(monEl&&monEl.querySelector(".bi")) biSeen=true;   // added with .on, as the fall begins
+    if(monEl&&document.getElementById("mon-bi")) biSeen=true;   // added with .on, as the fall begins
     if(document.hidden||held()||!bv.__mhIn) return;
     if(cur&&t-goSeen<400) return;
     if(mon){
