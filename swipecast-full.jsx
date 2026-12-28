@@ -6569,24 +6569,24 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-pile-logo{width:46px;height:46px;border-radius:11px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
 .mm-pile h3{font-weight:800;font-size:clamp(18px,2vw,22px);letter-spacing:-.6px;margin:0 0 4px;line-height:1.2;}
 .mm-pile p{color:var(--t2);font-size:14.5px;line-height:1.55;margin:0;}
-.mm-helps{padding:clamp(44px,6vw,64px) clamp(16px,5vw,40px);max-width:1140px;margin:0 auto;box-sizing:border-box;}
-.mm-helps-hd{text-align:center;margin-bottom:28px;}
-.mm-helps-hd h2{font-weight:800;font-size:clamp(24px,3vw,34px);letter-spacing:-1.1px;line-height:1.08;margin:0;}
-.mm-helps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-.mm-helps-card{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:18px 18px 16px;min-width:0;}
-.mm-helps-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
-.mm-helps-ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.mm-helps-card h3{font-weight:700;font-size:15px;letter-spacing:-.2px;margin:0;line-height:1.25;}
-.mm-helps-card p{color:var(--t2);font-size:13.5px;line-height:1.55;margin:0;}
-@media (max-width:900px){.mm-helps-grid{grid-template-columns:1fr 1fr;}}
-@media (max-width:560px){.mm-helps-grid{grid-template-columns:1fr;}.mm-pile-in{align-items:flex-start;}.mm-helps-card{padding:14px 16px;}}
-/* No cards (owner 2026-12-21, demo v2 approved): items sit under a hairline instead of in boxes; bigger, darker text. */
-.mm-helps-grid{gap:36px 48px;margin-top:16px;}
-.mm-helps-card{background:none;border:0;border-top:1px solid #BFB39C;border-radius:0;padding:22px 0 0;}
-.mm-helps-top{margin-bottom:10px;}
-.mm-helps-card h3{font-size:17px;}
-.mm-helps-card p{font-size:17px;line-height:1.55;color:var(--t1);text-wrap:pretty;}
-@media (max-width:560px){.mm-helps-grid{gap:26px;}.mm-helps-card{padding:18px 0 0;}}
+.mmc{color:#2A1A17;padding:clamp(48px,5.5vw,84px) clamp(20px,5vw,40px);}
+.mmc-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center;}
+.mmc-lock{display:flex;align-items:center;gap:.24em;font-size:clamp(36px,4.3vw,58px);font-weight:500;letter-spacing:-.03em;word-spacing:.06em;line-height:1;white-space:nowrap;}
+.mmc-lock svg{width:1.2em;flex:none;display:block;}
+.mmc h2{font-size:clamp(28px,3.1vw,42px)!important;line-height:1.12!important;letter-spacing:-.02em;margin:22px 0 28px!important;color:#2A1A17!important;text-wrap:balance;}
+.mmc-b{display:flex;flex-wrap:wrap;gap:12px;}
+.mmc-b button{height:48px;padding:0 24px;border-radius:99px;font:600 16px 'DM Sans',sans-serif;cursor:pointer;border:1.5px solid #2A1A17;background:#2A1A17;color:#fff;}
+.mmc-b .mmc-o{background:none;color:#2A1A17;}
+.mmc-b button:focus-visible{outline:3px solid #1467D8;outline-offset:3px;}
+.mmc ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:1fr;gap:22px;}
+.mmc li{display:grid;grid-template-columns:auto 1fr;column-gap:.3em;align-items:center;align-content:start;font-size:clamp(26px,2.5vw,34px);line-height:1.1;letter-spacing:-.025em;word-spacing:.05em;}
+.mmc li svg{width:1.22em;display:block;color:var(--a);}
+.mmc li h3{font:500 1em/1.1 'DM Sans',sans-serif;letter-spacing:inherit;justify-self:start;margin:0 0 -.08em;padding:0 .06em .08em 0;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;}
+.mmc li p{grid-column:2;margin:5px 0 0;font-size:16.5px;line-height:1.45;letter-spacing:0;word-spacing:0;color:#4B3A33;text-wrap:pretty;}
+#mm-events{scroll-margin-top:96px;}
+@media (max-width:900px){.mmc-in{grid-template-columns:1fr;gap:44px;}}
+@media (max-width:389px){.mmc-lock{font-size:9vw;}}
+@media (max-width:560px){.mm-pile-in{align-items:flex-start;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
 .mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) clamp(52px,7.2vw,80px);max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
 .mm-ev-lead h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.6px;line-height:1.08;margin:0 0 12px;}
@@ -17169,7 +17169,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
     {/* ══════ PERSONAL ATTENTION + HOW IT HELPS ══════ */}
     {/* Compact version (approved 2026-09-13, demo "1 · Slim band + 3x2 cards"): about half the old
         height. Slim statement band, then the six benefits as a 3x2 grid of compact cards with the icon
-        beside the title and a one-line description. Styles: .mm-pile / .mm-helps next to .mm-bc. */}
+        beside the title and a one-line description. The six-benefit grid was replaced 2026-12-28 by .mmc. Styles: .mm-pile next to .mm-bc. */}
     <section className="mm-pile">
       <div className="mm-pile-in">
         <div className="mm-pile-logo"><LogoMark/></div>
@@ -17180,28 +17180,42 @@ function ManagerModePage({onNavigate,session,myProfile}){
       </div>
     </section>
 
-    <section className="mm-helps">
-      <div className="mm-helps-hd">
-        <div className="section-label">How Manager Mode Helps You</div>
-        <h2>Everything a talent manager does.<br/>Every single month.</h2>
-      </div>
-      <div className="mm-helps-grid">
-        {[
-          {icon:"mailbox",accent:"#3B6559",title:"Monthly Career Check-Ins",body:"One private note a month with one clear step to improve your profile."},
-          {icon:"photo",accent:"#8A5A12",title:"Profile Improvement Guidance",body:"Tips on your headshots, slate video, bio, resume, reel and skills."},
-          {icon:"target",accent:"#3B6559",title:"Your Month in Numbers",body:"What you submitted to, what came back, and which saved roles are about to close."},
-          {icon:"circle-check",accent:"#8A5A12",title:"One Task Per Month",body:"One focused task instead of a long checklist. Progress, one step at a time."},
-          {icon:"map-pin",accent:"#C3653F",title:"Industry Events in NYC & LA",body:"Curated festivals, screenings and mixers where you meet filmmakers in person."},
-          {icon:"credit-card",accent:"#3B6559",title:"Actor Business Card",body:"Your headshot and a QR code that opens your full profile in seconds."}
-        ].map(({icon,accent,title,body})=>(
-          <div key={title} className="mm-helps-card">
-            <div className="mm-helps-top">
-              <div className="mm-helps-ic" style={{background:`${accent}1A`,color:accent}}><Ico n={icon} s={22}/></div>
-              <h3>{title}</h3>
-            </div>
-            <p>{body}</p>
+    {/* Colour names (owner 2026-12-28, demo "3 Color square"): sunset-striped logo square on the left, the six
+        benefits as coloured logo arrows + names on the right, all arrows the same distance apart.
+        Paying members don't see the Unlock button. Styles: .mmc below .mm-pile. */}
+    <section className="mmc">
+      <div className="mmc-in">
+        <div>
+          <div className="mmc-lock">
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <defs><clipPath id="mmc-sq"><rect width="32" height="32" rx="7.5"/></clipPath></defs>
+              <g clipPath="url(#mmc-sq)">{["#7A1F2B","#C8401F","#C9780F","#1F7A7D","#1D3B66"].map((c,i)=><path key={c} fill={c} d={`M${i*8},-1 h14 l-8,34 h-14 z`}/>)}</g>
+              <path fill="#fff" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/>
+            </svg>
+            <span>Manager Mode</span>
           </div>
-        ))}
+          <h2>Everything a talent manager does. Every single month.</h2>
+          <div className="mmc-b">
+            {!isPremium&&<button onClick={()=>onNavigate("membership")}>Unlock Manager Mode</button>}
+            <button className={isPremium?"":"mmc-o"} onClick={()=>{const e=document.getElementById("mm-events");if(e)e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});}}>See the events</button>
+          </div>
+        </div>
+        <ul>
+          {[
+            ["Check-Ins","#A3201F","#DB4A2B","One private note a month with one clear step to improve your profile."],
+            ["Profile Tips","#0E5A61","#2A8A8C","Help with your headshots, slate video, bio, resume, reel and skills."],
+            ["Your Numbers","#5A2747","#9A4A6C","What you submitted to, what came back, and which saved roles are about to close."],
+            ["One Task","#A85A00","#C07A10","One focused task instead of a long checklist. Progress, one step at a time."],
+            ["Events","#C8431A","#D96A1C","Festivals, screenings and mixers in NYC and LA, where you meet filmmakers in person."],
+            ["Actor Card","#1D3B66","#3F74A6","Your headshot and a QR code that opens your full profile."]
+          ].map(([t,a,b,d])=>(
+            <li key={t} style={{"--a":a,"--b":b}}>
+              <svg viewBox="4 9 24 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
