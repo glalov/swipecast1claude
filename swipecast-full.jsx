@@ -8660,7 +8660,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    The wall is built from the FIELDS each entry holds, not the entries. */
 /* 1.2s, a long crossfade — see ADX_HOLD_MS. Every transition in this stripe must use the
    same duration or the background, the CTA and the chips arrive out of step. */
-.adx-section{padding:80px 40px;position:relative;overflow:hidden;background:#0F1012;color:#FDFBF7;
+.adx-section{padding:80px 40px;position:relative;overflow:hidden;background:#FF85FC;color:#000;
   transition:background-color 1.2s cubic-bezier(.4,0,.2,1),color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
 /* A grid item's min-width is auto, so a track is never allowed to get
@@ -9082,7 +9082,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    the CTA disappears entirely on the dark halves of the cycle. */
 .adx-cta{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;color:inherit;font-size:14px;font-weight:800;letter-spacing:.2px;padding:14px 26px;border-radius:100px;background:currentColor;
   transition:background-color 1.2s cubic-bezier(.4,0,.2,1),transform .18s ease;}
-.adx-cta span{color:var(--adx-bg,#0F1012);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
+.adx-cta span{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-cta:hover{transform:translateY(-2px);}
 .adx-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;font-size:12px;font-weight:600;opacity:.5;}
 .adx-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:500px;overflow:hidden;position:relative;
@@ -9113,7 +9113,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-chip .m{font-size:12.5px;font-weight:700;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;}
 .adx-chip .s{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.45;margin-top:3px;}
 .adx-chip.hot{background:currentColor;border-color:currentColor;}
-.adx-chip.hot .m,.adx-chip.hot .s{color:var(--adx-bg,#0F1012);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
+.adx-chip.hot .m,.adx-chip.hot .s{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-chip.hot .s{opacity:.62;}
 /* Wall responsiveness lives HERE, after the base .adx-wall rule — not up with
    the other breakpoints. Same specificity means source order decides, and a
@@ -37316,14 +37316,15 @@ const ADX_FIELDS=[
 // soft join into the Manager Mode section below. Owner is tired of gold: never add it here.
 // 3arts.com palette (owner 2026-12-05: "copy the same coloring they use"), read off their
 // homepage cycle: black/white, green/white, black/pink, pink/black, then cinematic blue/white (owner swap for their white/green).
+// Owner 2026-12-27: starts at pink, so the first color people meet while scrolling is the bright one (same loop, rotated).
 const ADX_SCHEMES=[
-  ["#000000","#FFFFFF"],
   ["#FF85FC","#000000"],
   ["#2B5D8C","#FFFFFF"],  // owner 12-05: cinematic blue + white instead of their white/green
-  ["#000000","#FF85FC"]
+  ["#000000","#FF85FC"],
+  ["#000000","#FFFFFF"]
 ];
 // Order (12-05): green and orange both tried and dropped (owner: orange felt like too much).
-// Every step flips background AND letters except black/pink -> black/white on the restart.
+// Every step flips background AND letters except black/pink -> black/white.
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
 // and it read as flickering rather than energetic. A LONG fade at a SLOW hold is
@@ -37403,14 +37404,19 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
     // Only cycle (and run the walls' marquee, .is-live, and the slide timer)
     // while the stripe is near the viewport — a long landing page, and this work
     // competes with the video decoders further up the page on phones.
-    const start=()=>{if(!t&&!still){t=setInterval(()=>{i=(i+1)%ADX_SCHEMES.length;paint(i);},ADX_HOLD_MS);}setLive(true);};
-    const stop=()=>{if(t){clearInterval(t);t=0;}setLive(false);};
-    if(!("IntersectionObserver" in window)){start();return()=>stop();}
+    const tick=()=>{if(!t&&!still)t=setInterval(()=>{i=(i+1)%ADX_SCHEMES.length;paint(i);},ADX_HOLD_MS);};
+    const rest=()=>{if(t){clearInterval(t);t=0;}};
+    const start=()=>setLive(true);
+    const stop=()=>{rest();setLive(false);};
+    if(!("IntersectionObserver" in window)){start();tick();return()=>stop();}
     const io=new IntersectionObserver((entries)=>{
       entries.forEach(e=>{if(e.isIntersecting)start();else stop();});
     },{rootMargin:"200px 0px",threshold:0});
     io.observe(el);
-    return()=>{io.disconnect();stop();};
+    // The color clock waits until the section is really on screen, so the first color is seen in full (2026-12-27).
+    const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)tick();else rest();}),{threshold:.3});
+    io2.observe(el);
+    return()=>{io.disconnect();io2.disconnect();stop();};
   },[]);
   const count=(k)=>{
     const el=numRefs.current[k],s=ADX_SLIDES[k];
