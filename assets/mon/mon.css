@@ -121,6 +121,12 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 @keyframes biPU{to{transform:translate3d(0,-101%,0)}}@keyframes biPD{to{transform:translate3d(0,101%,0)}}
 @keyframes biL{from{opacity:0;transform:translate3d(-24%,0,0)}to{opacity:1;transform:none}}@keyframes biR{from{opacity:0;transform:translate3d(24%,0,0)}to{opacity:1;transform:none}}
 @keyframes biPL{to{transform:translate3d(-101%,0,0)}}@keyframes biPR{to{transform:translate3d(101%,0,0)}}
+/* Colour sweep (owner picked "2 - Sweep" 2026-12-28): about half a second after the words land, black and white trade places from the middle outward; the panels
+   still leave at 1.9s, so nothing takes longer. .n is a copy of the panel in the other colours (mon.js); it slides in while its words slide back by the same amount, so they stand still. */
+#mon-bi .n{position:absolute;inset:0;overflow:hidden;will-change:transform}#mon-bi .l .n{background:#000;color:#fff}#mon-bi .r .n{background:#fff;color:#000}
+#mon-bi .l .n,#mon-bi .r .n b{animation:biNR .3s cubic-bezier(.65,0,.2,1) 1.1s both}#mon-bi .r .n,#mon-bi .l .n b{animation:biNL .3s cubic-bezier(.65,0,.2,1) 1.1s both}
+@media(max-width:700px){#mon-bi .l .n,#mon-bi .r .n b{animation-name:biNB}#mon-bi .r .n,#mon-bi .l .n b{animation-name:biNT}}
+@keyframes biNR{from{transform:translate3d(101%,0,0)}to{transform:none}}@keyframes biNL{from{transform:translate3d(-101%,0,0)}to{transform:none}}@keyframes biNB{from{transform:translate3d(0,101%,0)}to{transform:none}}@keyframes biNT{from{transform:translate3d(0,-101%,0)}to{transform:none}}
 /* the film's own titles follow the words */
 #mon.insp.on .dark,#mon.insp.on .push{animation-delay:1s}#mon.insp.on .tc{animation-delay:2.1s}#mon.insp.on h2 i{animation-delay:2.15s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:2.25s}
 #mon.insp.on p{animation-delay:2.5s}#mon.insp.on.num:not(.done) .say{animation-delay:2.5s}#mon.insp.on .go{animation-delay:2.5s}#mon.insp.on .mq{animation-delay:2.6s}

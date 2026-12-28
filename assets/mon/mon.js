@@ -18,7 +18,9 @@ var t0=0;function inspire(){if(again)return;try{if(sessionStorage.getItem('cs_in
 if(!window.__csNYTest)for(var k=0;k<localStorage.length;k++){var n=localStorage.key(k);if(/^sb-.*-auth-token$/.test(n)&&(localStorage.getItem(n)||'').indexOf('access_token')>-1)return}
 sessionStorage.setItem('cs_inspire_seen','1')}catch(_){return}
 var d=document.createElement('div');d.id='mon-bi';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="s l"><b>Be Inspired.</b></div><div class="s r"><b>Be Inspiring.</b></div>';
-if(window.__csNY)window.__csNY(m,d);/* Dec 31 to Jan 2: newyear.js */m.appendChild(d);m.classList.add('insp');t0=Date.now();setTimeout(function(){d.remove()},2600)}
+if(window.__csNY)window.__csNY(m,d);/* Dec 31 to Jan 2: newyear.js */
+d.querySelectorAll('b').forEach(function(b){var n=document.createElement('div');n.className='n';n.appendChild(b.cloneNode(true));b.parentNode.appendChild(n)});/* the same words in the other colours, for the sweep */
+m.appendChild(d);m.classList.add('insp');t0=Date.now();setTimeout(function(){d.remove()},2600)}
 function go(){if(on||!home)return;on=true;inspire();m.classList.add('on');if(window.__csSnow)window.__csSnow(m);setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
 /* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
 window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on){m.classList.add('again');var b=document.getElementById('mon-bi');if(b)b.remove()}home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
