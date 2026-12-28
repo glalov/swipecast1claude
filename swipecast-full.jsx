@@ -5806,9 +5806,9 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iemb-go:hover{background:#F4F1EA;}
 @media(max-width:860px){.iemb-c{width:64%;}.iemb-t{font-size:25px;}}
 @media(max-width:760px){.iemb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.iemb-l,.iemb-r{position:relative;width:100%;height:130px;-webkit-mask-image:none;mask-image:none;}.iemb-c{grid-column:1/-1;width:100%;padding:24px 16px;}.iemb-t{font-size:26px;}.iemb-go{width:100%;}}
-/* Night cinema since 2026-12-28 (owner picked it over navy, sand and teal): one photo fills the card, events sit in a row
-   under it. Photo: Chris Wong, Unsplash (free licence), with the old writing on the sign removed. */
-.iemb2{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding:56px 52px 36px;border-radius:16px;color:#FFFFFF;box-shadow:0 18px 50px rgba(10,14,24,.28);background:linear-gradient(90deg,#0C1719 0%,rgba(12,23,25,.8) 30%,rgba(12,23,25,0) 62%),linear-gradient(0deg,#0C1719 4%,rgba(12,23,25,.7) 26%,rgba(12,23,25,0) 50%),url(/assets/mm-cards/events-cinema.webp) 0% 40%/122% auto no-repeat #0C1719;}
+/* Sundance marquee photo since 2026-12-28 (owner's choice over the night cinema): one photo fills the card, events sit in a
+   row under it. Photo: Pexels 3644048 (free licence); no-affiliation note is in the Terms, Addendum AA. */
+.iemb2{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding:56px 52px 36px;border-radius:16px;color:#FFFFFF;box-shadow:0 18px 50px rgba(10,14,24,.28);background:linear-gradient(90deg,#080606 36%,rgba(8,6,6,.55) 50%,rgba(8,6,6,0) 64%),linear-gradient(0deg,#080606 3%,rgba(8,6,6,.55) 24%,rgba(8,6,6,0) 42%),url(/assets/mm-cards/events-sundance.webp) 100% 74%/64% auto no-repeat #080606;}
 .iemb2-c{min-width:0;max-width:455px;display:flex;flex-direction:column;align-items:flex-start;}
 .iemb2-k{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F3C986;}
 .iemb2-t{font-family:Fraunces,Georgia,serif;font-size:42px;font-weight:500;line-height:1.1;letter-spacing:-.6px;margin:14px 0 0;color:#FFFFFF;}
@@ -5832,8 +5832,8 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iemb2-tx b{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .iemb2-tx small{margin-top:auto;padding-top:4px;font-size:13px;font-weight:700;color:#33826A;display:inline-flex;align-items:center;gap:6px;}
 .iemb2-more{display:flex;align-items:center;gap:8px;padding:4px 4px 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88);}
-@media(max-width:960px){.iemb2{gap:36px;padding:44px 28px 28px;background:linear-gradient(90deg,#0C1719 0%,rgba(12,23,25,.88) 48%,rgba(12,23,25,.1) 78%),linear-gradient(0deg,#0C1719 4%,rgba(12,23,25,.7) 26%,rgba(12,23,25,0) 50%),url(/assets/mm-cards/events-cinema.webp) 30% 40%/auto 118% no-repeat #0C1719;}.iemb2-ph{flex-basis:130px;}}
-@media(max-width:560px){.iemb2{padding:250px 18px 22px;gap:26px;background:linear-gradient(0deg,#0C1719 0%,#0C1719 calc(100% - 330px),rgba(12,23,25,0) calc(100% - 190px)),url(/assets/mm-cards/events-cinema-sm.webp) 50% 0/auto 340px no-repeat #0C1719;}.iemb2-t{font-size:32px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:118px;min-height:112px;}.iemb2-tx{padding:12px 14px 14px;}.iemb2-tx b{font-size:17px;}}
+@media(max-width:960px){.iemb2{gap:36px;padding:44px 28px 28px;background:linear-gradient(90deg,#080606 46%,rgba(8,6,6,.6) 60%,rgba(8,6,6,0) 74%),linear-gradient(0deg,#080606 3%,rgba(8,6,6,.55) 24%,rgba(8,6,6,0) 42%),url(/assets/mm-cards/events-sundance.webp) right -42px top 60%/62% auto no-repeat #080606;}.iemb2-ph{flex-basis:130px;}}
+@media(max-width:560px){.iemb2{padding:300px 18px 22px;gap:26px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 345px),rgba(8,6,6,0) calc(100% - 240px)),url(/assets/mm-cards/events-sundance-sm.webp) 0 -118px/100% auto no-repeat #080606;}.iemb2-t{font-size:32px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:118px;min-height:112px;}.iemb2-tx{padding:12px 14px 14px;}.iemb2-tx b{font-size:17px;}}
 .evs{display:flex;align-items:stretch;min-height:136px;border-radius:14px;overflow:hidden;margin:0 0 16px;color:#FFFFFF;text-decoration:none;box-shadow:0 1px 2px rgba(26,26,46,.14);}
 .evs-tx{flex:1;min-width:0;padding:20px 8px 20px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
 .evs-k{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.88;}
