@@ -9651,6 +9651,10 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-live-hero{--mm-loop:8.5s;--hp:clamp(16px,5vw,60px);margin:-40px calc(50% - 50vw) 0;padding-left:calc(50vw - 50% + var(--hp)) !important;padding-right:calc(50vw - 50% + var(--hp)) !important;}
 @media(max-width:900px){.mm-live-hero{margin-top:-24px;}}
 @media(max-width:560px){.mm-live-hero{margin-top:-18px;}}
+/* Card again on computers and tablets (owner 2026-12-28: "too much green"), same width and corners as the events card; phones stay edge to edge. */
+@media(min-width:761px){.mm-live-hero{margin:-12px auto 0;max-width:1040px;border-radius:20px;padding:clamp(44px,5vw,64px) clamp(38px,4vw,56px) !important;}
+.mm-pile{background:none;border:0;margin-top:16px;}}
+@media(min-width:1181px){.mm-pile{padding-left:0;padding-right:0;}.mm-pile-in{max-width:1040px;margin-left:auto;margin-right:auto;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
 .mm-premium-pill-dot{animation:mmPremiumDotGlow 3.2s ease-in-out infinite;}
