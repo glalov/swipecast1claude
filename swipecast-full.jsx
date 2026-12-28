@@ -6365,13 +6365,10 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
 /* Owner 2026-12-27 (demo _back-to-top-demo/spin.html, "1"): a round white button with a flat black pyramid, words under it.
-   It comes down with TWO turns (the fall is on the button, the turn on .b2t-sp, both Web Animations in Footer), then a
-   gold line draws around it once. Nothing moves while it rests; hover lifts the pyramid 3px. */
+   It comes down with TWO turns (the fall is on the button, the turn on .b2t-sp, both Web Animations in Footer). No line
+   around it: the gold one was the only color in the footer (owner 2026-12-27, line.html "3"). Nothing moves while it rests; hover lifts the pyramid 3px. */
 .b2t-sp{display:flex;flex-direction:column;align-items:center;gap:15px;}
 .b2t-c{position:relative;width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;}
-.b2t-ring{position:absolute;left:-7px;top:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg);}
-.b2t-ring circle{fill:none;stroke:#EAC080;stroke-width:3;stroke-linecap:round;stroke-dasharray:252;stroke-dashoffset:252;transition:stroke-dashoffset .5s ease;}
-.b2t-cube.show .b2t-ring circle{stroke-dashoffset:0;transition:stroke-dashoffset .9s ease 1.25s;}
 .b2t-py{display:block;width:34px;height:30px;margin-top:-5px;transition:translate .25s ease;}
 @media (hover:hover) and (pointer:fine){.b2t-cube:hover .b2t-py{translate:0 -3px;}}
 .b2t-cube span{line-height:1.1;}
@@ -6400,7 +6397,7 @@ body.fbsp-open #castoria-root{display:none!important;}
   0%{transform:rotate(360deg) scale(1);opacity:1;}
   100%{transform:rotate(-170deg) scale(.76);opacity:.7;}
 }
-@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-ring circle{transition:none!important;}}
+@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}}
 /* ── Mobile: lift the cube clear of the footer's bottom links/buttons. It now lands
    in open space above the "© … all rights reserved" line and never covers the
    Privacy / Terms / Contact / Cookie or language buttons. A matching gap is opened
@@ -6410,7 +6407,7 @@ body.fbsp-open #castoria-root{display:none!important;}
      social (Facebook) row + 14px, so the cube parks just ABOVE the Facebook icon
      and never lands on top of it. The 96px gap opened above the social row is the
      clear space the cube drops into. */
-  .b2t-cube{font-size:12px;}.b2t-c{width:62px;height:62px;}.b2t-sp{gap:13px;}.b2t-ring{left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);}.b2t-py{width:30px;height:26px;margin-top:-4px;}
+  .b2t-cube{font-size:12px;}.b2t-c{width:62px;height:62px;}.b2t-sp{gap:13px;}.b2t-py{width:30px;height:26px;margin-top:-4px;}
 }
 .site-backtotop{
   display:flex;align-items:center;justify-content:center;gap:8px;
@@ -12894,7 +12891,6 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
       <span ref={b2tSp} className="b2t-sp">
         <span className="b2t-c" aria-hidden="true">
-          <svg className="b2t-ring" viewBox="0 0 86 86"><circle cx="43" cy="43" r="40"/></svg>
           <svg className="b2t-py" viewBox="0 0 34 30"><path d="M17 1 33 29H1Z" fill="#0A0A0A" stroke="#0A0A0A" strokeWidth="1.6" strokeLinejoin="round"/></svg>
         </span>
         <span>{t('footer.backToTop')}</span>
