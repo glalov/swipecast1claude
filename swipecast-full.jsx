@@ -6586,18 +6586,20 @@ body.fbsp-open #castoria-root{display:none!important;}
 #mm-events{scroll-margin-top:96px;}
 @media (max-width:900px){.mmc-in{grid-template-columns:1fr;gap:44px;}}
 @media (max-width:389px){.mmc-lock{font-size:9vw;}}
+@media (min-width:901px){.mmc{padding-top:clamp(30px,2.75vw,44px);padding-bottom:clamp(36px,3.8vw,56px);}}
 @media (max-width:560px){.mm-pile-in{align-items:flex-start;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
 .mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) clamp(52px,7.2vw,80px);max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
 .mm-ev-lead h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.6px;line-height:1.08;margin:0 0 12px;}
 .mm-ev-lead p{margin:0 0 16px;color:var(--t1);font-size:19px;line-height:1.55;font-weight:500;}
 .mm-ev-fine{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.55;font-weight:500;color:var(--t1);}
-.mm-ev-fine .ti{color:#8A5A12;flex-shrink:0;margin-top:1px;}
+.mm-ev .section-label{color:#C8431A;}
+.mm-ev-fine .ti{color:#C8431A;flex-shrink:0;margin-top:1px;}
 .mm-ev-fine b{color:var(--t1);font-weight:800;}
 .mm-ev-rows{border-top:1px solid #E3D9C8;min-width:0;}
 .mm-ev-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:22px 0;border-bottom:1px solid #E3D9C8;}
-.mm-ev-ic{width:48px;height:48px;border-radius:11px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.mm-ev-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;display:block;}
+.mm-ev-ic{width:44px;height:44px;color:#C8431A;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mm-ev-ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;}
 .mm-ev-row h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;margin:0 0 6px;}
 .mm-ev-row p{margin:0;font-size:18px;line-height:1.5;font-weight:500;color:var(--t1);}
 @media (max-width:860px){.mm-ev{grid-template-columns:1fr;}.mm-ev-lead p{font-size:18px;}.mm-ev-row h3{font-size:22px;}.mm-ev-row p{font-size:17px;}}
@@ -17243,9 +17245,9 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <div className="mm-ev-ic">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {icon==="ny" ? <>
-                  <path d="M7 19V9a5 5 0 0 1 10 0v10"/><path d="M5 19h14"/><path d="M9 12h6"/><path d="M9 16h6"/>
+                  <path d="M12 1.8v3.4"/><path d="M10 8.6V5.2h4v3.4"/><path d="M8 12.6v-4h8v4"/><path d="M6 21.4v-8.8h12v8.8"/><path d="M3.5 21.4h17"/><path d="M10 16v2.2"/><path d="M14 16v2.2"/>
                 </> : <>
-                  <path d="M4 18h16"/><path d="M7 18l5-12 5 12"/><path d="M9.2 13h5.6"/><path d="M12 6v12"/>
+                  <path d="M12.2 9c1 4.2.4 8.4-1.7 12.4"/><path d="M12.2 9C10.3 6 6.600 5.300 3.600 7.900"/><path d="M12.2 9C9 8.600 6.200 10.400 5.500 14"/><path d="M12.200 9c1.900-3 5.600-3.700 8.600-1.100"/><path d="M12.200 9c3.200-.4 6 1.400 6.700 5"/><path d="M12.200 9c-.5-2.700.3-5 2.300-6.600"/><path d="M5.500 21.400h11"/>
                 </>}
               </svg>
             </div>
