@@ -103,7 +103,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 /* Smaller film (85% of the screen) with the live castings rolling along its bottom edge; the next section shows underneath (owner 2026-12-23).
    Short phones keep enough height for the text. */
 #mon{height:85vh;height:max(85svh,min(100svh,560px))}
-#mon .mq{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;background:rgba(2,4,5,.72);border-top:1px solid rgba(251,247,238,.16);box-sizing:border-box;overflow:hidden;opacity:0}
+#mon .mq{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;background:#020405;border-top:1px solid rgba(251,247,238,.16);box-sizing:border-box;overflow:hidden;opacity:0}
 #mon .mq .mq-stripe{height:100%;background:transparent}
 #mon.on .mq{animation:monF .6s ease 1.8s both}#mon.again .mq{animation:none!important;opacity:1}
 #mon:not(.top) .mq-track{animation-play-state:paused}
@@ -329,19 +329,19 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261228-171705" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261228-173527" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/assets/contact/contact-map-navy-streets2.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261228-171705 -->
-  <meta name="build-version" content="20261228-171705"/>
+  <!-- BUILD: 20261228-173527 -->
+  <meta name="build-version" content="20261228-173527"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261228-171705";
+        var B="20261228-173527";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1439,7 +1439,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261228-171705"
+        "/app.js?v=20261228-173527"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1508,7 +1508,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261228-171705';
+      s.src='/castoria.js?v=20261228-173527';
       s.async=true;
       document.body.appendChild(s);
     }
