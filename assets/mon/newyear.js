@@ -1,16 +1,19 @@
-/* New Year's opening (owner approved all three days 2026-12-27): Dec 31 2026, Jan 1 2027 and Jan 2 2027, New York time. Off on every other
-   date; nothing to do afterwards. It changes the words of the black and white split and plays over the film, so the same people see it:
+/* New Year's opening (owner approved all three days 2026-12-27, "set it for each year" the same day): every Dec 31, Jan 1 and Jan 2, New York time,
+   with the right year numbers. Off on every other date; nothing to do each year. It changes the words of the black and white split and plays over the film, so the same people see it:
    not signed in, once per browser session. Inlined by build-html.py before mon.js, whose inspire() calls __csNY(#mon, #mon-bi).
    To stop it: ENABLED=false, build, push. Private preview on any day, replays on refresh, also when signed in: /?ny=1, /?ny=2, /?ny=3. */
-(function(){var ENABLED=true,DAY={'2026-12-31':1,'2027-01-01':2,'2027-01-02':3},q=(/[?&]ny=([1-3])\b/.exec(location.search)||[])[1];
-function day(now){if(q)return +q;if(!ENABLED)return 0;try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).forEach(function(x){p[x.type]=x.value});return DAY[p.year+'-'+p.month+'-'+p.day]||0}catch(_){return 0}}
+(function(){var ENABLED=true,DAY={'12-31':1,'01-01':2,'01-02':3},q=(/[?&]ny=([1-3])\b/.exec(location.search)||[])[1];
+function ny(now){var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).forEach(function(x){p[x.type]=x.value});return p}
+function day(now){if(q)return +q;if(!ENABLED)return 0;try{var p=ny(now);return DAY[p.month+'-'+p.day]||0}catch(_){return 0}}
+/* the year to show: the old one on Dec 31, the new one on Jan 1. Previews use the nearest New Year: the one just begun in January, else the next. */
+function year(now,v){var p=ny(now),n=p.month==='01'?+p.year:+p.year+1;return String(v===1?n-1:n)}window.__csNYYear=year;
 window.__csNYDay=day;if(q){window.__csNYTest=1;try{sessionStorage.removeItem('cs_mon_seen');sessionStorage.removeItem('cs_inspire_seen')}catch(_){}}
-var WORDS=[0,['2026.','That\u2019s a wrap.'],['2027.','Take one.'],['Ready?','Action.']],TOP=[0,'Happy New Year\u2019s Eve','Happy New Year'];
-window.__csNY=function(m,d){var v=day(new Date());if(!v)return;var b=d.querySelectorAll('b');b[0].textContent=WORDS[v][0];b[1].textContent=WORDS[v][1];if(TOP[v])m.querySelector('.tc').textContent=TOP[v];if(v===1)m.classList.add('ny1');
-var c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')))return;try{start(m,v);if(v<3)m.classList.add('nyn')}catch(_){}};
+var WORDS=[0,['','That\u2019s a wrap.'],['','Take one.'],['Ready?','Action.']],TOP=[0,'Happy New Year\u2019s Eve','Happy New Year'];
+window.__csNY=function(m,d){var v=day(new Date());if(!v)return;var now=new Date(),Y=year(now,v),b=d.querySelectorAll('b');b[0].textContent=WORDS[v][0]||Y+'.';b[1].textContent=WORDS[v][1];if(TOP[v])m.querySelector('.tc').textContent=TOP[v];if(v===1)m.classList.add('ny1');
+var c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')))return;try{start(m,v,Y);if(v<3)m.classList.add('nyn')}catch(_){}};
 function R(a,b){return a+Math.random()*(b-a)}
 var GOLD=[234,192,128],CR=[255,247,232],TEAL=[120,205,170],CORAL=[242,142,112],COL=[GOLD,CR,TEAL,CORAL];
-function start(m,v){var c=document.createElement('canvas'),x=c.getContext('2d');c.id='nyc';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';m.insertBefore(c,m.querySelector('.tx'));
+function start(m,v,Y){var c=document.createElement('canvas'),x=c.getContext('2d');c.id='nyc';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';m.insertBefore(c,m.querySelector('.tx'));
 var W=m.clientWidth,H=m.clientHeight,d=Math.min(devicePixelRatio||1,2),ph=W<=700,u=Math.min(1,Math.max(.55,W/1300));c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);x.lineCap='round';
 var S=[],K=[],G=[],D=[],F=[],t0=performance.now(),last=t0,ev=[],n=0,fr=0,W0=innerWidth;
 function at(t,f){ev.push([t,f])}
@@ -27,9 +30,9 @@ function conf(rest){var k=Math.floor(R(0,4)),z=Math.random();return{x:R(0,W),y:r
 /* a device that can't keep up loses the show, not its smoothness */
 var late=0,TX=null;function txb(){var o=m.getBoundingClientRect(),b=m.querySelector('.tx').getBoundingClientRect();TX=[W*(ph?.06:.17),b.top-o.top,W*(ph?.94:.83),b.bottom-o.top]}
 /* the three days */
-if(v===1){at(1.45,function(){rocket(.2,.3,0,.7);rocket(.8,.27,0,.7)});at(1.98,function(){numbers('2026',[[.2,.3],[.8,.27]])});at(3.4,drop);
+if(v===1){at(1.45,function(){rocket(.2,.3,0,.7);rocket(.8,.27,0,.7)});at(1.98,function(){numbers(Y,[[.2,.3],[.8,.27]])});at(3.4,drop);
 [[5,.13,.36,0,.62],[6.1,.87,.31,1,.62],[7.3,.2,.27,2,.7]].forEach(function(e){at(e[0],function(){rocket(ph?e[1]:e[1],ph?e[2]+.1:e[2],e[3],e[4])})})}
-if(v===2){at(1.45,function(){rocket(.14,.32,0,1);rocket(.86,.28,1,1)});at(1.98,function(){numbers('2027',[[.14,.32],[.86,.28]])});at(3.4,drop);
+if(v===2){at(1.45,function(){rocket(.14,.32,0,1);rocket(.86,.28,1,1)});at(1.98,function(){numbers(Y,[[.14,.32],[.86,.28]])});at(3.4,drop);
 [[3.9,.11,.3,2,1],[4.5,.89,.36,3,1],[5.1,.2,.42,1,.8],[5.6,.82,.24,0,1.05],[6.3,.09,.44,3,.8],[6.8,.92,.46,2,.85],[7.6,.14,.26,0,1.15],[7.75,.86,.26,0,1.15],[7.95,.24,.46,1,.8],[8.05,.77,.46,1,.8]].forEach(function(e){at(e[0],function(){rocket(e[1],ph?.33+(e[2]-.24)*.5:e[2],e[3],e[4])})})}
 if(v===3){for(var i=0,N=ph?70:190;i<N;i++){var o=conf(1);o.y=o.g;D.push(o)}for(i=0,N=ph?46:110;i<N;i++)D.push(conf(0));at(4.2,function(){rocket(ph?.84:.83,ph?.4:.3,0,1,1)})}
 ev.sort(function(a,b){return a[0]-b[0]});
