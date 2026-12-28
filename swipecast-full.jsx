@@ -6617,6 +6617,22 @@ body.fbsp-open #castoria-root{display:none!important;}
 @media (max-width:600px){.mm-end-br{display:none;}}
 /* The stripe sits straight on the footer: drop the 40px cream spacer only when it follows .mm-end. */
 .mm-end + .site-footer-spacer{display:none;}
+/* Day to night on /manager-mode (owner 2026-12-28): useDayToNight darkens .app as the business card section scrolls in;
+   .mm-night flips that section's text, .mm-dusk makes the closing band the same night colour so they read as one. */
+.mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .35s,background-color .35s,border-color .35s;}
+.mm-end.mm-dusk{background:#262846;}
+.mm-bc-cream.mm-night :is(h2,h3,.mm-bc-feat b){color:#FBF7EE!important;}
+.mm-bc-cream.mm-night .mm-bc-lede,.mm-bc-cream.mm-night .mm-bc-feat span{color:#DEDBE8!important;}
+.mm-bc-cream.mm-night .mm-bc-note{color:#B9B5C9!important;}
+.mm-bc-cream.mm-night .mm-bc-pill{background:rgba(240,184,96,.12);border-color:rgba(240,184,96,.34);color:#FFE6C2;}
+.mm-bc-cream.mm-night .mm-bc-btn{color:#FBF7EE;border-bottom-color:#F0B860;}
+.mm-bc-cream.mm-night .mm-bc-btn :is(.ti,.cs-tri){color:#F0B860;}
+/* Viewfinder corners on the First Frame headshots (owner 2026-12-28): close in once as the photo appears. */
+.ffp .ff-pic::after{content:"";position:absolute;inset:16px;z-index:2;pointer-events:none;opacity:0;transform:scale(1.1);filter:drop-shadow(0 0 2px rgba(0,0,0,.55));
+  --l:linear-gradient(#fff,#fff);background:var(--l) 0 0/26px 2px,var(--l) 0 0/2px 26px,var(--l) 100% 0/26px 2px,var(--l) 100% 0/2px 26px,var(--l) 0 100%/26px 2px,var(--l) 0 100%/2px 26px,var(--l) 100% 100%/26px 2px,var(--l) 100% 100%/2px 26px;background-repeat:no-repeat;}
+.ffp .ff-pic.ff-vf:not(.ff-none)::after{opacity:1;transform:none;transition:opacity .3s ease var(--vd,0s),transform .75s cubic-bezier(.2,.8,.2,1) var(--vd,0s);}
+.ffp .ff-pic.ff-vfs::after{transition:none!important;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ffp .ff-ph:hover .ff-pic.ff-vf::after{transform:scale(.95);transition:transform .22s ease-out;}}
 .mm-bc-cardcol{display:flex;flex-direction:column;align-items:center;min-width:0;}
 .agdc.mm-bc-card{--agdcw:420px;max-width:100%;transform:rotate(-2.5deg);box-shadow:0 18px 40px -12px rgba(0,0,0,.45);}
 .mm-bc-note{font-size:11px;color:rgba(255,255,255,.5);text-align:center;line-height:1.5;margin:10px 0 0;}
@@ -14108,7 +14124,44 @@ function ResetPasswordPage({onNavigate,session}){
 // ═══════════════════════════════════════════
 // PAGE: ABOUT
 // ═══════════════════════════════════════════
+/* Focus pull on the About heading (owner 2026-12-28): the words sharpen one by one as it scrolls up, and stay sharp.
+   On screens where the heading already shows before any scrolling, it comes into focus once by itself.
+   The words are only blurred by this code, so without it the heading is simply sharp. */
+function useFocusPull(ref){
+  useEffect(()=>{
+    const h=ref.current;if(!h||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+    const ws=[...h.querySelectorAll("span")],n=ws.length;let done=false,raf=0,t0=0,timed=false,timer=0;
+    const paint=p=>{ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,(p*(n+2)-i)/3));w.style.filter=k<1?"blur("+(9*(1-k)).toFixed(1)+"px)":"";w.style.opacity=k<1?(.12+.88*k).toFixed(2):"";});if(p>=1){done=true;stop();}};
+    const onScroll=()=>{if(done||timed)return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const a=innerHeight*.86,b=innerHeight*.42;paint(Math.max(0,Math.min(1,(a-h.getBoundingClientRect().top)/(a-b))));});};
+    const tick=t=>{if(!t0)t0=t;const p=Math.min(1,(t-t0)/1700);paint(p);if(p<1)raf=requestAnimationFrame(tick);};
+    const stop=()=>{removeEventListener("scroll",onScroll);removeEventListener("resize",onScroll);};
+    if(h.getBoundingClientRect().top+window.scrollY<innerHeight*.86){
+      timed=true;paint(0);const from=Date.now();
+      const wait=()=>{if(document.getElementById("cs-intro")&&Date.now()-from<7000)timer=setTimeout(wait,120);else timer=setTimeout(()=>{raf=requestAnimationFrame(tick);},350);};wait();
+    }else{addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();}
+    return()=>{stop();clearTimeout(timer);cancelAnimationFrame(raf);ws.forEach(w=>{w.style.filter="";w.style.opacity="";});};
+  },[]);
+}
+/* Day to night on Manager Mode (owner 2026-12-28), see .mm-night in the CSS. Follows the scroll both ways; off for reduced motion. */
+function useDayToNight(cardRef,endRef){
+  useEffect(()=>{
+    const c=cardRef.current,e=endRef.current,app=document.querySelector(".app");
+    if(!c||!e||!app||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+    // .app AND the page's own <main> are both cream; both have to change or the text turns pale on cream.
+    const layers=[app,c.closest("main")].filter(Boolean),paint=v=>layers.forEach(x=>{if(v)x.style.setProperty("background-color",v,"important");else x.style.removeProperty("background-color");});
+    const day=[247,245,240],night=[38,40,70];let raf=0,last="",dark=null;
+    c.classList.add("mm-dusk");e.classList.add("mm-dusk");
+    const draw=()=>{raf=0;let p=Math.max(0,Math.min(1,(innerHeight*.82-c.getBoundingClientRect().top)/(innerHeight*.5)));p=p*p*(3-2*p);
+      const col=p?"rgb("+day.map((d,i)=>Math.round(d+(night[i]-d)*p)).join(",")+")":"";
+      if(col!==last){last=col;paint(col);}
+      const n=p>.42;if(n!==dark){dark=n;c.classList.toggle("mm-night",n);}};
+    const kick=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+    draw();addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+    return()=>{removeEventListener("scroll",kick);removeEventListener("resize",kick);cancelAnimationFrame(raf);paint("");};
+  },[]);
+}
 function AboutPage({onNavigate}){
+  const focusRef=React.useRef(null);useFocusPull(focusRef);
   // Example QR Talent Card: a static copy of ActorCardPreview's business-card front in Terracotta (values from
   // ABC_CARD_COLORS 'terracotta'). Owner 2026-11-26 (about-card-lucas-demo): "Lucas Brandt" is a fictional name
   // for Pexels 31660397 (real actor-headshot proportions); was Kira Vance, then briefly Jordan Ellis on Deep Teal
@@ -14136,7 +14189,7 @@ function AboutPage({onNavigate}){
   return(<><LegalHero kind="about"/><div className="page">
     <div className="abt">
       <section className="abt-open">
-        <div><div className="abt-lbl">About</div><h1>Casting Should&nbsp;Be<br/>Fair for Everyone</h1></div>
+        <div><div className="abt-lbl">About</div><h1 ref={focusRef}><span style={{display:"inline-block"}}>Casting</span> <span style={{display:"inline-block"}}>Should</span>&nbsp;<span style={{display:"inline-block"}}>Be</span><br/><span style={{display:"inline-block"}}>Fair</span> <span style={{display:"inline-block"}}>for</span> <span style={{display:"inline-block"}}>Everyone</span></h1></div>
         <p>CastSlate was born out of frustration. Actors shouldn't be overcharged just to be seen — and they shouldn't be buried in a grid of 200 headshots either. We built a Tinder-style casting platform where every submission is reviewed one-by-one, and the price is well below what legacy sites charge.</p>
       </section>
       <section className="abt-two">
@@ -16960,6 +17013,7 @@ const InboxMockup=({mobile,mmPreview,mmLines,mmCards,mmTask,mmCycle})=>{
 };
 
 function ManagerModePage({onNavigate,session,myProfile}){
+  const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
   const isPremium=myProfile?.membership_status==="active";
   const isLoggedIn=!!session;
   // Premium actors go straight to the Actor Card Studio (it only renders for talent,
@@ -17183,7 +17237,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
     <section id="mm-card" style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}>
       <div style={{maxWidth:1140,margin:"0 auto"}}>
         {/* Owner 2026-12-05: on the cream page, no navy box (it doubled the navy band right below). */}
-        <div className="mm-bc mm-bc-cream">
+        <div ref={nightCardRef} className="mm-bc mm-bc-cream">
           <div className="mm-bc-text">
             <span className="mm-bc-pill"><i/>Premium Benefit</span>
             <h2>Your Actor Business Card, Built Into CastSlate</h2>
@@ -17216,7 +17270,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
     {/* Full-width soft navy stripe (approved 2026-09-13), replacing a second boxed navy card that
         read as a repeat of the business card section right above it. The paragraph that restated
         the six checks was dropped. Styles: .mm-end* next to .mm-bc in the global CSS. */}
-    <section className="mm-end">
+    <section ref={nightEndRef} className="mm-end">
       <div className="mm-end-logo"><LogoMark/></div>
       <span className="mm-end-tag"><i/>{isPremium?"Active on your account":"Included With Premium"}</span>
       {isPremium
@@ -28339,6 +28393,10 @@ function FirstFramePage({onNavigate}){
     $('nTotal').textContent=FF_DATA.length;
     $('nNY').textContent=FF_DATA.filter(x=>x.city.includes('NY')).length;
     $('nLA').textContent=FF_DATA.filter(x=>x.city.includes('LA')).length;
+    // Viewfinder corners (.ff-vf): close in as each photo appears; while searching they are simply there.
+    const vfStill=!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const vfIo=vfStill?null:new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;vfIo.unobserve(e.target);e.target.style.setProperty('--vd',(.2+.14*Math.min(n++,5)).toFixed(2)+'s');e.target.classList.add('ff-vf');});},{rootMargin:'0px 0px -15% 0px'});
+    const vfArm=()=>{if(vfIo)vfIo.disconnect();$('grid').querySelectorAll('.ff-pic').forEach(p=>{if(!vfIo||st.q)p.classList.add('ff-vf','ff-vfs');else vfIo.observe(p);});};
     const draw=()=>{
       const q=st.q.trim().toLowerCase();
       const isFeat=x=>!!x.featuredUntil&&Date.now()<Date.parse(x.featuredUntil);
@@ -28349,6 +28407,7 @@ function FirstFramePage({onNavigate}){
       $('grid').innerHTML=rows.map((x,i)=>isFeat(x)?feat(x):'<a class="ff-ph" href="'+esc(x.url)+'" target="_blank" rel="noopener nofollow"><span class="ff-pic">'+(x.img?'<img src="'+esc(csVercelImg(x.img,640))+'" data-o="'+esc(x.img)+'" alt="" loading="'+(i<9?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer" style="opacity:0;transition:opacity .3s ease,transform .5s ease;object-position:'+esc(x.pos||'50% 25%')+'">':'')+'<em>'+esc(x.name)+'</em></span><span class="ff-txt"><b>'+esc(x.name)+'</b><span class="ff-where">'+esc(x.area?x.area+' · '+city(x.city):city(x.city))+'</span><span class="ff-go">'+esc(host(x.url))+' ↗</span></span></a>').join('');
       // Card-sized copies (about 30KB each, was 400KB on average); the photographer's original is the fallback.
       $('grid').querySelectorAll('img').forEach(im=>{const show=()=>{im.style.opacity='1';};im.onload=show;if(im.complete&&im.naturalWidth>0)show();im.onerror=()=>{const o=im.getAttribute('data-o');if(o&&!im.dataset.f&&im.getAttribute('src')!==o){im.dataset.f='1';im.src=o;return;}im.parentNode.classList.add('ff-none');im.remove();};});
+      vfArm();
       $('empty').style.display=rows.length?'none':'block';
       $('count').textContent=rows.length+' photographer'+(rows.length===1?'':'s');
     };
@@ -28456,7 +28515,7 @@ function FirstFramePage({onNavigate}){
     const kick=()=>{if(!raf&&mono&&mono.offsetParent)raf=requestAnimationFrame(tick);};
     let rz=0;const onResize=()=>{clearTimeout(rz);rz=setTimeout(prep,120);kick();};
     if(mono){window.addEventListener('scroll',kick,{passive:true});window.addEventListener('resize',onResize);kick();}
-    return()=>{if(io)io.disconnect();if(raf)cancelAnimationFrame(raf);window.removeEventListener('scroll',kick);window.removeEventListener('resize',onResize);clearTimeout(rz);};
+    return()=>{if(io)io.disconnect();if(vfIo)vfIo.disconnect();if(raf)cancelAnimationFrame(raf);window.removeEventListener('scroll',kick);window.removeEventListener('resize',onResize);clearTimeout(rz);};
   },[]);
   return(<>
     <style>{FF_CSS}</style>
