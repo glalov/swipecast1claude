@@ -24424,14 +24424,14 @@ function EventStripe({ev,alt,tone}){
 function ManagerModeEvents({isPremium,onNavigate}){
   const list=useAllEvents();
   if(!list||!list.length)return null;
-  const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
-  const inMonth=c=>list.filter(e=>e.city===c&&ievInMonth(e,thisM)).length;
+  const {early,mon,mName,events}=ievShown(list);
+  const inMonth=c=>events.filter(e=>e.city===c).length;
   const nyN=inMonth("new-york"),laN=inMonth("los-angeles");
   // Premium redesign 12-07: three real upcoming events as ticket rows, NY and LA alternating.
   const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-  const ok=e=>!e._ended&&EV_STRIPE_KINDS.has(e.category)&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole)&&ievInMonth(e,thisM);
+  const ok=e=>!e._ended&&EV_STRIPE_KINDS.has(e.category)&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole);
   const byDate=(x,y)=>String(x.starts_on).localeCompare(String(y.starts_on));
-  const ny=list.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=list.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
+  const ny=events.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=events.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
   const pick=[ny[0],la[0]].filter(Boolean); // one per city, same as what free members see on /events
   // Late in the month one city can run out of photo events (2026-12-22: every LA one had ended), which left one card
   // in a two-card row. Fill the empty slot with the next event from the other city.
@@ -24454,7 +24454,7 @@ function ManagerModeEvents({isPremium,onNavigate}){
         <span className="iemb2-ph"><img src={evImg(e,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={x=>evImgErr(x,e)} style={e.art&&e.art.pos?{objectPosition:e.art.pos}:null}/><i>{e.city==="new-york"?"New York":"Los Angeles"}</i></span>
         <span className="iemb2-tx"><em>{st.m.charAt(0)+st.m.slice(1).toLowerCase()} {st.d}</em><b>{e.title}</b><small>See the event <Tri/></small></span>
       </button>);})}
-      </div>{more>0&&<div className="iemb2-more">{isPremium?"+ "+more+" more this month":<><Ico n="lock" s={14}/> {more} more this month for Premium members</>}</div>}
+      </div>{more>0&&<div className="iemb2-more">{isPremium?"+ "+more+" more "+(early?"in "+mName:"this month"):<><Ico n="lock" s={14}/> {more} more {early?"in "+mName:"this month"} for Premium members</>}</div>}
     </div>
   </div></section>);
 }
@@ -24468,6 +24468,17 @@ const ievToday=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_
 const ievMonthName=m=>new Date(m+"-15T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
 // Does an event touch this month ("2026-11")? Finished events still count until the month ends.
 const ievInMonth=(e,m)=>String(e.starts_on).slice(0,7)<=m&&String(e.ends_on).slice(0,7)>=m;
+// Which month to show (owner, 2026-12-28): once fewer than 10 of this month's events are still to come and next month
+// already has at least 10, in both cities, everything moves on to next month, so nobody is sold a list that has mostly ended.
+// early = showing next month ahead of time; it then holds only events that START in that month.
+const IEV_MIN_LEFT=10;
+function ievShown(list){
+  const l=list||[],cur=ievToday().slice(0,7),d=new Date(cur+"-15T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+1);
+  const next=d.toISOString().slice(0,7),left=l.filter(e=>!e._ended&&ievInMonth(e,cur)),coming=l.filter(e=>String(e.starts_on).slice(0,7)===next);
+  const early=left.length<IEV_MIN_LEFT&&coming.length>=IEV_MIN_LEFT&&["new-york","los-angeles"].every(c=>coming.some(e=>e.city===c)),m=early?next:cur;
+  return{early,cur,m,mon:ievMonthName(m),mName:ievMonthName(m).split(" ")[0],curName:ievMonthName(cur).split(" ")[0],
+    events:early?coming:l.filter(e=>ievInMonth(e,cur)),left:early?left:[],past:early?l.filter(e=>e._ended&&ievInMonth(e,cur)):[]};
+}
 function loadAllEvents(){
   if(_allEventsCache&&_allEventsCache.length&&Date.now()-_allEventsAt<15*60000)return Promise.resolve(_allEventsCache);
   if(_allEventsLoad)return _allEventsLoad;
@@ -24518,14 +24529,14 @@ function IndustryEventsCard({isPremium,onNavigate}){
   const list=useAllEvents();
   const art=useEventsCardArt();
   if(!list||!list.length)return null;
-  const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
-  const inMonth=c=>list.filter(e=>e.city===c&&ievInMonth(e,thisM)).length;
+  const {early,mon,mName,events}=ievShown(list);
+  const inMonth=c=>events.filter(e=>e.city===c).length;
   return(<div className="ievc">
     <div className={"ievc-top"+(art?" has-art":"")} style={art?{backgroundImage:"url(\""+art.url+"\")",backgroundPosition:art.pos}:undefined}>
       <div className="ievc-tt"><small>{isPremium?mon:"Premium feature · "+mon}</small><div className="ievc-ttl"><b>Industry Events</b><IevInfo label="About Industry Events" light/></div></div>
     </div>
     <div className="ievc-b">
-      <p className="ievc-p">{isPremium?"This month's festivals, screenings, panels and mixers in New York and LA.":"Festivals, screenings, panels and mixers where actors and filmmakers meet in person."}</p>
+      <p className="ievc-p">{isPremium?(early?mName:"This month")+"'s festivals, screenings, panels and mixers in New York and LA.":"Festivals, screenings, panels and mixers where actors and filmmakers meet in person."}</p>
       <div className="ievc-m">Happening in {mon}</div>
       <div className="ievc-stats"><div><b>{inMonth("new-york")}</b><span>Events in New York</span></div><div><b>{inMonth("los-angeles")}</b><span>Events in Los Angeles</span></div></div>
       <p className="ievc-y"><Ico n="calendar-repeat" s={18}/>New events every month, 12 months a year</p>
@@ -24574,16 +24585,16 @@ function IndustryEventsPage({onNavigate,session,myProfile}){
   const list=useAllEvents();
   const [city,setCity]=useState("new-york");
   const [type,setType]=useState("all");
-  const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
-  const nextD=new Date(thisM+"-15T12:00:00Z");nextD.setUTCMonth(nextD.getUTCMonth()+1);
+  const {early,m,mon,mName,curName,events:month,left,past}=ievShown(list);
+  const nextD=new Date(m+"-15T12:00:00Z");nextD.setUTCMonth(nextD.getUTCMonth()+1);
   const nextName=nextD.toLocaleDateString("en-US",{month:"long",timeZone:"UTC"});
-  const month=(list||[]).filter(e=>ievInMonth(e,thisM));
   const ny=month.filter(e=>e.city==="new-york"),la=month.filter(e=>e.city==="los-angeles");
-  const all=city==="new-york"?ny:la;
+  const all=left.concat(month).filter(e=>e.city===city),inCity=c=>left.concat(month).filter(e=>e.city===c).length;
   const T=IEV_TYPES.find(x=>x[0]===type)||IEV_TYPES[0];
-  const shown=all.filter(e=>!T[2]||T[2].includes(e.category));
+  const ofType=e=>!T[2]||T[2].includes(e.category),shown=all.filter(ofType);
   const up=shown.filter(e=>!e._ended).sort((a,b)=>((b._on?1:0)-(a._on?1:0))||String(a.starts_on).localeCompare(String(b.starts_on)));
-  const done=shown.filter(e=>e._ended).sort((a,b)=>String(b.ends_on).localeCompare(String(a.ends_on)));
+  const upNow=early?up.filter(e=>left.includes(e)):up,upNext=early?up.filter(e=>!left.includes(e)):[];
+  const done=(early?past.filter(e=>e.city===city&&ofType(e)):shown.filter(e=>e._ended)).sort((a,b)=>String(b.ends_on).localeCompare(String(a.ends_on)));
   // Free preview = a real festival/screening per city, never a workshop (owner, 2026-12-07); any event only if a city has none.
   const prev=l=>l.find(e=>!e._ended&&EV_STRIPE_KINDS.has(e.category))||l.find(e=>!e._ended);
   const free=[prev(ny),prev(la)].filter(Boolean);
@@ -24594,16 +24605,17 @@ function IndustryEventsPage({onNavigate,session,myProfile}){
     <p className="iev-lead">Film festivals, screenings, panels and mixers in New York and Los Angeles, curated every month to help actors and filmmakers meet in person.</p>
     {list===null&&<CastSlateLoader size="inline" text="Loading events…"/>}
     {isPremium&&list&&<>
-      <div className="iev-seg">{[["new-york","New York",ny.length],["los-angeles","Los Angeles",la.length]].map(([id,n,c])=><button key={id} type="button" className={city===id?"on":""} onClick={()=>{setCity(id);setType("all");}}>{n}<small>{c}</small></button>)}</div>
+      <div className="iev-seg">{[["new-york","New York",inCity("new-york")],["los-angeles","Los Angeles",inCity("los-angeles")]].map(([id,n,c])=><button key={id} type="button" className={city===id?"on":""} onClick={()=>{setCity(id);setType("all");}}>{n}<small>{c}</small></button>)}</div>
       <div className="iev-chips">{chips.map(([x,n])=><button key={x[0]} type="button" className={type===x[0]?"on":""} onClick={()=>setType(x[0])}>{x[1]}<small>{n}</small></button>)}</div>
-      <h2 className="iev-mon">Still to come in {mName}</h2>
-      {up.length>0?<div className="iev-grid">{up.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div>:<p className="iev-none">Everything here has already happened this month.</p>}
-      {done.length>0&&<><h2 className="iev-mon">Already happened in {mName}</h2><div className="iev-past">{done.map(ev=><IevEnded key={ev.id} ev={ev}/>)}</div></>}
-      <div className="iev-next">{nextName}'s events arrive {nextName} 1</div>
+      {(!early||upNow.length>0)&&<><h2 className="iev-mon">Still to come in {curName}</h2>
+      {upNow.length>0?<div className="iev-grid">{upNow.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div>:<p className="iev-none">Everything here has already happened this month.</p>}</>}
+      {upNext.length>0&&<><h2 className="iev-mon">Coming in {mon}</h2><div className="iev-grid">{upNext.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div></>}
+      {done.length>0&&<><h2 className="iev-mon">Already happened in {curName}</h2><div className="iev-past">{done.map(ev=><IevEnded key={ev.id} ev={ev}/>)}</div></>}
+      <div className="iev-next">{nextName}'s events arrive by {nextName} 1</div>
     </>}
     {!isPremium&&list&&<>
-      {free.length>0&&<><h2 className="iev-mon iev-mon-f">{mon}</h2><p className="iev-free"><span>Free preview</span>{free.length} of this month's {month.length} {month.length===1?"event":"events"}{free.length===2?", one from each city":""}</p><div className="iev-grid">{free.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div></>}
-      {month.length>free.length&&<div className="iev-more"><div><b>Premium members see all {month.length} events this {mName}</b><span>{ny.length} in New York and {la.length} in Los Angeles, with a new list every month</span></div><button type="button" onClick={()=>onNavigate(session?"membership":"pricing")}>See Premium plans<Tri/></button></div>}
+      {free.length>0&&<><h2 className="iev-mon iev-mon-f">{mon}</h2><p className="iev-free"><span>Free preview</span>{free.length} of {early?mName:"this month"}'s {month.length} {month.length===1?"event":"events"}{free.length===2?", one from each city":""}</p><div className="iev-grid">{free.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div></>}
+      {month.length>free.length&&<div className="iev-more"><div><b>Premium members see all {month.length} events {early?"in":"this"} {mName}</b><span>{ny.length} in New York and {la.length} in Los Angeles, with a new list every month</span></div><button type="button" onClick={()=>onNavigate(session?"membership":"pricing")}>See Premium plans<Tri/></button></div>}
     </>}
   </div><Footer onNavigate={onNavigate}/></div>);
 }
