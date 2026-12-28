@@ -323,19 +323,19 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261228-045612" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261228-053052" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/assets/contact/contact-map-navy-streets2.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261228-045612 -->
-  <meta name="build-version" content="20261228-045612"/>
+  <!-- BUILD: 20261228-053052 -->
+  <meta name="build-version" content="20261228-053052"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261228-045612";
+        var B="20261228-053052";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -639,6 +639,16 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
     #cs-intro.cs-sched.cs-ready .cs-intro-glow{-webkit-animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-glow-win{-webkit-animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-glow-in{-webkit-animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
+    /* ARROWS (owner 2026-12-28, picked "2 - Arrows + spin" from _logo-opening-demo/combined.html, replaced the pen drawing):
+       first page of a visit, for everyone. Two solid arrows meet, the card opens where they touched, the name slides out from
+       behind it (csArrows, transform-only Web Animations on .cs-ar-st), then the real logo takes over in the same spot and
+       does its usual turn, shine and glow. */
+    #cs-intro.cs-ar .cs-intro-mark,#cs-intro.cs-ar.cs-ready .cs-intro-mark{opacity:0;-webkit-transform:none;transform:none;-webkit-animation:none;animation:none;}
+    #cs-intro.cs-ar.cs-ready .cs-intro-mark{-webkit-animation:cs-ar-on .02s linear 2.15s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;animation:cs-ar-on .02s linear 2.15s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;}
+    @-webkit-keyframes cs-ar-on{to{opacity:1;}}
+    @keyframes cs-ar-on{to{opacity:1;}}
+    .cs-ar-st,.cs-ar-st div,.cs-ar-st svg{position:absolute;display:block;}
+    .cs-ar-st div{will-change:transform;}
     /* ?intro=v2 (owner 2026-12-03, lift-demo version 3): the old csd-lift grew 2.5% and sprang back with an overshoot
        below 1, which read as the letters moving backwards. Now a 1.8% swell that settles slowly and evenly, no spring. */
     @-webkit-keyframes csd-lift2{0%{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}30%{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}100%{-webkit-transform:scale(1);transform:scale(1);}}
@@ -833,47 +843,62 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
       /* First page of the visit gets the drawn-in-light opening (.cs-draw): 1300ms longer before the turn and the curtain. */
       var csFirst=false;
       try{ if(!sessionStorage.getItem('cs_open_draw')){ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); } }catch(e){}
-      /* Homepage, not signed in: the short logo opening (no drawing), because "Be Inspired" follows it (owner 2026-12-26, picked "2 - Faster",
-         about 1 s quicker). Same sign-in check as inspire() in assets/mon/mon.js. Everyone else keeps the drawn logo on the first page. */
-      if(csFirst&&window.__csMon&&/^\/(index\.html)?$/.test(location.pathname)){try{var csIn=false;for(var csK=0;csK<localStorage.length;csK++){var csN=localStorage.key(csK);if(/^sb-.*-auth-token$/.test(csN)&&(localStorage.getItem(csN)||'').indexOf('access_token')>-1)csIn=true;}if(!csIn)csFirst=false;}catch(e){}}
-      if(csFirst)el.classList.add('cs-draw');
-      /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
-         false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
-      /* SOFT RISE (owner 2026-12-24, replaced Eclipse, whose dark outlined letters felt amateur): the pen draws only the box and
-         arrow (done at 1.0s), then box and name rise from nothing together (csd-rise .66s at 1.02s). HZ = wide soft light, painted
-         once, never cut around the letters and always behind the rise, so no outline can show. */
-      function csPenSetup(){
+      /* The arrows opening. Everything is laid out at its LARGEST size and scaled down, so it stays sharp; every movement is a
+         transform, so it keeps running smoothly while app.js loads. false = not supported, the plain drawing (.cs-draw) plays. */
+      var csArGo=null;
+      function csArrows(){
         try{
-          if(!(window.Worker&&window.OffscreenCanvas&&window.Path2D&&HTMLCanvasElement.prototype.transferControlToOffscreen))return false;
-          try{if(navigator.deviceMemory&&navigator.deviceMemory<=2)return false;}catch(e){} /* very weak phones: the compositor-only drawing instead */
-          var mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
-          if(!mark||!box||!nm||!wm)return false;
-          el.classList.add('cs-pen');
-          var mw=mark.offsetWidth,mh=mark.offsetHeight;if(!mw||!mh){el.classList.remove('cs-pen');return false;}
-          try{var hb=el.querySelector('.cs-box-halo');if(hb){hb.style.left=box.offsetLeft+'px';hb.style.top=box.offsetTop+'px';hb.style.width=box.offsetWidth+'px';hb.style.height=box.offsetHeight+'px';hb.style.borderRadius=getComputedStyle(box).borderRadius;}}catch(e){}
-          var pad=Math.round(mh*.9),small=window.innerWidth<1024,dpr=Math.min(window.devicePixelRatio||1,small?3:2);
-          var bx=box.offsetLeft+pad,by=box.offsetTop+pad,bs=box.offsetWidth/32,nx=nm.offsetLeft+pad,ny=nm.offsetTop+pad,ns=nm.offsetWidth/4564;
-          var NS='http://www.w3.org/2000/svg',tmp=document.createElementNS(NS,'svg');tmp.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(tmp);
-          var len=function(d){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);tmp.appendChild(p);return p.getTotalLength();};
-          var R='M7,0.35 H25 Q31.65,0.35 31.65,7 V25 Q31.65,31.65 25,31.65 H7 Q0.35,31.65 0.35,25 V7 Q0.35,0.35 7,0.35 Z';
-          var A1='M16,12 L12,12 L12,9 L4,16 L12,23 L12,20 L16,20',A2='M16,12 L20,12 L20,9 L28,16 L20,23 L20,20 L16,20';
-          var B=function(d){return {d:d,len:len(d),x:bx,y:by,s:bs,lw:.75,hw:1.9,hl:5.4};};
-          tmp.parentNode.removeChild(tmp);
-          var groups=[{t0:.15,t1:.65,items:[B(R)]},{t0:.56,t1:.82,items:[B(A1)]},{t0:.74,t1:1.0,items:[B(A2)]}];
-          var cv=document.createElement('canvas');cv.className='cs-pen-cv';cv.setAttribute('aria-hidden','true');
-          cv.width=Math.round((mw+pad*2)*dpr);cv.height=Math.round((mh+pad*2)*dpr);
-          cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
-          mark.appendChild(cv);
-          var off=cv.transferControlToOffscreen();
-          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,U,G,F,GL,HZ,t0=0,on=false;function flat(d){var t=d.match(/[MLHVQZ]|-?[0-9.]+/g),i=0,c='',x=0,y=0,sx=0,sy=0,P=[],n=function(){return +t[i++];},add=function(a,b){x=a;y=b;P.push([a,b]);};while(i<t.length){if(/[A-Z]/.test(t[i]))c=t[i++];if(c=='M'){sx=n();sy=n();add(sx,sy);c='L';}else if(c=='L'){var a=n(),b=n();add(a,b);}else if(c=='H')add(n(),y);else if(c=='V')add(x,n());else if(c=='Q'){var x0=x,y0=y,x1=n(),y1=n(),x2=n(),y2=n();for(var k=1;k<=12;k++){var u=k/12,v=1-u;add(v*v*x0+2*v*u*x1+u*u*x2,v*v*y0+2*v*u*y1+u*u*y2);}}else if(c=='Z'){if(x!=sx||y!=sy)add(sx,sy);c='';}else i++;}var L=[0];for(i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return {P:P,L:L};}function part(it,a,b){var P=it.f.P,L=it.f.L,m=L[L.length-1]/it.len,o=new Path2D(),st=false;a*=m;b*=m;var at=function(i,v){var k=(v-L[i-1])/((L[i]-L[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k];};for(var i=1;i<P.length;i++){if(L[i]<=a)continue;var q;if(!st){q=at(i,a);o.moveTo(q[0],q[1]);st=true;}if(L[i]>=b){q=at(i,b);o.lineTo(q[0],q[1]);break;}o.lineTo(P[i][0],P[i][1]);}return o;}function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,pt,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D*U;ctx.stroke(pt);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,it.p,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,part(it,0,q),it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,part(it,head.q-h,head.q),it.hw,9,'rgba(190,225,255,.95)');} if(T>1.02){var e=Math.min(1,(T-1.02)/.66);X.globalAlpha=Math.pow(e*e*e*(e*(e*6-15)+10),2.3);X.drawImage(HZ,0,0);X.globalAlpha=1;}if(T>=F){var k=Math.min(1,(T-F)/.25);if(!GL){GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D*U;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D*U;g.drawImage(K,0,0);}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;} if(T<2)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;U=m.glow;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);it.f=flat(it.d);gr.total+=it.len;});});var N=m.name,P=new Path2D(N.d),W=C.width,A=new OffscreenCanvas(W,C.height),a=A.getContext('2d');a.setTransform(D*N.s,0,0,D*N.s,D*N.x,D*N.y);a.fillStyle='#fff';a.fill(P);HZ=new OffscreenCanvas(W,C.height);var y=HZ.getContext('2d'),B=G[0].items[0],bx=function(o){y.setTransform(D*B.s,0,0,D*B.s,D*B.x+o,D*B.y);y.fill(B.p);y.setTransform(1,0,0,1,0,0);};y.fillStyle='#fff';y.shadowOffsetX=2*W;[['rgba(255,255,255,.55)',20],['rgba(226,238,255,.6)',54]].forEach(function(g){y.shadowColor=g[0];y.shadowBlur=g[1]*D*U;bx(-2*W);y.drawImage(A,-2*W,0);});y.shadowColor='transparent';y.globalCompositeOperation='destination-out';bx(0);return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
-          w.postMessage({c:off,dpr:dpr,glow:small?Math.min(1,box.offsetWidth/97):1,flare:1.34,groups:groups,name:{d:wm.getAttribute('d'),x:nx,y:ny+992*ns,s:ns}},[off]);
-          return w;
-        }catch(e){try{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}catch(_){} return false;}
+          if(!el.animate)return false;
+          var hold=el.querySelector('.cs-intro-hold'),mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
+          if(!hold||!mark||!box||!nm||!wm)return false;
+          el.classList.add('cs-ar');
+          var h=hold.getBoundingClientRect(),b=box.getBoundingClientRect(),n=nm.getBoundingClientRect(),W=h.width,B=b.width;
+          if(!B||!n.width){el.classList.remove('cs-ar');return false;}
+          var G=n.left-b.right,cy=b.top+b.height/2-h.top,x1=b.left+B/2-h.left,x0=W/2,S=Math.min(W*.34,300)/.75,u=S/32;
+          var cl=function(v){return v<0?0:v>1?1:v;},io=function(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;},sg=function(t,a,z){return cl((t-a)/(z-a));};
+          var arr=function(t){return Math.pow(1-sg(t,.05,1),3.4);},op=function(t){return io(sg(t,1,1.5));},zm=function(t){return 1+(S/B-1)*(1-io(sg(t,1.05,1.75)));},sl=function(t){return io(sg(t,1.4,2.15));};
+          var px=function(v){return v.toFixed(2)+'px';},T=function(v){return 'translate3d('+px(v)+',0,0)';};
+          var st=document.createElement('div');st.className='cs-ar-st';st.style.cssText='top:0;right:0;bottom:0;left:0;overflow:hidden;';
+          var mk=function(par,css){var d=document.createElement('div');d.style.cssText=css;par.appendChild(d);return d;};
+          var svg=function(par,inner){par.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="left:0;top:0;width:'+px(S)+';height:'+px(S)+'" aria-hidden="true">'+inner+'</svg>';return par.firstChild;};
+          var full='left:0;top:0;width:'+px(S)+';height:'+px(S)+';';
+          /* the name: a window that travels with the card's right edge, the word counter-moves inside it */
+          var nwL=x1+B/2+G*.35,nw=mk(st,'overflow:hidden;left:'+px(nwL)+';top:'+px(n.top-h.top)+';width:'+px(W+n.width)+';height:'+px(n.height)+';');
+          var ni=mk(nw,'left:'+px(G*.65)+';top:0;width:'+px(n.width)+';height:'+px(n.height)+';');
+          ni.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -992 4564 1302" style="left:0;top:0;width:100%;height:100%" aria-hidden="true"><use href="#cs-wm"/></svg>';
+          /* the card and arrows */
+          var g=mk(st,'left:'+px(x1-S/2)+';top:'+px(cy-S/2)+';width:'+px(S)+';height:'+px(S)+';');
+          var al=mk(g,full),ar=mk(g,full);
+          svg(al,'<path fill="#fff" d="M4,16L12,9L12,12L16.4,12L16.4,20L12,20L12,23Z"/>');svg(ar,'<path fill="#fff" d="M28,16L20,9L20,12L15.6,12L15.6,20L20,20L20,23Z"/>');
+          var card='<rect width="32" height="32" rx="'+(32*parseFloat(getComputedStyle(box).borderTopLeftRadius)/B).toFixed(3)+'" fill="#fff"/><path fill="#0A0A0A" d="M4,16L12,9L12,12L20,12L20,9L28,16L20,23L20,20L12,20L12,23Z"/>';
+          /* each half: a still frame (cl/cr) > a window sliding out from the middle > the card, counter-moving so it stands still */
+          var hf='overflow:hidden;top:0;height:'+px(S)+';',cL=mk(g,hf+'left:0;width:'+px(S/2+6)+';'),cR=mk(g,hf+'left:'+px(S/2)+';width:'+px(S/2)+';');
+          var wl=mk(cL,hf+'left:0;width:'+px(S/2+6)+';'),wr=mk(cR,hf+'left:0;width:'+px(S/2)+';');
+          var il=mk(wl,full),ir=mk(wr,'left:'+px(-S/2)+';top:0;width:'+px(S)+';height:'+px(S)+';');svg(il,card);svg(ir,card);
+          /* a black strip over the join of the two halves, then one whole card once it is open: no line down the middle in Safari */
+          var jn=mk(g,'background:#0A0A0A;left:'+px(S/2-3)+';top:'+px(12.2*u)+';width:6px;height:'+px(7.6*u)+';'),wh=mk(g,full);svg(wh,card);
+          hold.appendChild(st);
+          var far=W/2+S*.45,D=2200,run=function(e,f,o){var k=[];for(var i=0;i<=110;i++){var q=f(i/110*D/1000);q.offset=i/110;k.push(q);}var a=e.animate(k,{duration:D,fill:'both',easing:'linear'});a.pause();return a;};
+          var tf=function(f){return function(t){return {transform:f(t)};};},half=S/2+8;
+          var on=function(f){return function(t){return {opacity:f(t)?1:0};};}; /* parts that are not in use are switched off, so Safari can't show a hairline at their edges */
+          var A=[
+            run(cL,on(function(t){return t>1&&t<1.54;})),run(cR,on(function(t){return t>1&&t<1.54;})),run(jn,on(function(t){return op(t)>.03&&t<1.54;})),run(wh,on(function(t){return t>=1.5;})),
+            run(g,tf(function(t){return T((x0-x1)*(1-sl(t)))+' scale('+(zm(t)*B/S).toFixed(5)+')';})),
+            run(al,function(t){return {transform:T(-far*arr(t)),opacity:t<1.52?1:0};}),run(ar,function(t){return {transform:T(far*arr(t)),opacity:t<1.52?1:0};}),
+            run(wl,tf(function(t){return T(half*(1-op(t)));})),run(il,tf(function(t){return T(-half*(1-op(t)));})),
+            run(wr,tf(function(t){return T(-half*(1-op(t)));})),run(ir,tf(function(t){return T(half*(1-op(t)));})),
+            run(nw,tf(function(t){return T((x0-x1)*(1-sl(t)));})),
+            run(ni,function(t){var p=sl(t),o=sg(p,.1,.8);return {transform:T(-n.width*.45*(1-p)),opacity:(o*o*(3-2*o)).toFixed(4)};}),
+            st.animate([{opacity:1},{opacity:1,offset:.962},{opacity:0}],{duration:2260,fill:'both'})];
+          A[A.length-1].pause();
+          csArGo=function(){A.forEach(function(a){a.play();});setTimeout(function(){if(st.parentNode)st.parentNode.removeChild(st);},2700);};
+          return true;
+        }catch(e){el.classList.remove('cs-ar');var q=el.querySelector('.cs-ar-st');if(q)q.parentNode.removeChild(q);return false;}
       }
+      var csAr=csFirst&&csArrows();
+      if(csFirst&&!csAr)el.classList.add('cs-draw');
       try{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}catch(e){}
-      var csPenW=csFirst?csPenSetup():false;
-      window.__csPenOn=!!csPenW;
-      var EXTRA=csFirst?(csPenW?1040:1130):0; /* Soft rise: 1.02-1.68, spin at ready+820+EXTRA (~1.86s); curtain check starts during the spin so the beat after it is steady */
+      var EXTRA=csAr?1460:csFirst?1130:0; /* arrows end at 2.15, the real logo is in under them and they fade off by 2.26, spin at ready+820+EXTRA (2.28s) */
       var flashed=false,flashedAt=0;
       function csFlash(){ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash'); window.__csTurned=true; try{window.dispatchEvent(new Event('cs:turn'));}catch(e){}
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
@@ -909,7 +934,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
         if(el.classList.contains('cs-ready'))return;
         if(V2){readyAt=Date.now();el.style.setProperty('--td',TD+'ms');el.style.setProperty('--tg',(TD+120)+'ms');el.style.setProperty('--th',(TD+450)+'ms');el.classList.add('cs-sched');}
         el.classList.add('cs-ready');
-        if(csPenW){try{csPenW.postMessage({go:1});}catch(e){} csCarryIn();}
+        if(csArGo)csArGo();
         setTimeout(csFlash,820+EXTRA);
       }
       raf(function(){raf(csReady);});
@@ -1405,7 +1430,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261228-045612"
+        "/app.js?v=20261228-053052"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1474,7 +1499,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261228-045612';
+      s.src='/castoria.js?v=20261228-053052';
       s.async=true;
       document.body.appendChild(s);
     }
