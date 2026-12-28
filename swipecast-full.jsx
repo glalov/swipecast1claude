@@ -5806,9 +5806,9 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iemb-go:hover{background:#F4F1EA;}
 @media(max-width:860px){.iemb-c{width:64%;}.iemb-t{font-size:25px;}}
 @media(max-width:760px){.iemb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.iemb-l,.iemb-r{position:relative;width:100%;height:130px;-webkit-mask-image:none;mask-image:none;}.iemb-c{grid-column:1/-1;width:100%;padding:24px 16px;}.iemb-t{font-size:26px;}.iemb-go{width:100%;}}
-/* "Film Festival" marquee photo since 2026-12-28 (owner's choice; the word Sundance was taken off the sign, the real letters enlarged): one photo fills the card, events sit in a
-   row under it. Photo: Pexels 3644048 (free licence); no-affiliation note is in the Terms, Addendum AA. */
-.iemb2{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;padding:56px 52px 36px;border-radius:16px;color:#FFFFFF;box-shadow:0 18px 50px rgba(10,14,24,.28);background:linear-gradient(90deg,#080606 36%,rgba(8,6,6,.55) 50%,rgba(8,6,6,0) 64%),linear-gradient(0deg,#080606 3%,rgba(8,6,6,.55) 24%,rgba(8,6,6,0) 42%),url(/assets/mm-cards/events-festival.webp) 100% 74%/64% auto no-repeat #080606;}
+/* "Film Festival" marquee photo since 2026-12-28 (owner's choice; the word Sundance was taken off the sign, the real letters enlarged): full-width stripe since the same day (it was a
+   card): text and the two events on the left, the whole sign and the line of people on the right, nobody covered. Photo: Pexels 3644048 (free licence); no-affiliation note is in the Terms, Addendum AA. */
+.iemb2{--w:min(52vw,770px);display:grid;grid-template-columns:minmax(0,1fr);gap:56px;margin:0 calc(50% - 50vw);padding:84px calc(50vw - 50%) 72px;color:#FFFFFF;background:linear-gradient(90deg,#080606 calc(100% - var(--w)),rgba(8,6,6,.5) calc(100% - var(--w)*.82),rgba(8,6,6,0) calc(100% - var(--w)*.62)),linear-gradient(0deg,#080606 0,rgba(8,6,6,0) 15%),url(/assets/mm-cards/events-festival.webp) 100% 78%/var(--w) auto no-repeat #080606;}
 .iemb2-c{min-width:0;max-width:455px;display:flex;flex-direction:column;align-items:flex-start;}
 .iemb2-k{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F3C986;}
 .iemb2-t{font-family:Fraunces,Georgia,serif;font-size:42px;font-weight:500;line-height:1.1;letter-spacing:-.6px;margin:14px 0 0;color:#FFFFFF;}
@@ -5820,21 +5820,22 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iemb2-n span{font-size:13.5px;color:rgba(255,255,255,.88);}
 .iemb2-go{margin-top:28px;height:48px;padding:0 24px;border:0;border-radius:10px;background:#EFC27A;color:#1A1A2E;font:inherit;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;}
 .iemb2-go:hover{background:#E3B264;}
-.iemb2-r{min-width:0;display:flex;flex-direction:column;gap:14px;}
+.iemb2-r{min-width:0;max-width:760px;display:flex;flex-direction:column;gap:14px;}
 .iemb2-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
 .iemb2-tk{display:flex;align-items:stretch;padding:0;border:0;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#1A1A2E;text-align:left;font:inherit;cursor:pointer;min-width:0;}
 .iemb2-tk:hover .iemb2-tx b{text-decoration:underline;text-underline-offset:3px;}
-.iemb2-ph{position:relative;display:block;flex:0 0 168px;min-height:124px;background:#2A2A3E;}
+.iemb2-ph{position:relative;display:block;flex:0 0 130px;min-height:124px;background:#2A2A3E;}
 .iemb2-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
 .iemb2-ph i{position:absolute;left:8px;top:8px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;}
-.iemb2-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;}
+.iemb2-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:14px 16px;}
 .iemb2-tx em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9A7A3E;}
-.iemb2-tx b{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.iemb2-tx b{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .iemb2-tx small{margin-top:auto;padding-top:4px;font-size:13px;font-weight:700;color:#33826A;display:inline-flex;align-items:center;gap:6px;}
 .iemb2-more{display:flex;align-items:center;gap:8px;padding:4px 4px 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88);}
-@media(max-width:960px){.iemb2{gap:36px;padding:44px 28px 28px;background:linear-gradient(90deg,#080606 44%,rgba(8,6,6,.6) 60%,rgba(8,6,6,0) 74%),linear-gradient(0deg,#080606 3%,rgba(8,6,6,.55) 24%,rgba(8,6,6,0) 42%),url(/assets/mm-cards/events-festival.webp) right -16px top 0/58% auto no-repeat #080606;}.iemb2-ph{flex-basis:130px;}}
-@media(min-width:561px) and (max-width:760px){.iemb2{padding-top:50vw;gap:28px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 54vw),rgba(8,6,6,0) calc(100% - 38vw)),url(/assets/mm-cards/events-festival.webp) 0 -26vw/100% auto no-repeat #080606;}.iemb2-g{grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:168px;}}
-@media(max-width:560px){.iemb2{padding:300px 18px 22px;gap:26px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 345px),rgba(8,6,6,0) calc(100% - 240px)),url(/assets/mm-cards/events-festival-sm.webp) 0 -118px/100% auto no-repeat #080606;}.iemb2-t{font-size:32px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:118px;min-height:112px;}.iemb2-tx{padding:12px 14px 14px;}.iemb2-tx b{font-size:17px;}}
+@media(min-width:761px) and (max-width:1200px){.iemb2{--w:60vw;gap:36px;background:linear-gradient(90deg,#080606 calc(100% - var(--w)),rgba(8,6,6,.5) calc(100% - var(--w)*.82),rgba(8,6,6,0) calc(100% - var(--w)*.62)),linear-gradient(0deg,#080606 0,rgba(8,6,6,0) 15%),url(/assets/mm-cards/events-festival.webp) 100% 0/var(--w) auto no-repeat #080606;}.iemb2-r{max-width:400px;}.iemb2-g{grid-template-columns:minmax(0,1fr);gap:12px;}}
+@media(max-width:960px){.iemb2{padding-top:60px;padding-bottom:56px;}}
+@media(min-width:561px) and (max-width:760px){.iemb2{padding-top:84vw;padding-bottom:48px;gap:28px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 96vw),rgba(8,6,6,0) calc(100% - 68vw)),url(/assets/mm-cards/events-festival.webp) 0 -33vw/100% auto no-repeat #080606;}.iemb2-g{grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:168px;}}
+@media(max-width:560px){.iemb2{padding-top:92vw;padding-bottom:44px;gap:26px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 106vw),rgba(8,6,6,0) calc(100% - 74vw)),url(/assets/mm-cards/events-festival-sm.webp) 0 -36vw/100% auto no-repeat #080606;}.iemb2-t{font-size:32px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:118px;min-height:112px;}.iemb2-tx{padding:12px 14px 14px;}.iemb2-tx b{font-size:17px;}}
 .evs{display:flex;align-items:stretch;min-height:136px;border-radius:14px;overflow:hidden;margin:0 0 16px;color:#FFFFFF;text-decoration:none;box-shadow:0 1px 2px rgba(26,26,46,.14);}
 .evs-tx{flex:1;min-width:0;padding:20px 8px 20px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
 .evs-k{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.88;}
@@ -6562,7 +6563,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-outline-btn{background:transparent;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.28);}
 .mm-outline-btn:hover{background:rgba(255,255,255,.06);transform:translateY(-1px);}
 /* Manager Mode: slim statement band + compact 3x2 benefit cards (approved 2026-09-13). */
-.mm-pile{padding:28px clamp(20px,5vw,40px);background:var(--s1);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}
+.mm-pile{--pp:clamp(20px,5vw,40px);margin:0 calc(50% - 50vw);padding:28px calc(50vw - 50% + var(--pp));background:var(--s1);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}
 .mm-pile-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:22px;}
 .mm-pile-logo{width:46px;height:46px;border-radius:11px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
 .mm-pile h3{font-weight:800;font-size:clamp(18px,2vw,22px);letter-spacing:-.6px;margin:0 0 4px;line-height:1.2;}
@@ -9644,7 +9645,11 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-show-desktop{display:flex;}
 .mm-hide-desktop{display:none;}
 .mm-inbox-wrap{width:100%;max-width:460px;flex-shrink:1;min-width:0;}
-.mm-live-hero{--mm-loop:8.5s;}
+/* Green opening runs edge to edge and starts right under the menu (owner 2026-12-28); the text keeps its place.
+   The negative top margin cancels .page's own top padding (40 / 24 / 18px). */
+.mm-live-hero{--mm-loop:8.5s;--hp:clamp(16px,5vw,60px);margin:-40px calc(50% - 50vw) 0;padding-left:calc(50vw - 50% + var(--hp)) !important;padding-right:calc(50vw - 50% + var(--hp)) !important;}
+@media(max-width:900px){.mm-live-hero{margin-top:-24px;}}
+@media(max-width:560px){.mm-live-hero{margin-top:-18px;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
 .mm-premium-pill-dot{animation:mmPremiumDotGlow 3.2s ease-in-out infinite;}
@@ -9710,7 +9715,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
   .mm-show-desktop{display:none !important;}
   .mm-hide-desktop{display:flex !important;}
   .mm-inbox-wrap{max-width:100% !important;}
-  .mm-live-hero{padding-left:14px !important;padding-right:14px !important;}
+  .mm-live-hero{--hp:14px;}
   .mm-live-cursor,.mm-restart-cursor,.mm-click-ring,.mm-logo-click-ring{display:none !important;}
   .mm-live-stage{width:min(100%,340px) !important;margin:4px auto 0;}
   .mm-live-stage::before{inset:18px 0 auto;height:330px;border-radius:26px;filter:blur(14px);}
@@ -24441,7 +24446,7 @@ function ManagerModeEvents({isPremium,onNavigate}){
   if(pick.length<2){const rest=ny.slice(1).concat(la.slice(1)).sort(byDate);for(const e of rest){if(pick.length>=2)break;pick.push(e);}}
   const more=Math.max(0,nyN+laN-pick.length);
   const stub=e=>{const s=String(e.starts_on),d=String(e.ends_on||s);return{m:MON[+s.slice(5,7)-1],d:s===d?String(+s.slice(8,10)):(s.slice(0,7)===d.slice(0,7)?(+s.slice(8,10))+"–"+(+d.slice(8,10)):String(+s.slice(8,10)))};};
-  return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2" style={{maxWidth:1140,margin:"0 auto"}}>
+  return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2">
     <div className="iemb2-c">
       <div className="iemb2-k">{isPremium?"CastSlate Industry Events":"Premium feature"} · {mon}</div>
       <h2 className="iemb2-t">Meet the people who make films. In person.</h2>
