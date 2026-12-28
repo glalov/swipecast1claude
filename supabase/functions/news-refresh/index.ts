@@ -330,6 +330,11 @@ function sameSubject(a: SubjKey,b: SubjKey){
   for(const p of a.pairs)if(b.pairs.has(p))return true;
   return false;
 }
+// Standing guides, not news (owner, 2026-12-28: "why are there repetitive news"). Playbill keeps re-dating the same
+// pages (Broadway rush/lottery policies, the Off-Broadway copy of it, "Schedule of Upcoming..."), so they come back as
+// new. They share no names, so sameSubject() can't see them: leave them out altogether.
+const GUIDE = /\b(rush|lottery|standing room|ticket)\b.*\bpolic(y|ies)\b|\bschedule of\b.*\b(shows?|closings?|openings?|broadway)\b|^upcoming cast recordings$/i;
+
 // Same photo under another outlet's address (Deadline and Variety share picture files).
 function photoName(u: string): string {
   const m = String(u || "").split("?")[0].match(/([^\/]{9,})$/);
@@ -468,6 +473,7 @@ serve(async (req) => {
           if (taken >= PER_SOURCE + PER_SOURCE_SPARE) break;
           const hay = `${it.title} ${it.description}`;
           if (!RELEVANT.test(hay)) continue;
+          if (GUIDE.test(it.title)) continue; // a standing guide, not a story
           if (!it.image) continue; // source-only images: skip items with no own image
           (taken < PER_SOURCE ? candidates : spare).push({ item: it, source: feed.name, category: pickCategory(hay, feed.defaultCat) });
           taken++;
@@ -487,6 +493,15 @@ serve(async (req) => {
         if (r.source_url) existing.add(r.source_url);
         if (r.image_url) usedImg.add(r.image_url);
         if (r.original_image_url) { usedImg.add(r.original_image_url); usedImg.add(photoName(r.original_image_url)); }
+      }
+    }
+
+    // The same page never runs twice, however long ago it ran (the list above only goes back 60 stories).
+    {
+      const links = [...new Set(candidates.map((c) => c.item.link))];
+      for (let i = 0; i < links.length; i += 15) {
+        const { data: old } = await sb.from("news_articles").select("source_url").in("source_url", links.slice(i, i + 15));
+        for (const r of (old || []) as Array<{ source_url: string }>) existing.add(r.source_url);
       }
     }
 
