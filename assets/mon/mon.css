@@ -124,3 +124,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 /* the film's own titles follow the words */
 #mon.insp.on .dark,#mon.insp.on .push{animation-delay:1s}#mon.insp.on .tc{animation-delay:2.1s}#mon.insp.on h2 i{animation-delay:2.15s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:2.25s}
 #mon.insp.on p{animation-delay:2.5s}#mon.insp.on.num:not(.done) .say{animation-delay:2.5s}#mon.insp.on .go{animation-delay:2.5s}#mon.insp.on .mq{animation-delay:2.6s}
+
+/* New Year's opening, Dec 31 2026 to Jan 2 2027 (assets/mon/newyear.js): the headline waits for the number made of sparks */
+#mon.nyn.insp.on h2 i{animation-delay:3.6s}#mon.nyn.insp.on h2 span:nth-of-type(2) i{animation-delay:3.7s}#mon.nyn.insp.on p{animation-delay:4s}
+#mon.ny1 #mon-bi b{font-size:min(6.5vw,24vh)}@media(max-width:700px){#mon.ny1 #mon-bi b{font-size:min(14.5vw,24vh)}}
