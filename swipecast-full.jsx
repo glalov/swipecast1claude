@@ -25088,7 +25088,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     {landingKey
       ?<div className="section-label">{landingKey?<>{landingDef(landingKey)?.label||t('search.title')}<a href="/browse-castings" onClick={e=>{e.preventDefault();onNavigate&&onNavigate("search");}} style={{marginLeft:12,fontWeight:600,letterSpacing:0,textTransform:"none",color:"var(--teal)",textDecoration:"underline",textUnderlineOffset:"3px"}}><Lx en="See all castings" es="Ver todos los castings"/></a></>:null}</div>
       :<h1 className="brw-h1">{loading&&fc.length===0?t('search.title'):hasDrop?(f.location?t('search.callsIn').replace('{city}',f.location):t('search.callsPlain')):q?t('search.callsPlain'):t('search.titleMain')}</h1>}
-    {!landingKey&&!(loading&&fc.length===0)&&!hasDrop&&!q&&openRoles>=30&&<div className="brw-live"><b>{t('search.rolesOpen').replace('{n}',openRoles)}</b><span>· {t('search.updatedLive')}</span></div>}
+    {!landingKey&&!(loading&&fc.length===0)&&!hasDrop&&!q&&openRoles>=30&&<div className="brw-live">{/* no role count here or on the opening film (owner 2026-12-27) */}<span>{t('search.updatedLive')}</span></div>}
     {/* One bar for search and filters (owner, 2026-11-08). */}
     <div className="brw-bar">
       <label className="brw-q"><i className="ti ti-search" aria-hidden="true"/><input placeholder={t('search.placeholderCastings')} value={q} onChange={e=>setQ(e.target.value)}/></label>
@@ -34844,9 +34844,6 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
       // below returns); Supabase directly only if that fails.
       const feed=await csCastingsFeed();
       let data=feed?feed.filter(c=>c.status==="open").slice(0,48):null,error=null;
-      // Opening film: "N roles open right now." above the button. Same rules as Browse's own count (openRoles), full list only.
-      if(feed&&window.__csMonRoles)window.__csMonRoles(feed.reduce((n,c)=>{const x={...c,deadline:c.deadline||(c.expires_at?c.expires_at.slice(0,10):"")};
-        return castingSortBucket(x)===0&&!castingIsScheduled(x)&&Array.isArray(c.roles)?n+c.roles.length:n;},0));
       if(!data){
         const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("FCS timed out after 10s")),10000);});
         ({data,error}=await Promise.race([

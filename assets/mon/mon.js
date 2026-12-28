@@ -9,7 +9,6 @@ m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
-window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';if(ok&&t0)m.querySelector('.say').style.animationDelay=Math.max(0,2500-(Date.now()-t0))+'ms';m.classList.toggle('num',ok)};
 /* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
 var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
 function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}

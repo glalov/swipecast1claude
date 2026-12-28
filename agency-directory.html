@@ -324,7 +324,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261228-030826" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261228-035637" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/logos/netflix.svg"/>
   <link rel="preload" as="image" href="/logos/hbo.svg"/>
   <link rel="preload" as="image" href="/logos/disney.svg"/>
@@ -333,15 +333,15 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="image" href="/logos/marvel.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261228-030826 -->
-  <meta name="build-version" content="20261228-030826"/>
+  <!-- BUILD: 20261228-035637 -->
+  <meta name="build-version" content="20261228-035637"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261228-030826";
+        var B="20261228-035637";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1213,7 +1213,6 @@ m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></
 root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
 m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
 /* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
-window.__csMonRoles=function(n){var ok=n>=30;if(ok)m.querySelector('.say').textContent=n.toLocaleString('en-US')+' roles open right now.';if(ok&&t0)m.querySelector('.say').style.animationDelay=Math.max(0,2500-(Date.now()-t0))+'ms';m.classList.toggle('num',ok)};
 /* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
 var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
 function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
@@ -1412,7 +1411,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261228-030826"
+        "/app.js?v=20261228-035637"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1481,7 +1480,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261228-030826';
+      s.src='/castoria.js?v=20261228-035637';
       s.async=true;
       document.body.appendChild(s);
     }
