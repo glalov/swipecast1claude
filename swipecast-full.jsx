@@ -6732,8 +6732,9 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 /* Footer only (owner 2026-11-26, footer-pill-dark-demo Option B): dark field + thin cream outline + brand-teal SUBMIT, so the pill sits in the footer instead of glowing over it. /newsletter keeps the white pill. */
 .site-footer .sf-signup input{background:transparent;border:1px solid rgba(243,235,224,.32);color:#F3EBE0;}
 .site-footer .sf-signup input::placeholder{color:rgba(243,235,224,.5);}
-.site-footer .sf-signup button{background:#33826A;color:#fff;top:6px;bottom:6px;right:6px;}
-.site-footer .sf-signup button:hover{background:#276551;}
+/* Soft cream (owner 2026-12-28, option 1): the green was the only colour in a black, white and warm grey footer. */
+.site-footer .sf-signup button{background:#EDE6D8;color:#0E0C0B;top:6px;bottom:6px;right:6px;}
+.site-footer .sf-signup button:hover{background:#FFFFFF;}
 /* "Send me roles" (owner 2026-11-26) is wider than "Submit". */
 .sf-signup button{width:auto;padding:0 16px;}
 .sf-signup input{padding-right:150px;}
