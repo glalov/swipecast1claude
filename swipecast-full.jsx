@@ -6620,7 +6620,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 /* Day to night on /manager-mode (owner 2026-12-28): useDayToNight darkens .app as the business card section scrolls in;
    .mm-night flips that section's text, .mm-dusk makes the closing band the same night colour so they read as one. */
 .mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .35s,background-color .35s,border-color .35s;}
-.mm-end.mm-dusk{background:#262846;}
+.mm-end.mm-dusk{background:#262846;padding-top:clamp(50px,7vw,76px);}
+/* Both sections share the night colour, so their two paddings read as one big hole (was 220px): about 120px, phones 78 (owner 2026-12-28). */
+section.mm-dusk:not(.mm-end){padding-bottom:0!important;}
 .mm-bc-cream.mm-night :is(h2,h3,.mm-bc-feat b){color:#FBF7EE!important;}
 .mm-bc-cream.mm-night .mm-bc-lede,.mm-bc-cream.mm-night .mm-bc-feat span{color:#DEDBE8!important;}
 .mm-bc-cream.mm-night .mm-bc-note{color:#B9B5C9!important;}
@@ -14150,7 +14152,7 @@ function useDayToNight(cardRef,endRef){
     // .app AND the page's own <main> are both cream; both have to change or the text turns pale on cream.
     const layers=[app,c.closest("main")].filter(Boolean),paint=v=>layers.forEach(x=>{if(v)x.style.setProperty("background-color",v,"important");else x.style.removeProperty("background-color");});
     const day=[247,245,240],night=[38,40,70];let raf=0,last="",dark=null;
-    c.classList.add("mm-dusk");e.classList.add("mm-dusk");
+    [c,c.closest("section"),e].forEach(x=>x&&x.classList.add("mm-dusk"));
     const draw=()=>{raf=0;let p=Math.max(0,Math.min(1,(innerHeight*.82-c.getBoundingClientRect().top)/(innerHeight*.5)));p=p*p*(3-2*p);
       const col=p?"rgb("+day.map((d,i)=>Math.round(d+(night[i]-d)*p)).join(",")+")":"";
       if(col!==last){last=col;paint(col);}
