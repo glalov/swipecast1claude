@@ -323,18 +323,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261228-053052" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261228-053833" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261228-053052 -->
-  <meta name="build-version" content="20261228-053052"/>
+  <!-- BUILD: 20261228-053833 -->
+  <meta name="build-version" content="20261228-053833"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261228-053052";
+        var B="20261228-053833";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -632,9 +632,9 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
        scheduled from cs-ready with CSS delays (--td = 820+EXTRA ms, set in csReady), so the compositor starts them
        on time even if app.js is busy on the main thread. The rules are the same with or without .cs-flash, so the
        JS class (still added for the curtain logic) restarts nothing. Halos hand over to the cs-go rules via :not(.cs-go). */
-    #cs-intro.cs-sched.cs-ready .cs-intro-box{-webkit-animation:cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
-    #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation:cs-rake .7s cubic-bezier(.42,0,.3,1) var(--td) forwards;animation:cs-rake .7s cubic-bezier(.42,0,.3,1) var(--td) forwards;}
-    #cs-intro.cs-sched.cs-ready .cs-intro-box::before{-webkit-animation:cs-shade .7s ease-in-out var(--td) forwards;animation:cs-shade .7s ease-in-out var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box{-webkit-animation:cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation:cs-rake var(--sp,.7s) cubic-bezier(.42,0,.3,1) var(--td) forwards;animation:cs-rake var(--sp,.7s) cubic-bezier(.42,0,.3,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box::before{-webkit-animation:cs-shade var(--sp,.7s) ease-in-out var(--td) forwards;animation:cs-shade var(--sp,.7s) ease-in-out var(--td) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-intro-glow{-webkit-animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-glow-win{-webkit-animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-glow-in{-webkit-animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
@@ -643,7 +643,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
        behind it (csArrows, transform-only Web Animations on .cs-ar-st), then the real logo takes over in the same spot and
        does its usual turn, shine and glow. */
     #cs-intro.cs-ar .cs-intro-mark,#cs-intro.cs-ar.cs-ready .cs-intro-mark{opacity:0;-webkit-transform:none;transform:none;-webkit-animation:none;animation:none;}
-    #cs-intro.cs-ar.cs-ready .cs-intro-mark{-webkit-animation:cs-ar-on .02s linear 2.15s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;animation:cs-ar-on .02s linear 2.15s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;}
+    #cs-intro.cs-ar.cs-ready .cs-intro-mark{-webkit-animation:cs-ar-on .02s linear 1.344s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;animation:cs-ar-on .02s linear 1.344s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;}
     @-webkit-keyframes cs-ar-on{to{opacity:1;}}
     @keyframes cs-ar-on{to{opacity:1;}}
     .cs-ar-st,.cs-ar-st div,.cs-ar-st svg{position:absolute;display:block;}
@@ -653,9 +653,9 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
     @-webkit-keyframes csd-lift2{0%{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}30%{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}100%{-webkit-transform:scale(1);transform:scale(1);}}
     @keyframes csd-lift2{0%{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}30%{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}100%{-webkit-transform:scale(1);transform:scale(1);}}
     #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.47s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.47s;}
-    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-name-halo{-webkit-animation:cs-halo-in .5s ease var(--th) forwards;animation:cs-halo-in .5s ease var(--th) forwards;}
-    #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}
     @media (max-width:1023px){
       #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation-name:cs-rake-m;animation-name:cs-rake-m;}
       #cs-intro .cs-name-halo svg{-webkit-filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));}
@@ -844,7 +844,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
       try{ if(!sessionStorage.getItem('cs_open_draw')){ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); } }catch(e){}
       /* The arrows opening. Everything is laid out at its LARGEST size and scaled down, so it stays sharp; every movement is a
          transform, so it keeps running smoothly while app.js loads. false = not supported, the plain drawing (.cs-draw) plays. */
-      var csArGo=null;
+      var csArGo=null,SPD=1.6; /* owner 2026-12-28 picked "2 - Faster" (_logo-opening-demo/speed.html): arrows 1.6x, spin 660ms, curtain about 2.2s after the start (was 3.2) */
       function csArrows(){
         try{
           if(!el.animate)return false;
@@ -877,7 +877,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
           /* a black strip over the join of the two halves, then one whole card once it is open: no line down the middle in Safari */
           var jn=mk(g,'background:#0A0A0A;left:'+px(S/2-3)+';top:'+px(12.2*u)+';width:6px;height:'+px(7.6*u)+';'),wh=mk(g,full);svg(wh,card);
           hold.appendChild(st);
-          var far=W/2+S*.45,D=2200,run=function(e,f,o){var k=[];for(var i=0;i<=110;i++){var q=f(i/110*D/1000);q.offset=i/110;k.push(q);}var a=e.animate(k,{duration:D,fill:'both',easing:'linear'});a.pause();return a;};
+          var far=W/2+S*.45,D=2200,run=function(e,f,o){var k=[];for(var i=0;i<=110;i++){var q=f(i/110*D/1000);q.offset=i/110;k.push(q);}var a=e.animate(k,{duration:D/SPD,fill:'both',easing:'linear'});a.pause();return a;};
           var tf=function(f){return function(t){return {transform:f(t)};};},half=S/2+8;
           var on=function(f){return function(t){return {opacity:f(t)?1:0};};}; /* parts that are not in use are switched off, so Safari can't show a hairline at their edges */
           var A=[
@@ -888,21 +888,22 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
             run(wr,tf(function(t){return T(-half*(1-op(t)));})),run(ir,tf(function(t){return T(half*(1-op(t)));})),
             run(nw,tf(function(t){return T((x0-x1)*(1-sl(t)));})),
             run(ni,function(t){var p=sl(t),o=sg(p,.1,.8);return {transform:T(-n.width*.45*(1-p)),opacity:(o*o*(3-2*o)).toFixed(4)};}),
-            st.animate([{opacity:1},{opacity:1,offset:.962},{opacity:0}],{duration:2260,fill:'both'})];
+            st.animate([{opacity:1},{opacity:1,offset:.962},{opacity:0}],{duration:2260/SPD,fill:'both'})];
           A[A.length-1].pause();
-          csArGo=function(){A.forEach(function(a){a.play();});setTimeout(function(){if(st.parentNode)st.parentNode.removeChild(st);},2700);};
+          csArGo=function(){A.forEach(function(a){a.play();});setTimeout(function(){if(st.parentNode)st.parentNode.removeChild(st);},2700/SPD);};
           return true;
         }catch(e){el.classList.remove('cs-ar');var q=el.querySelector('.cs-ar-st');if(q)q.parentNode.removeChild(q);return false;}
       }
       var csAr=csFirst&&csArrows();
       if(csFirst&&!csAr)el.classList.add('cs-draw');
       try{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}catch(e){}
-      var EXTRA=csAr?1460:csFirst?1130:0; /* arrows end at 2.15, the real logo is in under them and they fade off by 2.26, spin at ready+820+EXTRA (2.28s) */
+      var EXTRA=csAr?610:csFirst?1130:0,FALL=csAr?790:850; /* arrows end at 1.34s and the real logo is in; spin at ready+820+EXTRA (1.43s); FALL = spin start to curtain */
+      if(csAr)el.style.setProperty('--sp','660ms');
       var flashed=false,flashedAt=0;
       function csFlash(){ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash'); window.__csTurned=true; try{window.dispatchEvent(new Event('cs:turn'));}catch(e){}
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        setTimeout(function(){ if(appReady())goWhenQuiet(V2?flashedAt+850:Date.now()+300); },550); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
+        setTimeout(function(){ if(appReady())goWhenQuiet(V2?flashedAt+FALL:Date.now()+300); },FALL-300); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       var V2=!!window.__csV2,TD=820+EXTRA,readyAt=0;
       if(V2){ /* test link: any video that starts behind the curtain waits until it has fallen */
         var held=[],onp=function(e){var t=e.target;if(window.__CS_INTRO_DONE||!t||t.tagName!=='VIDEO'||t===window.__csMoonVid)return;try{t.pause();}catch(_){}if(held.indexOf(t)<0)held.push(t);};
@@ -1040,13 +1041,13 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
         /* Fall already begun but frozen while hidden - if its 1600ms is long
            past in wall-clock terms, take the node out rather than resume. */
         if(gone){ if(Date.now()-goAt>=1750)kill(); }
-        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+850);
+        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+FALL);
       });
       (function poll(){
         if(gone)return;
         var e=Date.now()-t0;
         if(capHit()){go();return;}
-        if(e>=MIN&&flashed&&appReady()){goWhenQuiet(flashedAt+850);return;} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
+        if(e>=MIN&&flashed&&appReady()){goWhenQuiet(flashedAt+FALL);return;} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       })();
     }
@@ -1429,7 +1430,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261228-053052"
+        "/app.js?v=20261228-053833"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1498,7 +1499,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261228-053052';
+      s.src='/castoria.js?v=20261228-053833';
       s.async=true;
       document.body.appendChild(s);
     }
