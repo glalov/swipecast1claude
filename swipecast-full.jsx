@@ -9709,24 +9709,14 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mmc.mm-arm li>svg{transform:scaleX(.2);}
 .mmc.mm-arm li.mm-in{opacity:1;transform:none;transition:opacity .5s ease var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s);}
 .mmc.mm-arm li.mm-in>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
-/* Business card turns over once: white back with the logo, then the actor. --cs is the card's own phone size. */
 #mm-card{position:relative;z-index:1;}
-/* Business card: comes in big from the right edge, always fully solid (never faded), lands with weight once (owner 2026-12-28, demo "2 · Drop"), then a gold line reads its QR code (owner 2026-12-28; it turned over before). No outline. */
-.mm-flip{position:relative;display:flex;max-width:100%;--cs:1;--far:62vw;}
+/* Business card: completely still (owner 2026-12-28: "no animation its too much" for this card). Don't add an entrance or a QR scan. --cs is the card's own phone size. No outline. */
+.mm-flip{position:relative;display:flex;max-width:100%;--cs:1;}
 /* Gold foil top stripe (owner 2026-12-28, demo "1 · Gold", after a few minutes of sunset): the navy one melted into the night page. Only here; members' cards keep theirs. */
 .mm-flip>.agdc.mm-bc-card>.bar{height:7px;background:linear-gradient(90deg,#D9A24E 0%,#F6DDA6 45%,#EAC080 70%,#D9A24E 100%);}
 .mm-flip>.agdc.mm-bc-card>.ph{margin-top:7px;}
 .mm-flip>.agdc.mm-bc-card{border:0;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
-.mm-flip .ft .q{position:relative;}
-.mm-arm .mm-flip>.mm-bc-card{opacity:0;}
-.mm-arm .mm-bc-note{opacity:0;}
-.mm-arm.mm-in .mm-flip>.mm-bc-card{opacity:1;animation:mmCardDrop .86s both;}
-.mm-arm.mm-in .mm-bc-note{opacity:1;transition:opacity .4s ease .7s;}
-.mm-arm.mm-in .mm-flip .ft .q::after{content:"";position:absolute;left:-3px;right:-3px;top:0;height:2.5px;border-radius:2px;background:#E9A23B;opacity:0;animation:mmQrScan 1.15s cubic-bezier(.45,0,.4,1) 1.4s both;}
-@keyframes mmCardDrop{0%{transform:translate(var(--far),-150px) rotate(16deg) scale(calc(var(--cs)*1.5));box-shadow:0 120px 90px -20px rgba(0,0,0,.45);animation-timing-function:cubic-bezier(.3,.2,.75,.85);}58%{transform:translate(0,0) rotate(-2.5deg) scale(var(--cs));box-shadow:0 6px 10px -4px rgba(0,0,0,.7);animation-timing-function:ease-out;}70%{transform:translate(0,2px) rotate(-2.9deg) scale(calc(var(--cs)*.982));box-shadow:0 3px 6px -2px rgba(0,0,0,.75);animation-timing-function:cubic-bezier(.3,0,.2,1);}100%{transform:translate(0,0) rotate(-2.5deg) scale(var(--cs));box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}}
-@keyframes mmQrScan{0%{opacity:0;transform:translateY(-3px);}12%,86%{opacity:1;}100%{opacity:0;transform:translateY(45px);}}
 @media(min-width:1200px){.mm-flip{max-width:none;}.mm-bc-cream .mm-flip>.agdc.mm-bc-card{--agdcw:462px;margin-left:-20px;}.mm-bc-cream .mm-flip+.mm-bc-note{width:462px;margin-left:-20px;}}
-@media(max-width:900px){.mm-flip{--far:115vw;}}
 @media(max-width:420px){.mm-flip{max-width:none;--cs:.78;}}
 @media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
@@ -17092,11 +17082,11 @@ function MMSpotlight(){
 
 function ManagerModePage({onNavigate,session,myProfile}){
   const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
-  // Each plays once on arrival (owner 2026-12-28): the colour names come in one by one, the business card is put down.
+  // Plays once on arrival (owner 2026-12-28): the colour names come in one by one. The business card stays still.
   // Only parts still below the screen are hidden first, so nothing blinks and nothing stays hidden without this code.
   React.useLayoutEffect(()=>{
     if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-    const list=document.querySelector(".mmc"),col=document.querySelector(".mm-bc-cardcol"),obs=[];
+    const list=document.querySelector(".mmc"),obs=[];
     const watch=(host,els,margin,go)=>{
       if(!host||host.getBoundingClientRect().top<window.innerHeight*.9)return;
       host.classList.add("mm-arm");
@@ -17104,7 +17094,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
       els.forEach(e=>io.observe(e));obs.push(()=>{io.disconnect();host.classList.remove("mm-arm");});
     };
     watch(list,list?[...list.querySelectorAll("li")]:[],"0px 0px -10% 0px",(e,n)=>{e.style.setProperty("--d",n*.13+"s");e.classList.add("mm-in");});
-    watch(col,col?[col]:[],"0px 0px -34% 0px",e=>e.classList.add("mm-in"));
     return()=>obs.forEach(f=>f());
   },[]);
   const isPremium=myProfile?.membership_status==="active";
