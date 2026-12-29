@@ -6579,22 +6579,60 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-pile h3{font-weight:800;font-size:clamp(18px,2vw,22px);letter-spacing:-.6px;margin:0 0 4px;line-height:1.2;}
 .mm-pile p{color:var(--t2);font-size:14.5px;line-height:1.55;margin:0;}
 .mmc{color:#2A1A17;padding:clamp(48px,5.5vw,84px) clamp(20px,5vw,40px);}
-.mmc-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center;}
-.mmc-lock{display:flex;align-items:center;gap:.24em;font-size:clamp(36px,4.3vw,58px);font-weight:500;letter-spacing:-.03em;word-spacing:.06em;line-height:1;white-space:nowrap;}
-.mmc-lock svg{width:1.2em;flex:none;display:block;}
-.mmc h2{font-size:clamp(28px,3.1vw,42px)!important;line-height:1.12!important;letter-spacing:-.02em;margin:22px 0 28px!important;color:#2A1A17!important;text-wrap:balance;}
-.mmc-b{display:flex;flex-wrap:wrap;gap:12px;}
-.mmc-b button{height:48px;padding:0 24px;border-radius:99px;font:600 16px 'DM Sans',sans-serif;cursor:pointer;border:1.5px solid #2A1A17;background:#2A1A17;color:#fff;}
-.mmc-b .mmc-o{background:none;color:#2A1A17;}
-.mmc-b button:focus-visible{outline:3px solid #1467D8;outline-offset:3px;}
-.mmc ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:1fr;gap:22px;}
-.mmc li{display:grid;grid-template-columns:auto 1fr;column-gap:.3em;align-items:center;align-content:start;font-size:clamp(26px,2.5vw,34px);line-height:1.1;letter-spacing:-.025em;word-spacing:.05em;}
-.mmc li svg{width:1.22em;display:block;color:var(--a);}
-.mmc li h3{font:500 1em/1.1 'DM Sans',sans-serif;letter-spacing:inherit;justify-self:start;margin:0 0 -.08em;padding:0 .06em .08em 0;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;}
-.mmc li p{grid-column:2;margin:5px 0 0;font-size:16.5px;line-height:1.45;letter-spacing:0;word-spacing:0;color:#4B3A33;text-wrap:pretty;}
+.mmc *{box-sizing:border-box;}
+.mmc-g{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.mmc-g ul{display:contents;list-style:none;margin:0;padding:0;}
+.mmc-k{grid-row:span 2;background:#080606;border-radius:18px;padding:32px 30px 30px;display:flex;flex-direction:column;}
+.mmc-lock{display:flex;align-items:center;gap:11px;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.3;color:#fff;white-space:nowrap;}
+.mmc-lock svg{width:38px;height:38px;flex:none;display:block;}
+.mmc h2{font-size:39px!important;line-height:1.12!important;letter-spacing:-.02em;margin:auto 0!important;padding:20px 0;color:#fff!important;text-wrap:balance;}
+.mmc-b{display:flex;flex-direction:column;gap:10px;}
+.mmc-b button{height:48px;padding:0 24px;border-radius:99px;font:600 16px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;border:1.5px solid #fff;background:#fff;color:#080606;}
+.mmc-b .mmc-o{background:none;color:#fff;border-color:rgba(255,255,255,.4);}
+.mmc-b .mmc-o:hover{border-color:#fff;}
+.mmc-b button:focus-visible{outline:3px solid #7FB2FF;outline-offset:3px;}
+.mmc li{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #E3D9C8;padding:22px 24px 24px;display:flex;flex-direction:column;min-height:228px;min-width:0;}
+.mmc-t{display:flex;align-items:center;gap:10px;}
+.mmc-t>svg{width:24px;flex:none;display:block;color:#080606;}
+.mmc-t h3{margin:0;padding:0 .06em 2px 0;font:500 26px/1.15 'DM Sans',sans-serif;letter-spacing:-.025em;background:linear-gradient(90deg,#805306,#B07D14);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;}
+.mmc li p{margin:8px 0 0;font-size:15.5px;line-height:1.45;color:#4B3A33;text-wrap:pretty;}
+.mmc-ex{font-size:13px;font-weight:500;color:#6B5A50;margin-left:auto;}
+.mmc-v{margin-top:auto;padding-top:18px;}
+.mmc li.mmc-w{grid-column:span 2;display:grid;grid-template-columns:1fr 1.18fr;gap:30px;align-items:center;min-height:0;padding:24px 24px 24px 28px;}
+.mmc-pf{background:#F7F4EC;border-radius:14px;padding:16px 20px 8px;}
+.mmc-hd{display:flex;align-items:center;font-size:14px;font-weight:700;padding-bottom:11px;}
+.mmc-r{display:grid;grid-template-columns:20px 92px 1fr;gap:11px;align-items:center;font-size:14.5px;padding:10px 0;border-top:1px solid #E6DDCB;}
+.mmc-r svg{width:20px;height:20px;display:block;}
+.mmc-r.mmc-n span{color:#805306;font-weight:700;}
+.mmc-r u{width:20px;height:20px;border-radius:50%;border:2px dashed #B07D14;}
+.mmc-ev div{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:9px 0;border-top:1px solid #EBE3D5;}
+.mmc-ev div:last-child{padding-bottom:0;}
+.mmc-mo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.mmc-mo span{font-size:13.5px;font-weight:600;text-align:center;padding:13px 0;border-radius:10px;background:#F7F4EC;color:#4B3A33;}
+.mmc-mo span:first-child{background:#080606;color:#F0CC74;}
+.mmc-ls{display:grid;gap:9px;}
+.mmc-ls i{height:9px;border-radius:9px;background:#EFE9DC;display:block;}
+.mmc-ls b{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:600;padding:3px 0;}
+.mmc-ls u{width:20px;height:20px;border-radius:6px;border:2px solid #B07D14;}
+/* The three real card formats (ABC_CARD_FORMATS), same scale: --u is one inch. */
+.mmc-fm{--u:14.6px;display:flex;align-items:flex-end;justify-content:space-between;}
+.mmc-fm figure{margin:0;}
+.mmc-fm figcaption{font-size:13.5px;font-weight:600;margin-top:8px;white-space:nowrap;}
+.mmc-mc{width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));display:flex;border-radius:4px;overflow:hidden;border-top:2.5px solid var(--b);background:var(--g);box-shadow:0 0 0 1px var(--e);}
+.mmc-mc>i{width:var(--ph);background:var(--p);position:relative;overflow:hidden;}
+.mmc-mc>i:before,.mmc-mc>i:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:var(--s);}
+.mmc-mc>i:before{width:42%;aspect-ratio:1/1.15;border-radius:50%;top:20%;}
+.mmc-mc>i:after{width:92%;height:36%;border-radius:50% 50% 0 0;bottom:0;}
+.mmc-mc>div{flex:1;padding:11% 8% 0;position:relative;}
+.mmc-mc s{display:block;height:3px;border-radius:3px;background:var(--l);margin-bottom:4px;width:74%;}
+.mmc-mc s+s{width:50%;opacity:.55;}
+.mmc-mc svg{position:absolute;right:8%;bottom:9%;width:24%;background:#fff;border-radius:1.5px;padding:1px;}
 #mm-events{scroll-margin-top:96px;}
-@media (max-width:900px){.mmc-in{grid-template-columns:1fr;gap:44px;}}
-@media (max-width:389px){.mmc-lock{font-size:9vw;}}
+@media (max-width:1079px){.mmc-g{grid-template-columns:repeat(2,minmax(0,1fr));}.mmc-k{grid-column:span 2;grid-row:auto;}.mmc h2{margin:6px 0!important;}.mmc li:last-child{grid-column:span 2;}.mmc li:last-child .mmc-fm{justify-content:flex-start;gap:28px;}}
+@media (min-width:761px) and (max-width:1079px){.mmc-b{flex-direction:row;}}
+@media (max-width:760px){.mmc-g{grid-template-columns:minmax(0,1fr);gap:12px;}.mmc-k,.mmc li.mmc-w,.mmc li:last-child{grid-column:auto;}.mmc-k{padding:28px 24px 26px;}.mmc h2{font-size:33px!important;}.mmc li{min-height:0;padding:22px 20px;}.mmc li.mmc-w{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 20px 20px;}.mmc-pf{padding:14px 15px 6px;}.mmc-r{grid-template-columns:20px 84px 1fr;gap:9px;font-size:14px;}.mmc li:last-child .mmc-fm{gap:16px;}}
+@media (max-width:389px){.mmc-fm{--u:12.4px;}.mmc li:last-child .mmc-fm{gap:12px;}.mmc-fm figcaption{font-size:12.5px;}.mmc-lock{font-size:27px;}.mmc h2{font-size:30px!important;}}
+@media (max-width:350px){.mmc-b button{padding:0 10px;}.mmc-fm{--u:10.6px;}.mmc li:last-child .mmc-fm{gap:8px;}.mmc-fm figcaption{font-size:11.5px;}.mmc-lock{font-size:23px;gap:9px;}.mmc-lock svg{width:32px;height:32px;}.mmc-t{gap:7px;}.mmc-t h3{font-size:23px;}.mmc-ex{font-size:12px;}}
 @media (min-width:901px){.mmc{padding-top:clamp(30px,2.75vw,44px);padding-bottom:clamp(36px,3.8vw,56px);}}
 @media (max-width:560px){.mm-pile-in{align-items:flex-start;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
@@ -6602,12 +6640,12 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-ev-lead h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.6px;line-height:1.08;margin:0 0 12px;}
 .mm-ev-lead p{margin:0 0 16px;color:var(--t1);font-size:19px;line-height:1.55;font-weight:500;}
 .mm-ev-fine{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.55;font-weight:500;color:var(--t1);}
-.mm-ev .section-label{color:#C8431A;}
-.mm-ev-fine .ti{color:#C8431A;flex-shrink:0;margin-top:1px;}
+.mm-ev .section-label{color:#94650F;}
+.mm-ev-fine .ti{color:#94650F;flex-shrink:0;margin-top:1px;}
 .mm-ev-fine b{color:var(--t1);font-weight:800;}
 .mm-ev-rows{border-top:1px solid #E3D9C8;min-width:0;}
 .mm-ev-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:22px 0;border-bottom:1px solid #E3D9C8;}
-.mm-ev-ic{width:44px;height:44px;color:#C8431A;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mm-ev-ic{width:44px;height:44px;color:#94650F;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .mm-ev-ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;}
 .mm-ev-row h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;margin:0 0 6px;}
 .mm-ev-row p{margin:0;font-size:18px;line-height:1.5;font-weight:500;color:var(--t1);}
@@ -6642,7 +6680,7 @@ section.mm-dusk:not(.mm-end){padding-bottom:0!important;}
 .mm-ev.mm-dusk :is(h2,h3,p,b,.section-label,.mm-ev-fine,.mm-ev-ic,.ti),.mm-ev.mm-dusk :is(.mm-ev-row,.mm-ev-rows){transition:color .25s ease .12s,border-color .25s ease .12s;}
 .mm-ev.mm-night :is(h2,h3,.mm-ev-fine b){color:#FBF7EE!important;}
 .mm-ev.mm-night :is(p,.mm-ev-fine){color:#D9D3C9!important;}
-.mm-ev.mm-night :is(.section-label,.mm-ev-ic,.mm-ev-fine .ti){color:#F2966F!important;}
+.mm-ev.mm-night :is(.section-label,.mm-ev-ic,.mm-ev-fine .ti){color:#E3BC6A!important;}
 .mm-ev.mm-night :is(.mm-ev-row,.mm-ev-rows){border-color:rgba(255,255,255,.18);}
 .mm-bc-cream.mm-night :is(h2,h3,.mm-bc-feat b){color:#FBF7EE!important;}
 .mm-bc-cream.mm-night .mm-bc-lede,.mm-bc-cream.mm-night .mm-bc-feat span{color:#D9D3C9!important;}
@@ -9772,11 +9810,11 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
   .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
   .mm-sp-space{display:none;}
 }
-/* Colour names arrive one by one, each arrow opens from its centre. */
+/* The benefit boxes arrive one by one, each arrow opens from its centre. */
 .mmc.mm-arm li{opacity:0;transform:translateY(16px);}
-.mmc.mm-arm li>svg{transform:scaleX(.2);}
+.mmc.mm-arm .mmc-t>svg{transform:scaleX(.2);}
 .mmc.mm-arm li.mm-in{opacity:1;transform:none;transition:opacity .5s ease var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s);}
-.mmc.mm-arm li.mm-in>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
+.mmc.mm-arm li.mm-in .mmc-t>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
 #mm-card{position:relative;z-index:1;}
 /* Business card: no entrance and no QR scan (owner 2026-12-28). Mouse movement and gold line since 2026-12-29, see .mm-ring below. --cs is the card's own phone size. */
 .mm-flip{position:relative;display:flex;max-width:100%;--cs:1;}
@@ -17230,9 +17268,15 @@ function MMActorCard(){
     <div className="mm-ring"/>
   </div>);
 }
+function MMBoxTitle({t,example}){return(
+  <div className="mmc-t">
+    <svg viewBox="4 9 24 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg>
+    <h3>{t}</h3>{example&&<span className="mmc-ex">Example</span>}
+  </div>
+);}
 function ManagerModePage({onNavigate,session,myProfile}){
   const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
-  // Plays once on arrival (owner 2026-12-28): the colour names come in one by one. The business card stays still.
+  // Plays once on arrival (owner 2026-12-28): the benefit boxes come in one by one. The business card stays still.
   // Only parts still below the screen are hidden first, so nothing blinks and nothing stays hidden without this code.
   React.useLayoutEffect(()=>{
     if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -17336,18 +17380,15 @@ function ManagerModePage({onNavigate,session,myProfile}){
       </div>
     </section>
 
-    {/* Colour names (owner 2026-12-28, demo "3 Color square"): sunset-striped logo square on the left, the six
-        benefits as coloured logo arrows + names on the right, all arrows the same distance apart.
+    {/* Benefit boxes (owner 2026-12-29, demo "design 9"): black panel on the left, six white boxes that each show a
+        small example. Black and gold like the rest of the page; it replaced the six bright colour names. The actor card
+        photo stays out of here because the big card has its own section below: only the three real formats are drawn.
         Paying members don't see the Unlock button. Styles: .mmc below .mm-pile. */}
     <section className="mmc">
-      <div className="mmc-in">
-        <div>
+      <div className="mmc-g">
+        <div className="mmc-k">
           <div className="mmc-lock">
-            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-              <defs><clipPath id="mmc-sq"><rect width="32" height="32" rx="7.5"/></clipPath></defs>
-              <g clipPath="url(#mmc-sq)">{["#7A1F2B","#C8401F","#C9780F","#1F7A7D","#1D3B66"].map((c,i)=><path key={c} fill={c} d={`M${i*8},-1 h14 l-8,34 h-14 z`}/>)}</g>
-              <path fill="#fff" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/>
-            </svg>
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7.5" fill="#fff"/><path fill="#080606" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg>
             <span>Manager Mode</span>
           </div>
           <h2>Everything a talent manager does. Every single month.</h2>
@@ -17356,21 +17397,58 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <button className={isPremium?"":"mmc-o"} onClick={()=>{const e=document.getElementById("mm-events");if(e)e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});}}>See the events</button>
           </div>
         </div>
-        <ul>
-          {[
-            ["Check-Ins","#A3201F","#DB4A2B","One private note a month with one clear step to improve your profile."],
-            ["Profile Tips","#0E5A61","#2A8A8C","Help with your headshots, slate video, bio, resume, reel and skills."],
-            ["Your Numbers","#5A2747","#9A4A6C","What you submitted to, what came back, and which saved roles are about to close."],
-            ["One Task","#A85A00","#C07A10","One focused task instead of a long checklist. Progress, one step at a time."],
-            ["Events","#C8431A","#D96A1C","Festivals, screenings and mixers in NYC and LA, where you meet filmmakers in person."],
-            ["Actor Card","#1D3B66","#3F74A6","Your headshot and a QR code that opens your full profile."]
-          ].map(([t,a,b,d])=>(
-            <li key={t} style={{"--a":a,"--b":b}}>
-              <svg viewBox="4 9 24 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
+        <ul role="list">
+          <li className="mmc-w">
+            <div>
+              <MMBoxTitle t="Profile Tips"/>
+              <p>Help with your headshots, slate video, bio, resume, reel and skills, so you always know what to fix next.</p>
+            </div>
+            <div className="mmc-pf">
+              <div className="mmc-hd">Your profile<span className="mmc-ex">Example</span></div>
+              {[["Headshot","Clear and recent",1],["Resume","Best credit comes first",1],["Slate video","Add this next",0]].map(([k,v,ok])=>(
+                <div key={k} className={"mmc-r"+(ok?"":" mmc-n")}>
+                  {ok?<svg viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="11" fill="#EAC080"/><path d="M6.4 11.4l3.1 3.1 6-6.6" stroke="#14110E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>:<u aria-hidden="true"/>}
+                  <b>{k}</b><span>{v}</span>
+                </div>
+              ))}
+            </div>
+          </li>
+          <li>
+            <MMBoxTitle t="Closing Soon" example/>
+            <p>Your check-in points out saved roles that are about to close.</p>
+            <div className="mmc-v mmc-ev"><div><b>Lead, short film</b>Closes Friday</div><div><b>Indie feature</b>Closes Monday</div></div>
+          </li>
+          <li>
+            <MMBoxTitle t="One Task"/>
+            <p>One focused task instead of a long checklist.</p>
+            <div className="mmc-v mmc-ls" aria-hidden="true"><i style={{width:"82%"}}/><b><u/>Record a slate video</b><i style={{width:"66%"}}/><i style={{width:"74%"}}/></div>
+          </li>
+          <li>
+            <MMBoxTitle t="Check-Ins"/>
+            <p>One private note a month with one clear step to improve your profile.</p>
+            <div className="mmc-v"><div className="mmc-mo" aria-hidden="true">{["Jan","Feb","Mar","Apr","May","Jun"].map(m=><span key={m}>{m}</span>)}</div></div>
+          </li>
+          <li>
+            <MMBoxTitle t="Events"/>
+            <p>Festivals, screenings and mixers in NYC and LA.</p>
+            <div className="mmc-v mmc-ev"><div><b>New York</b>Short film nights</div><div><b>Los Angeles</b>Filmmaker Q&amp;As</div></div>
+          </li>
+          <li>
+            <MMBoxTitle t="Actor Cards"/>
+            <p>Three printable cards with your headshot and a QR code to your profile.</p>
+            <div className="mmc-v"><div className="mmc-fm">
+              {[
+                ["Business",{"--w":3.5,"--h":2,"--ph":"34%","--g":"#fff","--b":"#1A1A2E","--e":"#E0D8C9","--p":"#EFE9DC","--s":"#C9BCA6","--l":"#2A1A17"}],
+                ["Postcard",{"--w":6,"--h":4,"--ph":"45%","--g":"#121214","--b":"#D6AE5C","--e":"#121214","--p":"#2B2823","--s":"#6B6256","--l":"#D6AE5C"}],
+                ["Agent promo",{"--w":7,"--h":5,"--ph":"43%","--g":"#4A1C26","--b":"#D6AE5C","--e":"#4A1C26","--p":"#63303B","--s":"#A8747E","--l":"#E9C98A"}]
+              ].map(([n,st])=>(
+                <figure key={n}>
+                  <div className="mmc-mc" style={st} aria-hidden="true"><i/><div><s/><s/><svg viewBox="0 0 7 7" shapeRendering="crispEdges"><path fill="#111" d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z"/><path fill="#fff" d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z"/></svg></div></div>
+                  <figcaption>{n}</figcaption>
+                </figure>
+              ))}
+            </div></div>
+          </li>
         </ul>
       </div>
     </section>
