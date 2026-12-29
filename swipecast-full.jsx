@@ -9661,9 +9661,41 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-hero-logo{background:#FBF7EE !important;color:#0E0C0B !important;}
 .mm-h1g{display:block;color:#F9E8C3;}
 .mm-live-hero .mm-glass-btn .cs-tri{color:#F9E8C3;}
-/* Email rows wait as pale boxes, so the email never looks half empty. */
-.mm-live-card:not(.mm-card-visible){opacity:.55 !important;transform:none !important;}
-.mm-live-card:not(.mm-card-visible)>*{opacity:0;}
+/* Spotlight hero: portrait on the right, words on the left; phones show the portrait under the words. */
+.mm-hero-row{position:relative;z-index:2;}
+.mm-live-hero .mm-hero-row{pointer-events:none;}
+.mm-live-hero .mm-hero-row button{pointer-events:auto;}
+.mm-sp{--mx:0;--my:0;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
+.mm-sp-space{flex:1 1 300px;min-width:0;}
+.mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 40%),linear-gradient(#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 40%),linear-gradient(#000 70%,transparent 100%);mask-composite:intersect;}
+.mm-sp-on .mm-sp-cam{opacity:1;transition:opacity 2.6s cubic-bezier(.4,0,.2,1) .2s;}
+.mm-sp-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 40%;transform-origin:24% 44%;will-change:transform;}
+.mm-sp-on .mm-sp-img{animation:mmSpZoom 26s cubic-bezier(.42,0,.58,1) infinite alternate;}
+.mm-sp-off .mm-sp-img{animation-play-state:paused;}
+.mm-sp-p{position:absolute;transform:translate3d(calc(var(--mx)*var(--z)*1px),calc(var(--my)*var(--z)*.7px),0);}
+.mm-sp-p>div{border-radius:12px;padding:11px 15px 12px;background:rgba(18,16,15,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(249,232,195,.2);animation:mmSpIn 1.3s cubic-bezier(.2,.7,.2,1) var(--d) both;}
+.mm-sp-p small{display:block;font-size:11px;font-weight:500;line-height:1.4;color:rgba(249,232,195,.86);margin-bottom:3px;}
+.mm-sp-p b{display:block;font-size:14px;font-weight:600;line-height:1.35;white-space:nowrap;}
+.mm-sp-events{left:-2%;top:44px;--z:11;--d:2.1s;}
+.mm-sp-shot{right:34px;top:44px;--z:8;--d:2.5s;}
+.mm-sp-task{right:34px;bottom:44px;--z:14;--d:2.9s;}
+.mm-sp-task b{font:500 19px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;}
+@keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.15);}}
+@keyframes mmSpIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+@media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
+@media(min-width:861px) and (max-width:1100px){.mm-sp-shot,.mm-sp-task{right:20px;}}
+@media(max-width:860px){
+  .mm-live-hero{display:flex;flex-direction:column;}
+  .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
+  .mm-sp-space{display:none;}
+  .mm-sp{order:3;position:relative;width:100vw;height:min(124vw,520px);margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
+  .mm-sp-cam{-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent);-webkit-mask-composite:source-over;mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent);mask-composite:add;}
+  .mm-sp-img{object-position:50% 30%;transform-origin:50% 42%;}
+  .mm-sp-shot{display:none;}
+  .mm-sp-events{left:16px;top:8px;}
+  .mm-sp-task{right:auto;left:50%;bottom:22px;width:244px;margin-left:-122px;text-align:center;}
+}
+@media(min-width:761px) and (max-width:860px){.mm-sp{width:auto;height:700px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}.mm-sp-events{left:28px;top:24px;}}
 /* Colour names arrive one by one, each arrow opens from its centre. */
 .mmc.mm-arm li{opacity:0;transform:translateY(16px);}
 .mmc.mm-arm li>svg{transform:scaleX(.2);}
@@ -16983,79 +17015,46 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 // PAGE: MANAGER MODE  (responsive-fixed)
 // ═══════════════════════════════════════════
 
-// ─── Manager Mode hero mock-up.
-//     Defined at module scope ON PURPOSE. While this lived inside
-//     ManagerModePage a new component identity was created on every render,
-//     so React unmounted and remounted the whole inbox subtree each time —
-//     and the preview types a character every 22ms, which meant ~55 remounts
-//     in 1.2s. Every CSS animation restarted on each one, which read as the
-//     whole card blinking. Keep this out here.
-const MM_BODY_LINES=[
-  "Hi Riley, your profile is moving in the right direction.",
-  "Your headshot gives a strong first impression.",
-  "Adding a slate video will make you significantly more competitive."
-];
-
-const InboxMockup=({mobile,mmPreview,mmLines,mmCards,mmTask,mmCycle})=>{
-    const fs=(d,m)=>mobile?m:d;
-    const pd=(d,m)=>mobile?m:d;
-    return(
-      <div className={mobile?"mm-live-inbox mm-live-inbox-mobile":"mm-live-inbox"} style={{background:"#fff",border:"1px solid #E2E2E7",borderRadius:mobile?16:20,overflow:"hidden",boxShadow:mobile?"0 12px 34px rgba(26,26,46,0.16)":"0 20px 56px rgba(26,26,46,0.15)",width:"100%",maxWidth:mobile?340:460,minWidth:0,flexShrink:1}}>
-        <div style={{background:"#2E2925",padding:pd("13px 18px","9px 13px"),display:"flex",alignItems:"center",gap:8}}>
-          <div style={{display:"flex",gap:5,flexShrink:0}}>
-            {["rgba(255,90,80,0.7)","rgba(255,190,0,0.7)","rgba(40,200,100,0.7)"].map((c,i)=><div key={i} style={{width:mobile?7:8,height:mobile?7:8,borderRadius:"50%",background:c}}/>)}
-          </div>
-          <div style={{flex:1,textAlign:"center",fontSize:fs(11,9),color:"rgba(255,255,255,0.45)",letterSpacing:0.5,fontWeight:500}}>Inbox — CastSlate</div>
-        </div>
-        <div style={{background:"#F7F7F8",padding:pd("3px 0","2px 0"),borderBottom:"1px solid #E2E2E7"}}>
-          {["Career Team","This month","Profile Tips"].map((lbl,i)=>(
-            <span key={lbl} className={!mobile&&i===0?"mm-live-tab":""} style={{display:"inline-block",padding:pd("8px 16px","6px 11px"),fontSize:fs(11,9),fontWeight:i===0?700:500,color:i===0?"#1A1A2E":"#8E8EA0",borderBottom:i===0?"2px solid #1A1A2E":"2px solid transparent",cursor:"pointer"}}>{lbl}</span>
-          ))}
-          </div>
-          <div style={{padding:pd("14px 18px","10px 13px"),borderBottom:"1px solid #EDEDF0",background:"rgba(26,26,46,0.025)",display:"flex",alignItems:"flex-start",gap:mobile?8:10}}>
-            <div style={{width:mobile?28:34,height:mobile?28:34,borderRadius:"50%",background:"#1A1A2E",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-            <span style={{display:"block",width:mobile?22:27,height:mobile?22:27,color:"#fff"}}><LogoMark/></span>
-          </div>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
-              <span style={{fontSize:fs(12,10),fontWeight:700,color:"#1A1A2E"}}>CastSlate Career Team</span>
-              <span style={{background:"rgba(59,101,89,0.1)",border:"1px solid rgba(59,101,89,0.25)",color:"#3B6559",fontSize:fs(8,7),fontWeight:700,padding:"1px 5px",borderRadius:4,letterSpacing:0.3,textTransform:"uppercase"}}>Private</span>
-            </div>
-            <div style={{fontSize:fs(11,9),color:"#5A5A72",fontWeight:600,marginBottom:1}}>Your Monthly Actor Check-In</div>
-            <div className="mm-live-preview" style={{fontSize:fs(10,8),color:"#8E8EA0"}}>{mmPreview}</div>
-          </div>
-          <div style={{fontSize:fs(9,7.5),color:"#8E8EA0",flexShrink:0,whiteSpace:"nowrap"}}>Today</div>
-        </div>
-        {/* Profile check (added 2026-09-13): the one unique idea from the removed "Sample weekly
-            check-in" section, showing that Manager Mode reads the actor's profile. */}
-        <div className="mm-live-pcheck" style={{padding:pd("9px 18px 11px","7px 13px 9px"),borderBottom:"1px solid #EDEDF0"}}>
-          <div style={{fontSize:fs(8.5,7),fontWeight:800,letterSpacing:0.9,textTransform:"uppercase",color:"#8A5A12",marginBottom:pd(6,5)}}>Profile check</div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:mobile?4:5}}>
-            {[["Headshot",true],["Bio",true],["Resume",true],["Skills",true],["Slate video",false],["Reel",false]].map(([l,ok])=>(
-              <span key={l} style={{display:"inline-flex",alignItems:"center",gap:3,fontSize:fs(10,8.5),fontWeight:700,padding:pd("3px 8px","2px 6px"),borderRadius:6,background:ok?"#EEF4F0":"#FBEFE9",color:ok?"#2F5B52":"#A5502D",border:`1px solid ${ok?"#CFE0D6":"#F0CDBE"}`,whiteSpace:"nowrap"}}><Ico n={ok?"check":"alert-circle"} s={mobile?10:12}/>{l}</span>
-            ))}
-          </div>
-        </div>
-        <div style={{padding:pd("16px 18px","11px 13px")}}>
-          <div className="mm-live-message" style={{fontSize:fs(12,9.5),color:"#1A1A2E",lineHeight:1.65,marginBottom:pd(12,8),fontWeight:400,minHeight:mobile?80:70}}>
-            {MM_BODY_LINES.map((line,i)=>(
-              <span key={`${mmCycle}-l${i}`} className={`mm-live-line ${i<mmLines?"mm-line-visible":""}`}><span>{line}</span></span>
-            ))}
-          </div>
-          {[["What you're doing well","Your headshot is clear and professional — strong first impression.","#3B6559","rgba(59,101,89,0.06)"],["What needs attention","Your profile is missing a slate video.","#D63B3B","rgba(214,59,59,0.06)"],["Your month in numbers","3 submissions · 1 shortlist · 2 saved roles closing soon","#3B6559","rgba(59,101,89,0.06)"],["Your task this month","Record a 7-second slate video.","#1A1A2E","rgba(26,26,46,0.04)"]].map(([label,val,col,bg],idx)=>(
-            <div key={`${mmCycle}-${label}`} className={`mm-live-card ${idx<mmCards?"mm-card-visible":""}`} style={{"--mm-rail":col,background:bg,border:`1px solid ${col}20`,borderRadius:mobile?6:8,padding:pd("8px 11px","5px 8px"),marginBottom:pd(5,4)}}>
-              <div style={{fontSize:fs(9,7),fontWeight:700,color:col,letterSpacing:0.6,textTransform:"uppercase",marginBottom:2}}>{label}</div>
-              <div style={{fontSize:fs(11,8.5),color:"#1A1A2E",fontWeight:500,lineHeight:1.45}}>{val}</div>
-            </div>
-          ))}
-          <div style={{marginTop:pd(12,8),display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-            <div key={`task-${mmCycle}`} className={`mm-live-task ${mmTask?"mm-task-visible":""}`} style={{display:"inline-block",background:"#1A1A2E",color:"#fff",fontSize:fs(10,8),fontWeight:700,padding:pd("7px 14px","5px 10px"),borderRadius:100,cursor:"pointer",letterSpacing:0.3,boxShadow:"0 2px 8px rgba(26,26,46,0.2)"}}>Complete This Month's Task</div>
-          </div>
-          <div style={{marginTop:pd(8,6),fontSize:fs(9,7.5),color:"#8E8EA0",fontStyle:"italic"}}>Replies are not available for this message.</div>
-        </div>
-      </div>
-    );
-};
+// ─── Manager Mode hero: "Spotlight 5" (owner 2026-12-28; it was an animated inbox).
+//     The portrait comes out of the black once it has loaded, then zooms in and out very slowly, 26s each way,
+//     for as long as it is on screen. The panels are an example, like the actor card further down.
+//     On computers everything leans a little with the mouse.
+function MMSpotlight(){
+  const box=React.useRef(null),[on,setOn]=useState(false);
+  const img=React.useCallback(el=>{if(el&&el.complete&&el.naturalWidth)setOn(true);},[]);
+  useEffect(()=>{
+    const el=box.current;if(!el)return;
+    const off=[];
+    if(typeof IntersectionObserver!=="undefined"){
+      const io=new IntersectionObserver(e=>el.classList.toggle("mm-sp-off",!e[e.length-1].isIntersecting));
+      io.observe(el);off.push(()=>io.disconnect());
+    }
+    if(window.matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches){
+      let raf=0,tx=0,ty=0,x=0,y=0;
+      const step=()=>{
+        x+=(tx-x)*.07;y+=(ty-y)*.07;el.style.setProperty("--mx",x.toFixed(4));el.style.setProperty("--my",y.toFixed(4));
+        raf=Math.abs(tx-x)+Math.abs(ty-y)>.002?requestAnimationFrame(step):0;
+      };
+      const move=e=>{
+        const b=el.parentElement.getBoundingClientRect(),inside=e.clientY>b.top&&e.clientY<b.bottom,c=v=>Math.max(-1,Math.min(1,v));
+        const nx=inside?c((e.clientX-b.left)/b.width*2-1):0,ny=inside?c((e.clientY-b.top)/b.height*2-1):0;
+        if(nx===tx&&ny===ty)return;
+        tx=nx;ty=ny;if(!raf)raf=requestAnimationFrame(step);
+      };
+      window.addEventListener("pointermove",move,{passive:true});
+      off.push(()=>{window.removeEventListener("pointermove",move);cancelAnimationFrame(raf);});
+    }
+    return()=>off.forEach(f=>f());
+  },[]);
+  return(
+    <div className={on?"mm-sp mm-sp-on":"mm-sp"} ref={box} aria-hidden="true">
+      <div className="mm-sp-cam"><img className="mm-sp-img" ref={img} src="/assets/mm-cards/mm-spotlight.webp" alt="" width="1000" height="1250" draggable="false" onLoad={()=>setOn(true)}/></div>
+      <div className="mm-sp-p mm-sp-events"><div><small>Events waiting for you</small><b>West Hollywood<br/>Downtown New York</b></div></div>
+      <div className="mm-sp-p mm-sp-shot"><div><small>Headshot</small><b>Strong first impression</b></div></div>
+      <div className="mm-sp-p mm-sp-task"><div><small>Your one task this month</small><b>Record a slate video</b></div></div>
+    </div>
+  );
+}
 
 function ManagerModePage({onNavigate,session,myProfile}){
   const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
@@ -17080,48 +17079,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
   // so any other premium account keeps the old My Profile landing).
   const cardCTA=()=>{if(isPremium)onNavigate(myProfile?.user_type==="talent"?"actor-business-card":"my-profile");else if(isLoggedIn)onNavigate("membership");else onNavigate("pricing");};
   const cardCTALabel=isPremium?"Create My Actor Card":isLoggedIn?"Upgrade to Create Your Card":"Create My Actor Card";
-  const MM_PREVIEW_TEXT="Riley, your profile is moving in the right direction...";
-  // "Snap Stack" — the body arrives as three line wipes rather than typed
-  // character by character. Typing 178 characters was the single slowest thing
-  // on the page (6.8s at 38ms each) and it alone was most of why the loop had
-  // to be 20s. Wiping three lines says the same thing in 0.9s.
-  const [mmPreview,setMmPreview]=useState("");
-  const [mmLines,setMmLines]=useState(0);
-  const [mmCards,setMmCards]=useState(0);
-  const [mmTask,setMmTask]=useState(false);
-  const [mmCycle,setMmCycle]=useState(0);
-
-  useEffect(()=>{
-    if(typeof window==="undefined")return;
-    // Every beat is an explicit timeout now. The old version polled a phase
-    // clock at 10Hz and compared elapsed ms, which could not resolve the 200ms
-    // card stagger accurately and left a setInterval running for the life of
-    // the page. Keep these in step with --mm-loop in the stylesheet.
-    const LOOP=8500;
-    let timers=[];
-    const add=(fn,delay)=>{timers.push(window.setTimeout(fn,delay));};
-    const clear=()=>{timers.forEach(t=>window.clearTimeout(t));timers=[];};
-    const typeText=(setter,text,startDelay,speed)=>{
-      add(()=>{
-        let i=0;
-        const step=()=>{ setter(text.slice(0,i)); i+=1; if(i<=text.length) add(step,speed); };
-        step();
-      },startDelay);
-    };
-    const run=()=>{
-      clear();
-      setMmPreview(""); setMmLines(0); setMmCards(0); setMmTask(false);
-      setMmCycle(c=>c+1);
-      typeText(setMmPreview,MM_PREVIEW_TEXT,600,22);      // 0.6s  → 1.8s
-      MM_BODY_LINES.forEach((_,i)=>add(()=>setMmLines(i+1),1900+i*300));   // 1.9s → 2.5s
-      [0,1,2,3].forEach(i=>add(()=>setMmCards(i+1),3400+i*200));           // 3.4s → 4.0s
-      add(()=>setMmTask(true),4400);                                        // 4.4s
-    };
-    run();
-    const loop=window.setInterval(run,LOOP);
-    return()=>{clear();window.clearInterval(loop);};
-  },[]);
-
   const CSLogo=({size=36,className=""})=>(
     <div className={className} style={{width:size,height:size,background:"#000",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:"#fff",overflow:"hidden"}}>
       <LogoMark/>
@@ -17154,12 +17111,11 @@ function ManagerModePage({onNavigate,session,myProfile}){
 
     {/* ══════ HERO ══════ */}
     <section className="mm-live-hero" style={{background:"#080606",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
-      <svg className="mm-live-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
+      <MMSpotlight/>
       <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundImage:"none",pointerEvents:"none"}}/>
       <div className="mm-hero-row" style={{maxWidth:1160,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div style={{flex:"1 1 300px",minWidth:0,width:"100%"}}>
           <div className="mm-hero-brand" style={{display:"flex",alignItems:"center",gap:10,marginBottom:24,position:"relative"}}>
-            <svg className="mm-restart-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
             <CSLogo size={46} className="mm-hero-logo"/>
             <div>
               <div style={{fontSize:13,fontWeight:800,color:"#fff",letterSpacing:0.3}}>CastSlate</div>
@@ -17189,29 +17145,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
             ))}
           </div>
         </div>
-        <div className="mm-show-desktop mm-inbox-wrap" style={{justifyContent:"center",flex:"1 1 300px",minWidth:0}}>
-          <div className="mm-live-stage" style={{position:"relative",width:"100%"}}>
-            <span className="mm-spark mm-spark-1"/>
-            <span className="mm-spark mm-spark-2"/>
-            <span className="mm-spark mm-spark-3"/>
-            <span className="mm-spark mm-spark-4"/>
-            <span className="mm-click-ring mm-ring-1"/>
-            <span className="mm-click-ring mm-ring-2"/>
-            <span className="mm-click-ring mm-ring-3"/>
-            <div style={{position:"absolute",inset:-1,background:"linear-gradient(135deg,rgba(240,184,96,0.3),rgba(255,255,255,0.10),transparent 60%)",borderRadius:22,filter:"blur(1px)"}}/>
-            <InboxMockup mobile={false} mmPreview={mmPreview} mmLines={mmLines} mmCards={mmCards} mmTask={mmTask} mmCycle={mmCycle}/>
-          </div>
-        </div>
-        <div className="mm-hide-desktop mm-inbox-wrap mm-mobile-inbox-wrap" style={{justifyContent:"center",flex:"1 1 auto",minWidth:0}}>
-          <div className="mm-live-stage" style={{position:"relative",width:"100%"}}>
-            <span className="mm-spark mm-spark-1"/>
-            <span className="mm-spark mm-spark-2"/>
-            <span className="mm-spark mm-spark-3"/>
-            <span className="mm-spark mm-spark-4"/>
-            <div style={{position:"absolute",inset:-1,background:"linear-gradient(135deg,rgba(240,184,96,0.24),rgba(255,255,255,0.10),transparent 62%)",borderRadius:18,filter:"blur(1px)"}}/>
-            <InboxMockup mobile={true} mmPreview={mmPreview} mmLines={mmLines} mmCards={mmCards} mmTask={mmTask} mmCycle={mmCycle}/>
-          </div>
-        </div>
+        <div className="mm-sp-space" aria-hidden="true"/>
       </div>
     </section>
 
