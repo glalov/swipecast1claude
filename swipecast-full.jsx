@@ -9713,8 +9713,9 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 #mm-card{position:relative;z-index:1;}
 /* Business card: put down on the table once, then a gold line reads its QR code (owner 2026-12-28; it turned over before). No outline. */
 .mm-flip{position:relative;display:flex;max-width:100%;--cs:1;--lx:84px;--ly:-22px;}
-/* White top line (owner 2026-12-28): the navy one melted into the night page. */
-.mm-flip>.agdc.mm-bc-card>.bar{background:#fff;}
+/* Gold foil top stripe (owner 2026-12-28, demo "1 · Gold"): the navy one melted into the night page. Only here; members' cards keep theirs. */
+.mm-flip>.agdc.mm-bc-card>.bar{height:7px;background:linear-gradient(90deg,#D9A24E 0%,#F6DDA6 45%,#EAC080 70%,#D9A24E 100%);}
+.mm-flip>.agdc.mm-bc-card>.ph{margin-top:7px;}
 .mm-flip>.agdc.mm-bc-card{border:0;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
 .mm-flip .ft .q{position:relative;}
 .mm-arm .mm-flip>.mm-bc-card{opacity:0;}
