@@ -17226,7 +17226,7 @@ function MMActorCard(){
     return()=>{io.disconnect();cancelAnimationFrame(raf);f.removeEventListener("pointerenter",enter);f.removeEventListener("pointerleave",leave);f.removeEventListener("pointermove",move);};
   },[]);
   return(<div className="mm-flip" ref={ref}>
-    <AgdCard k="mm-bc-card" c={{name:"Adrian Cole",head:"Actor · Film & TV",loc:"New York, NY",slug:"adrian-cole",tags:["Drama","Thriller","Screen Acting"],img:"/assets/mm-cards/mm-card-adrian.jpg",pos:"52% 0%"}}/>
+    <AgdCard k="mm-bc-card" c={{name:"Nate Brenner",head:"Actor · Film & TV",loc:"New York, NY",slug:"nate-brenner",tags:["Drama","Thriller","Stage Combat"],img:"/assets/mm-cards/mm-card-nate.jpg",pos:"34% 30%"}}/>
     <div className="mm-ring"/>
   </div>);
 }
