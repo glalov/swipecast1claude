@@ -5837,6 +5837,14 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 @media(min-width:761px) and (max-width:1080px){.iemb2{--w:66%;margin:0;border-radius:20px;overflow:hidden;padding:48px 36px 36px;gap:32px;background:linear-gradient(90deg,#080606 34%,rgba(8,6,6,.5) 46%,rgba(8,6,6,0) 60%),linear-gradient(180deg,rgba(8,6,6,0) 62vw,#080606 80vw),url(/assets/mm-cards/events-festival.webp) 100% 0/66% auto no-repeat #080606}.iemb2-t{font-size:40px}.iemb2-c{max-width:430px}.iemb2-r{max-width:380px}.iemb2-g{grid-template-columns:minmax(0,1fr);gap:12px}}
 @media(min-width:561px) and (max-width:760px){.iemb2{padding-top:84vw;padding-bottom:48px;gap:28px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 96vw),rgba(8,6,6,0) calc(100% - 68vw)),url(/assets/mm-cards/events-festival.webp) 0 -33vw/100% auto no-repeat #080606;}.iemb2-g{grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:168px;}}
 @media(max-width:560px){.iemb2{padding-top:92vw;padding-bottom:44px;gap:26px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 106vw),rgba(8,6,6,0) calc(100% - 74vw)),url(/assets/mm-cards/events-festival-sm.webp) 0 -36vw/100% auto no-repeat #080606;}.iemb2-t{font-size:32px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:118px;min-height:112px;}.iemb2-tx{padding:12px 14px 14px;}.iemb2-tx b{font-size:17px;}}
+/* Black night on /manager-mode (owner 2026-12-29, "looks awesome"): the page turns the card's own black, the photo's edges fade and the box's
+   side space closes so its text lines up with the sections around it. The gold line keeps the page and the dark footer apart. */
+.iemb2{position:relative;isolation:isolate;}
+.iemb2::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.45,.05,.55,.95);background:linear-gradient(270deg,#080606 0,rgba(8,6,6,.55) 38px,rgba(8,6,6,0) 110px),linear-gradient(180deg,#080606 0,rgba(8,6,6,.55) 44px,rgba(8,6,6,0) 120px);}
+@media(max-width:760px){.iemb2::before{background:linear-gradient(180deg,#080606 0,rgba(8,6,6,.5) 9vw,rgba(8,6,6,0) 24vw);}}
+.mm-ev.mm-night + .iemb2-sec .iemb2::before{opacity:1;}
+@media(min-width:761px){.iemb2{transition:padding .6s cubic-bezier(.45,.05,.55,.95);}.mm-ev.mm-night + .iemb2-sec .iemb2{padding-left:0;padding-right:0;}}
+.mm-end.mm-dusk::after{content:"";position:absolute;z-index:2;left:50%;bottom:5px;width:min(1140px,88vw);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(239,194,122,.75) 25%,rgba(239,194,122,.75) 75%,transparent);}
 .evs{display:flex;align-items:stretch;min-height:136px;border-radius:14px;overflow:hidden;margin:0 0 16px;color:#FFFFFF;text-decoration:none;box-shadow:0 1px 2px rgba(26,26,46,.14);}
 .evs-tx{flex:1;min-width:0;padding:20px 8px 20px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
 .evs-k{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.88;}
@@ -6633,12 +6641,12 @@ body.fbsp-open #castoria-root{display:none!important;}
 section.mm-dusk:not(.mm-end){padding-bottom:0!important;}
 .mm-ev.mm-dusk :is(h2,h3,p,b,.section-label,.mm-ev-fine,.mm-ev-ic,.ti),.mm-ev.mm-dusk :is(.mm-ev-row,.mm-ev-rows){transition:color .25s ease .12s,border-color .25s ease .12s;}
 .mm-ev.mm-night :is(h2,h3,.mm-ev-fine b){color:#FBF7EE!important;}
-.mm-ev.mm-night :is(p,.mm-ev-fine){color:#DEDBE8!important;}
+.mm-ev.mm-night :is(p,.mm-ev-fine){color:#D9D3C9!important;}
 .mm-ev.mm-night :is(.section-label,.mm-ev-ic,.mm-ev-fine .ti){color:#F2966F!important;}
 .mm-ev.mm-night :is(.mm-ev-row,.mm-ev-rows){border-color:rgba(255,255,255,.18);}
 .mm-bc-cream.mm-night :is(h2,h3,.mm-bc-feat b){color:#FBF7EE!important;}
-.mm-bc-cream.mm-night .mm-bc-lede,.mm-bc-cream.mm-night .mm-bc-feat span{color:#DEDBE8!important;}
-.mm-bc-cream.mm-night .mm-bc-note{color:#B9B5C9!important;}
+.mm-bc-cream.mm-night .mm-bc-lede,.mm-bc-cream.mm-night .mm-bc-feat span{color:#D9D3C9!important;}
+.mm-bc-cream.mm-night .mm-bc-note{color:#ABA498!important;}
 .mm-bc-cream.mm-night .mm-bc-pill{background:rgba(240,184,96,.12);border-color:rgba(240,184,96,.34);color:#FFE6C2;}
 .mm-bc-cream.mm-night .mm-bc-btn{color:#FBF7EE;border-bottom-color:#F0B860;}
 .mm-bc-cream.mm-night .mm-bc-btn :is(.ti,.cs-tri){color:#F0B860;}
@@ -14287,6 +14295,8 @@ function useFocusPull(ref){
    It used to follow the scroll; the owner wanted it "very very smooth" and not driven by the user, so passing the line only
    starts it and it then runs by itself (.6s; 2s was too slow for the owner). It starts while the events section is on screen, about a third of a screen before the card,
    so the page is dark long before the closing band; that band has no color of its own, so its edge never shows as a navy line.
+   Black since 2026-12-29 (was navy #262846): exactly the festival card's #080606, so the card melts into the page. Also starts once that card
+   is 72% up the screen, so on phones its photo melts in too.
    Never starts before the events section reaches the top: everything above it has dark text that does not flip. */
 function useDayToNight(cardRef,endRef){
   useEffect(()=>{
@@ -14296,8 +14306,8 @@ function useDayToNight(cardRef,endRef){
     const layers=[app,c.closest("main")].filter(Boolean),paint=v=>layers.forEach(x=>{if(v)x.style.setProperty("background-color",v,"important");else x.style.removeProperty("background-color");});
     const ev=document.getElementById("mm-events");let raf=0,dark=false,first=true;
     [c,c.closest("section"),e,ev].forEach(x=>x&&x.classList.add("mm-dusk"));
-    const check=()=>{raf=0;const y=c.getBoundingClientRect().top,line=Math.min(innerHeight*1.35,ev?y-ev.getBoundingClientRect().top+90:1e5),n=y<line+(dark?60:0);
-      if(n!==dark){dark=n;layers.forEach(x=>{x.style.transition=first?"none":"background-color .6s cubic-bezier(.45,.05,.55,.95)";});paint(n?"#262846":"");[c,ev].forEach(x=>x&&x.classList.toggle("mm-night",n));}
+    const check=()=>{raf=0;const y=c.getBoundingClientRect().top,fest=document.querySelector(".iemb2"),line=Math.min(Math.max(innerHeight*1.35,fest?y-fest.getBoundingClientRect().top+innerHeight*.72:0),ev?y-ev.getBoundingClientRect().top+90:1e5),n=y<line+(dark?60:0);
+      if(n!==dark){dark=n;layers.forEach(x=>{x.style.transition=first?"none":"background-color .6s cubic-bezier(.45,.05,.55,.95)";});paint(n?"#080606":"");[c,ev].forEach(x=>x&&x.classList.toggle("mm-night",n));}
       first=false;};
     const kick=()=>{if(!raf)raf=requestAnimationFrame(check);};
     check();addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
