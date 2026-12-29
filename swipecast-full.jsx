@@ -9675,8 +9675,8 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);}
 .mm-sp-on .mm-sp-cam{opacity:1;transition:opacity .45s ease-out;}
 /* --ph = photo height, --lift = where its bottom edge sits. Chosen so the lowest note always stays below his chin. */
-.mm-sp-img{position:absolute;left:50%;bottom:var(--lift);height:var(--ph);width:auto;aspect-ratio:4/5;max-width:none;margin-left:calc(var(--ph)*-.4 + var(--dx));object-fit:cover;transform-origin:50% 60%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);mask-composite:intersect;}
-.mm-sp-on .mm-sp-img{animation:mmSpZoom 26s cubic-bezier(.42,0,.58,1) infinite alternate;}
+.mm-sp-img{position:absolute;left:50%;bottom:var(--lift);height:var(--ph);width:auto;aspect-ratio:4/5;max-width:none;margin-left:calc(var(--ph)*-.4 + var(--dx));object-fit:cover;transform-origin:30% 78%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);mask-composite:intersect;}
+.mm-sp-on .mm-sp-img{animation:mmSpZoom 16s cubic-bezier(.42,0,.58,1) infinite alternate;}
 .mm-sp-off .mm-sp-img{animation-play-state:paused;}
 .mm-sp-notes{position:absolute;inset:0;transform:translate3d(calc(var(--mx)*9px),calc(var(--my)*6px),0);}
 .mm-sp-p{position:absolute;width:206px;height:84px;overflow:hidden;border-radius:12px;background:#1A1714;box-shadow:inset 0 0 0 1px rgba(249,232,195,.34),0 14px 30px -14px #000;}
@@ -9690,7 +9690,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-sp-events{left:-26px;top:44px;}
 .mm-sp-shot{right:34px;top:44px;--d:.5s;}
 .mm-sp-task{right:34px;bottom:20px;--d:1s;}
-@keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.03);}}
+@keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.06);}}
 @media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
 @media(min-width:861px) and (max-width:1100px){.mm-sp{--ph:710px;--lift:46px;}.mm-sp-shot,.mm-sp-task{right:20px;}}
 @media(max-width:860px){
@@ -9698,7 +9698,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
   .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
   .mm-sp-space{display:none;}
   .mm-sp{--ph:480px;--lift:40px;--dx:0px;order:3;position:relative;width:100vw;height:628px;margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
-  .mm-sp-img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);}
+  .mm-sp-img{transform-origin:50% 78%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);}
   .mm-sp-shot{display:none;}
   .mm-sp-events{left:16px;top:8px;}
   .mm-sp-task{right:auto;left:50%;bottom:4px;margin-left:-103px;--d:.25s;}
@@ -17031,7 +17031,8 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 // ═══════════════════════════════════════════
 
 // ─── Manager Mode hero (owner 2026-12-28, demo "5 · Big face, words slide"; it was an animated inbox).
-//     The portrait comes out of the black once it has loaded and then hardly moves (the owner: a stronger push toward
+//     The portrait comes out of the black once it has loaded and then breathes: a slow 6% zoom in and out,
+//     16s each way, growing from the chin and (computers) away from the headline (the owner: subtle and slow; a strong push toward
 //     the reader is upsetting because of his eyes). The three solid notes stay put; every 9s (5s was too fast to read, owner 2026-12-28) the words inside slide up
 //     and the next note's words follow, one note after the other. Nothing fades. The notes are an example.
 //     On computers everything leans a little with the mouse.
