@@ -330,18 +330,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261229-175329" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261229-181310" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261229-175329 -->
-  <meta name="build-version" content="20261229-175329"/>
+  <!-- BUILD: 20261229-181310 -->
+  <meta name="build-version" content="20261229-181310"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261229-175329";
+        var B="20261229-181310";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1445,7 +1445,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261229-175329"
+        "/app.js?v=20261229-181310"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1490,7 +1490,9 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
       function boot(){
-        var hold=(window.__csV2&&window.__csPenOn)?1640:900;
+        /* 2026-12-29: the arrows opening replaced the pen and lost this wait (app.js froze Safari ~0.43s while the name slid
+           out). Tied to the opening's own class now, so it holds whenever the arrows play. */
+        var hold=(window.__csV2&&document.querySelector('#cs-intro.cs-ar'))?1640:900;
         requestAnimationFrame(function(){setTimeout(once,hold);});
         setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
       }
@@ -1514,7 +1516,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261229-175329';
+      s.src='/castoria.js?v=20261229-181310';
       s.async=true;
       document.body.appendChild(s);
     }

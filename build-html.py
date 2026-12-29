@@ -243,7 +243,9 @@ if not USE_BABEL_RUNTIME:
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
       function boot(){
-        var hold=(window.__csV2&&window.__csPenOn)?1640:900;
+        /* 2026-12-29: the arrows opening replaced the pen and lost this wait (app.js froze Safari ~0.43s while the name slid
+           out). Tied to the opening's own class now, so it holds whenever the arrows play. */
+        var hold=(window.__csV2&&document.querySelector('#cs-intro.cs-ar'))?1640:900;
         requestAnimationFrame(function(){setTimeout(once,hold);});
         setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
       }
