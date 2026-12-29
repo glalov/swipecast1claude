@@ -9668,7 +9668,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-sp{--mx:0;--my:0;--ph:812px;--lift:-14px;--dx:4px;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
 .mm-sp-space{flex:1 1 300px;min-width:0;}
 .mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);}
-.mm-sp-on .mm-sp-cam{opacity:1;transition:opacity 2.6s cubic-bezier(.4,0,.2,1) .2s;}
+.mm-sp-on .mm-sp-cam{opacity:1;transition:opacity .45s ease-out;}
 /* --ph = photo height, --lift = where its bottom edge sits. Chosen so the lowest note always stays below his chin. */
 .mm-sp-img{position:absolute;left:50%;bottom:var(--lift);height:var(--ph);width:auto;aspect-ratio:4/5;max-width:none;margin-left:calc(var(--ph)*-.4 + var(--dx));object-fit:cover;transform-origin:50% 60%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);mask-composite:intersect;}
 .mm-sp-on .mm-sp-img{animation:mmSpZoom 26s cubic-bezier(.42,0,.58,1) infinite alternate;}
@@ -17029,6 +17029,10 @@ const MM_NOTES=[
   <span key="h"><small>Headshot</small><b>Strong first impression</b></span>,
   <span key="t" className="mm-sp-big"><small>Your one task this month</small><b>Record a slate video</b></span>
 ];
+// The portrait is fetched as soon as someone points at a Manager Mode link or opens the phone menu, so it is ready at the
+// click (owner 2026-12-28: the face came in too slowly).
+let mmFace=null;
+const mmWarm=()=>{if(!mmFace){mmFace=new Image();mmFace.src="/assets/mm-cards/mm-spotlight.webp";}};
 function MMSpotlight(){
   const box=React.useRef(null),[on,setOn]=useState(false),[turn,setTurn]=useState(0);
   const img=React.useCallback(el=>{if(el&&el.complete&&el.naturalWidth)setOn(true);},[]);
@@ -38031,7 +38035,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
               </div>
             ))}
           </div>
-          <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
+          <button className="mm-teaser-btn" onPointerEnter={mmWarm} onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
         </div>
         {/* Card column may shrink: on a 375px phone the section leaves ~295px, and a fixed
             280–340px card overflowed and was clipped at the right edge. */}
@@ -38158,7 +38162,7 @@ function MmPeelLetter({onNavigate}){
             <b>Noah Fletcher</b><span className="mmp-t">{L("Young lead · Indie drama","Protagonista joven · Drama independiente")}</span>
             <div className="mmp-r"/>
             <div className="mmp-l"><span className="mmp-slot">+ {L("30-second scene","Escena de 30 s")}</span></div>
-            <div className="mmp-l"><button className="mmp-go" tabIndex={-1} onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}}>{L("See how it works","Ver cómo funciona")} <Tri/></button></div>
+            <div className="mmp-l"><button className="mmp-go" tabIndex={-1} onPointerEnter={mmWarm} onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}}>{L("See how it works","Ver cómo funciona")} <Tri/></button></div>
           </div>
         </div>
         <div className="mmp-front" ref={frontRef}>
@@ -72751,6 +72755,7 @@ function App(){
   const ddClosedAt=useRef(0); // when the last nav menu closed (switch instantly if another opens right after)
   // Menu rows land on the matching section of Manager Mode, so nobody skips the page (owner, 2026-11-09).
   const navPrem=myProfile?.membership_status==="active";
+  useEffect(()=>{if(mmOpen||menuOpen)mmWarm();},[mmOpen,menuOpen]);
   const goMmSection=(id)=>{setMmOpen(false);navigate("manager-mode");let n=0;const t=setInterval(()=>{const el=document.getElementById(id);if(el||++n>40){clearInterval(t);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),120);}},100);};
   const dirRef=useRef(null);
   const dirTimer=useRef(0);
@@ -73117,7 +73122,7 @@ function App(){
           <span className={"nav-dd"+(page==="manager-mode"?" act":"")+(mmOpen?" open":"")} role="button" tabIndex={0}
             onClick={()=>{setMmOpen(false);navigate("manager-mode");}}
             onKeyDown={e=>{if(e.key==="Enter"){setMmOpen(false);navigate("manager-mode");}}}
-            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||blogOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
+            onPointerEnter={e=>{mmWarm();if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||blogOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);mmTimer.current=setTimeout(()=>setMmOpen(false),180);}}}>
             {navT('nav.managerMode')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
             {mmOpen&&<div className="nav-ddm nav-mm" role="menu" onClick={e=>e.stopPropagation()}>
