@@ -9711,8 +9711,8 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mmc.mm-arm li.mm-in>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
 /* Business card turns over once: white back with the logo, then the actor. --cs is the card's own phone size. */
 #mm-card{position:relative;z-index:1;}
-/* Business card: put down on the table once, then a gold line reads its QR code (owner 2026-12-28; it turned over before). No outline. */
-.mm-flip{position:relative;display:flex;max-width:100%;--cs:1;--lx:84px;--ly:-22px;}
+/* Business card: comes in big from the right edge, always fully solid (never faded), lands with weight once (owner 2026-12-28, demo "2 · Drop"), then a gold line reads its QR code (owner 2026-12-28; it turned over before). No outline. */
+.mm-flip{position:relative;display:flex;max-width:100%;--cs:1;--far:62vw;}
 /* Gold foil top stripe (owner 2026-12-28, demo "1 · Gold", after a few minutes of sunset): the navy one melted into the night page. Only here; members' cards keep theirs. */
 .mm-flip>.agdc.mm-bc-card>.bar{height:7px;background:linear-gradient(90deg,#D9A24E 0%,#F6DDA6 45%,#EAC080 70%,#D9A24E 100%);}
 .mm-flip>.agdc.mm-bc-card>.ph{margin-top:7px;}
@@ -9720,13 +9720,13 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-flip .ft .q{position:relative;}
 .mm-arm .mm-flip>.mm-bc-card{opacity:0;}
 .mm-arm .mm-bc-note{opacity:0;}
-.mm-arm.mm-in .mm-flip>.mm-bc-card{opacity:1;animation:mmCardLand .95s cubic-bezier(.16,.8,.28,1) both;}
+.mm-arm.mm-in .mm-flip>.mm-bc-card{opacity:1;animation:mmCardDrop .86s both;}
 .mm-arm.mm-in .mm-bc-note{opacity:1;transition:opacity .4s ease .7s;}
 .mm-arm.mm-in .mm-flip .ft .q::after{content:"";position:absolute;left:-3px;right:-3px;top:0;height:2.5px;border-radius:2px;background:#E9A23B;opacity:0;animation:mmQrScan 1.15s cubic-bezier(.45,0,.4,1) 1.4s both;}
-@keyframes mmCardLand{0%{opacity:0;transform:translate(var(--lx),var(--ly)) rotate(6deg) scale(calc(var(--cs)*1.13));box-shadow:0 70px 80px -24px rgba(0,0,0,.4),0 30px 40px -20px rgba(0,0,0,.2);}22%{opacity:1;}100%{opacity:1;transform:translate(0,0) rotate(-2.5deg) scale(var(--cs));box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}}
+@keyframes mmCardDrop{0%{transform:translate(var(--far),-150px) rotate(16deg) scale(calc(var(--cs)*1.5));box-shadow:0 120px 90px -20px rgba(0,0,0,.45);animation-timing-function:cubic-bezier(.3,.2,.75,.85);}58%{transform:translate(0,0) rotate(-2.5deg) scale(var(--cs));box-shadow:0 6px 10px -4px rgba(0,0,0,.7);animation-timing-function:ease-out;}70%{transform:translate(0,2px) rotate(-2.9deg) scale(calc(var(--cs)*.982));box-shadow:0 3px 6px -2px rgba(0,0,0,.75);animation-timing-function:cubic-bezier(.3,0,.2,1);}100%{transform:translate(0,0) rotate(-2.5deg) scale(var(--cs));box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}}
 @keyframes mmQrScan{0%{opacity:0;transform:translateY(-3px);}12%,86%{opacity:1;}100%{opacity:0;transform:translateY(45px);}}
 @media(min-width:1200px){.mm-flip{max-width:none;}.mm-bc-cream .mm-flip>.agdc.mm-bc-card{--agdcw:462px;margin-left:-20px;}.mm-bc-cream .mm-flip+.mm-bc-note{width:462px;margin-left:-20px;}}
-@media(max-width:860px){.mm-flip{--lx:44px;--ly:-16px;}}
+@media(max-width:900px){.mm-flip{--far:115vw;}}
 @media(max-width:420px){.mm-flip{max-width:none;--cs:.78;}}
 @media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
