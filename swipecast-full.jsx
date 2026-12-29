@@ -9671,46 +9671,99 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-hero-row{position:relative;z-index:2;}
 .mm-live-hero .mm-hero-row{pointer-events:none;}
 .mm-live-hero .mm-hero-row button{pointer-events:auto;}
-.mm-sp{--mx:0;--my:0;--ph:907px;--cx:56%;--cy:275px;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
+/* Manager Mode hero: the inbox seen in 3D (owner 2026-12-29). A mouse opens this month's check-in, which grows out of its line. */
 .mm-sp-space{flex:1 1 300px;min-width:0;}
-.mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);}
-.mm-sp-on .mm-sp-cam{opacity:1;transition:opacity .45s ease-out;}
-/* --ph = photo height; --cx/--cy = where the middle of her face sits. The message always stays below her chin. */
-.mm-sp-cam{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%);mask-image:linear-gradient(90deg,transparent 0,#000 26%);}
-.mm-sp-img{position:absolute;left:var(--cx);top:var(--cy);height:var(--ph);width:auto;aspect-ratio:1200/1458;max-width:none;margin:calc(var(--ph)*-.358) 0 0 calc(var(--ph)*-.395);transform-origin:48% 36%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent),linear-gradient(transparent 0,#000 7%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent),linear-gradient(transparent 0,#000 7%,#000 88%,transparent);mask-composite:intersect;}
-.mm-sp-on .mm-sp-img{animation:mmSpZoom 16s cubic-bezier(.42,0,.58,1) infinite alternate;}
-.mm-sp-off .mm-sp-img{animation-play-state:paused;}
-/* The inbox check-in: solid card, arrives once from the right, then only its words slide. */
-.mm-ck{position:absolute;right:34px;bottom:34px;width:392px;box-sizing:border-box;background:#FBF7EF;color:#1A1714;border-radius:16px;padding:18px 20px 20px;box-shadow:0 26px 50px -18px #000;transform:translate3d(calc(var(--mx)*9px),calc(var(--my)*6px),0);animation:mmCkIn .8s cubic-bezier(.16,.84,.3,1) backwards;}
-@keyframes mmCkIn{from{transform:translateX(calc(100% + 60px));}}
-.mm-ck-h{display:flex;align-items:center;gap:11px;margin-bottom:13px;}
-.mm-ck-h>div:nth-child(2){flex:1;min-width:0;}
-.mm-ck-l{width:38px;height:38px;border-radius:9px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
-.mm-ck-h b{display:block;font-size:15px;font-weight:700;line-height:1.3;}
-.mm-ck-h span{display:block;font-size:13px;line-height:1.35;color:#5F574D;}
-.mm-ck-h em{align-self:flex-start;font-style:normal;font-weight:500;font-size:13px;line-height:1.5;color:#5F574D;}
-.mm-ck p{margin:0;font-size:16px;line-height:1.5;color:#1A1714;}
-.mm-ck-t{border-top:1px solid #E2D8C6;margin-top:14px;padding-top:13px;}
-.mm-ck-t small{display:block;font-size:13px;font-weight:500;line-height:1.4;color:#5F574D;margin-bottom:3px;}
-.mm-ck-t strong{display:block;font:500 20px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;color:#1A1714;}
-.mm-ck-v{display:grid;overflow:hidden;}
-.mm-ck-v>div{grid-area:1/1;transform:translateY(101%);visibility:hidden;}
-.mm-ck-v>.on,.mm-ck-v>.up{visibility:visible;transition:transform 1.3s cubic-bezier(.6,0,.2,1);}
-.mm-ck-v>.on{transform:none;}
-.mm-ck-v>.up{transform:translateY(-101%);}
-@keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.06);}}
+.mmi{--w:430px;--h:540px;--tx:0;--ty:0;position:absolute;z-index:1;top:0;right:0;bottom:0;width:54%;pointer-events:none;perspective:1500px;font-family:"DM Sans",system-ui,sans-serif;color:#F3EDE2}
+.mmi *{box-sizing:border-box}
+.mmi-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--tx)*5deg)) rotateX(calc(var(--ty)*-4deg))}
+.mmi-cam{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transform-style:preserve-3d;transform:rotateY(-17deg) rotateX(7deg) rotateZ(1.2deg) scale(.95);transition:transform 1.5s cubic-bezier(.65,0,.15,1)}
+.mmi.open .mmi-cam{transform:rotateY(-3deg) rotateX(1deg) scale(1.03)}
+/* the window */
+.mmi-win{position:absolute;inset:0;border-radius:22px;background:linear-gradient(160deg,#25201B,#171310 55%,#120F0C);box-shadow:0 50px 90px -30px #000,0 0 0 1px rgba(249,232,195,.13),-1px 1px 0 1px rgba(249,232,195,.05);overflow:hidden}
+.mmi-win::after{content:"";position:absolute;inset:0;border-radius:22px;padding:1.5px;background:radial-gradient(260px 260px at var(--lx,78%) var(--ly,4%),rgba(255,240,210,.95),rgba(249,232,195,.16) 60%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mmi-lite{position:absolute;inset:0;background:radial-gradient(340px 300px at var(--lx,78%) var(--ly,4%),rgba(255,238,206,.075),transparent 70%)}
+.mmi-top{position:relative;display:flex;align-items:center;gap:13px;padding:24px 24px 20px}
+.mmi-logo{width:42px;height:42px;border-radius:11px;background:#FBF7EF;color:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.mmi-top b{display:block;font:500 23px/1.15 Fraunces,Georgia,serif;letter-spacing:-.3px;color:#F9E8C3}
+.mmi-top span{display:block;font-size:13.5px;line-height:1.4;color:#BDB3A3;margin-top:2px}
+.mmi-list{position:absolute;left:12px;right:12px;top:94px;bottom:12px;overflow:hidden}
+.mmi-dim{position:absolute;left:0;right:0;top:92px;bottom:0;background:#0C0A08;opacity:0;transition:opacity .9s ease}
+.mmi.open .mmi-dim{opacity:.62}
+.mmi-row{position:absolute;left:0;right:0;top:0;height:98px;padding:17px 14px 0 38px;border-radius:15px;transform:translateY(calc(var(--i)*104px));transition:transform .95s cubic-bezier(.5,0,.12,1),background-color .25s}
+.mmi-row::before{content:"";position:absolute;left:14px;top:24px;width:9px;height:9px;border-radius:50%;background:#F0C97F;transform:scale(0);transition:transform .35s cubic-bezier(.3,0,.2,1)}
+.mmi-row.new::before{transform:none}
+.mmi-row::after{content:"";position:absolute;left:38px;right:14px;bottom:-3px;height:1px;background:rgba(249,232,195,.1)}
+.mmi-row.hold{background:#332C25;transition:background-color .5s ease,transform .95s cubic-bezier(.5,0,.12,1)}
+.mmi-row.hov{background:rgba(249,232,195,.11)}
+.mmi-row.press{background:rgba(249,232,195,.19)}
+.mmi-row b{display:block;font-size:16px;font-weight:700;line-height:1.35;color:#CFC6B7;padding-right:58px}
+.mmi-row.new b{color:#fff}
+.mmi-row p{margin:3px 0 0;font-size:14.5px;line-height:1.45;color:#A79D8D}
+.mmi-row.new p{color:#DDD3C3}
+.mmi-row em{position:absolute;right:14px;top:18px;font-style:normal;font-size:13px;line-height:1.5;color:#A79D8D}
+.mmi-row.new em{color:#F0C97F;font-weight:700}
+/* the message: grows out of the row that was clicked */
+.mmi-sheet{position:absolute;left:-10px;right:-10px;top:92px;height:406px;transform:translateZ(1px);visibility:hidden;transition:transform 1s cubic-bezier(.6,0,.12,1),visibility 0s 1.06s;z-index:2}
+.mmi-shade{position:absolute;left:-10px;right:-10px;top:92px;height:406px;border-radius:20px;box-shadow:0 44px 70px -18px #000,0 12px 26px -8px rgba(0,0,0,.75);transform:translateZ(30px) scale(.9);opacity:0;transition:opacity .4s,transform 1.1s cubic-bezier(.6,0,.12,1)}
+.mmi.open .mmi-shade{opacity:1;transform:translateZ(48px);transition-delay:.25s,0s}
+.mmi.open .mmi-sheet{visibility:visible;transform:translateZ(50px);transition:transform 1.1s cubic-bezier(.6,0,.12,1),visibility 0s}
+.mmi.open .mmi-paper{clip-path:inset(0 0 0 0 round 20px)}
+.mmi-paper{clip-path:inset(2px 22px 306px 22px round 15px);transition:clip-path 1s cubic-bezier(.6,0,.12,1);will-change:clip-path;position:absolute;inset:0;border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#FFFCF5,#F8F1E4);color:#1A1714;padding:26px 28px 26px;display:flex;flex-direction:column}
+.mmi-from{display:flex;justify-content:space-between;font-size:14px;line-height:1.4;color:#5F574D;font-weight:500}
+.mmi-h{font:500 32px/1.12 Fraunces,Georgia,serif;letter-spacing:-.6px;margin:13px 0 11px;color:#14110E}
+.mmi-p{font-size:17px;line-height:1.5;color:#2B2621}
+.mmi-good{display:flex;align-items:flex-start;gap:10px;margin-top:15px;font-size:15.5px;line-height:1.42;color:#2B2621;clip-path:inset(0 100% 0 0)}
+.mmi-good svg{flex:none;margin-top:1px}.mmi-good b{font-weight:700;color:#14110E}
+.mmi.good .mmi-good{clip-path:inset(0);transition:clip-path .8s cubic-bezier(.6,0,.15,1)}
+.mmi-wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.mmi-wd>i{display:inline-block;font-style:normal;transform:translateY(118%)}
+.mmi.read .mmi-wd>i{transform:none;transition:transform .62s cubic-bezier(.2,.75,.2,1) calc(var(--n)*26ms)}
+.mmi.out .mmi-wd>i{transform:translateY(-118%);transition:transform .42s cubic-bezier(.6,0,.75,.3) calc(var(--n)*7ms)}
+.mmi.good.out .mmi-good,.mmi.task.out .mmi-task{clip-path:inset(0 0 100% 0);transition:clip-path .45s cubic-bezier(.6,0,.4,1)}
+.mmi-row.mmi-cover{left:22px;right:22px;top:2px;bottom:auto;height:98px;border-radius:0;transform:none;background:none;transition:opacity .28s ease .62s;opacity:1}
+.mmi-row.mmi-cover::after{display:none}
+.mmi-tint{position:absolute;inset:0;background:#332C25;opacity:1;transition:opacity .34s ease .5s}
+.mmi.open .mmi-cover,.mmi.open .mmi-tint{opacity:0;transition:opacity .3s ease .04s}
+.mmi-task{margin-top:auto;border-top:1px solid #DCD0BA;padding-top:16px;clip-path:inset(0 100% 0 0)}
+.mmi.task .mmi-task{clip-path:inset(0 -30px -30px 0);transition:clip-path .9s cubic-bezier(.6,0,.15,1)}
+.mmi-task small{display:block;font-size:14px;font-weight:500;line-height:1.4;color:#5F574D;margin-bottom:3px}
+.mmi-task strong{display:block;font:500 21px/1.22 Fraunces,Georgia,serif;letter-spacing:-.3px}
+.mmi-btn{position:relative;display:inline-block;margin-top:14px;height:46px;border-radius:10px;background:#14110E;color:#FFF9EC;font-size:15px;font-weight:700;overflow:hidden;transition:transform .16s ease,box-shadow .3s}
+.mmi-btn.hov{box-shadow:0 10px 20px -8px rgba(20,17,14,.6)}
+.mmi-btn.press{transform:scale(.955)}
+.mmi-btn u{position:absolute;left:var(--bx,70%);top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#EAC080;transform:scale(0)}
+.mmi-btn.done u{transform:scale(18);transition:transform .7s cubic-bezier(.3,0,.2,1)}
+.mmi-btn span{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px;white-space:nowrap;transition:transform .5s cubic-bezier(.6,0,.15,1)}
+.mmi-btn .b{position:absolute;left:0;right:0;top:46px;justify-content:center;color:#14110E}
+.mmi-btn.done span{transform:translateY(-46px)}
+.mmi-btn .b path{stroke-dasharray:20;stroke-dashoffset:20}
+.mmi-btn.done .b path{stroke-dashoffset:0;transition:stroke-dashoffset .45s ease .4s}
+.mmi-tri{width:0;height:0;border:5px solid transparent;border-left:8px solid #EAC080;border-right:0}
+/* the mouse: x and y move on different curves, so it travels in an arc like a real hand */
+.mmi-cx,.mmi-cy{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.mmi-cx{z-index:5;transform:translate3d(var(--x),0,56px);transition:transform var(--ms,1s) cubic-bezier(.36,0,.18,1)}
+.mmi-cy{transform:translateY(var(--y));transition:transform var(--ms,1s) cubic-bezier(.62,.02,.2,1)}
+.mmi-cur{position:absolute;left:-4px;top:-3px;width:31px;height:31px;filter:drop-shadow(0 7px 7px rgba(0,0,0,.42));transform-origin:4px 3px;transition:transform .14s ease}
+.mmi-cur.press{transform:scale(.8)}
+.mmi-ring{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:2px solid #D9A24E;transform:scale(0);opacity:0}
+.mmi-ring.go{animation:mmiRing .6s cubic-bezier(.15,.7,.3,1)}
+@keyframes mmiRing{0%{transform:scale(.2);opacity:1}60%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.mmi.quick *{transition:none!important}
+@media(min-width:861px) and (max-width:1100px){.mmi{--w:352px;width:49%}.mmi-h{font-size:26px}.mmi-paper{padding:22px 22px}.mmi-p{font-size:15.5px}.mmi-good{font-size:14.5px;margin-top:12px}}
+@media(max-width:860px){
+.mmi{--w:min(392px,calc(100vw - 52px));--h:530px;order:3;position:relative;width:100vw;height:600px;overflow:hidden;margin:10px 0 calc(var(--hp)*-1) calc(50% - 50vw)}
+.mmi-cam{transform:rotateY(-9deg) rotateX(6deg) scale(.96)}.mmi.open .mmi-cam{transform:scale(1)}
+.mmi-cur{left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:rgba(217,162,78,.62);border:2px solid #fff;transform-origin:50%}.mmi-cur path{display:none}
+.mmi-sheet,.mmi-shade{left:-8px;right:-8px}
+}
+@media(min-width:761px) and (max-width:860px){.mmi{width:auto;margin:20px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1)}}
+@media(max-width:400px){.mmi-h{font-size:26px}.mmi-p{font-size:15.5px}.mmi-good{font-size:14.5px;margin-top:12px}.mmi-paper{padding:22px}.mmi-task strong{font-size:19px}}
 @media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
-@media(min-width:861px) and (max-width:1100px){.mm-sp{--ph:835px;--cy:285px;}.mm-ck{right:20px;width:340px;}}
 @media(max-width:860px){
   .mm-live-hero{display:flex;flex-direction:column;}
   .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
   .mm-sp-space{display:none;}
-  .mm-sp{--ph:653px;--cx:50%;--cy:205px;order:3;position:relative;width:100vw;height:628px;overflow:hidden;margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
-  .mm-sp-cam{-webkit-mask-image:none;mask-image:none;}
-  .mm-ck{right:auto;left:50%;margin-left:-196px;bottom:28px;}
 }
-@media(max-width:480px){.mm-ck{left:16px;right:16px;width:auto;margin:0;bottom:20px;}}
-@media(min-width:761px) and (max-width:860px){.mm-sp{--ph:726px;--cy:225px;width:auto;height:650px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}}
 /* Colour names arrive one by one, each arrow opens from its centre. */
 .mmc.mm-arm li{opacity:0;transform:translateY(16px);}
 .mmc.mm-arm li>svg{transform:scaleX(.2);}
@@ -17029,64 +17082,97 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 // PAGE: MANAGER MODE  (responsive-fixed)
 // ═══════════════════════════════════════════
 
-// ─── Manager Mode hero (owner 2026-12-29, actress "2" + inbox check-in; it was a man's portrait with three small notes).
-//     The portrait appears once it has loaded and then breathes: a slow 6% zoom in and out, 16s each way.
-//     One inbox message shows what a member receives. Every 8s its words slide up and the next month's follow; nothing fades.
-//     The advice comes from the kinds of check-ins members really get. Keep it to coaching: never promise roles or results here.
-//     The months follow today's date. On computers everything leans a little with the mouse.
+// ─── Manager Mode hero (owner 2026-12-29, replaced the portraits): the original inbox idea as a small film.
+//     A mouse opens this month's check-in, the message grows out of its line, the task gets started, the message folds
+//     back and next month's drops in on top. Each message stays open about 10 seconds so it can be read.
+//     The window leans toward the visitor's own mouse and a light follows it along the edge.
+//     Keep the messages to coaching: never promise roles or results here. [title, advice, task, working well]
 const MM_CHECKINS=[
-  ["The first 15 seconds of a tape decide a lot. Start on your first line, not on a pause.","Re-cut the opening of one tape"],
-  ["Casting reads your photo in two seconds. Do the roles on your page match it?","Ask two people to guess your type"],
-  ["Four good fits beat twenty maybes. Check the part, the dates and the trip.","Submit to four roles that truly fit"]
+  ["Win the first 15 seconds","The start of a tape decides a lot. Begin on your first line, not on a pause.","Re-cut the opening of one tape","your voice is clear and easy to hear."],
+  ["What does your photo say?","Casting reads it in two seconds. Do the roles on your page match it?","Ask two people what you’d play","your headshot looks like you."],
+  ["Fewer, better submissions","Four good fits beat twenty maybes. Check the part, the dates and the trip.","Submit to four roles that truly fit","your resume is easy to read."],
+  ["Lead with your best credit","Your credits are read from the top. Put the strongest one first.","Reorder the credits on your resume","your skills are specific and honest."]
 ];
-const mmMonth=n=>{const d=new Date(Date.now()+7*864e5);return new Date(d.getFullYear(),d.getMonth()+n,1).toLocaleString("en-US",{month:"long"});};
-// The portrait is fetched as soon as someone points at a Manager Mode link or opens the phone menu, so it is ready at the
-// click (owner 2026-12-28: the face came in too slowly).
-let mmFace=null;
-const mmWarm=()=>{if(!mmFace){mmFace=new Image();mmFace.src="/assets/mm-cards/mm-spotlight-her.webp";}};
-function MMSpotlight(){
-  const box=React.useRef(null),[on,setOn]=useState(false),[turn,setTurn]=useState(0);
-  const img=React.useCallback(el=>{if(el&&el.complete&&el.naturalWidth)setOn(true);},[]);
-  useEffect(()=>{
-    const el=box.current;if(!el)return;
-    const off=[];
-    if(typeof IntersectionObserver!=="undefined"){
-      const io=new IntersectionObserver(e=>el.classList.toggle("mm-sp-off",!e[e.length-1].isIntersecting));
-      io.observe(el);off.push(()=>io.disconnect());
-    }
-    if(window.matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches){
-      let raf=0,tx=0,ty=0,x=0,y=0;
-      const step=()=>{
-        x+=(tx-x)*.07;y+=(ty-y)*.07;el.style.setProperty("--mx",x.toFixed(4));el.style.setProperty("--my",y.toFixed(4));
-        raf=Math.abs(tx-x)+Math.abs(ty-y)>.002?requestAnimationFrame(step):0;
-      };
+const mmMonth=(n,f)=>{const d=new Date(Date.now()+7*864e5);return new Date(d.getFullYear(),d.getMonth()+n,1).toLocaleString("en-US",{month:f||"long"});};
+function MMInbox(){
+  const root=React.useRef(null);
+  React.useLayoutEffect(()=>{
+    const r=root.current;if(!r)return;
+    const q=s=>r.querySelector(s),list=q(".mmi-list"),paper=q(".mmi-paper"),cx=q(".mmi-cx"),cy=q(".mmi-cy"),cur=q(".mmi-cur"),ring=q(".mmi-ring"),cam=q(".mmi-cam"),win=q(".mmi-win"),sheet=q(".mmi-sheet");
+    const msg=n=>MM_CHECKINS[((n%4)+4)%4],off=[],rows=[];
+    let n=0,clock=0,last=0,jobs=[],seen=true,dead=false;
+    const words=(s,o)=>s.split(" ").map((w,i)=>`<span class="mmi-wd"><i style="--n:${o+i}">${w}</i></span>`).join(" ");
+    const rowHtml=(k,isNew)=>`<b>Your ${mmMonth(k)} check-in</b><p>${msg(k)[0]}</p><em>${isNew?"New":mmMonth(k,"short")}</em>`;
+    const row=(k,isNew)=>{const e=document.createElement("div");e.className="mmi-row"+(isNew?" new":"");e.innerHTML=rowHtml(k,isNew);list.appendChild(e);return e;};
+    const place=()=>rows.forEach((e,i)=>e.style.setProperty("--i",i));
+    const to=(x,y,ms)=>{r.style.setProperty("--ms",ms+"ms");cx.style.setProperty("--x",x+"px");cy.style.setProperty("--y",y+"px");};
+    const away=ms=>to(cam.offsetWidth+30,cam.offsetHeight*.86,ms);
+    const fill=()=>{const c=msg(n);paper.innerHTML=`<div class="mmi-from"><span>${words("CastSlate",0)}</span><span>${words(mmMonth(n),1)}</span></div><div class="mmi-h">${words(c[0],0)}</div><div class="mmi-p">${words(c[1],5)}</div><div class="mmi-good"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#EAC080"/><path d="M6.4 11.4l3.1 3.1 6-6.6" stroke="#14110E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Working well:</b> ${c[3]}</span></div><div class="mmi-task"><small>This month’s task</small><strong>${c[2]}</strong><div class="mmi-btn"><u></u><span class="a">Start this task<i class="mmi-tri"></i></span><span class="b"><svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 9l4 4 8-9" stroke="#14110E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Started</span></div></div><div class="mmi-tint"></div><div class="mmi-row new mmi-cover">${rowHtml(n,true)}</div>`;};
+    for(let k=0;k<4;k++)rows.push(row(-k,k===0));
+    r.classList.add("quick");place();away(0);fill();
+    const clear=()=>{list.innerHTML="";paper.innerHTML="";r.classList.remove("open","read","good","task","out","quick");};
+    if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches){r.classList.add("open","read","good","task");cx.style.display="none";return clear;}
+    void r.offsetWidth;r.classList.remove("quick");
+    // One clock for everything. It stops while the hero is off screen, the tab is hidden or the opening curtain is still down.
+    const at=(s,f)=>jobs.push([clock+s,f]);
+    const curtain=()=>{const c=document.getElementById("cs-intro");if(!c)return false;const g=getComputedStyle(c);return g.display!=="none"&&g.visibility!=="hidden"&&c.getBoundingClientRect().bottom>80;};
+    let up=curtain();
+    const click=()=>{cur.classList.add("press");ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");at(.16,()=>cur.classList.remove("press"));};
+    const month=()=>{
+      const top=rows[0],W=cam.offsetWidth,btn=paper.querySelector(".mmi-btn"),cover=paper.querySelector(".mmi-cover");
+      at(1,()=>to(W*.66,146,1250));
+      at(1.95,()=>top.classList.add("hov"));
+      at(2.55,()=>{click();top.classList.add("press");});
+      at(2.75,()=>r.classList.add("open"));
+      at(3.2,()=>to(cam.offsetWidth*.92,W<420?424:416,1500));
+      at(3.3,()=>{r.classList.add("read");top.classList.remove("hov","press","new");cover.classList.remove("new");top.querySelector("em").textContent=cover.querySelector("em").textContent=mmMonth(n,"short");});
+      at(4.5,()=>r.classList.add("good"));
+      at(5.2,()=>r.classList.add("task"));
+      at(10.2,()=>to(sheet.offsetLeft+btn.offsetLeft+btn.offsetWidth*.86,sheet.offsetTop+btn.offsetTop+27,1150));
+      at(11.15,()=>btn.classList.add("hov"));
+      at(11.65,()=>{click();btn.classList.add("press");});
+      at(11.82,()=>{btn.classList.remove("press");btn.classList.add("done");});
+      // Closing: the words slide out first, then the empty sheet folds back and melts into its line.
+      at(13.4,()=>{r.classList.add("out");away(1600);});
+      at(13.72,()=>{r.classList.remove("open");top.classList.add("hold");});
+      at(14.84,()=>top.classList.remove("hold"));
+      at(15.1,()=>{
+        r.classList.add("quick");r.classList.remove("read","good","task","out");n++;fill();
+        const e=row(n,true);e.style.setProperty("--i",-1.1);void e.offsetWidth;r.classList.remove("quick");
+        rows.unshift(e);place();if(rows.length>5)rows.pop().remove();month();
+      });
+    };
+    const run=()=>{const due=jobs.filter(j=>j[0]<=clock);if(due.length){jobs=jobs.filter(j=>j[0]>clock);due.forEach(j=>j[1]());}};
+    let raf=0;
+    const tick=t=>{raf=0;const d=last?Math.min(.05,(t-last)/1000):0;last=t;if(up)up=curtain();else{clock+=d;run();}wake();};
+    const wake=()=>{if(!raf&&!dead&&seen&&!document.hidden)raf=requestAnimationFrame(tick);else if(!raf)last=0;};
+    const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;wake();});io.observe(r);off.push(()=>io.disconnect());
+    document.addEventListener("visibilitychange",wake);off.push(()=>document.removeEventListener("visibilitychange",wake));
+    month();wake();
+    if(window.matchMedia("(hover:hover)").matches){
+      const hero=r.parentElement;let tx=0,ty=0,x=0,y=0,lean=0;
+      const step=()=>{x+=(tx-x)*.08;y+=(ty-y)*.08;r.style.setProperty("--tx",x.toFixed(4));r.style.setProperty("--ty",y.toFixed(4));lean=Math.abs(tx-x)+Math.abs(ty-y)>.002?requestAnimationFrame(step):0;};
       const move=e=>{
-        const b=el.parentElement.getBoundingClientRect(),inside=e.clientY>b.top&&e.clientY<b.bottom,c=v=>Math.max(-1,Math.min(1,v));
-        const nx=inside?c((e.clientX-b.left)/b.width*2-1):0,ny=inside?c((e.clientY-b.top)/b.height*2-1):0;
-        if(nx===tx&&ny===ty)return;
-        tx=nx;ty=ny;if(!raf)raf=requestAnimationFrame(step);
+        const b=hero.getBoundingClientRect(),inn=e.clientY>b.top&&e.clientY<b.bottom&&e.clientX>b.left&&e.clientX<b.right;
+        const nx=inn?(e.clientX-b.left)/b.width*2-1:0,ny=inn?(e.clientY-b.top)/b.height*2-1:0;
+        if(nx===tx&&ny===ty)return;tx=nx;ty=ny;
+        if(inn){const w=win.getBoundingClientRect();win.style.setProperty("--lx",((e.clientX-w.left)/w.width*100).toFixed(1)+"%");win.style.setProperty("--ly",((e.clientY-w.top)/w.height*100).toFixed(1)+"%");}
+        if(!lean)lean=requestAnimationFrame(step);
       };
-      window.addEventListener("pointermove",move,{passive:true});
-      off.push(()=>{window.removeEventListener("pointermove",move);cancelAnimationFrame(raf);});
+      window.addEventListener("pointermove",move,{passive:true});off.push(()=>{window.removeEventListener("pointermove",move);cancelAnimationFrame(lean);});
     }
-    return()=>off.forEach(f=>f());
+    return()=>{dead=true;cancelAnimationFrame(raf);off.forEach(f=>f());clear();};
   },[]);
-  useEffect(()=>{
-    if(!on||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-    const t=setInterval(()=>{const el=box.current;if(el&&!document.hidden&&!el.classList.contains("mm-sp-off"))setTurn(n=>n+1);},8000);
-    return()=>clearInterval(t);
-  },[on]);
-  // Each turn the words move up and out and the next message's words follow.
-  const slot=f=><div className="mm-ck-v">{MM_CHECKINS.map((m,i)=><div key={i} className={i===turn%3?"on":turn&&i===(turn+2)%3?"up":""}>{f(m,i)}</div>)}</div>;
   return(
-    <div className={on?"mm-sp mm-sp-on":"mm-sp"} ref={box} aria-hidden="true">
-      <div className="mm-sp-cam"><img className="mm-sp-img" ref={img} src="/assets/mm-cards/mm-spotlight-her.webp" alt="" width="1200" height="1458" draggable="false" onLoad={()=>setOn(true)}/></div>
-      <div className="mm-ck">
-        <div className="mm-ck-h"><div className="mm-ck-l"><LogoMark/></div><div><b>CastSlate</b>{slot((m,i)=><span>Your {mmMonth(i)} check-in</span>)}</div><em>Inbox</em></div>
-        {slot(m=><p>{m[0]}</p>)}
-        <div className="mm-ck-t"><small>This month's task</small>{slot(m=><strong>{m[1]}</strong>)}</div>
+    <div className="mmi" ref={root} aria-hidden="true"><div className="mmi-tilt"><div className="mmi-cam">
+      <div className="mmi-win"><div className="mmi-lite"/>
+        <div className="mmi-top"><div className="mmi-logo"><LogoMark/></div><div><b>Manager Mode</b><span>Your monthly check-ins</span></div></div>
+        <div className="mmi-list"/><div className="mmi-dim"/>
       </div>
-    </div>
+      <div className="mmi-shade"/>
+      <div className="mmi-sheet"><div className="mmi-paper"/></div>
+      <div className="mmi-cx"><div className="mmi-cy"><div className="mmi-ring"/><svg className="mmi-cur" viewBox="0 0 31 31"><path d="M4 3v20.2l5.3-4.9 3.6 8.2 4.1-1.8-3.6-8.1h7.4z" fill="#0B0908" stroke="#fff" strokeWidth="2.1" strokeLinejoin="round"/></svg></div></div>
+    </div></div></div>
   );
 }
 
@@ -17144,7 +17230,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
 
     {/* ══════ HERO ══════ */}
     <section className="mm-live-hero" style={{background:"#080606",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
-      <MMSpotlight/>
+      <MMInbox/>
       <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundImage:"none",pointerEvents:"none"}}/>
       <div className="mm-hero-row" style={{maxWidth:1160,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div style={{flex:"1 1 300px",minWidth:0,width:"100%"}}>
@@ -38047,7 +38133,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
               </div>
             ))}
           </div>
-          <button className="mm-teaser-btn" onPointerEnter={mmWarm} onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
+          <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
         </div>
         {/* Card column may shrink: on a 375px phone the section leaves ~295px, and a fixed
             280–340px card overflowed and was clipped at the right edge. */}
@@ -38174,7 +38260,7 @@ function MmPeelLetter({onNavigate}){
             <b>Noah Fletcher</b><span className="mmp-t">{L("Young lead · Indie drama","Protagonista joven · Drama independiente")}</span>
             <div className="mmp-r"/>
             <div className="mmp-l"><span className="mmp-slot">+ {L("30-second scene","Escena de 30 s")}</span></div>
-            <div className="mmp-l"><button className="mmp-go" tabIndex={-1} onPointerEnter={mmWarm} onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}}>{L("See how it works","Ver cómo funciona")} <Tri/></button></div>
+            <div className="mmp-l"><button className="mmp-go" tabIndex={-1} onClick={e=>{e.stopPropagation();onNavigate("manager-mode");}}>{L("See how it works","Ver cómo funciona")} <Tri/></button></div>
           </div>
         </div>
         <div className="mmp-front" ref={frontRef}>
@@ -73184,7 +73270,6 @@ function App(){
   const ddClosedAt=useRef(0); // when the last nav menu closed (switch instantly if another opens right after)
   // Menu rows land on the matching section of Manager Mode, so nobody skips the page (owner, 2026-11-09).
   const navPrem=myProfile?.membership_status==="active";
-  useEffect(()=>{if(mmOpen||menuOpen)mmWarm();},[mmOpen,menuOpen]);
   const goMmSection=(id)=>{setMmOpen(false);navigate("manager-mode");let n=0;const t=setInterval(()=>{const el=document.getElementById(id);if(el||++n>40){clearInterval(t);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),120);}},100);};
   const dirRef=useRef(null);
   const dirTimer=useRef(0);
@@ -73551,7 +73636,7 @@ function App(){
           <span className={"nav-dd"+(page==="manager-mode"?" act":"")+(mmOpen?" open":"")} role="button" tabIndex={0}
             onClick={()=>{setMmOpen(false);navigate("manager-mode");}}
             onKeyDown={e=>{if(e.key==="Enter"){setMmOpen(false);navigate("manager-mode");}}}
-            onPointerEnter={e=>{mmWarm();if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||blogOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
+            onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);clearTimeout(dirTimer.current);const sw=()=>{setDirOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setMmOpen(true);};/* Apple-style (owner 2026-11-26): if another menu is already open, switch instantly so the card never collapses between menus */if(dirOpen||blogOpen||joinOpen||acctOpen||performance.now()-ddClosedAt.current<400)sw();else mmTimer.current=setTimeout(sw,150);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(mmTimer.current);mmTimer.current=setTimeout(()=>setMmOpen(false),180);}}}>
             {navT('nav.managerMode')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
             {mmOpen&&<div className="nav-ddm nav-mm" role="menu" onClick={e=>e.stopPropagation()}>

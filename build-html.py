@@ -292,7 +292,6 @@ SITE = "https://www.castslate.com"
 STUDIO_LOGOS = ["netflix", "hbo", "disney", "sony", "paramount", "marvel"]
 CDX_STUDIO_LOGOS = ["warner-mono", "universal-pad", "miramax", "newline", "dcstudios", "columbia"]
 ROUTE_PRELOADS = {
-    "/manager-mode": [("/assets/mm-cards/mm-spotlight-her.webp", "image")],
     "/agency-directory": [(f"/logos/{n}.svg", "image") for n in STUDIO_LOGOS],
     "/casting-directory": [(f"/logos/{n}.svg", "image") for n in CDX_STUDIO_LOGOS]
                         + [(f"/assets/cdx-cards/cdx-card-{i}.jpg", "image") for i in (1, 2, 3)],    "/contact": [("/assets/contact/contact-map-navy-streets2.svg", "image")],
