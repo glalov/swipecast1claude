@@ -9657,12 +9657,40 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 @media(min-width:761px){.mm-live-hero{margin:-12px auto 0;max-width:1040px;border-radius:20px;padding:clamp(44px,5vw,64px) clamp(38px,4vw,56px) !important;}
 .mm-pile{background:none;border:0;margin-top:16px;}}
 @media(min-width:1181px){.mm-pile{padding-left:0;padding-right:0;}.mm-pile-in{max-width:1040px;margin-left:auto;margin-right:auto;}}
+/* Black hero with champagne gold (owner 2026-12-28, demo "Black 2"; it was sage green). */
+.mm-hero-logo{background:#FBF7EE !important;color:#0E0C0B !important;}
+.mm-h1g{display:block;color:#F9E8C3;}
+.mm-live-hero .mm-glass-btn .cs-tri{color:#F9E8C3;}
+/* Email rows wait as pale boxes, so the email never looks half empty. */
+.mm-live-card:not(.mm-card-visible){opacity:.55 !important;transform:none !important;}
+.mm-live-card:not(.mm-card-visible)>*{opacity:0;}
+/* Colour names arrive one by one, each arrow opens from its centre. */
+.mmc.mm-arm li{opacity:0;transform:translateY(16px);}
+.mmc.mm-arm li>svg{transform:scaleX(.2);}
+.mmc.mm-arm li.mm-in{opacity:1;transform:none;transition:opacity .5s ease var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s);}
+.mmc.mm-arm li.mm-in>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
+/* Business card turns over once: white back with the logo, then the actor. --cs is the card's own phone size. */
+#mm-card{position:relative;z-index:1;}
+.mm-flip{position:relative;display:flex;max-width:100%;perspective:1500px;--cs:1;}
+.mm-bk{display:none;place-items:center;position:absolute;inset:0;box-sizing:border-box;border:1.5px solid #E0E0E8;border-radius:11px;background:linear-gradient(#1A1A2E 0 4px,#fff 4px);box-shadow:0 28px 56px -18px rgba(0,0,0,.5);pointer-events:none;opacity:0;}
+.mm-bk svg{width:30%;}
+.mm-arm .mm-bk{display:grid;}
+.mm-arm .mm-flip>.mm-bc-card{opacity:0;}
+.mm-arm .mm-bc-note{opacity:0;}
+.mm-arm.mm-in .mm-flip>.mm-bc-card{opacity:1;animation:mmFlipF .8s linear both;}
+.mm-arm.mm-in .mm-bk{animation:mmFlipB .8s linear both;}
+.mm-arm.mm-in .mm-bc-note{opacity:1;transition:opacity .4s ease .7s;}
+@keyframes mmFlipF{0%,44.9%{opacity:0;transform:translateY(20px) rotate(2deg) rotateY(-90deg) scale(calc(var(--cs)*.95));}45%{opacity:1;transform:translateY(20px) rotate(2deg) rotateY(-90deg) scale(calc(var(--cs)*.95));animation-timing-function:cubic-bezier(.15,.7,.25,1);}100%{opacity:1;transform:translateY(0) rotate(-2.5deg) rotateY(0deg) scale(var(--cs));}}
+@keyframes mmFlipB{0%{opacity:0;transform:translateY(46px) rotate(5deg) rotateY(0deg) scale(calc(var(--cs)*.9));animation-timing-function:ease-in;}10%{opacity:1;}44.9%{opacity:1;transform:translateY(20px) rotate(2deg) rotateY(90deg) scale(calc(var(--cs)*.95));}45%,100%{opacity:0;transform:translateY(20px) rotate(2deg) rotateY(90deg) scale(calc(var(--cs)*.95));}}
+@media(min-width:1200px){.mm-flip{max-width:none;}}
+@media(max-width:420px){.mm-flip{max-width:none;--cs:.78;}.mm-bk{bottom:-42px;transform-origin:center top;}}
+@media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
 .mm-premium-pill-dot{animation:mmPremiumDotGlow 3.2s ease-in-out infinite;}
 .mm-live-inbox{position:relative;z-index:2;animation:mmInboxFloat var(--mm-loop) ease-in-out infinite;}
 .mm-live-stage{isolation:isolate;}
-.mm-live-stage::before{content:"";position:absolute;inset:20px -12px auto;height:420px;border-radius:36px;background:linear-gradient(135deg,rgba(240,184,96,.22),rgba(159,196,181,.16) 46%,rgba(232,144,42,.11));filter:blur(18px);opacity:.72;animation:mmHaloShift 7s ease-in-out infinite;z-index:0;pointer-events:none;}
+.mm-live-stage::before{content:"";position:absolute;inset:20px -12px auto;height:420px;border-radius:36px;background:linear-gradient(135deg,rgba(255,240,205,.16),rgba(255,255,255,.07));filter:blur(18px);opacity:.72;animation:mmHaloShift 7s ease-in-out infinite;z-index:0;pointer-events:none;}
 .mm-live-tab{position:relative;}
 .mm-live-tab::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:2px;background:#1A1A2E;transform:scaleX(0);transform-origin:left;animation:mmUnderline var(--mm-loop) ease-in-out infinite;}
 .mm-live-preview{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;}
@@ -9704,8 +9732,8 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-ring-2{left:376px;top:279px;border-color:rgba(159,196,181,.72);animation:mmClickRing2 var(--mm-loop) ease infinite;}
 .mm-ring-3{left:27px;bottom:25px;border-color:rgba(232,144,42,.78);animation:mmClickRing3 var(--mm-loop) ease infinite;}
 .mm-logo-click-ring{position:absolute;left:0;top:0;width:62px;height:62px;border:2px solid rgba(240,184,96,.86);border-radius:18px;opacity:0;transform:translate(-8px,-8px);pointer-events:none;z-index:8;animation:mmLogoClickRing var(--mm-loop) ease infinite;}
-@keyframes mmPremiumPillBreathe{0%,100%{box-shadow:0 0 0 0 rgba(240,184,96,0);}50%{box-shadow:0 0 0 5px rgba(240,184,96,.09),0 0 22px rgba(240,184,96,.22);}}
-@keyframes mmPremiumDotGlow{0%,100%{box-shadow:0 0 10px #F0B860;transform:scale(1);}50%{box-shadow:0 0 18px #F0B860;transform:scale(1.12);}}
+@keyframes mmPremiumPillBreathe{0%,100%{box-shadow:0 0 0 0 rgba(249,232,195,0);}50%{box-shadow:0 0 0 5px rgba(249,232,195,.07),0 0 22px rgba(249,232,195,.16);}}
+@keyframes mmPremiumDotGlow{0%,100%{box-shadow:0 0 10px #F9E8C3;transform:scale(1);}50%{box-shadow:0 0 18px #F9E8C3;transform:scale(1.12);}}
 @keyframes mmInboxFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
 @keyframes mmHaloShift{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.62;}50%{transform:translate3d(-16px,10px,0) scale(1.04);opacity:.82;}}
 @keyframes mmUnderline{0%,9%{transform:scaleX(0);}13%,96%{transform:scaleX(1);}100%{transform:scaleX(0);}}
@@ -16973,7 +17001,7 @@ const InboxMockup=({mobile,mmPreview,mmLines,mmCards,mmTask,mmCycle})=>{
     const pd=(d,m)=>mobile?m:d;
     return(
       <div className={mobile?"mm-live-inbox mm-live-inbox-mobile":"mm-live-inbox"} style={{background:"#fff",border:"1px solid #E2E2E7",borderRadius:mobile?16:20,overflow:"hidden",boxShadow:mobile?"0 12px 34px rgba(26,26,46,0.16)":"0 20px 56px rgba(26,26,46,0.15)",width:"100%",maxWidth:mobile?340:460,minWidth:0,flexShrink:1}}>
-        <div style={{background:"#1A1A2E",padding:pd("13px 18px","9px 13px"),display:"flex",alignItems:"center",gap:8}}>
+        <div style={{background:"#2E2925",padding:pd("13px 18px","9px 13px"),display:"flex",alignItems:"center",gap:8}}>
           <div style={{display:"flex",gap:5,flexShrink:0}}>
             {["rgba(255,90,80,0.7)","rgba(255,190,0,0.7)","rgba(40,200,100,0.7)"].map((c,i)=><div key={i} style={{width:mobile?7:8,height:mobile?7:8,borderRadius:"50%",background:c}}/>)}
           </div>
@@ -17031,6 +17059,21 @@ const InboxMockup=({mobile,mmPreview,mmLines,mmCards,mmTask,mmCycle})=>{
 
 function ManagerModePage({onNavigate,session,myProfile}){
   const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
+  // Each plays once on arrival (owner 2026-12-28): the colour names come in one by one, the business card turns over.
+  // Only parts still below the screen are hidden first, so nothing blinks and nothing stays hidden without this code.
+  React.useLayoutEffect(()=>{
+    if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const list=document.querySelector(".mmc"),col=document.querySelector(".mm-bc-cardcol"),obs=[];
+    const watch=(host,els,margin,go)=>{
+      if(!host||host.getBoundingClientRect().top<window.innerHeight*.9)return;
+      host.classList.add("mm-arm");
+      const io=new IntersectionObserver(en=>{let n=0;en.forEach(e=>{if(e.isIntersecting){go(e.target,n++);io.unobserve(e.target);}});},{rootMargin:margin});
+      els.forEach(e=>io.observe(e));obs.push(()=>{io.disconnect();host.classList.remove("mm-arm");});
+    };
+    watch(list,list?[...list.querySelectorAll("li")]:[],"0px 0px -10% 0px",(e,n)=>{e.style.setProperty("--d",n*.13+"s");e.classList.add("mm-in");});
+    watch(col,col?[col]:[],"0px 0px -34% 0px",e=>e.classList.add("mm-in"));
+    return()=>obs.forEach(f=>f());
+  },[]);
   const isPremium=myProfile?.membership_status==="active";
   const isLoggedIn=!!session;
   // Premium actors go straight to the Actor Card Studio (it only renders for talent,
@@ -17110,7 +17153,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
   return(<div className="page">
 
     {/* ══════ HERO ══════ */}
-    <section className="mm-live-hero" style={{background:"radial-gradient(ellipse 37% 50% at 0% -5%,rgba(220,172,108,0.24) 0%,transparent 70%),radial-gradient(ellipse 40% 70% at 5% 105%,rgba(255,255,255,0.07) 0%,transparent 70%),radial-gradient(ellipse 45% 70% at 105% 105%,rgba(14,38,32,0.23) 0%,transparent 70%),linear-gradient(135deg,#487066 0%,#3B6559 45%,#284840 100%)",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
+    <section className="mm-live-hero" style={{background:"#080606",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
       <svg className="mm-live-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
       <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundImage:"none",pointerEvents:"none"}}/>
       <div className="mm-hero-row" style={{maxWidth:1160,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
@@ -17123,11 +17166,11 @@ function ManagerModePage({onNavigate,session,myProfile}){
               <div style={{fontSize:11,color:"rgba(255,255,255,0.5)",letterSpacing:0.2}}>castslate.com</div>
             </div>
           </div>
-          <div className="mm-premium-pill" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(240,184,96,0.1)",border:"1px solid rgba(240,184,96,0.3)",padding:"6px 16px",borderRadius:100,fontSize:11,color:"#FFE6C2",fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",marginBottom:24}}>
-            <span className="mm-premium-pill-dot" style={{width:6,height:6,borderRadius:"50%",background:"#F0B860",boxShadow:"0 0 10px #F0B860"}}/>{isPremium?"Active on your Premium":"Premium Feature"}
+          <div className="mm-premium-pill" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.05)",border:"1px solid rgba(249,232,195,.45)",padding:"6px 16px",borderRadius:100,fontSize:11,color:"#F9E8C3",fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",marginBottom:24}}>
+            <span className="mm-premium-pill-dot" style={{width:6,height:6,borderRadius:"50%",background:"#F9E8C3",boxShadow:"0 0 10px #F9E8C3"}}/>{isPremium?"Active on your Premium":"Premium Feature"}
           </div>
-          <h1 style={{fontWeight:800,fontSize:"clamp(30px,4.5vw,54px)",lineHeight:1.07,letterSpacing:-1.8,marginBottom:18,color:"#fff"}}>CastSlate becomes your talent manager before you have a talent manager.</h1>
-          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.72)",marginBottom:32,maxWidth:520}}>CastSlate doesn't just help actors find auditions. It helps actors become more castable.</p>
+          <h1 style={{fontWeight:800,fontSize:"clamp(30px,4.5vw,54px)",lineHeight:1.07,letterSpacing:-1.8,marginBottom:18,color:"#fff"}}><span className="mm-h1g">CastSlate becomes your talent manager</span> before you have a talent manager.</h1>
+          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.84)",marginBottom:32,maxWidth:520}}>CastSlate doesn't just help actors find auditions. It helps actors become more castable.</p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
             {/* Premium members already have it: their check-ins arrive in the Inbox. */}
             {isPremium?<>
@@ -17141,7 +17184,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
           <div style={{display:"flex",gap:20,marginTop:24,flexWrap:"wrap"}}>
             {["Monthly career check-ins","Profile guidance","One task per month"].map(f=>(
               <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"rgba(255,255,255,0.6)"}}>
-                <span style={{color:"#F0B860",fontWeight:800,fontSize:13}}><Ico n="check" s={24}/></span>{f}
+                <span style={{color:"#F9E8C3",fontWeight:800,fontSize:13}}><Ico n="check" s={24}/></span>{f}
               </div>
             ))}
           </div>
@@ -17234,7 +17277,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
         <div className="section-label">Industry Events</div>
         <h2>Get out of your apartment. Get in the room.</h2>
         <p>The industry still runs on real relationships, and those start in person. Nobody is going to find you on your couch, so get out of your apartment and go meet the people who make films.</p>
-        <p>Whether you're based in one city or flying between the two, you'll always have an up-to-date list of events, carefully curated by the CastSlate team.</p>
       </div>
       <div className="mm-ev-rows">
         {[
@@ -17290,7 +17332,10 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <button className="mm-bc-btn" onClick={cardCTA}>{cardCTALabel}<Tri/></button>
           </div>
           <div className="mm-bc-cardcol">
-            <AgdCard k="mm-bc-card" c={{name:"Nate Brenner",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"nate-brenner",tags:["Drama","Thriller","Stage Combat"],img:"/assets/mm-cards/mm-card-nate.jpg",pos:"45% 30%"}}/>
+            <div className="mm-flip">
+              <AgdCard k="mm-bc-card" c={{name:"Nate Brenner",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"nate-brenner",tags:["Drama","Thriller","Stage Combat"],img:"/assets/mm-cards/mm-card-nate.jpg",pos:"45% 30%"}}/>
+              <div className="mm-bk" aria-hidden="true"><svg viewBox="4 9 24 14" focusable="false"><path fill="#1A1A2E" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg></div>
+            </div>
             <p className="mm-bc-note">Example card. Premium members create and download their own.</p>
           </div>
         </div>
@@ -24467,7 +24512,7 @@ function ManagerModeEvents({isPremium,onNavigate}){
   if(pick.length<2){const rest=ny.slice(1).concat(la.slice(1)).sort(byDate);for(const e of rest){if(pick.length>=2)break;pick.push(e);}}
   const more=Math.max(0,nyN+laN-pick.length);
   const stub=e=>{const s=String(e.starts_on),d=String(e.ends_on||s);return{m:MON[+s.slice(5,7)-1],d:s===d?String(+s.slice(8,10)):(s.slice(0,7)===d.slice(0,7)?(+s.slice(8,10))+"–"+(+d.slice(8,10)):String(+s.slice(8,10)))};};
-  return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2">
+  return(<section className="iemb2-sec" style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2">
     <div className="iemb2-c">
       <div className="iemb2-k">{isPremium?"CastSlate Industry Events":"Premium feature"} · {mon}</div>
       <h2 className="iemb2-t">Meet the people who make films. In person.</h2>
