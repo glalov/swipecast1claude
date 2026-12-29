@@ -9783,7 +9783,16 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 /* Gold foil top stripe (owner 2026-12-28, demo "1 · Gold", after a few minutes of sunset): the navy one melted into the night page. Only here; members' cards keep theirs. */
 .mm-flip>.agdc.mm-bc-card>.bar{height:7px;background:linear-gradient(90deg,#D9A24E 0%,#F6DDA6 45%,#EAC080 70%,#D9A24E 100%);}
 .mm-flip>.agdc.mm-bc-card>.ph{margin-top:7px;background-color:#1C1C1E;}
-.mm-flip>.agdc.mm-bc-card{border:0;background:linear-gradient(#EAC080,#EAC080) 0 0/100% 6px no-repeat,linear-gradient(#6E6C67 45%,#141416 60%) 0 0/31% 100% no-repeat,linear-gradient(#fff,#fff) 100% 0/70% 100% no-repeat;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
+.mm-flip>.agdc.mm-bc-card{border:0;background:linear-gradient(#EAC080,#EAC080) 0 0/100% 6px no-repeat,linear-gradient(#6E6C67 45%,#141416 60%) 0 0/31% 100% no-repeat,linear-gradient(#121214,#121214) 100% 0/70% 100% no-repeat;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
+/* Example card in Black & Gold (owner 2026-12-29), the same values as ABC_CARD_COLORS 'black-gold', a color members can pick. The QR keeps a white plate so phones can scan it. */
+.mm-flip .agdc .lg .m{background:#D6AE5C;color:#121214;}
+.mm-flip .agdc .lg span:not(.m),.mm-flip .agdc .hl{color:#D6AE5C;}
+.mm-flip .agdc .nm{color:#fff;}
+.mm-flip .agdc :is(.lo,.ft .u b,.ft .q em){color:#A3A0A8;}
+.mm-flip .agdc .tg span{background:transparent;color:#E9D3A2;border-color:rgba(214,174,92,.6);}
+.mm-flip .agdc .ft{border-top-color:#2E2A22;}
+.mm-flip .agdc .ft .u i{color:#E9D3A2;}
+.mm-flip .agdc .ft .q img{background:#fff;padding:3px;box-sizing:border-box;border-radius:4px;}
 /* 512px wide on computers (owner 2026-12-29: "a bit bigger"); zoom keeps its text in proportion. The dark strip under the photo stops
    the white card from showing as a thin broken line along the tilted left edge. */
 @media(min-width:1200px){.mm-flip{max-width:none;}.mm-bc.mm-bc-cream{grid-template-columns:minmax(0,1fr) 512px;gap:28px;}.mm-bc-cream .mm-flip>.agdc.mm-bc-card{--agdcw:462px;zoom:1.108;}.mm-bc-cream .mm-flip+.mm-bc-note{width:512px;}}
