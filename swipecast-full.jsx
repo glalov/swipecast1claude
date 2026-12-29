@@ -9665,37 +9665,40 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-hero-row{position:relative;z-index:2;}
 .mm-live-hero .mm-hero-row{pointer-events:none;}
 .mm-live-hero .mm-hero-row button{pointer-events:auto;}
-.mm-sp{--mx:0;--my:0;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
+.mm-sp{--mx:0;--my:0;--ph:812px;--lift:-14px;--dx:4px;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
 .mm-sp-space{flex:1 1 300px;min-width:0;}
-.mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 40%),linear-gradient(#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 40%),linear-gradient(#000 70%,transparent 100%);mask-composite:intersect;}
+.mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);}
 .mm-sp-on .mm-sp-cam{opacity:1;transition:opacity 2.6s cubic-bezier(.4,0,.2,1) .2s;}
-.mm-sp-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 40%;transform-origin:24% 44%;will-change:transform;}
+/* --ph = photo height, --lift = where its bottom edge sits. Chosen so the lowest note always stays below his chin. */
+.mm-sp-img{position:absolute;left:50%;bottom:var(--lift);height:var(--ph);width:auto;aspect-ratio:4/5;max-width:none;margin-left:calc(var(--ph)*-.4 + var(--dx));object-fit:cover;transform-origin:50% 60%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);mask-composite:intersect;}
 .mm-sp-on .mm-sp-img{animation:mmSpZoom 26s cubic-bezier(.42,0,.58,1) infinite alternate;}
 .mm-sp-off .mm-sp-img{animation-play-state:paused;}
-.mm-sp-p{position:absolute;transform:translate3d(calc(var(--mx)*var(--z)*1px),calc(var(--my)*var(--z)*.7px),0);}
-.mm-sp-p>div{border-radius:12px;padding:11px 15px 12px;background:rgba(18,16,15,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(249,232,195,.2);animation:mmSpIn 1.3s cubic-bezier(.2,.7,.2,1) var(--d) both;}
+.mm-sp-notes{position:absolute;inset:0;transform:translate3d(calc(var(--mx)*9px),calc(var(--my)*6px),0);}
+.mm-sp-p{position:absolute;width:206px;height:84px;overflow:hidden;border-radius:12px;background:#1A1714;box-shadow:inset 0 0 0 1px rgba(249,232,195,.34),0 14px 30px -14px #000;}
+.mm-sp-p>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 16px;transform:translateY(100%);}
+.mm-sp-p>.on,.mm-sp-p>.up{transition:transform .85s cubic-bezier(.6,0,.2,1) var(--d,0s);}
+.mm-sp-p>.on{transform:none;}
+.mm-sp-p>.up{transform:translateY(-100%);}
 .mm-sp-p small{display:block;font-size:11px;font-weight:500;line-height:1.4;color:rgba(249,232,195,.86);margin-bottom:3px;}
 .mm-sp-p b{display:block;font-size:14px;font-weight:600;line-height:1.35;white-space:nowrap;}
-.mm-sp-events{left:-2%;top:44px;--z:11;--d:2.1s;}
-.mm-sp-shot{right:34px;top:44px;--z:8;--d:2.5s;}
-.mm-sp-task{right:34px;bottom:44px;--z:14;--d:2.9s;}
-.mm-sp-task b{font:500 19px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;}
-@keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.15);}}
-@keyframes mmSpIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+.mm-sp-p .mm-sp-big b{font:500 19px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;}
+.mm-sp-events{left:-26px;top:44px;}
+.mm-sp-shot{right:34px;top:44px;--d:.38s;}
+.mm-sp-task{right:34px;bottom:20px;--d:.76s;}
+@keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.03);}}
 @media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
-@media(min-width:861px) and (max-width:1100px){.mm-sp-shot,.mm-sp-task{right:20px;}}
+@media(min-width:861px) and (max-width:1100px){.mm-sp{--ph:710px;--lift:46px;}.mm-sp-shot,.mm-sp-task{right:20px;}}
 @media(max-width:860px){
   .mm-live-hero{display:flex;flex-direction:column;}
   .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
   .mm-sp-space{display:none;}
-  .mm-sp{order:3;position:relative;width:100vw;height:min(124vw,520px);margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
-  .mm-sp-cam{-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent);-webkit-mask-composite:source-over;mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent);mask-composite:add;}
-  .mm-sp-img{object-position:50% 30%;transform-origin:50% 42%;}
+  .mm-sp{--ph:480px;--lift:40px;--dx:0px;order:3;position:relative;width:100vw;height:628px;margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
+  .mm-sp-img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);}
   .mm-sp-shot{display:none;}
   .mm-sp-events{left:16px;top:8px;}
-  .mm-sp-task{right:auto;left:50%;bottom:22px;width:244px;margin-left:-122px;text-align:center;}
+  .mm-sp-task{right:auto;left:50%;bottom:4px;margin-left:-103px;--d:.15s;}
 }
-@media(min-width:761px) and (max-width:860px){.mm-sp{width:auto;height:700px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}.mm-sp-events{left:28px;top:24px;}}
+@media(min-width:761px) and (max-width:860px){.mm-sp{--ph:640px;width:auto;height:790px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}.mm-sp-events{left:28px;top:24px;}}
 /* Colour names arrive one by one, each arrow opens from its centre. */
 .mmc.mm-arm li{opacity:0;transform:translateY(16px);}
 .mmc.mm-arm li>svg{transform:scaleX(.2);}
@@ -17016,12 +17019,18 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 // PAGE: MANAGER MODE  (responsive-fixed)
 // ═══════════════════════════════════════════
 
-// ─── Manager Mode hero: "Spotlight 5" (owner 2026-12-28; it was an animated inbox).
-//     The portrait comes out of the black once it has loaded, then zooms in and out very slowly, 26s each way,
-//     for as long as it is on screen. The panels are an example, like the actor card further down.
+// ─── Manager Mode hero (owner 2026-12-28, demo "5 · Big face, words slide"; it was an animated inbox).
+//     The portrait comes out of the black once it has loaded and then hardly moves (the owner: a stronger push toward
+//     the reader is upsetting because of his eyes). The three solid notes stay put; every 5s the words inside slide up
+//     and the next note's words follow, one note after the other. Nothing fades. The notes are an example.
 //     On computers everything leans a little with the mouse.
+const MM_NOTES=[
+  <span key="e"><small>Events waiting for you</small><b>West Hollywood<br/>Downtown New York</b></span>,
+  <span key="h"><small>Headshot</small><b>Strong first impression</b></span>,
+  <span key="t" className="mm-sp-big"><small>Your one task this month</small><b>Record a slate video</b></span>
+];
 function MMSpotlight(){
-  const box=React.useRef(null),[on,setOn]=useState(false);
+  const box=React.useRef(null),[on,setOn]=useState(false),[turn,setTurn]=useState(0);
   const img=React.useCallback(el=>{if(el&&el.complete&&el.naturalWidth)setOn(true);},[]);
   useEffect(()=>{
     const el=box.current;if(!el)return;
@@ -17047,12 +17056,20 @@ function MMSpotlight(){
     }
     return()=>off.forEach(f=>f());
   },[]);
+  useEffect(()=>{
+    if(!on||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const t=setInterval(()=>{const el=box.current;if(el&&!document.hidden&&!el.classList.contains("mm-sp-off"))setTurn(n=>n+1);},5000);
+    return()=>clearInterval(t);
+  },[on]);
+  // Each turn a note shows the words of the note before it; the words it had go up and out.
+  const note=(place,first)=>{
+    const now=(first+turn*2)%3,was=turn?(now+1)%3:-1;
+    return(<div className={"mm-sp-p "+place}>{MM_NOTES.map((n,i)=><div key={i} className={i===now?"on":i===was?"up":""}>{n}</div>)}</div>);
+  };
   return(
     <div className={on?"mm-sp mm-sp-on":"mm-sp"} ref={box} aria-hidden="true">
       <div className="mm-sp-cam"><img className="mm-sp-img" ref={img} src="/assets/mm-cards/mm-spotlight.webp" alt="" width="1000" height="1250" draggable="false" onLoad={()=>setOn(true)}/></div>
-      <div className="mm-sp-p mm-sp-events"><div><small>Events waiting for you</small><b>West Hollywood<br/>Downtown New York</b></div></div>
-      <div className="mm-sp-p mm-sp-shot"><div><small>Headshot</small><b>Strong first impression</b></div></div>
-      <div className="mm-sp-p mm-sp-task"><div><small>Your one task this month</small><b>Record a slate video</b></div></div>
+      <div className="mm-sp-notes">{note("mm-sp-events",0)}{note("mm-sp-shot",1)}{note("mm-sp-task",2)}</div>
     </div>
   );
 }
