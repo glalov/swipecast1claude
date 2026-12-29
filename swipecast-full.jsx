@@ -9778,7 +9778,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mmc.mm-arm li.mm-in{opacity:1;transform:none;transition:opacity .5s ease var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s);}
 .mmc.mm-arm li.mm-in>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
 #mm-card{position:relative;z-index:1;}
-/* Business card: completely still (owner 2026-12-28: "no animation its too much" for this card). Don't add an entrance or a QR scan. --cs is the card's own phone size. No outline. */
+/* Business card: no entrance and no QR scan (owner 2026-12-28). Mouse movement and gold line since 2026-12-29, see .mm-ring below. --cs is the card's own phone size. */
 .mm-flip{position:relative;display:flex;max-width:100%;--cs:1;}
 /* Gold foil top stripe (owner 2026-12-28, demo "1 · Gold", after a few minutes of sunset): the navy one melted into the night page. Only here; members' cards keep theirs. */
 .mm-flip>.agdc.mm-bc-card>.bar{height:7px;background:linear-gradient(90deg,#D9A24E 0%,#F6DDA6 45%,#EAC080 70%,#D9A24E 100%);}
@@ -9788,6 +9788,16 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
    the white card from showing as a thin broken line along the tilted left edge. */
 @media(min-width:1200px){.mm-flip{max-width:none;}.mm-bc.mm-bc-cream{grid-template-columns:minmax(0,1fr) 512px;gap:28px;}.mm-bc-cream .mm-flip>.agdc.mm-bc-card{--agdcw:462px;zoom:1.108;}.mm-bc-cream .mm-flip+.mm-bc-note{width:512px;}}
 @media(max-width:420px){.mm-flip{max-width:none;}.mm-flip>.agdc.mm-bc-card{transform:rotate(-2.5deg) scale(.9);margin-bottom:-16px;}}
+/* Actor card, owner 2026-12-29: a gold line with one light running slowly round it, always (paused off screen, still for reduced motion).
+   Under a mouse the card is "picked up": it straightens, lifts, glides with the hand and sways a little (MMActorCard sets --h/--gx/--gy/--sw). No shimmer on the paper. */
+@property --mmca{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes mmCardRing{to{--mmca:360deg;}}
+.mm-ring{--z:1;position:absolute;inset:-3px;border-radius:14px;padding:2px;pointer-events:none;will-change:transform;transform:rotate(-2.5deg);background:conic-gradient(from var(--mmca),rgba(234,192,128,.34) 0 50%,#EAC080 68%,#FFF3D6 76%,#EAC080 80%,rgba(234,192,128,.34) 88%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:mmCardRing 6s linear infinite paused;}
+.mm-see .mm-ring{animation-play-state:running;}
+@media(max-width:420px){.mm-ring{bottom:-19px;transform-origin:50% 3px;transform:rotate(-2.5deg) scale(.9);}}
+@media(min-width:1200px){.mm-ring{--z:1.108;border-radius:15px;}}
+@media(prefers-reduced-motion:reduce){.mm-ring{animation:none;}}
+@media(hover:hover) and (min-width:761px){.mm-flip{--h:0;--gx:0;--gy:0;--sw:0;}.mm-flip>.agdc.mm-bc-card,.mm-flip>.mm-ring{transform:translate3d(calc(var(--gx)*11px*var(--z,1)),calc((var(--h)*-9px + var(--gy)*8px)*var(--z,1)),0) rotate(calc((1 - var(--h))*-2.5deg + var(--sw)*1deg)) scale(calc(1 + var(--h)*.035));will-change:transform;}}
 @media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
@@ -17186,6 +17196,31 @@ function MMInbox(){
   );
 }
 
+function MMActorCard(){
+  const ref=React.useRef(null);
+  React.useEffect(()=>{
+    const f=ref.current;if(!f||typeof IntersectionObserver==="undefined")return;
+    const io=new IntersectionObserver(e=>f.classList.toggle("mm-see",e[e.length-1].isIntersecting));io.observe(f);
+    if(!window.matchMedia("(hover:hover)").matches||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return()=>io.disconnect();
+    let on=0,tx=0,ty=0,h=0,x=0,y=0,sw=0,vs=0,raf=0,last=0;
+    const step=t=>{
+      raf=0;const d=last?Math.min(.034,(t-last)/1000):.016,k=1-Math.exp(-d*7),ox=x;last=t;
+      h+=(on-h)*(1-Math.exp(-d*6));x+=(tx-x)*k;y+=(ty-y)*k;
+      const want=Math.max(-2.2,Math.min(2.2,(x-ox)/d*.85));vs+=((want-sw)*70-vs*13)*d;sw+=vs*d;
+      [["--h",h],["--gx",x],["--gy",y],["--sw",sw]].forEach(([n,v])=>f.style.setProperty(n,v.toFixed(4)));
+      if(Math.abs(on-h)+Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(sw)+Math.abs(vs)>.004)raf=requestAnimationFrame(step);else last=0;
+    };
+    const go=()=>{if(!raf)raf=requestAnimationFrame(step);};
+    const enter=e=>{if(e.pointerType!=="touch"){on=1;go();}},leave=()=>{on=0;tx=ty=0;go();};
+    const move=e=>{if(!on)return;const b=f.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1;ty=(e.clientY-b.top)/b.height*2-1;go();};
+    f.addEventListener("pointerenter",enter);f.addEventListener("pointerleave",leave);f.addEventListener("pointermove",move,{passive:true});
+    return()=>{io.disconnect();cancelAnimationFrame(raf);f.removeEventListener("pointerenter",enter);f.removeEventListener("pointerleave",leave);f.removeEventListener("pointermove",move);};
+  },[]);
+  return(<div className="mm-flip" ref={ref}>
+    <AgdCard k="mm-bc-card" c={{name:"Adrian Cole",head:"Actor · Film & TV",loc:"New York, NY",slug:"adrian-cole",tags:["Drama","Thriller","Screen Acting"],img:"/assets/mm-cards/mm-card-adrian.jpg",pos:"52% 0%"}}/>
+    <div className="mm-ring"/>
+  </div>);
+}
 function ManagerModePage({onNavigate,session,myProfile}){
   const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
   // Plays once on arrival (owner 2026-12-28): the colour names come in one by one. The business card stays still.
@@ -17395,9 +17430,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <button className="mm-bc-btn" onClick={cardCTA}>{cardCTALabel}<Tri/></button>
           </div>
           <div className="mm-bc-cardcol">
-            <div className="mm-flip">
-              <AgdCard k="mm-bc-card" c={{name:"Adrian Cole",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"adrian-cole",tags:["Drama","Thriller","Screen Acting"],img:"/assets/mm-cards/mm-card-adrian.jpg",pos:"52% 0%"}}/>
-            </div>
+            <MMActorCard/>
             <p className="mm-bc-note">Example card. Premium members create and download their own.</p>
           </div>
         </div>
