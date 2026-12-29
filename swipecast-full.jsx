@@ -6636,12 +6636,12 @@ body.fbsp-open #castoria-root{display:none!important;}
 @media (min-width:901px){.mmc{padding-top:clamp(30px,2.75vw,44px);padding-bottom:clamp(36px,3.8vw,56px);}}
 @media (max-width:560px){.mm-pile-in{align-items:flex-start;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
-.mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) clamp(52px,7.2vw,80px);max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
+.mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) calc(clamp(36px,3.8vw,56px) + clamp(8px,1.2vw,16px));max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
 .mm-ev-lead h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.6px;line-height:1.08;margin:0 0 12px;}
 .mm-ev-lead p{margin:0 0 16px;color:var(--t1);font-size:19px;line-height:1.55;font-weight:500;}
 .mm-ev-fine{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.55;font-weight:500;color:var(--t1);}
 .mm-ev .section-label{color:#94650F;}
-.mm-ev-fine .ti{color:#94650F;flex-shrink:0;margin-top:1px;}
+.mm-ev-fine .ti{color:#94650F;flex-shrink:0;height:1.55em;display:flex!important;align-items:center;line-height:1!important;}
 .mm-ev-fine b{color:var(--t1);font-weight:800;}
 .mm-ev-rows{border-top:1px solid #E3D9C8;min-width:0;}
 .mm-ev-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:22px 0;border-bottom:1px solid #E3D9C8;}
@@ -6649,6 +6649,8 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-ev-ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;}
 .mm-ev-row h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;margin:0 0 6px;}
 .mm-ev-row p{margin:0;font-size:18px;line-height:1.5;font-weight:500;color:var(--t1);}
+/* The space below .mm-ev equals the space above its label (.mmc bottom + .mm-ev top), owner 2026-12-29. */
+@media (max-width:900px){.mm-ev{padding-bottom:calc(clamp(48px,5.5vw,84px) + clamp(8px,1.2vw,16px));}}
 @media (max-width:860px){.mm-ev{grid-template-columns:1fr;}.mm-ev-lead p{font-size:18px;}.mm-ev-row h3{font-size:22px;}.mm-ev-row p{font-size:17px;}}
 /* Homepage Manager Mode teaser button: squared cream outline (approved 2026-09-13, option C). */
 .mm-teaser-btn{display:inline-flex;align-items:center;gap:10px;background:transparent;color:#FFE6C2;padding:14px 24px;border:none;border-radius:8px;box-shadow:inset 0 0 0 1.5px rgba(255,230,194,.6);font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.2px;cursor:pointer;white-space:nowrap;transition:background .15s,box-shadow .15s,transform .15s;}
@@ -6676,7 +6678,7 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .25s ease .12s,background-color .25s ease .12s,border-color .25s ease .12s;}
 .mm-end.mm-dusk{background:none;padding-top:clamp(50px,7vw,76px);}
 /* Both sections share the night colour, so their two paddings read as one big hole (was 220px): about 120px, phones 78 (owner 2026-12-28). */
-section.mm-dusk:not(.mm-end){padding-bottom:0!important;}
+section.mm-dusk:not(.mm-end):not(.mm-ev){padding-bottom:0!important;}
 .mm-ev.mm-dusk :is(h2,h3,p,b,.section-label,.mm-ev-fine,.mm-ev-ic,.ti),.mm-ev.mm-dusk :is(.mm-ev-row,.mm-ev-rows){transition:color .25s ease .12s,border-color .25s ease .12s;}
 .mm-ev.mm-night :is(h2,h3,.mm-ev-fine b){color:#FBF7EE!important;}
 .mm-ev.mm-night :is(p,.mm-ev-fine){color:#D9D3C9!important;}
