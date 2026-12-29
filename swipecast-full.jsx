@@ -6624,9 +6624,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 @media (max-width:600px){.mm-end-br{display:none;}}
 /* The stripe sits straight on the footer: drop the 40px cream spacer only when it follows .mm-end. */
 .mm-end + .site-footer-spacer{display:none;}
-/* Day to night on /manager-mode (owner 2026-12-28): useDayToNight darkens .app as the business card section scrolls in;
+/* Day to night on /manager-mode (owner 2026-12-28): useDayToNight fades .app to night when the business card section comes in;
    .mm-night flips that section's text, .mm-dusk makes the closing band the same night colour so they read as one. */
-.mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .35s,background-color .35s,border-color .35s;}
+.mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .7s ease .65s,background-color .7s ease .65s,border-color .7s ease .65s;}
 .mm-end.mm-dusk{background:#262846;padding-top:clamp(50px,7vw,76px);}
 /* Both sections share the night colour, so their two paddings read as one big hole (was 220px): about 120px, phones 78 (owner 2026-12-28). */
 section.mm-dusk:not(.mm-end){padding-bottom:0!important;}
@@ -14223,22 +14223,23 @@ function useFocusPull(ref){
     return()=>{stop();clearTimeout(timer);cancelAnimationFrame(raf);ws.forEach(w=>{w.style.filter="";w.style.opacity="";});};
   },[]);
 }
-/* Day to night on Manager Mode (owner 2026-12-28), see .mm-night in the CSS. Follows the scroll both ways; off for reduced motion. */
+/* Day to night on Manager Mode (owner 2026-12-28), see .mm-night in the CSS. Off for reduced motion.
+   It used to follow the scroll; the owner wanted it "very very smooth" and not driven by the user, so passing the line only
+   starts it and it then runs by itself (2s). It starts just before the section comes in at the bottom, so its text is not read halfway, and turns back once it is well out of view. */
 function useDayToNight(cardRef,endRef){
   useEffect(()=>{
     const c=cardRef.current,e=endRef.current,app=document.querySelector(".app");
     if(!c||!e||!app||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
     // .app AND the page's own <main> are both cream; both have to change or the text turns pale on cream.
     const layers=[app,c.closest("main")].filter(Boolean),paint=v=>layers.forEach(x=>{if(v)x.style.setProperty("background-color",v,"important");else x.style.removeProperty("background-color");});
-    const day=[247,245,240],night=[38,40,70];let raf=0,last="",dark=null;
+    let raf=0,dark=false,first=true;
     [c,c.closest("section"),e].forEach(x=>x&&x.classList.add("mm-dusk"));
-    const draw=()=>{raf=0;let p=Math.max(0,Math.min(1,(innerHeight*.82-c.getBoundingClientRect().top)/(innerHeight*.5)));p=p*p*(3-2*p);
-      const col=p?"rgb("+day.map((d,i)=>Math.round(d+(night[i]-d)*p)).join(",")+")":"";
-      if(col!==last){last=col;paint(col);}
-      const n=p>.42;if(n!==dark){dark=n;c.classList.toggle("mm-night",n);}};
-    const kick=()=>{if(!raf)raf=requestAnimationFrame(draw);};
-    draw();addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
-    return()=>{removeEventListener("scroll",kick);removeEventListener("resize",kick);cancelAnimationFrame(raf);paint("");};
+    const check=()=>{raf=0;const y=c.getBoundingClientRect().top/innerHeight,n=y<(dark?1.18:1.08);
+      if(n!==dark){dark=n;layers.forEach(x=>{x.style.transition=first?"none":"background-color 2s cubic-bezier(.45,.05,.55,.95)";});paint(n?"#262846":"");c.classList.toggle("mm-night",n);}
+      first=false;};
+    const kick=()=>{if(!raf)raf=requestAnimationFrame(check);};
+    check();addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+    return()=>{removeEventListener("scroll",kick);removeEventListener("resize",kick);cancelAnimationFrame(raf);layers.forEach(x=>{x.style.transition="none";});paint("");requestAnimationFrame(()=>layers.forEach(x=>{x.style.transition="";}));};
   },[]);
 }
 function AboutPage({onNavigate}){
