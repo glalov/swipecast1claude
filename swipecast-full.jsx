@@ -9703,19 +9703,20 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mmc.mm-arm li.mm-in>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
 /* Business card turns over once: white back with the logo, then the actor. --cs is the card's own phone size. */
 #mm-card{position:relative;z-index:1;}
-.mm-flip{position:relative;display:flex;max-width:100%;perspective:1500px;--cs:1;}
-.mm-bk{display:none;place-items:center;position:absolute;inset:0;box-sizing:border-box;border:1.5px solid #E0E0E8;border-radius:11px;background:linear-gradient(#1A1A2E 0 4px,#fff 4px);box-shadow:0 28px 56px -18px rgba(0,0,0,.5);pointer-events:none;opacity:0;}
-.mm-bk svg{width:30%;}
-.mm-arm .mm-bk{display:grid;}
+/* Business card: put down on the table once, then a gold line reads its QR code (owner 2026-12-28; it turned over before). No outline. */
+.mm-flip{position:relative;display:flex;max-width:100%;--cs:1;--lx:84px;--ly:-22px;}
+.mm-flip>.agdc.mm-bc-card{border:0;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
+.mm-flip .ft .q{position:relative;}
 .mm-arm .mm-flip>.mm-bc-card{opacity:0;}
 .mm-arm .mm-bc-note{opacity:0;}
-.mm-arm.mm-in .mm-flip>.mm-bc-card{opacity:1;animation:mmFlipF .8s linear both;}
-.mm-arm.mm-in .mm-bk{animation:mmFlipB .8s linear both;}
+.mm-arm.mm-in .mm-flip>.mm-bc-card{opacity:1;animation:mmCardLand .95s cubic-bezier(.16,.8,.28,1) both;}
 .mm-arm.mm-in .mm-bc-note{opacity:1;transition:opacity .4s ease .7s;}
-@keyframes mmFlipF{0%,44.9%{opacity:0;transform:translateY(20px) rotate(2deg) rotateY(-90deg) scale(calc(var(--cs)*.95));}45%{opacity:1;transform:translateY(20px) rotate(2deg) rotateY(-90deg) scale(calc(var(--cs)*.95));animation-timing-function:cubic-bezier(.15,.7,.25,1);}100%{opacity:1;transform:translateY(0) rotate(-2.5deg) rotateY(0deg) scale(var(--cs));}}
-@keyframes mmFlipB{0%{opacity:0;transform:translateY(46px) rotate(5deg) rotateY(0deg) scale(calc(var(--cs)*.9));animation-timing-function:ease-in;}10%{opacity:1;}44.9%{opacity:1;transform:translateY(20px) rotate(2deg) rotateY(90deg) scale(calc(var(--cs)*.95));}45%,100%{opacity:0;transform:translateY(20px) rotate(2deg) rotateY(90deg) scale(calc(var(--cs)*.95));}}
-@media(min-width:1200px){.mm-flip{max-width:none;}}
-@media(max-width:420px){.mm-flip{max-width:none;--cs:.78;}.mm-bk{bottom:-42px;transform-origin:center top;}}
+.mm-arm.mm-in .mm-flip .ft .q::after{content:"";position:absolute;left:-3px;right:-3px;top:0;height:2.5px;border-radius:2px;background:#E9A23B;opacity:0;animation:mmQrScan 1.15s cubic-bezier(.45,0,.4,1) 1.4s both;}
+@keyframes mmCardLand{0%{opacity:0;transform:translate(var(--lx),var(--ly)) rotate(6deg) scale(calc(var(--cs)*1.13));box-shadow:0 70px 80px -24px rgba(0,0,0,.4),0 30px 40px -20px rgba(0,0,0,.2);}22%{opacity:1;}100%{opacity:1;transform:translate(0,0) rotate(-2.5deg) scale(var(--cs));box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}}
+@keyframes mmQrScan{0%{opacity:0;transform:translateY(-3px);}12%,86%{opacity:1;}100%{opacity:0;transform:translateY(45px);}}
+@media(min-width:1200px){.mm-flip{max-width:none;}.mm-bc-cream .mm-flip>.agdc.mm-bc-card{--agdcw:462px;margin-left:-20px;}.mm-bc-cream .mm-flip+.mm-bc-note{width:462px;margin-left:-20px;}}
+@media(max-width:860px){.mm-flip{--lx:44px;--ly:-16px;}}
+@media(max-width:420px){.mm-flip{max-width:none;--cs:.78;}}
 @media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
@@ -17058,7 +17059,7 @@ function MMSpotlight(){
 
 function ManagerModePage({onNavigate,session,myProfile}){
   const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
-  // Each plays once on arrival (owner 2026-12-28): the colour names come in one by one, the business card turns over.
+  // Each plays once on arrival (owner 2026-12-28): the colour names come in one by one, the business card is put down.
   // Only parts still below the screen are hidden first, so nothing blinks and nothing stays hidden without this code.
   React.useLayoutEffect(()=>{
     if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -17268,7 +17269,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
           <div className="mm-bc-cardcol">
             <div className="mm-flip">
               <AgdCard k="mm-bc-card" c={{name:"Alexander Dravik",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"alexander-dravik",tags:["Drama","Thriller","Screen Acting"],img:"/assets/mm-cards/mm-card-alexander-brown.jpg",pos:"50% 0%"}}/>
-              <div className="mm-bk" aria-hidden="true"><svg viewBox="4 9 24 14" focusable="false"><path fill="#1A1A2E" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg></div>
             </div>
             <p className="mm-bc-note">Example card. Premium members create and download their own.</p>
           </div>
