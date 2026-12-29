@@ -6626,11 +6626,11 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-end + .site-footer-spacer{display:none;}
 /* Day to night on /manager-mode (owner 2026-12-28): useDayToNight fades .app to night when the business card section comes in;
    .mm-night flips that section's text, .mm-dusk takes the closing band's own colour away so they read as one. The events text above flips too. */
-.mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color calc(var(--nt,2s)*.35) ease calc(var(--nt,2s)*.25),background-color calc(var(--nt,2s)*.35) ease calc(var(--nt,2s)*.25),border-color calc(var(--nt,2s)*.35) ease calc(var(--nt,2s)*.25);}
+.mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .25s ease .12s,background-color .25s ease .12s,border-color .25s ease .12s;}
 .mm-end.mm-dusk{background:none;padding-top:clamp(50px,7vw,76px);}
 /* Both sections share the night colour, so their two paddings read as one big hole (was 220px): about 120px, phones 78 (owner 2026-12-28). */
 section.mm-dusk:not(.mm-end){padding-bottom:0!important;}
-.mm-ev.mm-dusk :is(h2,h3,p,b,.section-label,.mm-ev-fine,.mm-ev-ic,.ti),.mm-ev.mm-dusk :is(.mm-ev-row,.mm-ev-rows){transition:color calc(var(--nt,2s)*.35) ease calc(var(--nt,2s)*.25),border-color calc(var(--nt,2s)*.35) ease calc(var(--nt,2s)*.25);}
+.mm-ev.mm-dusk :is(h2,h3,p,b,.section-label,.mm-ev-fine,.mm-ev-ic,.ti),.mm-ev.mm-dusk :is(.mm-ev-row,.mm-ev-rows){transition:color .25s ease .12s,border-color .25s ease .12s;}
 .mm-ev.mm-night :is(h2,h3,.mm-ev-fine b){color:#FBF7EE!important;}
 .mm-ev.mm-night :is(p,.mm-ev-fine){color:#DEDBE8!important;}
 .mm-ev.mm-night :is(.section-label,.mm-ev-ic,.mm-ev-fine .ti){color:#F2966F!important;}
@@ -9713,6 +9713,8 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 #mm-card{position:relative;z-index:1;}
 /* Business card: put down on the table once, then a gold line reads its QR code (owner 2026-12-28; it turned over before). No outline. */
 .mm-flip{position:relative;display:flex;max-width:100%;--cs:1;--lx:84px;--ly:-22px;}
+/* White top line (owner 2026-12-28): the navy one melted into the night page. */
+.mm-flip>.agdc.mm-bc-card>.bar{background:#fff;}
 .mm-flip>.agdc.mm-bc-card{border:0;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
 .mm-flip .ft .q{position:relative;}
 .mm-arm .mm-flip>.mm-bc-card{opacity:0;}
@@ -14230,7 +14232,7 @@ function useFocusPull(ref){
 }
 /* Day to night on Manager Mode (owner 2026-12-28), see .mm-night in the CSS. Off for reduced motion.
    It used to follow the scroll; the owner wanted it "very very smooth" and not driven by the user, so passing the line only
-   starts it and it then runs by itself (2s). It starts while the events section is on screen, about a third of a screen before the card,
+   starts it and it then runs by itself (.6s; 2s was too slow for the owner). It starts while the events section is on screen, about a third of a screen before the card,
    so the page is dark long before the closing band; that band has no color of its own, so its edge never shows as a navy line.
    Never starts before the events section reaches the top: everything above it has dark text that does not flip. */
 function useDayToNight(cardRef,endRef){
@@ -14239,14 +14241,10 @@ function useDayToNight(cardRef,endRef){
     if(!c||!e||!app||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
     // .app AND the page's own <main> are both cream; both have to change or the text turns pale on cream.
     const layers=[app,c.closest("main")].filter(Boolean),paint=v=>layers.forEach(x=>{if(v)x.style.setProperty("background-color",v,"important");else x.style.removeProperty("background-color");});
-    const ev=document.getElementById("mm-events");let raf=0,dark=false,first=true,seen=[];
+    const ev=document.getElementById("mm-events");let raf=0,dark=false,first=true;
     [c,c.closest("section"),e,ev].forEach(x=>x&&x.classList.add("mm-dusk"));
     const check=()=>{raf=0;const y=c.getBoundingClientRect().top,line=Math.min(innerHeight*1.35,ev?y-ev.getBoundingClientRect().top+90:1e5),n=y<line+(dark?60:0);
-      // 2s normally; quicker (never under .9s) for someone flying down the page, so it is dark when the closing band shows.
-      const t=performance.now();seen.push([t,window.scrollY]);while(seen.length>2&&t-seen[0][0]>250)seen.shift();
-      if(n!==dark){dark=n;const v=Math.abs(window.scrollY-seen[0][1])/Math.max(60,t-seen[0][0]),ms=n&&v?Math.max(900,Math.min(2000,.9*Math.max(0,e.getBoundingClientRect().top-innerHeight)/v)):2000;
-        [c,ev].forEach(x=>x&&x.style.setProperty("--nt",Math.round(ms)+"ms"));
-        layers.forEach(x=>{x.style.transition=first?"none":"background-color "+Math.round(ms)+"ms cubic-bezier(.45,.05,.55,.95)";});paint(n?"#262846":"");[c,ev].forEach(x=>x&&x.classList.toggle("mm-night",n));}
+      if(n!==dark){dark=n;layers.forEach(x=>{x.style.transition=first?"none":"background-color .6s cubic-bezier(.45,.05,.55,.95)";});paint(n?"#262846":"");[c,ev].forEach(x=>x&&x.classList.toggle("mm-night",n));}
       first=false;};
     const kick=()=>{if(!raf)raf=requestAnimationFrame(check);};
     check();addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
