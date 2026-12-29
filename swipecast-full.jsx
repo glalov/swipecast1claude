@@ -9676,15 +9676,15 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-sp-notes{position:absolute;inset:0;transform:translate3d(calc(var(--mx)*9px),calc(var(--my)*6px),0);}
 .mm-sp-p{position:absolute;width:206px;height:84px;overflow:hidden;border-radius:12px;background:#1A1714;box-shadow:inset 0 0 0 1px rgba(249,232,195,.34),0 14px 30px -14px #000;}
 .mm-sp-p>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 16px;transform:translateY(100%);}
-.mm-sp-p>.on,.mm-sp-p>.up{transition:transform .85s cubic-bezier(.6,0,.2,1) var(--d,0s);}
+.mm-sp-p>.on,.mm-sp-p>.up{transition:transform 1.4s cubic-bezier(.6,0,.2,1) var(--d,0s);}
 .mm-sp-p>.on{transform:none;}
 .mm-sp-p>.up{transform:translateY(-100%);}
 .mm-sp-p small{display:block;font-size:11px;font-weight:500;line-height:1.4;color:rgba(249,232,195,.86);margin-bottom:3px;}
 .mm-sp-p b{display:block;font-size:14px;font-weight:600;line-height:1.35;white-space:nowrap;}
 .mm-sp-p .mm-sp-big b{font:500 19px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;}
 .mm-sp-events{left:-26px;top:44px;}
-.mm-sp-shot{right:34px;top:44px;--d:.38s;}
-.mm-sp-task{right:34px;bottom:20px;--d:.76s;}
+.mm-sp-shot{right:34px;top:44px;--d:.5s;}
+.mm-sp-task{right:34px;bottom:20px;--d:1s;}
 @keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.03);}}
 @media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
 @media(min-width:861px) and (max-width:1100px){.mm-sp{--ph:710px;--lift:46px;}.mm-sp-shot,.mm-sp-task{right:20px;}}
@@ -9696,7 +9696,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
   .mm-sp-img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);}
   .mm-sp-shot{display:none;}
   .mm-sp-events{left:16px;top:8px;}
-  .mm-sp-task{right:auto;left:50%;bottom:4px;margin-left:-103px;--d:.15s;}
+  .mm-sp-task{right:auto;left:50%;bottom:4px;margin-left:-103px;--d:.25s;}
 }
 @media(min-width:761px) and (max-width:860px){.mm-sp{--ph:640px;width:auto;height:790px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}.mm-sp-events{left:28px;top:24px;}}
 /* Colour names arrive one by one, each arrow opens from its centre. */
@@ -17021,7 +17021,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 
 // ─── Manager Mode hero (owner 2026-12-28, demo "5 · Big face, words slide"; it was an animated inbox).
 //     The portrait comes out of the black once it has loaded and then hardly moves (the owner: a stronger push toward
-//     the reader is upsetting because of his eyes). The three solid notes stay put; every 5s the words inside slide up
+//     the reader is upsetting because of his eyes). The three solid notes stay put; every 9s (5s was too fast to read, owner 2026-12-28) the words inside slide up
 //     and the next note's words follow, one note after the other. Nothing fades. The notes are an example.
 //     On computers everything leans a little with the mouse.
 const MM_NOTES=[
@@ -17058,7 +17058,7 @@ function MMSpotlight(){
   },[]);
   useEffect(()=>{
     if(!on||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-    const t=setInterval(()=>{const el=box.current;if(el&&!document.hidden&&!el.classList.contains("mm-sp-off"))setTurn(n=>n+1);},5000);
+    const t=setInterval(()=>{const el=box.current;if(el&&!document.hidden&&!el.classList.contains("mm-sp-off"))setTurn(n=>n+1);},9000);
     return()=>clearInterval(t);
   },[on]);
   // Each turn a note shows the words of the note before it; the words it had go up and out.
