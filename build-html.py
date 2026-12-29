@@ -1023,6 +1023,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
           /* a black strip over the join of the two halves, then one whole card once it is open: no line down the middle in Safari */
           var jn=mk(g,'background:#0A0A0A;left:'+px(S/2-3)+';top:'+px(12.2*u)+';width:6px;height:'+px(7.6*u)+';'),wh=mk(g,full);svg(wh,card);
           hold.appendChild(st);
+          /* 2026-12-29: Firefox hides its new-tab bookmarks bar just after this is laid out, so the page grows ~27px and the real logo
+             re-centres while this one stayed put: a 13px drop at the hand-over. Follow the real logo's centre on every resize. */
+          var fit=function(){{var r=box.getBoundingClientRect(),dy=r.top+r.height/2-hold.getBoundingClientRect().top-cy;st.style.top=px(dy);st.style.bottom=px(-dy);}};
+          window.addEventListener('resize',fit);
           var far=W/2+S*.45,D=2200,run=function(e,f,o){{var k=[];for(var i=0;i<=110;i++){{var q=f(i/110*D/1000);q.offset=i/110;k.push(q);}}var a=e.animate(k,{{duration:D/SPD,fill:'both',easing:'linear'}});a.pause();return a;}};
           var tf=function(f){{return function(t){{return {{transform:f(t)}};}};}},half=S/2+8;
           var on=function(f){{return function(t){{return {{opacity:f(t)?1:0}};}};}}; /* parts that are not in use are switched off, so Safari can't show a hairline at their edges */
@@ -1036,7 +1040,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
             run(ni,function(t){{var p=sl(t),o=sg(p,.1,.8);return {{transform:T(-n.width*.45*(1-p)),opacity:(o*o*(3-2*o)).toFixed(4)}};}}),
             st.animate([{{opacity:1}},{{opacity:1,offset:.962}},{{opacity:0}}],{{duration:2260/SPD,fill:'both'}})];
           A[A.length-1].pause();
-          csArGo=function(){{A.forEach(function(a){{a.play();}});setTimeout(function(){{if(st.parentNode)st.parentNode.removeChild(st);}},2700/SPD);}};
+          csArGo=function(){{A.forEach(function(a){{a.play();}});fit();setTimeout(function(){{window.removeEventListener('resize',fit);if(st.parentNode)st.parentNode.removeChild(st);}},2700/SPD);}};
           return true;
         }}catch(e){{el.classList.remove('cs-ar');var q=el.querySelector('.cs-ar-st');if(q)q.parentNode.removeChild(q);return false;}}
       }}
