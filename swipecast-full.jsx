@@ -6109,7 +6109,8 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 /* Every fact carries its dot; the row sits 19px left and clips it, so a wrapped line never opens on a lone dot (2026-12-22) */
 .b5-meta{color:var(--t3);font-size:15px;display:flex;flex-wrap:wrap;row-gap:4px;margin-left:-19px;clip-path:inset(-4px -4px -4px 19px);}
 .b5-meta span::before{content:"·";display:inline-block;width:19px;text-align:center;color:var(--bdr);}
-.b5-meta .pay{color:var(--teal);font-weight:600;}
+/* Pay in soft black, not green (owner 2026-12-29): green is for buttons. 600 loads as 700 here, so 500 is on purpose. */
+.b5-meta .pay{color:var(--t2);font-weight:500;}
 .b5-meta .open{color:#276551;font-weight:600;}
 .b5-when{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;color:var(--t2);}
 .b5-when b{font-weight:700;color:var(--t1);margin-right:6px;}
@@ -23596,7 +23597,8 @@ function castingTopRate(casting){
     roles.forEach(r=>{if(r&&r.rate_unit&&Number(r.rate_amount)>0)units[r.rate_unit]=(units[r.rate_unit]||0)+1;});
     const unit=Object.keys(units).sort((a,b)=>units[b]-units[a])[0]||"day";
     const money=n=>"$"+Number(n).toLocaleString();
-    return{text:hi===lo?`${money(hi)}/${unit}`:`Up to ${money(hi)}/${unit}`,money:true};
+    const per=unit==="flat"?" flat":"/"+unit;
+    return{text:(hi===lo?"":"Up to ")+money(hi)+per,money:true};
   }
   // No structured rates — fall back to the written pay line. Only a real figure
   // earns the solid green chip; a truncated sentence in it reads as a bug, so
