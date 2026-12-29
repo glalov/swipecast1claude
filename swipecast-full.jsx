@@ -50214,6 +50214,211 @@ const ACG = (()=>{
          {s:"the stranger",r:"Supporting",a:"adult",g:"M",x:"Soaked, polite, speaks very little English. Keeps one hand on a waterproof bag the whole night."}]}
   ];
   R27_SEEDS.forEach(s=>{s._r27=true;if(!FILM_SEEDS.some(x=>x.k===s.k))FILM_SEEDS.push(s);});
+  // ── Round 45 (2026-12-29): action and thriller premises, asked for by the owner.
+  // Each has somebody who wants something now, a physical problem, a clock or a rule,
+  // and one place a small crew can really shoot. tech = production lines written for
+  // this story (summary); tlog = a technical logline for it ({F} = the format).
+  const R45_SEEDS=[
+    {k:"r45-driving-lesson-getaway",era:"now",genre:"action",tracks:["film","tv"],ttl:["Dual Control","Mirrors First","Hands at Ten and Two"],
+      p:"a driving instructor realizes her nervous new student is using the lesson as a getaway",
+      h:"the instructor has the only brake pedal that works, and the student is begging her not to use it",h2:"the car behind them is driven by the student's own brother",
+      w:["a driving school car","an empty stadium parking lot","a side street under an elevated train"],
+      c:[{s:"the instructor",r:"Lead",a:"adult",g:"F",x:"Unshockable and strict about turn signals. Keeps teaching through the whole chase because routine is the only thing keeping anybody calm."},
+         {s:"the student",r:"Lead",a:"youngAdult",g:"M",x:"Booked the lesson at the last minute under a cousin's name. Terrible at parallel parking, surprisingly good at everything else."},
+         {s:"the student's brother",r:"Supporting",a:"adult",g:"M",x:"Follows two cars back with his headlights off. Angry, scared, and sure he can still talk his way out of the day."}],
+      tech:["Most of it is shot inside a real moving car on a closed route, with a professional driver at the wheel for every fast stretch.","Neither lead needs to drive at speed; the chase is built from a camera car, a towed rig and a stunt driver."],
+      tlog:["Real-time chase {F} filmed almost entirely inside one car, using a towed rig, three mounted cameras and a stunt driver."]},
+    {k:"r45-coat-check-judo",era:"now",genre:"action",tracks:["film"],ttl:["Number Forty-One","Left Overnight","No Refunds on Coats"],
+      p:"a judo champion working coat check has to protect one coat from six people who want it",
+      h:"every one of the six has a real claim ticket with the same number",h2:"the coat belongs to a singer who is still on stage downstairs",
+      w:["a nightclub coat check room","a club stairwell","a loading door behind a club"],
+      c:[{s:"the coat check attendant",r:"Lead",a:"youngAdult",g:"F",x:"Missed the national team by a point and is working off a knee brace bill. Polite right up to the moment somebody climbs over the counter."},
+         {s:"the singer",r:"Supporting",a:"adult",g:"F",x:"Left the coat with a big tip and a strange instruction. Sings one more set than planned because stopping would be worse."},
+         {s:"the first claimant",r:"Supporting",a:"midCareer",g:"M",x:"Beautiful manners and a very expensive watch. Asks nicely three times and means it every time."}],
+      tech:["The fights are judo, not movie punching: throws and grips, choreographed by a coach and rehearsed on mats before anyone steps on set.","Real judo or wrestling background is a big plus for the lead, and we'll train the right person."],
+      tlog:["Close-quarters fight {F} built around real judo, choreographed for one very small room and shot in long takes."]},
+    {k:"r45-demolition-ninth-floor",era:"now",genre:"action",tracks:["film"],ttl:["Ninth Floor Clear","Charge Eleven","Last Sweep"],
+      p:"a demolition worker finds a stranger living on the ninth floor of a building about to come down",
+      h:"the stranger will not leave without one steel box that is bolted to the floor",h2:"the countdown has been moved up, and the man with the radio is the one who moved it",
+      w:["an abandoned office building","a concrete stairwell","a demolition site trailer"],
+      c:[{s:"the demolition worker",r:"Lead",a:"adult",g:"M",x:"Does the last walk-through on every job and has never found anyone until today. Fit, practical, bad at leaving people behind."},
+         {s:"the stranger",r:"Lead",a:"midCareer",g:"F",x:"Has lived up there for five months and knows every stair. Sharp and suspicious, with a good reason for the steel box."},
+         {s:"the site foreman",r:"Supporting",a:"mature",g:"M",x:"A calm voice on the radio for most of the story. Keeps saying there is plenty of time, and that is the first lie."}],
+      tech:["The story runs in real time, so the clock on screen is the real clock.","We have a vacant building with nine flights of working stairs; expect to climb them, and bring good knees. No explosives are used on set."],
+      tlog:["Real-time {F} shot in a vacant nine-story building, on the stairs as much as possible, with the blast added in post."]},
+    {k:"r45-rowers-speedboat",era:"now",genre:"action",tracks:["film"],ttl:["Catch and Drive","Eyes Forward","Power Ten"],
+      p:"four college rowers pull a man out of the river, and a speedboat comes back for him",
+      h:"rowers sit facing backward, so only the coxswain can see where the boat is going",h2:"the man was never drowning; he was hiding",
+      w:["a rowing shell on a river","a college boathouse","a riverbank under a bridge"],
+      c:[{s:"the coxswain",r:"Lead",a:"youngAdult",g:"F",x:"The smallest person on the crew and the only one steering. Loud on the water, shy on land. Has to think out loud for everybody."},
+         {s:"the stroke rower",r:"Lead",a:"youngAdult",g:"M",x:"Sets the rhythm and hates taking orders. Recognizes the speedboat a full minute before he admits it."},
+         {s:"the man in the water",r:"Supporting",a:"midCareer",g:"M",x:"Shivering, grateful and careful with his answers. Counts heads the second he is on board."}],
+      tech:["We're shooting on flat water with a safety boat beside the shell the whole time, and everyone must be a confident swimmer.","Rowing experience is a real advantage. Boathouse practice comes first for anyone who has never held an oar."],
+      tlog:["On-the-water action {F} filmed from a chase boat and a camera strapped to the shell, with a cast that does its own rowing."]},
+    {k:"r45-line-cook-back-door",era:"now",genre:"action",tracks:["film"],ttl:["Behind You, Hot","Eighty-Six","All Day Two"],
+      p:"a line cook has to hold a restaurant's back door through dinner while the dining room never notices",
+      h:"the men in the alley only want the dishwasher, and nobody on the line will give him up",h2:"the city's toughest food critic has just been seated by the window",
+      w:["a restaurant kitchen","an alley behind a restaurant","a walk-in cooler"],
+      c:[{s:"the line cook",r:"Lead",a:"youngAdult",g:"M",x:"Fast hands, short fuse, three weeks into the best job he has ever had. Fights with whatever is within reach and still plates on time."},
+         {s:"the head chef",r:"Lead",a:"midCareer",g:"F",x:"Refuses to stop service for anything short of a fire. Runs a brawl exactly the way she runs a busy Saturday."},
+         {s:"the dishwasher",r:"Supporting",a:"youngAdult",g:"M",x:"Quiet, generous with his staff meal, saving every dollar. Saw something at his last job and told the wrong person."}],
+      tech:["One working kitchen, one alley and no cuts we can avoid: the fights are blocked to the rhythm of a real dinner service.","A fight coordinator and a food stylist share the set. Pans are rubber, the knives are dull, and the burners are off whenever anyone is moving fast."],
+      tlog:["Single-kitchen action {F}, staged in long unbroken takes, with the fight choreography timed to a real dinner service."]},
+    {k:"r45-bodyguard-bridesmaid",era:"now",genre:"action comedy",tracks:["film","tv"],ttl:["Something Bulletproof","Table Four","The Peach Dress"],
+      p:"a bodyguard poses as a bridesmaid to protect a bride who does not know she is in danger",
+      h:"the maid of honor notices first and is sure it is an affair",h2:"the threat has a seat at the reception, right beside the bodyguard's own place card",
+      w:["a waterfront wedding hall","a bridal suite","a catering kitchen"],
+      c:[{s:"the bodyguard",r:"Lead",a:"adult",g:"F",x:"Can clear a room in four seconds and cannot make small talk. Has never been a bridesmaid and is taking it far too seriously."},
+         {s:"the bride",r:"Lead",a:"adult",g:"F",x:"Happy, overbooked, keeps thanking the new bridesmaid for being so calm. Finds out halfway down the aisle."},
+         {s:"the maid of honor",r:"Supporting",a:"adult",g:"F",x:"Organized the whole weekend and did not approve any extra bridesmaid. Investigates with a glue gun and a seating chart."}],
+      tech:["The stunts happen in formal wear, so the lead rehearses in the actual dress and heels with our fight coordinator.","Physical comedy matters as much as the fighting. Wardrobe has four copies of every bridesmaid dress because three will not survive."],
+      tlog:["Wedding-day action comedy {F} with practical stunts performed in full formal wear, no wires and very little CGI."]},
+    {k:"r45-suitcase-contortionist",era:"now",genre:"action comedy",tracks:["film"],ttl:["Overhead Bin","Oversize Item","Two Black Bags"],
+      p:"a contortionist hides in a suitcase for a hotel robbery, and the wrong person picks it up",
+      h:"the wrong person is a flight attendant already late for the airport",h2:"the crew upstairs is voting on whether to come and get her",
+      w:["a hotel lobby","an airport shuttle van","a hotel service corridor"],
+      c:[{s:"the contortionist",r:"Lead",a:"youngAdult",g:"F",x:"Tiny, fearless and very tired of being the one in the luggage. Runs her own rescue through a two-inch gap in a zipper."},
+         {s:"the flight attendant",r:"Lead",a:"adult",g:"M",x:"Cheerful, exhausted, talks to his suitcase when he thinks he is alone. Notices it is heavier and blames the shoes."},
+         {s:"the planner",r:"Supporting",a:"adult",g:"M",x:"Designed the whole job around a luggage tag. Will not admit he bought two matching bags."}],
+      tech:["We need a trained contortionist or a very flexible dancer for the lead. The suitcase is a breakaway prop with hidden air vents, and nobody is ever zipped in fully.","About a third of it is filmed from inside the bag, on a tiny lens built for medical cameras."],
+      tlog:["Heist comedy {F} filmed partly from inside a rolling suitcase, with a lens the size of a shirt button."]},
+    {k:"r45-rooftop-water-tank",era:"now",genre:"action",tracks:["film"],ttl:["Tar Beach","Parapet","No Street"],
+      p:"a water tank repairer who saw a killing must cross eleven rooftops without ever touching the sidewalk",
+      h:"the only open stairwell is in the building where it happened",h2:"the man chasing her grew up on the same roofs and knows every gap",
+      w:["a city rooftop with a water tank","a fire escape","a rooftop pigeon coop"],
+      c:[{s:"the water tank repairer",r:"Lead",a:"adult",g:"F",x:"Works at heights every day and is only afraid of elevators. Thinks with her hands. Knows which ledges hold and which only look solid."},
+         {s:"the man on the roof",r:"Lead",a:"adult",g:"M",x:"Never runs, because there is only one way out and he knows it. Talks across the gaps in a friendly voice, like a neighbor."},
+         {s:"the pigeon keeper",r:"Supporting",a:"senior",g:"M",x:"Has not come down to the street in weeks and sees everything. Decides to help in the slowest way possible."}],
+      tech:["All the jumps are done by a stunt double over a two-foot drop onto mats. The actors work on wide, railed rooftops with harnesses near every edge.","It's a daylight chase, shot with natural light so the position of the sun decides what we film and when."],
+      tlog:["Daylight foot-chase {F} shot on real city rooftops, with harnesses, a parkour double and not one scene at street level."]},
+    {k:"r45-marathon-pacer",era:"now",genre:"action thriller",tracks:["film"],ttl:["Three Forty-Five Group","Water Station Nine","Negative Split"],
+      p:"a marathon pacer realizes the runner beside her is being hunted along the course",
+      h:"men in volunteer jackets are waiting at every water station, so he cannot stop",h2:"his race number is registered to a woman who never picked it up",
+      w:["a marathon course on city streets","a race medical tent","a bridge closed to traffic"],
+      c:[{s:"the pacer",r:"Lead",a:"adult",g:"F",x:"Carries a sign, keeps perfect time and has never dropped a group. Forty strangers are following her sign, and she will not leave anyone behind."},
+         {s:"the runner",r:"Lead",a:"youngAdult",g:"M",x:"Wrong shoes, no training, running on fear since mile six. Funny when he can get the breath for it."},
+         {s:"the volunteer",r:"Supporting",a:"midCareer",g:"M",x:"Hands out cups with a smile and moves ahead by van. The only person on the course who is not sweating."}],
+      tech:["Both leads run in nearly every setup, usually at an easy pace for thirty seconds at a time, so real running fitness is a must.","The crowd shots come from an actual road race; the rest is a closed half-mile loop we dress four different ways."],
+      tlog:["Chase {F} at running pace: two leads in almost constant motion, filmed from a cargo bike on a closed half-mile loop."]},
+    {k:"r45-fencers-sword",era:"now",genre:"action comedy",tracks:["film","tv"],ttl:["Right of Way","En Garde Etcetera","Second Intention"],
+      p:"four college fencers break into a collector's house to take back a stolen championship sword",
+      h:"the collector is home, and he used to coach the team",h2:"the sword on his wall is a copy, and one of the four already knew",
+      w:["a collector's townhouse","a college fencing room","a townhouse garden"],
+      c:[{s:"the team captain",r:"Lead",a:"youngAdult",g:"F",x:"Made a floor plan, a schedule and matching shirts. Brilliant with a blade and hopeless when a plan changes."},
+         {s:"the freshman",r:"Lead",a:"youngAdult",g:"M",x:"Joined the team eight days ago to meet people. Has never won a bout and turns out to be very good at falling down stairs."},
+         {s:"the collector",r:"Supporting",a:"mature",g:"M",x:"Opens the door in a bathrobe, delighted to have a real match again. Corrects everyone's footwork in the middle of a duel."}],
+      tech:["The sword work is real saber fencing adapted for camera, with blunt blades and a fencing master on set every day.","Fencing or stage-combat training is preferred for the team; the freshman should look like he has none."],
+      tlog:["Four-on-one swordplay {F} set in a single townhouse, choreographed by a fencing master and performed without doubles."]},
+    {k:"r45-ambulance-turned-away",era:"now",genre:"action thriller",tracks:["film","tv"],ttl:["Diversion","Nearest Open Bed","Rig Seven"],
+      p:"a paramedic with a wounded witness aboard hears every hospital turn her ambulance away",
+      h:"the voice on the radio is using hospital call signs, and it is not a hospital",h2:"her partner has been texting the ambulance's location to somebody",
+      w:["the back of an ambulance","an ambulance garage","a closed hospital ramp"],
+      c:[{s:"the paramedic",r:"Lead",a:"adult",g:"F",x:"Good in a crisis and a mess the rest of the time. Keeps one hand on the wound and works out the radio trick with the other."},
+         {s:"the partner",r:"Lead",a:"adult",g:"M",x:"Jokes through every shift and drives like he was born in traffic. Has not made a joke in ten minutes."},
+         {s:"the wounded man",r:"Supporting",a:"midCareer",g:"M",x:"Drifts in and out and will only talk about his garden. There is a message in it, if anybody listens."}],
+      tech:["Nearly all of it takes place inside a decommissioned ambulance on a hydraulic rocker, with the city projected outside the windows.","A working paramedic is on set and trains the leads first, because the hands have to look right in close-up."],
+      tlog:["Contained {F} set inside one ambulance, built on a motion rig, with a working paramedic coaching every medical move."]},
+    {k:"r45-crane-operator",era:"now",genre:"action thriller",tracks:["film"],ttl:["Swing Radius","The Only Ladder","Load on the Hook"],
+      p:"a tower crane operator watches a kidnapping on the street below, and the kidnappers look up",
+      h:"the crane has one ladder, and somebody has started climbing it",h2:"the only thing she can reach the ground with is the hook",
+      w:["a tower crane cab","a construction site","a street beside a construction site"],
+      c:[{s:"the crane operator",r:"Lead",a:"adult",g:"F",x:"Prefers it up there. Can set down four tons on a dinner plate and has never had to do it angry. Alone on screen for long stretches."},
+         {s:"the climber",r:"Supporting",a:"adult",g:"M",x:"Afraid of heights and doing it anyway, which makes him more dangerous. Keeps up a conversation the whole way."},
+         {s:"the signalman",r:"Supporting",a:"midCareer",g:"M",x:"The operator's eyes on the ground, mostly by radio. Falls back on hand signals when the radio is taken away."}],
+      tech:["The crane cab is a full-size build on a warehouse floor, twelve feet up, with safety lines; nobody works at real height.","The lead spends most of the shoot in one chair, so we need someone who can carry a story with her face, her hands and a radio."],
+      tlog:["Vertical {F} with one actor in a crane cab built on a stage and a second one climbing toward her in real time."]},
+    {k:"r45-ransom-note-typo",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Sic","Track Changes","Second Paragraph"],
+      p:"a law firm proofreader recognizes a spelling mistake from a ransom note shown on the evening news",
+      h:"the same mistake is in a contract the managing partner wrote",h2:"the managing partner has started asking who read that file",
+      w:["a law office after hours","an office copy room","a train platform"],
+      c:[{s:"the proofreader",r:"Lead",a:"youngAdult",g:"F",x:"Invisible at work and secretly proud of never missing a comma. Tells no one at first, because who goes to the police over a vowel."},
+         {s:"the managing partner",r:"Lead",a:"mature",g:"M",x:"Warm, forgetful, remembers every birthday. Becomes very interested in who stays late, and never raises his voice."},
+         {s:"the detective",r:"Supporting",a:"midCareer",g:"F",x:"Takes the tip politely and nearly throws it away. Can't spell either, and says so."}],
+      tech:["We're shooting in a working law office after hours, so it stays small: a crew of nine and practical light from desk lamps.","Much of the tension is text on a page. Inserts are shot on a macro lens, and the lead has to make reading watchable."],
+      tlog:["Paper-trail {F} shot with macro lenses in a working law office, where the biggest scares are single letters on a page."]},
+    {k:"r45-set-builder-crime-scene",era:"now",genre:"thriller",tracks:["film"],ttl:["Exact Replica","Fourth Wall Missing","Built to Match"],
+      p:"a set builder realizes the apartment he was hired to copy is a real crime scene",
+      h:"the client corrects a detail that the police never made public",h2:"the finished room is for a rehearsal, and it is not for any movie",
+      w:["a warehouse with a half-built apartment set","a scene shop","a small real apartment"],
+      c:[{s:"the set builder",r:"Lead",a:"adult",g:"M",x:"Can make a new wall look ancient in an afternoon. Broke enough to skip the questions. Starts sleeping in the fake bedroom to meet the deadline."},
+         {s:"the client",r:"Lead",a:"midCareer",g:"F",x:"Precise, generous, always brings lunch. Straightens one picture frame every visit, always to the same wrong angle."},
+         {s:"the shop assistant",r:"Supporting",a:"youngAdult",g:"F",x:"Looks up everything, including this job. Finds the news story first and spends a whole day pretending she never saw it."}],
+      tech:["The set in the story is also our set: we build one apartment in a warehouse and show it going up, wall by wall, across the shoot.","It's shot in story order for that reason, which actors usually love."],
+      tlog:["Warehouse {F} shot in story order, so the cast watches the apartment get built around them from bare studs to wallpaper."]},
+    {k:"r45-chess-lose-at-noon",era:"now",genre:"thriller",tracks:["film"],ttl:["Zugzwang","Clock Side","Two Dollars a Game"],
+      p:"a chess hustler in a city park is paid to lose one game at exactly noon",
+      h:"the crowd is the point, because something is going to happen behind everybody's back",h2:"the opponent has no idea and is playing badly enough to ruin it",
+      w:["park chess tables","a city park path","a coffee cart"],
+      c:[{s:"the hustler",r:"Lead",a:"youngAdult",g:"M",x:"Talks through every game and has never thrown one. Needs money by tonight. Begins to look at the crowd instead of the board."},
+         {s:"the opponent",r:"Lead",a:"adult",g:"F",x:"On her lunch break, delighted to be winning. Makes a truly terrible move and calls it a strategy."},
+         {s:"the man who paid",r:"Supporting",a:"mature",g:"M",x:"Sits two benches away with a newspaper he is not reading. Checks his watch often and the board never."}],
+      tech:["It plays in real time over one chess game, and every move on the board is legal and planned with a chess coach.","We're filming in a public park with hidden and long-lens cameras, natural sound and no lighting package. You don't need to play chess, but you'll learn one full game by heart."],
+      tlog:["Daylight suspense {F} covering a single chess game in real time, filmed on long lenses in a working city park."]},
+    {k:"r45-boxing-client-date",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Eight Weeks Out","Saturday Regular","Southpaw Stance"],
+      p:"a boxing trainer realizes her new client is preparing to hurt one person by one date",
+      h:"the person is the trainer's own brother",h2:"the client tells her why, and she is no longer sure he is wrong",
+      w:["a small boxing gym","a gym locker room","a row house stoop"],
+      c:[{s:"the trainer",r:"Lead",a:"adult",g:"F",x:"Fair, funny and broke in the slow season. Has a rule that she never asks why people want to fight. Regrets the rule."},
+         {s:"the client",r:"Lead",a:"adult",g:"M",x:"An office worker with soft hands who never misses a session. Learns fast, says please, circles a day on the wall calendar."},
+         {s:"the trainer's brother",r:"Supporting",a:"midCareer",g:"M",x:"Charming, always owes somebody. Drops by for coffee and does not recognize the client at all."}],
+      tech:["The client gets visibly better on screen, so we shoot in story order and the actor keeps training with us as we go.","All boxing is light contact with a certified coach. No experience needed for the client; the trainer should already know her way around a pair of mitts."],
+      tlog:["Slow-burn {F} filmed in story order, so the audience watches its lead actor really learn to box."]},
+    {k:"r45-poker-dealer",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["House Rules Apply","Burn Card","The Fifth Chair"],
+      p:"a dealer at a private poker game is told to make sure one player never wins",
+      h:"the player knows, and he keeps raising anyway",h2:"the last dealer who refused is sitting at the table",
+      w:["a private card room above a restaurant","a restaurant stairwell","a parked car"],
+      c:[{s:"the dealer",r:"Lead",a:"youngAdult",g:"F",x:"Magician's hands and a nursing school tuition bill. Can put any card anywhere and has only ever done it for fun."},
+         {s:"the player",r:"Lead",a:"midCareer",g:"M",x:"Loses with a smile and tips well. Watches the dealer's hands the way a teacher grades homework."},
+         {s:"the host",r:"Supporting",a:"mature",g:"F",x:"Runs the room, pours the drinks and forgets nothing. Gives the instruction once, very quietly."}],
+      tech:["The whole thing is one table, five chairs and a single evening, covered by two cameras so nobody has to repeat a hand twenty times.","A card mechanic teaches the dealer every move. Close-up magic or real dealing experience goes to the top of the pile."],
+      tlog:["One-table {F} for five actors, shot with two cameras at once, with every card trick done live and in frame."]},
+    {k:"r45-police-dog-neighbor",era:"now",genre:"thriller",tracks:["film"],ttl:["Good Boy Rex","Alert","Sit Means Stay"],
+      p:"a woman adopts an old police dog that will not stop tracking the man next door",
+      h:"the man was part of the dog's last case, which was closed as an accident",h2:"the man offers to walk the dog while she is at work",
+      w:["a row house","a shared backyard","a neighborhood park"],
+      c:[{s:"the new owner",r:"Lead",a:"adult",g:"F",x:"Wanted company after a breakup and got a colleague. Learns the dog's commands from a photocopied manual and starts trusting that dog over people."},
+         {s:"the man next door",r:"Lead",a:"midCareer",g:"M",x:"Shovels everybody's steps and remembers names. Keeps dog treats in his pocket and has never owned a dog."},
+         {s:"the dog's handler",r:"Supporting",a:"mature",g:"F",x:"Gave up the dog with the paperwork half filled in. Picks up on the fourth call and wants to hang up by the first question."}],
+      tech:["Our dog is a trained working German shepherd with his own handler on set, and scenes are planned around his hours, not ours.","Both leads must be relaxed around large dogs and will spend two afternoons with him before we film."],
+      tlog:["Low-key {F} with a trained working dog in nearly every scene, much of it framed from his eye level."]},
+    {k:"r45-canal-car-diver",era:"now",genre:"thriller",tracks:["film"],ttl:["Lift Bag","Visibility Zero","Bottom Time"],
+      p:"a diver clearing cars from a city canal is told to leave one of them on the bottom",
+      h:"the car is registered to the officer standing on the bank",h2:"it was reported stolen this morning, and it has been underwater for years",
+      w:["a canal dock","a dive truck","the bank of an industrial canal"],
+      c:[{s:"the diver",r:"Lead",a:"adult",g:"M",x:"Works by touch in black water and likes that nobody can call him down there. Goes back for a second look because he cannot help it."},
+         {s:"the officer",r:"Lead",a:"midCareer",g:"F",x:"Signs the dive log, brings the coffee and stands a little too close to the edge. Practiced at waiting."},
+         {s:"the winch operator",r:"Supporting",a:"mature",g:"M",x:"Holds the diver's line and his secrets. Has pulled up stranger things and advises against knowing."}],
+      tech:["Underwater scenes are filmed in a heated training tank with a safety diver at arm's length. The canal itself is only ever shot from dry land.","The diver must be scuba certified or willing to certify before the shoot, and comfortable in a full-face mask."],
+      tlog:["Two-world {F}: the dry half shot on a real industrial canal, the underwater half in a blacked-out training tank."]},
+    {k:"r45-fire-drill-extra",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Assembly Point","Head Count Twenty-Three","Floor Warden"],
+      p:"an office fire warden counts one extra person on the sidewalk after a drill",
+      h:"the extra badge belongs to a woman who left the company last spring and was never seen again",h2:"nobody can remember who scheduled the drill",
+      w:["an open-plan office","a sidewalk outside an office tower","an office stairwell"],
+      c:[{s:"the fire warden",r:"Lead",a:"youngAdult",g:"M",x:"Took the job for the orange vest and two extra days off. The only person on the floor who reads the binder."},
+         {s:"the woman with the badge",r:"Lead",a:"adult",g:"F",x:"Knows where the good stapler is and which printer jams. Answers every question a half second late."},
+         {s:"the office manager",r:"Supporting",a:"mature",g:"F",x:"Wants the count fixed by lunch and the subject dropped. Keeps one drawer locked and checks it often."}],
+      tech:["We have one real office floor, fluorescent lights included; the look is security camera footage mixed with ordinary wide shots.","About twenty background coworkers appear in the drill, and the same twenty have to come back for the last scene."],
+      tlog:["Office {F} told half through security cameras, using one real workplace, its own bad lighting and a cast that never leaves the building's block."]},
+    {k:"r45-flower-delivery-rival",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Send Lilies","Card Enclosed","Fourteen Stems"],
+      p:"a flower courier notices that everyone on one customer's list dies within a week of delivery",
+      h:"today's list has the courier's own address on it",h2:"the customer is a hospice nurse who says the flowers are a kindness",
+      w:["a flower shop cooler","a delivery van","an apartment building lobby"],
+      c:[{s:"the courier",r:"Lead",a:"youngAdult",g:"M",x:"Sings to the radio, knows every doorman, reads the cards even though he should not. Starts making a list of his own."},
+         {s:"the nurse",r:"Lead",a:"midCareer",g:"F",x:"Orders in person, pays in cash, always asks about the courier's day. Gentle in a way that is hard to argue with."},
+         {s:"the shop owner",r:"Supporting",a:"mature",g:"F",x:"Will not lose her best customer over a coincidence. Changes her mind when she counts the ribbons."}],
+      tech:["Shot on 16mm with a small lighting package, so rehearsals are long and takes are few.","The flowers are real and the shop cooler really is cold. Bring a warm layer for between setups."],
+      tlog:["Color-heavy {F} shot on 16mm, moving between a refrigerated flower shop, one van and seven different front doors."]},
+    {k:"r45-swap-shift-guard",era:"now",genre:"action thriller",tracks:["film"],ttl:["Armored Lunch Break","Post Three","Coat of Varnish"],
+      p:"a museum guard covers a friend's shift and finds the friend's name on the robbers' guest list",
+      h:"the robbers think she is in on it and hand her a radio",h2:"the painting they want was already gone when she clocked in",
+      w:["an art museum gallery","a museum loading dock","a museum control room"],
+      c:[{s:"the guard",r:"Lead",a:"youngAdult",g:"F",x:"Art school dropout who covers shifts for extra cash. Bluffs one sentence at a time and finds out she is excellent at it."},
+         {s:"the lead robber",r:"Lead",a:"adult",g:"M",x:"Runs the job like a stage manager, with cues and a stopwatch. Likes the guard immediately, which is a problem for everybody."},
+         {s:"the friend",r:"Supporting",a:"adult",g:"M",x:"Not answering calls. Turns up at the loading dock with an apology and a very bad idea."}],
+      tech:["We have a small private gallery after closing, and nothing on the walls is real, so the fights can go right through the frames.","The gunplay is minimal and uses rubber props only. There are no blanks on this set."],
+      tlog:["Overnight heist {F} shot in one private gallery after closing, with rubber props, breakaway frames and no blanks fired."]}
+  ];
+  R45_SEEDS.forEach(s=>{s._r27=true;s._r45=true;(s.c||[]).forEach(z=>{z._lock=true;});if(!FILM_SEEDS.some(x=>x.k===s.k))FILM_SEEDS.push(s);});
   const R23_TYPES=/^(Short Film|Student Film|Feature Film|Independent Film|Experimental Film|Theater|Off-Broadway Theater|Off-Off-Broadway Theater|TV Series|Streaming Series|Limited Series|Miniseries|TV Pilot|Web Series)$/;
   function r23Left(h,res){return R23_SEEDS.filter(s=>!h.traits.has(clean("seed "+s.k))&&!res.traits.has(clean("seed "+s.k))&&!(res._seedFails&&res._seedFails[s.k]>=3));}
 
@@ -57199,14 +57404,192 @@ const ACG = (()=>{
     try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
     try{r41PayBank(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r41 '+e);}
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
+    item._r45Hook=String(item.tagline||"");
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
     try{r42Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r42 '+e);}
     try{r43Doc(item,h,res);r43FirstLook(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r43 '+e);}
+    try{r45Tech(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r45 '+e);}
+    {const sd=item._r26&&item._r26.seed;if(res&&sd&&!sd._r10&&(sd.tracks||[]).some(x=>x==="film"||x==="tv")&&R45_STORY.test(item.type)&&item._creatorKind!=="stage")res._r45Since=R45_ACT.test(String(sd.genre||""))?0:(res._r45Since==null?1:res._r45Since+1);}
     try{r44Paras(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r44 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
+  }
+  // ── Round 45 (owner, 2026-12-29): how it is made ─────────────────────────
+  // "The logline is story, then the summary is a story too, nowhere says technical
+  // details anymore. That does not feel real." Real posters also say how the thing
+  // is made. So on every story listing the logline, the summary, or both now carry
+  // concrete production details: camera, sound, staging, stunts, process, where it
+  // is headed. A story logline always comes with a technical line in the summary.
+  // The round-45 premises bring their own lines (seed.tech / seed.tlog), written for
+  // that story; everything else draws from the banks below. One line per category,
+  // and no line that ran in the last 150 listings. Never pay, dates or hours.
+  const R45_STORY=/^(Short Film|Student Film|Feature Film|Independent Film|Experimental Film|Proof of Concept|Pitch Trailer|Sizzle Reel|Pilot Presentation|TV Series|Streaming Series|Limited Series|Miniseries|TV Pilot|Web Series|Vertical Series|Theater|Off-Broadway Theater|Off-Off-Broadway Theater|Musical Theater|Workshop \/ Staged Reading|Podcast \/ Audio Drama)$/;
+  const R45_ACT=/action|thriller|suspense/i;
+  const R45_FMT={"Short Film":"short","Student Film":"student short","Feature Film":"feature","Independent Film":"indie feature","Experimental Film":"experimental short","Proof of Concept":"proof-of-concept short","Pitch Trailer":"pitch trailer","Sizzle Reel":"sizzle reel","Pilot Presentation":"pilot presentation","TV Series":"series","Streaming Series":"series","Limited Series":"limited series","Miniseries":"miniseries","TV Pilot":"pilot","Web Series":"web series","Vertical Series":"vertical series"};
+  const R45_SCREEN={
+    camera:["We're shooting on 16mm, so rehearsals are long and takes are few.","Handheld camera, natural light, and very little gear between you and the scene.","Two cameras run at once, so nobody has to match a performance twenty times.","Most scenes are planned as single long takes, which means real rehearsal and very few cutaways.","The camera stays at a distance on long lenses, so actors can move freely and forget about marks.","Locked-off frames throughout: the camera doesn't move, the actors do.","We're using one lens for the whole thing, a 35mm, to keep everything at the distance of a person in the room.","The look is simple and close, on vintage lenses with practical lamps instead of a lighting rig.","It's framed in 4:3, mostly close-ups, so small changes in a face will read.","Steadicam carries the movement scenes, and we'll walk those routes with you before we roll.","It's shot digitally with a two-person camera team, so setups are quick and there's time for performance.","Wide masters first, then close-ups; most scenes get three setups and no more.","Real locations only, no built sets, with the furniture and the light that's already there.","Blocking is loose: you move where the scene takes you and the operator keeps up.","We shoot on a small mirrorless camera that fits in corners a big rig can't, so expect tight rooms and close quarters."],
+    sound:["All dialogue is recorded live on set; we're not planning any ADR.","There's no score, only the sound of the rooms, so we record a lot of room tone and ask for quiet sets.","About a third of it plays without dialogue, and the storyboards for those sections come with the sides.","Dialogue overlaps on purpose, and everyone wears a mic so nobody has to wait for a line.","Some scenes run under voiceover, which we record after the edit in one short session.","Phones, radios and TVs in the scenes play for real on set, so you'll be reacting to actual sound."],
+    process:["We rehearse on location before the camera arrives, then shoot with a crew of ten.","The script is locked, storyboarded and broken down by scene; you'll get the full script at callbacks.","Scenes are shot in story order wherever the locations allow it.","Crew of twelve, one location move at most on any given day.","There's a full read-through, then blocking rehearsals on the real set.","The shot list is finished and we're happy to share it with the cast.","A camera test and a costume test come first, so nobody is meeting on day one.","Each scene is about three pages, and we plan on four or five pages a day.","Sides come from the shooting draft, so what you read is what we film.","Hair and makeup are kept simple and continuity is tracked with photos, scene by scene."],
+    finish:["The editor is already attached and cuts as we shoot.","Color and sound mix are booked, and we're submitting to festivals after that.","We'll finish in 4K with a proper sound mix and take it to festivals first.","We're mixing in 5.1 and mastering for theaters first, then for streaming.","Post is handled in-house by the director and one editor.","An original score is being written now, and the composer will be on set for a day.","A colorist is attached, and the look is being built from test footage we already have."]
+  };
+  const R45_SERIES={
+    format:["Episodes run eight to ten minutes and each one is block-shot by location, not by episode.","We shoot by location, so scenes from different episodes often fall on the same day; a breakdown by scene comes with the scripts.","Each episode has a cold open, three short acts and no recap, all of it already written.","The season is shot as one continuous block and split into episodes in the edit."],
+    camera:R45_SCREEN.camera.slice(1,5).concat(R45_SCREEN.camera.slice(7)),
+    process:R45_SCREEN.process.slice(3),
+    finish:["The first two episodes get finished ahead of the rest and go out to buyers.","Rough cuts of the first episode will be shared with the cast.","It's planned for online release, with captions and a full sound mix on every episode."]
+  };
+  const R45_VERT={format:["It's framed 9:16 from the start, so blocking is tight and mostly face to face.","Episodes run about ninety seconds and each one ends on a turn.","Vertical framing means a lot of close-ups, quick setups and many pages a day, so fast memorization helps."],process:R45_SERIES.process,finish:["Captions are burned in, since most people will watch with the sound off."]};
+  const R45_STAGE={
+    staging:["It's staged in the round, so every seat gets a different view and blocking stays loose.","One set, no blackouts: scene changes are done by the cast in full view.","The set is a single table and whatever the actors carry on.","It's performed without microphones in a small house.","Seating is on three sides, with the front row almost inside the scene.","Minimal set, full sound design, and live foley done by the cast."],
+    process:["Table work comes first, then we're on our feet with tape on the floor by the end of the first week.","The script is still open to small changes in rehearsal, and new pages may arrive.","Sides are drawn from the current draft, and callbacks are read around a table with the director."],
+    finish:["It runs without an intermission.","A three-camera archival recording is made for the company and the cast.","The production is meant to transfer, so the set is built to travel."]
+  };
+  const R45_AUDIO={sound:["It's recorded with everyone in one room, on separate mics, so actors can play off each other.","Binaural sound: listeners will hear where you're standing, so there's a little movement at the mic.","Sound design is built after the voices, with real locations recorded for the backgrounds."],process:["Scripts are finished, and each scene is read through once before we record.","We record in story order, two or three takes a scene."],finish:["Episodes run about twenty minutes, mixed for headphones."]};
+  function r45Bank(type,stage){
+    if(stage)return R45_STAGE;
+    if(/Podcast/.test(type))return R45_AUDIO;
+    if(type==="Vertical Series")return R45_VERT;
+    if(/Series|Miniseries/.test(type))return R45_SERIES;
+    return R45_SCREEN;
+  }
+  // Facts already on the listing decide what may be said ("rehearse", "festival"…).
+  const R45_TOPIC=[/\brehears|read-through/i,/\bfestivals?\b/i,/\bin (story )?order\b/i,/\bcrew\b/i,/\bscripts?\b/i,/\blong (unbroken )?takes?|single take/i,/\bhandheld\b/i,/\bbuyers?\b/i,/\bintermission\b/i,/\bcameras?\b/i,/\bmicrophones?|mics?\b/i,/\bscore\b/i];
+  function r45Clash(line,text){return R45_TOPIC.some(re=>re.test(line)&&re.test(text));}
+  // Fresh = not on any of the newest 40 listings or in this batch.
+  function r45Fresh(list,h,res){
+    const L=list.filter(x=>r45Free(x,h,res)),old=(h&&h.r45Older)||"";
+    const never=L.filter(x=>!old.includes(clean(x)));
+    return cgShuffle(never.length?never:L);
+  }
+  function r45Free(x,h,res){
+    const k=clean(x);
+    if(res&&res._r45Used&&res._r45Used.has(k))return false;
+    return !((h&&h.r45Recent)||"").includes(k);
+  }
+  function r45Take(x,res){if(res)(res._r45Used=res._r45Used||new Set()).add(clean(x));}
+  function r45First(t){return clean(t).split(" ").slice(0,2).join(" ");}
+  function r45Openers(h,res){return ((res&&res._r45Open)||[]).concat(((h&&h.r36Recent)||[]).slice(0,40).map(x=>r45First(String(x).split("\u00a6")[0])));}
+  // A technical logline made from the listing's own facts.
+  function r45Logline(item,seed,h,res,stage){
+    const type=String(item.type||"");
+    const G=String(v3Genre(seed)||"").replace(/^romantic$/,"romance").replace(/^family$/,"family drama").replace(/^period$/,"period drama").replace(/^sports$/,"sports drama").replace(/^science fiction$/,"sci-fi");
+    const roles=(item._roles||[]).filter(r=>!/background|ensemble/i.test(`${r.role_type||""} ${r.name||""}`));
+    const n=roles.length,N=v3Words(n);
+    const F=R45_FMT[type]||"";
+    const openers=r45Openers(h,res);
+    const bare=clean(String(item._r8Bare||item.title||""));
+    const ok=t=>t&&!/^(A|An|This|It|It's)\b/.test(t)&&openers.indexOf(r45First(t))<0&&r45Free(t,h,res)&&!(bare.length>3&&` ${clean(t)} `.indexOf(` ${bare} `)>-1);
+    const own=(seed.tlog||[]).map(t=>String(t).replace(/\{F\}/g,F||"project"));
+    const hit=!stage&&F?own.find(ok):"";
+    if(hit)return hit;
+    const cands=[];
+    if(stage){
+      const f=/Musical/.test(type)?"musical":/Reading/.test(type)?"staged reading":"play";
+      const cast=n===1?"one actor":`${N} actors`;
+      cands.push(`Intermission-free ${G} for ${cast}, staged with the audience on three sides.`,`${capFirst(N)}-actor ${G} on a nearly bare stage, with every scene change done in view.`,`Staged in one small room, this ${G} puts ${cast} within arm's reach of the front row.`,`New ${G} with a cast of ${N}, performed without microphones or blackouts.`,`Chamber-size ${f} for ${cast}: one set, live sound, no intermission.`);
+    }else if(/Podcast/.test(type)){
+      cands.push(`Full-cast ${G} recorded in one room, with ${N} voices and binaural sound.`,`Scripted ${G} for headphones: ${N} voices, no narrator, real locations in the background.`,`Audio ${G} performed live to mic by a cast of ${N}, then built up with sound design.`);
+    }else if(type==="Vertical Series"){
+      cands.push(`Vertical ${G} framed for phones, with ninety-second episodes and a cast of ${N}.`,`Phone-first ${G} in 9:16, shot fast and close with ${N} actors.`,`Bite-size ${G} episodes, all shot vertically and mostly in close-up.`);
+    }else{
+      const series=/Series|Miniseries/.test(type);
+      cands.push(
+        `Handheld ${G} ${F} shot in natural light, with a cast of ${N}.`,
+        `Shot on 16mm with a cast of ${N}: ${v3Aa(G)} ${F} built on long takes and few cuts.`,
+        `Small-cast ${G} ${F}, told almost entirely in close-ups and shot with one lens.`,
+        `Two-camera ${G} ${F} with overlapping dialogue and ${v3Aa(N)}-person cast.`.replace(/\ban? (one|two|three|four|five|six|seven|eight|nine|ten)-person/,(m,w)=>`${w==="eight"?"an":"a"} ${w}-person`),
+        `Low-light ${G} ${F} using practical lamps only, no lighting rig, and ${n===1?"one actor":`${N} actors`} on screen.`,
+        `Performance-first ${G} ${F}: full rehearsals, live sound and long uncut scenes.`,
+        `Framed in 4:3 and scored with nothing but real sound, ${v3Aa(G)} ${F} for a cast of ${N}.`,
+        `Storyboarded start to finish, ${v3Aa(G)} ${F} shot mostly with a locked-off camera.`,
+        `Quiet, close-up ${G} ${F} with a third of its scenes played without dialogue.`,
+        `Director-shot ${G} ${F} with a ten-person crew and a cast of ${N}.`
+      );
+      if(series)cands.push(`Block-shot ${G} ${F}, filmed in one continuous block and split into episodes in the edit.`,`Season-long ${G} ${F} for a core cast of ${N}, shot by location instead of by episode.`);
+      if(type==="Proof of Concept")cands.push(`Proof of concept for a longer ${G}: one complete scene, full crew, festival-ready sound.`,`Test scene for a feature-length ${G}, shot at full quality with a cast of ${N}.`);
+      if(type==="Pitch Trailer"||type==="Sizzle Reel")cands.push(`Pitch material for a full ${G}, made up of key scenes shot at final quality.`,`Key moments from an unmade ${G}, filmed to show buyers its look and its cast of ${N}.`);
+      if(/^(TV Pilot|Pilot Presentation)$/.test(type))cands.push(`Single-camera ${G} pilot, shot as a complete first episode with ${v3Aa("core cast")} of ${N}.`);
+    }
+    return r45Fresh(cands,h,res).find(ok)||"";
+  }
+  // True only when the chosen details agree with each other on both lines.
+  const R45_PAIRS=[[/no score|real sound|sound of the rooms|live sound|recorded live/i,/no score|real sound|sound of the rooms|live sound|recorded live|actual sound/i],[/built sets|real locations/i,/locked-off/i],[/16mm/i,/4K|vintage lens|two cameras|two-camera|handheld|natural light|digital|mirrorless|colorist/i],[/handheld/i,/long lenses|at a distance|lighting rig/i],[/three setups/i,/long takes|two cameras|two-camera|no coverage/i],[/two cameras|two-camera/i,/one lens|single long takes|long takes|locked-off/i],[/locked-off|doesn't move/i,/handheld|steadicam|long lenses/i],[/close-ups?|one lens|35mm/i,/long lenses|at a distance/i],[/natural light/i,/practical lamps|low-light/i],[/no score|nothing but real sound|only the sound of the rooms/i,/original score|composer/i],[/ten-person|crew of ten/i,/crew of twelve|full crew/i],[/storyboard/i,/storyboard/i],[/without dialogue/i,/without dialogue|overlap/i],[/three sides|in the round/i,/three sides|in the round/i],[/nearly bare|one set|single table/i,/full sound design|built to travel/i],[/without microphones/i,/microphone/i],[/intermission/i,/intermission/i],[/4:3/i,/9:16|big screen/i],[/scene change/i,/scene change/i],[/live sound/i,/recorded live/i]];
+  function r45Agree(line,text){return !R45_PAIRS.some(([a,b])=>(a.test(line)&&b.test(text))||(b.test(line)&&a.test(text)));}
+  function r45Tech(item,h,res){
+    const type=String(item.type||"");
+    if(!R45_STORY.test(type))return;
+    const seed=(item._r26&&item._r26.seed)||null;
+    if(!seed||seed._r10||v3IsBrief(seed))return;
+    const stage=item._creatorKind==="stage"||/Theater|Reading/.test(type);
+    const screen=!stage&&!/Podcast/.test(type);
+    const hook=String(item._r45Hook||"").trim();
+    const cur=String(item.tagline||"").trim();
+    const mixed=!!hook&&cur!==hook&&cur.indexOf(hook.replace(/[.!?]*$/,""))===0; // story hook + short format tail
+    const count=!!hook&&cur!==hook&&!mixed;                                     // bare "Five parts, 24 shoot days"
+    const lastTech=res&&res._r45Last;
+    const want=Math.random()<(lastTech===true?0.3:lastTech===false?0.65:0.5);
+    let tech="";
+    if(want)tech=r45Logline(item,seed,h,res,stage);
+    if(tech){
+      item.tagline=tech;r45Take(tech,res);
+      // The story beat the logline was carrying goes back into the summary.
+      if(hook){
+        const w=x=>new Set(clean(x).split(" ").filter(y=>y.length>3));
+        const H=w(hook);const S=v3Sentences(item.synopsis);
+        const told=S.some(x=>{const X=w(x);let n=0;H.forEach(y=>{if(X.has(y))n++;});return H.size&&n/H.size>=0.6;});
+        if(!told&&S.length){
+          const P=w(r35Premise(seed));let at=0,bn=-1;
+          S.forEach((x,i)=>{const X=w(x);let n=0;P.forEach(y=>{if(X.has(y))n++;});if(n>bn){bn=n;at=i;}});
+          S.splice(at+1,0,hook.replace(/^Then ([a-z])/,(m,c)=>c.toUpperCase()));
+          item.synopsis=S.join(" ");
+        }
+      }
+    }else if(count&&hook)item.tagline=hook;
+    if(res)res._r45Last=!!tech;
+    if(res)(res._r45Open=res._r45Open||[]).unshift(r45First(item.tagline));
+    // The summary: always technical when the logline is story, often even when it is not.
+    if(tech&&Math.random()<0.45){item._r45="logline";return;}
+    const lines=[];
+    const all=()=>`${item.tagline} ${item.synopsis} ${item.schedule_note||""} ${lines.join(" ")}`;
+    if(screen&&seed.tech)seed.tech.filter(x=>r45Free(x,h,res)).slice(0,Math.random()<0.6?2:1).forEach(x=>lines.push(x));
+    if(!lines.length){
+      const B=r45Bank(type,stage);
+      const target=Math.random()<0.55?2:1;
+      for(const cat of cgShuffle(Object.keys(B))){
+        if(lines.length>=target)break;
+        if(/Student|Pitch|Sizzle|Presentation|Pilot|Reading/.test(type)&&cat==="finish")continue;
+        const x=r45Fresh(B[cat],h,res).find(l=>r45Agree(l,all())&&!r45Clash(l,all()));
+        if(x)lines.push(x);
+      }
+    }
+    if(!lines.length)return;
+    lines.forEach(x=>r45Take(x,res));
+    // One vague mood line makes room for the real information.
+    let S=v3Sentences(item.synopsis);
+    if(S.length>=4){
+      const G=(v3Genre(seed)||"").split(" ").slice(-1)[0].toLowerCase();
+      const mood=new Set((R26_TONE[G]||[]).concat(R35_TONE_MORE[G]||[],R26_WANT).map(x=>clean(x)));
+      const i=S.findIndex((x,j)=>j>0&&mood.has(clean(x)));if(i>0)S.splice(i,1);
+    }
+    // Most listings say it after the story, some lead with it.
+    const lead=lines[0];
+    if(Math.random()<0.25&&!/^(A|An|This|It|It's|The|About)\b/.test(lead)&&!/^(Hey|Hi|Hello)\b/.test(S[0]||""))S=lines.concat(S);
+    else S=S.concat(lines);
+    item.synopsis=S.join(" ").replace(/\s{2,}/g," ").trim();
+    item._r45=tech?"both":"summary";
+  }
+  // Action and thriller stories stay in rotation: about two film or TV stories in
+  // five, never two in a row, the untold round-45 premises first.
+  function r45Pull(choices,T,res){
+    if(!T||(T.track!=="film"&&T.track!=="tv"))return null;
+    const act=choices.filter(z=>R45_ACT.test(String(z.genre||"")));
+    const rest=choices.filter(z=>!R45_ACT.test(String(z.genre||"")));
+    const since=res._r45Since==null?-1:res._r45Since;
+    // Not this time: the pick comes from the other genres, so the new stories never flood the board.
+    if(act.length&&since!==0&&(since>=2||Math.random()<0.4)){const n=act.filter(z=>z._r45);return {pool:n.length?n:act,act:true};}
+    return rest.length?{pool:rest,act:false}:null;
   }
   // ── Round 44: paragraphs (owner, 2026-12-23) ─────────────────────────────
   // Studied Actors Access breakdowns and 77 Backstage castings: short summaries are one
@@ -60112,10 +60495,13 @@ const ACG = (()=>{
       // Hand-written premises are the better writing, so they go first; the
       // composed ones only fill in once the bank has nothing unused left.
       const preferred=(spaced.length?spaced:choices).filter(z=>!z._r9);
-      const r23First=choices.filter(z=>z._r23||z._r27);
-      const r27First=choices.filter(z=>z._r27);
-      const bankFirst=choices.filter(z=>z._bank);
-      const seed=pick(bankFirst.length?bankFirst:r27First.length&&Math.random()<0.75?r27First:r23First.length?r23First:preferred.length?preferred:(spaced.length?spaced:choices));
+      const r45P=r45Pull(choices,T,res);
+      const from45=r45P&&!r45P.act?r45P.pool:choices;
+      const r23First=from45.filter(z=>z._r23||z._r27);
+      const r27First=from45.filter(z=>z._r27);
+      const bankFirst=from45.filter(z=>z._bank);
+      const pref45=preferred.filter(z=>from45.indexOf(z)>-1);
+      const seed=r45P&&r45P.act?pick(r45P.pool):pick(bankFirst.length?bankFirst:r27First.length&&Math.random()<0.75?r27First:r23First.length?r23First:pref45.length?pref45:preferred.length?preferred:(spaced.length?spaced:choices));
       const brief=v3IsBrief(seed);
       const own=[seed.h,seed.h2].filter(Boolean);
       res._tagFail=res._tagFail||new Set();
@@ -60986,6 +61372,8 @@ const ACG = (()=>{
     v3HistoryInit(h,existing,seenKeys);
     r37BoardInit(h,existing);
     // r36d: the newest 80 headlines and opening lines, in order, for the hook-word gate.
+    h.r45Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,40).map(c=>clean(`${c.tagline||""} ${c.synopsis||""}`)).join(" | ");
+    h.r45Older=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(40,150).map(c=>clean(`${c.tagline||""} ${c.synopsis||""}`)).join(" | ");
     h.r36Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,80).map(c=>`${c.tagline||""} ¦ ${String(c.synopsis||"").split(/(?<=[.!?])\s/)[0]||""}`);
     (existing||[]).forEach(c=>{
       addUsed(h.titles,c.title);addUsed(h.prods,c.prod);addUsed(h.prods,c.posted_by_label);addUsed(h.pays,c.pay);addUsed(h.tags,c.tagline);splitLines(c.synopsis).forEach(s=>addUsed(h.lines,s));(c.roles||[]).forEach(r=>{if(r&&r.description)addUsed(h.lines,r.description);});
