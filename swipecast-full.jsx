@@ -9670,40 +9670,46 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-hero-row{position:relative;z-index:2;}
 .mm-live-hero .mm-hero-row{pointer-events:none;}
 .mm-live-hero .mm-hero-row button{pointer-events:auto;}
-.mm-sp{--mx:0;--my:0;--ph:812px;--lift:-14px;--dx:4px;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
+.mm-sp{--mx:0;--my:0;--ph:907px;--cx:56%;--cy:275px;position:absolute;z-index:1;top:0;right:0;bottom:0;width:62%;pointer-events:none;color:#fff;}
 .mm-sp-space{flex:1 1 300px;min-width:0;}
 .mm-sp-cam{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translate3d(calc(var(--mx)*-8px),calc(var(--my)*-6px),0) scale(1.025);}
 .mm-sp-on .mm-sp-cam{opacity:1;transition:opacity .45s ease-out;}
-/* --ph = photo height, --lift = where its bottom edge sits. Chosen so the lowest note always stays below his chin. */
-.mm-sp-img{position:absolute;left:50%;bottom:var(--lift);height:var(--ph);width:auto;aspect-ratio:4/5;max-width:none;margin-left:calc(var(--ph)*-.4 + var(--dx));object-fit:cover;transform-origin:30% 78%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 2%,#000 34%),linear-gradient(#000 78%,transparent 99%);mask-composite:intersect;}
+/* --ph = photo height; --cx/--cy = where the middle of her face sits. The message always stays below her chin. */
+.mm-sp-cam{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26%);mask-image:linear-gradient(90deg,transparent 0,#000 26%);}
+.mm-sp-img{position:absolute;left:var(--cx);top:var(--cy);height:var(--ph);width:auto;aspect-ratio:1200/1458;max-width:none;margin:calc(var(--ph)*-.358) 0 0 calc(var(--ph)*-.395);transform-origin:48% 36%;will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent),linear-gradient(transparent 0,#000 7%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent),linear-gradient(transparent 0,#000 7%,#000 88%,transparent);mask-composite:intersect;}
 .mm-sp-on .mm-sp-img{animation:mmSpZoom 16s cubic-bezier(.42,0,.58,1) infinite alternate;}
 .mm-sp-off .mm-sp-img{animation-play-state:paused;}
-.mm-sp-notes{position:absolute;inset:0;transform:translate3d(calc(var(--mx)*9px),calc(var(--my)*6px),0);}
-.mm-sp-p{position:absolute;width:206px;height:84px;overflow:hidden;border-radius:12px;background:#1A1714;box-shadow:inset 0 0 0 1px rgba(249,232,195,.34),0 14px 30px -14px #000;}
-.mm-sp-p>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 16px;transform:translateY(100%);}
-.mm-sp-p>.on,.mm-sp-p>.up{transition:transform 1.4s cubic-bezier(.6,0,.2,1) var(--d,0s);}
-.mm-sp-p>.on{transform:none;}
-.mm-sp-p>.up{transform:translateY(-100%);}
-.mm-sp-p small{display:block;font-size:11px;font-weight:500;line-height:1.4;color:rgba(249,232,195,.86);margin-bottom:3px;}
-.mm-sp-p b{display:block;font-size:14px;font-weight:600;line-height:1.35;white-space:nowrap;}
-.mm-sp-p .mm-sp-big b{font:500 19px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;}
-.mm-sp-events{left:-26px;top:44px;}
-.mm-sp-shot{right:34px;top:44px;--d:.5s;}
-.mm-sp-task{right:34px;bottom:20px;--d:1s;}
+/* The inbox check-in: solid card, arrives once from the right, then only its words slide. */
+.mm-ck{position:absolute;right:34px;bottom:34px;width:392px;box-sizing:border-box;background:#FBF7EF;color:#1A1714;border-radius:16px;padding:18px 20px 20px;box-shadow:0 26px 50px -18px #000;transform:translate3d(calc(var(--mx)*9px),calc(var(--my)*6px),0);animation:mmCkIn .8s cubic-bezier(.16,.84,.3,1) backwards;}
+@keyframes mmCkIn{from{transform:translateX(calc(100% + 60px));}}
+.mm-ck-h{display:flex;align-items:center;gap:11px;margin-bottom:13px;}
+.mm-ck-h>div:nth-child(2){flex:1;min-width:0;}
+.mm-ck-l{width:38px;height:38px;border-radius:9px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}
+.mm-ck-h b{display:block;font-size:15px;font-weight:700;line-height:1.3;}
+.mm-ck-h span{display:block;font-size:13px;line-height:1.35;color:#5F574D;}
+.mm-ck-h em{align-self:flex-start;font-style:normal;font-weight:500;font-size:13px;line-height:1.5;color:#5F574D;}
+.mm-ck p{margin:0;font-size:16px;line-height:1.5;color:#1A1714;}
+.mm-ck-t{border-top:1px solid #E2D8C6;margin-top:14px;padding-top:13px;}
+.mm-ck-t small{display:block;font-size:13px;font-weight:500;line-height:1.4;color:#5F574D;margin-bottom:3px;}
+.mm-ck-t strong{display:block;font:500 20px/1.2 'Fraunces',Georgia,serif;letter-spacing:-.3px;color:#1A1714;}
+.mm-ck-v{display:grid;overflow:hidden;}
+.mm-ck-v>div{grid-area:1/1;transform:translateY(101%);visibility:hidden;}
+.mm-ck-v>.on,.mm-ck-v>.up{visibility:visible;transition:transform 1.3s cubic-bezier(.6,0,.2,1);}
+.mm-ck-v>.on{transform:none;}
+.mm-ck-v>.up{transform:translateY(-101%);}
 @keyframes mmSpZoom{from{transform:scale(1);}to{transform:scale(1.06);}}
 @media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
-@media(min-width:861px) and (max-width:1100px){.mm-sp{--ph:710px;--lift:46px;}.mm-sp-shot,.mm-sp-task{right:20px;}}
+@media(min-width:861px) and (max-width:1100px){.mm-sp{--ph:835px;--cy:285px;}.mm-ck{right:20px;width:340px;}}
 @media(max-width:860px){
   .mm-live-hero{display:flex;flex-direction:column;}
   .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
   .mm-sp-space{display:none;}
-  .mm-sp{--ph:480px;--lift:40px;--dx:0px;order:3;position:relative;width:100vw;height:628px;margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
-  .mm-sp-img{transform-origin:50% 78%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent),linear-gradient(#000 78%,transparent 99%);}
-  .mm-sp-shot{display:none;}
-  .mm-sp-events{left:16px;top:8px;}
-  .mm-sp-task{right:auto;left:50%;bottom:4px;margin-left:-103px;--d:.25s;}
+  .mm-sp{--ph:653px;--cx:50%;--cy:205px;order:3;position:relative;width:100vw;height:628px;overflow:hidden;margin:26px 0 calc(var(--hp)*-1) calc(50% - 50vw);}
+  .mm-sp-cam{-webkit-mask-image:none;mask-image:none;}
+  .mm-ck{right:auto;left:50%;margin-left:-196px;bottom:28px;}
 }
-@media(min-width:761px) and (max-width:860px){.mm-sp{--ph:640px;width:auto;height:790px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}.mm-sp-events{left:28px;top:24px;}}
+@media(max-width:480px){.mm-ck{left:16px;right:16px;width:auto;margin:0;bottom:20px;}}
+@media(min-width:761px) and (max-width:860px){.mm-sp{--ph:726px;--cy:225px;width:auto;height:650px;margin:26px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1);}}
 /* Colour names arrive one by one, each arrow opens from its centre. */
 .mmc.mm-arm li{opacity:0;transform:translateY(16px);}
 .mmc.mm-arm li>svg{transform:scaleX(.2);}
@@ -17020,21 +17026,21 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 // PAGE: MANAGER MODE  (responsive-fixed)
 // ═══════════════════════════════════════════
 
-// ─── Manager Mode hero (owner 2026-12-28, demo "5 · Big face, words slide"; it was an animated inbox).
-//     The portrait comes out of the black once it has loaded and then breathes: a slow 6% zoom in and out,
-//     16s each way, growing from the chin and (computers) away from the headline (the owner: subtle and slow; a strong push toward
-//     the reader is upsetting because of his eyes). The three solid notes stay put; every 9s (5s was too fast to read, owner 2026-12-28) the words inside slide up
-//     and the next note's words follow, one note after the other. Nothing fades. The notes are an example.
-//     On computers everything leans a little with the mouse.
-const MM_NOTES=[
-  <span key="e"><small>Events waiting for you</small><b>West Hollywood<br/>Downtown New York</b></span>,
-  <span key="h"><small>Headshot</small><b>Strong first impression</b></span>,
-  <span key="t" className="mm-sp-big"><small>Your one task this month</small><b>Record a slate video</b></span>
+// ─── Manager Mode hero (owner 2026-12-29, actress "2" + inbox check-in; it was a man's portrait with three small notes).
+//     The portrait appears once it has loaded and then breathes: a slow 6% zoom in and out, 16s each way.
+//     One inbox message shows what a member receives. Every 8s its words slide up and the next month's follow; nothing fades.
+//     The advice comes from the kinds of check-ins members really get. Keep it to coaching: never promise roles or results here.
+//     The months follow today's date. On computers everything leans a little with the mouse.
+const MM_CHECKINS=[
+  ["The first 15 seconds of a tape decide a lot. Start on your first line, not on a pause.","Re-cut the opening of one tape"],
+  ["Casting reads your photo in two seconds. Do the roles on your page match it?","Ask two people to guess your type"],
+  ["Four good fits beat twenty maybes. Check the part, the dates and the trip.","Submit to four roles that truly fit"]
 ];
+const mmMonth=n=>{const d=new Date(Date.now()+7*864e5);return new Date(d.getFullYear(),d.getMonth()+n,1).toLocaleString("en-US",{month:"long"});};
 // The portrait is fetched as soon as someone points at a Manager Mode link or opens the phone menu, so it is ready at the
 // click (owner 2026-12-28: the face came in too slowly).
 let mmFace=null;
-const mmWarm=()=>{if(!mmFace){mmFace=new Image();mmFace.src="/assets/mm-cards/mm-spotlight.webp";}};
+const mmWarm=()=>{if(!mmFace){mmFace=new Image();mmFace.src="/assets/mm-cards/mm-spotlight-her.webp";}};
 function MMSpotlight(){
   const box=React.useRef(null),[on,setOn]=useState(false),[turn,setTurn]=useState(0);
   const img=React.useCallback(el=>{if(el&&el.complete&&el.naturalWidth)setOn(true);},[]);
@@ -17064,18 +17070,19 @@ function MMSpotlight(){
   },[]);
   useEffect(()=>{
     if(!on||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-    const t=setInterval(()=>{const el=box.current;if(el&&!document.hidden&&!el.classList.contains("mm-sp-off"))setTurn(n=>n+1);},9000);
+    const t=setInterval(()=>{const el=box.current;if(el&&!document.hidden&&!el.classList.contains("mm-sp-off"))setTurn(n=>n+1);},8000);
     return()=>clearInterval(t);
   },[on]);
-  // Each turn a note shows the words of the note before it; the words it had go up and out.
-  const note=(place,first)=>{
-    const now=(first+turn*2)%3,was=turn?(now+1)%3:-1;
-    return(<div className={"mm-sp-p "+place}>{MM_NOTES.map((n,i)=><div key={i} className={i===now?"on":i===was?"up":""}>{n}</div>)}</div>);
-  };
+  // Each turn the words move up and out and the next message's words follow.
+  const slot=f=><div className="mm-ck-v">{MM_CHECKINS.map((m,i)=><div key={i} className={i===turn%3?"on":turn&&i===(turn+2)%3?"up":""}>{f(m,i)}</div>)}</div>;
   return(
     <div className={on?"mm-sp mm-sp-on":"mm-sp"} ref={box} aria-hidden="true">
-      <div className="mm-sp-cam"><img className="mm-sp-img" ref={img} src="/assets/mm-cards/mm-spotlight.webp" alt="" width="1000" height="1250" draggable="false" onLoad={()=>setOn(true)}/></div>
-      <div className="mm-sp-notes">{note("mm-sp-events",0)}{note("mm-sp-shot",1)}{note("mm-sp-task",2)}</div>
+      <div className="mm-sp-cam"><img className="mm-sp-img" ref={img} src="/assets/mm-cards/mm-spotlight-her.webp" alt="" width="1200" height="1458" draggable="false" onLoad={()=>setOn(true)}/></div>
+      <div className="mm-ck">
+        <div className="mm-ck-h"><div className="mm-ck-l"><LogoMark/></div><div><b>CastSlate</b>{slot((m,i)=><span>Your {mmMonth(i)} check-in</span>)}</div><em>Inbox</em></div>
+        {slot(m=><p>{m[0]}</p>)}
+        <div className="mm-ck-t"><small>This month's task</small>{slot(m=><strong>{m[1]}</strong>)}</div>
+      </div>
     </div>
   );
 }
@@ -17149,7 +17156,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <span className="mm-premium-pill-dot" style={{width:6,height:6,borderRadius:"50%",background:"#F9E8C3",boxShadow:"0 0 10px #F9E8C3"}}/>{isPremium?"Active on your Premium":"Premium Feature"}
           </div>
           <h1 style={{fontWeight:800,fontSize:"clamp(30px,4.5vw,54px)",lineHeight:1.07,letterSpacing:-1.8,marginBottom:18,color:"#fff"}}><span className="mm-h1g">CastSlate becomes your talent manager</span> before you have a talent manager.</h1>
-          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.84)",marginBottom:32,maxWidth:520}}>CastSlate doesn't just help actors find auditions. It helps actors become more castable.</p>
+          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.84)",marginBottom:32,maxWidth:520}}>Once a month, a personal check-in arrives in your inbox with one clear next step.</p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
             {/* Premium members already have it: their check-ins arrive in the Inbox. */}
             {isPremium?<>
