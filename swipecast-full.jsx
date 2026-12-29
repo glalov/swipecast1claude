@@ -62597,7 +62597,34 @@ function AdminCastingGenerator({session}){
       // cannot re-pick a story the first round just used.
       const keysThisRun=[...(seenKeys||[])];
       // Fresh Story Bank premises go in ahead of the built-in ones.
-      try{const fresh=(await loadBank()).filter(b=>b.status==="fresh");ACG.addSeeds(fresh.map(b=>b.seed));}catch(e){console.warn("[ACG] story bank skipped",e);}
+      const readyIds=[];
+      try{
+        const fresh=(await loadBank()).filter(b=>b.status==="fresh");
+        ACG.addSeeds(fresh.map(b=>b.seed));
+        // A row with seed.ready is a finished casting (owner 2026-12-29): it is
+        // saved word for word, before anything is generated, with dates counted
+        // from today. The row is claimed first so it can never be saved twice.
+        for(const b of fresh.filter(x=>x.seed&&x.seed.ready).slice(0,target)){
+          const R=b.seed.ready,D=R.days||{};
+          const {data:mine,error:mErr}=await window.sb.from("story_bank").update({status:"used",used_at:new Date().toISOString()}).eq("k",b.k).eq("status","fresh").select("k");
+          if(mErr||!mine||!mine.length){if(mErr)console.warn("[ACG] ready casting not claimed",mErr);continue;}
+          const day=n=>new Date(Date.now()+n*86400000);
+          const iso=d=>d.toISOString().slice(0,10);
+          const start=day(D.start||45);while(start.getUTCDay()!==1)start.setUTCDate(start.getUTCDate()+1);
+          const end=new Date(+start+(D.length||26)*86400000-86400000);
+          const {data:rc,error:rcErr}=await window.sb.from("castings").insert({...R.casting,cd_id:adminId,status:"draft",published:false,is_admin_created:true,
+            deadline:iso(day(D.deadline||30)),expires_at:iso(day((D.deadline||30)+2))+"T23:59:59Z",shoot_start:iso(start),shoot_end:iso(end)}).select("id").single();
+          let bad=rcErr;
+          if(!bad){
+            const {error:rrErr}=await window.sb.from("roles").insert((R.roles||[]).map(r=>({...r,casting_id:rc.id})));
+            if(rrErr){bad=rrErr;await window.sb.from("castings").delete().eq("id",rc.id);}
+          }
+          if(bad){fail++;errors.push(bad.message);console.warn("[ACG] ready casting failed",bad);await window.sb.from("story_bank").update({status:"fresh",used_at:null}).eq("k",b.k);continue;}
+          await window.sb.from("story_bank").update({used_casting_id:rc.id}).eq("k",b.k);
+          readyIds.push(rc.id);ok++;
+          seenThisRun.push({...R.casting,id:rc.id,roles:R.roles||[]});
+        }
+      }catch(e){console.warn("[ACG] story bank skipped",e);}
       while(ok<target&&rounds<5){
         rounds++;
         const batch=ACG.generateBatch(adminId,seenThisRun,target-ok,keysThisRun);
@@ -62664,6 +62691,8 @@ function AdminCastingGenerator({session}){
           }
         }
       }
+      // The list shows newest first, so finished castings are stamped last.
+      if(readyIds.length)await window.sb.from("castings").update({created_at:new Date().toISOString()}).in("id",readyIds);
       if(ok>0)await window.sb.rpc("admin_record_casting_generator_run");
       const suffix=ok<target?` Could only save ${ok} of ${target}${errors.length?`: ${errors[errors.length-1]}`:"."}`:fail?` (${fail} failed but were retried)`:"";
       showMsg(`Generated ${ok} draft listing${ok!==1?"s":""}.${suffix}`,8000);
