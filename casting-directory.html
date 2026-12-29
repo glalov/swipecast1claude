@@ -134,24 +134,24 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
 
 /* "Be Inspired. Be Inspiring." before the lights come up (owner 2026-12-24, "original, faster"). Visitors who are not signed in, once per
    browser session, like the old banner: mon.js adds .insp as the curtain starts to fall and takes #mon-bi away again. Transform/opacity only. */
-/* The words slide in once the curtain is about two thirds down, so the slide is seen, and the panels leave at 1.8s: both lines readable ~0.9 s
-   (owner picked "Shorter" 2026-12-29, replacing the 1.9s / ~1.4 s of 12-26). Don't go shorter. */
+/* The words slide in once the curtain is about two thirds down, so the slide is seen, and the panels leave at 1.5s: both lines readable ~0.75 s
+   (owner picked "1 - Quick" 2026-12-29 from three speeds, after 1.8s / ~0.9 s the same day). Don't go shorter. */
 /* Black and white split (owner picked "A · side by side" 2026-12-26): one line on each side, inside the film window
    and below the menu bar, whose cream letters would vanish on the white half (owner 2026-12-26: not full screen);
    phones stack it, white above black, and it opens up and down. */
 #mon-bi{position:absolute;inset:var(--site-top-h,65px) 0 0;z-index:4;pointer-events:none;overflow:hidden}
 #mon-bi .s{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform}
-#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .5s cubic-bezier(.7,0,.2,1) 1.8s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .5s cubic-bezier(.7,0,.2,1) 1.8s forwards}
-#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .42s cubic-bezier(.16,1,.3,1) .6s both}
-#mon-bi .r b{animation-name:biR;animation-delay:.72s}
+#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .45s cubic-bezier(.7,0,.2,1) 1.5s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .45s cubic-bezier(.7,0,.2,1) 1.5s forwards}
+#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .38s cubic-bezier(.16,1,.3,1) .5s both}
+#mon-bi .r b{animation-name:biR;animation-delay:.6s}
 @media(max-width:700px){#mon-bi .s{width:100%;height:50.1%}#mon-bi .l{bottom:auto;animation-name:biPU}#mon-bi .r{top:auto;animation-name:biPD}#mon-bi b{font-size:min(17vw,24vh)}}
 @keyframes biPU{to{transform:translate3d(0,-101%,0)}}@keyframes biPD{to{transform:translate3d(0,101%,0)}}
 @keyframes biL{from{opacity:0;transform:translate3d(-24%,0,0)}to{opacity:1;transform:none}}@keyframes biR{from{opacity:0;transform:translate3d(24%,0,0)}to{opacity:1;transform:none}}
 @keyframes biPL{to{transform:translate3d(-101%,0,0)}}@keyframes biPR{to{transform:translate3d(101%,0,0)}}
 /* No colour sweep since 2026-12-29 (owner: too much); black and white stay put. */
 /* the film's own titles follow the words */
-#mon.insp.on .dark,#mon.insp.on .push{animation-delay:.9s}#mon.insp.on .tc{animation-delay:2s}#mon.insp.on h2 i{animation-delay:2.05s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:2.15s}
-#mon.insp.on p{animation-delay:2.4s}#mon.insp.on.num:not(.done) .say{animation-delay:2.4s}#mon.insp.on .go{animation-delay:2.4s}#mon.insp.on .mq{animation-delay:2.5s}
+#mon.insp.on .dark,#mon.insp.on .push{animation-delay:.6s}#mon.insp.on .tc{animation-delay:1.65s}#mon.insp.on h2 i{animation-delay:1.7s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:1.8s}
+#mon.insp.on p{animation-delay:2.05s}#mon.insp.on.num:not(.done) .say{animation-delay:2.05s}#mon.insp.on .go{animation-delay:2.05s}#mon.insp.on .mq{animation-delay:2.15s}
 
 /* New Year's opening, every Dec 31 to Jan 2 (assets/mon/newyear.js): the headline waits for the number made of sparks */
 #mon.nyn.insp.on h2 i{animation-delay:3.6s}#mon.nyn.insp.on h2 span:nth-of-type(2) i{animation-delay:3.7s}#mon.nyn.insp.on p{animation-delay:4s}
@@ -326,7 +326,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261229-184111" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261229-185847" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/logos/warner-mono.svg"/>
   <link rel="preload" as="image" href="/logos/universal-pad.svg"/>
   <link rel="preload" as="image" href="/logos/miramax.svg"/>
@@ -338,15 +338,15 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="image" href="/assets/cdx-cards/cdx-card-3.jpg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261229-184111 -->
-  <meta name="build-version" content="20261229-184111"/>
+  <!-- BUILD: 20261229-185847 -->
+  <meta name="build-version" content="20261229-185847"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261229-184111";
+        var B="20261229-185847";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1447,7 +1447,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261229-184111"
+        "/app.js?v=20261229-185847"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1518,7 +1518,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261229-184111';
+      s.src='/castoria.js?v=20261229-185847';
       s.async=true;
       document.body.appendChild(s);
     }

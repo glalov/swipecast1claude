@@ -36421,7 +36421,7 @@ const csNet=(function(){
   // banner_wait_ms = how long they then looked at a still cosmonaut (0 = already moving when first seen).
   // Homepage film (#mon, assets/mon/mon.js, since 2026-12-22): the film sits under a black layer that lifts when the curtain
   // falls ("lights come up": .dark, 2.4 s from 0.25 s after .on), so it counts as seen 1.25 s after .on; with the "Be Inspired"
-  // words (#mon-bi, signed-out, once per session) when their halves part, 1.8 s after #mon-bi appears; later pages (.again) at once.
+  // words (#mon-bi, signed-out, once per session) when their halves part, 1.5 s after #mon-bi appears; later pages (.again) at once.
   let bShown=null, goSeen=0, veilGoSeen=0, biSeen=false;
   const bShownTick=function(){
     if(done||bShown!==null||!bv) return;
@@ -36434,7 +36434,7 @@ const csNet=(function(){
     if(document.hidden||held()||!bv.__mhIn) return;
     if(cur&&t-goSeen<400) return;
     if(mon){
-      if(biSeen){ if(t-goSeen<1800) return; }
+      if(biSeen){ if(t-goSeen<1500) return; }
       else if(!mon.classList.contains("again")&&!mon.classList.contains("done")&&mon.classList.contains("on")){ if(t-goSeen<1250) return; }
     }
     const host=bv.closest?bv.closest(".featured-class-stripe"):null;
