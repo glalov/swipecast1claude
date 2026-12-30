@@ -258,7 +258,9 @@ if not USE_BABEL_RUNTIME:
     preload_tags = f'''  <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v={BUILD_VERSION}" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>'''
+  <script>/* Homepage: ask for the news (13 KB) the moment app.js is in, not after it has started (2026-12-30), so the news is there when the page opens instead of pushing it down later. app.js picks the answers up (csEarlyGet). */
+  window.__csEarly=function(){{if(window.__csE||location.pathname!=="/"||!window.fetch)return;var g=function(u){{var p=fetch(u);p.catch(function(){{}});return p;}};window.__csE={{"/api/public-info?part=core":g("/api/public-info?part=core")}};}};</script>
+  <link rel="preload" as="script" href="/app.js?v={BUILD_VERSION}" onload="window.__csAppPre=1;window.__csEarly&&__csEarly()" onerror="window.__csAppPre=1"/>'''
     sb_tag = ''
     babel_cdn = ''
 else:
