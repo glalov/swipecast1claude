@@ -17166,17 +17166,18 @@ const MM_CHECKINS=[
   ["Lead with your best credit","Your credits are read from the top. Put the strongest one first.","Reorder the credits on your resume","your skills are specific and honest."]
 ];
 // Homepage section only (owner approved 2026-12-29): personal notes to one made-up actor, never the same as MM_CHECKINS.
+// Plain and grounded: say what was seen, then the reason. The first, cleverer set sounded like a gimmick to the owner.
 const MM_HOME_CHECKINS=[
-  ["You’re playing it too nice","You keep going out for the best friend, Nora. Your dark-jacket photo says detective. Follow that one.","Submit to one crime drama","that photo looks like nobody else’s."],
-  ["You read younger than you think","You submit for 35 and up. Your photos say late twenties. Try that range for a month and see who answers.","Submit to two roles in their twenties","your photos are recent and look like one person."],
-  ["Stop hiding your Spanish","It’s the last thing on your skills list, Nora. You could be going out for bilingual leads, not only the neighbor.","Move Spanish to the top","you’ve trained in both languages."],
-  ["Casting is telling you something","You sent nine this month. The three that answered were all family dramas. That’s your lane right now.","Submit to two more family dramas","three replies from nine submissions."]
+  ["Add a more serious headshot","You’re smiling in all four headshots, Nora. A serious one would help casting see you in dramas.","Upload one serious headshot","your main photo is clear and recent."],
+  ["Family dramas are replying","You sent nine submissions this month and got three replies. All three were family dramas.","Submit to two more family dramas","your resume is complete."],
+  ["Move Spanish to the top","You’re fluent, but it’s last on your skills list. Casting could miss it for bilingual roles.","Update the order of your skills","your training is easy to find."],
+  ["Include roles around 30","You mostly submit for ages 35 to 45. Your photos look closer to 30, so try those roles too.","Submit to two roles around age 30","you submit every week."]
 ];
 const MM_HOME_CHECKINS_ES=[
-  ["Eres demasiado amable","Siempre buscas el papel de la mejor amiga, Nora. Tu foto con chaqueta oscura dice detective. Sigue esa.","Postúlate a un drama policial","esa foto no se parece a ninguna otra."],
-  ["Pareces más joven de lo que crees","Te postulas para 35 o más. Tus fotos dicen veintitantos. Prueba ese rango un mes y mira quién responde.","Postúlate a dos papeles de veintitantos","tus fotos son recientes y se parecen a ti."],
-  ["No escondas tu español","Es lo último en tu lista de habilidades, Nora. Podrías buscar protagonistas bilingües, no solo la vecina.","Pon el español primero","te formaste en los dos idiomas."],
-  ["Casting te está diciendo algo","Enviaste nueve este mes. Las tres que respondieron eran dramas familiares. Ese es tu camino ahora.","Postúlate a dos dramas familiares más","tres respuestas de nueve envíos."]
+  ["Agrega una foto más seria","Sonríes en tus cuatro fotos, Nora. Una más seria ayudaría a casting a verte en dramas.","Sube una foto seria","tu foto principal es clara y reciente."],
+  ["Responden los dramas familiares","Enviaste nueve postulaciones este mes y tres respondieron. Las tres eran dramas familiares.","Postúlate a dos dramas familiares más","tu currículum está completo."],
+  ["Pon el español primero","Lo hablas con fluidez, pero está al final de tus habilidades. Casting podría no verlo.","Cambia el orden de tus habilidades","tu formación es fácil de encontrar."],
+  ["Incluye papeles de unos 30","Casi siempre te postulas para 35 a 45 años. En tus fotos pareces más cerca de los 30.","Postúlate a dos papeles de unos 30 años","te postulas cada semana."]
 ];
 const MM_INBOX_EN={row:m=>"Your "+m+" check-in",isNew:"New",good:"Working well:",task:"This month’s task",start:"Start this task",started:"Started"};
 const MM_INBOX_ES={row:m=>"Tu revisión de "+m,isNew:"Nuevo",good:"Va bien:",task:"Tarea de este mes",start:"Empezar",started:"En marcha"};
