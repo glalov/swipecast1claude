@@ -36588,6 +36588,15 @@ const csNet=(function(){
       return true;
     }catch(_){ return true; }
   };
+  const photoAt=new WeakMap();
+  const photoPending=function(){
+    try{
+      const H=innerHeight, now=Date.now(), imgs=document.images; let any=false;
+      for(let i=0;i<imgs.length;i++){ const im=imgs[i]; if(im.complete||!im.currentSrc) continue; const r=im.getBoundingClientRect(); if(!(r.width>40&&r.height>40&&r.bottom>0&&r.top<H&&r.right>0&&r.left<innerWidth)) continue;
+        if(!photoAt.has(im)) photoAt.set(im,now); if(now-photoAt.get(im)<6000) any=true; }
+      return any;
+    }catch(_){ return false; }
+  };
   const harden=function(v){ try{ v.muted=true; v.defaultMuted=true; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); }catch(_){} };
   const begin=function(j){
     const v=j.v; harden(v);
@@ -36610,6 +36619,9 @@ const csNet=(function(){
   const pump=function(){
     for(let i=wait.length-1;i>=0;i--){ if(wait[i].v.isConnected===false) wait.splice(i,1); }
     if(!gateOpen&&wait.length){ if(!gateAt) gateAt=Date.now(); if(photosIn()||Date.now()-gateAt>3000) gateOpen=true; }
+    // Slow line (2026-12-30): a new clip lets the photos on screen finish first, at most 6 s per photo. Without this a
+    // photo scrolled into view shared the line with clip downloads and stayed blank for 2 to 5 s.
+    if(gateOpen&&wait.length&&csSlowNet()&&photoPending()){ ensureTick(); return; }
     while(gateOpen&&wait.length){
       wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(nearScreen(b.v)-nearScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
       // A clip the visitor is looking at (or is about to scroll to) never waits behind downloads for clips that
