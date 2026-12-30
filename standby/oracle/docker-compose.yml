@@ -1,4 +1,4 @@
-# CastSlate standby on one free Oracle server (Ubuntu 24.04, ARM). The same open-source servers
+# CastSlate standby on one small server (Ubuntu 24.04, ARM), sized for 2 GB: Amazon t4g.small. The same open-source servers
 # Supabase runs, on Supabase's own Postgres image (pg_cron, pg_net and vault built in).
 # Secrets come from /opt/castslate/secrets/*.env, made on the server or decrypted there; none
 # are in this file or in the repository. Started by sync.sh.
@@ -15,7 +15,8 @@ services:
       PGDATABASE: postgres
       POSTGRES_DB: postgres
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=warning",
-              "-c", "shared_buffers=1GB", "-c", "effective_cache_size=4GB", "-c", "max_connections=120"]
+              "-c", "shared_buffers=256MB", "-c", "effective_cache_size=1GB", "-c", "max_connections=100",
+              "-c", "maintenance_work_mem=64MB"]
     volumes:
       - /opt/castslate/pgdata:/var/lib/postgresql/data
       - /opt/castslate/dumps:/dumps
@@ -59,7 +60,7 @@ services:
       PGRST_DB_ANON_ROLE: anon
       PGRST_DB_USE_LEGACY_GUCS: "false"
       PGRST_DB_MAX_ROWS: "100000"
-      PGRST_DB_POOL: "15"
+      PGRST_DB_POOL: "10"
   functions:
     image: supabase/edge-runtime:v1.69.6
     restart: unless-stopped
