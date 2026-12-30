@@ -1,5 +1,6 @@
 (()=>{try{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true})}catch(e){}
-const A=/Android/.test(navigator.userAgent);if(A)try{Object.defineProperty(Navigator.prototype,'hardwareConcurrency',{get:()=>8});Object.defineProperty(Navigator.prototype,'deviceMemory',{get:()=>4});}catch(e){}
+try{Object.defineProperty(window,'__csStaff',{get:()=>false,set(){}})}catch(e){}
+const A=/Android/.test(navigator.userAgent);if(A)try{Object.defineProperty(Navigator.prototype,'hardwareConcurrency',{get:()=>8});if(navigator.connection){const k=window.__K||10;Object.defineProperty(NetworkInformation.prototype,'downlink',{get:()=>Math.min(10,k)});Object.defineProperty(NetworkInformation.prototype,'effectiveType',{get:()=>'4g'})}Object.defineProperty(Navigator.prototype,'deviceMemory',{get:()=>4});}catch(e){}
 const D=window.__D={F:[],cls:[],lo:[],img:[],sec:[],vid:{},ev:[],err:[],vis:[]};let l=0;const n=()=>Math.round(performance.now());
 const f=t=>{if(l)D.F.push([Math.round(t),+(t-l).toFixed(1),Math.round(scrollY)]);l=t;requestAnimationFrame(f)};requestAnimationFrame(f);
 addEventListener('error',e=>D.err.push(String(e.message).slice(0,160)));

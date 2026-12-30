@@ -6,7 +6,7 @@ const b=ENG==='webkit'?await pw.webkit.launch():await pw.chromium.launch({channe
 const O=ENG==='webkit'?{...pw.devices['iPhone 15']}:{viewport:{width:412,height:780},deviceScaleFactor:2.625,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; SM-A156U) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36'};
 for(const P of PATHS.split(',')){const warm=await b.newContext(O);{const p=await warm.newPage();await fetch(`http://localhost:${PORT}/__set?k=0&r=0`);await p.goto(`http://localhost:${PORT}${P}`);await p.waitForTimeout(9000);await p.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=600){scrollTo(0,y);await new Promise(r=>setTimeout(r,120))}}).catch(()=>{});await p.waitForTimeout(1500)}await warm.close();
 for(const pr of PROF.split(',')){const c=await b.newContext(O);const p=await c.newPage();await c.route(/facebook|google-analytics|googletagmanager|doubleclick|google\.com/,r=>r.abort());const L=[LABEL,ENG,pr,P.replace(/\W+/g,'_')].join('-');
-await p.addInitScript(probe);await fetch(`http://localhost:${PORT}/__set?k=${NET[pr][0]}&r=${NET[pr][1]}`);
+await p.addInitScript('window.__K='+NET[pr][0]/1000);await p.addInitScript(probe);await fetch(`http://localhost:${PORT}/__set?k=${NET[pr][0]}&r=${NET[pr][1]}`);
 if(ENG!=='webkit'){const s=await c.newCDPSession(p);await s.send('Emulation.setCPUThrottlingRate',{rate:4})}
 try{await p.goto(`http://localhost:${PORT}${P}`,{waitUntil:'commit'});
 await p.waitForFunction(()=>window.__CS_INTRO_DONE&&document.querySelector('main')&&document.querySelector('main').innerText.length>200,null,{timeout:90000,polling:200});
