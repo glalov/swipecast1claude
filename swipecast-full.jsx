@@ -37092,6 +37092,11 @@ function HomeEcho({onNavigate}){
     // film runs dry for ~1s; on a slow line playback only starts once the film can play through (25s safety).
     let heSlow=false,heReady=false,heStillT=0;
     const hePoster=()=>r.querySelector('.he-poster');
+    // The still loads as the section comes within three screens (2026-12-30). It used to load with the page, about seven
+    // screens too early, taking the line from the photos on screen on slow phones.
+    let pio=null;
+    const heStill=()=>{const p=hePoster(),s=p&&p.dataset.src;if(pio){pio.disconnect();pio=null;}if(!s||p.getAttribute('src'))return;p.src=s;if(vid&&!csSlowNet())vid.poster=s;};
+    try{pio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))heStill();},{rootMargin:'300% 0px'});pio.observe(r);}catch(_){heStill();}
     if(vid){vid.addEventListener('timeupdate',()=>{if(vid.currentTime>0.05&&!vid.paused){clearTimeout(heStillT);const p=hePoster();if(p)p.style.visibility='hidden';}});
       vid.addEventListener('waiting',()=>{clearTimeout(heStillT);heStillT=setTimeout(()=>{if(vid.readyState<3){const p=hePoster();if(p)p.style.visibility='';}},1000);});
       vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
@@ -37327,15 +37332,15 @@ function HomeEcho({onNavigate}){
     full();try{document.fonts.load('500 300px Fraunces').then(()=>{geo.font=fontsOk();full();}).catch(()=>{});}catch(_){}
     addEventListener('scroll',kick,{passive:true});
     const onR=()=>{if(!sizeChanged())return;clearTimeout(rz);rz=setTimeout(full,150);};addEventListener('resize',onR);
-    return()=>{if(vio)vio.disconnect();if(vid){vid.__csQ=0;csNet.release(vid);}if(raf)cancelAnimationFrame(raf);removeEventListener('scroll',kick);removeEventListener('resize',onR);clearTimeout(rz);clearTimeout(pT);};
+    return()=>{if(vio)vio.disconnect();if(pio)pio.disconnect();if(vid){vid.__csQ=0;csNet.release(vid);}if(raf)cancelAnimationFrame(raf);removeEventListener('scroll',kick);removeEventListener('resize',onR);clearTimeout(rz);clearTimeout(pT);};
   },[w]);
   return(<>
     <style>{HE_CSS}</style>
     <section ref={ref} className="he" aria-label="Your shot">
       <div className="he-stage">
         <div className="he-box">
-          <img className="he-poster" src="/assets/video/actor-journey-set-hd-poster.jpg" alt="" loading={csSlowNet()?"lazy":undefined}/>
-          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3-c.mp4" data-msrc="/assets/video/actor-journey-set-m2-c.mp4"/>
+          <img className="he-poster" data-src="/assets/video/actor-journey-set-hd-poster.jpg" alt=""/>
+          <video muted playsInline loop preload="none" aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3-c.mp4" data-msrc="/assets/video/actor-journey-set-m2-c.mp4"/>
           <div className="he-shade"/>
           <div className="he-covers" aria-hidden="true"><canvas className="he-cover"/><canvas className="he-cover" style={{opacity:0}}/></div>
           <div className="he-after">
