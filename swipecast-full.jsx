@@ -9191,14 +9191,18 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    width always clears the screen edge in both directions. */
 .adx-slide.is-prev{transform:translateX(-100vw);}
 .adx-slide.is-wait{transform:translateX(100vw);visibility:hidden;transition:none;}
+/* The two directories nobody can see don't fade their own colors along (their text still takes the section's color). 2026-12-30, for phones. */
+.adx-slide.is-wait *{transition:none!important;}
+.adx-section.is-live .adx-slide.is-wait .adx-col{animation-play-state:paused;}
 .adx-tabs{max-width:1100px;margin:18px auto 0;display:flex;gap:10px;position:relative;z-index:2;}
 .adx-tab{flex:0 0 auto;width:150px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:0;font:800 11px 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.45;transition:opacity .3s;}
 .adx-tab.on,.adx-tab:hover{opacity:1;}
 .adx-tab .bar{display:block;height:3px;border-radius:3px;margin-bottom:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;}
 .adx-tab .bar i{display:block;height:100%;width:0;background:currentColor;}
-.adx-tab.on .bar i{animation:adxfill 9s linear forwards;}
+.adx-tab.on .bar i{width:100%;transform-origin:0 50%;animation:adxfill 9s linear forwards;}
 .adx-section.adx-hold .adx-tab.on .bar i{animation-play-state:paused;}
-@keyframes adxfill{from{width:0}to{width:100%}}
+/* Grows by scaling, not by width (2026-12-30): same bar, but the phone doesn't have to lay the page out again for every frame of it. */
+@keyframes adxfill{from{transform:scaleX(0)}to{transform:none}}
 @media(max-width:900px){.adx-tabs{justify-content:center;}.adx-tab{width:auto;flex:1 1 0;max-width:140px;text-align:center;font-size:10px;letter-spacing:1px;}}
 @media(prefers-reduced-motion:reduce){.adx-slide{transition:none !important;}.adx-tab.on .bar i{animation:none;width:100%;}}
 
@@ -17238,9 +17242,19 @@ function MMInbox({home}){
       });
     };
     const run=()=>{const due=jobs.filter(j=>j[0]<=clock);if(due.length){jobs=jobs.filter(j=>j[0]>clock);due.forEach(j=>j[1]());}};
-    let raf=0;
+    // Between two steps the clock sleeps on a timer (2026-12-30): asking for every frame for the 10 seconds a message
+    // is being read kept phones redrawing for nothing. The steps still come at the same moments.
+    let raf=0,sl=0,nap=0,from=0;
+    const upNap=()=>{if(!sl)return;clearTimeout(sl);sl=0;clock+=Math.min(nap,(performance.now()-from)/1000);last=0;};
     const tick=t=>{raf=0;const d=last?Math.min(.05,(t-last)/1000):0;last=t;if(up)up=curtain();else{clock+=d;run();}wake();};
-    const wake=()=>{if(!raf&&!dead&&seen&&!document.hidden)raf=requestAnimationFrame(tick);else if(!raf)last=0;};
+    const wake=()=>{
+      if(raf||dead)return;
+      if(!seen||document.hidden){upNap();last=0;return;}
+      if(sl)return;
+      const gap=up||!jobs.length?0:Math.min(...jobs.map(j=>j[0]))-clock;
+      if(gap>.15){nap=gap-.01;from=performance.now();sl=setTimeout(()=>{upNap();raf=requestAnimationFrame(tick);},nap*1000);}
+      else raf=requestAnimationFrame(tick);
+    };
     const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;wake();});io.observe(r);off.push(()=>io.disconnect());
     document.addEventListener("visibilitychange",wake);off.push(()=>document.removeEventListener("visibilitychange",wake));
     month(-.15);wake();
@@ -17256,7 +17270,7 @@ function MMInbox({home}){
       };
       window.addEventListener("pointermove",move,{passive:true});off.push(()=>{window.removeEventListener("pointermove",move);cancelAnimationFrame(lean);});
     }
-    return()=>{dead=true;cancelAnimationFrame(raf);off.forEach(f=>f());clear();};
+    return()=>{dead=true;cancelAnimationFrame(raf);clearTimeout(sl);off.forEach(f=>f());clear();};
   },[es]);
   return(
     <div className="mmi" ref={root} aria-hidden="true"><div className="mmi-tilt"><div className="mmi-cam">
@@ -37086,7 +37100,7 @@ function HomeEcho({onNavigate}){
     // nearest the middle of the screen (found by scanning the painted word) and zooms until that stroke covers
     // every corner of the screen. Measured from real pixels, so it works for any word and font.
     const flyTarget=(Wd,BH,Hs,CY,fs,lh,sp)=>{try{
-      const c0=document.createElement('canvas');draw2d(c0,1);const d=geo.dpr,x=c0.getContext('2d'),cw=c0.width,ch=c0.height;
+      const c0=document.createElement('canvas');c0.getContext('2d',{willReadFrequently:true});draw2d(c0,1);const d=geo.dpr,x=c0.getContext('2d'),cw=c0.width,ch=c0.height;
       const alphaRow=y=>x.getImageData(0,Math.round(y*d),cw,1).data,alphaCol=(xx)=>x.getImageData(Math.round(xx*d),0,1,ch).data;
       const top=CY-(L.length*lh)/2+fs*0.72;let best=null;
       for(let n=0;n<L.length;n++){const y=top+n*lh-fs*0.35,row=alphaRow(y);let i=0;
@@ -73563,6 +73577,29 @@ function App(){
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
   },[page]);
+
+  // Endless little animations rest while nobody can see them (2026-12-30, owner: phones stuttered). An animation off the screen can't be
+  // handed to the graphics chip, so the browser redrew the whole page 60 times a second for it: 16 tiny arrows in the castings line and
+  // three hidden dots kept a slow phone ~80% busy all the way down the homepage. Coming back, each one continues exactly where it would
+  // have been, so nothing looks different. Left alone: the ones that already pause themselves (tracks, directory columns) and the opening.
+  useEffect(()=>{
+    if(!("IntersectionObserver" in window)||!document.getAnimations)return;
+    const byEl=new Map(),from=new Map();
+    const show=a=>{if(!from.has(a))return;const t=from.get(a);from.delete(a);try{if(a.playState==="paused")a.startTime=t;}catch(_){}};
+    const io=new IntersectionObserver(es=>es.forEach(e=>(byEl.get(e.target)||[]).forEach(a=>{
+      if(e.isIntersecting)show(a);
+      else if(!from.has(a)&&a.playState==="running"&&a.startTime!==null)try{const t=a.startTime;a.pause();from.set(a,t);}catch(_){}
+    })),{rootMargin:"150px"});
+    const scan=()=>{try{document.getAnimations().forEach(a=>{
+      const f=a.effect,el=f&&f.target;
+      if(!el||!a.animationName||a.playState!=="running"||f.getTiming().iterations!==Infinity||el.closest("#cs-intro")||el.matches(".mq-track,.fmt-track,.adx-col"))return;
+      const L=byEl.get(el);if(L&&L.includes(a))return;
+      if(L){L.push(a);io.unobserve(el);}else byEl.set(el,[a]);
+      io.observe(el);
+    });}catch(_){}};
+    const ts=[600,2500,7000,15000].map(ms=>setTimeout(scan,ms));
+    return()=>{ts.forEach(clearTimeout);io.disconnect();[...from.keys()].forEach(show);};
+  },[page,isLoggedIn]);
 
   // ─── First-run headshot step gate ───────────────────────────────────────
   // Talent with no headshot get asked for one on their first authenticated
