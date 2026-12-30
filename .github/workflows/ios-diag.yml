@@ -1,28 +1,28 @@
 name: ios-diag
 on: {push: {branches: [ios-smooth-diag]}}
 permissions: {contents: read}
+concurrency: {group: ios-smooth-diag, cancel-in-progress: true}
 jobs:
   sim:
     runs-on: macos-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON('{"ref":["e1bab4fd8ec77d34aa31b5e0d7aea4fdf0fe2e07","54e99ce501735a44c5476fb25e49eef9e99e7551","a197e44694b4edda3421a2d13bb80805dc9cf06c"]}') }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: "${{ matrix.ref }}", path: site, fetch-depth: 1}
+        with: {ref: e1bab4fd8ec77d34aa31b5e0d7aea4fdf0fe2e07, path: now, fetch-depth: 1}
+      - uses: actions/checkout@v4
+        with: {ref: 54e99ce501735a44c5476fb25e49eef9e99e7551, path: fix, fetch-depth: 1}
+      - uses: actions/checkout@v4
+        with: {ref: a197e44694b4edda3421a2d13bb80805dc9cf06c, path: old, fetch-depth: 1}
       - run: |
-          xcodebuild -version; sw_vers; true
-          sudo safaridriver --enable
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];r=sorted(k for k in d if 'iOS' in k and d[k]);print([x['udid'] for x in d[r[-1]] if 'iPhone' in x['name'] and 'Pro' in x['name']][0])")
           echo "UDID=$U" >> $GITHUB_ENV; xcrun simctl boot $U; xcrun simctl bootstatus $U > /dev/null; mkdir -p out
-          node srv.mjs site 8101 cache > srv.log 2>&1 &
-          sleep 40
-      - run: node drive.mjs 8101 / warm open || true
-      - run: node drive.mjs 8101 / home1 all
-        timeout-minutes: 5
-      - run: node drive.mjs 8101 / home2 all
-        timeout-minutes: 5
+          node srv.mjs now 8101 cache > s1.log 2>&1 &
+          node srv.mjs fix 8102 cache > s2.log 2>&1 &
+          node srv.mjs old 8103 cache > s3.log 2>&1 &
+          sleep 30; sysctl -n machdep.cpu.brand_string hw.ncpu
+      - run: |
+          one(){ xcrun simctl terminate $UDID com.apple.mobilesafari 2>/dev/null; sleep 2; xcrun simctl openurl $UDID "http://localhost:$1/?auto=$2"; for i in $(seq 1 90); do [ -f out/$2.json ] && break; sleep 1; done; [ -f out/$2.json ] && node sum.mjs $2 || { echo "NO REPORT $2"; cat out/$2-alive.json 2>/dev/null | head -c 600; xcrun simctl io $UDID screenshot out/$2.png >/dev/null; }; }
+          one 8101 warm > /dev/null; one 8101 now1; one 8102 fix1; one 8103 old1; one 8102 fix2; one 8101 now2; one 8103 old2
       - if: always()
-        run: tail -30 srv.log; ls cache | wc -l
+        run: tail -5 s1.log s2.log s3.log; ls cache | wc -l; ls out
