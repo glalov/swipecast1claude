@@ -32728,7 +32728,7 @@ function CheckInViewModal({message,onClose,onNavigate,onRead}){
 
         {/* Body */}
         <div style={{flex:1,overflowY:"auto",padding:"24px 26px"}}>
-          <div style={{fontWeight:800,fontSize:20,letterSpacing:"-0.5px",marginBottom:2}}>Your Monthly Actor Check-In</div>
+          <div style={{fontWeight:800,fontSize:20,letterSpacing:"-0.5px",marginBottom:2}}>{content.headline||"Your Monthly Actor Check-In"}</div>
           <div style={{fontSize:12,color:"var(--t3)",marginBottom:24,letterSpacing:0.2}}>{weekLabel} · CastSlate Career Team</div>
 
           <CheckInSection icon="" title="This month's note" body={content.note}/>
