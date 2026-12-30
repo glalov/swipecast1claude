@@ -9191,14 +9191,17 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    width always clears the screen edge in both directions. */
 .adx-slide.is-prev{transform:translateX(-100vw);}
 .adx-slide.is-wait{transform:translateX(100vw);visibility:hidden;transition:none;}
+/* The two directories nobody can see don't fade their own colors along (their text still takes the section's color). 2026-12-30, for phones. */
+.adx-slide.is-wait *{transition:none!important;}
 .adx-tabs{max-width:1100px;margin:18px auto 0;display:flex;gap:10px;position:relative;z-index:2;}
 .adx-tab{flex:0 0 auto;width:150px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:0;font:800 11px 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.45;transition:opacity .3s;}
 .adx-tab.on,.adx-tab:hover{opacity:1;}
 .adx-tab .bar{display:block;height:3px;border-radius:3px;margin-bottom:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;}
 .adx-tab .bar i{display:block;height:100%;width:0;background:currentColor;}
-.adx-tab.on .bar i{animation:adxfill 9s linear forwards;}
+.adx-tab.on .bar i{width:100%;transform-origin:0 50%;animation:adxfill 9s linear forwards;}
 .adx-section.adx-hold .adx-tab.on .bar i{animation-play-state:paused;}
-@keyframes adxfill{from{width:0}to{width:100%}}
+/* Grows by scaling, not by width (2026-12-30): same bar, but the phone doesn't have to lay the page out again for every frame of it. */
+@keyframes adxfill{from{transform:scaleX(0)}to{transform:none}}
 @media(max-width:900px){.adx-tabs{justify-content:center;}.adx-tab{width:auto;flex:1 1 0;max-width:140px;text-align:center;font-size:10px;letter-spacing:1px;}}
 @media(prefers-reduced-motion:reduce){.adx-slide{transition:none !important;}.adx-tab.on .bar i{animation:none;width:100%;}}
 
@@ -37085,7 +37088,7 @@ function HomeEcho({onNavigate}){
     // nearest the middle of the screen (found by scanning the painted word) and zooms until that stroke covers
     // every corner of the screen. Measured from real pixels, so it works for any word and font.
     const flyTarget=(Wd,BH,Hs,CY,fs,lh,sp)=>{try{
-      const c0=document.createElement('canvas');draw2d(c0,1);const d=geo.dpr,x=c0.getContext('2d'),cw=c0.width,ch=c0.height;
+      const c0=document.createElement('canvas');c0.getContext('2d',{willReadFrequently:true});draw2d(c0,1);const d=geo.dpr,x=c0.getContext('2d'),cw=c0.width,ch=c0.height;
       const alphaRow=y=>x.getImageData(0,Math.round(y*d),cw,1).data,alphaCol=(xx)=>x.getImageData(Math.round(xx*d),0,1,ch).data;
       const top=CY-(L.length*lh)/2+fs*0.72;let best=null;
       for(let n=0;n<L.length;n++){const y=top+n*lh-fs*0.35,row=alphaRow(y);let i=0;
