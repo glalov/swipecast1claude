@@ -14063,9 +14063,19 @@ function csFogVideo(clip){
   const idle=function(){
     if(signedIn()||saveData()||csSlowNet()) return;
     try{ if(csVideoMode()==='lite') return; }catch(_){}
-    warm('mirror');
-    const next=function(){ setTimeout(function(){ warm('fog'); },1000); };
-    if(window.__csAuthBuffered) next(); else window.addEventListener('cs:auth-vid-buffered',next,{once:true});
+    // One download, not two (2026-12-30): the clip was streamed here AND saved whole by /sw-video.js a moment later, about
+    // 21 MB twice on a phone. Now the worker saves it first and the clip is made from the saved copy: same files, same
+    // order (sign-up, then sign-in), ready just as before. No worker yet, or no copy after 60 s: made the old way.
+    const once=function(clip,then){
+      const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+      if(csAuthVids[clip]||!sw||!window.caches){ warm(clip); if(window.__csAuthBuffered) then(); else window.addEventListener('cs:auth-vid-buffered',then,{once:true}); return; }
+      const u=location.origin+csAuthSrc(CS_AUTH_CLIPS[clip]); let n=0;
+      sw.postMessage({type:'cs-save',urls:[u]});
+      const look=function(){ caches.open('cs-video-v1').then(function(c){ return c.match(u); }).catch(function(){ return null; }).then(function(hit){
+        if(!hit&&++n<60){ setTimeout(look,1000); return; } warm(clip); then(); }); };
+      setTimeout(look,1000);
+    };
+    once('mirror',function(){ setTimeout(function(){ once('fog',function(){}); },1000); });
   };
   const later=function(){ setTimeout(function(){ if(typeof requestIdleCallback==='function') requestIdleCallback(idle,{timeout:4000}); else idle(); },2500); };
   const afterIntro=function(){ if(window.__CS_INTRO_DONE||!document.getElementById('cs-intro')) later(); else window.addEventListener('cs:intro-done',later,{once:true}); };
@@ -24220,9 +24230,11 @@ function castingIsPick(casting){
 // Browse: the Picks swap places once a day (owner 2026-12-29). A different Pick leads each day,
 // in turn, and the others are shuffled behind it, so today never looks like yesterday. The order
 // comes from the New York date alone: every visitor sees the same one and a refresh changes nothing.
+let pickDayFmt=null; // made once: building it on every draw added up to ~0.1 s on a slowed test phone
 function dailyPickOrder(castings,now){
   const h=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCodeAt(i),16777619);n^=n>>>15;n=Math.imul(n,2246822507);return(n^(n>>>13))>>>0;};
-  const day=new Date(now||Date.now()).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+  if(!castings.length)return new Map(); // the homepage keeps a hidden, still empty Browse: no date work for it
+  const day=(pickDayFmt=pickDayFmt||new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"})).format(new Date(now||Date.now()));
   const ids=castings.filter(c=>castingIsPick(c)&&!castingIsScheduled(c)).map(c=>String(c.id)).sort((a,b)=>h(a)-h(b));
   const lead=ids[Math.round(Date.parse(day+"T00:00:00Z")/864e5)%(ids.length||1)];
   return new Map(ids.sort((a,b)=>(b===lead)-(a===lead)||h(day+a)-h(day+b)).map((id,i)=>[id,i]));
