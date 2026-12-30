@@ -6368,7 +6368,7 @@ body.fbsp-open #castoria-root{display:none!important;}
    keyframes and timing byte-for-byte. The WebGL megaminx code is switched off by B2T_GL. */
 /* Floating back-to-top cube — stays fully off-screen until the footer midpoint
    is reached, then tumbles down/up with the original live timing. */
-.b2t-cube{--b2t-away:calc(-100vh + 16px);position:fixed;left:50%;bottom:var(--b2t-rest,150px);z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;background:none;color:#FBF7EE;border:0;white-space:nowrap;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:800;font-size:13px;letter-spacing:.78px;text-transform:uppercase;transform:translateX(-50%) translateY(var(--b2t-away));opacity:1;pointer-events:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:none;}
+.b2t-cube{--b2t-away:calc(-100vh + 16px);position:fixed;left:50%;bottom:var(--b2t-rest,150px);z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:96px;height:86px;background:#FFFFFF;color:#1A1A2E;border:1px solid rgba(0,0,0,0.12);border-radius:17px;cursor:pointer;box-shadow:0 16px 34px rgba(0,0,0,0.30);font-family:'DM Sans',sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;transform:translateX(-50%) translateY(var(--b2t-away));opacity:1;pointer-events:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:none;}
 /* Resting (settled) state — plain 2D transform, NO 3D context, so the tap hit-box
    lines up exactly with the rendered button. The tumble's perspective/preserve-3d
    used to linger in the resting state and offset the touch target on mobile, which
@@ -6378,13 +6378,16 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.dropping{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleDown 1.1s cubic-bezier(.18,.82,.26,1.02) both;} /* owner 2026-11-17: ONE turn (was 2.5 turns / 1.33s) */
 .b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
-/* Owner 2026-12-27 (demo _back-to-top-demo/spin.html, "1"): a round white button with a flat black pyramid, words under it.
-   It comes down with TWO turns (the fall is on the button, the turn on .b2t-sp, both Web Animations in Footer). No line
-   around it: the gold one was the only color in the footer (owner 2026-12-27, line.html "3"). Nothing moves while it rests; hover lifts the pyramid 3px. */
-.b2t-sp{display:flex;flex-direction:column;align-items:center;gap:15px;}
-.b2t-c{position:relative;width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;}
-.b2t-py{display:block;width:34px;height:30px;margin-top:-5px;transition:translate .25s ease;}
-@media (hover:hover) and (pointer:fine){.b2t-cube:hover .b2t-py{translate:0 -3px;}}
+.b2t-cube .mark{width:24px;height:20px;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;perspective:200px;}
+.b2t-cube .mark svg{display:block;width:24px;height:20px;}
+.b2t-cube.dropping .mark{animation:b2tMarkOne .9s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes b2tMarkOne{0%{transform:rotate(-90deg) scale(.9);opacity:.7;}100%{transform:none;opacity:1;}}
+.b2t-cube.leaving .mark{animation:b2tMarkOut .7s cubic-bezier(.5,0,.75,.45) both;}
+@keyframes b2tMarkOut{0%{transform:none;opacity:1;}100%{transform:rotate(90deg) scale(.9);opacity:.7;}}
+/* Owner 2026-12-27 picked "C3" from _straight-pyramid-demo: a three-sided pyramid drawn as an SVG (b2tPyrHTML) without
+   perspective, so every line stays straight while it turns (the CSS 3D one leaned and its bottom edge folded).
+   Computers: one turn on hover. Phones and tablets: one turn every 10s while the card rests. */
+.b2t-cube .mark svg.pyramid{overflow:visible;}
 .b2t-cube span{line-height:1.1;}
 @keyframes b2tPyramidIdle{
   0%{transform:rotateY(0deg);}
@@ -6411,7 +6414,7 @@ body.fbsp-open #castoria-root{display:none!important;}
   0%{transform:rotate(360deg) scale(1);opacity:1;}
   100%{transform:rotate(-170deg) scale(.76);opacity:.7;}
 }
-@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}}
+@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .mark{animation:none!important;}}
 /* ── Mobile: lift the cube clear of the footer's bottom links/buttons. It now lands
    in open space above the "© … all rights reserved" line and never covers the
    Privacy / Terms / Contact / Cookie or language buttons. A matching gap is opened
@@ -6421,7 +6424,7 @@ body.fbsp-open #castoria-root{display:none!important;}
      social (Facebook) row + 14px, so the cube parks just ABOVE the Facebook icon
      and never lands on top of it. The 96px gap opened above the social row is the
      clear space the cube drops into. */
-  .b2t-cube{font-size:12px;}.b2t-c{width:62px;height:62px;}.b2t-sp{gap:13px;}.b2t-py{width:30px;height:26px;margin-top:-4px;}
+  .b2t-cube{width:84px;height:66px;font-size:9.5px;border-radius:15px;}
 }
 .site-backtotop{
   display:flex;align-items:center;justify-content:center;gap:8px;
@@ -6989,10 +6992,10 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-b2t-dock{height:18px;}
 /* 2026-12-16: the dock overlaps the link row on desktop (margin-top:-40px) and swallowed clicks on Classes; let clicks through, keep its own buttons clickable. */
 .site-footer-b2t-dock{pointer-events:none;}.site-footer-b2t-dock > *{pointer-events:auto;}
-.site-footer.has-b2t .site-footer-b2t-dock{height:154px;}
+.site-footer.has-b2t .site-footer-b2t-dock{height:130px;}
 /* Desktop: cube tucks under the shorter middle columns, 76px less dead space (owner 2026-11-30). */
 @media(min-width:901px){.site-footer-grid{margin-bottom:8px;}.site-footer.has-b2t .site-footer-b2t-dock{margin-top:-40px;}}
-@media(max-width:640px){.site-footer.has-b2t .site-footer-b2t-dock{height:132px;}}
+@media(max-width:640px){.site-footer.has-b2t .site-footer-b2t-dock{height:110px;}}
 /* pull scales with the letters' size: -64px on desktop, ~-12px on a phone (the empty band
    above the letters is ~30% of their box, so it shrinks with screen width) */
 .site-footer.has-b2t .site-footer-wm{margin-top:max(-64px,calc(12px - 6.3vw));}
@@ -12797,6 +12800,32 @@ function NewsletterPage({onNavigate,onViewCasting}){
 }
 // false = the flat card with its CSS drop (owner, 2026-11-16). true would bring the WebGL megaminx back.
 const B2T_GL=false;
+// Back to Top pyramid (owner 2026-12-27, "C3"): three sides seen slightly from above, projected without perspective.
+// deg = how far it has turned; 0 = at rest, two sides showing, pointing straight up.
+function b2tPyrHTML(deg){
+  const R=13.6,T=16*Math.PI/180,c=Math.cos(T),s=Math.sin(T),by=20-R*s*.8,top=[12,by-(20-R*s*.5)*c],D=Math.PI/180;
+  const base=[0,1,2].map(i=>{const a=(deg+i*120)*D;return[12+R*Math.sin(a),by+R*Math.cos(a)*s];});
+  let out='';
+  for(let i=0;i<3;i++){
+    const A=base[i],B=base[(i+1)%3];
+    if((B[0]-A[0])*(top[1]-A[1])-(B[1]-A[1])*(top[0]-A[0])>=-.01)continue; // facing away
+    const m=(deg+60+i*120)*D,l=Math.max(0,Math.min(1,.5+.62*(-.491*Math.sin(m)+(Math.cos(m)*.893-.6)*.25)));
+    const f='rgb('+Math.round(18+74*l)+','+Math.round(18+74*l)+','+Math.round(34+104*l)+')';
+    out+='<polygon points="'+[A,B,top].map(v=>v[0].toFixed(2)+','+v[1].toFixed(2)).join(' ')+'" fill="'+f+'" stroke="'+f+'" stroke-width=".15" stroke-linejoin="round"/>';
+  }
+  return out;
+}
+const B2T_PYR_REST={__html:b2tPyrHTML(0)};
+// One 1.4s turn with the cubic-bezier(.42,0,.08,1) soft landing; a turn in progress always finishes.
+function b2tPyrTurn(el){
+  if(!el||el.__turning)return;
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(_){return;}
+  el.__turning=true;
+  const ease=x=>{let a=0,b=1,t=x;for(let i=0;i<20;i++){t=(a+b)/2;const u=1-t;if(3*u*u*t*.42+3*u*t*t*.08+t*t*t<x)a=t;else b=t;}const u=1-t;return 3*u*t*t+t*t*t;};
+  let t0=0;
+  const step=now=>{if(!t0)t0=now;const x=Math.min(1,(now-t0)/1400);el.innerHTML=b2tPyrHTML(x<1?-360*ease(x):0);if(x<1)requestAnimationFrame(step);else el.__turning=false;};
+  requestAnimationFrame(step);
+}
 function Footer({onNavigate,noSpacer,backToTop=false}){
   const t=useT();
   const {lang,setLang}=useLanguage();
@@ -12956,35 +12985,36 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   // starves while the page scrolls. Same keyframes, easing and timing, played as a Web Animation with
   // literal px so the compositor runs it. A direction flip mid-way starts from the current pose (no snap).
   const b2tBtn=React.useRef(null), b2tWa=React.useRef(null);
-  const b2tSp=React.useRef(null), b2tWa2=React.useRef(null); // the turning part (see the round button CSS)
+  // Owner 2026-12-24: pyramid turns once on hover (computers only); a turn in progress always finishes.
+  const b2tPyr=React.useRef(null);
+  const b2tHoverSpin=React.useCallback(()=>{try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)b2tPyrTurn(b2tPyr.current);}catch(_){}},[]);
+  React.useEffect(()=>{ // no mouse: one turn every 10s while the card rests
+    if(!b2tShow||b2tAnim)return;
+    try{if(!matchMedia('(hover:none),(pointer:coarse)').matches)return;}catch(_){return;}
+    const t=setInterval(()=>{if(!document.hidden)b2tPyrTurn(b2tPyr.current);},10000);
+    return()=>clearInterval(t);
+  },[b2tShow,b2tAnim]);
   const B2T_WA=typeof Element!=="undefined"&&typeof Element.prototype.animate==="function";
   React.useLayoutEffect(()=>{ // layout effect: the animation starts in the same frame the class changes (no 1-frame jump)
     const el=b2tBtn.current;
     if(!B2T_WA||!el)return;
-    const drop=()=>{[b2tWa,b2tWa2].forEach(w=>{if(w.current){try{w.current.cancel();}catch(_){}w.current=null;}});};
-    if(!b2tAnim){drop();return;}
+    if(!b2tAnim){if(b2tWa.current){try{b2tWa.current.cancel();}catch(_){}b2tWa.current=null;}return;}
     let reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
     if(reduce)return;
     const away=Math.round(16-(window.innerHeight||800))+"px";
-    const F=y=>"translateX(-50%) translateY("+y+")",R=(ry,rx,rz,sc)=>"perspective(780px) rotateY("+ry+"deg) rotateX("+rx+"deg) rotateZ("+rz+"deg) scale("+sc+")";
-    const sp=b2tSp.current;
-    let from=null,from2=null;
-    if(b2tWa.current){try{from=getComputedStyle(el).transform;from2=getComputedStyle(sp).transform;}catch(_){}drop();if(from==="none")from=null;if(from2==="none")from2=null;}
-    let kf,kf2,opt; // easing sits on each keyframe, never in the options
+    const T=(y,ry,rx,rz,sc)=>"translateX(-50%) translateY("+y+") perspective(780px) rotateY("+ry+"deg) rotateX("+rx+"deg) rotateZ("+rz+"deg) scale("+sc+")";
+    let from=null;
+    if(b2tWa.current){try{from=getComputedStyle(el).transform;}catch(_){}try{b2tWa.current.cancel();}catch(_){}b2tWa.current=null;if(from==="none")from=null;}
+    let kf,opt;
     if(b2tAnim==="in"){
-      const E="cubic-bezier(.18,.82,.26,1.02)";
-      kf=from?[{transform:from,easing:E},{transform:F("0px")}]
-        :[{transform:F(away),offset:0,easing:"cubic-bezier(.3,.55,.3,1)"},{transform:F("6px"),offset:.8,easing:"ease-out"},{transform:F("0px"),offset:1}];
-      kf2=from?[{transform:from2||R(0,0,0,1),easing:E},{transform:R(0,0,0,1)}]
-        :[{transform:R(-720,4,-3,.92),easing:"cubic-bezier(.3,.45,.35,1)"},{transform:R(0,0,0,1)}]; // two turns (owner 2026-12-27)
-      opt={duration:from?760:1500,fill:"both"};
+      const E="cubic-bezier(.18,.82,.26,1.02)"; // per keyframe segment, exactly like the CSS animation-timing-function
+      kf=from?[{transform:from,easing:E},{transform:T("0px",0,0,0,1)}]
+        :[{transform:T(away,-360,4,-3,.92),offset:0,easing:E},{transform:T("6px",-30,1,-1,1.02),offset:.78,easing:E},{transform:T("0px",0,0,0,1),offset:1}];
+      opt={duration:from?760:1100,fill:"both"};
     }else{
-      const E="cubic-bezier(.5,0,.75,.45)";
-      kf=[{transform:from||F("0px"),easing:E},{transform:F(away)}];
-      kf2=[{transform:from2||R(0,0,0,1),easing:E},{transform:R(360,-3,3,.92)}];
+      kf=[{transform:from||T("0px",0,0,0,1),easing:"cubic-bezier(.5,0,.75,.45)"},{transform:T(away,360,-3,3,.92)}];
       opt={duration:from?700:1000,fill:"both"};
     }
-    try{if(sp)b2tWa2.current=sp.animate(kf2,opt);}catch(_){}
     let a;try{a=el.animate(kf,opt);}catch(_){return;}
     b2tWa.current=a;
     a.onfinish=()=>{if(b2tWa.current===a)setB2tAnim(null);};
@@ -13144,13 +13174,9 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     {/* Floating back-to-top cube — only on long pages (home, browse castings,
         tapelink, manager mode). Short pages scroll up in one flick, so the
         drop-down button is just noise there. */}
-    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
-      <span ref={b2tSp} className="b2t-sp">
-        <span className="b2t-c" aria-hidden="true">
-          <svg className="b2t-py" viewBox="0 0 34 30"><path d="M17 1 33 29H1Z" fill="#0A0A0A" stroke="#0A0A0A" strokeWidth="1.6" strokeLinejoin="round"/></svg>
-        </span>
-        <span>{t('footer.backToTop')}</span>
-      </span>
+    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onMouseEnter={b2tHoverSpin} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
+      <span className="mark"><svg ref={b2tPyr} className="pyramid" viewBox="0 0 24 20" aria-hidden="true" dangerouslySetInnerHTML={B2T_PYR_REST}/></span>
+      <span>{t('footer.backToTop')}</span>
     </button>}
     <footer ref={footRef} className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
       <div className="site-footer-inner">
