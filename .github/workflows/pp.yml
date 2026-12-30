@@ -2,7 +2,6 @@ name: pp-diag
 on: {push: {branches: [phone-perf-diag]}}
 permissions: {contents: read}
 concurrency: {group: phone-perf-diag, cancel-in-progress: false}
-env: {REF: 59579d1}
 jobs:
   webkit:
     runs-on: macos-15
@@ -14,15 +13,5 @@ jobs:
       - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
       - run: |
           node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & sleep 2
-          node run.mjs webkit 8101 now / fast,mid,slow
-  chrome:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: 59579d1392c3603046b31309f56fce68e77c25ae, path: now, fetch-depth: 1}
-      - run: npm i playwright@1.60.0 >/dev/null 2>&1; google-chrome --version; nproc
-      - run: |
-          node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & sleep 2
-          node run.mjs chrome 8101 now / fast,mid,slow
+          node banner.mjs 8101 first 2000,4000,6000,8000,12000,25000 2
+          node banner.mjs 8101 return 6000,25000 3 return
