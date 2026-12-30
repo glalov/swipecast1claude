@@ -24231,6 +24231,17 @@ function castingIsPick(casting){
   return !!(casting&&casting.featured===true&&casting.status!=="archived"&&!castingIsExpired(casting));
 }
 
+// Browse: the Picks swap places once a day (owner 2026-12-29). A different Pick leads each day,
+// in turn, and the others are shuffled behind it, so today never looks like yesterday. The order
+// comes from the New York date alone: every visitor sees the same one and a refresh changes nothing.
+function dailyPickOrder(castings,now){
+  const h=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCodeAt(i),16777619);n^=n>>>15;n=Math.imul(n,2246822507);return(n^(n>>>13))>>>0;};
+  const day=new Date(now||Date.now()).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+  const ids=castings.filter(c=>castingIsPick(c)&&!castingIsScheduled(c)).map(c=>String(c.id)).sort((a,b)=>h(a)-h(b));
+  const lead=ids[Math.round(Date.parse(day+"T00:00:00Z")/864e5)%(ids.length||1)];
+  return new Map(ids.sort((a,b)=>(b===lead)-(a===lead)||h(day+a)-h(day+b)).map((id,i)=>[id,i]));
+}
+
 function castingSortBucket(casting){
   if(casting?.status==="archived")return 2;
   if(castingIsExpired(casting))return 1;
@@ -25449,12 +25460,13 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     // Closed castings sink to the bottom so live, applicable roles lead.
     // Bucket order: live/open first, expired next, archived/filled last.
     .sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(castingFeaturedRank(a)-castingFeaturedRank(b))||castingRecencyCompare(a,b));
-  // Top of the list: EVERY open casting posted in the last 24 hours (owner, 2026-12-07: the old cap of 3
-  // pushed a 5-hour-old casting below the Picks), then the Picks, then everything else by date.
+  // Top of the list: the Picks, reshuffled daily (owner, 2026-12-29), then every open casting from the
+  // last 24 hours, then everything else by date.
   // A new casting gets a "New" tab; a new Pick keeps its Pick tab.
   const newIds=new Set(fc.filter(c=>{if(castingSortBucket(c)!==0)return false;const t=Date.parse(castingPostedAt(c)||0)||0;return t>0&&Date.now()-t<=864e5;}).map(c=>c.id));
-  const browseRank=c=>newIds.has(c.id)?0:castingIsPick(c)?1:2;
-  fc.sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(browseRank(a)-browseRank(b))||castingRecencyCompare(a,b));
+  const pickOrder=dailyPickOrder(allCastings);
+  const browseRank=c=>castingIsPick(c)?0:newIds.has(c.id)?1:2;
+  fc.sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(browseRank(a)-browseRank(b))||(castingIsPick(a)&&castingIsPick(b)?(pickOrder.get(String(a.id))??99)-(pickOrder.get(String(b.id))??99):0)||castingRecencyCompare(a,b));
   // Filters show open roles only (owner, 2026-11-09). When too few match exactly, the closest open
   // roles fill in, ranked union > location > type, each tagged with what it matches. Closed castings
   // stay in the unfiltered list and behind "See past castings".
