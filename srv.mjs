@@ -24,9 +24,9 @@ if(q.url.startsWith('/sb/')){const u=q.url.slice(3);if(/media-health/.test(u)){l
 if(q.url.startsWith('/mc/'))return prox(MC,q.url.slice(3),q,r,'');
 if(q.method==='POST'){r.writeHead(204);return r.end()}
 let p=decodeURIComponent(q.url.split('?')[0]);let f=path.join(ROOT,p);if(p.endsWith('/'))f+='index.html';if(!fs.existsSync(f)&&fs.existsSync(f+'.html'))f+='.html';
-if(p==='/api/castings-feed'||p.startsWith('/cdn-cgi/')){return prox('https://www.castslate.com',q.url,q,r,'')}
+if(p==='/api/castings-feed'||p==='/api/public-info'||p.startsWith('/cdn-cgi/')){return prox('https://www.castslate.com',q.url,q,r,'')}
 if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){if(path.extname(p)||p.startsWith('/api')){r.writeHead(404);return r.end()}f=path.join(ROOT,'index.html')}
-const x=path.extname(f),h={'Content-Type':T[x]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':x==='.html'?'no-cache':'public, max-age=86400'};
+const x=path.extname(f),h={'Content-Type':T[x]||'application/octet-stream','Accept-Ranges':'bytes','Cache-Control':x==='.html'?'no-cache':'public, max-age=86400',ETag:'"'+crypto.createHash('md5').update(f+fs.statSync(f).size).digest('hex')+'"','Last-Modified':'Tue, 30 Dec 2026 10:00:00 GMT'};
 if(x==='.html'||x==='.js'||x==='.css'||x==='.json'||x==='.svg'){const k=f;let b=br['R'+k]??=(()=>{let s=fs.readFileSync(f,'utf8');if(/\.html$|\/(app|admin)\.js$/.test(f))s=s.split(SB).join(`http://localhost:${PORT}/sb`).split(MC).join(`http://localhost:${PORT}/mc`);return zlib.brotliCompressSync(Buffer.from(s),{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9}})})();h['Content-Encoding']='br';return send(r,200,h,b,p)}
 const b=fs.readFileSync(f),s=b.length;const m=/bytes=(\d+)-(\d*)/.exec(q.headers.range||'');
 if(m){const a=+m[1],e=m[2]?Math.min(+m[2],s-1):s-1;send(r,206,{...h,'Content-Range':`bytes ${a}-${e}/${s}`},b.subarray(a,e+1),p+' '+a+'-')}else send(r,200,h,b,p)})}).listen(+PORT);

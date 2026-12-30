@@ -1,1 +1,1 @@
-node banner.mjs 8102 FIX 2000,8000 2; node banner.mjs 8101 NOW 3000,8000 2; node banner.mjs 8102 FIX 3000 2; node banner.mjs 8102 FIXret 6000 2 return
+node hold.mjs webkit 8101 NOW; node hold.mjs webkit 8102 FIX; node banner.mjs 8102 FIX 1600 1; node banner.mjs 8101 NOW 1600 1; for k in 1 2; do node run.mjs webkit 8101 now$k / slow; node run.mjs webkit 8102 fix$k / slow; done; node run.mjs webkit 8102 fix / fast
