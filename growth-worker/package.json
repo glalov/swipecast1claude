@@ -1,0 +1,1 @@
+{ "name": "castslate-growth", "private": true, "type": "module", "dependencies": { "worker-mailer": "^1.2.1" } }

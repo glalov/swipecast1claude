@@ -118,15 +118,25 @@ function matchRules(c, r) {
   if (r.text_re && !(x && x.test(`${c.title || ""} ${c.tagline || ""}`))) return false;
   return true;
 }
+// Supabase not answering is NOT "this page doesn't exist". On 2026-12-21 Google visited a new blog post during
+// a freeze, got a permanent redirect to /blog and dropped the post. So a failed read throws, and the
+// answer is 503 "try again later" (Google keeps what it had and comes back). The body is still the normal
+// page, so a visitor's app loads as always. Never cached.
+function tryLater(res, html) {
+  res.statusCode = 503;
+  res.setHeader("Retry-After", "600");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(html);
+}
 async function fetchDbPages(key) {
   const url = `${SUPABASE_URL}/rest/v1/seo_landing_pages?select=key,label,title,description,city,type_re,union_re,text_re` +
     `&active=eq.true${key ? `&key=eq.${encodeURIComponent(key)}` : ""}&limit=500`;
-  try {
-    const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
-    if (!r.ok) return [];
-    const rows = await r.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (_) { return []; }
+  const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error("seo_landing_pages " + r.status);
+  const rows = await r.json();
+  if (!Array.isArray(rows)) throw new Error("seo_landing_pages: not a list");
+  return rows;
 }
 
 function matches(c, key) {
@@ -169,10 +179,11 @@ async function fetchLive() {
     `&or=(go_live_at.is.null,go_live_at.lte.${now})` +
     `&and=(or(expires_at.is.null,expires_at.gt.${now}),or(deadline.is.null,deadline.gte.${today}))` +
     `&order=created_at.desc&limit=500`;
-  const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
-  if (!r.ok) return [];
+  const r = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error("castings " + r.status);
   const rows = await r.json();
-  return Array.isArray(rows) ? rows : [];
+  if (!Array.isArray(rows)) throw new Error("castings: not a list");
+  return rows;
 }
 
 function inject(html, key, list, dyn) {
@@ -234,7 +245,9 @@ module.exports = async (req, res) => {
   }
   let dyn = null;
   if (!PAGES[key]) {
-    dyn = key ? (await fetchDbPages(key))[0] || null : null;
+    try {
+      dyn = key ? (await fetchDbPages(key))[0] || null : null;
+    } catch (e) { console.error("[landing]", key, e && e.message); return tryLater(res, html); }
     if (!dyn) {
       // Unknown landing key: send people to Browse rather than a blank page.
       res.statusCode = 301; res.setHeader("Location", "/browse-castings"); res.end(); return;
@@ -244,8 +257,9 @@ module.exports = async (req, res) => {
   try {
     const live = (await fetchLive()).filter((c) => (dyn ? matchRules(c, dyn) : matches(c, key)));
     finalHtml = inject(html, key, live, dyn);
-  } catch (_) {
-    finalHtml = inject(html, key, [], dyn);
+  } catch (e) {
+    console.error("[landing]", key, e && e.message);
+    return tryLater(res, inject(html, key, [], dyn));
   }
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");

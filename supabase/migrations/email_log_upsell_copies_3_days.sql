@@ -1,0 +1,5 @@
+-- 2026-12-21, applied live as migration email_log_upsell_copies_3_days.
+-- Function public.cs_trim_email_copies() (nightly cron email-log-trim-bodies, 04:17 UTC):
+-- upgrade email copies are kept 3 days (they added 7.6 MB a day), plus one example of every
+-- subject of every morning/evening send, kept for good. All other emails keep their copy 30 days.
+-- Rows (who, when, opened) are never removed. Source of truth: the function in the database.

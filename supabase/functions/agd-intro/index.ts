@@ -125,8 +125,8 @@ function introHtml(first: string, unsubUrl: string, hasHeadshot = true): string 
 
  <tr><td class="m" style="background:${T.mast};padding:22px 32px">
   <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
-   <td valign="middle" style="width:48px"><img src="${APP_URL}/logo-email-tile-white.png" width="38" height="38" alt="CastSlate" style="display:block;border:0;border-radius:9px"/></td>
-   <td valign="middle"><div style="font-size:21px;font-weight:800;letter-spacing:-.4px;color:#fff;line-height:1.1">CastSlate</div></td>
+   <td valign="middle" style="width:48px"><img src="${APP_URL}/logo-email-mark-cream.png" width="38" height="38" alt="" style="display:block;border:0"/></td>
+   <td valign="middle"><img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="107" height="28" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:28px"/></td>
    <td valign="middle" align="right"><span style="font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:${T.mastMute}">Agency Directory</span></td>
   </tr></table>
  </td></tr>
@@ -139,7 +139,7 @@ function introHtml(first: string, unsubUrl: string, hasHeadshot = true): string 
   <p style="margin:0 0 14px;font-size:16.5px;line-height:1.65;color:${T.body}">Hi ${esc(first)}, agents and managers in Hollywood and New York are always looking for fresh faces to put in films and TV shows. <b style="color:${T.ink}">You never know &mdash; you could be the next face they're looking for.</b></p>
   <p style="margin:0 0 26px;font-size:16.5px;line-height:1.65;color:${T.body}">Unlock the Agency Directory and put your card in their hands.</p>
   <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-   ${step(1,"Unlock the Agency Directory","663 agencies and managers in LA and New York, with the address, website and how each one takes submissions. Plus the Casting Companies Directory: 131 active casting offices, and which ones accept headshots. And the full Acting &amp; Film School Directory: 351 acting schools and film programs.")}
+   ${step(1,"Unlock the Agency Directory","663 agencies and managers in LA and New York, with the address, website and how each one takes submissions. Plus the Casting Companies Directory: 222 active casting offices, and the 93 that accept headshots. And the full Acting &amp; Film School Directory: 351 acting schools and film programs.")}
    ${hasHeadshot
      ? step(2,"Mail them your card","Your CastSlate actor card has your photo and a QR code. Send it from anywhere in the U.S.")
      : step(2,"Add your photo, then mail your card","Upload a headshot and your CastSlate actor card is ready, with your photo and a QR code. Send it from anywhere in the U.S.")}

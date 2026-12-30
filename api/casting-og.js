@@ -49,6 +49,17 @@ function readIndexHtml() {
   return null;
 }
 
+// Supabase not answering is NOT "this page doesn't exist". On 2026-12-21 Google visited a new blog post during
+// a freeze, got a permanent redirect to /blog and dropped the post. So a failed read throws, and the
+// answer is 503 "try again later" (Google keeps what it had and comes back). The body is still the normal
+// page, so a visitor's app loads as always. Never cached.
+function tryLater(res, html) {
+  res.statusCode = 503;
+  res.setHeader("Retry-After", "600");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(html);
+}
 async function fetchCasting(slug) {
   const url =
     `${SUPABASE_URL}/rest/v1/castings` +
@@ -61,8 +72,9 @@ async function fetchCasting(slug) {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
+    signal: AbortSignal.timeout(6000),
   });
-  if (!resp.ok) return null;
+  if (!resp.ok) throw new Error("castings " + resp.status);
   const rows = await resp.json();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
@@ -78,6 +90,7 @@ async function fetchRoles(castingId) {
   try {
     const resp = await fetch(url, {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      signal: AbortSignal.timeout(6000),
     });
     if (!resp.ok) return [];
     const rows = await resp.json();
@@ -451,9 +464,13 @@ module.exports = async (req, res) => {
   }
 
   let finalHtml = html;
+  let casting = null;
+  if (slug) {
+    try { casting = await fetchCasting(slug); }
+    catch (e) { console.error("[casting-og]", slug, e && e.message); return tryLater(res, html); }
+  }
   try {
     if (slug) {
-      const casting = await fetchCasting(slug);
       if (casting) {
         const roles = await fetchRoles(casting.id);
         finalHtml = injectMeta(html, casting, slug, roles);

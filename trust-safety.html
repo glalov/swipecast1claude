@@ -22,6 +22,141 @@
     }catch(e){}
   })();
   </script>
+  <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
+  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon';</script>
+  <style>html.mon .site-top .mq-stripe,html.mon .featured-class-stripe{display:none!important}
+html.mon{--site-top-pad:0px!important}
+html.mon .site-top{background:transparent!important}
+html:not(.mon) #mon{display:none}
+#mon{position:relative;height:100vh;height:100svh;overflow:hidden;background:#020405;z-index:0;isolation:isolate}
+#mon .film{background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d4.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
+#mon .film video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:none}
+#mon .sky,#mon .dark,#mon .tx{pointer-events:none}
+#mon .push{position:absolute;inset:0;transform-origin:50% 62%;transform:scale(1.09);will-change:transform}
+#mon .sky{position:absolute;inset:0;background:linear-gradient(180deg,#020405 10%,rgba(2,4,5,0) 17%,rgba(2,4,5,0) 74%,rgba(2,4,5,.72) 100%)}
+#mon .dark{position:absolute;inset:0;background:#020405;will-change:opacity}
+#mon .tx{position:absolute;left:0;right:0;top:13.5vh;text-align:center}
+#mon p{margin:1.1em auto 0;padding:0 20px;color:#E9E4D8;font:500 21px/1.4 'DM Sans',sans-serif;text-wrap:balance;opacity:0}
+#mon h2{margin:0;text-align:center;color:#FBF7EE;font-family:Fraunces,serif;font-weight:500;font-size:min(9.4vw,15vh);line-height:1.02;letter-spacing:-.035em;white-space:nowrap}
+#mon h2 span{display:inline-block;overflow:hidden;padding:0 .06em .14em;margin-bottom:-.14em;vertical-align:top}
+#mon h2 i{display:inline-block;font-style:normal;transform:translateY(112%);will-change:transform}
+#mon .go{position:absolute;left:44px;bottom:40px;opacity:0;font:600 17px 'DM Sans',sans-serif;color:#1A1A2E;background:#EAC080;border-radius:10px;padding:0 28px;height:56px;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+#mon .go svg{width:11px;height:11px}
+#mon.on .dark{animation:monL 2.4s cubic-bezier(.3,0,.3,1) .25s both}
+#mon.on .push{animation:monP 7s cubic-bezier(.16,.7,.2,1) .25s both}
+#mon.on h2 i{animation:monT 1s cubic-bezier(.16,1,.3,1) .95s both}#mon.on h2 span:nth-of-type(2) i{animation-delay:1.1s}
+#mon.on p{animation:monF .6s ease 1.5s both}#mon.on .go{animation:monF .6s ease 1.7s both}
+/* the lights come up once per visit; after that everything is simply there */
+#mon.again .dark{display:none}#mon.again .push,#mon.again h2 i{animation:none!important;transform:none}#mon.again p,#mon.again .go{animation:none!important;opacity:1}
+@keyframes monL{from{opacity:1}to{opacity:0}}@keyframes monP{from{transform:scale(1.09)}to{transform:none}}@keyframes monT{from{transform:translateY(112%)}to{transform:none}}@keyframes monF{from{opacity:0}to{opacity:1}}
+/* the menu floats on the film until the first screen has passed */
+.site-top.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links,html:not(.ddm-open) .site-top.mon-top .nav-links>*,html:not(.ddm-open) .site-top.mon-top .nlf-word,html:not(.ddm-open) .site-top.mon-top .nav .btn-s{color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .act{background:rgba(251,247,238,.14)!important}
+html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) .site-top.mon-top .nav::before{opacity:0!important;box-shadow:none!important}.site-top.mon-top .nav.scrolled::after{display:none!important}
+.site-top.mon-top .nav-burger span,.site-top.mon-top .nav-burger i{background:#FBF7EE!important}.site-top.mon-top .nav-burger{color:#FBF7EE!important}.site-top.mon-top .nav-burger line,.site-top.mon-top .nav-burger path{stroke:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
+#mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
+@media(min-width:901px){
+html.mon .landing-hero{padding-top:52px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
+html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
+@media(max-width:900px){#mon .tx{top:12vh}#mon h2{font-size:min(17.6vw,11vh);line-height:.98}#mon p{font-size:16px;margin-top:.8em;max-width:290px}#mon h2 span{display:block}#mon h2 span:nth-of-type(2){margin-top:.02em}
+#mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
+html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:38px!important;line-height:1.05!important}}
+
+html:not(.ddm-open) .site-top.mon-top .nav-links>* svg,html:not(.ddm-open) .site-top.mon-top .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
+/* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
+@media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
+#mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
+/* Over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
+html:not(.ddm-open) .site-top.mon-top .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
+.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}.site-top.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
+html.mon .site-top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .28s ease;background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%)}
+html:not(.ddm-open) .site-top.mon-top::before{opacity:1}
+/* dark bar <-> white bar is a soft change, not a jump */
+html.mon .nav{transition:box-shadow .22s ease,background-color .28s ease}html.mon .nav-links>*{transition:color .28s ease,background-color .15s ease}
+html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35,1),color .28s ease}html.mon .nav .logo-2s .lf-a{transition:background-color .28s ease,color .28s ease}
+#mon.done .dark{display:none}#mon.done .push,#mon.done h2 i{will-change:auto}
+/* signed-in bars (See Premium / Update card) make the top bar taller (--site-top-h, set by the app): move the title down by the same */
+#mon .tx{margin-top:max(0px,calc(var(--site-top-h,65px) - 72px))}
+/* iPad upright: film a little lower so the line of text clears the helmet */
+@media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}
+/* signed-in items (Dashboard, My Profile, inbox) and hovers over the film: light text on a faint light pill */
+html.mon .nav .nav-tl,html.mon .nav .nav-ib{transition:background-color .18s ease,color .28s ease}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-tl,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib{color:#FBF7EE}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-tl:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-links>span:hover{background:rgba(251,247,238,.14)}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-ib-n{box-shadow:0 0 0 2px #020405}
+/* outline buttons over the film fill cream at once, the light-page navy fill turned around (owner 2026-12-23) */
+html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:#FBF7EE!important;border-color:#FBF7EE!important;color:#1A1A2E!important;transition:none!important}
+/* the set's studio lamp (75-81% across, 3-15% down) hung in the black sky with its stand hidden and read as a glitch (owner 2026-12-22): melt that corner into the dark. The phone film is cropped without it. */
+@media(min-width:601px){#mon .film::after{content:"";position:absolute;left:56%;top:-1%;width:50%;height:53%;pointer-events:none;background:radial-gradient(50% 100% at 50% 0,#020405 46%,rgba(2,4,5,.8) 62%,rgba(2,4,5,.35) 82%,rgba(2,4,5,0) 100%)}}
+/* live count of open roles above the button, with a soft shade under it; both appear only once the number is known */
+#mon .say{position:absolute;left:44px;bottom:116px;color:#FBF7EE;font:500 34px/1.14 Fraunces,serif;letter-spacing:-.015em;text-shadow:0 1px 14px rgba(2,4,5,.75);pointer-events:none;opacity:0}
+#mon .shade{position:absolute;left:0;bottom:0;width:58%;height:62%;pointer-events:none;background:radial-gradient(100% 100% at 0 100%,rgba(2,4,5,.93) 0,rgba(2,4,5,.8) 40%,rgba(2,4,5,0) 100%)}
+#mon .shade{opacity:0;transition:opacity .9s ease}#mon.num .shade{opacity:1}#mon.on.num .say{animation:monF .6s ease 1.6s both}#mon.done.num .say{animation:monF .9s ease both}#mon.again.num .say{animation:none!important;opacity:1}
+@media(max-width:900px){#mon .say{left:20px;right:20px;bottom:96px;text-align:center}#mon .shade{width:100%;height:36%;background:linear-gradient(0deg,rgba(2,4,5,.95) 45%,rgba(2,4,5,0))}}
+@media(max-width:600px){#mon .say{font-size:25px;bottom:94px}}
+@media(max-height:520px){#mon .say,#mon .shade{display:none}}
+/* phone held sideways: headline on one line, clear of the menu bar */
+@media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}#mon h2 span{display:inline-block}#mon p{max-width:none}}
+
+/* Smaller film (85% of the screen) with the live castings rolling along its bottom edge; the next section shows underneath (owner 2026-12-23).
+   Short phones keep enough height for the text. */
+#mon{height:85vh;height:max(85svh,min(100svh,560px))}
+#mon .mq{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;background:#020405;border-top:1px solid rgba(251,247,238,.16);box-sizing:border-box;overflow:hidden;opacity:0}
+#mon .mq .mq-stripe{height:100%;background:transparent}
+#mon.on .mq{animation:monF .6s ease 1.8s both}#mon.again .mq{animation:none!important;opacity:1}
+#mon:not(.top) .mq-track{animation-play-state:paused}
+#mon .go{bottom:68px}#mon .say{bottom:142px}
+@media(min-width:901px){#mon .tx{top:12vh}#mon h2{font-size:min(8.2vw,13vh)}#mon p{font-size:20px;margin-top:.9em}#mon .film{top:11%;height:max(102%,44.5vw);transform:translateX(-48.6%)}}
+@media(max-width:900px){#mon .mq{height:30px}#mon h2{font-size:min(16.2vw,10vh)}#mon .go{height:52px;bottom:50px}#mon .say{bottom:114px}}
+@media(min-width:601px) and (max-width:900px){#mon .film{top:24%}#mon .sky{background:linear-gradient(180deg,#020405 24.5%,rgba(2,4,5,0) 40%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}}
+@media(max-width:600px){#mon .say{font-size:23px;bottom:112px}#mon .film{top:24.5%}#mon .sky{background:linear-gradient(180deg,#020405 25%,rgba(2,4,5,0) 45%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
+/* phone held sideways keeps the full height */
+@media(max-height:520px){#mon{height:100svh}}
+@media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}}
+/* phone held sideways: the film always reaches both edges */
+@media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}
+/* computers: one step smaller, 78% of the screen (owner 2026-12-23); phones and upright tablets stay at 85% */
+@media(min-width:901px) and (min-height:521px){#mon{height:78vh;height:max(78svh,min(100svh,520px))}#mon h2{font-size:min(7.5vw,12vh)}#mon p{font-size:19px;margin-top:.8em}#mon .film{top:12%}}
+/* computers: the count and button start on the same line as the logo and the page text (owner 2026-12-23). The next headline stays 72px: at 56px it left "look." alone and a hole under the buttons */
+@media(min-width:901px){#mon .say,#mon .go{left:max(40px,calc(50% - 560px))}#mon .shade{width:70%}}
+
+/* Title card above the headline (owner 2026-12-23, "option 2"): the name first, like a studio card before a film title */
+#mon .tc{margin:0 auto 1.15em;padding-left:.42em;color:rgba(246,241,231,.92);font:600 15px/1 'DM Sans',sans-serif;letter-spacing:.42em;text-transform:uppercase;opacity:0}
+#mon.on .tc{animation:monF .6s ease .8s both}
+#mon.again .tc{animation:none!important;opacity:1}
+@media(max-width:900px){#mon .tc{font-size:12px;margin-bottom:1em}}
+@media(max-width:600px){#mon .tc{letter-spacing:.2em;padding-left:.2em;white-space:nowrap}}
+@media(max-height:520px) and (max-width:1000px){#mon .tc{margin-bottom:.6em}}
+/* Phones (owner 2026-12-23): no small line under the headline; it sat over the astronaut. The CASTSLATE card + headline carry the top. */
+@media(max-width:600px){#mon p{display:none}}
+
+/* "Be Inspired. Be Inspiring." before the lights come up (owner 2026-12-24, "original, faster"). Visitors who are not signed in, once per
+   browser session, like the old banner: mon.js adds .insp as the curtain starts to fall and takes #mon-bi away again. Transform/opacity only. */
+/* The words slide in once the curtain is about two thirds down, so the slide is seen, and the panels leave at 1.5s: both lines readable ~0.75 s
+   (owner picked "1 - Quick" 2026-12-29 from three speeds, after 1.8s / ~0.9 s the same day). Don't go shorter. */
+/* Black and white split (owner picked "A · side by side" 2026-12-26): one line on each side, inside the film window
+   and below the menu bar, whose cream letters would vanish on the white half (owner 2026-12-26: not full screen);
+   phones stack it, white above black, and it opens up and down. */
+#mon-bi{position:absolute;inset:var(--site-top-h,65px) 0 0;z-index:4;pointer-events:none;overflow:hidden}
+#mon-bi .s{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform}
+#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .45s cubic-bezier(.7,0,.2,1) 1.5s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .45s cubic-bezier(.7,0,.2,1) 1.5s forwards}
+#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .38s cubic-bezier(.16,1,.3,1) .5s both}
+#mon-bi .r b{animation-name:biR;animation-delay:.6s}
+@media(max-width:700px){#mon-bi .s{width:100%;height:50.1%}#mon-bi .l{bottom:auto;animation-name:biPU}#mon-bi .r{top:auto;animation-name:biPD}#mon-bi b{font-size:min(17vw,24vh)}}
+@keyframes biPU{to{transform:translate3d(0,-101%,0)}}@keyframes biPD{to{transform:translate3d(0,101%,0)}}
+@keyframes biL{from{opacity:0;transform:translate3d(-24%,0,0)}to{opacity:1;transform:none}}@keyframes biR{from{opacity:0;transform:translate3d(24%,0,0)}to{opacity:1;transform:none}}
+@keyframes biPL{to{transform:translate3d(-101%,0,0)}}@keyframes biPR{to{transform:translate3d(101%,0,0)}}
+/* No colour sweep since 2026-12-29 (owner: too much); black and white stay put. */
+/* the film's own titles follow the words */
+#mon.insp.on .dark,#mon.insp.on .push{animation-delay:.6s}#mon.insp.on .tc{animation-delay:1.65s}#mon.insp.on h2 i{animation-delay:1.7s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:1.8s}
+#mon.insp.on p{animation-delay:2.05s}#mon.insp.on.num:not(.done) .say{animation-delay:2.05s}#mon.insp.on .go{animation-delay:2.05s}#mon.insp.on .mq{animation-delay:2.15s}
+
+/* New Year's opening, every Dec 31 to Jan 2 (assets/mon/newyear.js): the headline waits for the number made of sparks */
+#mon.nyn.insp.on h2 i{animation-delay:3.6s}#mon.nyn.insp.on h2 span:nth-of-type(2) i{animation-delay:3.7s}#mon.nyn.insp.on p{animation-delay:4s}
+#mon.ny1 #mon-bi b{font-size:min(6.5vw,24vh)}@media(max-width:700px){#mon.ny1 #mon-bi b{font-size:min(14.5vw,24vh)}}
+</style>
   <style>html.cs-pre,html.cs-pre body{background:#0A0A0A}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{display:none!important}</style>
   <title>Casting Standards: Trust & Safety for Actors | CastSlate</title>
   <meta name="description" content="The standards every casting on CastSlate meets: no audition fees, approved casting teams, clear pay labels and audition rules that keep performers safe."/>
@@ -171,11 +306,10 @@
        round trip before any text could paint. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@1,9..40,400&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"/>
   <!-- Tabler line-icon webfont (replaces emoji UI icons). Loaded async so a
-       slow CDN can never block the first paint — the intro must start
+       slow line can never block the first paint — the intro must start
        instantly; icons are only consumed after React mounts anyway. -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" onload="this.onload=null;this.rel='stylesheet'"/>
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"/></noscript>
+  <link rel="preload" as="style" href="/vendor/icons/tabler-e96401be.css" onload="this.onload=null;this.rel='stylesheet'"/>
+  <noscript><link rel="stylesheet" href="/vendor/icons/tabler-e96401be.css"/></noscript>
   <!-- Structured Data: WebSite -->
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebSite","@id":"https://www.castslate.com/#website","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/","inLanguage":"en-US","publisher":{"@id":"https://www.castslate.com/#organization"}}
@@ -191,18 +325,18 @@
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261218-012910" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261230-214429" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261218-012910 -->
-  <meta name="build-version" content="20261218-012910"/>
+  <!-- BUILD: 20261230-214429 -->
+  <meta name="build-version" content="20261230-214429"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261218-012910";
+        var B="20261230-214429";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -270,6 +404,13 @@
       will-change:transform;
     }
     #cs-intro.cs-go .cs-intro-hold{-webkit-animation:cs-mark-up 1.6s ease forwards;animation:cs-mark-up 1.6s ease forwards;}
+    /* Moonlight (owner, 2026-12-23; 2026-12-24 owner picked "Softest, gentle centre": even along the whole edge, faint wide lift in the middle). homepage only. A soft cool glow just above the falling edge, so the black curtain
+       is visible over the dark film. Sibling of the curtain (which clips), moves with the same keyframes. Transform/opacity only. */
+    #cs-intro .cs-edge{display:none;}
+    html.mon #cs-intro .cs-edge{display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;will-change:transform;}
+    #cs-intro .cs-edge i{position:absolute;left:0;right:0;bottom:100%;height:170px;opacity:0;-webkit-transition:opacity .3s ease;transition:opacity .3s ease;will-change:opacity;background:radial-gradient(85% 100% at 50% 100%,rgba(196,212,236,.06),rgba(196,212,236,.022) 45%,rgba(196,212,236,0) 80%),linear-gradient(to top,rgba(196,212,236,.08),rgba(196,212,236,.034) 36%,rgba(196,212,236,.01) 68%,rgba(196,212,236,0));}
+    html.mon #cs-intro.cs-go .cs-edge{-webkit-animation:cs-bg-down 1.6s ease forwards;animation:cs-bg-down 1.6s ease forwards;}
+    #cs-intro.cs-go .cs-edge i{opacity:1;}
     #cs-intro .cs-intro-mark{
       display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:16px;
       opacity:0;-webkit-transform:translateY(28px) scale(.965);transform:translateY(28px) scale(.965);
@@ -277,9 +418,10 @@
          bundle executes on cold loads; without this the text re-rasters
          between frames under load and visibly flickers ("blinks"). */
       will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;
-      /* The viewpoint for the cube's 3D turn. Without it rotateY renders flat
-         and the turn reads as a squash rather than a rotation. */
-      -webkit-perspective:700px;perspective:700px;
+      /* The viewpoint for the cube's 3D turn: centre of the whole logo, 700px away. It sits inside the cs-turn keyframes
+         (2026-12-24) because Safari ignored `perspective` on this element and the card squashed flat on iPhones.
+         --cs-px = from the box centre to the logo centre = (gap + name) / 2. */
+      --cs-px:126px;
     }
     /* Animations begin only on .cs-ready — added on the second painted frame,
        so the fade always starts from a frame the user actually saw and can
@@ -295,7 +437,7 @@
        name ("blink"). Sizes are in em so the media query below still scales it. */
     #cs-intro .cs-intro-name{position:relative;display:block;flex-shrink:0;font-size:52px;width:4.539em;height:1.302em;}
     #cs-intro .cs-intro-name svg{display:block;width:100%;height:100%;}
-    @media (max-width:359px){#cs-intro .cs-intro-name{font-size:49px;}}
+    @media (max-width:359px){#cs-intro .cs-intro-name{font-size:49px;}#cs-intro .cs-intro-mark{--cs-px:119px;}}
     /* Desktop sizing: the lockup scales with the screen (about 30vw wide, 52px
        type floor = the old size, 720px-wide cap) and sits at ~47% of the screen
        height instead of dead centre. Phones/tablets (<1024px) keep the original
@@ -303,7 +445,7 @@
        box, gap and name stay in proportion. */
     @media (min-width:1024px){
       #cs-intro .cs-intro-hold{box-sizing:border-box;padding-bottom:6vh;}
-      #cs-intro .cs-intro-mark{font-size:clamp(52px,4.74vw,113px);gap:.3077em;}
+      #cs-intro .cs-intro-mark{font-size:clamp(52px,4.74vw,113px);gap:.3077em;--cs-px:2.4234em;}
       #cs-intro .cs-intro-box{width:1.4231em;height:1.4231em;border-radius:.3077em;}
       #cs-intro .cs-intro-name{font-size:1em;}
     }
@@ -387,17 +529,17 @@
     #cs-intro.cs-pen .cs-intro-mark{position:relative;}
     #cs-intro.cs-pen .cs-de,#cs-intro.cs-pen .cs-dh,#cs-intro.cs-pen .cs-draw-rect,#cs-intro.cs-pen .cs-draw-ol,#cs-intro.cs-pen .cs-draw-nc{display:none;}
     #cs-intro.cs-pen .cs-intro-name>svg{opacity:0;will-change:opacity;}
-    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{-webkit-animation:csd-in .18s ease 1.72s forwards;animation:csd-in .18s ease 1.72s forwards;}
-    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{-webkit-animation:csd-in .18s ease 1.70s forwards;animation:csd-in .18s ease 1.70s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{-webkit-animation:csd-rise .66s linear 1.02s forwards;animation:csd-rise .66s linear 1.02s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{-webkit-animation:csd-rise .66s linear 1.02s forwards;animation:csd-rise .66s linear 1.02s forwards;}
     #cs-intro .cs-pen-cv{will-change:opacity;}
     /* identical to demo B2: the logo appears in place (no rise, no breathing), lifts once when it ignites, and the turn
        has only the rake on the box (no hairline through the name) */
     #cs-intro.cs-pen .cs-intro-mark{-webkit-transform:none;transform:none;}
-    #cs-intro.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;}
+    #cs-intro.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.47s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.47s;}
     #cs-intro.cs-pen .cs-intro-glow{display:none;}
     @-webkit-keyframes csd-lift{0%{-webkit-transform:scale(1);transform:scale(1);}40%{-webkit-transform:scale(1.025);transform:scale(1.025);}100%{-webkit-transform:scale(1);transform:scale(1);}}
     @keyframes csd-lift{0%{-webkit-transform:scale(1);transform:scale(1);}40%{-webkit-transform:scale(1.025);transform:scale(1.025);}100%{-webkit-transform:scale(1);transform:scale(1);}}
-    #cs-intro.cs-pen.cs-ready .cs-pen-cv{-webkit-animation:csd-out .42s ease 1.82s forwards;animation:csd-out .42s ease 1.82s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-pen-cv{-webkit-animation:csd-out .36s ease 1.66s forwards;animation:csd-out .36s ease 1.66s forwards;}
     /* 2026-12-02 glow that stays (owner, demo glow-stays.html v2): after the flash the pen glow hands over to a
        soft static halo (letters .4, card .2 so the white block doesn't bloom). The card halo turns with the card;
        both go out as the curtain falls. Static box-shadow/filter, only opacity + transform animate. Pen mode only. */
@@ -408,9 +550,9 @@
       box-shadow:0 0 11px rgba(255,255,255,.95),0 0 28px rgba(200,230,255,.75);}
     #cs-intro.cs-pen .cs-name-halo{display:block;position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;will-change:opacity;}
     #cs-intro .cs-name-halo svg{fill:#fff;-webkit-filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(200,230,255,.8));filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(200,230,255,.8));}
-    #cs-intro.cs-pen.cs-ready .cs-name-halo{-webkit-animation:cs-halo-in .5s ease 1.74s forwards;animation:cs-halo-in .5s ease 1.74s forwards;}
-    #cs-intro.cs-pen.cs-ready .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards;animation:cs-bhalo-in .5s ease 1.74s forwards;}
-    #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-name-halo{-webkit-animation:cs-halo-in .5s ease 1.53s forwards;animation:cs-halo-in .5s ease 1.53s forwards;}
+    #cs-intro.cs-pen.cs-ready .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards;animation:cs-bhalo-in .5s ease 1.53s forwards;}
+    #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}
     @-webkit-keyframes cs-halo-in{from{opacity:0;}to{opacity:.4;}}@keyframes cs-halo-in{from{opacity:0;}to{opacity:.4;}}
@@ -424,6 +566,7 @@
     @-webkit-keyframes csd-name{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);opacity:1;}92%{opacity:1;}100%{-webkit-transform:translate3d(100%,0,0);transform:translate3d(100%,0,0);opacity:0;}}
     @keyframes csd-name{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);opacity:1;}92%{opacity:1;}100%{-webkit-transform:translate3d(100%,0,0);transform:translate3d(100%,0,0);opacity:0;}}
     @-webkit-keyframes csd-out{to{opacity:0;}}@keyframes csd-out{to{opacity:0;}}
+    @-webkit-keyframes csd-rise{0%{opacity:0.000;}4%{opacity:0.000;}8%{opacity:0.002;}12%{opacity:0.008;}16%{opacity:0.019;}20%{opacity:0.038;}24%{opacity:0.065;}28%{opacity:0.102;}32%{opacity:0.149;}36%{opacity:0.204;}40%{opacity:0.267;}44%{opacity:0.337;}48%{opacity:0.412;}52%{opacity:0.490;}56%{opacity:0.568;}60%{opacity:0.645;}64%{opacity:0.717;}68%{opacity:0.784;}72%{opacity:0.843;}76%{opacity:0.894;}80%{opacity:0.934;}84%{opacity:0.964;}88%{opacity:0.984;}92%{opacity:0.995;}96%{opacity:0.999;}100%{opacity:1.000;}}@keyframes csd-rise{0%{opacity:0.000;}4%{opacity:0.000;}8%{opacity:0.002;}12%{opacity:0.008;}16%{opacity:0.019;}20%{opacity:0.038;}24%{opacity:0.065;}28%{opacity:0.102;}32%{opacity:0.149;}36%{opacity:0.204;}40%{opacity:0.267;}44%{opacity:0.337;}48%{opacity:0.412;}52%{opacity:0.490;}56%{opacity:0.568;}60%{opacity:0.645;}64%{opacity:0.717;}68%{opacity:0.784;}72%{opacity:0.843;}76%{opacity:0.894;}80%{opacity:0.934;}84%{opacity:0.964;}88%{opacity:0.984;}92%{opacity:0.995;}96%{opacity:0.999;}100%{opacity:1.000;}}
     @-webkit-keyframes csd-in{to{opacity:1;}}@keyframes csd-in{to{opacity:1;}}
     #cs-intro .cs-intro-box::after{content:"";position:absolute;top:-40%;right:-40%;bottom:-40%;left:-40%;pointer-events:none;z-index:3;opacity:0;
       background:linear-gradient(108deg,transparent 34%,rgba(255,255,255,0.25) 44%,#fff 50%,rgba(255,255,255,0.25) 56%,transparent 66%);
@@ -435,10 +578,13 @@
     #cs-intro.cs-flash .cs-intro-box{-webkit-animation:cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}
     #cs-intro.cs-flash .cs-intro-box::after{-webkit-animation:cs-rake .7s cubic-bezier(.42,0,.3,1) forwards;animation:cs-rake .7s cubic-bezier(.42,0,.3,1) forwards;}
     #cs-intro.cs-flash .cs-intro-box::before{-webkit-animation:cs-shade .7s ease-in-out forwards;animation:cs-shade .7s ease-in-out forwards;}
-    @-webkit-keyframes cs-turn{0%{-webkit-transform:rotateY(0) scale(1);transform:rotateY(0) scale(1);}50%{-webkit-transform:rotateY(180deg) scale(1.05);transform:rotateY(180deg) scale(1.05);}100%{-webkit-transform:rotateY(360deg) scale(1);transform:rotateY(360deg) scale(1);}}
-    @keyframes cs-turn{0%{-webkit-transform:rotateY(0) scale(1);transform:rotateY(0) scale(1);}50%{-webkit-transform:rotateY(180deg) scale(1.05);transform:rotateY(180deg) scale(1.05);}100%{-webkit-transform:rotateY(360deg) scale(1);transform:rotateY(360deg) scale(1);}}
+    @-webkit-keyframes cs-turn{0%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);}50%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);}100%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);}}
+    @keyframes cs-turn{0%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);}50%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);}100%{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);}}
     @-webkit-keyframes cs-rake{0%{opacity:0;-webkit-transform:translateX(-140%);transform:translateX(-140%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(140%);transform:translateX(140%);}}
     @keyframes cs-rake{0%{opacity:0;-webkit-transform:translateX(-140%);transform:translateX(-140%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(140%);transform:translateX(140%);}}
+    /* 2026-12-24 (owner: no shine in the arrow on the phone): it crossed in ~70ms, 2-4 phone frames. Half the travel = twice as long; desktop unchanged. */
+    @-webkit-keyframes cs-rake-m{0%{opacity:0;-webkit-transform:translateX(-75%);transform:translateX(-75%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(75%);transform:translateX(75%);}}
+    @keyframes cs-rake-m{0%{opacity:0;-webkit-transform:translateX(-75%);transform:translateX(-75%);}20%{opacity:1;}70%{opacity:1;}100%{opacity:0;-webkit-transform:translateX(75%);transform:translateX(75%);}}
     @-webkit-keyframes cs-shade{0%,100%{opacity:0;}50%{opacity:1;}}
     @keyframes cs-shade{0%,100%{opacity:0;}50%{opacity:1;}}
     /* The hairline through the wordmark: a glowing DUPLICATE of the word,
@@ -488,20 +634,38 @@
        scheduled from cs-ready with CSS delays (--td = 820+EXTRA ms, set in csReady), so the compositor starts them
        on time even if app.js is busy on the main thread. The rules are the same with or without .cs-flash, so the
        JS class (still added for the curtain logic) restarts nothing. Halos hand over to the cs-go rules via :not(.cs-go). */
-    #cs-intro.cs-sched.cs-ready .cs-intro-box{-webkit-animation:cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
-    #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation:cs-rake .7s cubic-bezier(.42,0,.3,1) var(--td) forwards;animation:cs-rake .7s cubic-bezier(.42,0,.3,1) var(--td) forwards;}
-    #cs-intro.cs-sched.cs-ready .cs-intro-box::before{-webkit-animation:cs-shade .7s ease-in-out var(--td) forwards;animation:cs-shade .7s ease-in-out var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box{-webkit-animation:cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation:cs-rake var(--sp,.7s) cubic-bezier(.42,0,.3,1) var(--td) forwards;animation:cs-rake var(--sp,.7s) cubic-bezier(.42,0,.3,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box::before{-webkit-animation:cs-shade var(--sp,.7s) ease-in-out var(--td) forwards;animation:cs-shade var(--sp,.7s) ease-in-out var(--td) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-intro-glow{-webkit-animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-glow-win{-webkit-animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
     #cs-intro.cs-sched.cs-ready .cs-glow-in{-webkit-animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}
+    /* ARROWS (owner 2026-12-28, picked "2 - Arrows + spin" from _logo-opening-demo/combined.html, replaced the pen drawing):
+       first page of a visit, for everyone. Two solid arrows meet, the card opens where they touched, the name slides out from
+       behind it (csArrows, transform-only Web Animations on .cs-ar-st), then the real logo takes over in the same spot and
+       does its usual turn, shine and glow. */
+    #cs-intro.cs-ar .cs-intro-mark,#cs-intro.cs-ar.cs-ready .cs-intro-mark{opacity:0;-webkit-transform:none;transform:none;-webkit-animation:none;animation:none;}
+    #cs-intro.cs-ar.cs-ready .cs-intro-mark{-webkit-animation:cs-ar-on .02s linear 1.344s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;animation:cs-ar-on .02s linear 1.344s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;}
+    @-webkit-keyframes cs-ar-on{to{opacity:1;}}
+    @keyframes cs-ar-on{to{opacity:1;}}
+    .cs-ar-st,.cs-ar-st div,.cs-ar-st svg{position:absolute;display:block;}
+    .cs-ar-st div{will-change:transform;}
     /* ?intro=v2 (owner 2026-12-03, lift-demo version 3): the old csd-lift grew 2.5% and sprang back with an overshoot
        below 1, which read as the letters moving backwards. Now a 1.8% swell that settles slowly and evenly, no spring. */
     @-webkit-keyframes csd-lift2{0%{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}30%{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}100%{-webkit-transform:scale(1);transform:scale(1);}}
     @keyframes csd-lift2{0%{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}30%{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}100%{-webkit-transform:scale(1);transform:scale(1);}}
-    #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.68s;}
-    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.47s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.47s;}
+    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-name-halo{-webkit-animation:cs-halo-in .5s ease var(--th) forwards;animation:cs-halo-in .5s ease var(--th) forwards;}
-    #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}
+    @media (max-width:1023px){
+      #cs-intro.cs-sched.cs-ready .cs-intro-box::after{-webkit-animation-name:cs-rake-m;animation-name:cs-rake-m;}
+      #cs-intro .cs-name-halo svg{-webkit-filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));}
+      #cs-intro .cs-box-halo{box-shadow:0 0 8px rgba(255,255,255,.95),0 0 21px rgba(200,230,255,.75)!important;}
+    }
+    /* Moonlight behind the logo (owner 2026-12-24, picked "Moonlight" over "Softer moonlight" in _premium-pen-demo): pen opening on the
+       homepage only. Comes up as the logo turns white, waits for the falling curtain edge, then rides down with it. Transform/opacity only. */
+    #cs-intro .cs-carry{position:absolute;left:50%;top:50%;width:min(1100px,130vw);height:240px;margin:-120px 0 0 max(-550px,-65vw);z-index:3;pointer-events:none;opacity:0;will-change:transform,opacity;background:radial-gradient(50% 50% at 50% 50%,rgba(206,224,255,.30) 0,rgba(206,224,255,.13) 38%,rgba(206,224,255,0) 100%);}
     @media (prefers-reduced-motion: reduce){#cs-intro{display:none;}}
   </style>
 </head>
@@ -518,9 +682,13 @@
       function pick(){
         var w=window.innerWidth||1280,d=window.devicePixelRatio||1,ph=false;
         try{ph=window.matchMedia("(max-width: 768px)").matches;}catch(e){}
+        if(window.__csMon)return w<=600?"/assets/banner/moon-film-p4-c.mp4":(window.innerHeight||800)*1.1*d>1250?"/assets/banner/moon-film-d4-xl-c.mp4":"/assets/banner/moon-film-d4-c.mp4";
         if(ph)return "/assets/banner/moon-set-v6-m.mp4";
         return (w*0.68*d>1800)?"/assets/banner/moon-set-v6-xl.mp4":"/assets/banner/moon-set-v6.mp4"; /* v6 2026-12-10: same frames, half the bytes (Apple Store first-visit fix) */
       }
+      /* "-c" files (2026-12-30): the same films, every picture byte identical, with their index split into half-second blocks
+         (tools/media/rechunk.py). Safari plays a block only once ALL of it is in, and the old files had 1 MB blocks (the light
+         copies one single block), so on iPhone the cosmonaut stood still until 1 MB, or the whole light file, had arrived. */
       window.__csMoonPick=pick;
       try{
         var p=location.pathname;
@@ -539,7 +707,7 @@
         v.muted=true;v.defaultMuted=true;
         ["muted","playsinline","webkit-playsinline","loop","autoplay"].forEach(function(a){v.setAttribute(a,"");});
         v.setAttribute("aria-hidden","true");v.setAttribute("tabindex","-1");
-        v.setAttribute("poster","/assets/banner/moon-set-v4.jpg");
+        var csPoster=window.__csMon?"/assets/mon/moon-film-"+((window.innerWidth||1280)<=600?"p4":"d4")+".jpg":"/assets/banner/moon-set-v4.jpg";v.setAttribute("poster",csPoster);
         try{v.disableRemotePlayback=true;}catch(e){}
         v.preload="auto";
         /* ANDROID ONLY: slow connections the browser can report (navigator.connection)
@@ -555,7 +723,9 @@
            only starts if, after the page has loaded, app.js proves the line can carry it (>=2.5 Mbit/s). */
         var csC=navigator.connection,csConnSlow=false;
         try{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}catch(e){}
-        var csKbps=function(re){var best=0;try{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){var k=e.transferSize*8/ms;if(k>best)best=k;}});}catch(e){}return best;};
+        var csKbps=function(re){var best=0;try{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){var k=e.transferSize*8/ms;if(/\/app\.js/.test(e.name))k*=1.25;if(k>best)best=k;}});}catch(e){}return best;};
+        /* app.js readings x1.25 (2026-12-21): app.js is 43% smaller since the admin split and reads 3-19% slower on the same
+           line; the factor keeps every banner/photo choice as before. Same factor as CS_APP_KF in swipecast-full.jsx. */
         /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
            from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
            pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
@@ -578,14 +748,16 @@
         /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
            blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
            page is drawn. The 100 ms check is only the backup. */
-        var csGoWait=false,csLate=function(){if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}else{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u="/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}var k=function(){v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}}};v.addEventListener("canplay",k);};
+        var csGoWait=false,csLate=function(){if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}else{var u=pick();if(a>0&&a<12000&&/-xl(-c)?\.mp4/.test(u))u=window.__csMon?"/assets/banner/moon-film-d4-c.mp4":"/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}var k=function(){v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}}};v.addEventListener("canplay",k);};
         window.__csBannerGo=csLate;
-        var csGo=function(){if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){csGoNow();return;}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){if(!csGoWait||v.getAttribute("src")){clearInterval(iv);return;}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();},100);};
+        /* 2026-12-21: app.js now often arrives before this check runs (it is 43% smaller); it then takes the same size rule as
+           a late start (csLate: light copy under 5 Mbit/s), so the banner file per line speed is the same as before the split. */
+        var csGo=function(){if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){csGoWait=true;csLate();return;}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){if(!csGoWait||v.getAttribute("src")){clearInterval(iv);return;}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();},100);};
         var csGoNow=function(u){if(v.getAttribute("src"))return;v.src=u||pick();var pl=function(){if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}else pl();};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
-        window.__csMoonGoLite=function(){var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4/.test(pick());var L=ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}catch(e){}v.src=L;if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
+        window.__csMoonGoLite=function(){var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4|moon-film-p4-c\.mp4/.test(pick());var L=window.__csMon?(ph?"/assets/banner/moon-film-p4-lite-c.mp4":"/assets/banner/moon-film-d4-lite-c.mp4"):ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}catch(e){}v.src=L;if(csHeld())return;try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}};
         /* 2026-12-17 (owner: "Fix the photos too"): on a slow line the front deck photo only started once app.js had arrived
            and drawn the page, then took another 2-4 s on 2 Mbit/s (an empty card). Start its small copy (70 KB) now, next to
            app.js; the deck shows this same file on its first card (LANDING_SWIPE_DEMO, swipecast-full.jsx). If the deck's
@@ -603,13 +775,13 @@
              (connection API says so, or the poster is slow too) keep the old path. */
           var settled=false;
           var slowPath=function(){if(settled)return;settled=true;vt("slow path");csDeckPre();var after=function(){setTimeout(function(){var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));},1500);};var fired=false,once=function(){if(fired)return;fired=true;after();};if(document.readyState==="complete")once();else{window.addEventListener("load",once);setTimeout(once,4500);}};
-          var probe=function(dt){if(settled||csConnSlow)return;var kp=0,cached=false;try{performance.getEntriesByType("resource").forEach(function(e){if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);});}catch(e){}
+          var probe=function(dt){if(settled||csConnSlow)return;var kp=0,cached=false;try{performance.getEntriesByType("resource").forEach(function(e){if(!/moon-set-v4\.jpg|moon-film-[pd]4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);});}catch(e){}
             if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
             if(!cached&&kp>0&&kp<2500)csDeckPre(); /* under 2.5 Mbit/s the deck uses the small photos (csSlowNet), even when the banner may play */
             vt("poster "+(cached?"cached":Math.round(kp)+"k")+" dt="+dt);
             if(cached||kp>=1500){settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}else slowPath();};
           if(csConnSlow)slowPath();
-          else{var im=new Image(),t0=performance.now();im.onload=function(){var dt=Math.round(performance.now()-t0);setTimeout(function(){probe(dt);},0);};im.src="/assets/banner/moon-set-v4.jpg";setTimeout(slowPath,4000);}
+          else{var im=new Image(),t0=performance.now();im.onload=function(){var dt=Math.round(performance.now()-t0);setTimeout(function(){probe(dt);},0);};im.src=csPoster;setTimeout(slowPath,4000);}
         };
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){if(document.readyState!=="loading"){document.removeEventListener("readystatechange",f);csDecide();}});
@@ -620,7 +792,7 @@
         window.__csMoonVid=v;
         if(/[?&]vdbg=1/.test(location.search))setTimeout(function(){try{var r=performance.getEntriesByType("resource"),f=function(re){var e=r.filter(function(x){return re.test(x.name);})[0];return e?Math.round(e.responseStart)+"-"+Math.round(e.responseEnd)+"ms "+Math.round((e.transferSize||0)/1024)+"KB":"none";};
           var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
-          bx.textContent=VT.map(function(x){return x[0]+"  "+x[1];}).join("\n")+"\napp.js "+f(/app\.js/)+"\nbanner "+f(/moon-set-v[56]/)+"\nposter "+f(/moon-set-v4/)+"\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\n"+navigator.userAgent.slice(0,90)+"\n(tap to close)";
+          bx.textContent=VT.map(function(x){return x[0]+"  "+x[1];}).join("\n")+"\napp.js "+f(/app\.js/)+"\nbanner "+f(/moon-(set-v[56]|film)[^?]*\.mp4/)+"\nposter "+f(/moon-(set-v4|film-[pd]4)\.jpg/)+"\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\n"+navigator.userAgent.slice(0,90)+"\n(tap to close)";
           bx.onclick=function(){bx.remove();};document.body.appendChild(bx);}catch(e){}},12000);
         if(!csHeld())try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(e){}
       }catch(e){}
@@ -632,6 +804,7 @@
        away top-down (no fade, no movement) while revealing the site (~4.0s). The whole
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
+    <div class="cs-edge"><i></i></div>
     <div id="cs-intro-bg">
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
@@ -654,7 +827,10 @@
       window.__CS_INTRO_DONE_AT=Date.now();
       try{window.dispatchEvent(new Event('cs:intro-done'));}catch(e){}
     }
-    (function(){
+    /* 2026-12-24 (owner: "the pen logo plays again on the first refresh"): while an address is typed, Chrome loads the page
+       in the background (prerender) and throws away what it saved in sessionStorage there, so the once-per-visit note was
+       lost. The whole opening now starts when the page is really on screen. */
+    function csIntroRun(){
       var el=document.getElementById('cs-intro');
       if(!el){csIntroDone();return;}
       var skip=false;
@@ -671,59 +847,103 @@
       /* First page of the visit gets the drawn-in-light opening (.cs-draw): 1300ms longer before the turn and the curtain. */
       var csFirst=false;
       try{ if(!sessionStorage.getItem('cs_open_draw')){ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); } }catch(e){}
-      if(csFirst)el.classList.add('cs-draw');
-      /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
-         false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
-      function csPenSetup(){
+      /* The arrows opening. Everything is laid out at its LARGEST size and scaled down, so it stays sharp; every movement is a
+         transform, so it keeps running smoothly while app.js loads. false = not supported, the plain drawing (.cs-draw) plays. */
+      var csArGo=null,SPD=1.6; /* owner 2026-12-28 picked "2 - Faster" (_logo-opening-demo/speed.html): arrows 1.6x, spin 660ms, curtain about 2.2s after the start (was 3.2) */
+      function csArrows(){
         try{
-          if(!(window.Worker&&window.OffscreenCanvas&&window.Path2D&&HTMLCanvasElement.prototype.transferControlToOffscreen))return false;
-          try{if(navigator.deviceMemory&&navigator.deviceMemory<=2)return false;}catch(e){} /* very weak phones: the compositor-only drawing instead */
-          var mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
-          if(!mark||!box||!nm||!wm)return false;
-          el.classList.add('cs-pen');
-          var mw=mark.offsetWidth,mh=mark.offsetHeight;if(!mw||!mh){el.classList.remove('cs-pen');return false;}
-          try{var hb=el.querySelector('.cs-box-halo');if(hb){hb.style.left=box.offsetLeft+'px';hb.style.top=box.offsetTop+'px';hb.style.width=box.offsetWidth+'px';hb.style.height=box.offsetHeight+'px';hb.style.borderRadius=getComputedStyle(box).borderRadius;}}catch(e){}
-          var pad=Math.round(mh*.9),dpr=Math.min(window.devicePixelRatio||1,2);
-          var bx=box.offsetLeft+pad,by=box.offsetTop+pad,bs=box.offsetWidth/32,nx=nm.offsetLeft+pad,ny=nm.offsetTop+pad,ns=nm.offsetWidth/4564;
-          var NS='http://www.w3.org/2000/svg',tmp=document.createElementNS(NS,'svg');tmp.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(tmp);
-          var len=function(d){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);tmp.appendChild(p);return p.getTotalLength();};
-          var R='M7,0.35 H25 Q31.65,0.35 31.65,7 V25 Q31.65,31.65 25,31.65 H7 Q0.35,31.65 0.35,25 V7 Q0.35,0.35 7,0.35 Z';
-          var A1='M16,12 L12,12 L12,9 L4,16 L12,23 L12,20 L16,20',A2='M16,12 L20,12 L20,9 L28,16 L20,23 L20,20 L16,20';
-          var B=function(d){return {d:d,len:len(d),x:bx,y:by,s:bs,lw:.75,hw:1.9,hl:5.4};};
-          var hlN=5.4*bs/ns,items=wm.getAttribute('d').split(/(?=M)/).filter(function(x){return x.replace(/\s/g,'');}).map(function(d){return {d:d,len:len(d),x:nx,y:ny-(-992*ns)*0,s:ns,lw:33,hw:84,hl:hlN};});
-          items.forEach(function(it){it.y=ny+992*ns;});
-          tmp.parentNode.removeChild(tmp);
-          var groups=[{t0:.15,t1:.65,items:[B(R)]},{t0:.56,t1:.82,items:[B(A1)]},{t0:.74,t1:1.0,items:[B(A2)]},{t0:.86,t1:1.48,items:items}];
-          var cv=document.createElement('canvas');cv.className='cs-pen-cv';cv.setAttribute('aria-hidden','true');
-          cv.width=Math.round((mw+pad*2)*dpr);cv.height=Math.round((mh+pad*2)*dpr);
-          cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
-          mark.appendChild(cv);
-          var off=cv.transferControlToOffscreen();
-          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,G,F,GL,t0=0,on=false;function ease(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}function line(ctx,it,dash,off,lw,blur,sc){ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.setLineDash(dash);ctx.lineDashOffset=off;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D;ctx.stroke(it.p);}function frame(now){var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){var it=gr.items[i];   if(it.cached){acc+=it.len;continue;}   if(done>=acc+it.len-0.0001){line(KX,it,[],0,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}   var q=done-acc;if(q>0){line(X,it,[q,it.len*2],0,it.lw,3,'rgba(255,255,255,.55)');head={it:it,q:q};}   break;}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){var it=head.it,h=Math.min(it.hl,head.q);line(X,it,[h,it.len*3],-(head.q-h),it.hw,9,'rgba(190,225,255,.95)');} if(T>=F){var k=Math.min(1,(T-F)/.25);if(!GL){GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D;g.drawImage(K,0,0);}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;} if(T<2.3)requestAnimationFrame(frame);}onmessage=function(e){var m=e.data; if(m.c){C=m.c;X=C.getContext('2d');D=m.dpr;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){gr.total=0;gr.items.forEach(function(it){it.p=new Path2D(it.d);gr.total+=it.len;});});return;} if(m.go&&!on&&X){on=true;t0=performance.now();requestAnimationFrame(frame);}};"],{type:'text/javascript'})));
-          w.postMessage({c:off,dpr:dpr,flare:1.52,groups:groups},[off]);
-          return w;
-        }catch(e){try{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}catch(_){} return false;}
+          if(!el.animate)return false;
+          var hold=el.querySelector('.cs-intro-hold'),mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
+          if(!hold||!mark||!box||!nm||!wm)return false;
+          el.classList.add('cs-ar');
+          var h=hold.getBoundingClientRect(),b=box.getBoundingClientRect(),n=nm.getBoundingClientRect(),W=h.width,B=b.width;
+          if(!B||!n.width){el.classList.remove('cs-ar');return false;}
+          var G=n.left-b.right,cy=b.top+b.height/2-h.top,x1=b.left+B/2-h.left,x0=W/2,S=Math.min(W*.34,300)/.75,u=S/32;
+          var cl=function(v){return v<0?0:v>1?1:v;},io=function(p){return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;},sg=function(t,a,z){return cl((t-a)/(z-a));};
+          var arr=function(t){return Math.pow(1-sg(t,.05,1),3.4);},op=function(t){return io(sg(t,1,1.5));},zm=function(t){return 1+(S/B-1)*(1-io(sg(t,1.05,1.75)));},sl=function(t){return io(sg(t,1.4,2.15));};
+          var px=function(v){return v.toFixed(2)+'px';},T=function(v){return 'translate3d('+px(v)+',0,0)';};
+          var st=document.createElement('div');st.className='cs-ar-st';st.style.cssText='top:0;right:0;bottom:0;left:0;overflow:hidden;';
+          var mk=function(par,css){var d=document.createElement('div');d.style.cssText=css;par.appendChild(d);return d;};
+          var svg=function(par,inner){par.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="left:0;top:0;width:'+px(S)+';height:'+px(S)+'" aria-hidden="true">'+inner+'</svg>';return par.firstChild;};
+          var full='left:0;top:0;width:'+px(S)+';height:'+px(S)+';';
+          /* the name: a window that travels with the card's right edge, the word counter-moves inside it */
+          var nwL=x1+B/2+G*.35,nw=mk(st,'overflow:hidden;left:'+px(nwL)+';top:'+px(n.top-h.top)+';width:'+px(W+n.width)+';height:'+px(n.height)+';');
+          var ni=mk(nw,'left:'+px(G*.65)+';top:0;width:'+px(n.width)+';height:'+px(n.height)+';');
+          ni.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -992 4564 1302" style="left:0;top:0;width:100%;height:100%" aria-hidden="true"><use href="#cs-wm"/></svg>';
+          /* the card and arrows */
+          var g=mk(st,'left:'+px(x1-S/2)+';top:'+px(cy-S/2)+';width:'+px(S)+';height:'+px(S)+';');
+          var al=mk(g,full),ar=mk(g,full);
+          svg(al,'<path fill="#fff" d="M4,16L12,9L12,12L16.4,12L16.4,20L12,20L12,23Z"/>');svg(ar,'<path fill="#fff" d="M28,16L20,9L20,12L15.6,12L15.6,20L20,20L20,23Z"/>');
+          var card='<rect width="32" height="32" rx="'+(32*parseFloat(getComputedStyle(box).borderTopLeftRadius)/B).toFixed(3)+'" fill="#fff"/><path fill="#0A0A0A" d="M4,16L12,9L12,12L20,12L20,9L28,16L20,23L20,20L12,20L12,23Z"/>';
+          /* each half: a still frame (cl/cr) > a window sliding out from the middle > the card, counter-moving so it stands still */
+          var hf='overflow:hidden;top:0;height:'+px(S)+';',cL=mk(g,hf+'left:0;width:'+px(S/2+6)+';'),cR=mk(g,hf+'left:'+px(S/2)+';width:'+px(S/2)+';');
+          var wl=mk(cL,hf+'left:0;width:'+px(S/2+6)+';'),wr=mk(cR,hf+'left:0;width:'+px(S/2)+';');
+          var il=mk(wl,full),ir=mk(wr,'left:'+px(-S/2)+';top:0;width:'+px(S)+';height:'+px(S)+';');svg(il,card);svg(ir,card);
+          /* a black strip over the join of the two halves, then one whole card once it is open: no line down the middle in Safari */
+          var jn=mk(g,'background:#0A0A0A;left:'+px(S/2-3)+';top:'+px(12.2*u)+';width:6px;height:'+px(7.6*u)+';'),wh=mk(g,full);svg(wh,card);
+          hold.appendChild(st);
+          /* 2026-12-29: Firefox hides its new-tab bookmarks bar just after this is laid out, so the page grows ~27px and the real logo
+             re-centres while this one stayed put: a 13px drop at the hand-over. Follow the real logo's centre on every resize. */
+          var fit=function(){var r=box.getBoundingClientRect(),dy=r.top+r.height/2-hold.getBoundingClientRect().top-cy;st.style.top=px(dy);st.style.bottom=px(-dy);};
+          window.addEventListener('resize',fit);
+          var far=W/2+S*.45,D=2200,run=function(e,f,o){var k=[];for(var i=0;i<=110;i++){var q=f(i/110*D/1000);q.offset=i/110;k.push(q);}var a=e.animate(k,{duration:D/SPD,fill:'both',easing:'linear'});a.pause();return a;};
+          var tf=function(f){return function(t){return {transform:f(t)};};},half=S/2+8;
+          var on=function(f){return function(t){return {opacity:f(t)?1:0};};}; /* parts that are not in use are switched off, so Safari can't show a hairline at their edges */
+          var A=[
+            run(cL,on(function(t){return t>1&&t<1.54;})),run(cR,on(function(t){return t>1&&t<1.54;})),run(jn,on(function(t){return op(t)>.03&&t<1.54;})),run(wh,on(function(t){return t>=1.5;})),
+            run(g,tf(function(t){return T((x0-x1)*(1-sl(t)))+' scale('+(zm(t)*B/S).toFixed(5)+')';})),
+            run(al,function(t){return {transform:T(-far*arr(t)),opacity:t<1.52?1:0};}),run(ar,function(t){return {transform:T(far*arr(t)),opacity:t<1.52?1:0};}),
+            run(wl,tf(function(t){return T(half*(1-op(t)));})),run(il,tf(function(t){return T(-half*(1-op(t)));})),
+            run(wr,tf(function(t){return T(-half*(1-op(t)));})),run(ir,tf(function(t){return T(half*(1-op(t)));})),
+            run(nw,tf(function(t){return T((x0-x1)*(1-sl(t)));})),
+            run(ni,function(t){var p=sl(t),o=sg(p,.1,.8);return {transform:T(-n.width*.45*(1-p)),opacity:(o*o*(3-2*o)).toFixed(4)};}),
+            st.animate([{opacity:1},{opacity:1,offset:.962},{opacity:0}],{duration:2260/SPD,fill:'both'})];
+          A[A.length-1].pause();
+          csArGo=function(){A.forEach(function(a){a.play();});fit();setTimeout(function(){window.removeEventListener('resize',fit);if(st.parentNode)st.parentNode.removeChild(st);},2700/SPD);};
+          return true;
+        }catch(e){el.classList.remove('cs-ar');var q=el.querySelector('.cs-ar-st');if(q)q.parentNode.removeChild(q);return false;}
       }
+      var csAr=csFirst&&csArrows();
+      if(csFirst&&!csAr)el.classList.add('cs-draw');
       try{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}catch(e){}
-      var csPenW=csFirst?csPenSetup():false;
-      window.__csPenOn=!!csPenW;
-      var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
+      var EXTRA=csAr?610:csFirst?1130:0,FALL=csAr?790:850; /* arrows end at 1.34s and the real logo is in; spin at ready+820+EXTRA (1.43s); FALL = spin start to curtain */
+      if(csAr)el.style.setProperty('--sp','660ms');
       var flashed=false,flashedAt=0;
       function csFlash(){ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash'); window.__csTurned=true; try{window.dispatchEvent(new Event('cs:turn'));}catch(e){}
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        setTimeout(function(){ if(appReady())goWhenQuiet(V2?flashedAt+850:Date.now()+300); },550); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
+        setTimeout(function(){ if(appReady())goWhenQuiet(V2?flashedAt+FALL:Date.now()+300); },FALL-300); }  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       var V2=!!window.__csV2,TD=820+EXTRA,readyAt=0;
       if(V2){ /* test link: any video that starts behind the curtain waits until it has fallen */
         var held=[],onp=function(e){var t=e.target;if(window.__CS_INTRO_DONE||!t||t.tagName!=='VIDEO'||t===window.__csMoonVid)return;try{t.pause();}catch(_){}if(held.indexOf(t)<0)held.push(t);};
         document.addEventListener('play',onp,true);
         window.addEventListener('cs:intro-done',function(){document.removeEventListener('play',onp,true);held.forEach(function(v){try{var q=v.play();if(q&&q.catch)q.catch(function(){});}catch(_){}});});
       }
+      /* moonlight: .cs-carry, see its CSS */
+      var carry=null,carryY=0;
+      function csCarryIn(){
+        try{
+          if(!document.documentElement.classList.contains('mon')||!el.animate)return;
+          var m=el.querySelector('.cs-intro-mark').getBoundingClientRect(),c=document.createElement('div');
+          c.className='cs-carry';c.setAttribute('aria-hidden','true');carryY=m.top+m.height/2;c.style.top=carryY+'px';el.appendChild(c);carry=c;
+          c.animate([{opacity:0},{opacity:.6}],{duration:900,delay:1240,easing:'ease',fill:'both'});
+        }catch(e){}
+      }
+      function csCarryFall(){ /* the curtain's own curve (ease, 1.6s): still until the edge reaches it, then down with the edge */
+        if(!carry)return;
+        try{
+          var bz=function(p){var a=0,b=1,t=0;for(var i=0;i<24;i++){t=(a+b)/2;if(3*(1-t)*(1-t)*t*.25+3*(1-t)*t*t*.25+t*t*t<p)a=t;else b=t;}return 3*(1-t)*(1-t)*t*.1+3*(1-t)*t*t+t*t*t;};
+          var H=el.clientHeight||window.innerHeight,k=[];
+          for(var i=0;i<=40;i++){var p=i/40,d=Math.max(0,bz(p)*H*1.01-carryY);
+            k.push({offset:p,transform:'translate3d(0,'+d+'px,0) scale('+(1+.5*d/H)+',1)',opacity:d?Math.max(0,.6+.25*Math.min(1,d/(H*.12))-.85*Math.pow(d/(H-carryY),1.6)):.6});}
+          carry.animate(k,{duration:1600,fill:'both'});
+        }catch(e){}
+      }
       function csReady(){
         if(el.classList.contains('cs-ready'))return;
         if(V2){readyAt=Date.now();el.style.setProperty('--td',TD+'ms');el.style.setProperty('--tg',(TD+120)+'ms');el.style.setProperty('--th',(TD+450)+'ms');el.classList.add('cs-sched');}
         el.classList.add('cs-ready');
-        if(csPenW){try{csPenW.postMessage({go:1});}catch(e){}}
+        if(csArGo)csArGo();
         setTimeout(csFlash,820+EXTRA);
       }
       raf(function(){raf(csReady);});
@@ -804,7 +1024,8 @@
         if(gone)return;
         try{document.documentElement.classList.remove('cs-pre');}catch(e){}
         gone=true;goAt=Date.now();
-        el.classList.add('cs-go');
+        try{sessionStorage.setItem('cs_open_draw','1');}catch(e){} /* again here, for browsers that preload without saying so */
+        el.classList.add('cs-go');csCarryFall();
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
         if(!CS_CF){try{document.documentElement.classList.add('cs-lf-go');}catch(e){}}
         /* 1600ms is the curtain's own fall duration (cs-bg-down), so this is
@@ -829,16 +1050,17 @@
         /* Fall already begun but frozen while hidden - if its 1600ms is long
            past in wall-clock terms, take the node out rather than resume. */
         if(gone){ if(Date.now()-goAt>=1750)kill(); }
-        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+850);
+        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+FALL);
       });
       (function poll(){
         if(gone)return;
         var e=Date.now()-t0;
         if(capHit()){go();return;}
-        if(e>=MIN&&flashed&&appReady()){goWhenQuiet(flashedAt+850);return;} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
+        if(e>=MIN&&flashed&&appReady()){goWhenQuiet(flashedAt+FALL);return;} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       })();
-    })();
+    }
+    if(document.prerendering)document.addEventListener('prerenderingchange',csIntroRun,{once:true});else csIntroRun();
   </script>
   <!-- Loading indicator — shown until React mounts -->
   <div id="cs-loading" data-nosnippet>
@@ -861,6 +1083,236 @@
     <button onclick="window.location.reload()" data-t="Reload"></button>
   </div>
   <div id="root"></div>
+  <script>/* Winter snow over the homepage film (owner picked version 8 "Calm + close-ups", 2026-12-23). Inlined by build-html.py before mon.js, which starts it.
+   Comes on by itself December 1 and is gone after February 28, every year, New York time. Nothing to do each year.
+   To stop it early or skip a year: set ENABLED to false, build, push. /?snow=1 shows it any day, /?snow=0 hides it.
+   2026-12-23 (owner approved the demo): flakes near the astronaut move with him. astro-d4.json / astro-p4.json hold his outline
+   and how each part of him moves, measured from the computer and phone films at 10 frames a second (fetched only when snow runs).
+   Flakes settle on his helmet and shoulders, slide off curves, and are swept along or thrown off the way he moves. */
+/* Draws an animation away from the page (2026-12-30): paint(say,canvas maker,rAF,cancel rAF) gives back a function that takes messages, and must not
+   touch the page. ready(tell,where,worker) once it can be talked to; say() comes out at heard(). No helper possible: the same paint() runs on the page. */
+window.__csOff=function(c,paint,heard,ready){var off=false,w=null,t=0;
+function page(){if(off)return;off=true;clearTimeout(t);if(w)w.terminate();var f=paint(heard,function(a,b){var s=document.createElement('canvas');s.width=a;s.height=b;return s},requestAnimationFrame.bind(window),cancelAnimationFrame.bind(window));f({c:c});ready(f,'page',null)}
+/* runs inside the helper */
+function boot(paint){var ok=false;try{ok=typeof requestAnimationFrame==='function'&&!!new OffscreenCanvas(8,8).getContext('2d')}catch(_){}
+var f=ok&&paint(function(d){postMessage(d)},function(a,b){return new OffscreenCanvas(a,b)},function(g){return requestAnimationFrame(g)},function(i){cancelAnimationFrame(i)});onmessage=function(e){if(f)f(e.data)};postMessage({r:ok})}
+try{if(!window.Worker||!window.OffscreenCanvas||!c.transferControlToOffscreen||/[?&]helper=0/.test(location.search)){page();return}
+var u=URL.createObjectURL(new Blob(['('+boot+')('+paint+')'],{type:'text/javascript'}));w=new Worker(u);t=setTimeout(page,2500);
+w.onerror=function(){page()};w.onmessage=function(e){var d=e.data;if(d.r===undefined){heard(d);return}if(off)return;if(!d.r){page();return}
+off=true;clearTimeout(t);URL.revokeObjectURL(u);var o=c.transferControlToOffscreen();w.postMessage({c:o},[o]);ready(function(x){w.postMessage(x)},'helper',w)}}catch(_){page()}};
+(function(){var ENABLED=true;
+/* m = month 1-12, d = day, both in New York */
+function season(m,d){return m===12||m===1||(m===2&&d<=28)}
+function inSeason(now){try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric',day:'numeric'}).formatToParts(now).forEach(function(x){p[x.type]=+x.value});return season(p.month,p.day)}catch(_){return season(now.getMonth()+1,now.getDate())}}
+window.__csSnowSeason=inSeason;
+var q=(/[?&]snow=([01])/.exec(location.search)||[])[1],started=false;
+function allowed(){if(q==='0')return false;if(q!=='1'&&(!ENABLED||!inSeason(new Date())))return false;
+var c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')))return false;
+try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false}catch(_){}return true}
+/* mon.js calls this when the lights come up */
+window.__csSnow=function(m){if(started)return;if(!allowed()){/* a line that only looked slow for a moment: look again when the browser rates it anew */
+var n=navigator.connection;if(n&&n.addEventListener&&!window.__csSnowWait){window.__csSnowWait=1;n.addEventListener('change',function(){window.__csSnow(m)})}return}started=true;if(m.classList.contains('again')){setTimeout(function(){run(m)},500);return}
+/* after the lights are up, however long that takes on a slow device */
+var d=m.querySelector('.dark'),did=false;function begin(){if(did)return;did=true;run(m)}d.addEventListener('animationend',begin);setTimeout(begin,7000)};
+/* 2026-12-30: the flakes are worked out and drawn by a helper of their own (a Web Worker with an OffscreenCanvas, Safari 16.4+ and Chrome),
+   not by the page. Drawing them on the page took so much of a phone's time that every other frame of the opening and of the first scroll
+   came late. Same flakes, same movement, same picture. A browser that can't do it runs the very same flakes() on the page, as before.
+   run() is the page's side: it measures, watches the film and tells flakes() what changed. */
+function run(m){var c=document.createElement('canvas');if(!c.getContext)return;c.setAttribute('aria-hidden','true');
+c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.6s ease';
+m.insertBefore(c,m.querySelector('.tx'));
+var tell=null,wk=null,seen=false,rest=false,run_=false,tries=0,v=null,trName='',vk='',tm=0,quick=0,over=false,io=null,ro=null;window.__csSnowAstro={landed:0,thrown:0};/* counts, for checking it works */
+/* what flakes() says back: n = can't keep up, g = a smooth minute, s = counts */
+function heard(d){if(over)return;if(d.n)nap();else if(d.g)tries=0;else if(d.s)window.__csSnowAstro=d.s}
+window.__csOff(c,flakes,heard,function(t,where,k){if(over){if(k)k.terminate();return}tell=t;wk=k;window.__csSnowOn=where;start()});
+/* the film that is playing: which outline file, where the astronaut is on the screen, and the film's clock */
+function film(){var n=m.querySelector('.film video');if(n!==v){if(v)['timeupdate','playing','pause','waiting','seeked','loadedmetadata'].forEach(function(k){v.removeEventListener(k,clock)});v=n;if(v)['timeupdate','playing','pause','waiting','seeked','loadedmetadata'].forEach(function(k){v.addEventListener(k,clock)})}
+if(!v||!tell)return;var src=v.currentSrc||v.getAttribute('src')||'';if(!src)return;var k=/-p4[.-]/.test(src)?'p4':'d4';if(k!==trName){trName=k;tell({u:location.origin+'/assets/mon/astro-'+k+'.json'})}
+var r=v.getBoundingClientRect(),o=m.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;if(vw&&vh&&r.width){var s=Math.max(r.width/vw,r.height/vh),dw=vw*s,dh=vh*s,b=[r.left-o.left+(r.width-dw)/2,r.top-o.top+(r.height-dh)/2,dw,dh],bk=b.join();if(bk!==vk){vk=bk;tell({v:b})}}clock()}
+function clock(e){if(!v||!tell||!run_)return;if(v.readyState<1){tell({t:-1});return}tell({t:v.currentTime,at:Date.now(),p:!v.paused&&!v.ended&&!v.seeking&&v.readyState>2&&!(e&&e.type==='waiting')?v.playbackRate||1:0})}
+/* no flakes over the words or the button */
+function zones(){var o=m.getBoundingClientRect();function box(sel){var b=null;m.querySelectorAll(sel).forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||!r.height)return;r=[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top];b=b?[Math.min(b[0],r[0]),Math.min(b[1],r[1]),Math.max(b[2],r[2]),Math.max(b[3],r[3])]:r});return b}
+var h=box('.tx h2 span'),p=box('.tx p'),g=box('.say,.go');if(h&&p)h[3]=Math.max(h[3],p[3]);return[h,g].filter(Boolean)}
+function size(){if(!tell)return;var w=m.clientWidth,h=m.clientHeight;if(!w||!h)return;tell({w:w,h:h,d:Math.min(window.devicePixelRatio||1,2),z:zones()});film()}
+/* the film still moves a little while the lights come up: followed ten times a second then, once a second after that */
+function watch(){clearTimeout(tm);if(!run_)return;film();tm=setTimeout(watch,m.classList.contains('done')||m.classList.contains('again')?1000:100)}
+function halt(){run_=false;clearTimeout(tm);if(tell)tell({go:0})}
+function stop(){seen=false;over=true;halt();if(io)io.disconnect();if(ro)ro.disconnect();c.style.opacity=0;setTimeout(function(){c.remove();if(wk)wk.terminate()},1700)}
+/* a device that can't keep up loses the snow, not its smoothness. After a busy moment it comes back by itself (owner, 2026-12-29):
+   tries again after 15, 45 and 120 seconds, then stays off until a reload. A smooth minute clears the count. */
+function nap(){rest=true;halt();c.style.opacity=0;if(tries>=3){stop();return}setTimeout(function(){rest=false;wake()},[15,45,120][tries++]*1000)}
+function wake(){if(rest||!seen||run_||!tell||over)return;if(!allowed()){c.style.opacity=0;return}size();run_=true;c.style.opacity=1;tell({go:1});watch()}
+function start(){size();if(window.ResizeObserver){ro=new ResizeObserver(size);[m,m.querySelector('.tx h2'),m.querySelector('.say')].forEach(function(e){ro.observe(e)})}else addEventListener('resize',size);
+/* rests while the film is off screen */
+if(window.IntersectionObserver){io=new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen)wake();else if(run_)halt()});io.observe(m)}else{seen=true;requestAnimationFrame(wake)}}
+}
+/* The snow itself. No page in here: it may be running in the helper, so everything it needs comes in through the function it returns:
+   c canvas, w h d size, z where the words are, u outline file, v the film's box, t at p the film's clock, go start or stop. */
+function flakes(say,mk,raf_,caf){var c=null,x=null;
+function sprite(st){var s=mk(64,64);var g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);st.forEach(function(p){r.addColorStop(p[0],'rgba(255,255,255,'+p[1]+')')});g.fillStyle=r;g.fillRect(0,0,64,64);return s}
+var dot=sprite([[0,1],[.35,.7],[1,0]]),near=sprite([[0,.95],[.2,.78],[.45,.42],[.7,.14],[.88,.03],[1,0]]);
+var W=0,H=0,P=[],Z=[],last=0,raf=0,on=false,slow=0,good=0,said=0;
+/* the astronaut: outline + movement, read from the pre-measured file for the film that is playing */
+var SX='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',GW=64,GH=63,LAND=53,TR=null,url='',vb=null,ck=null,NB=16,
+top=new Int16Array(GW),FX=new Float32Array(256),FY=new Float32Array(256),RX_=new Float32Array(256),RY_=new Float32Array(256),lastI=-1,bx={x:0,y:0,w:0,h:0},overOn=false;
+function trk(u){url=u;TR=null;fetch(u).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.t&&j.f&&url===u){TR=j;NB=j.nb;lastI=-1;addOver()}}).catch(function(){})}
+function vbox(){if(!vb||!TR)return false;bx={x:vb[0]+TR.rx*vb[2],y:vb[1]+TR.ry*vb[3],w:TR.rw*vb[2],h:TR.rh*vb[3]};return true}
+function analyse(){if(!TR||!ck||ck.t<0)return false;var n=TR.t.length,ct=ck.t+Math.min(2,Math.max(0,(Date.now()-ck.at)/1000)*ck.p),i=Math.floor(ct*TR.fps)%n;if(i===lastI)return true;lastI=i;if(!vbox())return false;
+var t=TR.t[i],k,b;for(k=0;k<GW;k++){var y=SX.indexOf(t[k]);top[k]=y>=63?-1:y}
+var f=TR.f[i],u=bx.w/TR.fw*TR.fps,w=bx.h/TR.fh*TR.fps;for(b=0;b<NB*NB;b++){RX_[b]=(SX.indexOf(f[b*2])-TR.sr)*u;RY_[b]=(SX.indexOf(f[b*2+1])-TR.sr)*w}
+/* smoothed: each moving block takes its moving neighbours' average, blended with the last tenth of a second */
+for(var by=0;by<NB;by++)for(var bxx=0;bxx<NB;bxx++){var sx=0,sy=0,c2=0;for(var j=by-1;j<=by+1;j++)for(var i2=bxx-1;i2<=bxx+1;i2++){if(i2<0||j<0||i2>=NB||j>=NB)continue;var q=j*NB+i2;if(RX_[q]||RY_[q]){sx+=RX_[q];sy+=RY_[q];c2++}}
+b=by*NB+bxx;var own=RX_[b]||RY_[b],nx=own&&c2?sx/c2:0,ny=own&&c2?sy/c2:0;FX[b]=FX[b]*.35+nx*.65;FY[b]=FY[b]*.35+ny*.65;if(Math.abs(FX[b])<4&&Math.abs(FY[b])<4)FX[b]=FY[b]=0}return true}
+function colAt(px){var c3=Math.floor((px-bx.x)/bx.w*GW);return c3>=0&&c3<GW?c3:-1}
+function surf(c3){var t=top[c3];return t<0||t>=LAND?null:bx.y+(t/GH)*bx.h}
+var FL={x:0,y:0},ST={landed:0,thrown:0};
+function flowAt(px,py){FL.x=0;FL.y=0;var gx=(px-bx.x)/bx.w*NB-.5,gy=(py-bx.y)/bx.h*NB-.5;if(gx<-2.5||gy<-2.5||gx>NB+1.5||gy>NB+1.5)return FL;
+var best=0,x0=Math.round(gx),y0=Math.round(gy);for(var j=y0-2;j<=y0+2;j++)for(var i=x0-2;i<=x0+2;i++){if(i<0||j<0||i>=NB||j>=NB)continue;var b=j*NB+i,fx=FX[b],fy=FY[b];if(!fx&&!fy)continue;
+var d=Math.sqrt((i-gx)*(i-gx)+(j-gy)*(j-gy)),g=Math.max(0,1-d/2.2);g=g*g*(3-2*g);var mm=Math.sqrt(fx*fx+fy*fy)*g;if(mm>best){best=mm;FL.x=fx*g;FL.y=fy*g}}return FL}
+function overX(){return bx.w?R(bx.x-bx.w*.45,bx.x+bx.w*1.45):R(0,W)}
+/* a few more flakes drifting down around him, so the reaction can be seen */
+function addOver(){if(overOn||!W||!TR||!vbox())return;overOn=true;for(var i=W<=600?70:120;i>0;i--){var z=Math.random();P.push({i:dot,r:1.8+z*2.2,vx:R(-2,4),vy:16+z*14,a:.55+z*.35,s:R(.26,.6),w:8,land:1,over:1,x:overX(),y:R(0,H),p:R(0,6.3),st:0,al:1,cool:0,ex:0,ey:0})}}
+function respawn(p){p.st=0;p.al=1;p.ex=p.ey=0;p.y=-p.r-8;p.x=p.over?overX():R(0,W)}
+function R(a,b){return a+Math.random()*(b-a)}
+/* how many (one per N px of width), picture, size, sideways, fall speed, strength, sway speed, sway width */
+function fill(){P=[];var k=W<=600?2:1;/* phones: the words leave little room, so twice as many */function add(n,f){for(var i=Math.round(n*k);i>0;i--){var o=f(Math.random());o.x=R(0,W);o.y=R(0,H);o.p=R(0,6.3);o.st=0;o.al=1;o.cool=0;o.ex=0;o.ey=0;P.push(o)}}
+add(W/9,function(z){return{i:dot,r:1+z*1.3,vx:R(-1.5,4.5),vy:10+z*10,a:.3+z*.3,s:R(.26,.6),w:7,land:1}});
+add(W/22,function(z){return{i:dot,r:2.3+z*2,vx:R(-2.2,6),vy:22+z*14,a:.55+z*.3,s:R(.26,.68),w:13,land:1}});
+add(W/110,function(z){return{i:near,r:7+z*6,vx:R(-3,6.8),vy:32+z*10,a:.42+z*.12,s:R(.17,.43),w:18}});
+add(W/190,function(z){return{i:near,r:15+z*13,vx:R(-2.2,9),vy:40+z*16,a:.38-z*.12,s:R(.17,.34),w:22}});overOn=false;addOver()}
+function clear(px,py){var k=1,soft=W<=600?32:70;for(var i=0;i<Z.length;i++){var z=Z[i],dx=Math.max(z[0]-px,0,px-z[2]),dy=Math.max(z[1]-py,0,py-z[3]),d=Math.min(1,Math.sqrt(dx*dx+dy*dy)/soft);k=Math.min(k,d*d*(3-2*d))}return k}
+function tick(t){raf=0;if(!on)return;raf=raf_(tick);var gap=t-last;last=t;if(gap>1000)return;
+slow=Math.max(0,slow+(gap>50?1:-.25));good+=gap;if(good>60000){good=0;say({g:1})}if(slow>45){on=false;caf(raf);raf=0;slow=0;good=0;say({n:1});return}
+if(t-said>3000){said=t;say({s:ST})}
+var dt=Math.min(gap/1000,.05);x.clearRect(0,0,W,H);var A=analyse();
+for(var i=0;i<P.length;i++){var p=P[i],e=p.r+8,py0=p.y,fl,mm;
+if(p.st===0){
+if(A&&p.land){fl=flowAt(p.x,p.y);mm=Math.sqrt(fl.x*fl.x+fl.y*fl.y);
+/* the air his body pushes: carried the way that part of him moves, then eases back to falling */
+if(mm>12){var k=Math.min(1,7*dt);p.ex+=(fl.x*1.15-p.ex)*k;p.ey+=(fl.y*1.15-p.ey)*k}else if(p.ex||p.ey){var dm=Math.pow(.2,dt);p.ex*=dm;p.ey*=dm;if(Math.abs(p.ex)+Math.abs(p.ey)<.5)p.ex=p.ey=0}}
+if(p.cool>0)p.cool-=dt;p.p+=dt*p.s;p.x+=(p.vx+Math.sin(p.p)*p.w+p.ex)*dt;p.y+=(p.vy+p.ey)*dt;
+if(A&&p.land&&p.cool<=0&&Math.abs(p.ex)+Math.abs(p.ey)<25){var cl=colAt(p.x);if(cl>=0){var s=surf(cl);if(s!==null&&py0<=s+1&&p.y>=s){p.st=1;p.y=s-p.r*.4;p.life=R(2.5,6);ST.landed++}}}
+if(p.x>W+e)p.x=-e;else if(p.x<-e)p.x=W+e;if(p.y>H+e||p.y<-60)respawn(p)}
+else{/* resting on him: rides his outline, slides off curves, thrown off the way he moves */
+if(!A){p.st=0;p.cool=.4}else{var cl2=colAt(p.x),s2=cl2>=0?surf(cl2):null;fl=flowAt(p.x,p.y);mm=Math.sqrt(fl.x*fl.x+fl.y*fl.y);
+if(mm>30){p.st=0;p.ex=fl.x*1.3+R(-15,15);p.ey=fl.y*1.3-R(15,45);p.cool=.6;ST.thrown++}
+else if(s2===null||Math.abs(s2-p.y)>bx.h*.06){p.st=0;p.cool=.4}
+else{var l=cl2>0?surf(cl2-1):null,rr=cl2<GW-1?surf(cl2+1):null,dw=bx.h/GH*1.6;if(l!==null&&l-s2>dw)p.x-=14*dt;else if(rr!==null&&rr-s2>dw)p.x+=14*dt;
+p.y+=(s2-p.r*.4-p.y)*Math.min(1,12*dt);p.life-=dt;if(p.life<0){p.al-=dt*1.2;if(p.al<=0)respawn(p)}}}}
+var a=p.a*p.al*clear(p.x,p.y);if(p.st===1)a=Math.min(1,a*1.4);if(a<.01)continue;x.globalAlpha=a;x.drawImage(p.i,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}}
+return function(d){if(d.c){c=d.c;x=c.getContext('2d');return}if(!x)return;
+if(d.w){Z=d.z;lastI=-1;if(d.w!==W||d.h!==H){var re=d.w!==W;c.width=Math.round(d.w*d.d);c.height=Math.round(d.h*d.d);x.setTransform(d.d,0,0,d.d,0,0);W=d.w;H=d.h;if(re||!P.length)fill()}return}
+if(d.u){trk(d.u);return}if(d.v){vb=d.v;lastI=-1;addOver();return}if(d.t!==undefined){ck=d;return}
+if(d.go){if(!on){on=true;slow=0;last=performance.now();raf=raf_(tick)}}else{on=false;if(raf)caf(raf);raf=0}}}
+})();
+
+/* New Year's opening (owner approved all three days 2026-12-27, "set it for each year" the same day): every Dec 31, Jan 1 and Jan 2, New York time,
+   with the right year numbers. Off on every other date; nothing to do each year. It changes the words of the black and white split and plays over the film, so the same people see it:
+   not signed in, once per browser session. Inlined by build-html.py before mon.js, whose inspire() calls __csNY(#mon, #mon-bi).
+   To stop it: ENABLED=false, build, push. Private preview on any day, replays on refresh, also when signed in: /?ny=1, /?ny=2, /?ny=3. */
+(function(){var ENABLED=true,DAY={'12-31':1,'01-01':2,'01-02':3},q=(/[?&]ny=([1-3])\b/.exec(location.search)||[])[1];
+function ny(now){var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).forEach(function(x){p[x.type]=x.value});return p}
+function day(now){if(q)return +q;if(!ENABLED)return 0;try{var p=ny(now);return DAY[p.month+'-'+p.day]||0}catch(_){return 0}}
+/* the year to show: the old one on Dec 31, the new one on Jan 1. Previews use the nearest New Year: the one just begun in January, else the next. */
+function year(now,v){var p=ny(now),n=p.month==='01'?+p.year:+p.year+1;return String(v===1?n-1:n)}window.__csNYYear=year;
+window.__csNYDay=day;if(q){window.__csNYTest=1;try{sessionStorage.removeItem('cs_mon_seen');sessionStorage.removeItem('cs_inspire_seen')}catch(_){}}
+var WORDS=[0,['','That\u2019s a wrap.'],['','Take one.'],['Ready?','Action.']],TOP=[0,'Happy New Year\u2019s Eve','Happy New Year'];
+window.__csNY=function(m,d){var v=day(new Date());if(!v)return;var now=new Date(),Y=year(now,v),b=d.querySelectorAll('b');b[0].textContent=WORDS[v][0]||Y+'.';b[1].textContent=WORDS[v][1];if(TOP[v])m.querySelector('.tc').textContent=TOP[v];if(v===1)m.classList.add('ny1');
+var c=navigator.connection;if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')))return;try{start(m,v,Y);if(v<3)m.classList.add('nyn')}catch(_){}};
+/* The page's side: it measures, and says stop. The show itself is drawn by a helper, apart from the page (__csOff in snow.js), so it can't hold up
+   the opening, and the opening can't hold it up (2026-12-30; reading the number's dots used to freeze the page for a moment as it appeared). */
+function start(m,v,Y){var c=document.createElement('canvas');c.id='nyc';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';m.insertBefore(c,m.querySelector('.tx'));
+var W=m.clientWidth,H=m.clientHeight,ph=W<=700,W0=innerWidth,t0=Date.now(),tell=null,wk=null,over=false,iv=0;
+function end(rm){if(over)return;over=true;clearInterval(iv);removeEventListener('resize',look);if(rm){c.remove();if(wk)wk.terminate()}}
+function gone(){if(tell)tell({stop:1});c.remove();if(wk)wk.terminate();over=true;clearInterval(iv);removeEventListener('resize',look)}
+function look(){if(m.classList.contains('again')||innerWidth!==W0)gone()}
+/* where the dots of the year number go, taken from the real letters */
+function dots(str){var h=m.querySelector('.tx h2'),mr=m.getBoundingClientRect(),r=h.getBoundingClientRect(),tb=m.querySelector('.tc').getBoundingClientRect().bottom-mr.top,fs=Math.min(ph?W*.37:H*.245,H*.25),cy=tb+H*(ph?.035:.042)+fs*.44,o=document.createElement('canvas');o.width=W;o.height=Math.ceil(fs*1.2);var g=o.getContext('2d',{willReadFrequently:true});g.font="400 "+fs+"px Anton,Impact,sans-serif";g.letterSpacing=(fs*.05)+'px';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(str,W/2,o.height/2);
+var A=g.getImageData(0,0,o.width,o.height).data,st=fs/(ph?25:31),L=[];for(var yy=0;yy<o.height;yy+=st)for(var xx=0;xx<W;xx+=st)if(A[(Math.floor(yy)*o.width+Math.floor(xx))*4+3]>120)L.push(xx,cy-o.height/2+yy);return{n:L,st:st}}
+function txb(){var o=m.getBoundingClientRect(),b=m.querySelector('.tx').getBoundingClientRect();return[W*(ph?.06:.17),b.top-o.top,W*(ph?.94:.83),b.bottom-o.top]}
+var dt=null;function num(){if(dt||over)return;dt=dots(Y);if(tell)tell(dt)}if(v<3)setTimeout(num,1700);
+window.__csOff(c,show,function(d){if(d.end)end(d.end===2||v<3)},function(t,where,k){if(over){if(k)k.terminate();return}tell=t;wk=k;window.__csNYOn=where;tell({go:1,v:v,W:W,H:H,D:Math.min(devicePixelRatio||1,2),t0:t0,tx:txb()});if(dt)tell(dt)});
+var k=0;iv=setInterval(function(){look();if(!over&&tell&&v===3&&++k%4===0)tell({tx:txb()})},250);addEventListener('resize',look)}
+/* The show. No page in here (it may be running in the helper): go starts it, n and st are the number's dots, tx is where the words are. */
+function show(say,mk,raf_,caf){
+function R(a,b){return a+Math.random()*(b-a)}
+var GOLD=[234,192,128],CR=[255,247,232],TEAL=[120,205,170],CORAL=[242,142,112],COL=[GOLD,CR,TEAL,CORAL];
+var c=null,x=null,dead=false,v=0,W=0,H=0,d=1,ph=false,u=1,N_=null,late_=null,late=0,TX=null,S=[],K=[],G=[],D=[],F=[],t0=0,last=0,ev=[],n=0,fr=0;
+function at(t,f){ev.push([t,f])}
+/* a soft round glow for the spark numbers */
+function spr(col){var s=mk(32,32);var g=s.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16),k=col.join();r.addColorStop(0,'rgba(255,240,205,1)');r.addColorStop(.2,'rgba('+k+',.95)');r.addColorStop(.5,'rgba('+k+',.2)');r.addColorStop(1,'rgba('+k+',0)');g.fillStyle=r;g.fillRect(0,0,32,32);return s}
+var SP=COL.map(spr);
+function rocket(px,py,k,size,dud){K.push({x:px*W+R(-30,30)*u,y:H*.8,tx:px*W,ty:py*H,x0:px*W+R(-50,50)*u,t:0,d:dud?1.25:.62,c:k,s:size||1,dud:dud})}
+function burst(X,Y,k,s){var N=Math.round((ph?64:96)*s),v0=(ph?125:205)*s*Math.max(.8,u),two=Math.random()<.5?1:k;for(var i=0;i<N;i++){var a=i/N*6.283+R(-.05,.05),v1=v0*(i%3===2?R(.35,.6):R(.86,1.04));S.push({x:X,y:Y,px:X,py:Y,vx:Math.cos(a)*v1,vy:Math.sin(a)*v1,l:0,m:R(1.3,2.1),c:i%3===2?two:k,w:R(1.1,2)*(ph?.85:1.1)})}F.push({x:X,y:Y,c:k,l:0,s:s})}
+/* numbers made of sparks */
+function numbers(from){if(!N_){late_=from;return}late_=null;var L=N_.n,st=N_.st;for(var i=0;i<L.length;i+=2){var f=from[(i/2)%from.length];G.push({x0:f[0]*W,y0:f[1]*H,tx:L[i]+R(-.8,.8),ty:L[i+1]+R(-.8,.8),t:-R(0,.22),p:R(0,6.3),r:R(.8,1.25)*st*1.0,i:Math.random()<.72?0:1,vx:0,vy:0,fr:0,l:0})}}
+function drop(){G.forEach(function(p){p.fr=1;p.vx=R(-26,26);p.vy=R(-34,16);p.w=R(0,.15);p.m=R(.4,.8)})}
+function conf(rest){var k=Math.floor(R(0,4)),z=Math.random();return{x:R(0,W),y:rest?0:R(-H*.75,-10),g:H*(ph?.80:.83)+z*H*.105,s:(ph?3.2:4.2)+z*(ph?3:4.6),c:k,a:R(0,6.3),f:R(0,6.3),va:R(-1.6,1.6),vf:R(2,4.4),vy:R(46,84)*(.8+z*.5),sw:R(8,24),sp:R(.5,1.2),p:R(0,6.3),rest:rest,al:.62+z*.35}}
+/* the three days */
+function plan(){if(v===1){at(1.45,function(){rocket(.2,.3,0,.7);rocket(.8,.27,0,.7)});at(1.98,function(){numbers([[.2,.3],[.8,.27]])});at(3.4,drop);
+[[5,.13,.36,0,.62],[6.1,.87,.31,1,.62],[7.3,.2,.27,2,.7]].forEach(function(e){at(e[0],function(){rocket(ph?e[1]:e[1],ph?e[2]+.1:e[2],e[3],e[4])})})}
+if(v===2){at(1.45,function(){rocket(.14,.32,0,1);rocket(.86,.28,1,1)});at(1.98,function(){numbers([[.14,.32],[.86,.28]])});at(3.4,drop);
+[[3.9,.11,.3,2,1],[4.5,.89,.36,3,1],[5.1,.2,.42,1,.8],[5.6,.82,.24,0,1.05],[6.3,.09,.44,3,.8],[6.8,.92,.46,2,.85],[7.6,.14,.26,0,1.15],[7.75,.86,.26,0,1.15],[7.95,.24,.46,1,.8],[8.05,.77,.46,1,.8]].forEach(function(e){at(e[0],function(){rocket(e[1],ph?.33+(e[2]-.24)*.5:e[2],e[3],e[4])})})}
+if(v===3){for(var i=0,N=ph?70:190;i<N;i++){var o=conf(1);o.y=o.g;D.push(o)}for(i=0,N=ph?46:110;i<N;i++)D.push(conf(0));at(4.2,function(){rocket(ph?.84:.83,ph?.4:.3,0,1,1)})}
+ev.sort(function(a,b){return a[0]-b[0]})}
+function line(a,b,e,f){x.beginPath();x.moveTo(a,b);x.lineTo(e,f);x.stroke()}
+function tick(now){if(dead)return;var dt=Math.min((now-last)/1000,.05),g=now-last,t=(now-t0)/1000,i,p,a;last=now;
+/* a device that can't keep up loses the show, not its smoothness */
+if(++fr>2){late=Math.max(0,late+(g>50&&g<400?1:-.2));if(late>40){x.clearRect(0,0,W,H);say({end:2});return}}
+while(n<ev.length&&t>=ev[n][0])ev[n++][1]();x.clearRect(0,0,W,H);
+/* confetti first, sparks over it */
+x.globalCompositeOperation='source-over';var moving=0;for(i=0;i<D.length;i++){p=D[i];if(!p.rest){moving=1;p.y+=p.vy*dt;p.p+=p.sp*dt;p.x+=Math.sin(p.p)*p.sw*dt;p.a+=p.va*dt;p.f+=p.vf*dt;if(p.y>=p.g){p.y=p.g;p.rest=1}}if(p.y<-12)continue;
+var fade=p.rest?Math.min(1,Math.max(0,(t-1.6)/1.4)):1,sy=p.rest?.42:Math.abs(Math.cos(p.f))*.9+.12;x.save();x.translate(p.x,p.y);x.scale(1,p.rest?.5:1);x.rotate(p.a);x.scale(1,p.rest?1:sy);var q=COL[p.c],li=p.rest?.72:.75+.25*Math.abs(Math.cos(p.f));x.globalAlpha=p.al*fade*(p.x>TX[0]&&p.x<TX[2]&&p.y>TX[1]&&p.y<TX[3]?.3:1);x.fillStyle='rgb('+q.map(function(z){return Math.round(z*li)})+')';x.fillRect(-p.s,-p.s*.55,p.s*2,p.s*1.1);x.restore()}
+x.globalCompositeOperation='lighter';
+for(i=F.length-1;i>=0;i--){p=F[i];p.l+=dt;var k=1-p.l/.95;if(k<=0){F.splice(i,1);continue}k*=k;var col=COL[p.c].join();x.globalAlpha=1;
+var r=(ph?120:230)*p.s,gr=x.createRadialGradient(p.x,p.y,0,p.x,p.y,r);gr.addColorStop(0,'rgba('+col+','+.34*k+')');gr.addColorStop(1,'rgba('+col+',0)');x.fillStyle=gr;x.fillRect(p.x-r,p.y-r,r*2,r*2);
+/* and it lights the moon under it */
+r=W*(ph?.6:.3);x.save();x.translate(p.x,H*.84);x.scale(1,.3);gr=x.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba('+col+','+.26*k*p.s+')');gr.addColorStop(1,'rgba('+col+',0)');x.fillStyle=gr;x.fillRect(-r,-r,r*2,r*2);x.restore()}
+for(i=K.length-1;i>=0;i--){p=K[i];p.t+=dt/p.d;var e=1-Math.pow(1-Math.min(1,p.t),2),ox=p.x,oy=p.y;p.x=p.x0+(p.tx-p.x0)*e+(p.dud?Math.sin(p.t*19)*9*p.t:0);p.y=H*.8+(p.ty-H*.8)*e;if(p.dud&&Math.random()<.5)S.push({x:p.x,y:p.y,px:p.x,py:p.y,vx:R(-16,16),vy:R(6,36),l:0,m:R(.3,.7),c:0,w:1.1});
+x.globalAlpha=.9;x.strokeStyle='rgb('+COL[p.c]+')';x.lineWidth=2;line(ox,oy+(p.y<oy?(oy-p.y)*1.6:0),p.x,p.y);
+if(p.t>=1){K.splice(i,1);if(p.dud){for(var j=0;j<7;j++)S.push({x:p.x,y:p.y,px:p.x,py:p.y,vx:R(-34,34),vy:R(-26,14),l:0,m:R(.7,1.2),c:0,w:1.5});F.push({x:p.x,y:p.y,c:1,l:.45,s:.25})}else burst(p.x,p.y,p.c,p.s)}}
+for(i=S.length-1;i>=0;i--){p=S[i];p.l+=dt;a=1-p.l/p.m;if(a<=0){S[i]=S[S.length-1];S.pop();continue}var dr=Math.pow(.16,dt);p.vx*=dr;p.vy=p.vy*dr+34*dt;var X=p.x,Y=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.px+=(X-p.px)*Math.min(1,9*dt);p.py+=(Y-p.py)*Math.min(1,9*dt);x.globalAlpha=a<.35?a/.35*(.65+.35*Math.random()):1;x.strokeStyle='rgb('+COL[p.c]+')';x.lineWidth=p.w;line(p.px,p.py,p.x,p.y)}
+for(i=G.length-1;i>=0;i--){p=G[i];if(!p.fr){p.t+=Math.min(g,900)/1000/.46;var z=Math.max(0,Math.min(1,p.t));if(z<=0)continue;z=1-Math.pow(1-z,3);p.x=p.x0+(p.tx-p.x0)*z;p.y=p.y0+(p.ty-p.y0)*z-Math.sin(z*3.14)*H*.05;a=.78+.22*Math.sin(t*9+p.p)}else{if(p.w>0){p.w-=dt;a=.9}else{p.l+=Math.min(g,900)/1000;p.vy+=130*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;a=1-p.l/p.m;if(a<=0){G[i]=G[G.length-1];G.pop();continue}}}
+x.globalAlpha=a;var rr=p.r;x.drawImage(SP[p.i],p.x-rr,p.y-rr,rr*2,rr*2)}
+/* everything has happened: stop working */
+if(n>=ev.length&&!K.length&&!S.length&&!G.length&&!F.length&&!moving&&t>5){say({end:1});return}raf_(tick)}
+return function(m){if(m.c){c=m.c;x=c.getContext('2d');return}if(!x)return;if(m.stop){dead=true;return}if(m.n){N_=m;if(late_)numbers(late_);return}if(m.tx)TX=m.tx;
+if(m.go){v=m.v;W=m.W;H=m.H;d=m.D;ph=W<=700;u=Math.min(1,Math.max(.55,W/1300));c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);x.lineCap='round';last=performance.now();t0=last-(Date.now()-m.t0);plan();raf_(tick)}}}
+})();
+
+/* Homepage opening: the moon-set film as the whole first screen (owner, live 2026-12-22). Inlined by build-html.py right after #root.
+   The film itself is the page's one banner video (window.__csMoonVid), placed here by FeaturedClassBanner, so every
+   iPhone / slow-line / frozen-video guard still applies. /?mon=0 shows the previous homepage. */
+(function(){if(!window.__csMon)return;var h=document.documentElement,root=document.getElementById('root');if(!root)return;
+var again=false,home=null,on=false;try{again=!!sessionStorage.getItem('cs_mon_seen')}catch(_){}
+try{again=again||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
+var m=document.createElement('section');m.id='mon';m.setAttribute('aria-label','Find roles, get seen');if(again)m.className='again';
+m.innerHTML='<div class="push"><div class="film"></div></div><div class="sky"></div><div class="shade"></div><div class="dark"></div><div class="tx"><div class="tc">For new and working actors</div><h2><span><i>Find Roles.</i></span> <span><i>Get Seen.</i></span></h2><p>Casting calls for film, TV, theater and commercials.</p></div><div class="say"></div><a class="go" href="/browse-castings">Browse Castings <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></a><div class="mq"></div>';
+root.parentNode.insertBefore(m,root);window.__csMonHost=m.querySelector('.film');window.__csMonMq=m.querySelector('.mq');
+m.querySelector('.go').addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.__csMonNav)return;e.preventDefault();window.__csMonNav('search')});
+/* live number of open roles (owner 2026-12-23: slogans there felt cheesy). No number, or under 30: no line, like Browse. */
+/* Only the menu bar gets the class (on <html> it made the browser re-check every element, a visible hitch). */
+var H=0,T=null,bar=null;function size(){H=m.offsetHeight;top()}
+function top(){if(!H&&home)H=m.offsetHeight;var n=!!home&&scrollY<H-70;if(n===T&&bar&&bar.isConnected)return;T=n;bar=document.querySelector('.site-top');if(bar)bar.classList.toggle('mon-top',n);m.classList.toggle('top',n)}
+/* "Be Inspired. Be Inspiring." (owner 2026-12-24): visitors who are not signed in, once per browser session. Taken away by the clock,
+   not by the animation, so it can never stay. */
+var t0=0;function inspire(){if(again)return;try{if(sessionStorage.getItem('cs_inspire_seen'))return;
+if(!window.__csNYTest)for(var k=0;k<localStorage.length;k++){var n=localStorage.key(k);if(/^sb-.*-auth-token$/.test(n)&&(localStorage.getItem(n)||'').indexOf('access_token')>-1)return}
+sessionStorage.setItem('cs_inspire_seen','1')}catch(_){return}
+var d=document.createElement('div');d.id='mon-bi';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="s l"><b>Be Inspired.</b></div><div class="s r"><b>Be Inspiring.</b></div>';
+if(window.__csNY)window.__csNY(m,d);/* Dec 31 to Jan 2: newyear.js */
+m.appendChild(d);m.classList.add('insp');t0=Date.now();setTimeout(function(){d.remove()},2600)}
+function go(){if(on||!home)return;on=true;inspire();m.classList.add('on');if(window.__csSnow)window.__csSnow(m);setTimeout(function(){m.classList.add('done')},7600);try{sessionStorage.setItem('cs_mon_seen','1')}catch(_){}}
+/* The app says which page is showing; before it has loaded, the address does. The lights come up once per visit. */
+window.__csMonPage=function(is){is=!!is;if(is===home){top();return}if(home&&!is&&on){m.classList.add('again');var b=document.getElementById('mon-bi');if(b)b.remove()}home=is;h.classList.toggle('mon',is);H=0;T=null;top();if(is)wait()};
+/* A refresh puts the browser back where it was. A few pixels down shows a cream stripe under the film, so as the
+   curtain starts to fall (the bottom is still covered) a small offset goes back to the top. Not earlier: that cancels
+   the browser's own restore. Further down the page is left alone. */
+function snap(){if(home&&scrollY>0&&scrollY<160)scrollTo({top:0,behavior:'instant'})}
+var t=0;function wait(){if(on||t)return;var n=0;t=setInterval(function(){if(document.prerendering)return;/* have the big letters ready before the words show */if(!again&&n%5===0)try{document.fonts.load('400 1em Anton')}catch(_){}var i=document.getElementById('cs-intro');if(!i||i.classList.contains('cs-go')||++n>375){clearInterval(t);t=0;snap();go()}},40)}
+addEventListener('scroll',top,{passive:true});addEventListener('resize',size);
+window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})();
+</script>
   <div id="cs-seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0"><h1>Casting Standards: Trust &amp; Safety for Actors</h1><p>The standards every casting on CastSlate meets: no audition fees, approved casting teams, clear pay labels and audition rules that keep performers safe.</p></div>
   <!-- Crawlable fallback for search engines that don't execute JavaScript -->
   <noscript>
@@ -884,7 +1336,6 @@
         <li><a href="/actor-toolkit" style="color:#6366f1;font-weight:600;">Actor Toolkit</a></li>
         <li><a href="/classes" style="color:#6366f1;font-weight:600;">Acting Classes</a></li>
         <li><a href="/resources" style="color:#6366f1;font-weight:600;">Resources</a></li>
-        <li><a href="/pay-talent" style="color:#6366f1;font-weight:600;">Pay Talent</a></li>
         <li><a href="/manager-mode" style="color:#6366f1;font-weight:600;">Manager Mode</a></li>
         <li><a href="/about" style="color:#6366f1;font-weight:600;">About</a></li>
         <li><a href="/blog" style="color:#6366f1;font-weight:600;">Blog</a></li>
@@ -1039,7 +1490,7 @@
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261218-012910"
+        "/app.js?v=20261230-214429"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1083,9 +1534,15 @@
       if(noHold||!document.getElementById('cs-intro')){once();return;}
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
-      var hold=(window.__csV2&&window.__csPenOn)?1850:900;
-      requestAnimationFrame(function(){setTimeout(once,hold);});
-      setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      function boot(){
+        /* 2026-12-29: the arrows opening replaced the pen and lost this wait (app.js froze Safari ~0.43s while the name slid
+           out). Tied to the opening's own class now, so it holds whenever the arrows play. */
+        var hold=(window.__csV2&&document.querySelector('#cs-intro.cs-ar'))?1640:900;
+        requestAnimationFrame(function(){setTimeout(once,hold);});
+        setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      }
+      /* loaded in the background by Chrome (prerender): start with the opening, when the page is on screen (its listener was added first) */
+      if(document.prerendering)document.addEventListener('prerenderingchange',boot,{once:true});else boot();
     })();
   </script>
   <!-- Castoria — the virtual assistant. Loaded lazily: it is a large, entirely
@@ -1104,7 +1561,7 @@
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261218-012910';
+      s.src='/castoria.js?v=20261230-214429';
       s.async=true;
       document.body.appendChild(s);
     }

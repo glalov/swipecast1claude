@@ -1,5 +1,32 @@
 const { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo, createContext, useContext } = React;
 
+// ─── Private profile fields (2026-12-19 security fix) ───────────────────────
+// email, phone, guardian_email, guardian_name, stripe_customer_id, stripe_subscription_id,
+// verification_session_id and verification_notes are NOT readable through the public data API
+// (column grants on public.profiles), so select("*") on profiles fails. Read profiles with
+// PROFILE_COLS and add the private fields with scWithPrivate(): a member gets only their own
+// row, an admin gets any row (RPC profile_private). A NEW profiles column needs
+// "grant select (col) on public.profiles to anon, authenticated" and adding here.
+const PROFILE_COLS="id,user_type,display_name,bio,age,gender,ethnicity,location,height,weight,hair,eyes,union_status,agent,skills,training,headshot_url,reel_url,additional_photos,company_name,company_role,website,credits,instagram,onboarded,visible,suspended,created_at,updated_at,video_links,resume_url,banned,featured,verified,suspended_reason,suspended_at,banned_reason,banned_at,body_type,age_range,talent_types,membership_status,plan_type,membership_start_date,membership_end_date,payment_status,is_minor,verification_provider,verification_status,identity_verified,background_check_status,can_post_castings,verification_submitted_at,verification_approved_at,verification_rejected_at,account_status,deactivated_at,deletion_requested_at,deleted_at,notification_email,notification_applications,notification_messages,notification_marketing,social_links,subscription_status,premium_started_at,current_period_end,showcase_order,public_slug,notification_sms,slate_video_url,premium_welcome_sent_at,terms_accepted_at,terms_version,welcome_email_sent_at,day2_email_sent_at,cd_review_style,cancel_at_period_end,plan_price,past_due_since,premium_locked_at,drivers_license,passport,self_recording_setup,self_recording_other,casting_types,casting_type_other,show_exact_age,open_to_role_genders,castslate_submit_opt_in,welcome_due_at,posting_approved_email_sent_at,ethnicities,unions,authentic_genders,age_play_min,age_play_max,accents,languages,size_set,sizes,wardrobe_notes,age_display,profile_look,resume_settings,card_color,pronouns,headshot_face";
+async function scPrivate(ids){
+  try{
+    const call=window.sb.rpc("profile_private",{p_ids:ids&&ids.length&&ids.length<=300?ids:null});
+    const {data,error}=await Promise.race([call,new Promise(r=>setTimeout(()=>r({data:null,error:{message:"timed out"}}),8000))]);
+    if(error){console.warn("[private fields]",error.message);return {};}
+    return data||{};
+  }catch(e){console.warn("[private fields]",e?.message||e);return {};}
+}
+// Adds the private fields to each row (or to row[field] when the profile is embedded), in place.
+async function scWithPrivate(rows,idKey="id",field=null){
+  if(!rows)return rows;
+  const arr=(Array.isArray(rows)?rows:[rows]).filter(Boolean);
+  const ids=[...new Set(arr.map(r=>r[idKey]).filter(Boolean))];
+  if(!ids.length)return rows;
+  const m=await scPrivate(ids);
+  arr.forEach(r=>{const p=m[r[idKey]];if(!p)return;if(field){if(r[field])Object.assign(r[field],p);}else Object.assign(r,p);});
+  return rows;
+}
+
 // ═══════════════════════════════════════════
 // ERROR BOUNDARY — catches render errors in any wrapped subtree and shows
 // a friendly fallback instead of crashing the whole app.
@@ -114,7 +141,7 @@ const TRANSLATIONS = {
     'nav.joinAsCD':'Join as Casting Director','nav.managerMode':'Manager Mode','nav.mmHead':'Included with Manager Mode','nav.mmHeadPrem':'Your Manager Mode','nav.mmCtaPrem':'Open Manager Mode','nav.dirFoot':'Included with Premium · updated every few months','nav.dirFootPrem':'Included in your membership','nav.dirCta':'See what Premium includes','nav.dirCtaPrem':'Open the directories','nav.mmCheckin':'Monthly check-in','nav.mmCheckinDesc':'A private note on your profile · one next step','nav.joinLabel':'Join CastSlate','nav.acctSignedIn':'Signed in as','nav.acctYourProfile':'Your profile','nav.acctAccount':'Account','nav.acctSession':'Session','nav.acctSettings':'Account settings','nav.acctMembership':'Membership','nav.acctProfileDesc':'How casting directors see you','nav.acctDashTalent':'Applications and saved castings','nav.acctDashCd':'Your castings and submissions','nav.acctSettingsDesc':'Email, notifications, privacy','nav.acctMembershipDesc':'Your plan and billing','nav.acctSignOutDesc':'See you soon','nav.acctPublic':'View public profile','nav.acctPublicDesc':'See what casting directors see','nav.acctCard':'Actor Business Card','nav.acctCardDesc':'Design and print your card','nav.acctEvents':'Industry Events','nav.acctEventsDesc':'This month in New York and LA','nav.acctPremium':'Premium member','nav.acctFree':'Free actor account','nav.acctCd':'Casting director account','nav.acctAdmin':'Admin account','nav.mmEvents':'Industry events','nav.mmCard':'QR actor card','nav.mmCta':'See how Manager Mode works','nav.mmEventsDesc':'New York and LA · picked for you each month','nav.mmCardDesc':'Design it, print it · the QR opens your profile','nav.mmSub':'Your monthly check-in, events and QR actor card','nav.tapelink':'TapeLink','nav.agencyDirectory':'Agencies Directory','nav.castingDirectory':'Casting Directory','nav.schoolDirectory':'Acting & Film Schools','nav.directories':'Directories','nav.blog':'Blog','nav.blogNew':'New on the blog','nav.blogAlso':'Also:','nav.blogAll':'All stories','nav.blogRead':'Read the story','nav.blogNews':'Industry news','nav.blogNewsAll':'All industry news','nav.blogFoot':'New stories every Monday and Thursday · industry news updated daily · free for everyone','nav.blogOpen':'Open the blog','nav.blogMob':'Actor stories and industry news',
     // Footer
     'footer.backToTop':'Back to top',
-    'footer.blurb':'The casting platform for working actors. Built so every submission gets a real look.',
+    'footer.blurb':'The casting platform for working actors, from casting calls to the agent’s desk. Built so every submission gets a real look.',
     'footer.talent':'Talent','footer.directories':'Directories','footer.industry':'Industry','footer.company':'Company','footer.support':'Support',
     'footer.createProfile':'Free Actor Profile','footer.browse':'Browse Castings','footer.classes':'Classes',
     'footer.resources':'Resources','footer.events':'Industry Events','footer.successStories':'Success Stories',
@@ -210,7 +237,7 @@ const TRANSLATIONS = {
     'casting.pay':'Pay / Rate','casting.auditionFormat':'Audition Format',
     'casting.shoots':'Shoot Dates','casting.rehearsal':'Rehearsal',
     'casting.submissions':'Submissions','casting.director':'Director',
-    'casting.production':'Production','casting.roles':'Roles','casting.details':'Details','casting.hide':'Hide','casting.chooseRole':'Choose your role','casting.chooseSub':'{n} open · select the role you want to apply for.','casting.applyFor':'Apply for','casting.auditionFor':'Audition for',
+    'casting.production':'Production','casting.roles':'Roles','casting.details':'Details','casting.hide':'Hide','casting.chooseSub':'Select one to apply.','casting.applyFor':'Apply for','casting.auditionFor':'Audition for',
     'casting.synopsis':'About the Project','casting.story':'The Story',
     'casting.role.lead':'Lead','casting.role.supporting':'Supporting','casting.role.featured':'Featured',
     'casting.role.seriesRegular':'Series Regular','casting.role.recurring':'Recurring',
@@ -375,7 +402,7 @@ const TRANSLATIONS = {
     'nav.joinAsCD':'Unirse como Director de Casting','nav.managerMode':'Modo Manager','nav.mmHead':'Incluido en el Modo Manager','nav.mmHeadPrem':'Tu Modo Manager','nav.mmCtaPrem':'Abrir el Modo Manager','nav.dirFoot':'Incluido con Premium · actualizado cada pocos meses','nav.dirFootPrem':'Incluido en tu membresía','nav.dirCta':'Ver qué incluye Premium','nav.dirCtaPrem':'Abrir los directorios','nav.mmCheckin':'Revisión mensual','nav.mmCheckinDesc':'Una nota privada sobre tu perfil · un siguiente paso','nav.joinLabel':'Únete a CastSlate','nav.acctSignedIn':'Sesión iniciada como','nav.acctYourProfile':'Tu perfil','nav.acctAccount':'Cuenta','nav.acctSession':'Sesión','nav.acctSettings':'Configuración de la cuenta','nav.acctMembership':'Membresía','nav.acctProfileDesc':'Cómo te ven los directores de casting','nav.acctDashTalent':'Postulaciones y castings guardados','nav.acctDashCd':'Tus castings y postulaciones','nav.acctSettingsDesc':'Correo, notificaciones, privacidad','nav.acctMembershipDesc':'Tu plan y facturación','nav.acctSignOutDesc':'Hasta pronto','nav.acctPublic':'Ver perfil público','nav.acctPublicDesc':'Lo que ven los directores de casting','nav.acctCard':'Tarjeta de actor','nav.acctCardDesc':'Diseña e imprime tu tarjeta','nav.acctEvents':'Eventos de la industria','nav.acctEventsDesc':'Este mes en Nueva York y LA','nav.acctPremium':'Miembro Premium','nav.acctFree':'Cuenta de actor gratis','nav.acctCd':'Cuenta de director de casting','nav.acctAdmin':'Cuenta de administrador','nav.mmEvents':'Eventos de la industria','nav.mmCard':'Tarjeta de actor QR','nav.mmCta':'Cómo funciona el Modo Manager','nav.mmEventsDesc':'Nueva York y LA · elegidos para ti cada mes','nav.mmCardDesc':'Diséñala, imprímela · el QR abre tu perfil','nav.mmSub':'Tu revisión mensual, eventos y tarjeta QR','nav.tapelink':'TapeLink','nav.agencyDirectory':'Directorio de Agencias','nav.castingDirectory':'Directorio de Casting','nav.schoolDirectory':'Escuelas de Actuación y Cine','nav.directories':'Directorios','nav.blog':'Blog','nav.blogNew':'Nuevo en el blog','nav.blogAlso':'También:','nav.blogAll':'Todas las historias','nav.blogRead':'Leer la historia','nav.blogNews':'Noticias de la industria','nav.blogNewsAll':'Todas las noticias','nav.blogFoot':'Historias nuevas cada lunes y jueves · noticias cada día · gratis para todos','nav.blogOpen':'Abrir el blog','nav.blogMob':'Historias para actores y noticias',
     // Footer
     'footer.backToTop':'Volver arriba',
-    'footer.blurb':'La plataforma de casting para actores que trabajan. Diseñada para que cada postulación reciba una mirada real.',
+    'footer.blurb':'La plataforma de casting para actores que trabajan, desde los castings hasta el escritorio del agente. Diseñada para que cada postulación reciba una mirada real.',
     'footer.talent':'Talento','footer.directories':'Directorios','footer.industry':'Industria','footer.company':'Empresa','footer.support':'Soporte',
     'footer.createProfile':'Perfil de actor gratis','footer.browse':'Convocatorias','footer.classes':'Clases',
     'footer.resources':'Recursos','footer.events':'Eventos de la industria','footer.successStories':'Historias de éxito',
@@ -470,7 +497,7 @@ const TRANSLATIONS = {
     'casting.pay':'Pago / Tarifa','casting.auditionFormat':'Formato de audición',
     'casting.shoots':'Fechas de rodaje','casting.rehearsal':'Ensayo',
     'casting.submissions':'Postulaciones','casting.director':'Director',
-    'casting.production':'Producción','casting.roles':'Papeles','casting.details':'Detalles','casting.hide':'Ocultar','casting.chooseRole':'Elige tu papel','casting.chooseSub':'{n} abiertos · selecciona el papel al que quieres postular.','casting.applyFor':'Postular a','casting.auditionFor':'Audicionar para',
+    'casting.production':'Producción','casting.roles':'Papeles','casting.details':'Detalles','casting.hide':'Ocultar','casting.chooseSub':'Selecciona uno para postularte.','casting.applyFor':'Postular a','casting.auditionFor':'Audicionar para',
     'casting.synopsis':'Sobre el proyecto','casting.story':'La historia',
     'casting.role.lead':'Protagonista','casting.role.supporting':'Secundario','casting.role.featured':'Destacado',
     'casting.role.seriesRegular':'Regular de serie','casting.role.recurring':'Recurrente',
@@ -803,15 +830,65 @@ function fmtMoney(n){
 }
 // Estimated total for one role. Returns null when the CD never entered a rate,
 // which is the case for every casting posted before this feature shipped.
-function roleTotalPay(r){
+// Hours in one working day, read from the listing's own pay / schedule text
+// ("four-hour minimum", "about 4 hours", "a 6-hour shift"). Owner 2026-12-20:
+// a $30/hour table read of "about four hours" showed an estimated $240 because
+// every hourly role was priced at 8 hours. Overtime phrases ("after ten hours")
+// are ignored; with nothing stated the estimate stays at an 8-hour day.
+const HRS_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+function hoursPerDay(text){
+  const t=String(text||"").toLowerCase();
+  if(!t)return 8;
+  const N="(\\d{1,2}(?:\\.5)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
+  const num=x=>HRS_WORDS[x]!=null?HRS_WORDS[x]:parseFloat(x);
+  const pats=[new RegExp(N+"[- ]hours? minimum"),new RegExp("minimum of "+N+" hours?"),
+    new RegExp("(?:about|around|roughly|approximately|up to|just) "+N+" hours?"),
+    new RegExp(N+"[- ]hours? (?:day|shift|session|call|block|read)")];
+  for(const re of pats){const m=t.match(re);if(m){const h=num(m[1]);if(isFinite(h)&&h>=1&&h<=12)return h;}}
+  return 8;
+}
+// Generator prefill (owner 2026-12-20): hours and weeks a generated role works,
+// read from its own pay line plus the listing's pay + schedule note. Hourly:
+// the stated hours, else NULL (the site then reads the text, else 8). Weekly:
+// the role's days at 5 per week, else the listing's stated weeks.
+function genRoleUnitFields(unit,rolePay,listingText,days){
+  const t=[rolePay,listingText].join(" ");
+  if(unit==="hour"){const h=hoursPerDay(t);return {est_hours:/hour/i.test(t)&&h!==8||/\b(8|eight)[- ]hours?\b/i.test(t)?h:null,est_weeks:null};}
+  if(unit==="week"){
+    // stated spans are summed: "three-week run plus two weeks of rehearsal" = 5
+    const ms=[...String(t).toLowerCase().matchAll(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[- ]weeks?\b/g)];
+    const sum=ms.reduce((n,m)=>n+(HRS_WORDS[m[1]]!=null?HRS_WORDS[m[1]]:parseInt(m[1],10)),0);
+    // each role's own days win (roles in one run work different lengths); the
+    // listing's stated weeks are used only for a role with no days
+    const w=(+days>0)?Math.max(1,Math.ceil(+days/5)):(sum>0?sum:1);
+    return {est_hours:null,est_weeks:w>=1&&w<=104?w:null};
+  }
+  return {est_hours:null,est_weeks:null};
+}
+// The role's work span for the "Est. total · …" line and the form's math
+// (owner 2026-12-20: hourly roles carry hours per day, weekly roles carry weeks).
+function roleWorkSpan(r,hpd){
+  const u=(r&&r.rate_unit)||"day",d=Math.max(1,parseFloat(r&&r.est_days)||1);
+  if(u==="week"){const w=parseFloat(r.est_weeks)>0?parseFloat(r.est_weeks):Math.max(1,Math.ceil(d/5));return {multi:true,label:w+" week"+(w===1?"":"s")};}
+  if(u==="hour"){const h=parseFloat(r.est_hours)>0?parseFloat(r.est_hours):(hpd>0?hpd:8);return {multi:true,label:h+" hrs"+(d>1?" × "+d+" days":"")};}
+  return {multi:d>1,label:d+" day"+(d===1?"":"s")};
+}
+function payMath(r,hpd){
+  const m=fmtMoney(parseFloat(r.rate_amount)),u=r.rate_unit||"day",d=Math.max(1,parseFloat(r.est_days)||1);
+  if(u==="flat")return "flat fee";
+  if(u==="week"){const w=parseFloat(r.est_weeks)>0?parseFloat(r.est_weeks):Math.max(1,Math.ceil(d/5));return m+" × "+w+" week"+(w===1?"":"s");}
+  if(u==="hour"){const h=parseFloat(r.est_hours)>0?parseFloat(r.est_hours):(hpd>0?hpd:8);return m+" × "+h+" hrs × "+d+" day"+(d===1?"":"s");}
+  return m+" × "+d+" day"+(d===1?"":"s");
+}
+function roleTotalPay(r,hpd){
   if(!r)return null;
   const rate=parseFloat(r.rate_amount);
   if(!isFinite(rate)||rate<=0)return null;
   const unit=r.rate_unit||"day";
   const days=Math.max(1,parseFloat(r.est_days)||1);
   if(unit==="flat")return rate;
-  if(unit==="week")return rate*Math.max(1,Math.ceil(days/5));
-  if(unit==="hour")return rate*8*days;   // estimate at an 8-hour day
+  if(unit==="week"){const w=parseFloat(r.est_weeks);return rate*(w>0?w:Math.max(1,Math.ceil(days/5)));}
+  if(unit==="hour"){const h=parseFloat(r.est_hours);return rate*(h>0?h:(hpd>0?hpd:8))*days;}   // hours per day: the role's own field, else the listing text, else 8
   return rate*days;                       // per day
 }
 // The highest PER-UNIT rate on a casting (per day beats per session beats per
@@ -832,11 +909,11 @@ function fmtTopRate(t){return t?`${fmtMoney(t.amount)}${t.unit==="flat"?" flat":
 // Top rate + full-cast budget across a casting's roles. `top` is null when no
 // role carries a structured rate, so callers can fall back to the legacy
 // free-text `pay` string instead of showing "$0".
-function castingPayRollup(roles){
+function castingPayRollup(roles,hpd){
   const list=Array.isArray(roles)?roles:[];
   let top=null,sum=0,priced=0;
   list.forEach(r=>{
-    const t=roleTotalPay(r);
+    const t=roleTotalPay(r,hpd);
     if(t==null)return;
     priced++;sum+=t;
     if(top==null||t>top)top=t;
@@ -2677,7 +2754,7 @@ html.cs-lf-go .nav .logo-i.logo-2s{transform:none;animation:cs-logo-turnover .9s
 .cg-ap{flex:none;font-size:13px;font-weight:700;color:#fff;background:#33826A;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:inherit}
 .cg-ap:hover{background:#276551}
 .cg-lock{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;color:var(--t1);margin-top:16px;line-height:1.5}
-.cg-lock>:first-child{color:#33826A;flex:none;margin-top:1px}
+.cg-lock>:first-child{color:#33826A;flex:none;margin-top:1px;line-height:1!important;height:18px}
 .cg-lock b{font-weight:700}
 .cg-side{position:sticky;top:96px;min-width:0;scroll-margin-top:90px}
 .cg-card{background:#fff;border:1px solid var(--bdr);border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(36,31,25,.07)}
@@ -2889,6 +2966,15 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
   .fqx-wl{grid-template-columns:1fr;}.fqx-wl li:nth-last-child(2){border-bottom:0;}.fqx-wl h3{font-size:21px;}
   .fqx-q>button{font-size:16px;padding:18px 0;}.fqx-a p{padding-right:0;font-size:15.5px;}
 }
+/* Topic strip stutter on iPhone (owner 2026-12-22): the -20px edges made the sticky strip 4-6px wider than the screen,
+   so it hung past the page's sideways clip, which iPhone Safari redraws while scrolling. Edges now match the page padding
+   exactly (16px, 14px on small phones): same look, the strip just fits the screen. */
+@media (max-width:900px){.fqx-side{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;}}
+@media (max-width:560px){.fqx-side{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px;}}
+/* Topic strip stutter on iPhone, solved (owner tested on his iPhone 2026-12-22, test 1): on phones the strip is pinned with
+   position:fixed once it reaches the header (the FAQ page's scroll effect toggles .fqx-fixed), instead of position:sticky. */
+@media (max-width:900px){.fqx-side.fqx-fixed{position:fixed;left:0;right:0;margin:0;top:var(--site-top-h,65px);}
+  .fqx-side.fqx-fixed+.fqx-main{margin-top:var(--fqx-sh,74px);}}
 /* Blog page (2026-12-07 redesign): featured story, topic tabs, light cards with topic colour line, no visible dates. */
 .bjx{font-family:"DM Sans",system-ui,sans-serif;}
 .bjx-in{animation:bjxIn .6s ease both;}
@@ -2896,7 +2982,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 @media (prefers-reduced-motion:reduce){.bjx-in{animation:none;}}
 .bjx-lbl{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#33826A;}
 .bjx-feat{margin:16px 0 0;display:grid;grid-template-columns:1.15fr 1fr;background:#fff;border:1px solid #E6E1D6;border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease;min-width:0;}
-.bjx-feat:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(26,26,46,.08);}
+.bjx-feat:hover{box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);}
 .bjx-cv{position:relative;min-height:360px;background:#1A1A2E;color:#F7F5F0;overflow:hidden;}
 .bjx-cv::before{content:"";position:absolute;left:22px;right:22px;top:46px;height:1px;background:currentColor;opacity:.22;}
 .bjx-tag{position:absolute;top:18px;left:22px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.8;}
@@ -2918,7 +3004,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .bjx-tabs button.on{color:#1A1A2E;border-color:#33826A;font-weight:600;}
 .bjx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;}
 .bjx-card{background:#fff;border:1px solid #E6E1D6;border-top:3px solid var(--tc);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .25s ease,box-shadow .25s ease;min-width:0;}
-.bjx-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(26,26,46,.08);}
+.bjx-card:hover{box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);}
 .bjx-lc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 24px 0;}
 .bjx-lt{font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--tc);}
 .bjx-rt2{font-size:13px;color:var(--t3);white-space:nowrap;}
@@ -3035,7 +3121,6 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx-fields{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;font-weight:600;color:var(--t2);}
 .agdx-fields span{position:relative;padding-left:14px;}
 .agdx-fields span::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#33826A;}
-.agdx #agd-inside{padding-bottom:0;}
 .agdx .agd-step .n{background:#33826A;}
 .agdx .agd-card .ic{color:#33826A;}
 .agdx .agd-faq{gap:0;max-width:none;border-top:1px solid #D9D0BE;-webkit-font-smoothing:antialiased;}
@@ -3055,6 +3140,8 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx .agd-final p{max-width:560px;margin-left:auto;margin-right:auto;}
 /* School Directory (2026-12-06): .agdx gives the shared directory look; .fsdx = this page only. */
 .fsdx .fsdx-rooms{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start;}
+/* The Agency page nudges its .agd-flow text 90px right / 34px down; here that pushed the title into the paragraph and the film video into its title. */
+.fsdx .fsdx-rooms>div:first-child,.fsdx .fsdx-film>div:first-child{top:0;left:0;}
 .fsdx .fsdx-rooms .agd-sub:first-child{margin-top:6px;}
 @media (max-width:900px){.fsdx .fsdx-rooms{grid-template-columns:1fr;gap:8px;}}
 .fsdx .fsd-band2{background:none;color:#1A1A2E;border-radius:0;border-top:1px solid var(--bdr);padding:30px 0 0;margin-top:30px;}
@@ -3066,8 +3153,10 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fsdx .tad-res.fsdx-dup{display:none;}
 .fsdx .tad-meta .tad-addr:has(> .agd-redact){display:none;}
 .fsdx .tad-gsub + .tad-rows{grid-auto-rows:1fr;}
-.fsdx .tad-row{background:#fff;border-color:rgba(26,26,46,.08);transition:box-shadow .2s ease,border-color .2s ease;}
-.fsdx .tad-row:hover{border-color:rgba(26,26,46,.14);box-shadow:0 8px 24px -14px rgba(26,26,46,.22);}
+.fsdx .tad-gsub + .tad-rows:has(> :nth-child(3)){grid-auto-rows:auto;}
+.fsdx .fsd-teach{margin-top:14px;}.fsdx .fsd-teach .tad-addr{margin:0 0 8px;}.fsdx .fsd-teach .fsd-chips{margin:0;}
+.fsdx .tad-row{background:#fff;border-color:rgba(26,26,46,.08);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);transition:box-shadow .2s ease,border-color .2s ease;}
+.fsdx .tad-row:hover{border-color:rgba(26,26,46,.14);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);}
 .fsdx .fsd-lockl{border:0;background:none;padding:0;color:#6B6358;font-weight:600;font-size:13px;}
 .fsdx .fsd-lockl:hover{color:#1A1A2E;}
 .fsdx .fsd-chips span.lk{background:var(--s2);color:#6B6358;}
@@ -3123,6 +3212,9 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .agdx-band{background:var(--s2);box-shadow:0 0 0 100vmax var(--s2);clip-path:inset(0 -100vmax);}
 .agdx .agd-card:hover{border-color:rgba(26,26,46,.35);}
 .agdx-band .agd-card{background:#fff;border-color:rgba(26,26,46,.07);box-shadow:0 1px 2px rgba(26,26,46,.04),0 14px 30px -18px rgba(26,26,46,.22);}
+/* Three card-size boxes: thin edge, no lift; only the printed cards inside keep a soft shadow (owner 2026-12-22). */
+.agdx-band .agd-card.cdx-sizecard{box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
+.agd-card.cdx-sizecard:hover{transform:none;}
 .agdx .agd-card .ic{background:#E6F0EC;}
 .agdx .agd-step p{max-width:720px;}
 .agdx .agd-table{border-color:#D9D0BE;}
@@ -3146,7 +3238,7 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 @media (max-width:760px){.cdxx .agdx-band .agd-steps{grid-template-columns:1fr;gap:20px;}.cdxx .agdx-band .agd-step{flex-direction:row;gap:14px;}}
 .cdxx #cdx-inside .agdx-head{max-width:none;margin-bottom:40px;}
 .cdxx #cdx-inside .agdx-head .agd-sub{max-width:760px;}
-.cdxx .agd-studios img[alt="NBC"]{filter:grayscale(1) brightness(.55) contrast(1.4);}
+.cdxx .agd-studios img[alt="DC Studios"]{filter:none;}
 .cdxx-lock{width:60px;height:60px;border-radius:50%;background:#1A1A2E;color:#fff;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(26,26,46,.18);}
 .cdxx .cdx-colors{flex-direction:column;align-items:flex-start;gap:12px;}
 .cdxx .cdx-colors-l{font-size:13px;font-weight:700;color:var(--t2);}
@@ -3156,6 +3248,62 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .cdxx .cdx-sw .dot{width:32px;height:32px;}
 .cdxx .cdx-sw .dot .ti{font-size:13px !important;}
 @media (max-width:900px){.cdxx .cdx-colors-row{grid-template-columns:repeat(6,minmax(0,1fr));max-width:300px;}.cdxx .cdx-sw .dot{width:34px;height:34px;}}
+/* Card section: scan scene (card -> phone) beside the steps, then the three sizes drawn to true scale (--u = one inch) */
+.cdxx-top{display:grid;grid-template-columns:minmax(0,358px) minmax(0,1fr);gap:24px;align-items:end;}
+.cdxx-top>div:first-child{padding-bottom:34px;}
+.cdxx .agdx-band .cdxx-top .agd-steps{grid-template-columns:1fr;gap:0;margin-top:22px;}
+.cdxx .agdx-band .cdxx-top .agd-step{flex-direction:row;gap:16px;padding:18px 0;}
+.cdxx-scan{display:grid;grid-template-columns:minmax(0,1fr) 24px auto;gap:8px;align-items:center;margin-bottom:-14px;}
+.cdxx-scan>div:first-child{padding-bottom:70px;}.cdxx-scan .go{padding-bottom:106px;}
+.cdxx-scan .cdx-sample{margin:0;}
+.cdxx-scan .go{color:#2F7D66;font-size:30px;line-height:1;text-align:center;}
+.cdxx-scan .cap{font-size:13.5px;line-height:1.45;font-weight:600;color:var(--t2);margin:14px 0 0;text-align:center;text-wrap:balance;}
+/* A casting director's hand (camel blazer) with an Android phone: no left keys, centred punch-hole. Nothing sits over the actor's face. Photo wall is baked to --s2. --s = photo px to page px. Sleeve runs behind the size cards. */
+.cdxx-hand{--s:.58;width:calc(592px*var(--s));}
+.cdxx-hand .cap{margin:0 0 10px;width:calc(394px*var(--s));white-space:nowrap;}
+.cdxx-hand .box{position:relative;width:100%;height:calc(844px*var(--s));overflow:hidden;}
+.cdxx-hand .in{position:absolute;left:calc(-218px*var(--s));top:calc(-216px*var(--s));width:848px;height:1060px;transform:scale(var(--s));transform-origin:0 0;}
+.cdxx-hand .ph{position:absolute;left:0;top:0;width:848px;height:auto;max-width:none;display:block;}
+.cdxx-hand .scr{position:absolute;left:0;top:0;width:272px;height:600px;box-sizing:border-box;border-radius:32px;overflow:hidden;background:#fff;display:flex;flex-direction:column;transform-origin:0 0;transform:matrix(.960189,0,0,.96,286,234.361);}
+.cdxx-hand .in:not(.ld) .scr{visibility:hidden;}
+.cdxx-hand .sb{position:absolute;top:0;left:0;right:0;height:38px;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:15px;font-weight:700;color:#1A1A2E;}
+.cdxx-hand .sb i{position:absolute;left:50%;top:10px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#000;}
+.cdxx-hand .sb b{width:10px;height:17px;border-radius:3px;background:#1A1A2E;}
+.cdxx-hand .pic{flex:none;height:362px;overflow:hidden;}
+.cdxx-hand .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;}
+.cdxx-hand .inf{flex:1;padding:13px 20px 0;}
+.cdxx-hand .nm{font-size:27px;line-height:1.15;font-weight:800;color:#1A1A2E;letter-spacing:-.5px;}
+.cdxx-hand .mt{font-size:16px;font-weight:600;color:var(--t2);margin:2px 0 10px;}
+.cdxx-hand .r{display:flex;justify-content:space-between;border-top:1px solid #E4DCCB;padding:11px 0;font-size:16.5px;line-height:1.3;color:var(--t2);}
+.cdxx-hand .r b{color:#1A1A2E;}.cdxx-hand .r.v b{color:#2F7D66;}
+.cdxx-hand .gest{position:absolute;left:50%;bottom:7px;width:92px;height:4px;margin-left:-46px;border-radius:4px;background:#1A1A2E;}
+.cdxx-sizes{margin-top:0;position:relative;z-index:1;}
+.cdxx-sizes .agd-trust{margin-top:0;}
+.cdxx-sizes .s0 .cdx-sample{width:80%;}
+.cdxx-sizes .s1 .cdx-sample{width:90%;}
+.cdxx-icrow{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+.cdxx-icrow .ic{margin:0 !important;}
+/* Click a sample card to see it large (desktop only; phones already show it full width). */
+.cdxx-top .agd-step p{text-wrap:pretty;}
+.cdz-open{display:none;}
+@media (min-width:761px){
+.cdxx-stage .cdx-sample,.cdxx-scan .cdx-sample{cursor:zoom-in;}
+.cdz-open{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:inherit;font-size:13.5px;font-weight:600;color:#2F7D66;cursor:zoom-in;white-space:nowrap;}
+.cdz-open:hover{text-decoration:underline;text-underline-offset:3px;}
+.cdxx-icrow .cdz-open{margin-left:auto;}
+.cdxx-scan .cdz-open{display:flex;margin:4px auto 0;}
+}
+.cdz{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:rgba(14,12,11,.86);animation:cdzIn .16s ease-out;}
+@keyframes cdzIn{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.cdz{animation:none;}}
+.cdz-card{position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);}
+.cdz-cap{margin:0;color:#fff;font-size:15px;font-weight:600;text-align:center;}
+.cdz-x{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1A1A2E;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.cdxx-best{display:inline-block;padding:3px 9px;border-radius:100px;background:#E3EFE9;color:#1F5F4D;font-size:11.5px;font-weight:700;vertical-align:2px;white-space:nowrap;}
+@media (max-width:1180px){.cdxx-top{gap:24px;grid-template-columns:minmax(0,300px) minmax(0,1fr);}.cdxx-scan{grid-template-columns:minmax(0,1fr) 20px auto;gap:8px;}.cdxx-hand{--s:.45;}.cdxx-scan .go{font-size:22px;}}
+@media (max-width:900px){.cdxx-top{grid-template-columns:minmax(0,1fr);}.cdxx-top>div:first-child{padding-bottom:0;}.cdxx-hand{--s:.55;}}
+@media (max-width:760px){.cdxx-sizes .cdxx-stage{aspect-ratio:auto;}}
+@media (max-width:640px){.cdxx-scan{grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;}.cdxx-scan>div:first-child{width:100%;padding-bottom:0;}.cdxx-scan .go{transform:rotate(90deg);padding:0;}.cdxx-hand{--s:.52;}.cdxx-hand .cap{width:100%;}}
 .cdxx-link{color:#1A1A2E;font-weight:700;text-decoration:underline;text-decoration-color:#D9D0BE;text-underline-offset:4px;white-space:nowrap;}
 .cdxx-link:hover{text-decoration-color:#1A1A2E;}
 @media (max-width:560px){.cdxx-link{white-space:normal;}}
@@ -4352,6 +4500,13 @@ body.sheet-push main{transform:translate3d(-50vw,0,0);}
    push. Hidden while a sheet is open — a floating back-to-top over a shoved-aside page
    is wrong anyway. */
 body.sheet-push .b2t-cube{display:none;}
+/* Phones: the tapped Browse card grows into its casting (csGrow in this file), so the page stays put. */
+html.cs-grow body.sheet-push main{transform:none;}
+.csg-plate,.csg-layer{position:fixed;left:0;right:0;bottom:0;pointer-events:none;}
+.csg-plate{z-index:114;background:var(--bg,#F7F5F0);transform-origin:0 0;will-change:transform;border-radius:10px;}
+.csg-layer{z-index:116;overflow:hidden;}
+.csg-layer .b5-card{position:absolute;margin:0 !important;box-shadow:none !important;visibility:visible;will-change:transform,opacity;}
+.csg-title{position:absolute;white-space:nowrap;transform-origin:0 0;will-change:transform;}
 @media(prefers-reduced-motion:reduce){.tad-sheet,.tad-sheet.closing{animation:none;}body.sheet-push main{transform:none;}main{transition:none;}}
 .tad-head{background:#1A1A2E;color:#fff;padding:24px 28px 22px;position:relative;}
 .tad-eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#EAC080;}
@@ -4382,6 +4537,7 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-res{font-size:12px;color:var(--t3);margin:2px 0 6px;font-weight:600;}
 .tad-green{background:rgba(27,135,62,.08);border:1px solid rgba(27,135,62,.28);border-radius:11px;padding:13px 16px;font-size:13px;color:#146B31;font-weight:700;line-height:1.55;margin:12px 0 2px;}
 .tad-gh{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px;}
+.cdx-tier{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:16px 0 8px;}.cdx-tier span{font-weight:600;margin-left:4px;}
 .tad-gh h3{margin:0;font-size:15px;font-weight:800;color:var(--t1);}
 .tad-gh .ln{flex:1;height:1px;background:var(--bdr);align-self:center;}
 .tad-gh .ct{font-size:11.5px;color:var(--t3);font-weight:700;}
@@ -4473,6 +4629,128 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-mlhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:15px 18px;margin:18px 0 12px;}
 .tad-mlhead b{font-size:15px;font-weight:800;color:var(--t1);}
 .tad-mlhead span{font-size:12.5px;color:var(--t2);}
+.mll-open{position:relative;}
+.mll2-saved{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#146B31;margin:14px 0 0;line-height:1.45;}
+.mll2-saved svg{flex:none;}.mll2-saved.off{color:#9A5B0E;}.mll2-saved.off svg{stroke:#9A5B0E;}
+.mll2-moved{display:flex;gap:10px;align-items:flex-start;background:#EAF4EE;border:1px solid #C5DFCF;border-radius:10px;padding:11px 14px;margin-top:12px;font-size:13px;color:#1F4D33;line-height:1.5;}
+.mll2-moved button{margin-left:auto;background:none;border:0;font-size:18px;line-height:1;color:#1F4D33;cursor:pointer;padding:0 2px;}
+.mll2-lists{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 0;align-items:center;}
+.mll2-chip{border:1px solid var(--bdr);background:var(--s1);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;display:inline-flex;gap:7px;align-items:center;}
+.mll2-chip i{font-style:normal;font-size:11.5px;color:var(--t3);font-weight:700;}
+.mll2-chip.on{background:#1A1A2E;border-color:#1A1A2E;color:#fff;}.mll2-chip.on i{color:#C9C9DA;}
+.mll2-chip.new{border-style:dashed;color:var(--teal);}
+.mll2-listbar{margin-top:10px;font-size:12.5px;color:var(--t3);}.mll2-listbar b{color:var(--t1);}
+.mll2-chip.auto::before{content:"";width:7px;height:7px;border-radius:50%;background:#9CC7B8;flex:0 0 auto;}
+.mll2-chip.auto.on::before{background:#7FD3B5;}
+.mll2-sep{width:1px;height:22px;background:var(--bdr);margin:0 3px;}
+.mll2-type{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--t3);flex-wrap:wrap;}
+.mll2-seg{display:inline-flex;border:1px solid var(--bdr);border-radius:8px;overflow:hidden;background:#fff;}
+.mll2-seg button{border:0;background:none;font-family:inherit;font-size:12.5px;padding:6px 11px;cursor:pointer;color:var(--t2);}
+.mll2-seg button+button{border-left:1px solid var(--bdr);}
+.mll2-seg button.on{background:var(--s2);color:var(--t1);font-weight:700;}
+.mll-for{display:flex;flex-direction:column;gap:7px;}
+.mll-for button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--bdr);background:var(--s1);border-radius:10px;padding:10px 13px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--t1);cursor:pointer;}
+.mll-for button span{font-weight:600;font-size:12px;color:var(--t3);}
+.mll-for button.on{border-color:#1A1A2E;box-shadow:0 0 0 1px #1A1A2E;}
+.mll2-listbar button{background:none;border:0;font-family:inherit;font-size:12.5px;color:var(--t2);text-decoration:underline;cursor:pointer;padding:0;}
+.tad-mlhead button:disabled{opacity:.45;cursor:default;}
+.mll2-item{position:relative;}
+.mll2-dates{font-weight:500;color:var(--t3);}
+.mll2-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+.mll2-tag{font-size:11.5px;font-weight:700;background:var(--s2);color:var(--t2);border-radius:999px;padding:3px 9px;}
+.mll2-addl{font-size:11.5px;font-weight:700;color:var(--teal);background:none;border:1px dashed #9CC7B8;border-radius:999px;padding:3px 9px;cursor:pointer;font-family:inherit;}
+.mll2-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.mll2-pop{position:absolute;z-index:20;left:57px;margin-top:6px;background:#fff;border:1px solid var(--bdr);border-radius:10px;box-shadow:0 12px 30px -12px rgba(0,0,0,.3);padding:10px 12px;min-width:240px;}
+.mll2-poph{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--t3);margin-bottom:4px;text-transform:uppercase;}
+.mll2-pop label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer;color:var(--t1);}
+.mll2-pop label input{width:auto;margin:0;}
+.mll2-none{font-size:12.5px;color:var(--t3);padding:4px 0;}
+.mll2-nl{display:flex;gap:6px;margin-top:6px;border-top:1px solid var(--bdr);padding-top:8px;}
+.mll2-nl input{flex:1;min-width:0;font-family:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--bdr);border-radius:6px;}
+.mll2-modal{position:fixed;inset:0;background:rgba(20,20,35,.45);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px;}
+.mll2-modal>div{background:var(--s1);border-radius:14px;padding:22px;width:min(380px,100%);box-shadow:0 20px 50px -20px rgba(0,0,0,.4);}
+.mll2-modal h3{margin:0 0 12px;font-size:18px;}
+.mll2-modal input{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--bdr);border-radius:8px;margin-bottom:10px;}
+.mll2-sugg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.mll2-sugg button{font-family:inherit;font-size:12px;border:1px solid var(--bdr);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--t2);}
+.mll2-mrow{display:flex;gap:8px;justify-content:flex-end;}
+.mll2-lock{text-align:center;padding:44px 24px;}
+.mll2-lock h3{margin:12px 0 8px;font-size:21px;font-weight:800;color:var(--t1);}
+.mll2-lock p{margin:0 auto 18px;max-width:470px;font-size:13.5px;color:var(--t2);line-height:1.6;}
+.mll2-kept{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 20px;}
+.mll2-kept div{background:var(--s2);border-radius:10px;padding:10px 14px;min-width:120px;}
+.mll2-kept b{display:block;font-size:20px;color:var(--t1);}.mll2-kept span{font-size:12px;color:var(--t3);}
+.tad-mlitem.mll2-item.popopen{opacity:1;z-index:30;}
+.tad-mlitem.mll2-item{grid-template-columns:minmax(0,1fr) auto;}
+.tad-mlitem.mll2-item.hasmail{border-color:#BFD9C6;}
+.mll2-item .mll2-pop{left:17px;}
+.mll2-log{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}
+.mll2-loglbl{font-size:12px;font-weight:800;color:#146B31;margin-right:2px;}
+.mll2-lognone{font-size:12px;color:var(--t3);}
+.mll2-dchip{display:inline-flex;align-items:center;background:#E8F3EB;color:#146B31;border:1px solid #CFE6D6;border-radius:999px;font-size:12px;font-weight:700;padding-left:7px;}
+.mll2-dchip.unk{background:#F6EEDD;color:#8A5410;border-color:#EADBBE;}
+.mll2-dchip button{border:0;background:none;font-family:inherit;font-size:12px;font-weight:700;color:inherit;cursor:pointer;padding:3px;}
+.mll2-dchip button.x{padding:3px 8px 3px 3px;opacity:.6;}.mll2-dchip button.x:hover{opacity:1;}
+.mll2-logbtn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #146B31;color:#146B31;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;cursor:pointer;white-space:nowrap;}
+.mll2-logbtn.more{border-width:1px;border-style:dashed;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;}
+.mll2-dpk{position:absolute;z-index:20;left:17px;margin-top:8px;width:280px;max-width:calc(100% - 34px);background:#fff;border:1px solid var(--bdr);border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.35);padding:12px 14px;}
+.mll2-dpk label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer;color:var(--t1);}
+.mll2-dpk label input{width:auto;margin:0;}
+.mll2-date{font-family:inherit;font-size:13px;border:1px solid var(--bdr);border-radius:7px;padding:5px 7px;margin:2px 0 0 24px;width:calc(100% - 24px);}
+.mll2-derr{color:#B23A3A;font-size:12px;margin:6px 0 0 24px;}
+.mll2-dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;}
+.mll2-dfoot .btn-p{padding:7px 16px;font-size:12.5px;}
+.mll2-ban{position:sticky;bottom:14px;z-index:25;margin-top:14px;background:#1A1A2E;color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 14px 34px -12px rgba(0,0,0,.45);}
+.mll2-ban .t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;}
+.mll2-ban .t b{font-size:14.5px;}.mll2-ban .t span{font-size:12.5px;color:#C9C9DA;}
+.mll2-ban select,.mll2-ban input{font-family:inherit;font-size:13px;border-radius:7px;border:0;padding:6px 8px;color:#1A1A2E;background:#fff;width:auto;}
+.mll2-ban .btn-p{background:#7FD3B5;color:#10202A;padding:8px 14px;font-size:12.5px;}
+.mll2-ban .skip{background:none;border:0;color:#C9C9DA;font-family:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;}
+@media(max-width:760px){.tad-mlitem.mll2-item{grid-template-columns:minmax(0,1fr);}.mll2-item .mll2-right{grid-column:1;}.mll2-dpk{left:12px;right:12px;width:auto;max-width:none;}}
+.mll2-dpop{position:fixed;z-index:320;width:270px;max-height:min(420px,80vh);overflow:auto;background:#fff;border:1px solid var(--bdr);border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.35);padding:12px 14px;color:var(--t1);}
+.mll2-dh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#146B31;}
+.mll2-dsub{font-size:12.5px;color:var(--t2);margin:6px 0 4px;line-height:1.45;}
+.mll2-dpop label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer;}
+.mll2-dpop label input{width:auto;margin:0;}
+.mll2-dfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
+.mll2-dfoot .btn-p{padding:7px 16px;font-size:12.5px;}
+.mll2-drem{background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#B23A3A;text-decoration:underline;cursor:pointer;}
+@media(max-width:760px){.mll2-right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;}.mll2-pop{left:10px;right:10px;min-width:0;}}
+.mll-open i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#C2412D;color:#fff;border-radius:999px;padding:2px 6px;line-height:1.3;}
+.mll-ov{position:fixed;inset:0;background:rgba(20,20,35,.45);z-index:300;}
+.mll-panel{position:fixed;top:0;right:0;bottom:0;width:min(980px,100vw);background:var(--bg);box-shadow:-10px 0 40px rgba(0,0,0,.2);z-index:301;overflow:auto;overscroll-behavior:contain;color:var(--t1);}
+.mll-ph{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--bdr);position:sticky;top:0;background:var(--bg);z-index:2;}
+.mll-ph h2{margin:0;font-size:22px;}
+.mll-x{margin-left:auto;border:0;background:none;font-size:28px;cursor:pointer;color:var(--t2);line-height:1;padding:0 4px;}
+.mll-pb{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;padding:20px 24px 40px;}
+.mll-pb>div{min-width:0;}
+@media(max-width:820px){.mll-pb{grid-template-columns:minmax(0,1fr);padding:16px 16px 40px;}}
+.mll-grp{margin-bottom:18px;}
+.mll-grp h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);margin:0 0 8px;font-family:inherit;font-weight:700;}
+.mll-grp h3 span{text-transform:none;letter-spacing:0;font-weight:400;}
+.mll-std{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;}
+.mll-std b{font-size:14px;}.mll-std span{color:var(--t3);}
+.mll-opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer;}
+.mll-opt input{margin-top:3px;flex:none;width:auto;}
+.mll-multi{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;margin:6px 0;}
+.mll-multi select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:6px;border:1px solid var(--bdr);background:var(--s1);color:var(--t1);}
+.mll-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--s1);border:1px solid var(--bdr);border-radius:8px;padding:8px;width:180px;}
+.mll-mini div{height:12px;border-radius:2px;background:#EEE7D8;cursor:pointer;}
+.mll-mini div.used{background:repeating-linear-gradient(45deg,#D9D2C3 0 2px,#EEE7D8 2px 4px);}
+.mll-mini div.start{background:var(--acc);}
+.mll-mini div.fill{background:#9CC9C4;}
+.mll-hint{font-size:12px;color:var(--t3);line-height:1.45;margin-top:6px;}
+.mll-in{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--bdr);border-radius:7px;margin-top:6px;background:var(--s1);color:var(--t1);}
+.mll-notes{font-size:12.5px;line-height:1.5;background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;color:#6B4A10;}
+.mll-notes div+div{margin-top:4px;}
+.mll-cap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--t2);margin-bottom:8px;}
+.mll-cap label{display:flex;gap:6px;align-items:center;cursor:pointer;}
+.mll-box{position:relative;overflow:hidden;width:100%;}
+.mll-prev{position:absolute;top:0;left:0;width:816px;transform-origin:top left;}
+.mll-prev .sheet{box-shadow:0 2px 10px rgba(0,0,0,.12);margin-bottom:12px;}
+.mll-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.mll-how{font-size:12.5px;line-height:1.55;background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;margin-top:14px;}
+.mll-how ol{margin:6px 0 0;padding-left:18px;}
 .tad-mlitem{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:14px 17px;margin-bottom:9px;display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:start;}
 .tad-mlitem.done{opacity:.62;border-color:var(--grn);background:rgba(27,135,62,.03);}
 .tad-mlcb{width:20px;height:20px;border:2px solid var(--bdr);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:2px;}
@@ -4585,6 +4863,8 @@ body.sheet-push .b2t-cube{display:none;}
 .tad-row.cdx-dim{opacity:.72;}
 .cdx-ok{color:#146B31;letter-spacing:.04em;margin-left:6px;}
 .cdx-unc{color:#9A5B0E;letter-spacing:.04em;margin-left:6px;}
+.cdx-being{font-size:12px;font-style:italic;color:#9A5B0E;line-height:1.45;margin:2px 0 6px;}
+.cdx-being .tad-web{font-style:normal;font-size:12px;}
 .cdx-an{font-size:11.5px;font-weight:700;color:#8a5210;background:rgba(232,144,42,.1);border-radius:6px;padding:4px 8px;width:fit-content;}
 .cdx-sizecard{display:flex;flex-direction:column;min-width:0;}
 .cdx-sample{position:relative;width:100%;min-width:0;margin:0 0 16px;overflow:hidden;border-radius:10px;filter:drop-shadow(0 10px 22px rgba(26,26,46,.13));}
@@ -4672,7 +4952,7 @@ body.sheet-push .b2t-cube{display:none;}
    Right: form with floating labels, role switch, topic chips (Cancel subscription
    chip only appears when Settings deep-links with that subject). */
 .ct-wrap{max-width:1180px;margin:8px auto 0;}
-.ct-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:24px;overflow:hidden;overflow:clip;box-shadow:0 30px 70px -30px rgba(26,26,46,.45);background:#fff;min-width:0;}
+.ct-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-radius:24px;overflow:hidden;overflow:clip;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);background:#fff;min-width:0;}
 .ct-left{position:relative;background:#1A1A2E;color:#EDEBF5;padding:44px 40px 0;overflow:hidden;overflow:clip;min-width:0;display:flex;flex-direction:column;}
 .ct-left>.ct-live{align-self:flex-start;}
 /* Flat brand navy, no glows (owner 2026-11-29: the drifting teal/blue blurs read as a template).
@@ -4689,6 +4969,8 @@ body.sheet-push .b2t-cube{display:none;}
 @keyframes ctrot{from{opacity:0;transform:translateY(30%);filter:blur(4px);}to{opacity:1;transform:none;filter:blur(0);}}
 .ct-lead{font-size:15px;line-height:1.6;color:#C9C7D8;margin:0 0 24px;max-width:360px;}
 .ct-live{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;margin-bottom:28px;}
+.ct-live.has-n{margin-bottom:12px;}
+.ct-note{margin:0 0 24px;font-size:14px;line-height:1.5;color:#B9B9CC;}
 .ct-dot{width:8px;height:8px;border-radius:50%;background:#3FD08A;flex:none;animation:ctlive 2s infinite;}
 .ct-dot.off{background:#9A958C;animation:none;}
 @keyframes ctlive{0%{box-shadow:0 0 0 0 rgba(63,208,138,.55);}70%{box-shadow:0 0 0 9px rgba(63,208,138,0);}100%{box-shadow:0 0 0 0 rgba(63,208,138,0);}}
@@ -5085,6 +5367,7 @@ body.sheet-push .b2t-cube{display:none;}
    Phone menus (.join-dd-menu-m, burger sheet) are unchanged. */
 html .nav-ddm,html .nav-ddm.nav-mm,html .join-dd-menu{position:fixed;top:var(--dd4-top,86px);left:var(--ddL,20px);right:var(--ddR,20px);width:auto;min-width:0;transform:none;padding:36px 0 40px;background:transparent;border:0;border-top:1px solid #EFE8DA;border-radius:0;box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;row-gap:0;z-index:200;animation:none;}
 html .nav-ddm:not(.nav-mm){grid-template-columns:repeat(3,minmax(0,1fr));}
+html .nav-ddm.nav-dirs{grid-template-columns:repeat(2,minmax(0,1fr));}
 html .nav-ddm::before,html .nav-ddm::after,html .join-dd-menu::before,html .join-dd-menu::after{display:none;}
 html.ddm-open .site-top{background:transparent;}
 html.ddm-open .nav{background:transparent;border-bottom-color:transparent;}
@@ -5092,7 +5375,7 @@ html.ddm-open .nav{background:transparent;border-bottom-color:transparent;}
    (no cream box, no line; desktop only, not on the dark cinematic profile theme); 2) mouse on the bar
    (html.nav-hover): a white rounded card forms around it; 3) menu open (html.ddm-open): the same card grows
    down into the menu. Once scrolled the bar stays solid cream so content never shows behind the links. */
-.nav::before{content:"";position:absolute;left:var(--ddL,20px);right:var(--ddR,20px);top:6px;height:calc(100% - 12px);background:#fff;border-radius:16px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 10px 30px -12px rgba(26,26,46,.22);transition:opacity .22s ease,height .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;}
+.nav::before{content:"";position:absolute;left:var(--ddL,20px);right:var(--ddR,20px);top:6px;height:calc(100% - 12px);background:#fff;border-radius:16px;z-index:-1;pointer-events:none;opacity:0;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 6px 16px -8px rgba(10,10,20,.24);transition:opacity .22s ease,height .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;}
 .nav[data-hov]::before{opacity:1;} /* attribute on the nav itself (React never overwrites it) (was html.nav-hover): a class on <html> restyled the whole page on every hover */
 html.ddm-open .nav::before{opacity:1;height:var(--ddH,300px);box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
 @media(min-width:901px){
@@ -5105,7 +5388,7 @@ html.ddm-open .nav::before{opacity:1;height:var(--ddH,300px);box-shadow:0 0 0 1p
   .nav{padding-left:max(40px,calc((100vw - 1200px)/2 + 40px));padding-right:max(40px,calc((100vw - 1200px)/2 + 40px));}
   html:not(.pl-body-dark) .nav.scrolled{background:transparent;border-bottom-color:transparent;box-shadow:none;}
   html:not(.pl-body-dark) .site-top:has(.nav.scrolled){background:transparent;}
-  html:not(.pl-body-dark) .nav.scrolled::before{opacity:1;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 14px 34px -12px rgba(10,10,20,.35);}
+  html:not(.pl-body-dark) .nav.scrolled::before{opacity:1;box-shadow:0 0 0 1px rgba(36,31,25,.08),0 6px 16px -8px rgba(10,10,20,.24);}
   html:not(.pl-body-dark).ddm-open .nav.scrolled::before{box-shadow:0 0 0 1px rgba(36,31,25,.10),0 28px 70px -20px rgba(26,26,46,.38),0 10px 22px -12px rgba(26,26,46,.18);}
   html:not(.pl-body-dark) .nav.scrolled::after{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-2;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 72%,transparent 100%);}
   html.ddm-open .nav.scrolled::after{display:none;}
@@ -5523,32 +5806,45 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iemb-go:hover{background:#F4F1EA;}
 @media(max-width:860px){.iemb-c{width:64%;}.iemb-t{font-size:25px;}}
 @media(max-width:760px){.iemb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.iemb-l,.iemb-r{position:relative;width:100%;height:130px;-webkit-mask-image:none;mask-image:none;}.iemb-c{grid-column:1/-1;width:100%;padding:24px 16px;}.iemb-t{font-size:26px;}.iemb-go{width:100%;}}
-.iemb2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:center;padding:48px 52px;border-radius:16px;background:#1A1A2E;color:#FFFFFF;box-shadow:0 1px 2px rgba(26,26,46,.14);}
-.iemb2-c{min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
-.iemb2-k{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#E8C27E;}
-.iemb2-t{font-family:Fraunces,Georgia,serif;font-size:38px;font-weight:500;line-height:1.1;letter-spacing:-.6px;margin:14px 0 0;color:#FFFFFF;}
-.iemb2-s{font-size:16px;line-height:1.5;color:rgba(255,255,255,.78);margin:14px 0 0;max-width:440px;}
-.iemb2-n{display:flex;gap:0;margin:28px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.14);width:100%;}
+/* "Film Festival" marquee photo since 2026-12-28 (owner's choice; the word Sundance was taken off the sign, the real letters enlarged): full-width stripe since the same day (it was a
+   card): text and the two events on the left, the whole sign and the line of people on the right, nobody covered. Photo: Pexels 3644048 (free licence); no-affiliation note is in the Terms, Addendum AA. */
+.iemb2{--w:min(52vw,770px);display:grid;grid-template-columns:minmax(0,1fr);gap:56px;margin:0 calc(50% - 50vw);padding:84px calc(50vw - 50%) 72px;color:#FFFFFF;background:linear-gradient(90deg,#080606 calc(100% - var(--w)),rgba(8,6,6,.5) calc(100% - var(--w)*.82),rgba(8,6,6,0) calc(100% - var(--w)*.62)),linear-gradient(0deg,#080606 0,rgba(8,6,6,0) 15%),url(/assets/mm-cards/events-festival.webp) 100% 78%/var(--w) auto no-repeat #080606;}
+.iemb2-c{min-width:0;max-width:455px;display:flex;flex-direction:column;align-items:flex-start;}
+.iemb2-k{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F3C986;}
+.iemb2-t{font-family:Fraunces,Georgia,serif;font-size:42px;font-weight:500;line-height:1.1;letter-spacing:-.6px;margin:14px 0 0;color:#FFFFFF;}
+.iemb2-s{font-size:16px;line-height:1.5;color:rgba(255,255,255,.88);margin:14px 0 0;max-width:440px;}
+.iemb2-n{display:flex;gap:0;margin:28px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.24);width:100%;}
 .iemb2-n>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
-.iemb2-n>div+div{padding-left:24px;border-left:1px solid rgba(255,255,255,.14);}
+.iemb2-n>div+div{padding-left:24px;border-left:1px solid rgba(255,255,255,.24);}
 .iemb2-n b{font-family:Fraunces,Georgia,serif;font-size:44px;font-weight:500;line-height:1;color:#FFFFFF;}
-.iemb2-n span{font-size:13.5px;color:rgba(255,255,255,.7);}
-.iemb2-go{margin-top:28px;height:48px;padding:0 24px;border:0;border-radius:10px;background:#E8C27E;color:#1A1A2E;font:inherit;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;}
-.iemb2-go:hover{background:#DDB46C;}
-.iemb2-r{min-width:0;display:flex;flex-direction:column;gap:14px;}
+.iemb2-n span{font-size:13.5px;color:rgba(255,255,255,.88);}
+.iemb2-go{margin-top:28px;height:48px;padding:0 24px;border:0;border-radius:10px;background:#EFC27A;color:#1A1A2E;font:inherit;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;}
+.iemb2-go:hover{background:#E3B264;}
+.iemb2-r{min-width:0;max-width:760px;display:flex;flex-direction:column;gap:14px;}
 .iemb2-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;}
-.iemb2-tk{display:flex;flex-direction:column;padding:0;border:0;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#1A1A2E;text-align:left;font:inherit;cursor:pointer;min-width:0;}
+.iemb2-tk{display:flex;align-items:stretch;padding:0;border:0;border-radius:14px;overflow:hidden;background:#FFFFFF;color:#1A1A2E;text-align:left;font:inherit;cursor:pointer;min-width:0;}
 .iemb2-tk:hover .iemb2-tx b{text-decoration:underline;text-underline-offset:3px;}
-.iemb2-ph{position:relative;display:block;aspect-ratio:4/3;background:#2A2A3E;}
+.iemb2-ph{position:relative;display:block;flex:0 0 130px;min-height:124px;background:#2A2A3E;}
 .iemb2-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
-.iemb2-ph i{position:absolute;left:12px;top:12px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;}
-.iemb2-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;}
+.iemb2-ph i{position:absolute;left:8px;top:8px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:#1A1A2E;color:#FFFFFF;}
+.iemb2-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:14px 16px;}
 .iemb2-tx em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9A7A3E;}
-.iemb2-tx b{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.iemb2-tx b{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
 .iemb2-tx small{margin-top:auto;padding-top:4px;font-size:13px;font-weight:700;color:#33826A;display:inline-flex;align-items:center;gap:6px;}
-.iemb2-more{display:flex;align-items:center;gap:8px;padding:4px 4px 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.72);}
-@media(max-width:960px){.iemb2{grid-template-columns:minmax(0,1fr);gap:32px;padding:36px 28px;}}
-@media(max-width:560px){.iemb2{padding:28px 18px;}.iemb2-t{font-size:30px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;}.iemb2-tx{padding:12px 12px 14px;}.iemb2-tx b{font-size:15.5px;line-clamp:3;-webkit-line-clamp:3;}.iemb2-tx small{font-size:12px;}}
+.iemb2-more{display:flex;align-items:center;gap:8px;padding:4px 4px 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88);}
+/* Computer screens: bigger text and a larger photo fill the black gap between them (owner 2026-12-28; a warm glow there was rejected). */
+@media(min-width:1081px){.iemb2{margin:0;border-radius:20px;overflow:hidden;padding:52px 48px 32px;gap:34px;background:linear-gradient(90deg,#080606 calc(100% - 590px),rgba(8,6,6,.4) calc(100% - 525px),rgba(8,6,6,0) calc(100% - 440px)),linear-gradient(0deg,#080606 0,#080606 130px,rgba(8,6,6,0) 215px),url(/assets/mm-cards/events-festival.webp) 100% -238px/590px auto no-repeat #080606}.iemb2-c{max-width:480px}.iemb2-k{font-size:12.5px}.iemb2-t{font-size:46px;line-height:1.07;letter-spacing:-.8px}.iemb2-s{font-size:17px;max-width:420px;margin-top:16px}.iemb2-n{max-width:400px;margin-top:24px}.iemb2-n b{font-size:46px}.iemb2-n span{font-size:15px}.iemb2-go{height:52px;padding:0 28px;font-size:16.5px;margin-top:26px}.iemb2-r{max-width:none}}
+@media(min-width:761px) and (max-width:1080px){.iemb2{--w:66%;margin:0;border-radius:20px;overflow:hidden;padding:48px 36px 36px;gap:32px;background:linear-gradient(90deg,#080606 34%,rgba(8,6,6,.5) 46%,rgba(8,6,6,0) 60%),linear-gradient(180deg,rgba(8,6,6,0) 62vw,#080606 80vw),url(/assets/mm-cards/events-festival.webp) 100% 0/66% auto no-repeat #080606}.iemb2-t{font-size:40px}.iemb2-c{max-width:430px}.iemb2-r{max-width:380px}.iemb2-g{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(min-width:561px) and (max-width:760px){.iemb2{padding-top:84vw;padding-bottom:48px;gap:28px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 96vw),rgba(8,6,6,0) calc(100% - 68vw)),url(/assets/mm-cards/events-festival.webp) 0 -33vw/100% auto no-repeat #080606;}.iemb2-g{grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:168px;}}
+@media(max-width:560px){.iemb2{padding-top:92vw;padding-bottom:44px;gap:26px;background:linear-gradient(0deg,#080606 0%,#080606 calc(100% - 106vw),rgba(8,6,6,0) calc(100% - 74vw)),url(/assets/mm-cards/events-festival-sm.webp) 0 -36vw/100% auto no-repeat #080606;}.iemb2-t{font-size:32px;}.iemb2-n b{font-size:36px;}.iemb2-go{width:100%;justify-content:center;}.iemb2-g{gap:10px;grid-template-columns:minmax(0,1fr);}.iemb2-ph{flex-basis:118px;min-height:112px;}.iemb2-tx{padding:12px 14px 14px;}.iemb2-tx b{font-size:17px;}}
+/* Black night on /manager-mode (owner 2026-12-29, "looks awesome"): the page turns the card's own black, the photo's edges fade and the box's
+   side space closes so its text lines up with the sections around it. The gold line keeps the page and the dark footer apart. */
+.iemb2{position:relative;isolation:isolate;}
+.iemb2::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.45,.05,.55,.95);background:linear-gradient(270deg,#080606 0,rgba(8,6,6,.55) 38px,rgba(8,6,6,0) 110px),linear-gradient(180deg,#080606 0,rgba(8,6,6,.55) 44px,rgba(8,6,6,0) 120px);}
+@media(max-width:760px){.iemb2::before{background:linear-gradient(180deg,#080606 0,rgba(8,6,6,.5) 9vw,rgba(8,6,6,0) 24vw);}}
+.mm-ev.mm-night + .iemb2-sec .iemb2::before{opacity:1;}
+@media(min-width:761px){.iemb2{transition:padding .6s cubic-bezier(.45,.05,.55,.95);}.mm-ev.mm-night + .iemb2-sec .iemb2{padding-left:0;padding-right:0;}}
+.mm-end.mm-dusk::after{content:"";position:absolute;z-index:2;left:50%;bottom:5px;width:min(1140px,88vw);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(239,194,122,.75) 25%,rgba(239,194,122,.75) 75%,transparent);}
 .evs{display:flex;align-items:stretch;min-height:136px;border-radius:14px;overflow:hidden;margin:0 0 16px;color:#FFFFFF;text-decoration:none;box-shadow:0 1px 2px rgba(26,26,46,.14);}
 .evs-tx{flex:1;min-width:0;padding:20px 8px 20px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
 .evs-k{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.88;}
@@ -5622,17 +5918,17 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-list>.evs.evs-tk{margin:8px 0;}
 /* phones: same slim idea, date | text | photo in one row */
 @media(max-width:760px){
-.evs.evs-tk{grid-template-columns:60px minmax(0,1fr) 96px;align-items:stretch;}
+.evs.evs-tk{grid-template-columns:58px minmax(0,1fr) 78px;align-items:stretch;}
 .evs-tk .evs-st{grid-column:1;grid-row:1;}
 .evs-tk .evs-tx{grid-column:2;grid-row:1;padding:12px 10px 12px 0;gap:0;}
 .evs-tk .evs-art{grid-column:3;grid-row:1;order:0;width:auto;height:auto;min-height:100%;}
 .evs-tk .evs-st small{font-size:10px;}
 .evs-tk .evs-st b{font-size:22px;line-height:1;}
 .evs-tk .evs-st b.rng,.evs-tk .evs-st b.sm{font-size:15px;letter-spacing:-.3px;}
-.evs-tk .evs-k{font-size:9.5px;margin-bottom:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.evs-tk .evs-t{font-size:17px;line-height:1.2;}
+.evs-tk .evs-k{font-size:9.5px;line-height:1.4;margin-bottom:4px;max-width:100%;}
+.evs-tk .evs-t{font-size:17px;line-height:1.2;-webkit-line-clamp:3;}
 .evs-tk .evs-ln{width:100%;margin-top:4px;}
-.evs-tk .evs-w{font-size:12.5px;max-width:100%;}
+.evs-tk .evs-w{font-size:12.5px;line-height:1.35;max-width:100%;white-space:normal;}
 .evs-tk .evs-go{font-size:12.5px;margin:4px 0 0;}
 .evs-tk .evs-fg{top:6px;height:calc(100% - 12px);left:50%;right:auto;margin:0;transform:translateX(-50%);max-width:calc(100% - 12px);}
 }
@@ -5710,7 +6006,7 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .iev-h{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:23px;line-height:1.12;letter-spacing:-.3px;color:#fff;margin:0;}
 .iev-why{font-size:14.5px;line-height:1.48;opacity:.94;margin:0;}
 .iev-cta{align-self:flex-start;margin-top:auto;background:#fff;color:#141414;font-weight:800;font-size:13.5px;border-radius:10px;padding:9px 14px;display:inline-flex;gap:6px;align-items:center;}
-.iev-src{position:absolute;right:10px;top:10px;z-index:2;font-size:11px;background:rgba(0,0,0,.5);border-radius:999px;padding:3px 9px;}
+.iev-city{position:absolute;left:14px;top:14px;z-index:2;font-size:13px;font-weight:800;letter-spacing:.1em;line-height:1.2;text-transform:uppercase;background:#1A1A2E;color:#FFFFFF;border-radius:6px;padding:7px 12px;}
 .iev-mon-f{margin-bottom:5px;}
 .iev-free{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;font-weight:700;color:var(--t1);margin:0 0 16px;}
 .iev-free span{background:#1A1A2E;color:#FFFFFF;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;border-radius:999px;padding:5px 11px;}
@@ -5816,9 +6112,13 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .cs-idv-b{letter-spacing:.01em;}
 .cs-idv.xs{font-size:12px;}
 .b5-urgent{font-size:12.5px;font-weight:700;color:#B3261E;background:#FCE4E1;border-radius:6px;padding:3px 8px;white-space:nowrap;}
-.b5-meta{color:var(--t3);font-size:15px;display:flex;flex-wrap:wrap;row-gap:4px;}
-.b5-meta span+span::before{content:"·";margin:0 8px;color:var(--bdr);}
-.b5-meta .pay{color:var(--teal);font-weight:600;}
+/* iPhone and iPad zoom the page when a field under 16px is tapped (2026-12-22) */
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important;}}
+/* Every fact carries its dot; the row sits 19px left and clips it, so a wrapped line never opens on a lone dot (2026-12-22) */
+.b5-meta{color:var(--t3);font-size:15px;display:flex;flex-wrap:wrap;row-gap:4px;margin-left:-19px;clip-path:inset(-4px -4px -4px 19px);}
+.b5-meta span::before{content:"·";display:inline-block;width:19px;text-align:center;color:var(--bdr);}
+/* Pay in soft black, not green (owner 2026-12-29): green is for buttons. 600 loads as 700 here, so 500 is on purpose. */
+.b5-meta .pay{color:var(--t2);font-weight:500;}
 .b5-meta .open{color:#276551;font-weight:600;}
 .b5-when{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:14px;color:var(--t2);}
 .b5-when b{font-weight:700;color:var(--t1);margin-right:6px;}
@@ -5829,13 +6129,13 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-story{margin:0;font-size:16px;line-height:1.6;color:var(--t2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .b5-story.b5-story-ll{-webkit-line-clamp:3;}
 .b5-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;}
-/* Ink, not teal (owner-approved 2026-09-26): green on the card means Apply only;
-   the breakdown button is the calm secondary step, sized near Apply. */
+/* Ink, not teal (owner-approved 2026-09-26): green on the card means Apply only.
+   On Browse cards the breakdown button is solid navy since 2026-12-30, see .b5-seeall. */
 .b5-ghost{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:#1A1A2E;border:1.25px solid #1A1A2E;border-radius:8px;padding:8px 15px;cursor:pointer;}
 .b5-ghost:hover{background:#1A1A2E;color:#fff;}
-.b5-save{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;background:#E8F3EF;color:#276551;border:1.25px solid #E8F3EF;border-radius:8px;padding:8px 14px 8px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
+.b5-save{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:#1A1A2E;border:1.25px solid transparent;border-radius:8px;padding:8px 14px 8px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
 .b5-save svg{width:18px;height:18px;flex:none;}
-.b5-save:hover{background:#DCEDE7;border-color:#DCEDE7;}
+.b5-save:hover{background:#F2ECE0;border-color:#F2ECE0;}
 /* Saved = solid teal (owner, 2026-10-28, demo save option 3). */
 .b5-save.on{background:#33826A;border-color:#33826A;color:#fff;}
 .b5-save.on:hover{background:#276551;border-color:#276551;}
@@ -6078,32 +6378,14 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.dropping{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleDown 1.1s cubic-bezier(.18,.82,.26,1.02) both;} /* owner 2026-11-17: ONE turn (was 2.5 turns / 1.33s) */
 .b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
-.b2t-cube .mark{width:24px;height:20px;display:flex;align-items:center;justify-content:center;transform-origin:50% 50%;perspective:200px;}
-.b2t-cube .mark svg{display:block;width:24px;height:20px;}
-.b2t-cube.dropping .mark{animation:b2tMarkOne .9s cubic-bezier(.2,.7,.2,1) both;}
-@keyframes b2tMarkOne{0%{transform:rotate(-90deg) scale(.9);opacity:.7;}100%{transform:none;opacity:1;}}
-.b2t-cube.leaving .mark{animation:b2tMarkOut .7s cubic-bezier(.5,0,.75,.45) both;}
-@keyframes b2tMarkOut{0%{transform:none;opacity:1;}100%{transform:rotate(90deg) scale(.9);opacity:.7;}}
-.b2t-cube .pyramid{width:24px;height:20px;position:relative;transform-style:preserve-3d;transition:transform .25s cubic-bezier(.2,.7,.2,1);} /* owner 2026-11-17: still black up-triangle, lifts 2px on hover only */
-.b2t-cube .pyramid .face.white svg path{fill:#1A1A2E;stroke:#1A1A2E;} /* owner 2026-12-01: both faces the same black triangle */
-.b2t-cube .pyramid .face svg{transition:transform .25s cubic-bezier(.2,.7,.2,1);}
-.b2t-cube:hover .pyramid .face svg{transform:translateY(-2px);}
-/* owner 2026-12-01: the black pyramid makes one smooth 3D turn every 10s while the card rests (was still since 11-17) */
-.b2t-cube.show .pyramid{animation:b2tPyramidEvery10 10s cubic-bezier(.45,0,.25,1) 1.5s infinite;}
-@keyframes b2tPyramidEvery10{0%,91%{transform:rotateY(0deg);}100%{transform:rotateY(-360deg);}}
-.b2t-cube .pyramid .face{position:absolute;inset:0;backface-visibility:hidden;}
-.b2t-cube .pyramid .face svg{display:block;width:24px;height:20px;}
-.b2t-cube .pyramid .face.black{transform:rotateY(0deg) translateZ(7px);}
-.b2t-cube .pyramid .face.white{transform:rotateY(180deg) translateZ(7px);}
-.b2t-cube.dropping .pyramid,.b2t-cube.leaving .pyramid{animation-play-state:paused;}
-.b2t-cube span{line-height:1.1;}
-@keyframes b2tPyramidIdle{
-  0%{transform:rotateY(0deg);}
-  40%{transform:rotateY(0deg);}
-  50%{transform:rotateY(-180deg);}
-  90%{transform:rotateY(-180deg);}
-  100%{transform:rotateY(-360deg);}
-}
+/* Flat card (owner 2026-12-29): always white. On hover only the triangle moves up a little and grows slightly. The dark "Peak" fill blinked for
+   the owner and was removed; don't bring back a fill or a background change. */
+.b2t-cube{border:0;overflow:hidden;gap:10px;font-weight:700;font-size:10px;letter-spacing:.9px;color:#14131A;}
+.b2t-cube .mark{display:block;position:relative;width:22px;height:20px;flex:none;}
+.b2t-cube .mark i{position:absolute;left:0;top:0;width:22px;height:19px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,.7,.2,1);}
+.b2t-cube .lb{line-height:12px;text-indent:.9px;white-space:nowrap;}
+html[lang="es"] .b2t-cube .lb{letter-spacing:.2px;text-indent:.2px;}
+@media(hover:hover) and (pointer:fine){.b2t-cube.show:hover .mark i{transform:translateY(-3px) scale(1.18);}}
 @keyframes b2tTumbleDown{
   0%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(-360deg) rotateX(4deg) rotateZ(-3deg) scale(.92);}
   78%{transform:translateX(-50%) translateY(6px) perspective(780px) rotateY(-30deg) rotateX(1deg) rotateZ(-1deg) scale(1.02);}
@@ -6113,16 +6395,7 @@ body.fbsp-open #castoria-root{display:none!important;}
   0%{transform:translateX(-50%) translateY(0) perspective(780px) rotateY(0deg) rotateX(0) rotateZ(0) scale(1);}
   100%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(360deg) rotateX(-3deg) rotateZ(3deg) scale(.92);} /* one turn (owner 2026-11-17), was 1.5 */
 }
-@keyframes b2tLogoSpinIn{
-  0%{transform:rotate(-220deg) scale(.78);opacity:.65;}
-  72%{transform:rotate(390deg) scale(1.08);opacity:1;}
-  100%{transform:rotate(360deg) scale(1);opacity:1;}
-}
-@keyframes b2tLogoSpinOut{
-  0%{transform:rotate(360deg) scale(1);opacity:1;}
-  100%{transform:rotate(-170deg) scale(.76);opacity:.7;}
-}
-@media(prefers-reduced-motion:reduce){.b2t-cube .pyramid{animation:none!important;}.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .mark{animation:none!important;}.b2t-cube .pyramid{animation:none!important;}}
+@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .mark i{transition:none!important;}}
 /* ── Mobile: lift the cube clear of the footer's bottom links/buttons. It now lands
    in open space above the "© … all rights reserved" line and never covers the
    Privacy / Terms / Contact / Cookie or language buttons. A matching gap is opened
@@ -6132,7 +6405,7 @@ body.fbsp-open #castoria-root{display:none!important;}
      social (Facebook) row + 14px, so the cube parks just ABOVE the Facebook icon
      and never lands on top of it. The 96px gap opened above the social row is the
      clear space the cube drops into. */
-  .b2t-cube{width:84px;height:66px;font-size:9.5px;border-radius:15px;}
+  .b2t-cube{width:84px;height:66px;font-size:9px;letter-spacing:.7px;gap:7px;border-radius:15px;}
 }
 .site-backtotop{
   display:flex;align-items:center;justify-content:center;gap:8px;
@@ -6284,35 +6557,84 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-outline-btn{background:transparent;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.28);}
 .mm-outline-btn:hover{background:rgba(255,255,255,.06);transform:translateY(-1px);}
 /* Manager Mode: slim statement band + compact 3x2 benefit cards (approved 2026-09-13). */
-.mm-pile{padding:28px clamp(20px,5vw,40px);background:var(--s1);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}
+.mm-pile{--pp:clamp(20px,5vw,40px);margin:0 calc(50% - 50vw);padding:28px calc(50vw - 50% + var(--pp));background:var(--s1);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);}
 .mm-pile-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:22px;}
-.mm-pile-logo{width:48px;height:48px;border-radius:12px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 8px 24px rgba(26,26,46,.18);}
+.mm-pile-logo{width:46px;height:46px;border-radius:11px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
 .mm-pile h3{font-weight:800;font-size:clamp(18px,2vw,22px);letter-spacing:-.6px;margin:0 0 4px;line-height:1.2;}
 .mm-pile p{color:var(--t2);font-size:14.5px;line-height:1.55;margin:0;}
-.mm-helps{padding:clamp(44px,6vw,64px) clamp(16px,5vw,40px);max-width:1140px;margin:0 auto;box-sizing:border-box;}
-.mm-helps-hd{text-align:center;margin-bottom:28px;}
-.mm-helps-hd h2{font-weight:800;font-size:clamp(24px,3vw,34px);letter-spacing:-1.1px;line-height:1.08;margin:0;}
-.mm-helps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-.mm-helps-card{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:18px 18px 16px;min-width:0;}
-.mm-helps-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
-.mm-helps-ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.mm-helps-card h3{font-weight:700;font-size:15px;letter-spacing:-.2px;margin:0;line-height:1.25;}
-.mm-helps-card p{color:var(--t2);font-size:13.5px;line-height:1.55;margin:0;}
-@media (max-width:900px){.mm-helps-grid{grid-template-columns:1fr 1fr;}}
-@media (max-width:560px){.mm-helps-grid{grid-template-columns:1fr;}.mm-pile-in{align-items:flex-start;}.mm-helps-card{padding:14px 16px;}}
+.mmc{color:#2A1A17;padding:clamp(48px,5.5vw,84px) clamp(20px,5vw,40px);}
+.mmc *{box-sizing:border-box;}
+.mmc-g{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.mmc-g ul{display:contents;list-style:none;margin:0;padding:0;}
+.mmc-k{grid-row:span 2;background:#080606;border-radius:18px;padding:32px 30px 30px;display:flex;flex-direction:column;}
+.mmc-lock{display:flex;align-items:center;gap:11px;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.3;color:#fff;white-space:nowrap;}
+.mmc-lock svg{width:38px;height:38px;flex:none;display:block;}
+.mmc h2{font-size:39px!important;line-height:1.12!important;letter-spacing:-.02em;margin:auto 0!important;padding:20px 0;color:#fff!important;text-wrap:balance;}
+.mmc-b{display:flex;flex-direction:column;gap:10px;}
+.mmc-b button{height:48px;padding:0 24px;border-radius:99px;font:600 16px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;border:1.5px solid #fff;background:#fff;color:#080606;}
+.mmc-b .mmc-o{background:none;color:#fff;border-color:rgba(255,255,255,.4);}
+.mmc-b .mmc-o:hover{border-color:#fff;}
+.mmc-b button:focus-visible{outline:3px solid #7FB2FF;outline-offset:3px;}
+.mmc li{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #E3D9C8;padding:22px 24px 24px;display:flex;flex-direction:column;min-height:228px;min-width:0;}
+.mmc-t{display:flex;align-items:center;gap:10px;}
+.mmc-t>svg{width:24px;flex:none;display:block;color:#080606;}
+.mmc-t h3{margin:0;padding:0 .06em 2px 0;font:500 26px/1.15 'DM Sans',sans-serif;letter-spacing:-.025em;background:linear-gradient(90deg,#805306,#B07D14);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;}
+.mmc li p{margin:8px 0 0;font-size:15.5px;line-height:1.45;color:#4B3A33;text-wrap:pretty;}
+.mmc-ex{font-size:13px;font-weight:500;color:#6B5A50;margin-left:auto;}
+.mmc-v{margin-top:auto;padding-top:18px;}
+.mmc li.mmc-w{grid-column:span 2;display:grid;grid-template-columns:1fr 1.18fr;gap:30px;align-items:center;min-height:0;padding:24px 24px 24px 28px;}
+.mmc-pf{background:#F7F4EC;border-radius:14px;padding:16px 20px 8px;}
+.mmc-hd{display:flex;align-items:center;font-size:14px;font-weight:700;padding-bottom:11px;}
+.mmc-r{display:grid;grid-template-columns:20px 92px 1fr;gap:11px;align-items:center;font-size:14.5px;padding:10px 0;border-top:1px solid #E6DDCB;}
+.mmc-r svg{width:20px;height:20px;display:block;}
+.mmc-r.mmc-n span{color:#805306;font-weight:700;}
+.mmc-r u{width:20px;height:20px;border-radius:50%;border:2px dashed #B07D14;}
+.mmc-ev div{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:9px 0;border-top:1px solid #EBE3D5;}
+.mmc-ev div:last-child{padding-bottom:0;}
+.mmc-mo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.mmc-mo span{font-size:13.5px;font-weight:600;text-align:center;padding:13px 0;border-radius:10px;background:#F7F4EC;color:#4B3A33;}
+.mmc-mo span:first-child{background:#080606;color:#F0CC74;}
+.mmc-ls{display:grid;gap:9px;}
+.mmc-ls i{height:9px;border-radius:9px;background:#EFE9DC;display:block;}
+.mmc-ls b{display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:600;padding:3px 0;}
+.mmc-ls u{width:20px;height:20px;border-radius:6px;border:2px solid #B07D14;}
+/* The three real card formats (ABC_CARD_FORMATS), same scale: --u is one inch. */
+.mmc-fm{--u:14.6px;display:flex;align-items:flex-end;justify-content:space-between;}
+.mmc-fm figure{margin:0;}
+.mmc-fm figcaption{font-size:13.5px;font-weight:600;margin-top:8px;white-space:nowrap;}
+.mmc-mc{width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));display:flex;border-radius:4px;overflow:hidden;border-top:2.5px solid var(--b);background:var(--g);box-shadow:0 0 0 1px var(--e);}
+.mmc-mc>i{width:var(--ph);background:var(--p);position:relative;overflow:hidden;}
+.mmc-mc>i:before,.mmc-mc>i:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:var(--s);}
+.mmc-mc>i:before{width:42%;aspect-ratio:1/1.15;border-radius:50%;top:20%;}
+.mmc-mc>i:after{width:92%;height:36%;border-radius:50% 50% 0 0;bottom:0;}
+.mmc-mc>div{flex:1;padding:11% 8% 0;position:relative;}
+.mmc-mc s{display:block;height:3px;border-radius:3px;background:var(--l);margin-bottom:4px;width:74%;}
+.mmc-mc s+s{width:50%;opacity:.55;}
+.mmc-mc svg{position:absolute;right:8%;bottom:9%;width:24%;background:#fff;border-radius:1.5px;padding:1px;}
+#mm-events{scroll-margin-top:96px;}
+@media (max-width:1079px){.mmc-g{grid-template-columns:repeat(2,minmax(0,1fr));}.mmc-k{grid-column:span 2;grid-row:auto;}.mmc h2{margin:6px 0!important;}.mmc li:last-child{grid-column:span 2;}.mmc li:last-child .mmc-fm{justify-content:flex-start;gap:28px;}}
+@media (min-width:761px) and (max-width:1079px){.mmc-b{flex-direction:row;}}
+@media (max-width:760px){.mmc-g{grid-template-columns:minmax(0,1fr);gap:12px;}.mmc-k,.mmc li.mmc-w,.mmc li:last-child{grid-column:auto;}.mmc-k{padding:28px 24px 26px;}.mmc h2{font-size:33px!important;}.mmc li{min-height:0;padding:22px 20px;}.mmc li.mmc-w{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 20px 20px;}.mmc-pf{padding:14px 15px 6px;}.mmc-r{grid-template-columns:20px 84px 1fr;gap:9px;font-size:14px;}.mmc li:last-child .mmc-fm{gap:16px;}}
+@media (max-width:389px){.mmc-fm{--u:12.4px;}.mmc li:last-child .mmc-fm{gap:12px;}.mmc-fm figcaption{font-size:12.5px;}.mmc-lock{font-size:27px;}.mmc h2{font-size:30px!important;}}
+@media (max-width:350px){.mmc-b button{padding:0 10px;}.mmc-fm{--u:10.6px;}.mmc li:last-child .mmc-fm{gap:8px;}.mmc-fm figcaption{font-size:11.5px;}.mmc-lock{font-size:23px;gap:9px;}.mmc-lock svg{width:32px;height:32px;}.mmc-t{gap:7px;}.mmc-t h3{font-size:23px;}.mmc-ex{font-size:12px;}}
+@media (min-width:901px){.mmc{padding-top:clamp(30px,2.75vw,44px);padding-bottom:clamp(36px,3.8vw,56px);}}
+@media (max-width:560px){.mm-pile-in{align-items:flex-start;}}
 /* Manager Mode industry events: editorial split (approved 2026-09-13). */
-.mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) clamp(52px,7.2vw,80px);max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
+.mm-ev{padding:clamp(8px,1.2vw,16px) clamp(16px,5vw,40px) calc(clamp(36px,3.8vw,56px) + clamp(8px,1.2vw,16px));max-width:1140px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:center;}
 .mm-ev-lead h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:clamp(28px,3.4vw,42px);letter-spacing:-.6px;line-height:1.08;margin:0 0 12px;}
 .mm-ev-lead p{margin:0 0 16px;color:var(--t1);font-size:19px;line-height:1.55;font-weight:500;}
 .mm-ev-fine{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.55;font-weight:500;color:var(--t1);}
-.mm-ev-fine .ti{color:#8A5A12;flex-shrink:0;margin-top:1px;}
+.mm-ev .section-label{color:#94650F;}
+.mm-ev-fine .ti{color:#94650F;flex-shrink:0;height:1.55em;display:flex!important;align-items:center;line-height:1!important;}
 .mm-ev-fine b{color:var(--t1);font-weight:800;}
 .mm-ev-rows{border-top:1px solid #E3D9C8;min-width:0;}
 .mm-ev-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:22px 0;border-bottom:1px solid #E3D9C8;}
-.mm-ev-ic{width:48px;height:48px;border-radius:11px;background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.mm-ev-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;display:block;}
+.mm-ev-ic{width:44px;height:44px;color:#94650F;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mm-ev-ic svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;}
 .mm-ev-row h3{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:24px;margin:0 0 6px;}
 .mm-ev-row p{margin:0;font-size:18px;line-height:1.5;font-weight:500;color:var(--t1);}
+/* The space below .mm-ev equals the space above its label (.mmc bottom + .mm-ev top), owner 2026-12-29. */
+@media (max-width:900px){.mm-ev{padding-bottom:calc(clamp(48px,5.5vw,84px) + clamp(8px,1.2vw,16px));}}
 @media (max-width:860px){.mm-ev{grid-template-columns:1fr;}.mm-ev-lead p{font-size:18px;}.mm-ev-row h3{font-size:22px;}.mm-ev-row p{font-size:17px;}}
 /* Homepage Manager Mode teaser button: squared cream outline (approved 2026-09-13, option C). */
 .mm-teaser-btn{display:inline-flex;align-items:center;gap:10px;background:transparent;color:#FFE6C2;padding:14px 24px;border:none;border-radius:8px;box-shadow:inset 0 0 0 1.5px rgba(255,230,194,.6);font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.2px;cursor:pointer;white-space:nowrap;transition:background .15s,box-shadow .15s,transform .15s;}
@@ -6320,8 +6642,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-teaser-btn:hover{background:rgba(255,230,194,.08);box-shadow:inset 0 0 0 1.5px rgba(255,230,194,.85);transform:translateY(-1px);}
 /* Manager Mode ending: full-width soft navy stripe (approved 2026-09-13). */
 /* Break out of the page container to run edge to edge, the same way .site-footer does. */
-.mm-end{position:relative;width:100vw;left:50%;margin-left:-50vw;box-sizing:border-box;background:radial-gradient(ellipse 45% 60% at 88% 10%,rgba(240,184,96,.16) 0%,transparent 70%),linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);padding:clamp(56px,8vw,88px) clamp(20px,5vw,40px);text-align:center;color:#fff;}
-.mm-end-logo{width:52px;height:52px;border-radius:14px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;overflow:hidden;}
+.mm-end{position:relative;width:100vw;left:50%;margin-left:-50vw;box-sizing:border-box;background:linear-gradient(160deg,#3A3C62 0%,#2E3050 55%,#26273F 100%);padding:clamp(56px,8vw,88px) clamp(20px,5vw,40px);text-align:center;color:#fff;}
+/* Owner 2026-12-21: glow removed from .mm-end; logo tile is cream with a navy mark (owner picked B, 2026-12-21). */
+.mm-end-logo{width:52px;height:52px;border-radius:14px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:#FFF6E6;border:1px solid #FFF6E6;color:#1A1A2E;overflow:hidden;}
 .mm-end-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(240,184,96,.12);border:1px solid rgba(240,184,96,.34);color:#FFE6C2;font-size:10.5px;font-weight:800;letter-spacing:1.8px;padding:6px 14px;border-radius:100px;margin-bottom:16px;text-transform:uppercase;}
 .mm-end-tag i{width:5px;height:5px;border-radius:50%;background:#F0B860;box-shadow:0 0 8px #F0B860;}
 .mm-end h2{font-weight:800;font-size:clamp(26px,3.4vw,42px);letter-spacing:-1.3px;line-height:1.06;margin:0 auto 26px;color:#fff;max-width:760px;text-wrap:balance;}
@@ -6334,6 +6657,29 @@ body.fbsp-open #castoria-root{display:none!important;}
 @media (max-width:600px){.mm-end-br{display:none;}}
 /* The stripe sits straight on the footer: drop the 40px cream spacer only when it follows .mm-end. */
 .mm-end + .site-footer-spacer{display:none;}
+/* Day to night on /manager-mode (owner 2026-12-28): useDayToNight fades .app to night when the business card section comes in;
+   .mm-night flips that section's text, .mm-dusk takes the closing band's own colour away so they read as one. The events text above flips too. */
+.mm-bc.mm-dusk :is(h2,h3,b,span,button,.mm-bc-lede,.mm-bc-note,.mm-bc-pill){transition:color .25s ease .12s,background-color .25s ease .12s,border-color .25s ease .12s;}
+.mm-end.mm-dusk{background:none;padding-top:clamp(50px,7vw,76px);}
+/* Both sections share the night colour, so their two paddings read as one big hole (was 220px): about 120px, phones 78 (owner 2026-12-28). */
+section.mm-dusk:not(.mm-end):not(.mm-ev){padding-bottom:0!important;}
+.mm-ev.mm-dusk :is(h2,h3,p,b,.section-label,.mm-ev-fine,.mm-ev-ic,.ti),.mm-ev.mm-dusk :is(.mm-ev-row,.mm-ev-rows){transition:color .25s ease .12s,border-color .25s ease .12s;}
+.mm-ev.mm-night :is(h2,h3,.mm-ev-fine b){color:#FBF7EE!important;}
+.mm-ev.mm-night :is(p,.mm-ev-fine){color:#D9D3C9!important;}
+.mm-ev.mm-night :is(.section-label,.mm-ev-ic,.mm-ev-fine .ti){color:#E3BC6A!important;}
+.mm-ev.mm-night :is(.mm-ev-row,.mm-ev-rows){border-color:rgba(255,255,255,.18);}
+.mm-bc-cream.mm-night :is(h2,h3,.mm-bc-feat b){color:#FBF7EE!important;}
+.mm-bc-cream.mm-night .mm-bc-lede,.mm-bc-cream.mm-night .mm-bc-feat span{color:#D9D3C9!important;}
+.mm-bc-cream.mm-night .mm-bc-note{color:#ABA498!important;}
+.mm-bc-cream.mm-night .mm-bc-pill{background:rgba(240,184,96,.12);border-color:rgba(240,184,96,.34);color:#FFE6C2;}
+.mm-bc-cream.mm-night .mm-bc-btn{color:#FBF7EE;border-bottom-color:#F0B860;}
+.mm-bc-cream.mm-night .mm-bc-btn :is(.ti,.cs-tri){color:#F0B860;}
+/* Viewfinder corners on the First Frame headshots (owner 2026-12-28): close in once as the photo appears. */
+.ffp .ff-pic::after{content:"";position:absolute;inset:16px;z-index:2;pointer-events:none;opacity:0;transform:scale(1.1);filter:drop-shadow(0 0 2px rgba(0,0,0,.55));
+  --l:linear-gradient(#fff,#fff);background:var(--l) 0 0/26px 2px,var(--l) 0 0/2px 26px,var(--l) 100% 0/26px 2px,var(--l) 100% 0/2px 26px,var(--l) 0 100%/26px 2px,var(--l) 0 100%/2px 26px,var(--l) 100% 100%/26px 2px,var(--l) 100% 100%/2px 26px;background-repeat:no-repeat;}
+.ffp .ff-pic.ff-vf:not(.ff-none)::after{opacity:1;transform:none;transition:opacity .3s ease var(--vd,0s),transform .75s cubic-bezier(.2,.8,.2,1) var(--vd,0s);}
+.ffp .ff-pic.ff-vfs::after{transition:none!important;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ffp .ff-ph:hover .ff-pic.ff-vf::after{transform:scale(.95);transition:transform .22s ease-out;}}
 .mm-bc-cardcol{display:flex;flex-direction:column;align-items:center;min-width:0;}
 .agdc.mm-bc-card{--agdcw:420px;max-width:100%;transform:rotate(-2.5deg);box-shadow:0 18px 40px -12px rgba(0,0,0,.45);}
 .mm-bc-note{font-size:11px;color:rgba(255,255,255,.5);text-align:center;line-height:1.5;margin:10px 0 0;}
@@ -6346,6 +6692,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 .mm-bc-cream h3{color:#3A322A;}
 .mm-bc-cream .mm-bc-lede,.mm-bc-cream .mm-bc-feat span{color:#433B32;}
 .mm-bc-cream .mm-bc-feat b{color:#1A1A2E;}
+/* Owner 2026-12-21 (demo approved, desktop + phone): feature notes bigger and darker. !important to beat the phone text rules, same as the demo. */
+.mm-bc-cream .mm-bc-feat span{font-size:15.5px!important;color:var(--t1)!important;line-height:1.5!important;}
+.mm-bc-cream .mm-bc-grid{gap:18px 22px;}
 .mm-bc-cream .mm-bc-tile{background:#fff;border-color:#E4DCCB;color:#2E3050;}
 .mm-bc-cream .mm-bc-btn{color:#1A1A2E;border-bottom-color:#33826A;}
 .mm-bc-cream .mm-bc-btn:hover{color:#276551;}
@@ -6446,8 +6795,9 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 /* Footer only (owner 2026-11-26, footer-pill-dark-demo Option B): dark field + thin cream outline + brand-teal SUBMIT, so the pill sits in the footer instead of glowing over it. /newsletter keeps the white pill. */
 .site-footer .sf-signup input{background:transparent;border:1px solid rgba(243,235,224,.32);color:#F3EBE0;}
 .site-footer .sf-signup input::placeholder{color:rgba(243,235,224,.5);}
-.site-footer .sf-signup button{background:#33826A;color:#fff;top:6px;bottom:6px;right:6px;}
-.site-footer .sf-signup button:hover{background:#276551;}
+/* Charcoal (owner 2026-12-28, option 3 of the same demo). Before it that day: brand green, soft cream #EDE6D8 ("too bright"), warm stone #A89F91. */
+.site-footer .sf-signup button{background:#35312C;color:#F3ECDF;top:6px;bottom:6px;right:6px;}
+.site-footer .sf-signup button:hover{background:#4A453E;}
 /* "Send me roles" (owner 2026-11-26) is wider than "Submit". */
 .sf-signup button{width:auto;padding:0 16px;}
 .sf-signup input{padding-right:150px;}
@@ -6497,7 +6847,7 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 .nlp-stack{position:relative;padding:0 0 18px;}
 .nlp-stack::before,.nlp-stack::after{content:"";position:absolute;left:22px;right:22px;bottom:9px;height:40px;border-radius:18px;background:#fff;border:1px solid #E6E0D5;}
 .nlp-stack::after{left:44px;right:44px;bottom:0;opacity:.7;}
-.nlp-mail{position:relative;z-index:1;background:#fff;border:1px solid #E6E0D5;border-radius:18px;box-shadow:0 24px 60px rgba(26,26,46,.10);overflow:hidden;}
+.nlp-mail{position:relative;z-index:1;background:#fff;border:1px solid #E6E0D5;border-radius:18px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);overflow:hidden;}
 .nlp-mail-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #E6E0D5;font-size:13px;color:#6E655B;}
 .nlp-mail-top b{display:block;color:#1A1A2E;font-size:14px;}
 .nlp-mi{flex:none;width:28px;height:28px;border-radius:7px;background:#1A1A2E;color:#fff;display:flex;overflow:hidden;}
@@ -6526,7 +6876,7 @@ html[lang=es] .sf-signup input{padding-right:176px;}
 .nlp-stack{padding-bottom:0;}
 .nlp-stack::before,.nlp-stack::after{display:none;}
 @media(min-width:901px){
-  .nlp-prev{background:#1A1A2E;border-radius:24px;padding:26px 30px 32px;box-shadow:0 30px 70px -30px rgba(26,26,46,.45);}
+  .nlp-prev{background:#1A1A2E;border-radius:24px;padding:26px 30px 32px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
   .nlp-prev-h{color:rgba(255,255,255,.66);margin:0 2px 16px;}
   .nlp-prev-h b{color:#E9C46A;}
   .nlp-live::before{background:#5BC79A;}
@@ -6679,6 +7029,14 @@ a.site-footer-link{text-decoration:none;}
 .site-footer-link,.site-footer-plain-links a,.site-footer-plain-links .footer-cookie-link,.site-footer-plain-links .footer-lang-link,.sf-signup-under{position:relative;}
 .site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform .7s cubic-bezier(.19,1,.22,1);pointer-events:none;}
 .site-footer-link:hover::after,.site-footer-plain-links a:hover::after,.site-footer-plain-links .footer-cookie-link:hover::after,.site-footer-plain-links .footer-lang-link:hover::after,.sf-signup-under:hover::after{transform:scaleX(1);}
+/* Google favorites link beside the Facebook icon: footer link text, whole link reacts to hover. */
+.sf-gfav-line{flex:none;width:1px;height:18px;background:rgba(243,235,224,.18);}
+.sf-gfav{display:inline-flex;align-items:center;gap:9px;min-height:36px;min-width:0;color:#F3EBE0;text-decoration:none;}
+.sf-gfav svg{flex:none;}
+.sf-gfav .site-footer-link{margin:0;font-size:14px;line-height:20px;}
+.sf-gfav:hover .site-footer-link{color:#FFFFFF;}
+.site-footer.fl-on .sf-gfav:hover .site-footer-link{background:#FFFFFF;-webkit-background-clip:text;background-clip:text;}
+.sf-gfav:hover .site-footer-link::after{transform:scaleX(1);}
 @media (prefers-reduced-motion:reduce){.site-footer-link::after,.site-footer-plain-links a::after,.site-footer-plain-links .footer-cookie-link::after,.site-footer-plain-links .footer-lang-link::after,.sf-signup-under::after{transition:none;}}
 .footer-lang-sep{width:1px;height:16px;background:rgba(243,235,224,.22);margin:0 -6px;}.footer-br{display:none;}.site-footer-b2t-dock{position:relative;}.sf-ask{display:none;}@media (max-width:560px){.sf-ask{display:flex;position:absolute;top:50%;right:calc(14px - (100vw - 100%) / 2);width:52px;height:52px;margin-top:-26px;border-radius:999px;border:0;padding:0;align-items:center;justify-content:center;background:#1A1A2E;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 30px rgba(14,12,11,.22);cursor:pointer;opacity:0;visibility:hidden;-webkit-tap-highlight-color:transparent;}.sf-ask.on{opacity:1;visibility:visible;}.sf-ask svg{width:22px;height:22px;display:block;}}
 @media (max-width:600px){.footer-lang-sep{display:none;}/* phones (owner 2026-12-05, divider version 2 'Bigger'): centred 15px lines with thin dividers -- Terms | Casting Policy | Privacy / Accessibility | Cookie Preferences / Your Privacy Choices / Espanol. Copyright sits above, centred; 14px between the links and the wordmark. Dividers are ::before so the hover underline (::after) stays. */.site-footer .site-footer-bottom{padding-bottom:27px;}.site-footer .site-footer-bottom>.site-footer-bottom-links{margin-top:10px;}.site-footer .site-footer-bottom .site-footer-plain-links{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:21px!important;row-gap:16px!important;font-size:15px!important;text-align:center;}.site-footer .site-footer-bottom .site-footer-plain-links>.footer-br,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-lang-sep{display:block!important;flex-basis:100%;height:0;width:auto;background:none;margin:0;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link::before{content:'';position:absolute;left:-11px;top:50%;height:12px;margin-top:-6px;width:1px;background:rgba(243,235,224,.22);}.site-footer .site-footer-bottom .site-footer-plain-links a.footer-privacy-choices svg{width:30px;height:14px;}}@media (max-width:360px){.site-footer .site-footer-bottom .site-footer-plain-links{font-size:14px!important;column-gap:17px!important;}.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/casting-policy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>a[href='/privacy']::before,.site-footer .site-footer-bottom .site-footer-plain-links>.footer-cookie-link::before{left:-9px;}}
@@ -7150,7 +7508,7 @@ a.mq-item:hover .mq-go{animation:none;transform:translateX(3px);}
 /* iOS text autosizing (2026-11-17): the live track is ~20,000px wide, and on a tap/back-navigation relayout
    Safari inflated its text back up past the phone size. Opt the strip out so the sizes we set are the sizes shown. */
 .mq-stripe,.mq-stripe *{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-.mq-item.mq-live .mq-txt{color:rgba(240,234,224,.62);}
+.mq-item.mq-live .mq-txt{color:rgba(240,234,224,.84);}
 .mq-item.mq-live em{color:#E3C78F;}
 .mq-new{align-self:center;flex-shrink:0;font-family:'DM Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#E3C78F;box-shadow:inset 0 0 0 1px rgba(227,199,143,.7);border-radius:3px;padding:1px 6px;margin-right:9px;}
 @keyframes mq-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
@@ -7538,12 +7896,15 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fcs-row-more .b5-bar{background:transparent;}
 .fcs-row-more .b5-rname{color:var(--teal-dk);}
 @media(max-width:767px){.fcs-rows{padding:14px 16px 16px;}}
+/* stacked card (owner 2026-12-22, swiper demo 2): all cards share one height; the spare pixels go between the lines and
+   into the role rows, so no card ends in an empty block. Works because every casting here has 3+ roles (FCS_MIN_ROLES). */
+@media(max-width:900px){.fcs-card-b5 .fcs-b5{display:flex;flex-direction:column;}.fcs-card-b5 .b5-main{flex:5 0 auto;align-content:space-between;}.fcs-card-b5 .fcs-rows{flex:3 0 auto;}.fcs-card-b5 .fcs-row{flex:1 0 auto;}}
 .fcs-count{font-size:11px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;font-weight:700;white-space:nowrap;}
 /* Owner 2026-11-26: centre card matches the Browse card exactly (same rest shadow, shadow-only hover, no lift). */
 .fcs-card-center{opacity:1;filter:none;transform:scale(1);z-index:2;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 /* Centre and side cards share this rest shadow, so a slide never changes it; only hover does, fading like Browse (.25s). */
 .fcs-card-center{transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .45s cubic-bezier(.4,0,.2,1),box-shadow .25s ease;}
-.fcs-card-center:hover{transform:scale(1);box-shadow:0 6px 22px -8px rgba(26,26,46,.16),0 1px 2px rgba(26,26,46,.05);border-color:var(--bdr);}
+.fcs-card-center:hover{transform:scale(1);box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);border-color:var(--bdr);}
 .fcs-card-side{opacity:0.5;filter:saturate(.75);transform:scale(.955);}
 .fcs-card-side:hover{opacity:0.78;filter:none;transform:scale(.975);}
 .fcs-card-far{opacity:0.26;}
@@ -7669,7 +8030,8 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 @media (prefers-reduced-motion:reduce){.scale-tagline .st-lead,.scale-tagline .st-trail,.scale-tagline .st-names span{opacity:1!important;transform:none!important;transition:none!important;}.scale-tagline.st-in .st-a24,.scale-tagline.st-in .st-neon,.scale-tagline.st-in .st-netflix,.scale-tagline.st-in .st-neon::after,.scale-tagline.st-in .st-netflix::after{animation:none!important;}}
 /* ─── Casting Across Every Format — premium video-card carousel ─── */
 .fmt-reel-wrap{position:relative;}
-.fmt-reel{overflow:hidden;padding:10px 0 16px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);}
+/* No side fades at any width (owner 2026-12-22): dark clips fading to cream read as white haze; the window edge is enough. */
+.fmt-reel{overflow:hidden;padding:10px 0 16px;}
 /* GPU-composited marquee: transform animation runs off the main thread, so the
    slide stays perfectly smooth while every video keeps decoding/playing. */
 .fmt-track{display:flex;width:max-content;will-change:transform;animation:fmtSlide 60.725s linear infinite;}
@@ -7708,9 +8070,9 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .fmt-desc{font-size:13px;line-height:1.4;font-weight:400;color:rgba(255,255,255,.92);margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5),0 1px 12px rgba(0,0,0,.65);max-width:92%;}
 @media (max-width:768px){
   .fmt-card{width:80vw;max-width:300px;margin-right:14px;}
-  /* Lighter, narrower edge fade on phones — only the outer ~18px, so the video
-     cards stay visible and cinematic, not washed out. Desktop keeps a stronger fade. */
-  .fmt-reel{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);}
+  /* Phones (owner 2026-12-22): half speed (a card was fully visible only 2-3s), and a soft fade behind the words on the Theater card only. */
+  .fmt-track{animation-duration:121.45s;}
+  .fmt-card-th .fmt-shade{background:linear-gradient(180deg,rgba(10,10,14,0) 58%,rgba(10,10,14,.38) 78%,rgba(10,10,14,.68) 100%);}
   /* Force the category title + description to show on mobile and keep them
      above the video overlay (see .fmt-body note); text inside the rounded card. */
   .fmt-body{display:block!important;padding:46px 18px 20px;z-index:3!important;}
@@ -7731,7 +8093,7 @@ html.pl-body-editorial .cs-member-site{background:#FFFFFF;}
 .news-block-desc{color:var(--t2);font-size:13.5px;line-height:1.5;margin:6px 0 0;}
 .news-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
 .news-card{background:var(--s1);border:1px solid var(--bdr);border-radius:11px;overflow:hidden;cursor:pointer;transition:.18s;display:flex;flex-direction:column;text-align:left;}
-.news-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -22px rgba(26,26,46,.4);border-color:#cfd6e2;}
+.news-card:hover{box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);border-color:#cfd6e2;}
 .news-thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--s2);}
 .news-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
 /* News photos are full-size originals from the source sites; decoding="async" on the <img>
@@ -8345,7 +8707,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    The wall is built from the FIELDS each entry holds, not the entries. */
 /* 1.2s, a long crossfade — see ADX_HOLD_MS. Every transition in this stripe must use the
    same duration or the background, the CTA and the chips arrive out of step. */
-.adx-section{padding:80px 40px;position:relative;overflow:hidden;background:#0F1012;color:#FDFBF7;
+.adx-section{padding:80px 40px;position:relative;overflow:hidden;background:#FF85FC;color:#000;
   transition:background-color 1.2s cubic-bezier(.4,0,.2,1),color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
 /* A grid item's min-width is auto, so a track is never allowed to get
@@ -8448,6 +8810,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Flex-wrap left Marvel alone on a second line (5 + 1). A 3-column grid at
    phone width gives a balanced 3 + 3 instead. */
 @media(max-width:560px){.agd-studios .row{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;align-items:center;gap:22px 8px;}}
+/* tablets: two even rows of three (was 4+2 / 5+1) */
+@media(min-width:561px) and (max-width:1100px){.agd-studios .row{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;align-items:center;gap:30px 24px;max-width:680px;}}
 .agd-map{background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:14px 16px;margin:26px auto 0;max-width:680px;width:100%;}
 .agd-map svg{width:100%;height:auto;display:block;}
 .agd-route{fill:none;stroke:var(--amber);stroke-width:2;stroke-linecap:round;stroke-dasharray:7 9;opacity:.75;animation:agddash 3.4s linear infinite;}
@@ -8503,12 +8867,13 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    monotonic curve — no overshoot, no intermediate transform stop. Both would
    read as a snap at the end. The curve is a pure decelerate arriving at zero
    velocity, so the float picks up from a standstill. */
-.agd-fan.playing .k1{animation:agddeal1 1.25s cubic-bezier(.28,.62,.2,1) .06s both;}
-.agd-fan.playing .k2{animation:agddeal2 1.25s cubic-bezier(.28,.62,.2,1) .24s both;}
-.agd-fan.playing .k3{animation:agddeal3 1.25s cubic-bezier(.28,.62,.2,1) .42s both;}
-@keyframes agddeal1{0%{opacity:0;transform:translate(560px,-70px) rotate(24deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
-@keyframes agddeal2{0%{opacity:0;transform:translate(560px,-40px) rotate(20deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(-1.5deg) scale(1)}}
-@keyframes agddeal3{0%{opacity:0;transform:translate(560px,-10px) rotate(17deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(5deg) scale(1)}}
+/* 2026-12-19 owner pick "B · Balanced" (card-deal-demo.html): 0.55s per card, .09s stagger, solid the whole way (no opacity). Was 1.25s with a fade. */
+.agd-fan.playing .k1{animation:agddeal1 .55s cubic-bezier(.22,1,.36,1) 0s both;}
+.agd-fan.playing .k2{animation:agddeal2 .55s cubic-bezier(.22,1,.36,1) .09s both;}
+.agd-fan.playing .k3{animation:agddeal3 .55s cubic-bezier(.22,1,.36,1) .18s both;}
+@keyframes agddeal1{0%{opacity:1;transform:translate(720px,-60px) rotate(18deg)}100%{opacity:1;transform:rotate(-7deg)}}
+@keyframes agddeal2{0%{opacity:1;transform:translate(720px,-30px) rotate(15deg)}100%{opacity:1;transform:rotate(-1.5deg)}}
+@keyframes agddeal3{0%{opacity:1;transform:translate(720px,0) rotate(12deg)}100%{opacity:1;transform:rotate(5deg)}}
 /* The float used to be desynced with NEGATIVE delays (-2.3s / -4.6s), which is
    fine when it is the only animation — but it means the float starts already
    mid-cycle, at a translated pose. Handing off to that from a just-landed card
@@ -8547,12 +8912,12 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   .agd-fan .k2{margin-top:-62px;z-index:2;transform:rotate(1.5deg) scale(.97);}
   .agd-fan .k3{margin-top:-62px;z-index:3;transform:rotate(-.5deg);}
   /* Shorter deal on phones — the cards only come in from the screen edge. */
-  .agd-fan.playing .k1{animation:agddealm1 1.05s cubic-bezier(.28,.62,.2,1) .06s both;}
-  .agd-fan.playing .k2{animation:agddealm2 1.05s cubic-bezier(.28,.62,.2,1) .21s both;}
-  .agd-fan.playing .k3{animation:agddealm3 1.05s cubic-bezier(.28,.62,.2,1) .36s both;}
-  @keyframes agddealm1{0%{opacity:0;transform:translate(300px,-30px) rotate(18deg) scale(.86)}26%{opacity:1}100%{opacity:1;transform:rotate(-2.5deg) scale(.94)}}
-  @keyframes agddealm2{0%{opacity:0;transform:translate(300px,-16px) rotate(16deg) scale(.9)}26%{opacity:1}100%{opacity:1;transform:rotate(1.5deg) scale(.97)}}
-  @keyframes agddealm3{0%{opacity:0;transform:translate(300px,0) rotate(14deg) scale(.92)}26%{opacity:1}100%{opacity:1;transform:rotate(-.5deg) scale(1)}}
+  .agd-fan.playing .k1{animation:agddealm1 .55s cubic-bezier(.22,1,.36,1) 0s both;}
+  .agd-fan.playing .k2{animation:agddealm2 .55s cubic-bezier(.22,1,.36,1) .09s both;}
+  .agd-fan.playing .k3{animation:agddealm3 .55s cubic-bezier(.22,1,.36,1) .18s both;}
+  @keyframes agddealm1{0%{opacity:1;transform:translate(105vw,-30px) rotate(14deg) scale(.94)}100%{opacity:1;transform:rotate(-2.5deg) scale(.94)}}
+  @keyframes agddealm2{0%{opacity:1;transform:translate(105vw,-16px) rotate(12deg) scale(.97)}100%{opacity:1;transform:rotate(1.5deg) scale(.97)}}
+  @keyframes agddealm3{0%{opacity:1;transform:translate(105vw,0) rotate(10deg) scale(1)}100%{opacity:1;transform:rotate(-.5deg) scale(1)}}
   .agd-fan.settled .k1{animation:none;}
   .agd-fan.settled .k2{animation:none;}
   .agd-fan.settled .k3{animation:none;}
@@ -8658,9 +9023,15 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .cdx-prem-pill{display:inline-block;background:#1A1A2E;color:#EAC080;font-size:10.5px;font-weight:800;letter-spacing:.3px;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px;}
 .agd-step h5{margin:0 0 3px;font-size:14.5px;font-weight:800;}
 .agd-step p{margin:0;font-size:13.5px;line-height:1.62;color:var(--t2);}
-.agd-phone{margin:0 auto;width:280px;max-width:100%;border:10px solid #16171F;border-radius:40px;background:#16171F;overflow:hidden;box-shadow:0 28px 58px -30px rgba(26,26,46,.65);position:relative;}
+/* Titanium phone (owner 2026-12-19, demo phone-titanium-demo.html; replaced the same-day Ceramic): brushed-metal edge, thin black border, dark metal side buttons, island + status bar. */
+.agd-phone{margin:0 auto;width:290px;max-width:100%;padding:4px;box-sizing:border-box;border-radius:50px;background:linear-gradient(145deg,#D9D7D2 0%,#8E8B85 22%,#E8E6E1 48%,#77746E 74%,#CFCCC6 100%);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 40px 70px -34px rgba(26,26,46,.55),0 10px 22px -12px rgba(26,26,46,.35);position:relative;}
+.agd-pbtn{position:absolute;width:3px;border-radius:2px;background:linear-gradient(90deg,#6f6c66,#c9c6c0);}
+.agd-pbtn.l1{left:-3px;top:120px;height:30px;}.agd-pbtn.l2{left:-3px;top:162px;height:52px;}.agd-pbtn.r1{right:-3px;top:150px;height:72px;}
+.agd-isl{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:82px;height:24px;border-radius:20px;background:#000;z-index:5;}
+.agd-sb{position:absolute;top:4px;left:4px;right:4px;height:40px;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none;}
+.agd-sb i{font-style:normal;font-size:9px;letter-spacing:1px;}
 .agd-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:86px;height:22px;border-radius:100px;background:#16171F;z-index:3;}
-.agd-scr{background:#fff;border-radius:31px;overflow:hidden;height:540px;display:flex;flex-direction:column;}
+.agd-scr{background:#fff;border:6px solid #0B0B0E;box-sizing:content-box;border-radius:46px;overflow:hidden;height:540px;display:flex;flex-direction:column;}
 .agd-scr .top{height:300px;flex:none;position:relative;background:var(--s2);}
 .agd-scr .top img{width:100%;height:100%;object-fit:cover;object-position:center 22%;}
 .agd-scr .tg{position:absolute;left:11px;bottom:11px;background:rgba(255,255,255,.94);border-radius:100px;padding:6px 12px;font-size:10.5px;font-weight:800;}
@@ -8670,6 +9041,44 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-mediapill{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:5px 10px;border-radius:100px;background:var(--s2);color:var(--t2);align-self:flex-start;}
 .agd-scr .lk{margin-top:auto;display:flex;flex-direction:column;gap:6px;}
 .agd-scr .lk div{border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--t2);display:flex;justify-content:space-between;}
+/* Agent's hand (owner 2026-12-19, demo section-hand-A-suit.jpg; replaced the Titanium phone): real photo of a hand in a suit cuff holding the phone, background baked to the band colour #F2ECE0 (no right-edge fade, owner 12-19: sleeve cut straight); titanium side buttons painted into the photo. Ryan's screen is the live .agd-scr fitted onto the photo's screen with matrix3d. The box runs into the band's bottom padding so the sleeve reaches the band edge. */
+.agd-hand{position:relative;width:calc(100% + 48px);max-width:560px;margin:0 0 calc(-1 * clamp(34px,5vw,58px)) -24px;height:calc(645px + clamp(34px,5vw,58px));overflow:hidden;overflow:clip;}
+.agd-hand-ph{position:absolute;left:-11.9px;top:-23.8px;width:589.4px;height:auto;max-width:none;display:block;}
+@media(max-width:960px){.agd-hand{width:560px;max-width:100%;margin-left:auto;margin-right:auto;}}
+/* Phones: the photo scales with the screen so the whole hand always fits; only the sleeve runs off the edge. */
+@media(max-width:600px){.agd-hand{--w:min(118vw,501px);width:100vw;max-width:none;margin-left:calc(50% - 50vw);height:calc(var(--w)*1.162);}.agd-hand-ph{width:var(--w);left:calc(50vw - var(--w)*.527);top:calc(var(--w)*-.0404);}}
+/* Business-card section text, bigger + darker (owner 2026-12-19, demo text-bigger-demo.jpg, modelled on anthropic.com/company body text). Scoped to .agd-flow so the other agd-sub/agd-steps uses (Casting Directory page, other blocks) are unchanged. */
+.agd-flow .agd-sub{font-size:17.5px;line-height:1.6;color:var(--t1);max-width:460px;text-wrap:pretty;}
+.agd-flow .agd-step h5{font-size:17px;margin-bottom:4px;}
+.agd-flow .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
+/* Version B "symmetrical" (owner 2026-12-20, demo bizcard-demo-B2.jpg): Fraunces numerals instead of filled circles, equal-height steps
+   so 1/2/3 sit evenly apart, every step balanced to two lines (p max 380px), tighter intro→steps gap; text block nudged 34px down on desktop
+   so it centres on the phone + hand. */
+.agd-flow .agd-steps{display:grid;grid-auto-rows:1fr;gap:22px;margin-top:34px;max-width:490px;}
+.agdx .agd-flow .agd-step p{max-width:380px;text-wrap:balance;}
+.agdx .agd-flow .agd-step .n{background:transparent;border-radius:0;width:30px;height:auto;display:block;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:30px;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:#33826A;margin-top:-2px;}
+@media(min-width:961px){.agd-flow>div:first-child{position:relative;top:34px;}}
+/* Owner 2026-12-20 (demo bizcard-gap-demo.jpg): text slides 90px toward the hand on wide desktops; moving the hand instead cuts its sleeve off. */
+@media(min-width:1200px){.agd-flow>div:first-child{left:90px;}}
+@media(max-width:960px){.agd-flow .agd-steps{grid-auto-rows:auto;}.agdx .agd-flow .agd-step p{max-width:none;text-wrap:pretty;}}
+/* Same bigger + darker text on two more directory sections (owner 2026-12-19, before/after photos text-ba-1-agency.jpg + text-ba-2-casting.jpg): Agency "Kept alive" cards and Casting Directory card steps + card sizes. Scoped to .agd-big. */
+.agd-big .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
+/* Owner 2026-12-21 (demo approved): directory hero lede + "What's behind the lock" paragraphs match the 17px dark body text. */
+.agdx .agd-lede{font-size:17px;line-height:1.6;color:var(--t1);max-width:600px;}
+.agdx .agdx-head .agd-sub{font-size:17px;line-height:1.6;color:var(--t1);}
+.cdxx #cdx-inside .agdx-head .agd-sub{max-width:820px;}
+.agd-big .agd-step h5,.cdxx .agdx-band .agd-big .agd-step h5{font-size:17px;margin-bottom:4px;}
+.agd-big .agd-step p,.cdxx .agdx-band .agd-big .agd-step p{font-size:16px;line-height:1.55;color:var(--t1);}
+.agd-big .agd-card h5{font-size:16.5px;}
+.agd-big .agd-card p{font-size:16px;line-height:1.55;color:var(--t1);}
+/* Agency "Kept alive" items without cards (owner 2026-12-21, demo v2 approved). Only .agd-plain, so the casting-directory size cards keep their boxes. */
+.agd-big .agd-trust.agd-plain{gap:30px 48px;margin-top:14px;}
+.agd-big .agd-plain .agd-card{background:none;border:0;border-top:1px solid #BFB39C;border-radius:0;padding:24px 0 0;box-shadow:none;}
+.agd-big .agd-plain .agd-card:hover{transform:none;border-color:#BFB39C;}
+.agd-big .agd-plain .agd-card .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;}
+.agd-big .agd-plain .agd-card .ic svg{width:22px;height:22px;}
+.agd-big .agd-plain .agd-card h5{font-size:17px;margin:16px 0 6px;}
+.agd-big .agd-plain .agd-card p{text-wrap:pretty;}
 .agd-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;}
 /* Without this the three cards stayed in a 3-column grid at 375px: ~120px wide
    each, a 438px-wide block inside a 375px viewport, clipped on the right. */
@@ -8695,7 +9104,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .agd-final p{font-size:15px;line-height:1.7;color:var(--t2);max-width:580px;margin:0 auto 22px;}
 .agd-guarantee{font-size:12px;color:var(--t3);margin-top:14px;}
 .agd-coasts{font-size:13.5px;line-height:1.7;color:var(--t2);max-width:520px;margin:20px 0 0;padding-left:13px;border-left:2px solid rgba(232,144,42,.45);}
-@media(max-width:960px){.agd-hero-grid,.agd-flow{grid-template-columns:1fr;}}
+/* minmax(0,1fr), not 1fr: WebKit (every iPhone browser) let the 100vw hand stretch the column past the screen and cut the text off (owner 2026-12-21). */
+@media(max-width:960px){.agd-hero-grid,.agd-flow{grid-template-columns:minmax(0,1fr);}}
 @media(max-width:560px){
   .agd-cities{flex-direction:column;align-items:stretch;padding:0;}
   .agd-city{font-size:17px;letter-spacing:.09em;padding:11px 0;border-bottom:1px solid rgba(26,26,46,.16);}
@@ -8719,7 +9129,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    the CTA disappears entirely on the dark halves of the cycle. */
 .adx-cta{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;color:inherit;font-size:14px;font-weight:800;letter-spacing:.2px;padding:14px 26px;border-radius:100px;background:currentColor;
   transition:background-color 1.2s cubic-bezier(.4,0,.2,1),transform .18s ease;}
-.adx-cta span{color:var(--adx-bg,#0F1012);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
+.adx-cta span{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-cta:hover{transform:translateY(-2px);}
 .adx-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;font-size:12px;font-weight:600;opacity:.5;}
 .adx-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:500px;overflow:hidden;position:relative;
@@ -8750,7 +9160,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-chip .m{font-size:12.5px;font-weight:700;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;}
 .adx-chip .s{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.45;margin-top:3px;}
 .adx-chip.hot{background:currentColor;border-color:currentColor;}
-.adx-chip.hot .m,.adx-chip.hot .s{color:var(--adx-bg,#0F1012);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
+.adx-chip.hot .m,.adx-chip.hot .s{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-chip.hot .s{opacity:.62;}
 /* Wall responsiveness lives HERE, after the base .adx-wall rule — not up with
    the other breakpoints. Same specificity means source order decides, and a
@@ -8781,14 +9191,18 @@ html,body{overflow-x:hidden;overflow-x:clip;}
    width always clears the screen edge in both directions. */
 .adx-slide.is-prev{transform:translateX(-100vw);}
 .adx-slide.is-wait{transform:translateX(100vw);visibility:hidden;transition:none;}
+/* The two directories nobody can see don't fade their own colors along (their text still takes the section's color). 2026-12-30, for phones. */
+.adx-slide.is-wait *{transition:none!important;}
+.adx-section.is-live .adx-slide.is-wait .adx-col{animation-play-state:paused;}
 .adx-tabs{max-width:1100px;margin:18px auto 0;display:flex;gap:10px;position:relative;z-index:2;}
 .adx-tab{flex:0 0 auto;width:150px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:0;font:800 11px 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.45;transition:opacity .3s;}
 .adx-tab.on,.adx-tab:hover{opacity:1;}
 .adx-tab .bar{display:block;height:3px;border-radius:3px;margin-bottom:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;}
 .adx-tab .bar i{display:block;height:100%;width:0;background:currentColor;}
-.adx-tab.on .bar i{animation:adxfill 9s linear forwards;}
+.adx-tab.on .bar i{width:100%;transform-origin:0 50%;animation:adxfill 9s linear forwards;}
 .adx-section.adx-hold .adx-tab.on .bar i{animation-play-state:paused;}
-@keyframes adxfill{from{width:0}to{width:100%}}
+/* Grows by scaling, not by width (2026-12-30): same bar, but the phone doesn't have to lay the page out again for every frame of it. */
+@keyframes adxfill{from{transform:scaleX(0)}to{transform:none}}
 @media(max-width:900px){.adx-tabs{justify-content:center;}.adx-tab{width:auto;flex:1 1 0;max-width:140px;text-align:center;font-size:10px;letter-spacing:1px;}}
 @media(prefers-reduced-motion:reduce){.adx-slide{transition:none !important;}.adx-tab.on .bar i{animation:none;width:100%;}}
 
@@ -8877,12 +9291,27 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Corner hairline fix (owner 2026-11-26): ONE rounded edge. The .slv-wrap clips the video at 18px and carries the shadow;
    the video itself is square-cornered (a 14px wrapper + 18px video let the poster peek through as dark corner slivers).
    The shadow sits on .hiw-card-img (a mask on .slv-wrap would cut it off); translateZ(0) + the mask keep Safari's clip crisp. */
-.hiw-card-img{border-radius:18px;box-shadow:0 18px 44px -26px rgba(26,26,46,.45);}
+/* Owner 2026-12-22: the casting cards' thin crisp edge instead of the wide soft shadow (it looked like it floated). */
+.hiw-card-img{border-radius:18px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .hiw-card-img .slv-wrap{border-radius:18px;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);}
+/* Thin light line under the video on iPhone (owner 2026-12-22): Safari drew the video a hair shorter than its box, so the
+   page showed between the video and the crisp bottom edge. The box now sets the 16:9 size and the video fills it exactly. */
+.hiw-card-img{position:relative;aspect-ratio:16/9;}
+.hiw-card-img .slv-wrap{position:absolute;inset:0;}
+.hiw-card-img video{height:100%;}
+/* Owner 2026-12-22 (iPhone): Safari still drew the picture one row short, so the video's light background showed as a line.
+   The video runs 2px taller (about 1%) and the rounded frame trims it; owner approved the size change. */
+.hiw-card-img video{height:calc(100% + 2px);background:transparent;}
+/* Line under the video on iPhone, solved (owner tested on his iPhone 2026-12-22, test 1): Safari drew the masked,
+   translateZ wrapper short of the box that casts the shadow. The box with the shadow now does the rounded clip itself. */
+.hiw-card-img .slv-wrap{transform:none;-webkit-mask-image:none;}
+.hiw-card-img{overflow:hidden;isolation:isolate;}
 /* Owner 2026-11-26 (cd-video-card-demo Option B): no white card; video ~20% bigger (1240 section, 2.75fr), copy column unchanged. */
 .hiw-card-body{padding:6px clamp(4px,1vw,14px) 6px 0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .hiw-card-steps{display:flex;flex-direction:column;gap:10px;margin:4px 0;}
 .hiw-card-step{display:flex;align-items:flex-start;gap:12px;font-size:14px;color:var(--t2);line-height:1.5;}
+/* "Review one actor at a time" steps bigger + darker (owner 2026-12-20, demo text-ba-review-actor.jpg); 15.5px, not 16, so each step stays on one line. */
+.hiw-card-body .hiw-card-step{font-size:15.5px;color:var(--t1);}
 .hiw-step-num{width:22px;height:22px;min-width:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;margin-top:2px;}
 /* TABLET: stack at <=1000px — see the matching note on .cinema-feature-inner. */
 @media(max-width:1000px){
@@ -8895,6 +9324,20 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 }
 
 /* ── Landing: home CTA card (warm teal block, promise-first; plans live on /pricing) ── */
+/* Casting-director film a little bigger on computers (owner 2026-12-30): label sits on the film's top edge,
+   button on its bottom edge, steps between them. Under 1260px (where the Spanish text
+   would run past the film) the layout stays as it was. */
+@media(min-width:1260px){
+  .hiw-card{max-width:1400px;width:100%;padding:0 40px;box-sizing:border-box;}
+  .hiw-card-inner{grid-template-columns:minmax(0,1fr) 296px;gap:44px;align-items:stretch;}
+  .hiw-card-img{align-self:start;width:100%;}
+  .hiw-card-body{padding:0;gap:0;justify-content:flex-start;}
+  .hiw-card-body>p:first-child{line-height:1!important;margin-top:1px!important;}
+  .hiw-card-body h2{font-size:clamp(30px,2.6vw,36px)!important;line-height:1.1!important;text-wrap:balance;margin:clamp(12px,1.3vw,20px) 0 clamp(10px,1.1vw,16px)!important;}
+  .hiw-card-body>p:not(:first-child){font-size:clamp(15.5px,1.2vw,17px)!important;line-height:1.55!important;}
+  .hiw-card-steps{margin:auto 0;padding:10px 0;gap:clamp(6px,.8vw,12px);}
+  .hiw-card-body>:last-child{margin-top:0!important;line-height:0;}
+}
 .home-cta{max-width:1900px;margin:0 auto;padding:clamp(40px,6vw,56px) clamp(16px,4vw,40px);}
 .lh-site{max-width:1100px;margin:0 auto 48px;padding:0 clamp(16px,4vw,40px);}
 .lh-site-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;}
@@ -8934,6 +9377,23 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-new{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#C9A24A;border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px;}
 .lh-site-ck li{align-items:flex-start;}
 .lh-site-ck li .ti{margin-top:2px;}
+/* Bigger "Skip the website builder" text (owner 2026-12-20, demo text-v2-home-*.jpg): every list title the same 16px, sub-lines 14px, note + the three blurbs below grow to match. */
+.lh-site .lh-site-lede{font-size:17px;line-height:1.6;color:var(--t1);}
+.lh-site-ck li{font-size:16px;}
+.lh-site-ck .lh-site-sm{font-size:14px;line-height:1.45;}
+/* 2026-12-22 (owner): the icon's inline line-height:0 drew the checks 8px above their words; on phones Free
+   sits on top (short items in two columns) and Premium gets the full width below a thin line. */
+.lh-site-ck li>i{line-height:1!important;height:17px;}
+@media(max-width:600px){
+  .lh-site-tiers{grid-template-columns:minmax(0,1fr);gap:0;}
+  .lh-site-tiers>div:first-child .lh-site-ck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;}
+  .lh-site-tiers>div:first-child .lh-site-ck li:first-child{grid-column:1/-1;}
+  .lh-site-tiers>div+div{border-top:1px solid #E6E1D6;margin-top:22px;padding-top:20px;}
+}
+.lh-site-ck li>span{min-width:0;overflow-wrap:break-word;}
+.lh-site .lh-site-note{font-size:15px;line-height:1.55;color:var(--t1);}
+.lh-site-ben b{font-size:16.5px;}
+.lh-site-ben p{font-size:15.5px;line-height:1.55;color:var(--t1);}
 @media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-lk{transition:none!important;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
@@ -8991,7 +9451,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-pick button.on{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);}
 @media(max-width:480px){.lh-cine-tl,.lh-lk-cine .lh-gk-soc{display:none;}}
 @media(max-width:900px){.lh-site-inner{grid-template-columns:minmax(0,1fr);}.lh-site-bens{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:20px;}}
-.home-cta-inner{position:relative;overflow:hidden;border-radius:36px;padding:clamp(56px,7.5vw,96px) clamp(32px,7vw,88px);text-align:center;background:#33826A;color:#fff;box-shadow:0 26px 60px -34px rgba(26,26,46,.45);}
+.home-cta-inner{position:relative;overflow:hidden;border-radius:36px;padding:clamp(56px,7.5vw,96px) clamp(32px,7vw,88px);text-align:center;background:#33826A;color:#fff;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .home-cta-eyebrow{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 16px;display:inline-flex;align-items:center;gap:8px;color:#E8C27E;position:relative;}
 .home-cta-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);}
 .home-cta-inner h2{font-family:'Source Serif 4',serif;font-weight:700;font-size:clamp(36px,6vw,64px);letter-spacing:-0.5px;line-height:1.05;margin:0 0 16px;color:#fff;position:relative;}
@@ -9119,7 +9579,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 
 /* ── Login: split layout — hero face stripe (left) + form (right) ── */
 .login-shell{padding:clamp(28px,4vw,56px) clamp(16px,4vw,40px);display:flex;justify-content:center;}
-.login-split{width:100%;max-width:1040px;display:grid;grid-template-columns:minmax(0,440px) 1fr;background:#fff;border:1px solid var(--bdr);border-radius:26px;overflow:hidden;box-shadow:0 30px 72px -42px rgba(26,26,46,.5),0 3px 10px rgba(26,26,46,.05);min-height:700px;}
+.login-split{width:100%;max-width:1040px;display:grid;grid-template-columns:minmax(0,440px) 1fr;background:#fff;border:1px solid var(--bdr);border-radius:26px;overflow:hidden;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);min-height:700px;}
 .login-hero{position:relative;overflow:hidden;background:#050B11;min-width:0;}
 /* Sign-up headshot: same big white words as /login, at the bottom over a soft fade.
    His chin sits ~80% down this photo, so the photo stops above the words and its
@@ -9244,13 +9704,189 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-show-desktop{display:flex;}
 .mm-hide-desktop{display:none;}
 .mm-inbox-wrap{width:100%;max-width:460px;flex-shrink:1;min-width:0;}
-.mm-live-hero{--mm-loop:8.5s;}
+/* Green opening runs edge to edge and starts right under the menu (owner 2026-12-28); the text keeps its place.
+   The negative top margin cancels .page's own top padding (40 / 24 / 18px). */
+.mm-live-hero{--mm-loop:8.5s;--hp:clamp(16px,5vw,60px);margin:-40px calc(50% - 50vw) 0;padding-left:calc(50vw - 50% + var(--hp)) !important;padding-right:calc(50vw - 50% + var(--hp)) !important;}
+@media(max-width:900px){.mm-live-hero{margin-top:-24px;}}
+@media(max-width:560px){.mm-live-hero{margin-top:-18px;}}
+/* Card again on computers and tablets (owner 2026-12-28: "too much green"), same width and corners as the events card; phones stay edge to edge. */
+@media(min-width:761px){.mm-live-hero{margin:-12px auto 0;max-width:1040px;border-radius:20px;padding:clamp(44px,5vw,64px) clamp(38px,4vw,56px) !important;}
+.mm-pile{background:none;border:0;margin-top:16px;}}
+@media(min-width:1181px){.mm-pile{padding-left:0;padding-right:0;}.mm-pile-in{max-width:1040px;margin-left:auto;margin-right:auto;}}
+/* Black hero with champagne gold (owner 2026-12-28, demo "Black 2"; it was sage green). */
+.mm-hero-logo{background:#FBF7EE !important;color:#0E0C0B !important;}
+.mm-h1g{display:block;color:#F9E8C3;}
+.mm-live-hero .mm-glass-btn .cs-tri{color:#F9E8C3;}
+/* Spotlight hero: portrait on the right, words on the left; phones show the portrait under the words. */
+.mm-hero-row{position:relative;z-index:2;}
+.mm-live-hero .mm-hero-row{pointer-events:none;}
+.mm-live-hero .mm-hero-row button{pointer-events:auto;}
+/* Manager Mode hero: the inbox seen in 3D (owner 2026-12-29). A mouse opens this month's check-in, which grows out of its line. */
+.mm-sp-space{flex:1 1 300px;min-width:0;}
+.mmi{--w:430px;--h:540px;--tx:0;--ty:0;position:absolute;z-index:1;top:0;right:0;bottom:0;width:54%;pointer-events:none;perspective:1500px;font-family:"DM Sans",system-ui,sans-serif;color:#F3EDE2}
+.mmi *{box-sizing:border-box}
+.mmi-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--tx)*5deg)) rotateX(calc(var(--ty)*-4deg))}
+.mmi-cam{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transform-style:preserve-3d;transform:rotateY(-17deg) rotateX(7deg) rotateZ(1.2deg) scale(.95);transition:transform 1.4s cubic-bezier(.65,0,.15,1)}
+.mmi.open .mmi-cam{transform:rotateY(-3deg) rotateX(1deg) scale(1.03)}
+/* the window */
+.mmi-win{position:absolute;inset:0;border-radius:22px;background:linear-gradient(160deg,#25201B,#171310 55%,#120F0C);box-shadow:0 50px 90px -30px #000,0 0 0 1px rgba(249,232,195,.13),-1px 1px 0 1px rgba(249,232,195,.05);overflow:hidden}
+.mmi-win::after{content:"";position:absolute;inset:0;border-radius:22px;padding:1.5px;background:radial-gradient(260px 260px at var(--lx,78%) var(--ly,4%),rgba(255,240,210,.95),rgba(249,232,195,.16) 60%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mmi-lite{position:absolute;inset:0;background:radial-gradient(340px 300px at var(--lx,78%) var(--ly,4%),rgba(255,238,206,.075),transparent 70%)}
+.mmi-top{position:relative;display:flex;align-items:center;gap:13px;padding:24px 24px 20px}
+.mmi-logo{width:42px;height:42px;border-radius:11px;background:#FBF7EF;color:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.mmi-top b{display:block;font:500 23px/1.15 Fraunces,Georgia,serif;letter-spacing:-.3px;color:#F9E8C3}
+.mmi-top span{display:block;font-size:13.5px;line-height:1.4;color:#BDB3A3;margin-top:2px}
+.mmi-list{position:absolute;left:12px;right:12px;top:94px;bottom:12px;overflow:hidden}
+.mmi-dim{position:absolute;left:0;right:0;top:92px;bottom:0;background:#0C0A08;opacity:0;transition:opacity .7s ease}
+.mmi.open .mmi-dim{opacity:.62}
+.mmi-row{position:absolute;left:0;right:0;top:0;height:98px;padding:17px 14px 0 38px;border-radius:15px;transform:translateY(calc(var(--i)*104px));transition:transform .95s cubic-bezier(.5,0,.12,1),background-color .25s}
+.mmi-row::before{content:"";position:absolute;left:14px;top:24px;width:9px;height:9px;border-radius:50%;background:#F0C97F;transform:scale(0);transition:transform .35s cubic-bezier(.3,0,.2,1)}
+.mmi-row.new::before{transform:none}
+.mmi-row::after{content:"";position:absolute;left:38px;right:14px;bottom:-3px;height:1px;background:rgba(249,232,195,.1)}
+.mmi-row.hold{background:#332C25;transition:background-color .4s ease,transform .95s cubic-bezier(.5,0,.12,1)}
+.mmi-row.hov{background:rgba(249,232,195,.11)}
+.mmi-row.press{background:rgba(249,232,195,.19)}
+.mmi-row b{display:block;font-size:16px;font-weight:700;line-height:1.35;color:#CFC6B7;padding-right:58px}
+.mmi-row.new b{color:#fff}
+.mmi-row p{margin:3px 0 0;font-size:14.5px;line-height:1.45;color:#A79D8D}
+.mmi-row.new p{color:#DDD3C3}
+.mmi-row em{position:absolute;right:14px;top:18px;font-style:normal;font-size:13px;line-height:1.5;color:#A79D8D}
+.mmi-row.new em{color:#F0C97F;font-weight:700}
+/* the message: grows out of the row that was clicked */
+.mmi-sheet{position:absolute;left:-10px;right:-10px;top:92px;height:406px;transform:translateZ(1px);visibility:hidden;transition:transform 1s cubic-bezier(.6,0,.12,1),visibility 0s 1.06s;z-index:2}
+/* The shadow always stays BEHIND the sheet and shows only once the sheet covers it; crossing it made the lines below blink. */
+.mmi-shade{position:absolute;left:-10px;right:-10px;top:92px;height:406px;border-radius:20px;box-shadow:0 44px 70px -18px #000,0 12px 26px -8px rgba(0,0,0,.75);transform:translateZ(.5px);opacity:0;transition:opacity .15s,transform 1s cubic-bezier(.6,0,.12,1)}
+.mmi.open .mmi-shade{opacity:1;transform:translateZ(48px);transition:opacity .4s ease .78s,transform 1.05s cubic-bezier(.6,0,.12,1)}
+.mmi.open .mmi-sheet{visibility:visible;transform:translateZ(50px);transition:transform 1.05s cubic-bezier(.6,0,.12,1),visibility 0s}
+.mmi.open .mmi-paper{clip-path:inset(0 0 0 0 round 20px)}
+.mmi-paper{clip-path:inset(2px 22px 306px 22px round 15px);transition:clip-path 1.02s cubic-bezier(.6,0,.12,1);will-change:clip-path;position:absolute;inset:0;border-radius:20px;overflow:hidden;background:linear-gradient(170deg,#FFFCF5,#F8F1E4);color:#1A1714;padding:26px 28px 26px;display:flex;flex-direction:column}
+.mmi-from{display:flex;justify-content:space-between;font-size:14px;line-height:1.4;color:#5F574D;font-weight:500}
+.mmi-h{font:500 32px/1.12 Fraunces,Georgia,serif;letter-spacing:-.6px;margin:13px 0 11px;color:#14110E}
+.mmi-p{font-size:17px;line-height:1.5;color:#2B2621}
+.mmi-good{display:flex;align-items:flex-start;gap:10px;margin-top:15px;font-size:15.5px;line-height:1.42;color:#2B2621;clip-path:inset(0 100% 0 0)}
+.mmi-good svg{flex:none;margin-top:1px}.mmi-good b{font-weight:700;color:#14110E}
+.mmi.good .mmi-good{clip-path:inset(0);transition:clip-path .65s cubic-bezier(.6,0,.15,1)}
+.mmi-wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.mmi-wd>i{display:inline-block;font-style:normal;transform:translateY(118%)}
+.mmi.read .mmi-wd>i{transform:none;transition:transform .62s cubic-bezier(.2,.75,.2,1) calc(var(--n)*34ms)}
+.mmi.out .mmi-wd>i{transform:translateY(-118%);transition:transform .42s cubic-bezier(.6,0,.75,.3) calc(var(--n)*7ms)}
+.mmi.good.out .mmi-good,.mmi.task.out .mmi-task{clip-path:inset(0 0 100% 0);transition:clip-path .45s cubic-bezier(.6,0,.4,1)}
+.mmi-row.mmi-cover{left:22px;right:22px;top:2px;bottom:auto;height:98px;border-radius:0;transform:none;background:none;transition:opacity .28s ease .62s;opacity:1}
+.mmi-row.mmi-cover::after{display:none}
+.mmi-tint{position:absolute;inset:0;background:#332C25;opacity:1;transition:opacity .34s ease .5s}
+.mmi.open .mmi-cover,.mmi.open .mmi-tint{opacity:0;transition:opacity .3s ease .04s}
+.mmi-task{margin-top:auto;border-top:1px solid #DCD0BA;padding-top:16px;clip-path:inset(0 100% 0 0)}
+.mmi.task .mmi-task{clip-path:inset(0 -30px -30px 0);transition:clip-path .7s cubic-bezier(.6,0,.15,1)}
+.mmi-task small{display:block;font-size:14px;font-weight:500;line-height:1.4;color:#5F574D;margin-bottom:3px}
+.mmi-task strong{display:block;font:500 21px/1.22 Fraunces,Georgia,serif;letter-spacing:-.3px}
+.mmi-btn{position:relative;display:inline-block;margin-top:14px;height:46px;border-radius:10px;background:#14110E;color:#FFF9EC;font-size:15px;font-weight:700;overflow:hidden;transition:transform .16s ease,box-shadow .3s}
+.mmi-btn.hov{box-shadow:0 10px 20px -8px rgba(20,17,14,.6)}
+.mmi-btn.press{transform:scale(.955)}
+.mmi-btn u{position:absolute;left:var(--bx,70%);top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#EAC080;transform:scale(0)}
+.mmi-btn.done u{transform:scale(18);transition:transform .7s cubic-bezier(.3,0,.2,1)}
+.mmi-btn span{position:relative;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px;white-space:nowrap;transition:transform .5s cubic-bezier(.6,0,.15,1)}
+.mmi-btn .b{position:absolute;left:0;right:0;top:46px;justify-content:center;color:#14110E}
+.mmi-btn.done span{transform:translateY(-46px)}
+.mmi-btn .b path{stroke-dasharray:20;stroke-dashoffset:20}
+.mmi-btn.done .b path{stroke-dashoffset:0;transition:stroke-dashoffset .45s ease .4s}
+.mmi-tri{width:0;height:0;border:5px solid transparent;border-left:8px solid #EAC080;border-right:0}
+/* the mouse */
+.mmi-cx,.mmi-cy{position:absolute;left:0;top:0;transform-style:preserve-3d}
+/* Same easing on both axes keeps the mouse on a straight line (owner 2026-12-29). */
+.mmi-cx{z-index:5;transform:translate3d(var(--x),0,56px);transition:transform var(--ms,1s) cubic-bezier(.45,0,.2,1)}
+.mmi-cy{transform:translateY(var(--y));transition:transform var(--ms,1s) cubic-bezier(.45,0,.2,1)}
+.mmi-cur{position:absolute;left:-4px;top:-3px;width:31px;height:31px;filter:drop-shadow(0 7px 7px rgba(0,0,0,.42));transform-origin:4px 3px;transition:transform .14s ease}
+.mmi-cur.press{transform:scale(.8)}
+.mmi-ring{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:2px solid #D9A24E;transform:scale(0);opacity:0}
+.mmi-ring.go{animation:mmiRing .6s cubic-bezier(.15,.7,.3,1)}
+@keyframes mmiRing{0%{transform:scale(.2);opacity:1}60%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.mmi.quick *{transition:none!important}
+@media(min-width:861px) and (max-width:1100px){.mmi{--w:352px;width:49%}.mmi-h{font-size:26px}.mmi-paper{padding:22px 22px}.mmi-p{font-size:15.5px}.mmi-good{font-size:14.5px;margin-top:12px}}
+@media(max-width:860px){
+.mmi{--w:min(392px,calc(100vw - 52px));--h:530px;order:3;position:relative;width:100vw;height:600px;overflow:hidden;margin:10px 0 calc(var(--hp)*-1) calc(50% - 50vw)}
+.mmi-cam{transform:rotateY(-9deg) rotateX(6deg) scale(.96)}.mmi.open .mmi-cam{transform:scale(1)}
+.mmi-cur{left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:rgba(217,162,78,.62);border:2px solid #fff;transform-origin:50%}.mmi-cur path{display:none}
+.mmi-sheet,.mmi-shade{left:-8px;right:-8px}
+}
+@media(min-width:761px) and (max-width:860px){.mmi{width:auto;margin:20px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1)}}
+@media(max-width:400px){.mmi-h{font-size:26px}.mmi-p{font-size:15.5px}.mmi-good{font-size:14.5px;margin-top:12px}.mmi-paper{padding:22px}.mmi-task strong{font-size:19px}}
+/* Homepage Manager Mode section, black and gold like /manager-mode (owner approved 2026-12-29) */
+.mmh{--hp:40px;position:relative;overflow:clip;background:#080606;color:#fff;padding:0 40px;margin-top:-1px;z-index:2}
+.mmh-in{position:relative;max-width:1100px;margin:0 auto;min-height:720px;display:flex;align-items:center}
+.mmh-copy{position:relative;z-index:2;width:46%;display:flex;flex-direction:column;align-items:flex-start}
+.mmh-eye{font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#F9E8C3;margin:0 0 16px}
+.mmh h2{font-size:clamp(30px,4vw,50px)!important;line-height:1.1;letter-spacing:-.6px;margin:0 0 18px;color:#fff;text-wrap:balance}
+.mmh h2 span{color:#F9E8C3}
+.mmh-lede{font-size:clamp(16px,1.8vw,18px);line-height:1.6;color:rgba(255,255,255,.84);margin:0 0 26px;max-width:500px}
+.mmh-ticks{display:flex;gap:10px 20px;flex-wrap:wrap;margin:0 0 30px}
+.mmh-ticks>div{display:flex;align-items:center;gap:6px;font-size:14px;color:rgba(255,255,255,.8)}
+.mmh-ticks .ti,.mmh-ticks svg{color:#F9E8C3}
+.mmh .mm-glass-btn{font-size:15px}.mmh .cs-tri{color:#F9E8C3}
+.mmh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(234,192,128,.75) 25%,rgba(234,192,128,.75) 75%,transparent)}
+.mmh h2 i{font-style:normal;white-space:nowrap}
+@media(min-width:861px) and (max-width:1100px){.mmh h2{font-size:38px!important}.mmh-in{min-height:660px}}
+@media(max-width:860px){.mmh{--hp:20px;padding:0 20px}.mmh-in{flex-direction:column;align-items:stretch;min-height:0;padding:60px 0 0}.mmh-copy{width:100%}.mmh .mmi{margin-bottom:20px}}
+@media(max-width:600px){.mmh-ticks{flex-direction:column;gap:8px}}
+/* homepage messages have longer headlines than the Manager Mode page */
+.mmh .mmi-h{font-size:26px;letter-spacing:-.5px;white-space:nowrap}
+@media(min-width:861px) and (max-width:1100px){.mmh .mmi-h{font-size:22px}}
+@media(max-width:860px){.mmh .mmi{--h:566px;height:636px}.mmh .mmi-sheet,.mmh .mmi-shade{height:442px}.mmh .mmi-paper{clip-path:inset(2px 22px 342px 22px round 15px)}.mmh .mmi.open .mmi-paper{clip-path:inset(0 0 0 0 round 20px)}}
+@media(max-width:860px){.mmh .mmi-h{font-size:25px;white-space:normal;text-wrap:balance}}
+
+/* homepage camera: seen from the other side and a little from above, turned toward the words */
+@media(min-width:861px){.mmh .mmi{perspective:1250px}
+.mmh .mmi-cam{transform:rotateY(24deg) rotateX(13deg) rotateZ(-3.5deg) scale(.95)}
+.mmh .mmi.open .mmi-cam{transform:rotateY(11deg) rotateX(5deg) rotateZ(-1.4deg) scale(1.02)}}
+@media(max-width:860px){.mmh .mmi-cam{transform:rotateY(14deg) rotateX(10deg) rotateZ(-2deg) scale(.94)}
+.mmh .mmi.open .mmi-cam{transform:rotateY(3deg) rotateX(2deg) rotateZ(-.5deg) scale(.985)}}
+@media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
+@media(max-width:860px){
+  .mm-live-hero{display:flex;flex-direction:column;}
+  .mm-live-hero .mm-hero-row{gap:0 !important;margin:0 !important;}
+  .mm-sp-space{display:none;}
+}
+/* The benefit boxes arrive one by one, each arrow opens from its centre. */
+.mmc.mm-arm li{opacity:0;transform:translateY(16px);}
+.mmc.mm-arm .mmc-t>svg{transform:scaleX(.2);}
+.mmc.mm-arm li.mm-in{opacity:1;transform:none;transition:opacity .5s ease var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s);}
+.mmc.mm-arm li.mm-in .mmc-t>svg{transform:none;transition:transform .7s cubic-bezier(.22,1,.36,1) calc(var(--d,0s) + .12s);}
+#mm-card{position:relative;z-index:1;}
+/* Business card: no entrance and no QR scan (owner 2026-12-28). Mouse movement and gold line since 2026-12-29, see .mm-ring below. --cs is the card's own phone size. */
+.mm-flip{position:relative;display:flex;max-width:100%;--cs:1;}
+/* Gold foil top stripe (owner 2026-12-28, demo "1 · Gold", after a few minutes of sunset): the navy one melted into the night page. Only here; members' cards keep theirs. */
+.mm-flip>.agdc.mm-bc-card>.bar{height:7px;background:linear-gradient(90deg,#D9A24E 0%,#F6DDA6 45%,#EAC080 70%,#D9A24E 100%);}
+.mm-flip>.agdc.mm-bc-card>.ph{margin-top:7px;background-color:#1C1C1E;}
+.mm-flip>.agdc.mm-bc-card{border:0;background:linear-gradient(#EAC080,#EAC080) 0 0/100% 6px no-repeat,linear-gradient(#6E6C67 45%,#141416 60%) 0 0/31% 100% no-repeat,linear-gradient(#121214,#121214) 100% 0/70% 100% no-repeat;box-shadow:0 22px 44px -16px rgba(0,0,0,.55),0 3px 8px -3px rgba(0,0,0,.35);}
+/* Example card in Black & Gold (owner 2026-12-29), the same values as ABC_CARD_COLORS 'black-gold', a color members can pick. The QR keeps a white plate so phones can scan it. */
+.mm-flip .agdc .lg .m{background:#D6AE5C;color:#121214;}
+.mm-flip .agdc .lg span:not(.m),.mm-flip .agdc .hl{color:#D6AE5C;}
+.mm-flip .agdc .nm{color:#fff;}
+.mm-flip .agdc :is(.lo,.ft .u b,.ft .q em){color:#A3A0A8;}
+.mm-flip .agdc .tg span{background:transparent;color:#E9D3A2;border-color:rgba(214,174,92,.6);}
+.mm-flip .agdc .ft{border-top-color:#2E2A22;}
+.mm-flip .agdc .ft .u i{color:#E9D3A2;}
+.mm-flip .agdc .ft .q img{background:#fff;padding:3px;box-sizing:border-box;border-radius:4px;}
+/* 512px wide on computers (owner 2026-12-29: "a bit bigger"); zoom keeps its text in proportion. The dark strip under the photo stops
+   the white card from showing as a thin broken line along the tilted left edge. */
+@media(min-width:1200px){.mm-flip{max-width:none;}.mm-bc.mm-bc-cream{grid-template-columns:minmax(0,1fr) 512px;gap:28px;}.mm-bc-cream .mm-flip>.agdc.mm-bc-card{--agdcw:462px;zoom:1.108;}.mm-bc-cream .mm-flip+.mm-bc-note{width:512px;}}
+@media(max-width:420px){.mm-flip{max-width:none;}.mm-flip>.agdc.mm-bc-card{transform:rotate(-2.5deg) scale(.9);margin-bottom:-16px;}}
+/* Actor card, owner 2026-12-29: a gold line with one light running slowly round it, always (paused off screen, still for reduced motion).
+   Under a mouse the card is "picked up": it straightens, lifts, glides with the hand and sways a little (MMActorCard sets --h/--gx/--gy/--sw). No shimmer on the paper. */
+@property --mmca{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes mmCardRing{to{--mmca:360deg;}}
+.mm-ring{--z:1;position:absolute;inset:-3px;border-radius:14px;padding:2px;pointer-events:none;will-change:transform;transform:rotate(-2.5deg);background:conic-gradient(from var(--mmca),rgba(234,192,128,.34) 0 50%,#EAC080 68%,#FFF3D6 76%,#EAC080 80%,rgba(234,192,128,.34) 88%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:mmCardRing 6s linear infinite paused;}
+.mm-see .mm-ring{animation-play-state:running;}
+@media(max-width:420px){.mm-ring{bottom:-19px;transform-origin:50% 3px;transform:rotate(-2.5deg) scale(.9);}}
+@media(min-width:1200px){.mm-ring{--z:1.108;border-radius:15px;}}
+@media(prefers-reduced-motion:reduce){.mm-ring{animation:none;}}
+@media(hover:hover) and (min-width:761px){.mm-flip{--h:0;--gx:0;--gy:0;--sw:0;}.mm-flip>.agdc.mm-bc-card,.mm-flip>.mm-ring{transform:translate3d(calc(var(--gx)*11px*var(--z,1)),calc((var(--h)*-9px + var(--gy)*8px)*var(--z,1)),0) rotate(calc((1 - var(--h))*-2.5deg + var(--sw)*1deg)) scale(calc(1 + var(--h)*.035));will-change:transform;}}
+@media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
 .mm-premium-pill-dot{animation:mmPremiumDotGlow 3.2s ease-in-out infinite;}
 .mm-live-inbox{position:relative;z-index:2;animation:mmInboxFloat var(--mm-loop) ease-in-out infinite;}
 .mm-live-stage{isolation:isolate;}
-.mm-live-stage::before{content:"";position:absolute;inset:20px -12px auto;height:420px;border-radius:36px;background:linear-gradient(135deg,rgba(240,184,96,.22),rgba(159,196,181,.16) 46%,rgba(232,144,42,.11));filter:blur(18px);opacity:.72;animation:mmHaloShift 7s ease-in-out infinite;z-index:0;pointer-events:none;}
+.mm-live-stage::before{content:"";position:absolute;inset:20px -12px auto;height:420px;border-radius:36px;background:linear-gradient(135deg,rgba(255,240,205,.16),rgba(255,255,255,.07));filter:blur(18px);opacity:.72;animation:mmHaloShift 7s ease-in-out infinite;z-index:0;pointer-events:none;}
 .mm-live-tab{position:relative;}
 .mm-live-tab::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:2px;background:#1A1A2E;transform:scaleX(0);transform-origin:left;animation:mmUnderline var(--mm-loop) ease-in-out infinite;}
 .mm-live-preview{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;}
@@ -9291,9 +9927,9 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mm-ring-1{left:66px;top:64px;border-color:rgba(232,144,42,.85);animation:mmClickRing var(--mm-loop) ease infinite;}
 .mm-ring-2{left:376px;top:279px;border-color:rgba(159,196,181,.72);animation:mmClickRing2 var(--mm-loop) ease infinite;}
 .mm-ring-3{left:27px;bottom:25px;border-color:rgba(232,144,42,.78);animation:mmClickRing3 var(--mm-loop) ease infinite;}
-.mm-logo-click-ring{position:absolute;left:0;top:0;width:54px;height:54px;border:2px solid rgba(240,184,96,.86);border-radius:16px;opacity:0;transform:translate(-8px,-8px);pointer-events:none;z-index:8;animation:mmLogoClickRing var(--mm-loop) ease infinite;}
-@keyframes mmPremiumPillBreathe{0%,100%{box-shadow:0 0 0 0 rgba(240,184,96,0);}50%{box-shadow:0 0 0 5px rgba(240,184,96,.09),0 0 22px rgba(240,184,96,.22);}}
-@keyframes mmPremiumDotGlow{0%,100%{box-shadow:0 0 10px #F0B860;transform:scale(1);}50%{box-shadow:0 0 18px #F0B860;transform:scale(1.12);}}
+.mm-logo-click-ring{position:absolute;left:0;top:0;width:62px;height:62px;border:2px solid rgba(240,184,96,.86);border-radius:18px;opacity:0;transform:translate(-8px,-8px);pointer-events:none;z-index:8;animation:mmLogoClickRing var(--mm-loop) ease infinite;}
+@keyframes mmPremiumPillBreathe{0%,100%{box-shadow:0 0 0 0 rgba(249,232,195,0);}50%{box-shadow:0 0 0 5px rgba(249,232,195,.07),0 0 22px rgba(249,232,195,.16);}}
+@keyframes mmPremiumDotGlow{0%,100%{box-shadow:0 0 10px #F9E8C3;transform:scale(1);}50%{box-shadow:0 0 18px #F9E8C3;transform:scale(1.12);}}
 @keyframes mmInboxFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
 @keyframes mmHaloShift{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.62;}50%{transform:translate3d(-16px,10px,0) scale(1.04);opacity:.82;}}
 @keyframes mmUnderline{0%,9%{transform:scaleX(0);}13%,96%{transform:scaleX(1);}100%{transform:scaleX(0);}}
@@ -9304,13 +9940,13 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 @keyframes mmClickRing2{0%,42.6%{opacity:0;transform:scale(.28);}43.2%{opacity:.9;transform:scale(.28);}49%{opacity:0;transform:scale(1.5);}100%{opacity:0;}}
 @keyframes mmClickRing3{0%,54.6%{opacity:0;transform:scale(.28);}55.2%{opacity:.9;transform:scale(.28);}61%{opacity:0;transform:scale(1.5);}100%{opacity:0;}}
 @keyframes mmLogoClickRing{0%,92.8%{opacity:0;transform:translate(-8px,-8px) scale(.45);}93.2%{opacity:.95;transform:translate(-8px,-8px) scale(.45);}98%{opacity:0;transform:translate(-8px,-8px) scale(1.45);}100%{opacity:0;}}
-@keyframes mmHeroLogoPulse{0%,92%{transform:scale(1);box-shadow:inset 0 0 14px rgba(255,255,255,.06);}94%{transform:scale(.92);box-shadow:inset 0 0 14px rgba(255,255,255,.06),0 0 0 7px rgba(240,184,96,.13),0 0 28px rgba(240,184,96,.35);}98%,100%{transform:scale(1);box-shadow:inset 0 0 14px rgba(255,255,255,.06);}}
+@keyframes mmHeroLogoPulse{0%,92%{transform:scale(1);}94%{transform:scale(.92);}98%,100%{transform:scale(1);}}
 .mm-card-outer{width:100%;overflow:hidden;}
 @media(max-width:860px){
   .mm-show-desktop{display:none !important;}
   .mm-hide-desktop{display:flex !important;}
   .mm-inbox-wrap{max-width:100% !important;}
-  .mm-live-hero{padding-left:14px !important;padding-right:14px !important;}
+  .mm-live-hero{--hp:14px;}
   .mm-live-cursor,.mm-restart-cursor,.mm-click-ring,.mm-logo-click-ring{display:none !important;}
   .mm-live-stage{width:min(100%,340px) !important;margin:4px auto 0;}
   .mm-live-stage::before{inset:18px 0 auto;height:330px;border-radius:26px;filter:blur(14px);}
@@ -9392,7 +10028,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .fsd-msub{font-size:12px;color:var(--t3);margin-top:8px;}
 .fsd-rname{height:17px;vertical-align:middle;}
 .fsd-unl{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#276551;background:#E6F2EF;border-radius:6px;padding:3px 7px;}
-.tad-row.fsd-justopen{border-color:#33826A;box-shadow:0 0 0 3px rgba(51,130,106,.12);}
+.tad-row.fsd-justopen,.fsdx .tad-row.fsd-justopen{border-color:#33826A;box-shadow:0 0 0 3px rgba(51,130,106,.12);}
 .fsd-unlockbtn{display:flex;align-items:center;gap:10px;width:100%;border:1.5px dashed rgba(200,118,27,.6);background:rgba(232,144,42,.07);border-radius:11px;padding:10px 12px;cursor:pointer;text-align:left;font-family:inherit;transition:background .15s;}
 .fsd-unlockbtn:hover{background:rgba(232,144,42,.14);}
 .fsd-unlockbtn>i{font-size:20px;color:#C8761B;flex:0 0 auto;}
@@ -9581,8 +10217,9 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
   background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
 .nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
-/* Browse card See all roles = option C (owner 12-12): 1.5px navy outline + play arrow that nudges on hover */
-.b5-actions .b5-ghost.b5-seeall{border-width:1.5px!important;}
+/* Browse card See all roles = solid navy + plain Save (owner 2026-12-30, was a 1.5px navy outline); play arrow nudges on hover */
+.b5-actions .b5-ghost.b5-seeall{--fill:#2D2D44;border-width:1.5px!important;background-color:#1A1A2E;border-color:#1A1A2E;color:#fff;}
+.b5-actions .b5-ghost.b5-seeall:hover{border-color:#2D2D44;}
 .b5-actions .b5-seeall .cs-tri{width:8px;height:9px;transition:transform .15s;}
 @media(hover:hover){.b5-actions .b5-seeall:hover .cs-tri{transform:translateX(2px);}}
 .lh-hero-ctas>button.lh-cd-btn:hover,.rb-navbtn:hover:not(:disabled){background-color:#fff;}
@@ -9639,7 +10276,7 @@ const MEMBERSHIP_PLANS={
 //     Identical lists in every card left price as the only visible variable
 //     and pushed the buttons below the fold.
 // Spanish versions for the Membership page (2026-11-30). Prices and keys come from the English objects.
-const PREMIUM_SHARED_FEATURES_ES=[["Postulaciones","ilimitadas a castings"],["Fotos","y galería ilimitadas"],["Videos","ilimitados"],["Actor Slate Video","— presentación de 7 segundos"],["Tarjetas de actor con QR","de presentación, postal y para agentes"],["Manager Mode","seguimiento mensual"],["Eventos mensuales de la industria","Nueva York y LA, elegidos por nuestro equipo"],["Directorio de agencias y mánagers","más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas de casting activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas de cine"]];
+const PREMIUM_SHARED_FEATURES_ES=[["Postulaciones","ilimitadas a castings"],["Fotos","y galería ilimitadas"],["Videos","ilimitados"],["Actor Slate Video","— presentación de 7 segundos"],["Tarjetas de actor con QR","de presentación, postal y para agentes"],["Manager Mode","seguimiento mensual"],["Eventos mensuales de la industria","Nueva York y LA, elegidos por nuestro equipo"],["Directorio de agencias y mánagers","más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","222 oficinas de casting activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas de cine"]];
 const PLAN_ES={yearly:{label:"Anual",save:"Ahorra $86 al año frente al mensual",chip:"Ahorra $86/año",note:"Se cobra una vez al año, y $129 cada año después."},six_month:{label:"6 meses",save:"Ahorra $28 frente al mensual",chip:"Ahorra $28",note:"Se cobra cada seis meses, al mismo precio."},monthly:{label:"Mensual",save:"",chip:"",note:"Se cobra cada mes."}};
 const PLAN_EXCLUSIVES_ES={yearly:["Tu tarifa de $10.75/mes nunca sube: sin descuento del primer año que luego aumenta","Un solo pago y nada más en qué pensar durante un año"],six_month:["Tu tarifa de $13.17/mes nunca sube"],monthly:["Pagas mes a mes"]};
 const PREMIUM_SHARED_FEATURES=[
@@ -9651,7 +10288,7 @@ const PREMIUM_SHARED_FEATURES=[
   ["Manager Mode","monthly check-ins"],
   ["Monthly industry events","New York & LA, vetted by our team"],
   ["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],
-  ["Casting Companies Directory","131 active casting offices"],
+  ["Casting Companies Directory","222 active casting offices"],
   ["Acting & Film School Directory","351 schools & film programs"]
 ];
 
@@ -9710,7 +10347,7 @@ function pendingApplyMeta(pending){
   const r=pending.role||null;
   return {pending_apply:{casting_id:String(c.id),role_id:r&&r.id?String(r.id):null,role_name:r&&r.name||null,ts:Date.now()}};
 }
-const UPGRADE_MSG=`You've used your free submission. Upgrade to Premium for unlimited submissions, unlimited photos, unlimited videos, Actor Slate Video, Actor Business Card, Manager Mode, monthly industry events in New York and LA, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (131 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more.`;
+const UPGRADE_MSG=`You've used your free submission. Upgrade to Premium for unlimited submissions, unlimited photos, unlimited videos, Actor Slate Video, Actor Business Card, Manager Mode, monthly industry events in New York and LA, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (222 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more.`;
 // ─── Contact-info filter — bio / cover note / messages must not carry links,
 //     phone numbers, emails, or social handles (mirrored by a DB trigger).
 const CONTACT_INFO_MSG="Links, phone numbers, emails, and social handles aren't allowed here.";
@@ -10055,7 +10692,7 @@ function csMoonVideo(){
     v.muted=true;v.defaultMuted=true;
     ["muted","playsinline","webkit-playsinline","loop","autoplay"].forEach(a=>v.setAttribute(a,""));
     v.setAttribute("aria-hidden","true");v.setAttribute("tabindex","-1");
-    v.setAttribute("poster","/assets/banner/moon-set-v4.jpg");
+    v.setAttribute("poster",window.__csMon?"/assets/mon/moon-film-"+(window.innerWidth<=600?"p4":"d4")+".jpg":"/assets/banner/moon-set-v4.jpg");
     try{v.disableRemotePlayback=true;}catch(_){}
     v.preload="auto";
     v.src=csMoonSrc();
@@ -10077,7 +10714,8 @@ function FeaturedClassBanner({onNavigate}){
   // and the landing clips. Plays under Reduce Motion too, like every other homepage video (2026-12-10:
   // Apple Store Macs with Reduce Motion on showed only the still, which looked frozen).
   useEffect(()=>{
-    const host=vidHostRef.current;if(!host)return;
+    // 2026-12-22: the film is the whole first screen (assets/mon); same clip, same guards, just a bigger home.
+    const host=window.__csMonHost||vidHostRef.current;if(!host)return;
     const v=csMoonVideo();
     if(v.parentNode!==host)host.appendChild(v);
     // csNet (2026-12-10): a banner whose download we stopped when the visitor left Home gets its file back;
@@ -10093,7 +10731,7 @@ function FeaturedClassBanner({onNavigate}){
     const onGesture=()=>{
       gestures.forEach(e=>window.removeEventListener(e,onGesture,true));
       armed=false;
-      if(!gone&&v.paused)tryPlay();
+      if(!gone&&v.paused&&inView)tryPlay();
     };
     const tryPlay=()=>{
       let p;try{p=v.play();}catch(_){}
@@ -10130,7 +10768,7 @@ function FeaturedClassBanner({onNavigate}){
     // resumes is indistinguishable from "it never stopped".
     let wt=0;
     const wake=()=>{
-      if(document.hidden||gone)return;
+      if(document.hidden||gone||(window.__csMonHost&&!inView))return;
       if(v.paused||v.ended)tryPlay();
       const at=v.currentTime;
       window.clearTimeout(wt);
@@ -10151,7 +10789,9 @@ function FeaturedClassBanner({onNavigate}){
     // layer), then reload. A clip that is still downloading, or playing normally, is never touched.
     let inView=true,frames=0,lastCt=-1,stuck=0,blind=0,fixes=0,lastProg=Date.now();
     let bio=null;
-    try{if(typeof IntersectionObserver!=="undefined"){bio=new IntersectionObserver(es=>{es.forEach(e=>{inView=e.isIntersecting;});});bio.observe(v);}}catch(_){}
+    try{if(typeof IntersectionObserver!=="undefined"){bio=new IntersectionObserver(es=>{es.forEach(e=>{inView=e.isIntersecting;});
+      // Full-screen film: rest while it is off the screen (it kept decoding a 1440p film under the whole page), back just before it returns.
+      if(window.__csMonHost&&!gone){if(!inView)v.pause();else if(v.paused&&v.getAttribute("src"))tryPlay();}},{rootMargin:window.__csMonHost?"200px 0px":"0px"});bio.observe(host);}}catch(_){}
     const hasRvfc=typeof v.requestVideoFrameCallback==="function";
     const onFrame=()=>{frames++;if(!gone)try{v.requestVideoFrameCallback(onFrame);}catch(_){}};
     if(hasRvfc)try{v.requestVideoFrameCallback(onFrame);}catch(_){}
@@ -10231,7 +10871,7 @@ function FeaturedClassBanner({onNavigate}){
     try{
       if(typeof window==="undefined")return false;
       if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
-      if(window.__CS_INSPIRE_PLAYED)return false;
+      if(window.__csMon||window.__CS_INSPIRE_PLAYED)return false;
       window.__CS_INSPIRE_PLAYED=true;
       try{if(sessionStorage.getItem("cs_inspire_seen"))return false;}catch(_){}
       try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(key&&/^sb-.*-auth-token$/.test(key)){const v=localStorage.getItem(key);if(v&&v.indexOf("access_token")>-1)return false;}}}catch(_){}
@@ -10332,6 +10972,7 @@ function FeaturedClassBanner({onNavigate}){
     };
   },[]);
   useEffect(()=>{
+    if(window.__csMon)return;
     const onScroll=()=>setCollapsed(window.scrollY>40);
     onScroll();
     window.addEventListener("scroll",onScroll,{passive:true});
@@ -10430,6 +11071,7 @@ function MarqueeStripe({onNavigate,onViewCastingById}){
     return()=>{dead=true;clearTimeout(t1);clearInterval(tid);};
   },[]);
   useEffect(()=>{
+    if(window.__csMon)return;
     const onScroll=()=>setCollapsed(window.scrollY>40);
     onScroll();
     window.addEventListener("scroll",onScroll,{passive:true});
@@ -10661,6 +11303,63 @@ function pastDueState(p){
   if(p.stripe_subscription_id)return {kind:"paused",ends:null};
   return null;
 }
+// Unpaid-month rule (owner, 2026-12-21; FAQ + Terms 10.3). Monthly plan: if a
+// member cancels while this month's payment is unpaid, that month is still owed
+// and they keep Premium until it ends (enforce_past_due_downgrades leaves them
+// alone, and puts an already paused member back). Stripe stops collecting when
+// the subscription ends. 6-month and yearly: cancelling drops the unpaid
+// renewal and ends Premium (card-update edge fn, hourly).
+function owedState(p){
+  const st=pastDueState(p);
+  if(!st)return null;
+  const end=p.current_period_end?new Date(p.current_period_end):null;
+  const live=end&&!isNaN(end)&&end>new Date();
+  return {...st,
+    monthly:(p.plan_type||"monthly")==="monthly",
+    cancelled:!!p.cancel_at_period_end,
+    until:live?end.toLocaleDateString(undefined,{month:"long",day:"numeric"}):null,
+    amount:p.plan_price!=null?`$${Number(p.plan_price).toFixed(2)}`:null};
+}
+const DUE_BOX={margin:"12px 0",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55};
+function PaymentDueNotice({profile,onError}){
+  const o=owedState(profile);
+  if(!o)return null;
+  const until=o.until||"this month ends";
+  let head,body;
+  if(o.monthly&&o.cancelled){
+    head="You’ve cancelled. One payment is still due.";
+    body=`We may still charge ${o.amount||"your card"} for ${o.until?`the month ending ${o.until}`:"this month"}. You have Premium until ${until}, and after that we won’t charge your card again.`;
+  }else if(o.monthly){
+    head="This month’s payment is still due";
+    body=`Your ${o.amount?o.amount+" ":""}payment ${o.until?`for the month ending ${o.until} `:""}hasn’t gone through. If you cancel now, future months stop, but this one is still owed. You’ll have Premium until ${until}.`;
+  }else if(o.cancelled){
+    head="You’ve cancelled";
+    body="Your unpaid renewal is being dropped, so you don’t owe it. Your account moves to the free plan within about an hour.";
+  }else{
+    head="Your renewal payment hasn’t gone through";
+    body="Update your card to keep Premium. If you cancel instead, we drop the unpaid renewal, you don’t owe it, and your account moves to the free plan.";
+  }
+  return(<div style={DUE_BOX}>
+    <strong style={{fontSize:14}}>{head}</strong>
+    <div style={{marginTop:3}}>{body}</div>
+    {!o.monthly&&o.cancelled?null:<div style={{marginTop:10}}><UpdateCardButton onError={onError}/></div>}
+  </div>);
+}
+// Shown in Account Settings during the last 30 days before a 6-month or yearly
+// plan renews. In-app only: the owner chose no email (2026-12-21).
+function RenewalNotice({profile}){
+  if(!profile||profile.membership_status!=="active"||profile.subscription_status!=="active"||!profile.stripe_subscription_id||profile.cancel_at_period_end)return null;
+  const name={yearly:"yearly",six_month:"6-month"}[profile.plan_type];
+  const end=profile.current_period_end?new Date(profile.current_period_end):null;
+  if(!name||!end||isNaN(end))return null;
+  const left=end-Date.now();
+  if(left<=0||left>30*86400000)return null;
+  const amt=profile.plan_price!=null?`$${Number(profile.plan_price).toFixed(2).replace(/\.00$/,"")}`:null;
+  return(<div style={{margin:"12px 0",padding:"12px 14px",borderRadius:10,background:"#fff",border:"1px solid #D9CFBB",fontSize:13,color:"var(--t2)",lineHeight:1.55}}>
+    <strong style={{fontSize:14,color:"var(--t1)"}}>Your {name} plan renews on {end.toLocaleDateString(undefined,{month:"long",day:"numeric"})}</strong>
+    <div style={{marginTop:3}}>{amt?`We’ll charge ${amt} to your card.`:"We’ll charge your card for the next term."} To change your card or your plan, open Manage subscription before then.</div>
+  </div>);
+}
 // Sends the member to pay their open invoice (Stripe's hosted page, where they
 // can enter a new card), or to the billing portal when there is no open
 // invoice. Never starts a new checkout: that would open a second subscription
@@ -10697,15 +11396,19 @@ function UpdateCardButton({label="Update card",className="btn-p btn-sm",style,on
 function PastDueBanner({myProfile,session,page}){
   const AUTH_PAGES=["login","register-talent","register-cd","reset-password","auth-gate"];
   if(!session?.user||AUTH_PAGES.includes(page))return null;
-  const st=pastDueState(myProfile);
+  const st=owedState(myProfile);
   if(!st)return null;
+  // Cancelled: a dropped 6-month/yearly renewal needs no card; a monthly one is still owed.
+  if(st.cancelled&&!st.monthly)return null;
   const day=st.ends?st.ends.toLocaleDateString(undefined,{month:"long",day:"numeric"}):null;
-  const full=st.kind==="paused"
+  const full=st.cancelled
+    ?`You’ve cancelled, but this month’s payment is still due.${st.until?` You have Premium until ${st.until}.`:""}`
+    :st.kind==="paused"
     ?"Your Premium is paused because your last payment didn’t go through. Update your card to restore it."
     :(day&&st.ends>new Date()
       ?`Your last payment didn’t go through. Update your card by ${day} to keep Premium.`
       :"Your last payment didn’t go through. Update your card to keep Premium.");
-  const short=st.kind==="paused"?"Premium paused: payment failed.":"Payment failed. Update your card.";
+  const short=st.cancelled?"This month’s payment is still due.":st.kind==="paused"?"Premium paused: payment failed.":"Payment failed. Update your card.";
   return(<div className="pastdue-banner" role="status">
     <span className="pd-full">{full}</span>
     <span className="pd-short">{short}</span>
@@ -10874,7 +11577,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     ["Your own actor website","8 page designs, on a domain you own."],
     ["Unlimited photos & videos","Your full gallery, plus Cast Me As."],
     ["Every industry event",evEn],
-    ["Casting Directory","131 active casting offices."],
+    ["Casting Directory","222 active casting offices."],
     ["Manager Mode","Monthly check-ins on what to improve."],
     ["Business Card with QR","Your profile, one scan away."],
     ["One-page résumé","Industry-standard, ready to download."],
@@ -10887,7 +11590,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     ["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo."],
     ["Fotos y videos ilimitados","Tu galería completa, más Cast Me As."],
     ["Todos los eventos de la industria",evEs],
-    ["Directorio de casting","131 oficinas de casting activas."],
+    ["Directorio de casting","222 oficinas de casting activas."],
     ["Manager Mode","Revisiones mensuales de qué mejorar."],
     ["Tarjeta de presentación con QR","Tu perfil, a un escaneo."],
     ["Currículum de una página","Formato de la industria, listo para descargar."],
@@ -11301,6 +12004,21 @@ function csIsStaffDevice(){try{return localStorage.getItem(CS_STAFF_DEV)==="1";}
     if(csIsStaffDevice())window.__csStaff=true;
   }catch(_){}
 })();
+// ── Only real people count as visitors (owner 2026-12-21). Automated page checks and local copies of the
+// site send no visit ping. Claude's browser is also marked for good, because its phone view hides its name.
+// A bare Mac webview with no touch screen is a test script; the same name WITH touch is a real iPad in-app browser.
+const CS_TEST_VISIT=(()=>{
+  try{
+    const ua=navigator.userAgent||"", local=/^(localhost|127\.|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.(local|localhost|test)$/i;
+    let refHost="";try{refHost=document.referrer?new URL(document.referrer).hostname:"";}catch(_){}
+    const claude=/ (Claude|Electron)\//.test(ua);
+    const t=claude||navigator.webdriver===true||/Headless/i.test(ua)||location.protocol==="file:"||local.test(location.hostname)||local.test(refHost)
+      ||(/Macintosh.*\(KHTML, like Gecko\)$/.test(ua)&&!(navigator.maxTouchPoints>0));
+    if(claude){try{localStorage.setItem(CS_STAFF_DEV,"1");}catch(_){}}
+    if(t)window.__csStaff=true;
+    return t;
+  }catch(_){return false;}
+})();
 const CS_FT_KEY="cs_first_touch";
 (function csCaptureFirstTouch(){
   try{
@@ -11651,6 +12369,33 @@ function CastSlateLoader({text="Loading...",size="page"}){
 }
 function PageLoader({text}){
   return <CastSlateLoader size="page" text={text||"Loading..."}/>;
+}
+// Admin area in its own file (2026-12-21, see @@CS-ADMIN-CHUNK-START): loaded the first time an admin opens the
+// Admin page. In a --dev build everything is one file and AdminPage already exists, so it renders at once.
+const CS_ADMIN_SRC="/admin.js?v=__CS_BUILD_VERSION__";
+let csAdminLoad=null;
+function csLoadAdmin(){
+  if(typeof AdminPage!=="undefined") return Promise.resolve();
+  if(!csAdminLoad) csAdminLoad=new Promise(function(ok,bad){
+    const sc=document.createElement("script"); sc.src=CS_ADMIN_SRC; sc.async=true;
+    sc.onload=function(){ ok(); }; sc.onerror=function(){ csAdminLoad=null; bad(new Error("admin.js failed to load")); };
+    document.head.appendChild(sc);
+  });
+  return csAdminLoad;
+}
+function CsAdminLazy(props){
+  const [st,setSt]=useState(typeof AdminPage!=="undefined"?"ok":"loading");
+  useEffect(function(){
+    if(st==="ok") return;
+    let live=true;
+    csLoadAdmin().then(function(){ if(live) setSt("ok"); },function(){ if(live) setSt("err"); });
+    return function(){ live=false; };
+  },[st]);
+  if(st==="ok") return <AdminPage {...props}/>;
+  if(st==="err") return (<div style={{padding:"60px 20px",textAlign:"center"}}>
+    <p style={{color:"var(--t2)",margin:"0 0 14px"}}>The admin area didn't load. Check your connection and try again.</p>
+    <button className="btn-p" onClick={function(){ setSt("loading"); }}>Try again</button></div>);
+  return <PageLoader text="Loading admin…"/>;
 }
 
 // ═══════════════════════════════════════════
@@ -12395,11 +13140,8 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
         tapelink, manager mode). Short pages scroll up in one flick, so the
         drop-down button is just noise there. */}
     {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
-      <span className="mark"><span className="pyramid">
-        <span className="face black"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 2 L22 18 L2 18 Z" fill="#1A1A2E"/></svg></span>
-        <span className="face white"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 3.6 L20.6 17.2 L3.4 17.2 Z" fill="#FFFFFF" stroke="#1A1A2E" strokeWidth="1.8" strokeLinejoin="round"/></svg></span>
-      </span></span>
-      <span>{t('footer.backToTop')}</span>
+      <span className="mark"><i/></span>
+      <span className="lb">{t('footer.backToTop')}</span>
     </button>}
     <footer ref={footRef} className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
       <div className="site-footer-inner">
@@ -12413,6 +13155,13 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
             {/* Social icons under the tagline (owner 2026-11-26). Add more <Social> icons here as accounts are created. */}
             <div className="site-footer-social-row">
               <Social label="Facebook" href="https://www.facebook.com/people/CastSlate/61590920810941/" d="M22 12.07C22 6.51 17.52 2 12 2S2 6.51 2 12.07c0 5.02 3.66 9.18 8.44 9.93v-7.02H7.9v-2.91h2.54V9.84c0-2.51 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.91h-2.34V22c4.78-.75 8.44-4.91 8.44-9.93Z"/>
+              {/* Google "Add to favorites" (owner 2026-12-22, demo footer-google-favorites-demo.png). Google renamed it from
+                  "Preferred Sources"; a plain link on purpose, so no Google script loads on our pages. */}
+              <span className="sf-gfav-line" aria-hidden="true"/>
+              <a className="sf-gfav" href="https://www.google.com/preferences/favorites?q=castslate.com" target="_blank" rel="noopener noreferrer">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>
+                <span className="site-footer-link"><Lx en="Add to favorites on Google" es="Añadir a favoritos en Google"/></span>
+              </a>
             </div>
           </div>
           <div className="sf-col sf-talent">
@@ -12428,8 +13177,8 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
           {/* Owner 2026-11-26 (footer-fixes-demo): own Directories column so the columns end level (7/5/5/6). */}
           <div className="sf-col sf-dirs">
             <h4 className="site-footer-heading">{t('footer.directories')}</h4>
-            <L to="agency-directory"><Lx en="Agencies Directory" es="Directorio de agencias"/></L>
             <L to="casting-directory"><Lx en="Casting Directory" es="Directorio de casting"/></L>
+            <L to="agency-directory"><Lx en="Agencies Directory" es="Directorio de agencias"/></L>
             <L to="school-directory"><Lx en="School Directory" es="Directorio de escuelas"/></L>
             <L to="events">{t('footer.events')}</L>
             <L to="resources">{t('footer.resources')}</L>
@@ -13146,15 +13895,36 @@ try{ if(csIsFirefoxMac) document.documentElement.classList.add('cs-ffmac'); }cat
 // start of ANY connection, so the HTML alone flagged good wifi as slow and served blurry clips (owner, 2026-11-22).
 // Falls back to the shell's early guess only if app.js has no timing entry.
 let csSlowCache,csLineK;
+// SPLIT BUNDLE CORRECTION (2026-12-21). app.js is 43% smaller since the admin area moved to admin.js, and a smaller
+// file reads slower on the same line (the connection's ramp-up is a bigger share of a shorter download). Measured on
+// throttled lines from 2 to 12 Mbit/s, phone and desktop Chrome and iPhone Safari's engine: the new app.js read 3-19%
+// slower than the old one. Every speed decision (slow-line photos, light video copies, banner size) was tuned on the
+// old reading, so app.js readings are scaled by 1.25: at every measured speed each line gets the same choice as
+// before (never a lighter video than today). The page shell (build-html.py, csKbps) applies the same factor.
+const CS_APP_KF=1.25;
 // Measured line speed in kbit/s from app.js (0 = no reading, e.g. app.js came from cache).
 function csLineKbps(){ if(csLineK===undefined){ csSlowNet(); } return csLineK||0; }
 function csSlowNet(){
   if(csSlowCache!==undefined) return csSlowCache;
   let size=0,kbps=0;
   try{ performance.getEntriesByType('resource').forEach(function(e){ if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return; const ms=e.responseEnd-e.responseStart; const big=/\/app\.js/.test(e.name)?1e12:e.transferSize; if(e.transferSize>60000&&ms>20&&big>size){ size=big; kbps=e.transferSize*8/ms; } }); }catch(_){} // app.js first; never videos (they stream slowly on purpose)
-  if(size>0){ csLineK=kbps; csSlowCache=kbps<2500; return csSlowCache; }
+  if(size===1e12) kbps*=CS_APP_KF; // see CS_APP_KF
+  if(size>0){ csLineK=kbps; csSlowCache=kbps<2500; if(size===1e12) try{ localStorage.setItem('cs_line_k',String(Math.round(kbps))); }catch(_){} return csSlowCache; }
   // no reading yet: don't cache, ask again next time
-  try{ return window.__csSlowNet===true; }catch(_){ return false; }
+  try{ return window.__csSlowNet===true||csSavedSlow(); }catch(_){ return false; }
+}
+// RETURN VISITS (owner 2026-12-19: "Fix both"). Every blank-photo visit in the admin stats after the Dec 17 fix was a
+// RETURN visit: app.js came from the phone's cache, so there was no speed reading, the shell's poster check read
+// "cached = line fine", and a slow 4G phone was served the fast-line page (full-size deck photos, all at once).
+// Without a fresh reading, go by the speed this device measured on its last visit (saved above, app.js only) unless
+// the browser's own estimate says the line is good now, or by that estimate alone when it is very low.
+function csSavedSlow(){
+  try{
+    const c=navigator.connection, dl=c&&typeof c.downlink==='number'&&c.downlink>0?c.downlink:0;
+    if(dl&&dl<1.5) return true;
+    const k=parseFloat(localStorage.getItem('cs_line_k')||'');
+    return k>0&&k<2500&&!(dl>=5);
+  }catch(_){ return false; }
 }
 function csAuthPoster(C){ return C.base+csAuthSize()+((csIsWebKitEngine||csIsFirefoxMac)?'-poster.jpg':'-poster-srgb.jpg'); }
 (function(){ try{
@@ -13176,6 +13946,15 @@ function csAuthSrc(C){
   try{ const t=document.createElement('video'); if(t.canPlayType&&t.canPlayType('video/mp4; codecs="hvc1"')) src=C.base+size+'-hevc.mp4'; }catch(_){}
   return src;
 }
+// SLOW LINES ONLY (owner 2026-12-21: "Do 1 and 2" — fast lines keep today's full-quality files, slow ones get a
+// lighter copy instead of freezing). The sign-up/sign-in clips are 4-11.5 MB at 1.2-2.4 Mbit/s, more than a slow
+// 4G line can carry, so they froze or sat on their still. On a line measured below 2.5 Mbit/s (csSlowNet: app.js
+// download, or this device's last reading) the clip is the 720-wide copy in /assets/video/lite/ (~1.8 MB,
+// ~0.37 Mbit/s, made from the xl file with the same colour tags). Every faster line is unchanged.
+function csAuthPlaySrc(C){
+  try{ if(csSlowNet()) return C.base.replace('/assets/video/','/assets/video/lite/')+'lite-c.mp4'; }catch(_){}
+  return csAuthSrc(C);
+}
 function csFogVideo(clip){
   if(!CS_AUTH_CLIPS[clip]) clip='fog';
   if(csAuthVids[clip]) return csAuthVids[clip];
@@ -13186,7 +13965,7 @@ function csFogVideo(clip){
   v.setAttribute('preload','auto'); v.setAttribute('poster',csAuthPoster(C));
   // Made from the 4K original (owner 2026-11-11). Two sizes: phones (card ~full screen width at
   // 3x) need ~1100px wide -> xl 1088x1712; computers/iPads (card ~440pt at 2x) need ~880 -> hd.
-  v.setAttribute('src',csAuthSrc(C));
+  v.setAttribute('src',csAuthPlaySrc(C));
   // Sign-up and sign-in clips (owner 2026-12-17: "sits still a second or two, then starts"; later "both"): they
   // start as soon as they can play, not after the whole clip has buffered. Only a line measured below 2.5 Mbit/s
   // still waits.
@@ -13575,7 +14354,49 @@ function ResetPasswordPage({onNavigate,session}){
 // ═══════════════════════════════════════════
 // PAGE: ABOUT
 // ═══════════════════════════════════════════
+/* Focus pull on the About heading (owner 2026-12-28): the words sharpen one by one as it scrolls up, and stay sharp.
+   On screens where the heading already shows before any scrolling, it comes into focus once by itself.
+   The words are only blurred by this code, so without it the heading is simply sharp. */
+function useFocusPull(ref){
+  useEffect(()=>{
+    const h=ref.current;if(!h||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+    const ws=[...h.querySelectorAll("span")],n=ws.length;let done=false,raf=0,t0=0,timed=false,timer=0;
+    const paint=p=>{ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,(p*(n+2)-i)/3));w.style.filter=k<1?"blur("+(9*(1-k)).toFixed(1)+"px)":"";w.style.opacity=k<1?(.12+.88*k).toFixed(2):"";});if(p>=1){done=true;stop();}};
+    const onScroll=()=>{if(done||timed)return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const a=innerHeight*.86,b=innerHeight*.42;paint(Math.max(0,Math.min(1,(a-h.getBoundingClientRect().top)/(a-b))));});};
+    const tick=t=>{if(!t0)t0=t;const p=Math.min(1,(t-t0)/1700);paint(p);if(p<1)raf=requestAnimationFrame(tick);};
+    const stop=()=>{removeEventListener("scroll",onScroll);removeEventListener("resize",onScroll);};
+    if(h.getBoundingClientRect().top+window.scrollY<innerHeight*.86){
+      timed=true;paint(0);const from=Date.now();
+      const wait=()=>{if(document.getElementById("cs-intro")&&Date.now()-from<7000)timer=setTimeout(wait,120);else timer=setTimeout(()=>{raf=requestAnimationFrame(tick);},350);};wait();
+    }else{addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();}
+    return()=>{stop();clearTimeout(timer);cancelAnimationFrame(raf);ws.forEach(w=>{w.style.filter="";w.style.opacity="";});};
+  },[]);
+}
+/* Day to night on Manager Mode (owner 2026-12-28), see .mm-night in the CSS. Off for reduced motion.
+   It used to follow the scroll; the owner wanted it "very very smooth" and not driven by the user, so passing the line only
+   starts it and it then runs by itself (.6s; 2s was too slow for the owner). It starts while the events section is on screen, about a third of a screen before the card,
+   so the page is dark long before the closing band; that band has no color of its own, so its edge never shows as a navy line.
+   Black since 2026-12-29 (was navy #262846): exactly the festival card's #080606, so the card melts into the page. Also starts once that card
+   is 72% up the screen, so on phones its photo melts in too.
+   Never starts before the events section reaches the top: everything above it has dark text that does not flip. */
+function useDayToNight(cardRef,endRef){
+  useEffect(()=>{
+    const c=cardRef.current,e=endRef.current,app=document.querySelector(".app");
+    if(!c||!e||!app||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+    // .app AND the page's own <main> are both cream; both have to change or the text turns pale on cream.
+    const layers=[app,c.closest("main")].filter(Boolean),paint=v=>layers.forEach(x=>{if(v)x.style.setProperty("background-color",v,"important");else x.style.removeProperty("background-color");});
+    const ev=document.getElementById("mm-events");let raf=0,dark=false,first=true;
+    [c,c.closest("section"),e,ev].forEach(x=>x&&x.classList.add("mm-dusk"));
+    const check=()=>{raf=0;const y=c.getBoundingClientRect().top,fest=document.querySelector(".iemb2"),line=Math.min(Math.max(innerHeight*1.35,fest?y-fest.getBoundingClientRect().top+innerHeight*.72:0),ev?y-ev.getBoundingClientRect().top+90:1e5),n=y<line+(dark?60:0);
+      if(n!==dark){dark=n;layers.forEach(x=>{x.style.transition=first?"none":"background-color .6s cubic-bezier(.45,.05,.55,.95)";});paint(n?"#080606":"");[c,ev].forEach(x=>x&&x.classList.toggle("mm-night",n));}
+      first=false;};
+    const kick=()=>{if(!raf)raf=requestAnimationFrame(check);};
+    check();addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+    return()=>{removeEventListener("scroll",kick);removeEventListener("resize",kick);cancelAnimationFrame(raf);layers.forEach(x=>{x.style.transition="none";});paint("");requestAnimationFrame(()=>layers.forEach(x=>{x.style.transition="";}));};
+  },[]);
+}
 function AboutPage({onNavigate}){
+  const focusRef=React.useRef(null);useFocusPull(focusRef);
   // Example QR Talent Card: a static copy of ActorCardPreview's business-card front in Terracotta (values from
   // ABC_CARD_COLORS 'terracotta'). Owner 2026-11-26 (about-card-lucas-demo): "Lucas Brandt" is a fictional name
   // for Pexels 31660397 (real actor-headshot proportions); was Kira Vance, then briefly Jordan Ellis on Deep Teal
@@ -13603,7 +14424,7 @@ function AboutPage({onNavigate}){
   return(<><LegalHero kind="about"/><div className="page">
     <div className="abt">
       <section className="abt-open">
-        <div><div className="abt-lbl">About</div><h1>Casting Should&nbsp;Be<br/>Fair for Everyone</h1></div>
+        <div><div className="abt-lbl">About</div><h1 ref={focusRef}><span style={{display:"inline-block"}}>Casting</span> <span style={{display:"inline-block"}}>Should</span>&nbsp;<span style={{display:"inline-block"}}>Be</span><br/><span style={{display:"inline-block"}}>Fair</span> <span style={{display:"inline-block"}}>for</span> <span style={{display:"inline-block"}}>Everyone</span></h1></div>
         <p>CastSlate was born out of frustration. Actors shouldn't be overcharged just to be seen — and they shouldn't be buried in a grid of 200 headshots either. We built a Tinder-style casting platform where every submission is reviewed one-by-one, and the price is well below what legacy sites charge.</p>
       </section>
       <section className="abt-two">
@@ -13631,7 +14452,7 @@ function AboutPage({onNavigate}){
         </div>
       </section>
     </div>
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div></>);
 }
 
@@ -13777,7 +14598,7 @@ function BlogPage({onNavigate}){
       <div className="bjx-sig"><div className="bjx-sig-n">— The Reader</div><div>Have a question for a future column? Write to <a href="mailto:team@castslate.com">team@castslate.com</a></div></div>
     </article>
     <div className="page-foot-gap" aria-hidden="true"/>
-    <Footer onNavigate={onNavigate}/></div>);
+    <Footer onNavigate={onNavigate} backToTop/></div>);
   }
   const feat=posts.find(p=>p.id===1)||posts[0];
   const items=posts.filter(p=>p.id!==(feat&&feat.id)&&TABS[tab](p));
@@ -13796,7 +14617,7 @@ function BlogPage({onNavigate}){
       <div className="bjx-bd"><h4>{p.title}</h4><p>{p.excerpt}</p>{dateOf(p)&&<div className="bjx-date">{dateOf(p)}</div>}</div></article>)}</div>
     {items.length>shown&&<button className="bjx-more" onClick={()=>setShown(n=>n+9)}>Show more stories</button>}
     <div className="page-foot-gap" aria-hidden="true"/>
-    <Footer onNavigate={onNavigate}/></div></>);
+    <Footer onNavigate={onNavigate} backToTop/></div></>);
 }
 
 // ═══════════════════════════════════════════
@@ -13806,7 +14627,7 @@ const FAQ_CATEGORIES=[
   {id:"getting-started",label:"Getting Started",icon:"movie",blurb:"Creating your account, first steps, and how CastSlate works.",items:[
     {q:"What is CastSlate?",a:"CastSlate is a casting platform built for working actors. Profiles are free and your first submission is free. Casting directors review submissions one at a time, full-screen, or in a grid, with a review system built so every submission gets a real look."},
     {q:"Is CastSlate legit?",a:"Yes. CastSlate (castslate.com) is a live casting platform where actors submit to roles and casting directors and producers find talent. It was founded by a collective of filmmakers, producers, casting directors, actors and product builders who believe casting should be faster, fairer and more transparent.\n\nWe built it for two reasons. Legacy casting sites can cost actors hundreds of dollars a year. And casting directors get buried in grids of hundreds of headshots and miss great talent. On CastSlate, review can happen one submission at a time, built so each one gets a real look, and membership costs well below what legacy sites charge.\n\nCreating a profile is free, and your first submission is free. Premium is optional ($129 a year, $79 for 6 months, or $17.99 a month). Payments are processed securely by Stripe. CastSlate will never ask you to pay to audition or to be cast. Questions? Reach us anytime through the Contact page."},
-    {q:"Do I need a membership to create a profile?",a:"No. Profiles are free for everyone. A free account includes one headshot and your first casting submission. Premium is $129 a year ($10.75/month) and stays $129 every year, or $79 for 6 months, or $17.99/month. Premium adds unlimited submissions, unlimited photos and videos, Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the directories: 650+ talent agencies and management companies in Los Angeles and New York, 131 casting offices, and 351 acting and film schools."},
+    {q:"Do I need a membership to create a profile?",a:"No. Profiles are free for everyone. A free account includes one headshot and your first casting submission. Premium is $129 a year ($10.75/month) and stays $129 every year, or $79 for 6 months, or $17.99/month. Premium adds unlimited submissions, unlimited photos and videos, Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the directories: 650+ talent agencies and management companies in Los Angeles and New York, 222 casting offices across the US, and 351 acting and film schools."},
     {q:"Where is CastSlate available?",a:"Anywhere with a browser. Castings are organised by city, so you'll see roles in your market — but creating a profile and browsing castings works from anywhere."},
     {q:"How do I get started as an actor?",a:"Create a free account, upload a headshot, fill out your stats, and add a short bio. Then browse Open Castings and apply. Your first submission is free. After that, Premium gives you unlimited submissions: $129 a year ($10.75/month, and it stays $129 every year), $79 for 6 months, or $17.99/month. Premium also adds unlimited photos and videos, Actor Slate Video, the Actor Business Card, Manager Mode, the full Industry Events list, and full access to the agency, casting office and school directories."},
     {q:"How do I get started as a casting director or producer?",a:"Create a free industry account, then click 'Post a Casting' from your dashboard. Submit your casting for free — it goes live after admin approval."}
@@ -13839,10 +14660,10 @@ const FAQ_CATEGORIES=[
     {q:"How much does the talent membership cost?",a:"Actor accounts are free. You can create a profile, upload one headshot and make your first casting submission at no cost. Premium is $129 a year ($10.75/month), and it stays $129 every year: we do not discount your first year and raise it later. You can also choose $79 for 6 months or $17.99/month. Every plan includes unlimited submissions, unlimited media uploads (photos, videos, Cast Me As clips), Actor Slate Video, the Actor Business Card with QR code, Manager Mode monthly career check-ins, the full Industry Events list in New York and LA, résumé download, your own website address, and full access to the agency, casting office and school directories."},
     {q:"What are CastSlate's monthly industry events?",a:"CastSlate lists in-person film events in New York and Los Angeles, such as festivals, screenings with filmmaker Q&As, panels and mixers. They are collected from venues and event sites and checked every day. New events are added every month, 12 months a year. The events are run by their own organizers; we find them and tell you where and when. Premium members see the full list for both cities at castslate.com/events, and free members see one event in each city."},
     {q:"How much does it cost to post a casting?",a:"Casting posts are free. Create a free industry account and submit your casting breakdown. It goes live after admin review and approval."},
-    {q:"How do I cancel Premium?",a:"Go to Account Settings → Subscription Info and click Manage subscription. That opens your secure Stripe billing page, where you can cancel in a few clicks. There's no cancellation fee.\n\nYou keep full Premium access until the end of the period you've already paid for. After that your account moves to the free plan automatically, and you won't be charged again. If you'd rather we do it for you, write to the team from the Contact page."},
+    {q:"How do I cancel Premium?",a:"Go to Account Settings → Subscription Info and click Manage subscription. That opens your secure Stripe billing page, where you can cancel in a few clicks. There's no cancellation fee.\n\nYou keep full Premium access until your current period ends. After that your account moves to the free plan automatically, and your plan won't renew.\n\nIf you pay monthly and this month's payment hasn't gone through yet, that month is still owed, and we may charge your card for it until the month ends. After that, we won't charge you again.\n\nIf you'd rather we do it for you, write to the team from the Contact page."},
     {q:"Does Premium renew automatically?",a:"Yes. Every plan renews automatically for the same length of time, at the same price you paid, until you cancel. Your renewal date is always shown in Account Settings → Subscription Info.\n\nThe price never goes up at renewal: the yearly plan stays $129 every year."},
     {q:"What happens to my profile if Premium ends?",a:"Your profile stays live with your main headshot, and you can keep using CastSlate on the free plan. Gallery photos and videos are Premium features, so they're hidden while you're on the free plan.\n\nNothing is deleted. If you rejoin Premium, everything comes back exactly as it was."},
-    {q:"Are payments refundable?",a:"Membership payments are non-refundable, except where the law requires a refund. If you cancel, you keep full Premium access until the end of the period you've already paid for, and you won't be charged again.\n\nIf you were charged twice, or a technical problem on our side caused a charge, contact the team and we'll put it right."},
+    {q:"Are payments refundable?",a:"Membership payments are non-refundable, except where the law requires a refund. If you cancel, you keep full Premium access until your current period ends, and your plan won't renew. A monthly payment that's already due is still owed until that month ends.\n\nIf you were charged twice, or a technical problem on our side caused a charge, contact the team and we'll put it right."},
     {q:"What payment methods do you accept?",a:"All major credit and debit cards. Payments are processed securely by our payment provider — CastSlate never stores your card details."},
     {q:"Can I get a receipt?",a:"Yes. Go to Account Settings → Payment & Billing to open Stripe's secure billing page, where you can download past invoices."}
   ]},
@@ -13886,7 +14707,7 @@ const FAQ_CATEGORIES=[
 ];
 // /faq Help Center (owner 2026-11-26): question lists match the homepage FAQ: divider lines, smooth fold (FaqShell), all closed.
 // "Why CastSlate" cards at the top of /faq (owner 2026-12-07). Keep every line true to the product.
-const FAQ_WHY=[["Seen one at a time", "Casting directors can review each submission full-screen, never as a thumbnail in a wall of headshots."], ["Free to start, one honest price", "A free profile and your first submission. Premium is $129 a year and never rises at renewal, or $79 for 6 months, or $17.99 a month."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "650+ talent agencies and management companies, 131 casting offices and acting schools in LA and New York."], ["Industry events every month", "Film festivals, screenings, panels and mixers in New York and LA, 12 months a year, so you meet filmmakers face to face."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
+const FAQ_WHY=[["Seen one at a time", "Casting directors can review each submission full-screen, never as a thumbnail in a wall of headshots."], ["Free to start, one honest price", "A free profile and your first submission. Premium is $129 a year and never rises at renewal, or $79 for 6 months, or $17.99 a month."], ["Tools beyond submissions", "An Actor Business Card with QR code, Slate Video, monthly Manager Mode notes and your own castslate.com page."], ["The map to representation", "650+ talent agencies and management companies, 222 casting offices across the US and acting schools in LA and New York."], ["Industry events every month", "Film festivals, screenings, panels and mixers in New York and LA, 12 months a year, so you meet filmmakers face to face."], ["Castings we check", "Every casting is reviewed by our team before it goes live, posters can verify their ID, and anything can be reported."]];
 function FaqPage({onNavigate}){
   // Redesign 2026-12-07 (owner-approved demo): big search + popular chips, sticky topic list
   // (tabs on phones), every question on one page, thin + that turns into an X (FaqIcon).
@@ -13906,6 +14727,15 @@ function FaqPage({onNavigate}){
     return()=>io.disconnect();
   },[!!matches]);
   useEffect(()=>{try{if(!window.matchMedia("(max-width:900px)").matches)return;const a=rootRef.current&&rootRef.current.querySelector(".fqx-side a.on");if(a&&a.parentNode)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:"smooth"});}catch(_){}},[active]);
+  // Phones (owner tested on his iPhone 2026-12-22): position:sticky made the strip stutter in iPhone Safari, so the strip
+  // is pinned with position:fixed once it reaches the header, and goes back into the page at the end of the questions.
+  useEffect(()=>{if(matches||!rootRef.current)return;
+    const side=rootRef.current.querySelector(".fqx-side"),wrap=rootRef.current.querySelector(".fqx-wrap");if(!side||!wrap)return;
+    let raf=0,on=false;const upd=()=>{raf=0;if(!window.matchMedia("(max-width:900px)").matches){if(on){on=false;side.classList.remove("fqx-fixed");}return;}
+      const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-top-h"))||65;const w=wrap.getBoundingClientRect();
+      const want=w.top<=top&&w.bottom>top+side.offsetHeight;if(want!==on){on=want;if(on)wrap.style.setProperty("--fqx-sh",(side.offsetHeight+28)+"px");side.classList.toggle("fqx-fixed",on);}};
+    const sc=()=>{if(!raf)raf=requestAnimationFrame(upd);};upd();window.addEventListener("scroll",sc,{passive:true});window.addEventListener("resize",sc);
+    return()=>{window.removeEventListener("scroll",sc);window.removeEventListener("resize",sc);if(raf)cancelAnimationFrame(raf);side.classList.remove("fqx-fixed");};},[!!matches]);
   const jump=(e,id)=>{e.preventDefault();const el=document.getElementById("fqx-"+id);if(!el)return;const calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;el.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});};
   const openPopular=q=>{const c=FAQ_CATEGORIES.find(x=>x.items.some(i=>i.q===q));if(!c)return;const k=c.id+"|"+q;setOpen(o=>({...o,[k]:true}));setTimeout(()=>{const el=document.querySelector('[data-fqk="'+CSS.escape(k)+'"]');if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},60);};
   // Plain function (not a component) so rows are never remounted: the answer folds open and shut smoothly via FaqShell.
@@ -13943,7 +14773,7 @@ function FaqPage({onNavigate}){
           <span className="l">Email the team</span><span className="t">team@castslate.com. We reply within 24 hours, including weekends.</span><span className="a">Contact us <Tri/></span></button>
       </div>
     </div>
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
 
@@ -14231,10 +15061,10 @@ let _classesCache=null,_classSlotsCache=null;
 // Warm the classes cache on app startup so even the FIRST open is instant.
 // Mirrors ClassesPage's own fetch+sort+slot-grouping (keep in sync).
 async function prefetchClasses(){
-  if(_classesCache||typeof window==="undefined"||!window.sb)return;
+  if(_classesCache||typeof window==="undefined")return;
   try{
-    const{data,error}=await window.sb.from("classes").select("*").eq("active",true).neq("is_visible",false);
-    if(error||!Array.isArray(data))return;
+    const{classes:data,slots:sd}=await csClasses();
+    if(!Array.isArray(data))return;
     const cls=data.sort((a,b)=>{
       if(a.is_featured&&!b.is_featured)return -1;
       if(!a.is_featured&&b.is_featured)return 1;
@@ -14252,7 +15082,6 @@ async function prefetchClasses(){
       }
     }catch(_){}
     if(cls.length){
-      const{data:sd}=await window.sb.from("class_time_slots").select("*").in("class_id",cls.map(c=>c.id)).eq("active",true).order("day_of_week");
       const map={};for(const s of sd||[]){if(!map[s.class_id])map[s.class_id]=[];map[s.class_id].push(s);}
       _classSlotsCache=map;
     }
@@ -14306,8 +15135,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
 
   useEffect(()=>{(async()=>{
     try{
-      const{data,error}=await window.sb.from("classes").select("*").eq("active",true).neq("is_visible",false);
-      if(error)throw error;
+      const{classes:data,slots:sd}=await csClasses();
       const cls=(data||[]).sort((a,b)=>{
         if(a.is_featured&&!b.is_featured)return -1;
         if(!a.is_featured&&b.is_featured)return 1;
@@ -14326,9 +15154,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
         if(onClassOpened)onClassOpened();
       }
       if(cls.length){
-        const{data:sd,error:se}=await window.sb.from("class_time_slots")
-          .select("*").in("class_id",cls.map(c=>c.id)).eq("active",true).order("day_of_week");
-        if(!se){
+        if(sd){
           const map={};
           for(const s of sd||[]){if(!map[s.class_id])map[s.class_id]=[];map[s.class_id].push(s);}
           setSlots(map);_classSlotsCache=map;
@@ -14404,7 +15230,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
     try{
       if(cookieOptedOut("analytics"))return;
       if(myProfile&&["admin","super_admin"].includes(myProfile.user_type))return;
-      if(csIsStaffDevice())return;
+      if(CS_TEST_VISIT||csIsStaffDevice())return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
       const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
@@ -14740,7 +15566,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
 
       {bookingTarget&&<BookingRequestModal target={bookingTarget} myProfile={myProfile} session={session} onClose={()=>setBookingTarget(null)} onSubmitted={()=>setBookingTarget(null)}/>}
       <div className="page-foot-gap" aria-hidden="true"/>
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div>);
   }
 
@@ -15089,6 +15915,32 @@ const CONTACT_SUBJECTS=[
   CANCEL_SUBJECT
 ];
 
+/* Contact page office status, New York time (owner-approved 2026-12-22). Open Mon-Fri 9-18 except
+   CT_HOLIDAYS. The pill and the three steps always name the same reopening day. No lunch break. */
+function ctHoliday(y,m,d){
+  const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  if(m===1&&d===1)return"New Year’s Day";
+  if(m===5&&wd===1&&d>24)return"Memorial Day";
+  if(m===7&&d===4)return"July 4th";
+  if(m===9&&wd===1&&d<8)return"Labor Day";
+  if(m===11&&wd===4&&d>21&&d<29)return"Thanksgiving";
+  if(m===12&&d===25)return"Christmas Day";
+  return"";
+}
+function ctOfficeStatus(now){
+  const d=now||new Date(),tz="America/New_York";
+  const time=d.toLocaleTimeString("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit"});
+  const p={};new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hour12:false}).formatToParts(d).forEach(x=>{p[x.type]=+x.value;});
+  const h=p.hour%24,DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const day=n=>{const u=new Date(Date.UTC(p.year,p.month-1,p.day+n)),wd=u.getUTCDay(),hol=ctHoliday(u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate());return{wd,hol,work:wd>0&&wd<6&&!hol};};
+  const t=day(0);
+  if(t.work&&h>=9&&h<18)return{open:true,pill:"Team online · New York "+time,note:"",steps:[["Usually within hours","Typical reply time"],["1–2 business days","During busy periods"],["A little longer","Nights, weekends and holidays"]]};
+  let n=t.work&&h<9?0:1;while(!day(n).work)n++;
+  const back=n===0?"today":n===1&&t.wd!==0?"tomorrow":DAYS[day(n).wd];
+  const named=t.hol||(t.wd===0||t.wd===6||(t.wd===5&&h>=18)?DAYS[t.wd]:"");
+  return{open:false,pill:(t.hol?"Holiday break":"Office closed")+" · Back "+back+" at 9 AM",note:"It’s "+(named?named+", ":"")+time+" in New York.",
+    steps:[["Now","Send your message, it will be waiting for us"],[back.charAt(0).toUpperCase()+back.slice(1)+" at 9 AM","We’re back and start replying"],["1–2 business days","If it’s a busy time"]]};
+}
 function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const [sent,setSent]=useState(false);
   const [name,setName]=useState(myProfile?.display_name||myProfile?.company_name||"");
@@ -15110,6 +15962,9 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const accessUntilLabel=accessUntil&&!isNaN(accessUntil)
     ? accessUntil.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})
     : null;
+  const cancelOwed=owedState(myProfile);
+  const owedMonth=!!cancelOwed?.monthly;
+  const droppedRenewal=!!cancelOwed&&!cancelOwed.monthly;
   const [sending,setSending]=useState(false);
   const [error,setError]=useState("");
   const send=async()=>{
@@ -15141,15 +15996,8 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
   const ctMeasure=()=>{const m=ctMeasRef.current;if(!m)return;const fs=parseFloat(getComputedStyle(m).fontSize)||1;setCtRotW(m.offsetWidth/fs);};
   useLayoutEffect(ctMeasure,[ctOut,ctWord]);
   useEffect(()=>{try{document.fonts&&document.fonts.ready.then(ctMeasure);}catch(_){}},[]);
-  const ctNow=()=>{
-    const d=new Date();
-    const time=d.toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
-    const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hour12:false}).formatToParts(d);
-    const wd=(p.find(x=>x.type==="weekday")||{}).value,h=+((p.find(x=>x.type==="hour")||{}).value||0)%24;
-    return{time,open:wd!=="Sat"&&wd!=="Sun"&&h>=9&&h<18};
-  };
-  const [ctClock,setCtClock]=useState(ctNow);
-  useEffect(()=>{const t=setInterval(()=>setCtClock(ctNow()),15000);return()=>clearInterval(t);},[]);
+  const [ctClock,setCtClock]=useState(()=>ctOfficeStatus());
+  useEffect(()=>{const t=setInterval(()=>setCtClock(ctOfficeStatus()),15000);return()=>clearInterval(t);},[]);
   const [ctFly,setCtFly]=useState(false);
   const ctSend=async e=>{
     if(e)e.preventDefault();
@@ -15164,11 +16012,10 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
         <div className="ct-eb">Contact</div>
         <h1>Got a<br/><span className="ct-rot" style={ctRotW?{width:ctRotW+"em"}:undefined}><span key={ctWord} className={"ct-rw"+(ctOut?" out":"")}>{CT_WORDS[ctWord]}</span><span ref={ctMeasRef} className="ct-rm" aria-hidden="true">{CT_WORDS[ctOut?(ctWord+1)%CT_WORDS.length:ctWord]}</span></span>?</h1>
         <p className="ct-lead">Questions, partnerships or support. A real person on our team reads every message.</p>
-        <div className="ct-live"><span className={"ct-dot"+(ctClock.open?"":" off")}/><span>{ctClock.open?"Team online":"Office closed · we reply next business day"} · New York {ctClock.time}</span></div>
+        <div className={"ct-live"+(ctClock.note?" has-n":"")}><span className={"ct-dot"+(ctClock.open?"":" off")}/><span>{ctClock.pill}</span></div>
+        {ctClock.note?<p className="ct-note">{ctClock.note}</p>:null}
         <div className="ct-tl">
-          <div className="ct-st"><b>Usually within hours</b><span>Typical reply time</span></div>
-          <div className="ct-st"><b>1–2 business days</b><span>During busy periods</span></div>
-          <div className="ct-st"><b>A little longer</b><span>On weekends</span></div>
+          {ctClock.steps.map((x,i)=><div className="ct-st" key={i}><b>{x[0]}</b><span>{x[1]}</span></div>)}
         </div>
         <div className="ct-map">
           {/* Self-hosted static map (OSM z16 tiles stitched 2026-11-21, pin at the image centre) instead of the OSM iframe,
@@ -15186,11 +16033,11 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
           <h3>Cancellation request received</h3>
           <p>We'll confirm by email within one business day. Here's exactly what happens:</p>
           <ul>
-            {accessUntilLabel
-              ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong> — the period you've already paid for.</li>
+            {droppedRenewal?null:accessUntilLabel
+              ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong>{owedMonth?".":" — the period you've already paid for."}</li>
               :<li>You keep full Premium access until the end of your current billing period.</li>}
-            <li>You will not be charged again.</li>
-            <li>{accessUntilLabel?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
+            <li>{owedMonth?"This month’s unpaid payment is still owed, and we may charge your card for it until the month ends. After that, we won’t charge you again.":droppedRenewal?"Your unpaid renewal is dropped, so you don’t owe it.":"You will not be charged again."}</li>
+            <li>{accessUntilLabel&&!droppedRenewal?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
             <li>Nothing is deleted — your profile, media and application history stay.</li>
           </ul>
         </div>:<div className="ct-done">
@@ -15214,11 +16061,11 @@ function ContactPage({onNavigate,session,myProfile,initialSubject}){
           {isCancel&&<div className="ct-cancel">
             <b>What happens when you cancel</b>
             <ul>
-              {accessUntilLabel
-                ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong> — the period you've already paid for.</li>
+              {droppedRenewal?null:accessUntilLabel
+                ?<li>You keep full Premium access until <strong style={{color:"var(--t1)"}}>{accessUntilLabel}</strong>{owedMonth?".":" — the period you've already paid for."}</li>
                 :<li>You keep full Premium access until the end of your current billing period.</li>}
-              <li>You will not be charged again.</li>
-              <li>{accessUntilLabel?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
+              <li>{owedMonth?"This month’s unpaid payment is still owed, and we may charge your card for it until the month ends. After that, we won’t charge you again.":droppedRenewal?"Your unpaid renewal is dropped, so you don’t owe it.":"You will not be charged again."}</li>
+              <li>{accessUntilLabel&&!droppedRenewal?<>On {accessUntilLabel} your account</>:<>Your account then</>} returns to the free plan automatically.</li>
               <li>Nothing is deleted — your profile, media and application history stay.</li>
             </ul>
           </div>}
@@ -15461,7 +16308,7 @@ function ResourcesPage({onNavigate}){
         </div>
       </section>
       <div style={{height:"clamp(72px,9vw,104px)"}}/>
-      <Footer onNavigate={onNavigate}/></div>);
+      <Footer onNavigate={onNavigate} backToTop/></div>);
   }
 
   const shown=chap==="all"?R.map((r,i)=>[r,i]):[[R[chap],chap]];
@@ -15520,7 +16367,7 @@ function ResourcesPage({onNavigate}){
       <button className="btn-teal b" onClick={()=>onNavigate("search")}>Browse casting calls <Tri/></button>
     </section>
 
-    <Footer onNavigate={onNavigate}/></div>);
+    <Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
 // ═══════════════════════════════════════════
@@ -15658,7 +16505,7 @@ function TrustSafetyPage({onNavigate}){
       </div>
     </section>
 
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div></>);
 }
 
@@ -15678,7 +16525,7 @@ const PSP_CSS=`
 .psp-mq:hover .psp-track{animation-play-state:paused;}
 @keyframes psp-mq{to{transform:translateX(-50%);}}
 .psp-cast{flex:0 0 auto;width:248px;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:13px 15px;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;font-family:inherit;}
-.psp-cast:hover{transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(26,26,46,.4);border-color:#d9cfe9;}
+.psp-cast:hover{box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20);border-color:#d9cfe9;}
 .psp-cast .psp-ty{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#F0456E;margin-bottom:5px;}
 .psp-cast .psp-ttl{font-weight:800;font-size:14px;letter-spacing:-.2px;line-height:1.25;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px;}
 .psp-cast .psp-loc{font-size:11.5px;color:var(--t2);font-weight:600;display:flex;align-items:center;gap:5px;margin-bottom:9px;}
@@ -15870,13 +16717,14 @@ const PRC2_CSS=`
 .prc2 .prc-feats{flex:1;}
 .prc2 .prc-f{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.45;color:var(--t2);}
 .prc2 .prc-f .prc-ck{flex-shrink:0;color:var(--prc-sage);margin-top:1px;display:inline-flex;}
+.prc2 .prc-f .prc-ck>i{line-height:1!important;height:18px;} /* Ico is line-height:0, which sat the check above its text (2026-12-22) */
 .prc2 .prc-f small{display:block;font-size:12px;color:var(--t3);margin-top:1px;}
 .prc2 .prc-fine{font-size:11.5px;color:var(--t3);line-height:1.6;margin-top:14px;padding-top:14px;border-top:1px dashed var(--prc-line);}
 .prc2 .prc-btn{width:100%;height:46px;border-radius:10px;margin-top:26px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
 .prc2 .prc-out{border:1.5px solid var(--prc-navy);background:transparent;color:var(--prc-navy);transition:background .15s,color .15s;}
 .prc2 .prc-out:hover{background:var(--prc-navy);color:#fff;}
 /* Premium: the one dark card */
-.prc2 .prc-prem{background:var(--prc-navy);border-color:var(--prc-navy);color:#fff;padding:34px 32px;box-shadow:0 24px 50px -28px rgba(26,26,46,.55);}
+.prc2 .prc-prem{background:var(--prc-navy);border-color:var(--prc-navy);color:#fff;padding:34px 32px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),0 10px 22px -14px rgba(26,26,46,.45);}
 .prc2 .prc-prem .prc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
 .prc2 .prc-prem .prc-kicker{color:var(--prc-gold);}
 .prc2 .prc-prem .prc-for{color:rgba(255,255,255,.6);}
@@ -15897,6 +16745,13 @@ const PRC2_CSS=`
 .prc2 .prc-prem .prc-f{color:rgba(255,255,255,.86);}
 .prc2 .prc-prem .prc-f .prc-ck{color:#7FC4AE;}
 .prc2 .prc-prem .prc-f small{color:rgba(255,255,255,.5);}
+/* Bigger plan-card text (owner 2026-12-20, demo text-v2-pricing.jpg). Sub-lines stay one step under the feature name; the profile URL stays on one line at 13.5px; directory number boxes unchanged. */
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f{font-size:16px;}
+.prc2 .prc-eq>.prc-card:not(.prc-prem) .prc-f small{font-size:14px;line-height:1.45;}
+.prc2 .prc-eq .prc-prem .prc-f{font-size:15px;}
+.prc2 .prc-eq .prc-prem .prc-f small{font-size:13.5px;}
+.prc2 .prc-eq .prc-f small.prc-url{font-size:13.5px;white-space:nowrap;overflow-wrap:normal;}
+.prc2 .prc-eq>.prc-card .prc-fine{font-size:14px;line-height:1.5;color:var(--t1);}
 .prc2 .prc-prem .prc-btn{margin-top:28px;}
 /* Section heads */
 .prc2 .prc-sec{width:100%;max-width:1080px;margin:0 auto 80px;padding:0 20px;box-sizing:border-box;}
@@ -16165,7 +17020,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   if(session?.user&&!myProfile)return(<div className="page" style={{minHeight:"60vh",display:"flex",alignItems:"center",justifyContent:"center"}}><CastSlateLoader text="Loading…"/></div>);
 
   const ck=<span className="prc-ck"><Ico n="check" s={18}/></span>;
-  const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small>{b}</small>}</span></div>);};
+  const feat=(f)=>{const [a,b]=Array.isArray(f)?f:[f];return(<div key={a} className="prc-f">{ck}<span>{a}{b&&<small className={b.startsWith("castslate.com/")?"prc-url":undefined}>{b}</small>}</span></div>);};
   const cell=(v)=>v==="yes"?<span className="prc-yes"><Ico n="check" s={18}/></span>:v==="no"?<span className="prc-no" aria-label="No"/>:v;
   const row=(label,free,premium,cls)=>(<div className={"prc-tr"+(cls?" "+cls:"")} key={typeof label==="string"?label:undefined}>
     <span className="lb">{label}</span><span className="fv">{cell(free)}</span><span className="pv">{cell(premium)}</span>
@@ -16182,11 +17037,11 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const premGroups=L([
     ["Profile & submissions",[[t('pricing.unlimitedLabel')+" submissions","Apply to every role on CastSlate"],["Unlimited media uploads","Photos, videos & Cast Me As"],["Actor Slate Video","7-second intro"],["Your own actor website","8 page designs, on a domain you own"]]],
     ["Cards & career",[["Actor Business Card with QR code","Your profile, one scan away"],["Mailing postcard & agent promo card","Ready to mail to agents and offices"],["Manager Mode","Monthly career check-ins"],["Every industry event",evCount?evCount+" in "+evw.en+", New York\u00a0&\u00a0LA":"New York & LA"]]],
-    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","131 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
+    ["Directories",[["Talent Agency & Manager Directory","650+ in LA, Beverly Hills & NYC"],["Casting Companies Directory","222 active casting offices"],["Acting & Film School Directory","351 schools & film programs"]]],
   ],[
     ["Perfil y postulaciones",[["Postulaciones ilimitadas","Postúlate a cada papel en CastSlate"],["Archivos ilimitados","Fotos, videos y Cast Me As"],["Actor Slate Video","Presentación de 7 segundos"],["Tu propio sitio web de actor","8 diseños de página, en un dominio tuyo"]]],
     ["Tarjetas y carrera",[["Tarjeta de presentación de actor con código QR","Tu perfil, a un escaneo"],["Postal por correo y tarjeta para agentes","Lista para enviar a agentes y oficinas"],["Manager Mode","Seguimiento mensual de tu carrera"],["Todos los eventos de la industria",evCount?evCount+" en "+evw.es+", Nueva York y LA":"Nueva York y LA"]]],
-    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","131 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
+    ["Directorios",[["Directorio de agencias y mánagers","Más de 650 en LA, Beverly Hills y NYC"],["Directorio de empresas de casting","222 oficinas activas"],["Directorio de escuelas de actuación y cine","351 escuelas y programas"]]],
   ]);
 
   return(
@@ -16256,7 +17111,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
             {PRC_EQ
               ?<><div className="prc-2c">{premGroups.slice(0,2).map(([g,items])=><div key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</div>)}</div>
                  <div className="prc-eqdir"><div className="prc-grp">{premGroups[2][0]}</div>
-                   <div className="prc-dirs">{L([["650+","Talent agencies & managers"],["131","Casting offices"],["351","Acting & film schools"]],[["650+","Agencias y mánagers"],["131","Oficinas de casting"],["351","Escuelas de actuación y cine"]]).map(([n,l])=><div key={n}><b>{n}</b><span>{l}</span></div>)}</div></div></>
+                   <div className="prc-dirs">{L([["650+","Talent agencies & managers"],["222","Casting offices"],["351","Acting & film schools"]],[["650+","Agencias y mánagers"],["222","Oficinas de casting"],["351","Escuelas de actuación y cine"]]).map(([n,l])=><div key={n}><b>{n}</b><span>{l}</span></div>)}</div></div></>
               :premGroups.map(([g,items])=><React.Fragment key={g}><div className="prc-grp">{g}</div>{items.map(f=>feat(f))}</React.Fragment>)}
           </div>
           {isPremium
@@ -16303,7 +17158,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
           {row(L("Manager Mode","Manager Mode"),"no","yes")}
           {row(L("Industry events (New York & LA)","Eventos de la industria (Nueva York y LA)"),L("1 a month per city","1 al mes por ciudad"),L("Every event","Todos los eventos"))}
           {row(L("Talent Agency & Manager Directory (650+, LA, Beverly Hills & NYC)","Directorio de agencias y mánagers (más de 650, LA, Beverly Hills y NYC)"),"no","yes")}
-          {row(L("Casting Companies Directory (131 active casting offices)","Directorio de empresas de casting (131 oficinas activas)"),"no","yes")}
+          {row(L("Casting Companies Directory (222 active casting offices)","Directorio de empresas de casting (222 oficinas activas)"),"no","yes")}
           {row(L("Acting & Film School Directory (351 schools & film programs)","Directorio de escuelas de actuación y cine (351 escuelas y programas)"),L("2 schools","2 escuelas"),L("All 351","Las 351"))}
           {row(L("Price","Precio"),t('pricing.freeLabel'),L(PREMIUM_PRICE,"desde $10.75/mes"),"prc-tprice")}
         </div>
@@ -16318,131 +17173,188 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
 // PAGE: MANAGER MODE  (responsive-fixed)
 // ═══════════════════════════════════════════
 
-// ─── Manager Mode hero mock-up.
-//     Defined at module scope ON PURPOSE. While this lived inside
-//     ManagerModePage a new component identity was created on every render,
-//     so React unmounted and remounted the whole inbox subtree each time —
-//     and the preview types a character every 22ms, which meant ~55 remounts
-//     in 1.2s. Every CSS animation restarted on each one, which read as the
-//     whole card blinking. Keep this out here.
-const MM_BODY_LINES=[
-  "Hi Riley, your profile is moving in the right direction.",
-  "Your headshot gives a strong first impression.",
-  "Adding a slate video will make you significantly more competitive."
+// ─── Manager Mode hero (owner 2026-12-29, replaced the portraits): the original inbox idea as a small film.
+//     A mouse opens this month's check-in, the message grows out of its line, the task gets started, the message folds
+//     back and next month's drops in on top. Each message can be read for about 12 seconds (homepage 13.5), its parts come in one after another (owner 2026-12-29: too fast before).
+//     The window leans toward the visitor's own mouse and a light follows it along the edge.
+//     Keep the messages to coaching: never promise roles or results here. [title, advice, task, working well]
+const MM_CHECKINS=[
+  ["Win the first 15 seconds","The start of a tape decides a lot. Begin on your first line, not on a pause.","Re-cut the opening of one tape","your voice is clear and easy to hear."],
+  ["What does your photo say?","Casting reads it in two seconds. Do the roles on your page match it?","Ask two people what you’d play","your headshot looks like you."],
+  ["Fewer, better submissions","Four good fits beat twenty maybes. Check the part, the dates and the trip.","Submit to four roles that truly fit","your resume is easy to read."],
+  ["Lead with your best credit","Your credits are read from the top. Put the strongest one first.","Reorder the credits on your resume","your skills are specific and honest."]
 ];
-
-const InboxMockup=({mobile,mmPreview,mmLines,mmCards,mmTask,mmCycle})=>{
-    const fs=(d,m)=>mobile?m:d;
-    const pd=(d,m)=>mobile?m:d;
-    return(
-      <div className={mobile?"mm-live-inbox mm-live-inbox-mobile":"mm-live-inbox"} style={{background:"#fff",border:"1px solid #E2E2E7",borderRadius:mobile?16:20,overflow:"hidden",boxShadow:mobile?"0 12px 34px rgba(26,26,46,0.16)":"0 20px 56px rgba(26,26,46,0.15)",width:"100%",maxWidth:mobile?340:460,minWidth:0,flexShrink:1}}>
-        <div style={{background:"#1A1A2E",padding:pd("13px 18px","9px 13px"),display:"flex",alignItems:"center",gap:8}}>
-          <div style={{display:"flex",gap:5,flexShrink:0}}>
-            {["rgba(255,90,80,0.7)","rgba(255,190,0,0.7)","rgba(40,200,100,0.7)"].map((c,i)=><div key={i} style={{width:mobile?7:8,height:mobile?7:8,borderRadius:"50%",background:c}}/>)}
-          </div>
-          <div style={{flex:1,textAlign:"center",fontSize:fs(11,9),color:"rgba(255,255,255,0.45)",letterSpacing:0.5,fontWeight:500}}>Inbox — CastSlate</div>
-        </div>
-        <div style={{background:"#F7F7F8",padding:pd("3px 0","2px 0"),borderBottom:"1px solid #E2E2E7"}}>
-          {["Career Team","This month","Profile Tips"].map((lbl,i)=>(
-            <span key={lbl} className={!mobile&&i===0?"mm-live-tab":""} style={{display:"inline-block",padding:pd("8px 16px","6px 11px"),fontSize:fs(11,9),fontWeight:i===0?700:500,color:i===0?"#1A1A2E":"#8E8EA0",borderBottom:i===0?"2px solid #1A1A2E":"2px solid transparent",cursor:"pointer"}}>{lbl}</span>
-          ))}
-          </div>
-          <div style={{padding:pd("14px 18px","10px 13px"),borderBottom:"1px solid #EDEDF0",background:"rgba(26,26,46,0.025)",display:"flex",alignItems:"flex-start",gap:mobile?8:10}}>
-            <div style={{width:mobile?28:34,height:mobile?28:34,borderRadius:"50%",background:"#1A1A2E",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:"0 2px 8px rgba(26,26,46,0.25)"}}>
-            <span style={{display:"block",width:mobile?22:27,height:mobile?22:27,color:"#fff"}}><LogoMark/></span>
-          </div>
-          <div style={{flex:1,minWidth:0}}>
-            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
-              <span style={{fontSize:fs(12,10),fontWeight:700,color:"#1A1A2E"}}>CastSlate Career Team</span>
-              <span style={{background:"rgba(59,101,89,0.1)",border:"1px solid rgba(59,101,89,0.25)",color:"#3B6559",fontSize:fs(8,7),fontWeight:700,padding:"1px 5px",borderRadius:4,letterSpacing:0.3,textTransform:"uppercase"}}>Private</span>
-            </div>
-            <div style={{fontSize:fs(11,9),color:"#5A5A72",fontWeight:600,marginBottom:1}}>Your Monthly Actor Check-In</div>
-            <div className="mm-live-preview" style={{fontSize:fs(10,8),color:"#8E8EA0"}}>{mmPreview}</div>
-          </div>
-          <div style={{fontSize:fs(9,7.5),color:"#8E8EA0",flexShrink:0,whiteSpace:"nowrap"}}>Today</div>
-        </div>
-        {/* Profile check (added 2026-09-13): the one unique idea from the removed "Sample weekly
-            check-in" section, showing that Manager Mode reads the actor's profile. */}
-        <div className="mm-live-pcheck" style={{padding:pd("9px 18px 11px","7px 13px 9px"),borderBottom:"1px solid #EDEDF0"}}>
-          <div style={{fontSize:fs(8.5,7),fontWeight:800,letterSpacing:0.9,textTransform:"uppercase",color:"#8A5A12",marginBottom:pd(6,5)}}>Profile check</div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:mobile?4:5}}>
-            {[["Headshot",true],["Bio",true],["Resume",true],["Skills",true],["Slate video",false],["Reel",false]].map(([l,ok])=>(
-              <span key={l} style={{display:"inline-flex",alignItems:"center",gap:3,fontSize:fs(10,8.5),fontWeight:700,padding:pd("3px 8px","2px 6px"),borderRadius:6,background:ok?"#EEF4F0":"#FBEFE9",color:ok?"#2F5B52":"#A5502D",border:`1px solid ${ok?"#CFE0D6":"#F0CDBE"}`,whiteSpace:"nowrap"}}><Ico n={ok?"check":"alert-circle"} s={mobile?10:12}/>{l}</span>
-            ))}
-          </div>
-        </div>
-        <div style={{padding:pd("16px 18px","11px 13px")}}>
-          <div className="mm-live-message" style={{fontSize:fs(12,9.5),color:"#1A1A2E",lineHeight:1.65,marginBottom:pd(12,8),fontWeight:400,minHeight:mobile?80:70}}>
-            {MM_BODY_LINES.map((line,i)=>(
-              <span key={`${mmCycle}-l${i}`} className={`mm-live-line ${i<mmLines?"mm-line-visible":""}`}><span>{line}</span></span>
-            ))}
-          </div>
-          {[["What you're doing well","Your headshot is clear and professional — strong first impression.","#3B6559","rgba(59,101,89,0.06)"],["What needs attention","Your profile is missing a slate video.","#D63B3B","rgba(214,59,59,0.06)"],["Your month in numbers","3 submissions · 1 shortlist · 2 saved roles closing soon","#3B6559","rgba(59,101,89,0.06)"],["Your task this month","Record a 7-second slate video.","#1A1A2E","rgba(26,26,46,0.04)"]].map(([label,val,col,bg],idx)=>(
-            <div key={`${mmCycle}-${label}`} className={`mm-live-card ${idx<mmCards?"mm-card-visible":""}`} style={{"--mm-rail":col,background:bg,border:`1px solid ${col}20`,borderRadius:mobile?6:8,padding:pd("8px 11px","5px 8px"),marginBottom:pd(5,4)}}>
-              <div style={{fontSize:fs(9,7),fontWeight:700,color:col,letterSpacing:0.6,textTransform:"uppercase",marginBottom:2}}>{label}</div>
-              <div style={{fontSize:fs(11,8.5),color:"#1A1A2E",fontWeight:500,lineHeight:1.45}}>{val}</div>
-            </div>
-          ))}
-          <div style={{marginTop:pd(12,8),display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-            <div key={`task-${mmCycle}`} className={`mm-live-task ${mmTask?"mm-task-visible":""}`} style={{display:"inline-block",background:"#1A1A2E",color:"#fff",fontSize:fs(10,8),fontWeight:700,padding:pd("7px 14px","5px 10px"),borderRadius:100,cursor:"pointer",letterSpacing:0.3,boxShadow:"0 2px 8px rgba(26,26,46,0.2)"}}>Complete This Month's Task</div>
-          </div>
-          <div style={{marginTop:pd(8,6),fontSize:fs(9,7.5),color:"#8E8EA0",fontStyle:"italic"}}>Replies are not available for this message.</div>
-        </div>
+// Homepage section only (owner approved 2026-12-29): personal notes to one made-up actor, never the same as MM_CHECKINS.
+// Plain and grounded: say what was seen, then the reason. The first, cleverer set sounded like a gimmick to the owner.
+const MM_HOME_CHECKINS=[
+  ["Add a more serious headshot","You’re smiling in all four headshots, Nora. A serious one would help casting see you in dramas.","Upload one serious headshot","your main photo is clear and recent."],
+  ["Family dramas are replying","You sent nine submissions this month and got three replies. All three were family dramas.","Submit to two more family dramas","your resume is complete."],
+  ["Move Spanish to the top","You’re fluent, but it’s last on your skills list. Casting could miss it for bilingual roles.","Update the order of your skills","your training is easy to find."],
+  ["Include roles around 30","You mostly submit for ages 35 to 45. Your photos look closer to 30, so try those roles too.","Submit to two roles around age 30","you submit every week."]
+];
+const MM_HOME_CHECKINS_ES=[
+  ["Agrega una foto más seria","Sonríes en tus cuatro fotos, Nora. Una más seria ayudaría a casting a verte en dramas.","Sube una foto seria","tu foto principal es clara y reciente."],
+  ["Responden los dramas familiares","Enviaste nueve postulaciones este mes y tres respondieron. Las tres eran dramas familiares.","Postúlate a dos dramas familiares más","tu currículum está completo."],
+  ["Pon el español primero","Lo hablas con fluidez, pero está al final de tus habilidades. Casting podría no verlo.","Cambia el orden de tus habilidades","tu formación es fácil de encontrar."],
+  ["Incluye papeles de unos 30","Casi siempre te postulas para 35 a 45 años. En tus fotos pareces más cerca de los 30.","Postúlate a dos papeles de unos 30 años","te postulas cada semana."]
+];
+const MM_INBOX_EN={row:m=>"Your "+m+" check-in",isNew:"New",good:"Working well:",task:"This month’s task",start:"Start this task",started:"Started"};
+const MM_INBOX_ES={row:m=>"Tu revisión de "+m,isNew:"Nuevo",good:"Va bien:",task:"Tarea de este mes",start:"Empezar",started:"En marcha"};
+const mmMonth=(n,f,loc)=>{const d=new Date(Date.now()+7*864e5);return new Date(d.getFullYear(),d.getMonth()+n,1).toLocaleString(loc||"en-US",{month:f||"long"});};
+// home = the homepage copy: its own messages, 1.5s more reading time per month, Spanish when the site is in Spanish.
+function MMInbox({home}){
+  const es=useLanguage().lang==="es"&&!!home;
+  const root=React.useRef(null);
+  React.useLayoutEffect(()=>{
+    const r=root.current;if(!r)return;
+    const q=s=>r.querySelector(s),list=q(".mmi-list"),paper=q(".mmi-paper"),cx=q(".mmi-cx"),cy=q(".mmi-cy"),cur=q(".mmi-cur"),ring=q(".mmi-ring"),cam=q(".mmi-cam"),win=q(".mmi-win"),sheet=q(".mmi-sheet");
+    const items=home?(es?MM_HOME_CHECKINS_ES:MM_HOME_CHECKINS):MM_CHECKINS;
+    const T=es?MM_INBOX_ES:MM_INBOX_EN,mon=(k,f)=>mmMonth(k,f,es?"es":"en-US");
+    const msg=n=>items[((n%4)+4)%4],off=[],rows=[];
+    let n=0,clock=0,last=0,jobs=[],seen=true,dead=false;
+    const words=(s,o)=>s.split(" ").map((w,i)=>`<span class="mmi-wd"><i style="--n:${o+i}">${w}</i></span>`).join(" ");
+    const rowHtml=(k,isNew)=>`<b>${T.row(mon(k))}</b><p>${msg(k)[0]}</p><em>${isNew?T.isNew:mon(k,"short")}</em>`;
+    const row=(k,isNew)=>{const e=document.createElement("div");e.className="mmi-row"+(isNew?" new":"");e.innerHTML=rowHtml(k,isNew);list.appendChild(e);return e;};
+    const place=()=>rows.forEach((e,i)=>e.style.setProperty("--i",i));
+    const to=(x,y,ms)=>{r.style.setProperty("--ms",ms+"ms");cx.style.setProperty("--x",x+"px");cy.style.setProperty("--y",y+"px");};
+    const away=ms=>to(cam.offsetWidth+30,cam.offsetHeight*.86,ms);
+    const fill=()=>{const c=msg(n);paper.innerHTML=`<div class="mmi-from"><span>${words("CastSlate",0)}</span><span>${words(mon(n),1)}</span></div><div class="mmi-h">${words(c[0],0)}</div><div class="mmi-p">${words(c[1],5)}</div><div class="mmi-good"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#EAC080"/><path d="M6.4 11.4l3.1 3.1 6-6.6" stroke="#14110E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${T.good}</b> ${c[3]}</span></div><div class="mmi-task"><small>${T.task}</small><strong>${c[2]}</strong><div class="mmi-btn"><u></u><span class="a">${T.start}<i class="mmi-tri"></i></span><span class="b"><svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 9l4 4 8-9" stroke="#14110E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${T.started}</span></div></div><div class="mmi-tint"></div><div class="mmi-row new mmi-cover">${rowHtml(n,true)}</div>`;};
+    for(let k=0;k<4;k++)rows.push(row(-k,k===0));
+    r.classList.add("quick");place();away(0);fill();
+    const clear=()=>{list.innerHTML="";paper.innerHTML="";r.classList.remove("open","read","good","task","out","quick");};
+    if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches){r.classList.add("open","read","good","task");cx.style.display="none";return clear;}
+    void r.offsetWidth;r.classList.remove("quick");
+    // One clock for everything. It stops while the hero is off screen, the tab is hidden or the opening curtain is still down.
+    const at=(s,f)=>jobs.push([clock+s,f]);
+    const curtain=()=>{const c=document.getElementById("cs-intro");if(!c)return false;const g=getComputedStyle(c),d=document.getElementById("cs-intro-bg");return g.display!=="none"&&g.visibility!=="hidden"&&(d||c).getBoundingClientRect().top<innerHeight*.7;};
+    let up=curtain();
+    const click=()=>{cur.classList.add("press");ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");at(.16,()=>cur.classList.remove("press"));};
+    // The mouse starts right away on the first round (owner 2026-12-29).
+    const rest=home?1.5:0;
+    const month=(w=0)=>{
+      const at=(t,f)=>jobs.push([clock+w+t,f]);
+      const top=rows[0],W=cam.offsetWidth,btn=paper.querySelector(".mmi-btn"),cover=paper.querySelector(".mmi-cover");
+      at(.2,()=>to(W*.66,146,700));
+      at(.7,()=>top.classList.add("hov"));
+      at(.95,()=>{click();top.classList.add("press");});
+      at(1.08,()=>r.classList.add("open"));
+      at(1.6,()=>to(cam.offsetWidth*.92,W<420?(home?484:424):416,950));
+      at(1.68,()=>{r.classList.add("read");top.classList.remove("hov","press","new");cover.classList.remove("new");top.querySelector("em").textContent=cover.querySelector("em").textContent=mon(n,"short");});
+      at(3.4,()=>r.classList.add("good"));
+      at(4.7,()=>r.classList.add("task"));
+      at(10.6+rest,()=>to(sheet.offsetLeft+btn.offsetLeft+btn.offsetWidth*.86,sheet.offsetTop+btn.offsetTop+27,900));
+      at(11.3+rest,()=>btn.classList.add("hov"));
+      at(11.7+rest,()=>{click();btn.classList.add("press");});
+      at(11.85+rest,()=>{btn.classList.remove("press");btn.classList.add("done");});
+      // Closing: the words slide out first, then the empty sheet folds back and melts into its line.
+      at(13.6+rest,()=>{r.classList.add("out");away(1000);});
+      at(13.95+rest,()=>{r.classList.remove("open");top.classList.add("hold");});
+      at(15.1+rest,()=>top.classList.remove("hold"));
+      at(15.25+rest,()=>{
+        r.classList.add("quick");r.classList.remove("read","good","task","out");n++;fill();
+        const e=row(n,true);e.style.setProperty("--i",-1.1);void e.offsetWidth;r.classList.remove("quick");
+        rows.unshift(e);place();if(rows.length>5)rows.pop().remove();month(.9);
+      });
+    };
+    const run=()=>{const due=jobs.filter(j=>j[0]<=clock);if(due.length){jobs=jobs.filter(j=>j[0]>clock);due.forEach(j=>j[1]());}};
+    // Between two steps the clock sleeps on a timer (2026-12-30): asking for every frame for the 10 seconds a message
+    // is being read kept phones redrawing for nothing. The steps still come at the same moments.
+    let raf=0,sl=0,nap=0,from=0;
+    const upNap=()=>{if(!sl)return;clearTimeout(sl);sl=0;clock+=Math.min(nap,(performance.now()-from)/1000);last=0;};
+    const tick=t=>{raf=0;const d=last?Math.min(.05,(t-last)/1000):0;last=t;if(up)up=curtain();else{clock+=d;run();}wake();};
+    const wake=()=>{
+      if(raf||dead)return;
+      if(!seen||document.hidden){upNap();last=0;return;}
+      if(sl)return;
+      const gap=up||!jobs.length?0:Math.min(...jobs.map(j=>j[0]))-clock;
+      if(gap>.15){nap=gap-.01;from=performance.now();sl=setTimeout(()=>{upNap();raf=requestAnimationFrame(tick);},nap*1000);}
+      else raf=requestAnimationFrame(tick);
+    };
+    const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;wake();});io.observe(r);off.push(()=>io.disconnect());
+    document.addEventListener("visibilitychange",wake);off.push(()=>document.removeEventListener("visibilitychange",wake));
+    month(-.15);wake();
+    if(window.matchMedia("(hover:hover)").matches){
+      const hero=r.parentElement;let tx=0,ty=0,x=0,y=0,lean=0;
+      const step=()=>{x+=(tx-x)*.08;y+=(ty-y)*.08;r.style.setProperty("--tx",x.toFixed(4));r.style.setProperty("--ty",y.toFixed(4));lean=Math.abs(tx-x)+Math.abs(ty-y)>.002?requestAnimationFrame(step):0;};
+      const move=e=>{
+        const b=hero.getBoundingClientRect(),inn=e.clientY>b.top&&e.clientY<b.bottom&&e.clientX>b.left&&e.clientX<b.right;
+        const nx=inn?(e.clientX-b.left)/b.width*2-1:0,ny=inn?(e.clientY-b.top)/b.height*2-1:0;
+        if(nx===tx&&ny===ty)return;tx=nx;ty=ny;
+        if(inn){const w=win.getBoundingClientRect();win.style.setProperty("--lx",((e.clientX-w.left)/w.width*100).toFixed(1)+"%");win.style.setProperty("--ly",((e.clientY-w.top)/w.height*100).toFixed(1)+"%");}
+        if(!lean)lean=requestAnimationFrame(step);
+      };
+      window.addEventListener("pointermove",move,{passive:true});off.push(()=>{window.removeEventListener("pointermove",move);cancelAnimationFrame(lean);});
+    }
+    return()=>{dead=true;cancelAnimationFrame(raf);clearTimeout(sl);off.forEach(f=>f());clear();};
+  },[es]);
+  return(
+    <div className="mmi" ref={root} aria-hidden="true"><div className="mmi-tilt"><div className="mmi-cam">
+      <div className="mmi-win"><div className="mmi-lite"/>
+        <div className="mmi-top"><div className="mmi-logo"><LogoMark/></div><div><b>Manager Mode</b><span>{es?"Tu revisión de cada mes":"Your monthly check-ins"}</span></div></div>
+        <div className="mmi-list"/><div className="mmi-dim"/>
       </div>
-    );
-};
+      <div className="mmi-shade"/>
+      <div className="mmi-sheet"><div className="mmi-paper"/></div>
+      <div className="mmi-cx"><div className="mmi-cy"><div className="mmi-ring"/><svg className="mmi-cur" viewBox="0 0 31 31"><path d="M4 3v20.2l5.3-4.9 3.6 8.2 4.1-1.8-3.6-8.1h7.4z" fill="#0B0908" stroke="#fff" strokeWidth="2.1" strokeLinejoin="round"/></svg></div></div>
+    </div></div></div>
+  );
+}
 
+function MMActorCard(){
+  const ref=React.useRef(null);
+  React.useEffect(()=>{
+    const f=ref.current;if(!f||typeof IntersectionObserver==="undefined")return;
+    const io=new IntersectionObserver(e=>f.classList.toggle("mm-see",e[e.length-1].isIntersecting));io.observe(f);
+    if(!window.matchMedia("(hover:hover)").matches||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return()=>io.disconnect();
+    let on=0,tx=0,ty=0,h=0,x=0,y=0,sw=0,vs=0,raf=0,last=0;
+    const step=t=>{
+      raf=0;const d=last?Math.min(.034,(t-last)/1000):.016,k=1-Math.exp(-d*7),ox=x;last=t;
+      h+=(on-h)*(1-Math.exp(-d*6));x+=(tx-x)*k;y+=(ty-y)*k;
+      const want=Math.max(-2.2,Math.min(2.2,(x-ox)/d*.85));vs+=((want-sw)*70-vs*13)*d;sw+=vs*d;
+      [["--h",h],["--gx",x],["--gy",y],["--sw",sw]].forEach(([n,v])=>f.style.setProperty(n,v.toFixed(4)));
+      if(Math.abs(on-h)+Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(sw)+Math.abs(vs)>.004)raf=requestAnimationFrame(step);else last=0;
+    };
+    const go=()=>{if(!raf)raf=requestAnimationFrame(step);};
+    const enter=e=>{if(e.pointerType!=="touch"){on=1;go();}},leave=()=>{on=0;tx=ty=0;go();};
+    const move=e=>{if(!on)return;const b=f.getBoundingClientRect();tx=(e.clientX-b.left)/b.width*2-1;ty=(e.clientY-b.top)/b.height*2-1;go();};
+    f.addEventListener("pointerenter",enter);f.addEventListener("pointerleave",leave);f.addEventListener("pointermove",move,{passive:true});
+    return()=>{io.disconnect();cancelAnimationFrame(raf);f.removeEventListener("pointerenter",enter);f.removeEventListener("pointerleave",leave);f.removeEventListener("pointermove",move);};
+  },[]);
+  return(<div className="mm-flip" ref={ref}>
+    <AgdCard k="mm-bc-card" c={{name:"Nate Brenner",head:"Actor · Film & TV",loc:"New York, NY",slug:"nate-brenner",tags:["Drama","Thriller","Stage Combat"],img:"/assets/mm-cards/mm-card-nate.jpg",pos:"34% 30%"}}/>
+    <div className="mm-ring"/>
+  </div>);
+}
+function MMBoxTitle({t,example}){return(
+  <div className="mmc-t">
+    <svg viewBox="4 9 24 14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg>
+    <h3>{t}</h3>{example&&<span className="mmc-ex">Example</span>}
+  </div>
+);}
 function ManagerModePage({onNavigate,session,myProfile}){
+  const nightCardRef=React.useRef(null),nightEndRef=React.useRef(null);useDayToNight(nightCardRef,nightEndRef);
+  // Plays once on arrival (owner 2026-12-28): the benefit boxes come in one by one. The business card stays still.
+  // Only parts still below the screen are hidden first, so nothing blinks and nothing stays hidden without this code.
+  React.useLayoutEffect(()=>{
+    if(typeof IntersectionObserver==="undefined"||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const list=document.querySelector(".mmc"),obs=[];
+    const watch=(host,els,margin,go)=>{
+      if(!host||host.getBoundingClientRect().top<window.innerHeight*.9)return;
+      host.classList.add("mm-arm");
+      const io=new IntersectionObserver(en=>{let n=0;en.forEach(e=>{if(e.isIntersecting){go(e.target,n++);io.unobserve(e.target);}});},{rootMargin:margin});
+      els.forEach(e=>io.observe(e));obs.push(()=>{io.disconnect();host.classList.remove("mm-arm");});
+    };
+    watch(list,list?[...list.querySelectorAll("li")]:[],"0px 0px -10% 0px",(e,n)=>{e.style.setProperty("--d",n*.13+"s");e.classList.add("mm-in");});
+    return()=>obs.forEach(f=>f());
+  },[]);
   const isPremium=myProfile?.membership_status==="active";
   const isLoggedIn=!!session;
   // Premium actors go straight to the Actor Card Studio (it only renders for talent,
   // so any other premium account keeps the old My Profile landing).
   const cardCTA=()=>{if(isPremium)onNavigate(myProfile?.user_type==="talent"?"actor-business-card":"my-profile");else if(isLoggedIn)onNavigate("membership");else onNavigate("pricing");};
   const cardCTALabel=isPremium?"Create My Actor Card":isLoggedIn?"Upgrade to Create Your Card":"Create My Actor Card";
-  const MM_PREVIEW_TEXT="Riley, your profile is moving in the right direction...";
-  // "Snap Stack" — the body arrives as three line wipes rather than typed
-  // character by character. Typing 178 characters was the single slowest thing
-  // on the page (6.8s at 38ms each) and it alone was most of why the loop had
-  // to be 20s. Wiping three lines says the same thing in 0.9s.
-  const [mmPreview,setMmPreview]=useState("");
-  const [mmLines,setMmLines]=useState(0);
-  const [mmCards,setMmCards]=useState(0);
-  const [mmTask,setMmTask]=useState(false);
-  const [mmCycle,setMmCycle]=useState(0);
-
-  useEffect(()=>{
-    if(typeof window==="undefined")return;
-    // Every beat is an explicit timeout now. The old version polled a phase
-    // clock at 10Hz and compared elapsed ms, which could not resolve the 200ms
-    // card stagger accurately and left a setInterval running for the life of
-    // the page. Keep these in step with --mm-loop in the stylesheet.
-    const LOOP=8500;
-    let timers=[];
-    const add=(fn,delay)=>{timers.push(window.setTimeout(fn,delay));};
-    const clear=()=>{timers.forEach(t=>window.clearTimeout(t));timers=[];};
-    const typeText=(setter,text,startDelay,speed)=>{
-      add(()=>{
-        let i=0;
-        const step=()=>{ setter(text.slice(0,i)); i+=1; if(i<=text.length) add(step,speed); };
-        step();
-      },startDelay);
-    };
-    const run=()=>{
-      clear();
-      setMmPreview(""); setMmLines(0); setMmCards(0); setMmTask(false);
-      setMmCycle(c=>c+1);
-      typeText(setMmPreview,MM_PREVIEW_TEXT,600,22);      // 0.6s  → 1.8s
-      MM_BODY_LINES.forEach((_,i)=>add(()=>setMmLines(i+1),1900+i*300));   // 1.9s → 2.5s
-      [0,1,2,3].forEach(i=>add(()=>setMmCards(i+1),3400+i*200));           // 3.4s → 4.0s
-      add(()=>setMmTask(true),4400);                                        // 4.4s
-    };
-    run();
-    const loop=window.setInterval(run,LOOP);
-    return()=>{clear();window.clearInterval(loop);};
-  },[]);
-
   const CSLogo=({size=36,className=""})=>(
-    <div className={className} style={{width:size,height:size,background:"rgba(255,255,255,0.13)",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,border:"1px solid rgba(255,255,255,0.2)",color:"#fff",overflow:"hidden"}}>
+    <div className={className} style={{width:size,height:size,background:"#000",borderRadius:Math.round(size*0.24),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,color:"#fff",overflow:"hidden"}}>
       <LogoMark/>
     </div>
   );
@@ -16472,25 +17384,23 @@ function ManagerModePage({onNavigate,session,myProfile}){
   return(<div className="page">
 
     {/* ══════ HERO ══════ */}
-    <section className="mm-live-hero" style={{background:"radial-gradient(ellipse 37% 50% at 0% -5%,rgba(220,172,108,0.24) 0%,transparent 70%),radial-gradient(ellipse 40% 70% at 5% 105%,rgba(255,255,255,0.07) 0%,transparent 70%),radial-gradient(ellipse 45% 70% at 105% 105%,rgba(14,38,32,0.23) 0%,transparent 70%),linear-gradient(135deg,#487066 0%,#3B6559 45%,#284840 100%)",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
-      <svg className="mm-live-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
+    <section className="mm-live-hero" style={{background:"#080606",color:"#fff",padding:"clamp(56px,8vw,96px) clamp(16px,5vw,60px) clamp(48px,7vw,80px)",position:"relative",overflow:"hidden"}}>
+      <MMInbox/>
       <div style={{position:"absolute",top:0,left:0,right:0,bottom:0,backgroundImage:"none",pointerEvents:"none"}}/>
       <div className="mm-hero-row" style={{maxWidth:1160,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
         <div style={{flex:"1 1 300px",minWidth:0,width:"100%"}}>
           <div className="mm-hero-brand" style={{display:"flex",alignItems:"center",gap:10,marginBottom:24,position:"relative"}}>
-            <div className="mm-logo-click-ring"/>
-            <svg className="mm-restart-cursor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="white"/><path d="M8 4 31 24 20 26 15 37 8 4Z" fill="none" stroke="#1A1A2E" strokeWidth="2" strokeLinejoin="round"/></svg>
-            <CSLogo size={38} className="mm-hero-logo"/>
+            <CSLogo size={46} className="mm-hero-logo"/>
             <div>
               <div style={{fontSize:13,fontWeight:800,color:"#fff",letterSpacing:0.3}}>CastSlate</div>
               <div style={{fontSize:11,color:"rgba(255,255,255,0.5)",letterSpacing:0.2}}>castslate.com</div>
             </div>
           </div>
-          <div className="mm-premium-pill" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(240,184,96,0.1)",border:"1px solid rgba(240,184,96,0.3)",padding:"6px 16px",borderRadius:100,fontSize:11,color:"#FFE6C2",fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",marginBottom:24}}>
-            <span className="mm-premium-pill-dot" style={{width:6,height:6,borderRadius:"50%",background:"#F0B860",boxShadow:"0 0 10px #F0B860"}}/>{isPremium?"Active on your Premium":"Premium Feature"}
+          <div className="mm-premium-pill" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.05)",border:"1px solid rgba(249,232,195,.45)",padding:"6px 16px",borderRadius:100,fontSize:11,color:"#F9E8C3",fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",marginBottom:24}}>
+            <span className="mm-premium-pill-dot" style={{width:6,height:6,borderRadius:"50%",background:"#F9E8C3",boxShadow:"0 0 10px #F9E8C3"}}/>{isPremium?"Active on your Premium":"Premium Feature"}
           </div>
-          <h1 style={{fontWeight:800,fontSize:"clamp(30px,4.5vw,54px)",lineHeight:1.07,letterSpacing:-1.8,marginBottom:18,color:"#fff"}}>CastSlate becomes your talent manager before you have a talent manager.</h1>
-          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.72)",marginBottom:32,maxWidth:520}}>CastSlate doesn't just help actors find auditions. It helps actors become more castable.</p>
+          <h1 style={{fontWeight:800,fontSize:"clamp(30px,4.5vw,54px)",lineHeight:1.07,letterSpacing:-1.8,marginBottom:18,color:"#fff"}}><span className="mm-h1g">CastSlate becomes your talent manager</span> before you have a talent manager.</h1>
+          <p style={{fontSize:"clamp(15px,2vw,19px)",lineHeight:1.65,color:"rgba(255,255,255,0.84)",marginBottom:32,maxWidth:520}}>Once a month, a personal check-in arrives in your inbox with one clear next step.</p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
             {/* Premium members already have it: their check-ins arrive in the Inbox. */}
             {isPremium?<>
@@ -16504,41 +17414,19 @@ function ManagerModePage({onNavigate,session,myProfile}){
           <div style={{display:"flex",gap:20,marginTop:24,flexWrap:"wrap"}}>
             {["Monthly career check-ins","Profile guidance","One task per month"].map(f=>(
               <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12,color:"rgba(255,255,255,0.6)"}}>
-                <span style={{color:"#F0B860",fontWeight:800,fontSize:13}}><Ico n="check" s={24}/></span>{f}
+                <span style={{color:"#F9E8C3",fontWeight:800,fontSize:13}}><Ico n="check" s={24}/></span>{f}
               </div>
             ))}
           </div>
         </div>
-        <div className="mm-show-desktop mm-inbox-wrap" style={{justifyContent:"center",flex:"1 1 300px",minWidth:0}}>
-          <div className="mm-live-stage" style={{position:"relative",width:"100%"}}>
-            <span className="mm-spark mm-spark-1"/>
-            <span className="mm-spark mm-spark-2"/>
-            <span className="mm-spark mm-spark-3"/>
-            <span className="mm-spark mm-spark-4"/>
-            <span className="mm-click-ring mm-ring-1"/>
-            <span className="mm-click-ring mm-ring-2"/>
-            <span className="mm-click-ring mm-ring-3"/>
-            <div style={{position:"absolute",inset:-1,background:"linear-gradient(135deg,rgba(240,184,96,0.3),rgba(255,255,255,0.10),transparent 60%)",borderRadius:22,filter:"blur(1px)"}}/>
-            <InboxMockup mobile={false} mmPreview={mmPreview} mmLines={mmLines} mmCards={mmCards} mmTask={mmTask} mmCycle={mmCycle}/>
-          </div>
-        </div>
-        <div className="mm-hide-desktop mm-inbox-wrap mm-mobile-inbox-wrap" style={{justifyContent:"center",flex:"1 1 auto",minWidth:0}}>
-          <div className="mm-live-stage" style={{position:"relative",width:"100%"}}>
-            <span className="mm-spark mm-spark-1"/>
-            <span className="mm-spark mm-spark-2"/>
-            <span className="mm-spark mm-spark-3"/>
-            <span className="mm-spark mm-spark-4"/>
-            <div style={{position:"absolute",inset:-1,background:"linear-gradient(135deg,rgba(240,184,96,0.24),rgba(255,255,255,0.10),transparent 62%)",borderRadius:18,filter:"blur(1px)"}}/>
-            <InboxMockup mobile={true} mmPreview={mmPreview} mmLines={mmLines} mmCards={mmCards} mmTask={mmTask} mmCycle={mmCycle}/>
-          </div>
-        </div>
+        <div className="mm-sp-space" aria-hidden="true"/>
       </div>
     </section>
 
     {/* ══════ PERSONAL ATTENTION + HOW IT HELPS ══════ */}
     {/* Compact version (approved 2026-09-13, demo "1 · Slim band + 3x2 cards"): about half the old
         height. Slim statement band, then the six benefits as a 3x2 grid of compact cards with the icon
-        beside the title and a one-line description. Styles: .mm-pile / .mm-helps next to .mm-bc. */}
+        beside the title and a one-line description. The six-benefit grid was replaced 2026-12-28 by .mmc. Styles: .mm-pile next to .mm-bc. */}
     <section className="mm-pile">
       <div className="mm-pile-in">
         <div className="mm-pile-logo"><LogoMark/></div>
@@ -16549,28 +17437,76 @@ function ManagerModePage({onNavigate,session,myProfile}){
       </div>
     </section>
 
-    <section className="mm-helps">
-      <div className="mm-helps-hd">
-        <div className="section-label">How Manager Mode Helps You</div>
-        <h2>Everything a talent manager does.<br/>Every single month.</h2>
-      </div>
-      <div className="mm-helps-grid">
-        {[
-          {icon:"mailbox",accent:"#3B6559",title:"Monthly Career Check-Ins",body:"One private note a month with one clear step to improve your profile."},
-          {icon:"photo",accent:"#8A5A12",title:"Profile Improvement Guidance",body:"Tips on your headshots, slate video, bio, resume, reel and skills."},
-          {icon:"target",accent:"#3B6559",title:"Your Month in Numbers",body:"What you submitted to, what came back, and which saved roles are about to close."},
-          {icon:"circle-check",accent:"#8A5A12",title:"One Task Per Month",body:"One focused task instead of a long checklist. Progress, one step at a time."},
-          {icon:"map-pin",accent:"#C3653F",title:"Industry Events in NYC & LA",body:"Curated festivals, screenings and mixers where you meet filmmakers in person."},
-          {icon:"credit-card",accent:"#3B6559",title:"Actor Business Card",body:"Your headshot and a QR code that opens your full profile in seconds."}
-        ].map(({icon,accent,title,body})=>(
-          <div key={title} className="mm-helps-card">
-            <div className="mm-helps-top">
-              <div className="mm-helps-ic" style={{background:`${accent}1A`,color:accent}}><Ico n={icon} s={22}/></div>
-              <h3>{title}</h3>
-            </div>
-            <p>{body}</p>
+    {/* Benefit boxes (owner 2026-12-29, demo "design 9"): black panel on the left, six white boxes that each show a
+        small example. Black and gold like the rest of the page; it replaced the six bright colour names. The actor card
+        photo stays out of here because the big card has its own section below: only the three real formats are drawn.
+        Paying members don't see the Unlock button. Styles: .mmc below .mm-pile. */}
+    <section className="mmc">
+      <div className="mmc-g">
+        <div className="mmc-k">
+          <div className="mmc-lock">
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7.5" fill="#fff"/><path fill="#080606" d="M4,16 L12,9 L12,12 L20,12 L20,9 L28,16 L20,23 L20,20 L12,20 L12,23 Z"/></svg>
+            <span>Manager Mode</span>
           </div>
-        ))}
+          <h2>Everything a talent manager does. Every single month.</h2>
+          <div className="mmc-b">
+            {!isPremium&&<button onClick={()=>onNavigate("membership")}>Unlock Manager Mode</button>}
+            <button className={isPremium?"":"mmc-o"} onClick={()=>{const e=document.getElementById("mm-events");if(e)e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});}}>See the events</button>
+          </div>
+        </div>
+        <ul role="list">
+          <li className="mmc-w">
+            <div>
+              <MMBoxTitle t="Profile Tips"/>
+              <p>Help with your headshots, slate video, bio, resume, reel and skills, so you always know what to fix next.</p>
+            </div>
+            <div className="mmc-pf">
+              <div className="mmc-hd">Your profile<span className="mmc-ex">Example</span></div>
+              {[["Headshot","Clear and recent",1],["Resume","Best credit comes first",1],["Slate video","Add this next",0]].map(([k,v,ok])=>(
+                <div key={k} className={"mmc-r"+(ok?"":" mmc-n")}>
+                  {ok?<svg viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="11" fill="#EAC080"/><path d="M6.4 11.4l3.1 3.1 6-6.6" stroke="#14110E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>:<u aria-hidden="true"/>}
+                  <b>{k}</b><span>{v}</span>
+                </div>
+              ))}
+            </div>
+          </li>
+          <li>
+            <MMBoxTitle t="Closing Soon" example/>
+            <p>Your check-in points out saved roles that are about to close.</p>
+            <div className="mmc-v mmc-ev"><div><b>Lead, short film</b>Closes Friday</div><div><b>Indie feature</b>Closes Monday</div></div>
+          </li>
+          <li>
+            <MMBoxTitle t="One Task"/>
+            <p>One focused task instead of a long checklist.</p>
+            <div className="mmc-v mmc-ls" aria-hidden="true"><i style={{width:"82%"}}/><b><u/>Record a slate video</b><i style={{width:"66%"}}/><i style={{width:"74%"}}/></div>
+          </li>
+          <li>
+            <MMBoxTitle t="Check-Ins"/>
+            <p>One private note a month with one clear step to improve your profile.</p>
+            <div className="mmc-v"><div className="mmc-mo" aria-hidden="true">{["Jan","Feb","Mar","Apr","May","Jun"].map(m=><span key={m}>{m}</span>)}</div></div>
+          </li>
+          <li>
+            <MMBoxTitle t="Events"/>
+            <p>Festivals, screenings and mixers in NYC and LA.</p>
+            <div className="mmc-v mmc-ev"><div><b>New York</b>Short film nights</div><div><b>Los Angeles</b>Filmmaker Q&amp;As</div></div>
+          </li>
+          <li>
+            <MMBoxTitle t="Actor Cards"/>
+            <p>Three printable cards with your headshot and a QR code to your profile.</p>
+            <div className="mmc-v"><div className="mmc-fm">
+              {[
+                ["Business",{"--w":3.5,"--h":2,"--ph":"34%","--g":"#fff","--b":"#1A1A2E","--e":"#E0D8C9","--p":"#EFE9DC","--s":"#C9BCA6","--l":"#2A1A17"}],
+                ["Postcard",{"--w":6,"--h":4,"--ph":"45%","--g":"#121214","--b":"#D6AE5C","--e":"#121214","--p":"#2B2823","--s":"#6B6256","--l":"#D6AE5C"}],
+                ["Agent promo",{"--w":7,"--h":5,"--ph":"43%","--g":"#4A1C26","--b":"#D6AE5C","--e":"#4A1C26","--p":"#63303B","--s":"#A8747E","--l":"#E9C98A"}]
+              ].map(([n,st])=>(
+                <figure key={n}>
+                  <div className="mmc-mc" style={st} aria-hidden="true"><i/><div><s/><s/><svg viewBox="0 0 7 7" shapeRendering="crispEdges"><path fill="#111" d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z"/><path fill="#fff" d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z"/></svg></div></div>
+                  <figcaption>{n}</figcaption>
+                </figure>
+              ))}
+            </div></div>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -16583,7 +17519,6 @@ function ManagerModePage({onNavigate,session,myProfile}){
         <div className="section-label">Industry Events</div>
         <h2>Get out of your apartment. Get in the room.</h2>
         <p>The industry still runs on real relationships, and those start in person. Nobody is going to find you on your couch, so get out of your apartment and go meet the people who make films.</p>
-        <p>Whether you're based in one city or flying between the two, you'll always have an up-to-date list of events, carefully curated by the CastSlate team.</p>
       </div>
       <div className="mm-ev-rows">
         {[
@@ -16594,9 +17529,9 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <div className="mm-ev-ic">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {icon==="ny" ? <>
-                  <path d="M7 19V9a5 5 0 0 1 10 0v10"/><path d="M5 19h14"/><path d="M9 12h6"/><path d="M9 16h6"/>
+                  <path d="M12 1.8v3.4"/><path d="M10 8.6V5.2h4v3.4"/><path d="M8 12.6v-4h8v4"/><path d="M6 21.4v-8.8h12v8.8"/><path d="M3.5 21.4h17"/><path d="M10 16v2.2"/><path d="M14 16v2.2"/>
                 </> : <>
-                  <path d="M4 18h16"/><path d="M7 18l5-12 5 12"/><path d="M9.2 13h5.6"/><path d="M12 6v12"/>
+                  <path d="M12.2 9c1 4.2.4 8.4-1.7 12.4"/><path d="M12.2 9C10.3 6 6.600 5.300 3.600 7.900"/><path d="M12.2 9C9 8.600 6.200 10.400 5.500 14"/><path d="M12.200 9c1.900-3 5.600-3.700 8.600-1.100"/><path d="M12.200 9c3.200-.4 6 1.400 6.700 5"/><path d="M12.200 9c-.5-2.700.3-5 2.300-6.600"/><path d="M5.500 21.400h11"/>
                 </>}
               </svg>
             </div>
@@ -16617,7 +17552,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
     <section id="mm-card" style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}>
       <div style={{maxWidth:1140,margin:"0 auto"}}>
         {/* Owner 2026-12-05: on the cream page, no navy box (it doubled the navy band right below). */}
-        <div className="mm-bc mm-bc-cream">
+        <div ref={nightCardRef} className="mm-bc mm-bc-cream">
           <div className="mm-bc-text">
             <span className="mm-bc-pill"><i/>Premium Benefit</span>
             <h2>Your Actor Business Card, Built Into CastSlate</h2>
@@ -16639,7 +17574,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
             <button className="mm-bc-btn" onClick={cardCTA}>{cardCTALabel}<Tri/></button>
           </div>
           <div className="mm-bc-cardcol">
-            <AgdCard k="mm-bc-card" c={{name:"Nate Brenner",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"nate-brenner",tags:["Drama","Thriller","Stage Combat"],img:"/assets/mm-cards/mm-card-nate.jpg",pos:"45% 30%"}}/>
+            <MMActorCard/>
             <p className="mm-bc-note">Example card. Premium members create and download their own.</p>
           </div>
         </div>
@@ -16650,7 +17585,7 @@ function ManagerModePage({onNavigate,session,myProfile}){
     {/* Full-width soft navy stripe (approved 2026-09-13), replacing a second boxed navy card that
         read as a repeat of the business card section right above it. The paragraph that restated
         the six checks was dropped. Styles: .mm-end* next to .mm-bc in the global CSS. */}
-    <section className="mm-end">
+    <section ref={nightEndRef} className="mm-end">
       <div className="mm-end-logo"><LogoMark/></div>
       <span className="mm-end-tag"><i/>{isPremium?"Active on your account":"Included With Premium"}</span>
       {isPremium
@@ -16727,18 +17662,23 @@ function TapeLinkPage({onNavigate}){
   // The actor's phone — self-tape recording view with REC indicator
   const PhoneTapeMockup=()=>(
     /* 2026-12-06: same phone shape as the Agencies Directory .agd-phone (dark bezel, pill notch, tall screen), scaled to 204px */
-    <div style={{width:204,flexShrink:0,border:"8px solid #16171F",borderRadius:31,background:"#16171F",overflow:"hidden",position:"relative",boxShadow:"0 0 0 1.5px #2D2D44, 0 24px 56px -22px rgba(0,0,0,0.6)"}}>
-      <div style={{position:"absolute",top:8,left:"50%",transform:"translateX(-50%)",width:64,height:17,borderRadius:100,background:"#16171F",zIndex:3}}/>
-      <div style={{background:"#000",borderRadius:23,overflow:"hidden",position:"relative",height:392}}>
+    /* 2026-12-19: Ceramic frame (owner-approved, same as Agency Directory .agd-phone): white body, side buttons, island + status bar */
+    <div style={{width:212,flexShrink:0,boxSizing:"border-box",padding:7,borderRadius:38,background:"linear-gradient(160deg,#FFFFFF,#F1EEE8 55%,#E4E0D8)",position:"relative",boxShadow:"0 0 0 1px rgba(255,255,255,.08), 0 2px 0 rgba(255,255,255,.9) inset, 0 40px 70px -30px rgba(0,0,0,.6), 0 12px 26px -14px rgba(0,0,0,.45)"}}>
+      <span aria-hidden="true" style={{position:"absolute",width:3,borderRadius:2,background:"linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9)",left:-3,top:94,height:22}}/>
+      <span aria-hidden="true" style={{position:"absolute",width:3,borderRadius:2,background:"linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9)",left:-3,top:124,height:38}}/>
+      <span aria-hidden="true" style={{position:"absolute",width:3,borderRadius:2,background:"linear-gradient(90deg,#CFC9BE,#F4F1EB 60%,#D8D3C9)",right:-3,top:116,height:52}}/>
+      <div aria-hidden="true" style={{position:"absolute",top:7,left:7,right:7,height:32,zIndex:4,display:"flex",justifyContent:"space-between",alignItems:"center",padding:"0 20px",fontSize:10,fontWeight:700,color:"#fff",pointerEvents:"none"}}><span>9:41</span><i style={{fontStyle:"normal",fontSize:7,letterSpacing:1}}>▂▄▆ ◔ ▮</i></div>
+      <div aria-hidden="true" style={{position:"absolute",top:15,left:"50%",transform:"translateX(-50%)",width:62,height:18,borderRadius:14,background:"#000",zIndex:5}}/>
+      <div style={{background:"#000",borderRadius:31,overflow:"hidden",position:"relative",height:392,boxShadow:"0 0 0 1px rgba(0,0,0,.08)"}}>
         <img src={TAPE_PHOTO} alt="Actor recording a self-tape" style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top",display:"block",opacity:0.92}} onError={e=>{e.target.style.display="none";e.target.nextSibling.style.display="flex";}}/>
         <div style={{width:"100%",height:"100%",background:"linear-gradient(135deg,#1A1A2E,#2D2D44)",display:"none",alignItems:"center",justifyContent:"center",fontSize:40}}><Ico n="masks-theater" s={22}/></div>
         {/* REC pill */}
-        <div style={{position:"absolute",top:36,left:12,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
+        <div style={{position:"absolute",top:40,left:12,display:"flex",alignItems:"center",gap:5,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(4px)",borderRadius:100,padding:"3px 9px"}}>
           <span style={{width:7,height:7,borderRadius:"50%",background:"#FF4136"}}/>
           <span style={{color:"#fff",fontSize:9,fontWeight:800,letterSpacing:1}}>REC 00:07</span>
         </div>
         {/* Mode badge */}
-        <div style={{position:"absolute",top:36,right:12,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
+        <div style={{position:"absolute",top:40,right:12,background:"rgba(51,130,106,0.92)",borderRadius:100,padding:"3px 9px",color:"#fff",fontSize:8.5,fontWeight:800,letterSpacing:0.5,textTransform:"uppercase"}}>Practice</div>
         {/* Framing guide */}
         <div style={{position:"absolute",inset:"66px 26px 96px",border:"1.5px dashed rgba(255,255,255,0.35)",borderRadius:8,pointerEvents:"none"}}/>
         {/* Bottom controls */}
@@ -16883,7 +17823,7 @@ function TapeLinkPage({onNavigate}){
 // Answers may use a blank line (\n\n) between paragraphs and **bold**; an optional
 // third item is a badge shown on that question (e.g. "Best answer").
 const AGD_FAQ=[
-  ["How do I get an acting agent?","Get your materials ready first: a professional headshot, a résumé, and a short reel or a couple of self-tapes. Then comes the hard part: knowing **who to send them to**. Most actors spend years piecing that together on their own, guessing which agencies are real, which are still open, and which would even look at someone new.\n\nThat's exactly what the **CastSlate Agencies Directory** hands you. **650+ talent agencies and management companies** in Los Angeles, Beverly Hills and New York, kept up to date rather than copied once and left to go stale, so companies that close are taken out. Each one is sorted by size (**small and boutique, mid-size or major**), marked if it's **SAG-AFTRA franchised**, and comes with its current **office address, website, and how it takes submissions**: by post, email, online form or referral. You'll know who's who, who to write to first, and exactly how to reach them.\n\nThen send each one a short, personal note through the route they ask for, and keep working while you wait. Classes, student films and showcases give agents something new to see.","Best answer"],
+  ["How do I get an acting agent?","Get your materials ready first: a professional headshot, a résumé, and a short reel or a couple of self-tapes. Then comes the hard part: knowing **who to send them to**. Most actors spend years piecing that together on their own, guessing which agencies are real, which are still open, and which would even look at someone new.\n\nThat's exactly what the **CastSlate Agencies Directory** hands you. **650+ talent agencies and management companies** in Los Angeles, Beverly Hills and New York, kept up to date rather than copied once and left to go stale, so companies that close are taken out. Each one is sorted by size (**small and boutique, mid-size or major**), marked if it's **SAG-AFTRA franchised**, and comes with its current **office address, website, and how it takes submissions**: by mail, email, online form or referral. You'll know who's who, who to write to first, and exactly how to reach them.\n\nThen send each one a short, personal note through the route they ask for, and keep working while you wait. Classes, student films and showcases give agents something new to see.","Best answer"],
 
   ["What's the difference between a talent agent and a manager?","A talent agent submits you for auditions and negotiates your bookings, and is usually paid around 10% of what you earn. In states like New York and California, talent agencies must be licensed. A manager guides your career more broadly: your materials, your type, and finding you an agent. Managers often take on newer actors and usually charge 10–20%. Many working actors have both."],
   ["Do real agents or managers charge a fee to sign you?","No. Legitimate agents and managers are paid a commission only when you are paid for work. If they ask you for an upfront fee or a monthly fee to represent you, that's a red flag. Walk away."],
@@ -16915,8 +17855,8 @@ const AGD_FIELDS=[
    front and the logos fade into space that was always theirs. Re-derive these
    from the viewBox if a logo file is ever replaced. */
 const AGD_STUDIOS=[
-  {n:"Warner Bros. Pictures",f:"/logos/warner.svg",   h:74,hm:40,a:0.881},
-  {n:"Universal Pictures",   f:"/logos/universal.svg",h:52,hm:30,a:1.892},
+  {n:"Netflix",    f:"/logos/netflix.svg",   h:34,hm:20,a:3.700},
+  {n:"HBO",        f:"/logos/hbo.svg",       h:40,hm:23,a:2.427},
   {n:"Walt Disney Studios",  f:"/logos/disney.svg",   h:30,hm:17,a:4.219},
   {n:"Sony Pictures",        f:"/logos/sony.svg",     h:62,hm:36,a:0.645},
   {n:"Paramount Pictures",   f:"/logos/paramount.svg",h:66,hm:38,a:1.270},
@@ -16943,7 +17883,7 @@ const AGD_CARDS=[
   {name:"Marcus Johnson",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"marcus-johnson",
    tags:["Improv","Stage Combat"],img:"/assets/agd-cards/agd-card-2.jpg",pos:"center 50%"},
   // Owner 2026-12-06: front card is Theo Calloway (was Clara Moss).
-  {name:"Ryan Mitchell",head:"Actor · Film & Theatre",loc:"Beverly Hills, CA",slug:"ryan-mitchell",
+  {name:"Ryan Mitchell",head:"Actor · Film & Theater",loc:"Beverly Hills, CA",slug:"ryan-mitchell",
    tags:["Period Drama","British RP"],img:"/assets/agd-cards/agd-card-julian.jpg",pos:"center 30%",zoom:1.12,dx:"4%"}
 ];
 // Slow wifi (2026-10-08): each hero-card photo carries a 16px blurred copy of
@@ -16953,7 +17893,7 @@ const AGD_CARDS=[
 const AGD_LQIP={
   // 2026-12-10 (Apple Store: blank headshots): the Manager Mode card and the directory phone get the same
   // inline blurred copy, so the photo slot shows the person (soft) the instant the page opens.
-  "/assets/mm-cards/mm-card-nate.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAgADIwLyAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgODhAOEBMTExMTExYVFhcXFxYWFhYXFxcZGRkdHR0ZGRkXFxkZHBwdHSAhIB4eHR4hISMjIyoqKCgxMTI8PEj/xABjAAADAQAAAAAAAAAAAAAAAAABBQMGAQEAAAAAAAAAAAAAAAAAAAAEEAACAQMEAwEBAQAAAAAAAAABAgMEERIhIgAFUWExcUIGEQACAgMBAAAAAAAAAAAAAAACAQARInFBA//AABEIABAAEAMBIgACEQADEQD/2gAMAwEAAhEDEQA/AB0tB10lAJZFZ5N5I3/z90Xx75gu3pEppUxUpkpOJ+jXxx7/AJ6veN3ozdknDWt9VsdSLWOoHnku7ikKmeUFMXwQEbpF966EWJ/OFWJ7i3Redrk//9k=",
+  "/assets/mm-cards/mm-card-adrian.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAkABgDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUCBAYDB//EACcQAAIBBAECBgMBAAAAAAAAAAECAwAEBREhEjEGIkFRYXETgZGi/8QAFwEBAQEBAAAAAAAAAAAAAAAAAAIDAf/EABkRAAMBAQEAAAAAAAAAAAAAAAABAhEhA//aAAwDAQACEQMRAD8ATSL0WzOg2wXyj5qQ8JZholvIbqNmI6uXKkH+VYWRItu3SVUEnfYU0a6x7F4I4JUhlIZ3jkB3382gd63WVU0zfzhUulfGxTXVgj3Sj8wZkbXYkHW6KfYy2EVnGCugdsB7AnYoq0ZvjPMXv5JZUFw4EPUOpVGgRvmtJ4gwtli8Y14JOZuI0VjpmPrr65rJ8Ecjg00ymWe/xeMtX72sbKx9zvQ/yBSp1oTeJljG+MMnZxLDMVuY1Gh18MB9+v7orPudDdFVhGkYydEVMk67/FFFdByfk80UUUB//9k=",
   "/assets/agd-cards/agd-phone-julian.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAgACkQKiAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgODhAOEBMTExMTExYVFhcXFxYWFhYXFxcZGRkdHR0ZGRkXFxkZHBwdHSAhIB4eHR4hISMjIyoqKCgxMTI8PEj/xABjAAEBAQEBAAAAAAAAAAAAAAAEBgIFBwEBAQAAAAAAAAAAAAAAAAAAAwQQAAEDBAICAwEAAAAAAAAAAAERAwIhABIEMQVBIlITcTIRAAIDAQAAAAAAAAAAAAAAAAABEgJREf/AABEIABIAEAMBIgACEQADEQD/2gAMAwEAAhEDEQA/APO+r647n2S9BGAQZyxEpeIihrfE2GSw7Jsoo+JyH4t2HT7E9drYAwl/MhCVahfcAoqUWq+biXHMpVAHAoE4s12TwoarCum3OLGLY5xYxbE5/9k=",
   "/assets/agd-cards/agd-card-julian.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAXABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDkdL0xrq3muDBLJHGOSik4rPmTy5ShDD03LjNd94adf+Edia1njt1Vj9o3pkMcc8/lXHaxcSXd2s0rxszLkBBgKPSs4yblY2lBKCZo2FxbDSZLdD5Vwm5jkFllB9fQiudkJEh5ooq0rNkSd4o//9k=",
   "/assets/agd-cards/agd-card-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAaABADASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAwQF/8QAJRAAAQQCAQQBBQAAAAAAAAAAAQIDBBEABRITITFBgQYUYZGh/8QAFgEBAQEAAAAAAAAAAAAAAAAABAID/8QAGhEAAwEAAwAAAAAAAAAAAAAAAAESEQIDIf/aAAwDAQACEQMRAD8AXdTdy/P+21LgaaR3KhVq+cX6a28uXIchbBQW4lPJCwKuvIOJDDLsmcXE3IHMMpBI5N8a8e+9/vJICEp38dbCA2EIIWm/Zw9CI802JUdCZ3VU2nk0Txo0TY8/3DgsqGyPRDfAAlVi+I9fOWbbs+wR2JJB/ONHAEewACSbI95outXhD5uNP//Z",
@@ -17076,7 +18016,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
         <div>
           <div className="section-label agdx-label">Included with Premium</div>
           <h1 className="agd-h1">650+ talent agencies and managers, and how to reach each one.</h1>
-          <p className="agd-lede">Office addresses, websites, size, SAG-AFTRA status and how each company takes submissions: by post, email, web form or referral.</p>
+          <p className="agd-lede">Office addresses, websites, size, SAG-AFTRA status and how each company takes submissions: by mail, email, web form or referral.</p>
           <div className="agd-ctas">
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("agd-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
@@ -17094,9 +18034,9 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
       <div className="k">The productions their clients are cast in</div>
       <div className="row">
         {AGD_STUDIOS.map(s=>(
-          <img key={s.f} src={s.f==="/logos/warner.svg"?"/logos/warner-mono.svg":s.f==="/logos/universal.svg"?"/logos/universal-pad.svg":s.f} alt={s.n}
+          <img key={s.f} src={s.f} alt={s.n}
                fetchpriority="high" decoding="async" loading="eager"
-               style={{height:Math.round(isNarrow?s.hm*1.15:s.h*1.3)+"px",aspectRatio:String(s.f==="/logos/universal.svg"?1.967:s.a)}}/>
+               style={{height:Math.round(isNarrow?s.hm*1.15:s.h*1.3)+"px",aspectRatio:String(s.a)}}/>
         ))}
       </div>
     </div>
@@ -17141,33 +18081,23 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
           <h2 className="agd-h2">Put your whole reel in an agent's hand — on a card.</h2>
           <p className="agd-sub" style={{marginBottom:0}}>Premium prints your Actor Business Card: headshot, details, and a QR code that opens your live profile. Nothing to download, nothing that expires.</p>
           <div className="agd-steps">
-            <div className="agd-step"><div className="n">1</div><div><h5>Pull your list</h5><p>Filter to the talent agencies in your city that accept post.</p></div></div>
-            <div className="agd-step"><div className="n">2</div><div><h5>Send the card</h5><p>Print the sheet from your dashboard and post it to the office on file.</p></div></div>
+            <div className="agd-step"><div className="n">1</div><div><h5>Pull your list</h5><p>Filter to the talent agencies in your city that accept mail.</p></div></div>
+            <div className="agd-step"><div className="n">2</div><div><h5>Send the card</h5><p>Print the sheet from your dashboard and mail it to the office on file.</p></div></div>
             <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
           </div>
         </div>
-        <div><div className="agd-phone"><div className="agd-scr">
-          <div className="top" style={{overflow:"hidden",backgroundImage:'url("'+AGD_LQIP["/assets/agd-cards/agd-phone-julian.jpg"]+'")',backgroundSize:"cover",backgroundPosition:"center top"}}><img alt="" src="/assets/agd-cards/agd-phone-julian.jpg" fetchpriority="high" style={{objectPosition:"center top",transform:"scale(1.08)",transformOrigin:"center 40%",color:"transparent"}}/><div className="tg">▶ Slate video · 0:07</div></div>
-          <div className="info">
-            <h6>Ryan Mitchell</h6>
-            <div className="mt">Actor · Film &amp; Theatre · Beverly Hills</div>
-            <span className="agd-mediapill">◉ Photos + videos + social links</span>
-            <div className="lk">
-              <div><b>Reel</b><span>Video ↗</span></div>
-              <div><b>Credits</b><span>Resume ↗</span></div>
-              <div><b>Contact</b><span>Tap to email</span></div>
-            </div>
-          </div>
-        </div></div></div>
+        <div>
+          {/* Hand, phone and Ryan's screen are ONE flat picture (owner 2026-12-21: live text and transforms broke up on phones/Firefox). Change the words by re-making the file. */}
+          <div className="agd-hand"><img className="agd-hand-ph" src="/assets/agd-cards/agd-hand-ryan.jpg" alt="" width="1696" height="2228" decoding="async"/></div></div>
       </div></section></div>
     </div>
 
     <div className="agd-wrap">
-      <section className="agd-blk">
+      <section className="agd-blk agd-big">
         <div className="section-label">Why this list and not a free one</div>
         <h2 className="agd-h2">Kept alive, not scraped once.</h2>
         <p className="agd-sub">Free agency lists float around for years after the companies on them have closed or moved.</p>
-        <div className="agd-trust">
+        <div className="agd-trust agd-plain">
           <div className="agd-card"><div className="ic"><Ico n="check" s={18}/></div><h5>Checked against the franchised list</h5><p>SAG-AFTRA franchised offices are marked, verified against the union's own list rather than whatever a blog post said three years ago.</p></div>
           <div className="agd-card"><div className="ic"><Ico n="layout-list" s={18}/></div><h5>Sorted by size</h5><p>Small and boutique, mid-size, major and management are separated, so you know who to write to first.</p></div>
           <div className="agd-card"><div className="ic"><Ico n="refresh" s={18}/></div><h5>Re-checked, and pruned</h5><p>Companies that have closed since the last pass are removed rather than left in to pad the number.</p></div>
@@ -17548,7 +18478,7 @@ function PayTalentPage({onNavigate}){
         </div>
       </section>
 
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div>
   );
 }
@@ -17806,7 +18736,7 @@ function TermsPage({onNavigate}){
   if(dbPage){
     return(<><LegalHero kind="terms"/><div className="page lgl-page lgx">
       <LegalAccordion html={dbPage.content} active="terms" date={fmtDate(dbPage.updated_at)} onNavigate={onNavigate}/>
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div></>);
   }
   return(<><LegalHero kind="terms"/><div className="page lgl-page">
@@ -17882,7 +18812,7 @@ function TermsPage({onNavigate}){
       <button className="btn-s" onClick={()=>onNavigate("privacy")}>Privacy Policy</button>
       <button className="btn-s" onClick={()=>onNavigate("contact")}>Contact Legal</button>
     </div>
-    <Footer onNavigate={onNavigate}/></div></>);
+    <Footer onNavigate={onNavigate} backToTop/></div></>);
 }
 
 // ═══════════════════════════════════════════
@@ -17904,7 +18834,7 @@ function PrivacyPage({onNavigate}){
   if(dbPage){
     return(<><LegalHero kind="privacy"/><div className="page lgl-page lgx">
       <LegalAccordion html={dbPage.content} active="privacy" date={fmtDate(dbPage.updated_at)} intro={LEGAL_HEROES.privacy.intro} onNavigate={onNavigate}/>
-      <Footer onNavigate={onNavigate}/>
+      <Footer onNavigate={onNavigate} backToTop/>
     </div></>);
   }
   return(<><LegalHero kind="privacy"/><div className="page lgl-page">
@@ -18007,7 +18937,7 @@ function PrivacyPage({onNavigate}){
       <button className="btn-s" onClick={()=>onNavigate("terms")}>Terms of Service</button>
       <button className="btn-s" onClick={()=>onNavigate("contact")}>Contact Privacy Team</button>
     </div>
-    <Footer onNavigate={onNavigate}/></div></>);
+    <Footer onNavigate={onNavigate} backToTop/></div></>);
 }
 
 // ═══════════════════════════════════════════
@@ -18163,7 +19093,7 @@ function FairCastingPage({onNavigate}){
       </div>
     </section>
 
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </div></>);
 }
 
@@ -19726,6 +20656,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
   };
   if(!casting)return(<div className="page"><p>Casting not found.</p><button className="btn-s" onClick={onBack}>{backLabel}</button></div>);
   const c=getTranslatedCasting(casting,lang);
+  const hpdC=hoursPerDay([c&&c.pay,c&&c.schedule_note].join(" "));   // hourly roles: hours stated in the listing
   const castingExpired=castingIsExpired(c);
   const castingArchived=c.status==="archived";
   const castingScheduled=castingIsScheduled(c);
@@ -19993,7 +20924,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
       const verified=c.is_admin_created?(c.admin_verified===true):(cdProfile&&cdProfile.identity_verified===true&&cdProfile.can_post_castings===true&&cdProfile.verification_status==="verified");
       const bgChecked=!c.is_admin_created&&cdProfile&&cdProfile.identity_verified===true&&cdProfile.background_check_status==="passed";
       const showTrust=!applicationsClosed&&(verified||bgChecked);
-      const roll=castingPayRollup(c.roles);
+      const roll=castingPayRollup(c.roles,hpdC);
       const wwLine=whereWhenLine(c);
       const wwNote=scheduleNoteAddendum(c.schedule_note);
       const roleCount=c.roles?.length||0;
@@ -20102,12 +21033,9 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
     <section id="roles-section" style={{marginBottom:40,scrollMarginTop:90}}>
       <div className="flex-between" style={{marginBottom:16}}>
         <div>
-          <div className="section-label">{t('casting.roles')}</div>
-          {/* Two or more open roles in the ledger: the roles are options to choose from (owner, 2026-11-05). */}
-          {(!applicationsClosed&&(c.roles?.length||0)>1&&(c.roles?.length||0)<ROLE_BOARD_MIN)
-            ?<><h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{t('casting.chooseRole')}</h2>
-              <p style={{margin:"4px 0 0",fontSize:14.5,color:"var(--t2)"}}>{t('casting.chooseSub').replace('{n}',c.roles.length)}</p></>
-            :<h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,marginTop:4}}>{c.roles?.length||0} {(c.roles?.length||0)===1?t('search.role'):t('search.roles')} {applicationsClosed?L("Listed","publicados"):L("Open","abiertos")}</h2>}
+          {/* The count is the title, said once: "5 open roles" + "Select one to apply." (owner 2026-12-23: "Choose your role" felt cheesy). */}
+          {(()=>{const n=c.roles?.length||0,one=n===1;return <h2 style={{fontSize:26,fontWeight:800,letterSpacing:-0.5,margin:0}}>{applicationsClosed?L(one?"1 role listed":n+" roles listed",one?"1 papel publicado":n+" papeles publicados"):L(one?"1 open role":n+" open roles",one?"1 papel abierto":n+" papeles abiertos")}</h2>;})()}
+          {!applicationsClosed&&(c.roles?.length||0)>1&&(c.roles?.length||0)<ROLE_BOARD_MIN&&<p style={{margin:"4px 0 0",fontSize:14.5,color:"var(--t2)"}}>{t('casting.chooseSub')}</p>}
         </div>
       </div>
       {(()=>{
@@ -20192,9 +21120,9 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
               className={"rb-item"+(ii===sel?" on":"")} onClick={()=>selectRole(ii)}>
               <div className="nm">{rr.name}</div>
               <div className="mt">{[rr.type,roleAgeLabel(rr.ageRange)].filter(Boolean).join(" · ")}</div>
-              {roleTotalPay(rr)!=null&&<div className="amt">{fmtMoney(rr.rate_amount)}{unitSfx(rr.rate_unit)}</div>}
+              {roleTotalPay(rr,hpdC)!=null&&<div className="amt">{fmtMoney(rr.rate_amount)}{unitSfx(rr.rate_unit)}</div>}
             </button>);
-          const total=roleTotalPay(r);
+          const total=roleTotalPay(r,hpdC);
           return(
           <div className="rb-wrap">
             <div className="rb-rail" ref={railRef} role="tablist" aria-label="Roles">
@@ -20220,7 +21148,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
                   {applyCtl(r,sel,hasInstructions)}
                   {total!=null&&<div className="rl-pay" style={{textAlign:"left"}}>
                     <div className="v">{fmtMoney(r.rate_amount)}{unitSfx(r.rate_unit,true)}</div>
-                    {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s">Est. total {fmtMoney(total)} &middot; {r.est_days} days</div>}{r.rate_unit!=="flat"&&Number(r.est_days)===1&&<div className="s">1 day</div>}
+                    {r.rate_unit!=="flat"&&(()=>{const sp=roleWorkSpan(r,hpdC);return sp.multi?<div className="s">Est. total {fmtMoney(total)} &middot; {sp.label}</div>:<div className="s">{sp.label}</div>;})()}
                   </div>}
                 </div>
                 {auditionBlock(instr,hasInstructions)}
@@ -20256,7 +21184,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
           // A single-role casting opens by default: hiding the only brief on the
           // page behind a click buys nothing. Any explicit click still wins.
           const open=(i in descOpen)?!!descOpen[i]:sorted.length===1;
-          const total=roleTotalPay(r);
+          const total=roleTotalPay(r,hpdC);
           // Facets are spans rather than a joined string so the separators can
           // be greyed back and the facts left dark. The role type is no longer
           // among them — it is a label above the name now.
@@ -20293,7 +21221,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
               <div className="rl-right">
                 {total!=null&&<div className="rl-pay">
                   <div className="v"><span className="rl-coin"><PayNoteIcon s={28}/></span>{fmtMoney(r.rate_amount)}{unitSfx(r.rate_unit)}</div>
-                  {r.rate_unit!=="flat"&&r.est_days>1&&<div className="s"><Ico n="calendar" s={15}/>Est. {fmtMoney(total)} &middot; {r.est_days} days</div>}{/* owner 2026-12-12: one-day roles say so */}{r.rate_unit!=="flat"&&Number(r.est_days)===1&&<div className="s"><Ico n="calendar" s={15}/>1 day</div>}
+                  {/* owner 2026-12-12: one-day roles say so; 2026-12-20: hourly shows hours, weekly shows weeks */}{r.rate_unit!=="flat"&&(()=>{const sp=roleWorkSpan(r,hpdC);return <div className="s"><Ico n="calendar" s={15}/>{sp.multi?<>Est. {fmtMoney(total)} &middot; {sp.label}</>:sp.label}</div>;})()}
                 </div>}
                 {/* Apply lives at the end of the brief. A row with nothing to
                     fold keeps it here, or there would be no way to apply. */}
@@ -20416,7 +21344,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
             {(()=>{
               const r=applyRole;
               const facets=[r.type,roleGenderLabel(r.gender),roleAgeLabel(r.ageRange)].filter(Boolean);
-              const total=roleTotalPay(r);
+              const total=roleTotalPay(r,hpdC);
               const sfx=(u)=>u==="flat"?" flat":u==="week"?"/wk":u==="hour"?"/hr":"/day";
               const pay=total!=null?`${fmtMoney(r.rate_amount)}${sfx(r.rate_unit)}`:(String(r.pay||"").trim().length<=28?String(r.pay||"").trim():"");
               const story=String(c.synopsis||c.tagline||"").trim();
@@ -20862,7 +21790,7 @@ function CareersPage({onNavigate}){
       <p>CastSlate is an equal opportunity employer. We celebrate the diversity of voices, backgrounds, and experiences that make creative work great, and we prohibit discrimination or harassment on the basis of race, color, religion, sex, gender identity, sexual orientation, national origin, age, disability, veteran status, or any other legally protected characteristic. We encourage applications from candidates of all backgrounds.</p>
     </section>
 
-    <Footer onNavigate={onNavigate}/></div>);
+    <Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
 // ─────────────────────────────────────────
@@ -21137,7 +22065,7 @@ function TalentProfile({talent,onBack,onNavigate,session,myProfile,hideBack}){
         // Fetch full profile so all fields (photos, video_links, stats, etc.) are current —
         // prevents stale/deleted data from appearing in the CD view.
         const {data}=await window.sb.from("profiles")
-          .select("*")
+          .select(PROFILE_COLS)
           .eq("id",talentDbId).maybeSingle();
         if(data)setFreshProfile(data);
       }catch(_){}
@@ -21875,7 +22803,9 @@ const GOOGLE_RETURN="https://www.castslate.com/auth/google";
 function googleDirectOn(){if(GOOGLE_DIRECT)return true;try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1")localStorage.setItem("cs_gdirect","1");if(g==="0")localStorage.removeItem("cs_gdirect");return localStorage.getItem("cs_gdirect")==="1";}catch(_){return false;}}
 function _gRand(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");}
 async function _gSha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");}
-async function googleDirectSignIn(){
+async function googleDirectSignIn(isRetry){
+  // A fresh click on a Google button gets its one automatic retry back (see the return leg below).
+  if(isRetry!==true){try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}
   // Google gets the hashed nonce; Supabase gets the raw one and checks it against the token.
   const nonce=_gRand(),state=_gRand();
   sessionStorage.setItem("cs_g_nonce",nonce);sessionStorage.setItem("cs_g_state",state);
@@ -21898,10 +22828,18 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     const token=h.get("id_token"),state=h.get("state"),err=h.get("error");
     let nonce="",want="";try{nonce=sessionStorage.getItem("cs_g_nonce")||"";want=sessionStorage.getItem("cs_g_state")||"";sessionStorage.removeItem("cs_g_nonce");sessionStorage.removeItem("cs_g_state");}catch(_){}
     window.history.replaceState(null,"","/");
-    if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");}catch(_){}return;} // cancelled at Google: just stay on the homepage
+    if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_retry");}catch(_){}return;} // cancelled at Google: just stay on the homepage
     const fallback=()=>{try{window.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://www.castslate.com",queryParams:{prompt:"select_account"}}});}catch(_){}};
-    if(!state||state!==want||!window.sb?.auth?.signInWithIdToken){fallback();return;}
-    csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}})).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);fallback();}}).catch(fallback);
+    // A failed return (an old Google page reused with Back, or a hiccup at Supabase) goes through the CastSlate
+    // screen ONE more time before the old supabase.co screen, which a visitor once reported as a scam (owner, 2026-12-30).
+    const again=()=>{
+      let retry=false;
+      try{retry=sessionStorage.getItem("cs_g_retry")!=="1";if(retry)sessionStorage.setItem("cs_g_retry","1");else sessionStorage.removeItem("cs_g_retry");}catch(_){retry=false;}
+      if(retry)googleDirectSignIn(true).catch(fallback);else fallback();
+    };
+    if(!window.sb?.auth?.signInWithIdToken){fallback();return;}
+    if(!state||state!==want){again();return;}
+    csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}})).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);again();return;}try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}).catch(again);
   }catch(e){console.warn("[auth] google return failed:",e?.message||e);}
 })();
 
@@ -22139,7 +23077,7 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
     (async()=>{
       try{
         const {data}=await window.sb.from("profiles")
-          .select("*").eq("public_slug",slug).eq("visible",true).maybeSingle();
+          .select(PROFILE_COLS).eq("public_slug",slug).eq("visible",true).maybeSingle();
         if(data){
           setTalent({
             id:data.id,name:data.display_name||"",display_name:data.display_name||"",
@@ -22707,7 +23645,7 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
           {story&&<p className="cg-tag" style={{whiteSpace:"pre-line"}}>{story}</p>}
           {facts.length>0&&<div className="cg-facts">{facts.map(f=><div key={f[0]}><span className="cg-fk">{f[0]}</span><b className={f[3]?"cg-fpay":undefined}>{f[1]}</b>{f[2]?<span className="cg-fsub">{f[2]}</span>:null}</div>)}</div>}
           {roles.length>0&&<>
-            <h2 className="cg-h">{roles.length>1?"Pick your role":"The role"}</h2>
+            <h2 className="cg-h">{roles.length>1?roles.length+" open roles":"The role"}</h2>
             {roles.length>1&&<p className="cg-hint">Tap the one you're going for. Your application goes to that role.</p>}
             <div className="cg-roles" role="radiogroup" aria-label="Roles">
             {roles.map((r,i)=>{const on=isPicked(r);const rr=fmtTopRate(roleTopRate([r]));return <button type="button" role="radio" aria-checked={on} className={"cg-role"+(on?" on":"")} key={r.id||i} onClick={()=>{onPickRole(r);if(window.innerWidth<=900)setTimeout(toForm,30);}}>
@@ -22942,7 +23880,8 @@ function castingTopRate(casting){
     roles.forEach(r=>{if(r&&r.rate_unit&&Number(r.rate_amount)>0)units[r.rate_unit]=(units[r.rate_unit]||0)+1;});
     const unit=Object.keys(units).sort((a,b)=>units[b]-units[a])[0]||"day";
     const money=n=>"$"+Number(n).toLocaleString();
-    return{text:hi===lo?`${money(hi)}/${unit}`:`Up to ${money(hi)}/${unit}`,money:true};
+    const per=unit==="flat"?" flat":"/"+unit;
+    return{text:(hi===lo?"":"Up to ")+money(hi)+per,money:true};
   }
   // No structured rates — fall back to the written pay line. Only a real figure
   // earns the solid green chip; a truncated sentence in it reads as a bug, so
@@ -23278,6 +24217,17 @@ function castingIsPick(casting){
   return !!(casting&&casting.featured===true&&casting.status!=="archived"&&!castingIsExpired(casting));
 }
 
+// Browse: the Picks swap places once a day (owner 2026-12-29). A different Pick leads each day,
+// in turn, and the others are shuffled behind it, so today never looks like yesterday. The order
+// comes from the New York date alone: every visitor sees the same one and a refresh changes nothing.
+function dailyPickOrder(castings,now){
+  const h=x=>{let n=2166136261;for(let i=0;i<x.length;i++)n=Math.imul(n^x.charCodeAt(i),16777619);n^=n>>>15;n=Math.imul(n,2246822507);return(n^(n>>>13))>>>0;};
+  const day=new Date(now||Date.now()).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+  const ids=castings.filter(c=>castingIsPick(c)&&!castingIsScheduled(c)).map(c=>String(c.id)).sort((a,b)=>h(a)-h(b));
+  const lead=ids[Math.round(Date.parse(day+"T00:00:00Z")/864e5)%(ids.length||1)];
+  return new Map(ids.sort((a,b)=>(b===lead)-(a===lead)||h(day+a)-h(day+b)).map((id,i)=>[id,i]));
+}
+
 function castingSortBucket(casting){
   if(casting?.status==="archived")return 2;
   if(castingIsExpired(casting))return 1;
@@ -23579,6 +24529,69 @@ function csCastingsFeed(){
   p.then(()=>{if(_feedInflight===p)_feedInflight=null;});
   return p;
 }
+// Public info every page needs (on/off settings, classes, newest news and blog posts; film events
+// separately) from /api/public-info: one copy kept at Cloudflare for 60 s, instead of every visitor
+// asking Supabase for the same rows (2026-12-21: about 40% of all database requests; the homepage
+// asked for the same settings row 4-5 times). Null on any problem: the caller then asks Supabase.
+const _pubGot={},_pubBusy={};
+function csPublic(part){
+  const g=_pubGot[part];
+  if(g&&Date.now()-g.at<30000)return Promise.resolve(g.d);
+  if(_pubBusy[part])return _pubBusy[part];
+  const p=(async()=>{
+    let t;
+    try{
+      const ac=typeof AbortController!=="undefined"?new AbortController():null;
+      t=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},8000);
+      const r=await fetch("/api/public-info?part="+part,ac?{signal:ac.signal}:{});
+      if(!r.ok)return null;
+      const d=await r.json();
+      if(!d||typeof d!=="object")return null;
+      _pubGot[part]={d,at:Date.now()};
+      return d;
+    }catch(_){return null;}
+    finally{clearTimeout(t);_pubBusy[part]=null;}
+  })();
+  _pubBusy[part]=p;
+  return p;
+}
+// The public settings row (same shape as the direct query's {data}); one shared direct query as the backup.
+let _setBusy=null;
+async function csSettings(){
+  const p=await csPublic("core");
+  if(p&&p.settings)return {data:p.settings};
+  if(!_setBusy){
+    _setBusy=(async()=>{if(!window.sb)throw new Error("no client yet");return await window.sb.from("site_settings").select("news_section_enabled,tagline_under_marquee,classes_section_enabled,castoria_enabled,dashboard_cards_v2_enabled,events_card_art").eq("id",1).maybeSingle();})();
+    const done=()=>{setTimeout(()=>{_setBusy=null;},5000);};
+    _setBusy.then(done,done);
+  }
+  return _setBusy;
+}
+// Active classes and their time slots: {classes,slots}. Throws like the direct query did.
+async function csClasses(){
+  const p=await csPublic("core");
+  if(p&&Array.isArray(p.classes)&&Array.isArray(p.slots))return {classes:p.classes.slice(),slots:p.slots};
+  const{data,error}=await window.sb.from("classes").select("*").eq("active",true).neq("is_visible",false);
+  if(error)throw error;
+  const cls=data||[];
+  if(!cls.length)return {classes:cls,slots:[]};
+  const{data:sd,error:se}=await window.sb.from("class_time_slots").select("*").in("class_id",cls.map(c=>c.id)).eq("active",true).order("day_of_week");
+  return {classes:cls,slots:se?null:(sd||[])};
+}
+// A film event's photo at the size the page shows (Cloudflare resizes it; worker/image.js eventPhoto).
+// Organisers upload photos up to several MB. Eventbrite's are already sized. If the small copy fails,
+// evImgErr puts the original back, and only then does the page fall back to its text design.
+function evImg(ev,w){
+  const u=ev&&ev.image_url;
+  if(!u||!CS_ON_LIVE||!ev.id||!/^https:\/\//.test(u)||/^https:\/\/img\.evbuc\.com\//.test(u)||/\.(svg|gif)(\?|$)/i.test(u))return u;
+  let h=5381;for(let i=0;i<u.length;i++)h=((h*33)^u.charCodeAt(i))>>>0;
+  return "/api/event-photo?id="+ev.id+"&w="+(w>960?1280:960)+"&v="+h.toString(36);
+}
+function evImgErr(e,ev,gone){
+  const t=e.currentTarget;
+  if(ev&&ev.image_url&&t.dataset.f!==ev.image_url&&t.getAttribute("src")!==ev.image_url){t.dataset.f=ev.image_url;t.src=ev.image_url;return;}
+  if(gone)gone();
+}
 // Film event banner on Browse (owner, 2026-11-07): one per results page, after the 8th
 // casting, only when the page shows 9+ castings. Events come from public.film_events,
 // filled every 3 days by the events-refresh agent (own-page check, own og:image art).
@@ -23594,9 +24607,10 @@ function loadFilmEvents(){
   _filmEventsLoad=(async()=>{
     for(let attempt=0;attempt<3;attempt++){
       try{
-        if(!window.sb)throw new Error("no client yet");
         const today=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
-        const {data,error}=await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette").eq("status","published").eq("city","new-york").gte("ends_on",today).order("starts_on",{ascending:true}).limit(60);
+        const pub=await csPublic("events");
+        if(!(pub&&Array.isArray(pub.events))&&!window.sb)throw new Error("no client yet");
+        const {data,error}=pub&&Array.isArray(pub.events)?{data:pub.events.filter(e=>e.city==="new-york"&&e.ends_on>=today).slice(0,60)}:await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette").eq("status","published").eq("city","new-york").gte("ends_on",today).order("starts_on",{ascending:true}).limit(60);
         if(error)throw error;
         // Order (owner, 2026-11-08): events whose artwork is a real photo first (a wide JPEG/WebP;
         // logos and text graphics are PNG or narrower), then everything else; each group soonest
@@ -23639,8 +24653,8 @@ function FilmEventCard({ev,compact}){
       {style==="marquee"
         ?<div className="fev-marq"><small>NOW SHOWING</small><b>{word}</b><i>{ev.city==="los-angeles"?"LOS ANGELES":"NEW YORK"}</i></div>
         :style==="cover"
-          ?<img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setImgBad(true)}/>
-          :<div className="fev-logo"><img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setImgBad(true)}/></div>}
+          ?<img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setImgBad(true))}/>
+          :<div className="fev-logo"><img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setImgBad(true))}/></div>}
     </div>
     {host&&<span className="fev-src">{host}</span>}
   </a>);
@@ -23735,8 +24749,8 @@ function EventStripe({ev,alt,tone}){
     <span className="evs-art" aria-hidden="true">
       {noArt?<span className="evs-word">{word}</span>
         :a.row?<span className="evs-row">{a.row.slice(0,3).map(u=><img key={u} src={u} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";}}/>)}</span>
-        :a.logo?<span className={"evs-chip"+(a.dark?" dk":"")}><img src={ev.image_url} alt="" referrerPolicy="no-referrer" onError={()=>setBad(true)}/></span>
-        :<>{poster&&<img className="evs-bg" src={ev.image_url} alt="" referrerPolicy="no-referrer"/>}<img className={poster?"evs-fg":"evs-cov"} src={ev.image_url} alt="" referrerPolicy="no-referrer" style={!poster&&a.pos?{objectPosition:String(a.pos)}:undefined} onError={()=>setBad(true)} onLoad={e=>{if(a.cover)return;const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
+        :a.logo?<span className={"evs-chip"+(a.dark?" dk":"")}><img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" onError={e=>evImgErr(e,ev,()=>setBad(true))}/></span>
+        :<>{poster&&<img className="evs-bg" src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" onError={e=>evImgErr(e,ev)}/>}<img className={poster?"evs-fg":"evs-cov"} src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" style={!poster&&a.pos?{objectPosition:String(a.pos)}:undefined} onError={e=>evImgErr(e,ev,()=>setBad(true))} onLoad={e=>{if(a.cover)return;const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
     </span>
   </a>);
 }
@@ -23745,18 +24759,21 @@ function EventStripe({ev,alt,tone}){
 function ManagerModeEvents({isPremium,onNavigate}){
   const list=useAllEvents();
   if(!list||!list.length)return null;
-  const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
-  const inMonth=c=>list.filter(e=>e.city===c&&ievInMonth(e,thisM)).length;
+  const {early,mon,mName,events}=ievShown(list);
+  const inMonth=c=>events.filter(e=>e.city===c).length;
   const nyN=inMonth("new-york"),laN=inMonth("los-angeles");
   // Premium redesign 12-07: three real upcoming events as ticket rows, NY and LA alternating.
   const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-  const ok=e=>!e._ended&&EV_STRIPE_KINDS.has(e.category)&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole)&&ievInMonth(e,thisM);
+  const ok=e=>!e._ended&&EV_STRIPE_KINDS.has(e.category)&&e.image_url&&e.art_style==="cover"&&!(e.art&&e.art.whole);
   const byDate=(x,y)=>String(x.starts_on).localeCompare(String(y.starts_on));
-  const ny=list.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=list.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
+  const ny=events.filter(e=>e.city==="new-york"&&ok(e)).sort(byDate),la=events.filter(e=>e.city==="los-angeles"&&ok(e)).sort(byDate);
   const pick=[ny[0],la[0]].filter(Boolean); // one per city, same as what free members see on /events
+  // Late in the month one city can run out of photo events (2026-12-22: every LA one had ended), which left one card
+  // in a two-card row. Fill the empty slot with the next event from the other city.
+  if(pick.length<2){const rest=ny.slice(1).concat(la.slice(1)).sort(byDate);for(const e of rest){if(pick.length>=2)break;pick.push(e);}}
   const more=Math.max(0,nyN+laN-pick.length);
   const stub=e=>{const s=String(e.starts_on),d=String(e.ends_on||s);return{m:MON[+s.slice(5,7)-1],d:s===d?String(+s.slice(8,10)):(s.slice(0,7)===d.slice(0,7)?(+s.slice(8,10))+"–"+(+d.slice(8,10)):String(+s.slice(8,10)))};};
-  return(<section style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2" style={{maxWidth:1140,margin:"0 auto"}}>
+  return(<section className="iemb2-sec" style={{padding:"0 clamp(16px,5vw,40px) clamp(56px,8vw,88px)"}}><div className="iemb2">
     <div className="iemb2-c">
       <div className="iemb2-k">{isPremium?"CastSlate Industry Events":"Premium feature"} · {mon}</div>
       <h2 className="iemb2-t">Meet the people who make films. In person.</h2>
@@ -23769,10 +24786,10 @@ function ManagerModeEvents({isPremium,onNavigate}){
     </div>
     <div className="iemb2-r"><div className="iemb2-g">
       {pick.map((e,i)=>{const st=stub(e);return(<button type="button" key={e.id} className="iemb2-tk" onClick={()=>onNavigate("events")}>
-        <span className="iemb2-ph"><img src={e.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" style={e.art&&e.art.pos?{objectPosition:e.art.pos}:null}/><i>{e.city==="new-york"?"New York":"Los Angeles"}</i></span>
+        <span className="iemb2-ph"><img src={evImg(e,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={x=>evImgErr(x,e)} style={e.art&&e.art.pos?{objectPosition:e.art.pos}:null}/><i>{e.city==="new-york"?"New York":"Los Angeles"}</i></span>
         <span className="iemb2-tx"><em>{st.m.charAt(0)+st.m.slice(1).toLowerCase()} {st.d}</em><b>{e.title}</b><small>See the event <Tri/></small></span>
       </button>);})}
-      </div>{more>0&&<div className="iemb2-more">{isPremium?"+ "+more+" more this month":<><Ico n="lock" s={14}/> {more} more this month for Premium members</>}</div>}
+      </div>{more>0&&<div className="iemb2-more">{isPremium?"+ "+more+" more "+(early?"in "+mName:"this month"):<><Ico n="lock" s={14}/> {more} more {early?"in "+mName:"this month"} for Premium members</>}</div>}
     </div>
   </div></section>);
 }
@@ -23786,15 +24803,27 @@ const ievToday=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_
 const ievMonthName=m=>new Date(m+"-15T12:00:00Z").toLocaleDateString("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
 // Does an event touch this month ("2026-11")? Finished events still count until the month ends.
 const ievInMonth=(e,m)=>String(e.starts_on).slice(0,7)<=m&&String(e.ends_on).slice(0,7)>=m;
+// Which month to show (owner, 2026-12-28): once fewer than 10 of this month's events are still to come and next month
+// already has at least 10, in both cities, everything moves on to next month, so nobody is sold a list that has mostly ended.
+// early = showing next month ahead of time; it then holds only events that START in that month.
+const IEV_MIN_LEFT=10;
+function ievShown(list){
+  const l=list||[],cur=ievToday().slice(0,7),d=new Date(cur+"-15T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+1);
+  const next=d.toISOString().slice(0,7),left=l.filter(e=>!e._ended&&ievInMonth(e,cur)),coming=l.filter(e=>String(e.starts_on).slice(0,7)===next);
+  const early=left.length<IEV_MIN_LEFT&&coming.length>=IEV_MIN_LEFT&&["new-york","los-angeles"].every(c=>coming.some(e=>e.city===c)),m=early?next:cur;
+  return{early,cur,m,mon:ievMonthName(m),mName:ievMonthName(m).split(" ")[0],curName:ievMonthName(cur).split(" ")[0],
+    events:early?coming:l.filter(e=>ievInMonth(e,cur)),left:early?left:[],past:early?l.filter(e=>e._ended&&ievInMonth(e,cur)):[]};
+}
 function loadAllEvents(){
   if(_allEventsCache&&_allEventsCache.length&&Date.now()-_allEventsAt<15*60000)return Promise.resolve(_allEventsCache);
   if(_allEventsLoad)return _allEventsLoad;
   _allEventsLoad=(async()=>{
     for(let attempt=0;attempt<3;attempt++){
       try{
-        if(!window.sb)throw new Error("no client yet");
         const today=ievToday();
-        const {data,error}=await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette,city,category,art,featured_rank").eq("status","published").gte("ends_on",today.slice(0,7)+"-01").order("starts_on",{ascending:true}).limit(300);
+        const pub=await csPublic("events");
+        if(!(pub&&Array.isArray(pub.events))&&!window.sb)throw new Error("no client yet");
+        const {data,error}=pub&&Array.isArray(pub.events)?{data:pub.events}:await window.sb.from("film_events").select("id,title,kicker,why,starts_on,ends_on,when_lines,url,image_url,art_style,marquee_word,palette,city,category,art,featured_rank").eq("status","published").gte("ends_on",today.slice(0,7)+"-01").order("starts_on",{ascending:true}).limit(300);
         if(error)throw error;
         const rows=(data||[]).filter(e=>e&&e.title&&e.url).map(e=>({...e,_ended:e.ends_on<today,_on:e.starts_on<=today&&e.ends_on>=today,_photo:e.art_style==="cover"&&/\.(jpe?g|webp)(\?|$)/i.test(String(e.image_url||""))}));
         rows.sort((a,b)=>((a.featured_rank??99)-(b.featured_rank??99))||(b._photo-a._photo)||((b._on?1:0)-(a._on?1:0))||String(a.starts_on).localeCompare(String(b.starts_on)));
@@ -23825,7 +24854,7 @@ function useEventsCardArt(){
   const [art,setArt]=useState(_ievArt);
   useEffect(()=>{
     if(_ievArt)return;let live=true;
-    (async()=>{for(let i=0;i<4&&live;i++){try{if(!window.sb)throw 0;const{data}=await window.sb.from("site_settings").select("events_card_art").eq("id",1).maybeSingle();const a=data?.events_card_art;_ievArt=(a&&a.url)?{url:a.url,pos:a.pos||"50% 40%"}:IEV_CARD_FALLBACK;if(live)setArt(_ievArt);return;}catch(_){await new Promise(r=>setTimeout(r,1200));}}
+    (async()=>{for(let i=0;i<4&&live;i++){try{const{data}=await csSettings();const a=data?.events_card_art;_ievArt=(a&&a.url)?{url:a.url,pos:a.pos||"50% 40%"}:IEV_CARD_FALLBACK;if(live)setArt(_ievArt);return;}catch(_){await new Promise(r=>setTimeout(r,1200));}}
       _ievArt=IEV_CARD_FALLBACK;if(live)setArt(_ievArt);})();
     return()=>{live=false;};
   },[]);
@@ -23835,14 +24864,14 @@ function IndustryEventsCard({isPremium,onNavigate}){
   const list=useAllEvents();
   const art=useEventsCardArt();
   if(!list||!list.length)return null;
-  const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
-  const inMonth=c=>list.filter(e=>e.city===c&&ievInMonth(e,thisM)).length;
+  const {early,mon,mName,events}=ievShown(list);
+  const inMonth=c=>events.filter(e=>e.city===c).length;
   return(<div className="ievc">
     <div className={"ievc-top"+(art?" has-art":"")} style={art?{backgroundImage:"url(\""+art.url+"\")",backgroundPosition:art.pos}:undefined}>
       <div className="ievc-tt"><small>{isPremium?mon:"Premium feature · "+mon}</small><div className="ievc-ttl"><b>Industry Events</b><IevInfo label="About Industry Events" light/></div></div>
     </div>
     <div className="ievc-b">
-      <p className="ievc-p">{isPremium?"This month's festivals, screenings, panels and mixers in New York and LA.":"Festivals, screenings, panels and mixers where actors and filmmakers meet in person."}</p>
+      <p className="ievc-p">{isPremium?(early?mName:"This month")+"'s festivals, screenings, panels and mixers in New York and LA.":"Festivals, screenings, panels and mixers where actors and filmmakers meet in person."}</p>
       <div className="ievc-m">Happening in {mon}</div>
       <div className="ievc-stats"><div><b>{inMonth("new-york")}</b><span>Events in New York</span></div><div><b>{inMonth("los-angeles")}</b><span>Events in Los Angeles</span></div></div>
       <p className="ievc-y"><Ico n="calendar-repeat" s={18}/>New events every month, 12 months a year</p>
@@ -23856,14 +24885,13 @@ function IevCard({ev}){
   const [poster,setPoster]=useState(!!a.whole);
   const lines=Array.isArray(ev.when_lines)?ev.when_lines.slice(0,3):[];
   const word=(ev.marquee_word||ev.title.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0]).join("").slice(0,6)).toUpperCase();
-  let host="";try{host=new URL(ev.url).hostname.replace(/^www\./,"");}catch(_){}
-  return(<a className={"iev fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+" (opens the event's website)"}>
+  return(<a className={"iev fev-"+evPal(ev.palette)} href={ev.url} target="_blank" rel="noopener noreferrer" aria-label={ev.title+", "+(ev.city==="los-angeles"?"Los Angeles":"New York")+" (opens the event's website)"}>
     <div className="iev-art" aria-hidden="true">
       {bad||!ev.image_url
         ?<div className="iev-word"><small>NOW SHOWING</small><b>{word}</b><i>{ev.city==="los-angeles"?"LOS ANGELES":"NEW YORK"}</i></div>
         :a.row?<div className="iev-row">{a.row.slice(0,3).map(u=><img key={u} src={u} alt="" referrerPolicy="no-referrer" loading="lazy"/>)}</div>
-        :a.logo?<div className={"iev-chip"+(a.dark?" dk":"")}><img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setBad(true)}/></div>
-        :<>{poster&&<img className="iev-bg" src={ev.image_url} alt="" referrerPolicy="no-referrer"/>}<img className={poster?"iev-fg":"iev-ph"} src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setBad(true)} onLoad={e=>{const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
+        :a.logo?<div className={"iev-chip"+(a.dark?" dk":"")}><img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setBad(true))}/></div>
+        :<>{poster&&<img className="iev-bg" src={evImg(ev,1280)} alt="" referrerPolicy="no-referrer" onError={e=>evImgErr(e,ev)}/>}<img className={poster?"iev-fg":"iev-ph"} src={evImg(ev,1280)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setBad(true))} onLoad={e=>{const t=e.currentTarget,r=t.naturalWidth/t.naturalHeight;if(r<1.25||r>2.6)setPoster(true);}}/></>}
     </div>
     <div className="iev-tx">
       <div className="iev-k">{ev._on&&<span className="fev-on">On now</span>}<span>{ev.kicker}</span></div>
@@ -23872,7 +24900,7 @@ function IevCard({ev}){
       {lines.length>0&&<div className="fev-when">{lines.map((w,i)=><span key={i}><i className={"ti ti-"+String((w&&w[0])||"calendar-event").replace(/[^a-z0-9-]/g,"")} aria-hidden="true"/>{w&&w[1]}</span>)}</div>}
       <span className="iev-cta"><Lx en="See the event" es="Ver el evento"/><i className="ti ti-external-link" aria-hidden="true"/></span>
     </div>
-    {host&&<span className="iev-src">{host}</span>}
+    <span className="iev-city">{ev.city==="los-angeles"?"Los Angeles":"New York"}</span>
   </a>);
 }
 function IevEnded({ev}){
@@ -23881,7 +24909,7 @@ function IevEnded({ev}){
   const word=ev.marquee_word||ev.title.split(/\s+/)[0];
   const showImg=ev.image_url&&!bad&&!(ev.art&&ev.art.logo);
   return(<div className="iev-p">
-    <div className="iev-pa" aria-hidden="true">{showImg?<img src={ev.image_url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={()=>setBad(true)}/>:<span>{word}</span>}</div>
+    <div className="iev-pa" aria-hidden="true">{showImg?<img src={evImg(ev,960)} alt="" referrerPolicy="no-referrer" loading="lazy" onError={e=>evImgErr(e,ev,()=>setBad(true))}/>:<span>{word}</span>}</div>
     <div className="iev-pt"><span className="iev-end">Ended</span><b>{ev.title}</b>{date&&<small>{date}</small>}</div>
   </div>);
 }
@@ -23892,16 +24920,16 @@ function IndustryEventsPage({onNavigate,session,myProfile}){
   const list=useAllEvents();
   const [city,setCity]=useState("new-york");
   const [type,setType]=useState("all");
-  const today=ievToday(),thisM=today.slice(0,7),mon=ievMonthName(thisM),mName=mon.split(" ")[0];
-  const nextD=new Date(thisM+"-15T12:00:00Z");nextD.setUTCMonth(nextD.getUTCMonth()+1);
+  const {early,m,mon,mName,curName,events:month,left,past}=ievShown(list);
+  const nextD=new Date(m+"-15T12:00:00Z");nextD.setUTCMonth(nextD.getUTCMonth()+1);
   const nextName=nextD.toLocaleDateString("en-US",{month:"long",timeZone:"UTC"});
-  const month=(list||[]).filter(e=>ievInMonth(e,thisM));
   const ny=month.filter(e=>e.city==="new-york"),la=month.filter(e=>e.city==="los-angeles");
-  const all=city==="new-york"?ny:la;
+  const all=left.concat(month).filter(e=>e.city===city),inCity=c=>left.concat(month).filter(e=>e.city===c).length;
   const T=IEV_TYPES.find(x=>x[0]===type)||IEV_TYPES[0];
-  const shown=all.filter(e=>!T[2]||T[2].includes(e.category));
+  const ofType=e=>!T[2]||T[2].includes(e.category),shown=all.filter(ofType);
   const up=shown.filter(e=>!e._ended).sort((a,b)=>((b._on?1:0)-(a._on?1:0))||String(a.starts_on).localeCompare(String(b.starts_on)));
-  const done=shown.filter(e=>e._ended).sort((a,b)=>String(b.ends_on).localeCompare(String(a.ends_on)));
+  const upNow=early?up.filter(e=>left.includes(e)):up,upNext=early?up.filter(e=>!left.includes(e)):[];
+  const done=(early?past.filter(e=>e.city===city&&ofType(e)):shown.filter(e=>e._ended)).sort((a,b)=>String(b.ends_on).localeCompare(String(a.ends_on)));
   // Free preview = a real festival/screening per city, never a workshop (owner, 2026-12-07); any event only if a city has none.
   const prev=l=>l.find(e=>!e._ended&&EV_STRIPE_KINDS.has(e.category))||l.find(e=>!e._ended);
   const free=[prev(ny),prev(la)].filter(Boolean);
@@ -23912,16 +24940,17 @@ function IndustryEventsPage({onNavigate,session,myProfile}){
     <p className="iev-lead">Film festivals, screenings, panels and mixers in New York and Los Angeles, curated every month to help actors and filmmakers meet in person.</p>
     {list===null&&<CastSlateLoader size="inline" text="Loading events…"/>}
     {isPremium&&list&&<>
-      <div className="iev-seg">{[["new-york","New York",ny.length],["los-angeles","Los Angeles",la.length]].map(([id,n,c])=><button key={id} type="button" className={city===id?"on":""} onClick={()=>{setCity(id);setType("all");}}>{n}<small>{c}</small></button>)}</div>
+      <div className="iev-seg">{[["new-york","New York",inCity("new-york")],["los-angeles","Los Angeles",inCity("los-angeles")]].map(([id,n,c])=><button key={id} type="button" className={city===id?"on":""} onClick={()=>{setCity(id);setType("all");}}>{n}<small>{c}</small></button>)}</div>
       <div className="iev-chips">{chips.map(([x,n])=><button key={x[0]} type="button" className={type===x[0]?"on":""} onClick={()=>setType(x[0])}>{x[1]}<small>{n}</small></button>)}</div>
-      <h2 className="iev-mon">Still to come in {mName}</h2>
-      {up.length>0?<div className="iev-grid">{up.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div>:<p className="iev-none">Everything here has already happened this month.</p>}
-      {done.length>0&&<><h2 className="iev-mon">Already happened in {mName}</h2><div className="iev-past">{done.map(ev=><IevEnded key={ev.id} ev={ev}/>)}</div></>}
-      <div className="iev-next">{nextName}'s events arrive {nextName} 1</div>
+      {(!early||upNow.length>0)&&<><h2 className="iev-mon">Still to come in {curName}</h2>
+      {upNow.length>0?<div className="iev-grid">{upNow.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div>:<p className="iev-none">Everything here has already happened this month.</p>}</>}
+      {upNext.length>0&&<><h2 className="iev-mon">Coming in {mon}</h2><div className="iev-grid">{upNext.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div></>}
+      {done.length>0&&<><h2 className="iev-mon">Already happened in {curName}</h2><div className="iev-past">{done.map(ev=><IevEnded key={ev.id} ev={ev}/>)}</div></>}
+      <div className="iev-next">{nextName}'s events arrive by {nextName} 1</div>
     </>}
     {!isPremium&&list&&<>
-      {free.length>0&&<><h2 className="iev-mon iev-mon-f">{mon}</h2><p className="iev-free"><span>Free preview</span>{free.length} of this month's {month.length} {month.length===1?"event":"events"}{free.length===2?", one from each city":""}</p><div className="iev-grid">{free.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div></>}
-      {month.length>free.length&&<div className="iev-more"><div><b>Premium members see all {month.length} events this {mName}</b><span>{ny.length} in New York and {la.length} in Los Angeles, with a new list every month</span></div><button type="button" onClick={()=>onNavigate(session?"membership":"pricing")}>See Premium plans<Tri/></button></div>}
+      {free.length>0&&<><h2 className="iev-mon iev-mon-f">{mon}</h2><p className="iev-free"><span>Free preview</span>{free.length} of {early?mName:"this month"}'s {month.length} {month.length===1?"event":"events"}{free.length===2?", one from each city":""}</p><div className="iev-grid">{free.map(ev=><IevCard key={ev.id} ev={ev}/>)}</div></>}
+      {month.length>free.length&&<div className="iev-more"><div><b>Premium members see all {month.length} events {early?"in":"this"} {mName}</b><span>{ny.length} in New York and {la.length} in Los Angeles, with a new list every month</span></div><button type="button" onClick={()=>onNavigate(session?"membership":"pricing")}>See Premium plans<Tri/></button></div>}
     </>}
   </div><Footer onNavigate={onNavigate}/></div>);
 }
@@ -23940,6 +24969,67 @@ function ClapperBreak({passed,onNavigate}){
     <p className="clap-p">Set up your profile in about a minute and apply.</p>
     <button type="button" className="clap-btn" onClick={()=>onNavigate("register-talent")}>Create My Free Profile<Tri/></button>
   </section>;
+}
+// ── Card grows into its casting (owner, 2026-12-22; phones only) ─────────────
+// The tapped Browse card opens up into the casting sheet and folds back on close.
+// Transform + opacity only (WAAPI), nothing tied to scroll. Lives outside React: a cream
+// plate scales from the card to the full sheet, a copy of the card fades away, the title
+// flies to the page's h1. Returns false when it can't run, and the normal slide plays.
+// ?grow=0 turns it off for comparing.
+const CS_GROW_OFF=(()=>{try{return /[?&]grow=0/.test(window.location.search);}catch(_){return true;}})();
+let _csg=null;
+function csGrowEnd(){const g=_csg;_csg=null;if(!g)return;
+  g.anims.forEach(a=>{try{a.cancel();}catch(_){}});g.nodes.forEach(n=>n.remove());
+  if(g.h1)g.h1.style.visibility="";if(g.card)g.card.style.visibility="";
+  if(g.sheet){g.sheet.style.removeProperty("background");g.sheet.style.removeProperty("box-shadow");}}
+function csGrow(sheet,id,closing,flyTitle,listY){
+  try{
+    csGrowEnd();
+    if(CS_GROW_OFF||!sheet||!sheet.animate||window.innerWidth>768||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return false;
+    const card=[...document.querySelectorAll(".b5-card[data-cid]")].find(e=>e.getAttribute("data-cid")===String(id));
+    if(!card)return false;
+    // Going back, the app reads scroll 0 for one moment before the list position returns:
+    // measure the card where it will be, not where it is right then.
+    const vh=window.innerHeight,off=listY==null?0:window.scrollY-listY;
+    const at=b=>new DOMRect(b.left,b.top+off,b.width,b.height),c=at(card.getBoundingClientRect());
+    if(!c.width||c.bottom<90||c.top>vh-40)return false;
+    sheet.style.setProperty("animation","none","important");
+    const s=sheet.getBoundingClientRect(),T=s.top;
+    // One line on both sides or the title doesn't fly (it would re-wrap mid-air).
+    const h1=sheet.querySelector("h1"),ct=card.querySelector(".cc-title");
+    const box=n=>{const g=document.createRange();g.selectNodeContents(n);return{b:g.getBoundingClientRect(),n:g.getClientRects().length};};
+    const H=h1&&box(h1),C=ct&&box(ct);if(C)C.b=at(C.b);
+    const fly=!!(flyTitle&&H&&C&&H.n===1&&C.n===1&&H.b.width&&H.b.top>T+40&&H.b.bottom<vh&&C.b.top>T&&h1.textContent===ct.textContent);
+    const dy=fly?(C.b.top+C.b.height/2)-(H.b.top+H.b.height/2):(closing?0:36);
+    const plate=document.createElement("div");plate.className="csg-plate";plate.style.top=T+"px";
+    const layer=document.createElement("div");layer.className="csg-layer";layer.style.top=T+"px";layer.setAttribute("aria-hidden","true");
+    const cl=card.cloneNode(true);cl.style.left=c.left+"px";cl.style.top=(c.top-T)+"px";cl.style.width=c.width+"px";cl.style.height=c.height+"px";layer.appendChild(cl);
+    let tt=null,from="";
+    if(fly){
+      const cs=getComputedStyle(h1),k=C.b.width/H.b.width;
+      cl.querySelector(".cc-title").style.visibility="hidden";
+      tt=document.createElement("div");tt.className="csg-title";tt.textContent=h1.textContent;
+      tt.style.cssText=`font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variation-settings:${cs.fontVariationSettings};line-height:${H.b.height}px;color:${cs.color};left:${H.b.left}px;top:${H.b.top-T}px`;
+      from=`translate(${C.b.left-H.b.left}px,${C.b.top+C.b.height/2-H.b.top-H.b.height*k/2}px) scale(${k})`;
+      layer.appendChild(tt);
+    }
+    document.body.appendChild(plate);document.body.appendChild(layer);
+    const small=`translate(${c.left}px,${c.top-T}px) scale(${c.width/s.width},${c.height/s.height})`;
+    const D=closing?440:560,E="cubic-bezier(.32,.72,0,1)",an=[];
+    const A=(el,a,b,dur,o)=>{const k=closing?[b,a]:[a,b];const x=el.animate(k,Object.assign({duration:dur,easing:E,fill:"both"},o||{}));an.push(x);return x;};
+    const main=A(plate,{transform:small},{transform:"none"},D);
+    A(sheet,{transform:`translateY(${dy}px)`},{transform:"none"},D);
+    if(tt)A(tt,{transform:from},{transform:"none"},D);
+    A(cl,{transform:"none"},{transform:`translateY(${-dy}px)`},D);
+    if(closing){A(sheet,{opacity:0},{opacity:1},110,{easing:"linear"});A(cl,{opacity:1},{opacity:0},150,{delay:90,easing:"linear"});}
+    else{A(cl,{opacity:1},{opacity:0},110,{easing:"linear"});A(sheet,{opacity:0},{opacity:1},220,{delay:100,easing:"linear"});}
+    sheet.style.background="transparent";sheet.style.boxShadow="none";
+    card.style.visibility="hidden";if(tt)h1.style.visibility="hidden";
+    const g=_csg={anims:an,nodes:[plate,layer],h1:tt?h1:null,card,sheet};
+    // Opening cleans up after itself. Closing holds its last frame until React removes the sheet.
+    if(!closing)main.finished.then(()=>{if(_csg===g)csGrowEnd();}).catch(()=>{});
+    return true;
+  }catch(_){csGrowEnd();if(sheet)sheet.style.removeProperty("animation");return false;}
 }
 function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,onRequireAuth,onRequireLogin,castingsVersion=0,session,myProfile,active=true,authReady=true,restoreCasting=null,onRestoreConsumed,onPendingApply,onAuthComplete}){
   const t=useT();
@@ -23999,6 +25089,20 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     else b.classList.remove("sheet-push");
     return()=>b.classList.remove("sheet-push");
   },[sheetCasting,sheetClosing]);
+  // Phones: the tapped card grows into the sheet (csGrow). growRef is set by openSheet.
+  const growRef=useRef(null);
+  React.useLayoutEffect(()=>{
+    if(!sheetCasting)return;
+    const el=sheetElRef.current,g=growRef.current;
+    if(!sheetClosing){
+      growRef.current=null;
+      if(g&&csGrow(el,sheetCasting.id,false,!g.focus))document.documentElement.classList.add("cs-grow");
+    }else if(document.documentElement.classList.contains("cs-grow")&&!csGrow(el,sheetCasting.id,true,true,sheetScrollY.current)&&el)el.style.removeProperty("animation");
+  },[sheetCasting&&sheetCasting.id,sheetClosing]);
+  React.useLayoutEffect(()=>{
+    if(!sheetCasting){csGrowEnd();document.documentElement.classList.remove("cs-grow");}
+  },[sheetCasting]);
+  useEffect(()=>()=>{csGrowEnd();document.documentElement.classList.remove("cs-grow");},[]);
   // `role` opens that role's application directly. The card's Apply button no
   // longer passes it (owner, 2026-10-21): the form over the casting hid what the
   // casting was about, so Apply now opens the casting scrolled to that role,
@@ -24026,6 +25130,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     // address back to Browse itself.
     const restore=!!(opts&&opts.restore);
     if(!replace&&!restore)sheetScrollY.current=window.scrollY;
+    growRef.current=replace||restore?null:{focus:!!((opts&&opts.focus)||role)};
     setSheetRole(role||null);
     setSheetFocus((opts&&opts.focus)||role||null);
     setSheetClosing(false);
@@ -24136,7 +25241,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
         ({data:cs,error}=await Promise.race([
           window.sb.from("castings")
             // Only the columns mapped below (was "*"): every pull counts against Supabase egress.
-            .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
+            .select("id,slug,cd_id,title,type,prod,tagline,synopsis,location,pay,deadline,status,created_at,expires_at,go_live_at,union_status,featured,casting_image_url,casting_image_path,casting_images,casting_website_url,is_admin_created,admin_verified,shoot_start,shoot_end,shoot_location,schedule_note,crew_credits,talent_scope,creator_path,audition_mode,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(identity_verified,can_post_castings,verification_status)")
             .in("status",["open","archived"]).eq("published",true)
             // Scheduled publishing: hide castings whose go-live time is still in the future.
             .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
@@ -24196,6 +25301,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
           rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
           rate_unit:r.rate_unit||null,
           est_days:r.est_days==null?null:Number(r.est_days),
+          est_hours:r.est_hours==null?null:Number(r.est_hours),
+          est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
           required_media:Array.isArray(r.required_media)?r.required_media:null,
           prescreen:r.prescreen||null
         }))
@@ -24339,12 +25446,13 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     // Closed castings sink to the bottom so live, applicable roles lead.
     // Bucket order: live/open first, expired next, archived/filled last.
     .sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(castingFeaturedRank(a)-castingFeaturedRank(b))||castingRecencyCompare(a,b));
-  // Top of the list: EVERY open casting posted in the last 24 hours (owner, 2026-12-07: the old cap of 3
-  // pushed a 5-hour-old casting below the Picks), then the Picks, then everything else by date.
+  // Top of the list: the Picks, reshuffled daily (owner, 2026-12-29), then every open casting from the
+  // last 24 hours, then everything else by date.
   // A new casting gets a "New" tab; a new Pick keeps its Pick tab.
   const newIds=new Set(fc.filter(c=>{if(castingSortBucket(c)!==0)return false;const t=Date.parse(castingPostedAt(c)||0)||0;return t>0&&Date.now()-t<=864e5;}).map(c=>c.id));
-  const browseRank=c=>newIds.has(c.id)?0:castingIsPick(c)?1:2;
-  fc.sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(browseRank(a)-browseRank(b))||castingRecencyCompare(a,b));
+  const pickOrder=dailyPickOrder(allCastings);
+  const browseRank=c=>castingIsPick(c)?0:newIds.has(c.id)?1:2;
+  fc.sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(browseRank(a)-browseRank(b))||(castingIsPick(a)&&castingIsPick(b)?(pickOrder.get(String(a.id))??99)-(pickOrder.get(String(b.id))??99):0)||castingRecencyCompare(a,b));
   // Filters show open roles only (owner, 2026-11-09). When too few match exactly, the closest open
   // roles fill in, ranked union > location > type, each tagged with what it matches. Closed castings
   // stay in the unfiltered list and behind "See past castings".
@@ -24374,7 +25482,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
     {landingKey
       ?<div className="section-label">{landingKey?<>{landingDef(landingKey)?.label||t('search.title')}<a href="/browse-castings" onClick={e=>{e.preventDefault();onNavigate&&onNavigate("search");}} style={{marginLeft:12,fontWeight:600,letterSpacing:0,textTransform:"none",color:"var(--teal)",textDecoration:"underline",textUnderlineOffset:"3px"}}><Lx en="See all castings" es="Ver todos los castings"/></a></>:null}</div>
       :<h1 className="brw-h1">{loading&&fc.length===0?t('search.title'):hasDrop?(f.location?t('search.callsIn').replace('{city}',f.location):t('search.callsPlain')):q?t('search.callsPlain'):t('search.titleMain')}</h1>}
-    {!landingKey&&!(loading&&fc.length===0)&&!hasDrop&&!q&&openRoles>=30&&<div className="brw-live"><b>{t('search.rolesOpen').replace('{n}',openRoles)}</b><span>· {t('search.updatedLive')}</span></div>}
+    {!landingKey&&!(loading&&fc.length===0)&&!hasDrop&&!q&&openRoles>=30&&<div className="brw-live">{/* no role count here or on the opening film (owner 2026-12-27) */}<span>{t('search.updatedLive')}</span></div>}
     {/* One bar for search and filters (owner, 2026-11-08). */}
     <div className="brw-bar">
       <label className="brw-q"><i className="ti ti-search" aria-hidden="true"/><input placeholder={t('search.placeholderCastings')} value={q} onChange={e=>setQ(e.target.value)}/></label>
@@ -24448,8 +25556,10 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const isNewCard=newIds.has(rawC.id)&&!isFeat;
             return(<React.Fragment key={c.id}>
             {exactN>=0&&closeTags.size>0&&(pg-1)*10+ci===exactN&&<p className="brw-note">{t(exactN===0?'search.noExact':'search.closeMore')}</p>}
-            <div className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
-              onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="0 6px 22px -8px rgba(26,26,46,.16),0 1px 2px rgba(26,26,46,.05)";}}
+            <div data-cid={c.id} className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
+              /* Hover keeps the crisp edge and adds one small shadow (owner, 2026-12-22): the old
+                 wide glow made the card look like it lifted. Same values on .fcs-card-center:hover. */
+              onMouseEnter={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow="2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06),0 5px 12px -7px rgba(26,26,46,.20)";}}
               onMouseLeave={e=>{if(isClosedCard)return;e.currentTarget.style.boxShadow=restShadow;}}
               onClick={()=>{if(isClosedCard)return;if(window.innerWidth<=768)return;openSheet(rawC);}}>
               {isArchived&&<div className="cs-archived-stamp" aria-hidden="true"><Lx en="Archived" es="Archivado"/></div>}
@@ -24716,7 +25826,7 @@ const TALENT_AGENCIES=[
   {n:"Independent Artist Group (IAG)",sag:1,t:"large",c:["LA","NY"],v:1,s:"no",w:"independentartistgroup.com",note:"Independent Artist Group represents theatrical and television talent. Its official site publishes Los Angeles and New York offices.",a:[["Los Angeles","10585 Santa Monica Blvd, Los Angeles, CA 90025"],["New York","3 Columbus Circle, 23rd Floor, New York, NY 10019"]]},
   {n:"Paradigm Talent Agency",sag:1,t:"large",c:["LA"],v:1,s:"no",w:"paradigmagency.com",note:"Founded 1992, in the Wilshire LaPeer building since 2018. Referral only. SAG-AFTRA's record lists West Hollywood (90069) rather than Beverly Hills — address withheld pending re-confirmation.",a:[["West Hollywood","700 N San Vicente Blvd, Suite G820, West Hollywood, CA 90069"]]},
   {n:"United Talent Agency (UTA)",sag:1,t:"large",c:["LA","NY"],v:1,s:"no",w:"unitedtalent.com",note:"One of the big four. Signs from referral, festival buzz or an established quote.",a:[["Beverly Hills","9336 Civic Center Dr, Beverly Hills, CA 90210"],["New York","888 Seventh Ave, 7th Floor, New York, NY 10106"]]},
-  {n:"Verve Talent and Literary Agency",sag:1,t:"large",c:["LA","NY"],v:1,s:"check",w:"vervetla.com",note:"Talent and literary agency representing actors and other film and television creatives, with Los Angeles and New York offices.",a:[["Los Angeles","6555 Barton Avenue, 4th Floor, Los Angeles, CA 90038"],["New York","9 E 19th Street, 3rd Floor, New York, NY 10003"]]},
+  {n:"Verve Talent and Literary Agency",sag:1,t:"large",c:["LA","NY"],v:1,s:"check",w:"",note:"Talent and literary agency representing actors and other film and television creatives, with Los Angeles and New York offices.",a:[["Los Angeles","6555 Barton Avenue, 4th Floor, Los Angeles, CA 90038"],["New York","9 E 19th Street, 3rd Floor, New York, NY 10003"]]},
   // ── MID-SIZE — some credits expected. Franchised offices with a second
   //    location or a presence on both coasts are classified here. ──
   {n:"A3 Artists Agency",t:"medium",c:["LA","NY"],v:0,s:"form",note:"Formerly Abrams Artists, founded 1977. Broad roster across film, TV, theatre, voice-over and hosting. Two different addresses are in circulation for both offices — we are not publishing one until we know which is live. A3 and APA now operate as IAG / Independent Artist Group, and neither appears on SAG-AFTRA's current franchised list. The old a3artistsagency.com domain has lapsed and now resolves to an unrelated website, so no link is shown — see the IAG entry.",a:[]},
@@ -24724,19 +25834,19 @@ const TALENT_AGENCIES=[
   {n:"Acquire Entertainment Group",t:"medium",c:["LA","NY"],v:1,s:"check",w:"acquireentertainmentgroup.com",note:"Talent agency with Los Angeles and New York offices. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Los Angeles","110 East 9th Street, #B12, Los Angeles, CA 90079"],["New York","535 Fifth Avenue, 4th Floor, New York, NY 10017"]]},
   {n:"AEFH (Amsel, Eisenstadt, Frazier & Hinojosa)",sag:1,t:"medium",c:["LA"],v:1,s:"mail",w:"aefhtalent.com",pc:1,note:"Long-established LA agency with adult theatrical, commercial and youth desks. Accepts mail AND postcards and invitations — appointment only, no drop-offs.",a:[["Los Angeles","5055 Wilshire Blvd #865, Los Angeles, CA 90036"]]},
   {n:"Affinity Artists Agency",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"affinityartists.com",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes Los Angeles and New York office details.",a:[["Los Angeles","5455 Wilshire Blvd, Suite 1010, Los Angeles, CA 90036"],["New York","67 West St, 4th Floor, Suite 32, Brooklyn, NY 11222"]]},
-  {n:"Ann Steele Agency",sag:1,t:"medium",c:["NY"],v:0,s:"no",note:"Union performers only, legit and commercial. They work from referral. SAG-AFTRA's record lists the 10032 zip rather than 10036 — address withheld pending re-confirmation.",a:[]},
+  {n:"Ann Steele Agency",sag:1,t:"medium",c:["NY"],v:0,s:"no",w:"annsteeleagency.com",note:"Union performers only, legit and commercial. They work from referral. SAG-AFTRA's record lists the 10032 zip rather than 10036 — address withheld pending re-confirmation.",a:[]},
   {n:"Ann Wright Representatives",sag:1,t:"medium",c:["NY"],v:0,s:"check",note:"Long-running NY agency for actors, animation, broadcasters, comedians, commercials, daytime, theatre and voice-over. Listed at NY 10036, (212) 764-6770.",a:[]},
   {n:"Aperture Talent (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"aperture-talent.com",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes current Beverly Hills and New York offices.",a:[["Los Angeles","9378 Wilshire Blvd, Suite 310, Beverly Hills, CA 90210"],["New York","192 Lexington Ave, 15th Floor, New York, NY 10016"]]},
   {n:"Arise Artists Agency (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"ariseartistsagency.com",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes Los Angeles and New York mailing addresses.",a:[["Los Angeles","PO Box 930, Manhattan Beach, CA 90267"],["New York","261 W 35th St, Suite 204, New York, NY 10001"]]},
   {n:"Arlene Thornton & Associates",sag:1,t:"medium",c:["LA"],v:1,s:"check",w:"arlenethornton.com",note:"Long-established LA agency — interactive, children, industrials and theatrical. Listed at North Hollywood 91604, (818) 760-6688.",a:[["Studio City","12711 Ventura Blvd, Suite 330, Studio City, CA 91604"]]},
   {n:"Artists & Representatives Agency, LLC (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"artistsandrepresentatives.com",note:"Represents actors, theatrical, TV, daytime drama and hosting. The agency publishes Los Angeles and New York offices.",a:[["Los Angeles","1901 Avenue of the Stars, Suite 935, Los Angeles, CA 90067"],["New York","630 Ninth Ave, Suite 220, New York, NY 10036"]]},
-  {n:"ATB Talent Agency (Los Angeles)",sag:1,t:"medium",c:["LA"],v:1,s:"check",w:"atbtalent.com",note:"Represents theatrical talent on both coasts. IMDbPro lists its current Los Angeles-area office in Woodland Hills.",a:[["Los Angeles","5550 Topanga Canyon Blvd, Suite 180, Woodland Hills, CA 91367"]]},
+  {n:"ATB Talent Agency (Los Angeles)",sag:1,t:"medium",c:["LA"],v:1,s:"check",w:"atbtalent.com",note:"Represents theatrical talent on both coasts. Its current Los Angeles-area office is in Woodland Hills.",a:[["Los Angeles","5550 Topanga Canyon Blvd, Suite 180, Woodland Hills, CA 91367"]]},
   {n:"Atlas Talent Agency/LA, Inc.",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"atlastalent.com",note:"Represents actors, TV, commercials, hosting and Spanish-language talent. The agency publishes Los Angeles and New York offices.",a:[["Los Angeles","145 S Fairfax Ave, Suite 200, Los Angeles, CA 90036"],["New York","15 E 32nd St, 6th Floor, New York, NY 10016"]]},
   {n:"Avalon Artists Group",sag:1,t:"medium",c:["LA","NY"],v:1,s:"mail",w:"avalonartists.com",note:"Full service, both coasts. Headshot, resume and reel by mail or email — pick the office closest to you.",a:[["Los Angeles","5455 Wilshire Blvd, Suite 900, Los Angeles, CA 90036"],["New York","45 W 29th St, Suite 403, New York, NY 10001"]]},
   {n:"Bella Agency LLC (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"bellaagency.com",note:"Represents actors, theatrical, commercials, dancers and comedians. The agency publishes Los Angeles and New York offices.",a:[["Los Angeles","6600 Sunset Blvd, Suite 309, Los Angeles, CA 90028"],["New York","270 Lafayette St, Suite 802, New York, NY 10012"]]},
-  {n:"Beverly Hecht Agency",sag:1,t:"medium",c:["LA"],v:1,s:"email",w:"beverlyhecht.com",note:"Over 30 years in business. Does not take unsolicited submissions as a rule, but prefers headshots and resumes by email when they do look — so email, never post. Note they moved from Studio City; this Wilshire address is the current one.",a:[["Los Angeles","12100 Wilshire Blvd, Suite 800, Los Angeles, CA 90025"]]},
+  {n:"Beverly Hecht Agency",sag:1,t:"medium",c:["LA"],v:1,s:"email",w:"",note:"Over 30 years in business. Does not take unsolicited submissions as a rule, but prefers headshots and resumes by email when they do look — so email, never post. Note they moved from Studio City; this Wilshire address is the current one.",a:[["Los Angeles","12100 Wilshire Blvd, Suite 800, Los Angeles, CA 90025"]]},
   {n:"BMG Talent Group, Inc (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"bmgtalent.com",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes current Los Angeles and New York offices.",a:[["Los Angeles","3435 Wilshire Blvd, Suite 1160, Los Angeles, CA 90010"],["New York","116 W 23rd St, 5th Floor, New York, NY 10001"]]},
-  {n:"Bret Adams Ltd.",sag:1,t:"medium",c:["NY"],v:1,s:"check",note:"Respected New York theatrical agency — animation, interactive, industrials, sound recordings, theatre and TV. The ZIP matches SAG-AFTRA's New York 10036 listing · (212) 765-5630.",a:[["New York","448 W 44th St, New York, NY 10036"]]},
+  {n:"Bret Adams Ltd.",sag:1,t:"medium",c:["NY"],v:1,s:"check",w:"bretadamsltd.net",note:"Respected New York theatrical agency — animation, interactive, industrials, sound recordings, theatre and TV. The ZIP matches SAG-AFTRA's New York 10036 listing · (212) 765-5630.",a:[["New York","448 W 44th St, New York, NY 10036"]]},
   {n:"BRS/Gage Talent Agency",sag:1,t:"medium",c:["NY"],v:1,s:"no",w:"brsgage.com",note:"Respected NY theatrical agency. They work from industry referral and ask for no drop-offs.",a:[["New York","1650 Broadway, Suite 1410, New York, NY 10019"]]},
   {n:"Buchwald",sag:1,t:"medium",c:["NY"],v:1,s:"email",w:"www.buchwald.com",note:"In business since 1977. Theatrical, commercial, voice-over and a well-known youth division.",a:[["New York","10 E 44th St, New York, NY 10017"]]},
   {n:"Carry Company (Los Angeles)",sag:1,t:"medium",c:["LA"],v:1,s:"check",w:"carrycompany.com",note:"Represents theatrical and commercial talent. Its Los Angeles office is listed on Wilshire Boulevard.",a:[["Los Angeles","3875 Wilshire Blvd, Suite 402, Los Angeles, CA 90010"]]},
@@ -24747,7 +25857,7 @@ const TALENT_AGENCIES=[
   {n:"DDO Artists Agency",sag:1,t:"medium",c:["LA","NY"],v:1,s:"email",w:"ddoagency.com",note:"Welcomes submissions year-round, which is rare at this size. Email a headshot, resume and a short cover letter naming any referrals plus your commercial experience and training. No calls, no drop-offs.",a:[["North Hollywood","4605 Lankershim Blvd, Suite 815, North Hollywood, CA 91602"],["New York","16 Madison Square Park West, 12th Floor, New York, NY 10010"]]},
   {n:"DPN Talent LLC (Los Angeles)",sag:1,t:"medium",c:["LA"],v:1,s:"check",w:"dpntalent.com",note:"Represents actors, TV, commercials, children and seniors. Its official contact page publishes this Beverly Hills office.",a:[["Los Angeles","324 S Beverly Dr, #342, Beverly Hills, CA 90212"]]},
   {n:"Dulcina Eisen Associates",sag:1,t:"medium",c:["NY"],v:1,s:"check",note:"Long-established NY agency with a reputation for backing off-Broadway and emerging regional actors. No published submission policy — ask before you send.",a:[["New York","154 E 61st St, New York, NY 10065"]]},
-  {n:"Ellis Talent Group",sag:1,t:"medium",c:["LA"],v:1,s:"no",w:"ellistalentgroup.com",note:"Well-regarded LA theatrical agency. They work from industry referral.",a:[["Valley Village","4705 Laurel Canyon Blvd, Suite 300, Valley Village, CA 91607"]]},
+  {n:"Ellis Talent Group",sag:1,t:"medium",c:["LA"],v:1,s:"no",w:"",note:"Well-regarded LA theatrical agency. They work from industry referral.",a:[["Valley Village","4705 Laurel Canyon Blvd, Suite 300, Valley Village, CA 91607"]]},
   {n:"Eris Talent Agency",sag:1,t:"medium",c:["LA"],v:1,s:"form",w:"eristalentagency.com",note:"Woman-owned full-service boutique founded 2017, with New York, Atlanta and Mexico City offices behind the Sherman Oaks base. Actors, writers, directors, VO and comedians. No unsolicited literary material.",a:[["Sherman Oaks","15303 Ventura Blvd, Suite 900, Sherman Oaks, CA 91403"]]},
   {n:"Firestarter Entertainment (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"firestarterentertainment.com",note:"Represents actors across theatrical, television, commercial and youth work. Its official site publishes Los Angeles and New York offices.",a:[["Los Angeles","21550 Oxnard St, Suite 300, Woodland Hills, CA 91367"],["New York","521 5th Ave, 17th Floor, New York, NY 10175"]]},
   {n:"Ford Models",t:"medium",c:["LA","NY"],v:1,s:"check",w:"fordmodels.com",note:"Talent agency with West Hollywood and New York offices. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["West Hollywood","9200 Sunset Blvd, Ste 805, West Hollywood, CA 90069"],["New York","11 East 26th Street, 14th Floor, New York, NY 10010"]]},
@@ -24770,29 +25880,29 @@ const TALENT_AGENCIES=[
   {n:"Osbrink Talent Agency",sag:1,t:"medium",c:["LA"],v:1,s:"mail",w:"osbrinkagency.com",note:"Strong youth and commercial divisions. Mail a current headshot and resume. Recently relocated — address re-confirmed June 2026.",a:[["Burbank","2222 W Olive Ave, Burbank, CA 91506"]]},
   {n:"Phoenix Artists",sag:1,t:"medium",c:["NY"],v:0,s:"check",note:"NY agency across actors, children, comedians, dance, daytime, musical artists, models, theatre and TV. Listed at NY 10022, (212) 586-9110.",a:[]},
   {n:"Q Model Management",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"qmanagementinc.com",note:"Represents actors, commercial talent and models. Its official contact page publishes Los Angeles and New York offices.",a:[["West Hollywood","912 N La Cienega Blvd, West Hollywood, CA 90069"],["New York","37 W 26th St, New York, NY 10010"]]},
-  {n:"Riot Talent Agency (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at North Hollywood 91606 · (316) 737-2680.",a:[]},
+  {n:"Riot Talent Agency (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:0,s:"check",w:"riottalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at North Hollywood 91606 · (316) 737-2680.",a:[]},
   {n:"Silver, Massetti & Szatmary / East",t:"medium",c:["NY"],v:1,s:"no",note:"Adults, early twenties and up. Legit, no print. No drop-ins or faxes — referral is the usual route in. NOTE: this agency does not appear on SAG-AFTRA's current franchised list.",a:[["New York","145 W 45th St, Suite 1204, New York, NY 10036"]]},
   {n:"SMS Talent",sag:1,t:"medium",c:["LA"],v:0,s:"no",w:"smstalent.com",note:"Boutique LA agency for distinguished actors since 1996. They work from industry referral and ask for no drop-offs. SAG-AFTRA's franchise record lists Burbank (91505) rather than West Hollywood — address withheld pending re-confirmation.",a:[]},
   {n:"Stellar Artists Agency, LLC (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Manhattan Beach 90266 · 1 (917) 426-7421.",a:[]},
   {n:"Stewart Talent",sag:1,t:"medium",c:["NY"],v:1,s:"email",w:"stewarttalent.com",note:"National agency — NY, Chicago, LA, Atlanta. Send headshot/resume or snapshots with your stats. Appointment only, no drop-offs.",a:[["New York","1430 Broadway, Suite 601, New York, NY 10018"]]},
   {n:"Take 3 Talent",sag:1,t:"medium",c:["NY"],v:1,s:"form",w:"take3talent.com",note:"Leading NYC agency for children, teens and adults across TV, film, theatre and voice-over. Web form only — but they do read them.",a:[["New York","1411 Broadway, 16th Floor, New York, NY 10018"]]},
-  {n:"Talent House Agency",sag:1,t:"medium",c:["NY"],v:1,s:"no",note:"Adults 18+, legit theatre focus. Union members, and referral is the usual route in.",a:[["New York","311 W 43rd St, Suite 602, New York, NY 10036"]]},
+  {n:"Talent House Agency",sag:1,t:"medium",c:["NY"],v:1,s:"no",w:"talenthouse.ca/new-york-office",note:"Adults 18+, legit theatre focus. Union members, and referral is the usual route in.",a:[["New York","1430 Broadway, Suite 1100, New York, NY 10018"]]},
   {n:"TalentWorks",sag:1,t:"medium",c:["LA"],v:1,s:"mail",w:"talentworksla.com",pc:1,note:"Over 30 years in business, strong theatre and musical-theatre reputation. Mail only — and they accept postcards and showcase invitations.",a:[["Burbank","3500 W Olive Ave, Suite 1400, Burbank, CA 91505"]]},
   {n:"Universal Attractions Agency, INC. (Los Angeles)",sag:1,t:"medium",c:["LA","NY"],v:1,s:"check",w:"uaagency.com",note:"A full-service talent agency with a long operating history. Its official contact page publishes Los Angeles and New York offices.",a:[["Los Angeles","21650 W Oxnard St, Suite 1460, Woodland Hills, CA 91367"],["New York","15 W 36th St, 8th Floor, New York, NY 10018"]]},
   {n:"Wolf Talent Group",sag:1,t:"medium",c:["NY"],v:0,s:"check",w:"wolftalentgroup.net",note:"NY agency for actors, animation, daytime, dance, musical artists, radio, seniors, theatre and TV. Listed at NY 10036, (212) 840-6787.",a:[]},
   // ── SMALL & BOUTIQUE — open to beginners. Includes the SAG-AFTRA franchised
   //    offices that carry no published size; single-office houses land here. ──
   {n:"33 and West",t:"small",c:["LA"],v:1,s:"check",w:"33andwest.com",note:"Los Angeles talent agency. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["Los Angeles","714 West Olympic Blvd, Suite 1000, Los Angeles, CA 90015"]]},
-  {n:"90210 Talent Group",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"90210talent.com",note:"Represents actors, theatrical, TV, commercials and children. IMDbPro lists its Woodland Hills office.",a:[["Los Angeles","6250 Canoga Ave, Suite 539, Woodland Hills, CA 91367"]]},
+  {n:"90210 Talent Group",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"90210talent.com",note:"Represents actors, theatrical, TV, commercials and children. Its office is in Woodland Hills.",a:[["Los Angeles","6250 Canoga Ave, Suite 539, Woodland Hills, CA 91367"]]},
   {n:"ABA Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"abatalent.com",note:"Represents actors, theatrical, TV, commercials and children. Its website publishes this Beverly Hills mailing address.",a:[["Los Angeles","9701 Wilshire Blvd, 10th Floor, Beverly Hills, CA 90212"]]},
   {n:"Abstract Talent, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Van Nuys 91406 · (818) 997-2875.",a:[["Van Nuys","7111 Hayvenhurst Ave, Van Nuys, CA 91406"]]},
-  {n:"AC Talent Agency LLC (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"actalentagency.com",note:"Represents theatrical talent. IMDbPro lists its Beverly Hills office and general contact email.",a:[["Los Angeles","8447 Wilshire Blvd, Penthouse, Beverly Hills, CA 90211"]]},
-  {n:"Act One Talent",t:"small",c:["LA"],v:1,s:"check",w:"actonetalent.com",note:"Valencia talent agency. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Valencia","23890 Copper Hill Rd, #236, Valencia, CA 91354"]]},
+  {n:"AC Talent Agency LLC (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"actalentagency.com",note:"Represents theatrical talent. Its office is in Beverly Hills, with a general contact email.",a:[["Los Angeles","8447 Wilshire Blvd, Penthouse, Beverly Hills, CA 90211"]]},
+  {n:"Act One Talent",t:"small",c:["LA"],v:1,s:"check",w:"",note:"Valencia talent agency. Address verified in August 2026. Their old website now shows only an empty hosting page (Dec 2026), so confirm they are still open before you send anything.",a:[["Valencia","23890 Copper Hill Rd, #236, Valencia, CA 91354"]]},
   {n:"Activity",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, commercials and children. California business records list this Sherman Oaks office.",a:[["Los Angeles","14859 Moorpark St, Suite 305, Sherman Oaks, CA 91403"]]},
   {n:"Adunni Rose Talent Agency, LLC",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"adunnirosetalent.com",note:"Represents actors, theatrical, TV, commercials and children. This address is published on the agency's own contact page and matches SAG-AFTRA's New York 10036 listing. New York only — no Los Angeles office, though they represent performers nationally.",a:[["New York","120 West 45th St, 21st Floor, New York, NY 10036"]]},
   {n:"AE Talent Agency (Los Angeles)",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"aetalentagency.com",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes direct agent emails but no street address.",a:[]},
-  {n:"Afritalent Agency LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"afritalentagency.com",note:"Represents actors, theatrical, TV, commercials and children. The agency identifies Santa Monica as its headquarters but does not publish a street address.",a:[]},
-  {n:"AIRE Talent Agency Corp",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"airetalent.com",note:"Represents actors, theatrical, TV, commercials and children. IMDbPro publishes its Burbank office and submissions email.",a:[["Los Angeles","4100 W Alameda Ave, Suite 300, Burbank, CA 91505"]]},
+  {n:"Afritalent Agency LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"",note:"Represents actors, theatrical, TV, commercials and children. The agency identifies Santa Monica as its headquarters but does not publish a street address.",a:[]},
+  {n:"AIRE Talent Agency Corp",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"airetalent.com",note:"Represents actors, theatrical, TV, commercials and children. Its office is in Burbank, with a submissions email.",a:[["Los Angeles","4100 W Alameda Ave, Suite 300, Burbank, CA 91505"]]},
   {n:"AKA Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"akatalent.com",note:"Represents TV, commercials, daytime drama, voice-over and industrials. Its website publishes a separate office and mailing address.",a:[["Los Angeles","4525 Wilshire Blvd, Suite 280, Los Angeles, CA 90010"]]},
   {n:"Alexander White Agency LLC (Los Angeles)",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"alexanderwhiteagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Sherman Oaks 91403 · (404) 609-4752.",a:[]},
   {n:"Alkeme Artists Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"alkeme.com",note:"Represents actors, TV, commercials and musical artists. The agency identifies itself as Los Angeles-based but does not publish a street address.",a:[["Malibu","23465 Civic Center Way, #9, Malibu, CA 90265"]]},
@@ -24806,19 +25916,19 @@ const TALENT_AGENCIES=[
   {n:"Angel City Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"angelcitytalent.biz",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes phone and email contacts but no street address.",a:[["Valley Village","4741 Laurel Canyon Blvd, Valley Village, CA 91607"]]},
   {n:"Aqua, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"aquatalent.com",note:"Represents actors, theatrical, TV, commercials and children. Its website publishes this West Hollywood office.",a:[["Los Angeles","9000 Sunset Blvd, Suite 700, West Hollywood, CA 90069"]]},
   {n:"Arcieri & Associates, Inc",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"arcieritalent.com",note:"Represents actors, theatrical, commercials, voice-over and animation. Address from the agency's own home page; the phone matches SAG-AFTRA's listing digit-for-digit. An older page on the same site still shows 305 Madison Ave — this Ninth Ave office is the current one · (212) 286-1700.",a:[["New York","630 Ninth Ave, Suite 415, New York, NY 10036"]]},
-  {n:"Arrowheart Talent Agency LLC, The",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes this Santa Monica office.",a:[["Los Angeles","401 Wilshire Blvd, 12th Floor, Santa Monica, CA 90401"]]},
+  {n:"Arrowheart Talent Agency LLC, The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"arrowheartagency.info",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes this Santa Monica office.",a:[["Los Angeles","401 Wilshire Blvd, 12th Floor, Santa Monica, CA 90401"]]},
   {n:"Artist & Brand Management",t:"small",c:["LA"],v:1,s:"check",w:"artistandbrand.com",note:"Los Angeles talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Los Angeles","100 North Irving Boulevard, Los Angeles, CA 90004"]]},
   {n:"Artistic Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"artistictalentla.com",note:"Represents actors, theatrical, TV, commercials and daytime drama. The agency website does not publish a complete street address.",a:[["Lake Balboa","17216 Saticoy St, #312, Lake Balboa, CA 91406"]]},
   {n:"Artistry",t:"small",c:["LA"],v:1,s:"check",w:"artistry.net",note:"Los Angeles talent agency. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Los Angeles","328 South La Brea Avenue, Suite 3 & 4, Los Angeles, CA 90036"]]},
   {n:"Artists Among Us",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, commercials and children. Its website publishes this Long Beach mailing address.",a:[["Los Angeles","4508 Atlantic Ave, #761, Long Beach, CA 90807"]]},
-  {n:"Artium Talent, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical, TV, commercials and voice-over. California business records list this Santa Monica office.",a:[["Los Angeles","1327 Ocean Ave, Suite B, Santa Monica, CA 90401"]]},
+  {n:"Artium Talent, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"artium-talent.com",note:"Represents theatrical, TV, commercials and voice-over. California business records list this Santa Monica office.",a:[["Los Angeles","1327 Ocean Ave, Suite B, Santa Monica, CA 90401"]]},
   {n:"ASAP Talent Agency (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"asaptalentagency.com",note:"Represents actors, theatrical, TV, commercials and children. Its website invites mail or email submissions to the Valencia office.",a:[["Los Angeles","27955 Smyth Dr, Suite 103, Valencia, CA 91355"]]},
   {n:"Aston Models and Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"astonmodels.com",note:"Represents actors, commercials, voice-over, models and industrials. The agency publishes this Beverly Hills office.",a:[["Los Angeles","328 S Beverly Dr, Suite A, Beverly Hills, CA 90212"]]},
   {n:"Avail Talent LA",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"availtalent.com",note:"Represents actors, theatrical, TV, commercials and children. Its website publishes this Whittier office.",a:[["Los Angeles","12501 Philadelphia St, #109, Whittier, CA 90601"]]},
   {n:"Avant Artists LLC (AFTRA Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"avantartists.com",note:"Represents actors, TV, commercials, children and daytime drama. Its website publishes this Woodland Hills office.",a:[["Los Angeles","21255 Burbank Blvd, Suite 120, Woodland Hills, CA 91367"]]},
-  {n:"Avenue Actor Agency",t:"small",c:["LA"],v:1,s:"check",w:"avenueactoragency.com",note:"North Hollywood talent agency. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["North Hollywood","12435 Oxnard Street, North Hollywood, CA 91606"]]},
+  {n:"Avenue Actor Agency",t:"small",c:["LA"],v:1,s:"check",w:"",note:"North Hollywood talent agency. Address verified in August 2026. Their website stopped answering in late 2026, so confirm they are still open before you send anything.",a:[["North Hollywood","12435 Oxnard Street, North Hollywood, CA 91606"]]},
   {n:"AVO Talent, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"avotalent.com",note:"Represents commercials and voice-over. Its current California filing and website identify this Wilshire Boulevard office.",a:[["Los Angeles","5482 Wilshire Blvd, Suite 1905, Los Angeles, CA 90036"]]},
-  {n:"Axis Artists LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Marina Del Rey 90292 · (310) 272-4009.",a:[["Marina Del Rey","13909 Old Harbor Ln, 103, Marina Del Rey, CA 90292"]]},
+  {n:"Axis Artists LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"axisartistsagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Marina Del Rey 90292 · (310) 272-4009.",a:[["Marina Del Rey","13909 Old Harbor Ln, 103, Marina Del Rey, CA 90292"]]},
   {n:"Backlot Talent Agency, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"backlottalentagency.com",note:"Represents actors, theatrical, commercials, daytime drama and musical artists. Its website publishes its office on the Fox Studio Lot.",a:[["Los Angeles","10201 W Pico Blvd, Fox Lot, Building 86, Suite M, Los Angeles, CA 90064"]]},
   {n:"Bankston Talent Agency, LLC (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"bankstontalent.com",note:"Represents actors, theatrical, TV, commercials and children. The agency publishes this Century City office and a separate Valencia mailing address.",a:[["Los Angeles","1901 Avenue of the Stars, Suite 200, Los Angeles, CA 90067"]]},
   {n:"Baron Entertainment Group, Inc. (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"baronentertainment.com",note:"Represents actors, theatrical, TV, commercials and children. Its website publishes this Beverly Hills office and accepts mail or electronic submissions.",a:[["Los Angeles","8383 Wilshire Blvd, Suite 800, Beverly Hills, CA 90211"]]},
@@ -24843,8 +25953,8 @@ const TALENT_AGENCIES=[
   {n:"Carlton, Goddard and Freer Talent Inc.",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"cgftalent.com",note:"Represents actors, theatrical, TV, daytime drama and dancers. Street address matches SAG-AFTRA's New York 10001 listing · (212) 379-6822.",a:[["New York","352 Seventh Ave, Suite 1501, New York, NY 10001"]]},
   {n:"Carrie Macy Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"carriemacytalentagency.com",note:"Represents actors, theatrical, commercials, children and comedians. Its website publishes this Beverly Hills office.",a:[["Los Angeles","9465 Wilshire Blvd, Suite 300, Beverly Hills, CA 90212"]]},
   {n:"The Carson Kolker Organization",sag:1,t:"small",c:["NY"],v:1,s:"mail",w:"carsonkolker.com",note:"Founded 1992, represents performers of ALL ages for theatre, film and TV. Submit online or mail your materials — both work here.",a:[["New York","18 E 41st St, Room 801, New York, NY 10017"]]},
-  {n:"Carson-Adler Agency",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"carsonadler.com",note:"One of New York's best-known children's and young-performer agencies — actors, kids, commercials, daytime, dance, theatre, TV and voice-over. Listed at NY 10107, (212) 307-1882.",a:[["New York","250 W 57th St, Suite 2128, New York, NY 10107"]]},
-  {n:"Castle Hill Enterprises",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"castlehillagency.com",note:"Represents theatrical, TV, commercials, voice-over. Listed at Los Angeles 90035 · (323) 653-3535.",a:[["Los Angeles","1101 S Orlando Ave, Los Angeles, CA 90035"]]},
+  {n:"Carson-Adler Agency",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"",note:"One of New York's best-known children's and young-performer agencies — actors, kids, commercials, daytime, dance, theatre, TV and voice-over. Listed at NY 10107, (212) 307-1882.",a:[["New York","250 W 57th St, Suite 2128, New York, NY 10107"]]},
+  {n:"Castle Hill Enterprises",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"castlehilltalentagency.com",note:"Represents theatrical, TV, commercials, voice-over. Listed at Los Angeles 90035 · (323) 653-3535.",a:[["Los Angeles","1101 S Orlando Ave, Los Angeles, CA 90035"]]},
   {n:"Central Artists, Inc",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"centralartists.com",note:"Represents actors, theatrical, TV, commercials and children. Its website publishes this Burbank office and accepts online or mailed submissions.",a:[["Los Angeles","1023 N Hollywood Way, Suite 102, Burbank, CA 91505"]]},
   {n:"Chic Models (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"chicmodels.com",note:"Represents theatrical talent. Current business listings identify this Long Beach office for the agency.",a:[["Los Angeles","5150 E Pacific Coast Hwy, Suite 200, Long Beach, CA 90804"]]},
   {n:"Cindy Romano Modeling & Talent Agency (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"cindyromanotalent.com",note:"Represents theatrical. Listed at Palm Desert 92260 · (760) 323-3333.",a:[["Palm Desert","73101 Highway 111, Ste 7, Palm Desert, CA 92260"]]},
@@ -24854,12 +25964,12 @@ const TALENT_AGENCIES=[
   {n:"Closeup LA",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"closeupmodelsagency.com",note:"Represents theatrical, commercials, models and industrials. Its website publishes this Wilshire Boulevard office.",a:[["Los Angeles","5455 Wilshire Blvd, Suite 1608, Los Angeles, CA 90036"]]},
   {n:"Coast to Coast Talent Group",sag:1,t:"small",c:["LA"],v:1,s:"mail",w:"ctctalent.com",pc:1,note:"Mail only — and they explicitly accept postcards and invitations, which makes them the single best target for your CastSlate card. SAG submissions to Hugh Leon; non-union to the adult commercial desk.",a:[["Los Angeles","3350 Barham Blvd, Los Angeles, CA 90068"]]},
   {n:"The Collective Talent Agency",sag:1,t:"small",c:["NY"],v:1,s:"email",w:"thecollectivetalent.com",note:"NYC boutique representing performers for film, television and theatre. Reach the agents directly by email.",a:[["New York","307 W 38th St, 16th Floor, New York, NY 10018"]]},
-  {n:"Colleen Cler Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"colleencler.com",note:"Burbank agency with a broad roster including children, commercials, dance, seniors and performers with disabilities — a long-standing door for young and new talent. Listed at Burbank 91502, (818) 841-7943.",a:[["Burbank","178 S Victory Blvd, Suite 108, Burbank, CA 91502"]]},
+  {n:"Colleen Cler Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"ccaagency.com",note:"Burbank agency, now known as CCA Agency, with a broad roster including children, commercials, dance, seniors and performers with disabilities. A long-standing door for young and new talent. Address and phone from their own site, Dec 2026: (818) 841-7943.",a:[["Burbank","303 N. Glenoaks Blvd, Suite 200, Burbank, CA 91502"]]},
   {n:"Commercial Talent Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"commercialtalentagency.com",note:"Represents actors, TV, commercials, children and daytime drama. The agency publishes this Sherman Oaks office.",a:[["Los Angeles","15233 Ventura Blvd, Suite 500, Sherman Oaks, CA 91403"]]},
   {n:"Cornerstone Talent Agency",sag:1,t:"small",c:["NY"],v:1,s:"check",note:"Represents actors, TV and senior talent. The ZIP matches SAG-AFTRA's New York 10011 listing · (212) 807-8344.",a:[["New York","37 W 20th St, Suite 1007, New York, NY 10011"]]},
   {n:"Creative Ventures Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, children and daytime drama. California business records list this Los Angeles office.",a:[["Los Angeles","520 S Sepulveda Blvd, Suite 303, Los Angeles, CA 90049"]]},
-  {n:"Crystal Ship Artists",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"crystalshipartists.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at New York 10019 · (212) 810-7501.",a:[["New York","1350 Avenue of the Americas, New York, NY 10019"]]},
-  {n:"Culbertson Group LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"theculbertsongroup.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Los Angeles 90046 · (323) 650-9454.",a:[["Beverly Hills","9100 Wilshire Blvd, Ste 725E, Beverly Hills, CA 90212"]]},
+  {n:"Crystal Ship Artists",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"",note:"Represents actors, theatrical, TV, commercials, children. Listed at New York 10019 · (212) 810-7501.",a:[["New York","1350 Avenue of the Americas, New York, NY 10019"]]},
+  {n:"Culbertson Group LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Los Angeles 90046 · (323) 650-9454. Their old website now belongs to an unrelated business (Dec 2026), so confirm they are still open before you write.",a:[["Beverly Hills","9100 Wilshire Blvd, Ste 725E, Beverly Hills, CA 90212"]]},
   {n:"Dangerfield Talent & Literary (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"dangerfieldtalent.com",note:"Represents theatrical. Listed at Sherman Oaks 91423 · (818) 400-3348.",a:[["Sherman Oaks","13500 Ventura Blvd, Sherman Oaks, CA 91423"]]},
   {n:"David Black Agency",t:"small",c:["NY"],v:1,s:"check",w:"davidblackagency.com",note:"Brooklyn talent agency. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Brooklyn","335 Adams St, Ste 2707, Brooklyn, NY 11201"]]},
   {n:"David Shapira & Associates, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"dsa-agency.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Beverly Hills 90212 · (310) 967-0480.",a:[["Beverly Hills","280 S Beverly Drive, Suite 416, Beverly Hills, CA 90212"]]},
@@ -24898,9 +26008,9 @@ const TALENT_AGENCIES=[
   {n:"Genesis Artists Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors across theatrical, television, commercial and youth work. SAG-AFTRA's franchised list now shows this Beverly Hills office (it replaces an older Glendale filing address) · (323) 592-3935.",a:[["Beverly Hills","8383 Wilshire Blvd, Suite 345, Beverly Hills, CA 90211"]]},
   {n:"GFTA Gwyn Foxx Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors across theatrical, television, commercial and youth work. The agency's official contact page publishes this Burbank address.",a:[["Los Angeles","2600 W Olive Ave, Burbank, CA 91505"]]},
   {n:"Glitter Talent Agency",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"glittertalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at West New York 07093 · (201) 758-7272.",a:[]},
-  {n:"Global Artists Agency, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical and TV talent. Matches SAG-AFTRA's Los Angeles 90028 listing · (323) 836-0320.",a:[["Hollywood","6253 Hollywood Blvd, Suite 508, Hollywood, CA 90028"]]},
-  {n:"Gotham Talent Agency LLC",sag:1,t:"small",c:["NY"],v:1,s:"check",note:"Represents actors, TV, daytime drama and seniors. SAG-AFTRA's own record shows the 10036 ZIP rather than 10018 · (212) 944-8898.",a:[["New York","1441 Broadway, New York, NY 10018"]]},
-  {n:"Grace Talent Organization",t:"small",c:["LA"],v:1,s:"check",w:"gracetalent.org",note:"Beverly Hills talent agency. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Beverly Hills","8370 Wilshire Blvd, Suite 340, Beverly Hills, CA 90211"]]},
+  {n:"Global Artists Agency, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"gaa-la.com",note:"Represents theatrical and TV talent. Matches SAG-AFTRA's Los Angeles 90028 listing · (323) 836-0320.",a:[["Hollywood","6253 Hollywood Blvd, Suite 508, Hollywood, CA 90028"]]},
+  {n:"Gotham Talent Agency LLC",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"gothamtalentagency.com",note:"Represents actors, TV, daytime drama and seniors. SAG-AFTRA's own record shows the 10036 ZIP rather than 10018 · (212) 944-8898.",a:[["New York","1441 Broadway, New York, NY 10018"]]},
+  {n:"Grace Talent Organization",t:"small",c:["LA"],v:1,s:"check",w:"",note:"Beverly Hills talent agency. Address verified in August 2026. Their website address is now parked (Dec 2026), so confirm they are still open before you send anything.",a:[["Beverly Hills","8370 Wilshire Blvd, Suite 340, Beverly Hills, CA 90211"]]},
   {n:"Grant, Savic, Kopaloff and Associates, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"gsktalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Los Angeles 90010 · (323) 782-1854.",a:[["Los Angeles","4929 Wilshire Blvd, Ste 259, Los Angeles, CA 90010"]]},
   {n:"Greenspan Artist Management",t:"small",c:["LA"],v:1,s:"check",w:"greenspankohan.com",note:"West Hollywood talent agency. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["West Hollywood","8760 Sunset Blvd., West Hollywood, CA 90069"]]},
   {n:"Griffin Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, TV, children, daytime drama, dancers. Listed at Pasadena 91104 · (310) 614-9741.",a:[["Pasadena","1074 Wesley Ave, Pasadena, CA 91104"]]},
@@ -24908,7 +26018,7 @@ const TALENT_AGENCIES=[
   {n:"Gwyn Foxx Talent Agency",t:"small",c:["LA"],v:1,s:"check",w:"gwynfoxxtalentagency.com",note:"Burbank talent agency. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Burbank","2600 West Olive Avenue, 5th Floor, Burbank, CA 91505"]]},
   {n:"Happen Agency LLC, The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"thehappenagency.com",note:"Represents actors across theatrical, television, commercial and youth work. Its official site identifies the agency in Burbank but does not publish a street address.",a:[["Burbank","124 E Olive Ave, Burbank, CA 91502"]]},
   {n:"Hayes Talent Agency (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"hayestalent.com",note:"Represents theatrical talent. Its official site publishes this Los Angeles office.",a:[["Los Angeles","12100 Wilshire Blvd, Suite 800, Los Angeles, CA 90025"]]},
-  {n:"The Hell's Kitchen Agency",sag:1,t:"small",c:["NY"],v:0,s:"check",note:"NY agency that self-identifies across every single SAG-AFTRA representation category — the widest net on the New York roster, which usually signals genuine openness to new talent. Listed at NY 10036, (212) 380-3775.",a:[]},
+  {n:"The Hell's Kitchen Agency",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"hellskitchenagency.com",note:"NY agency that self-identifies across every single SAG-AFTRA representation category — the widest net on the New York roster, which usually signals genuine openness to new talent. Listed at NY 10036, (212) 380-3775.",a:[]},
   {n:"Henderson Represents, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors across theatrical, television, commercial and youth work. Its official contact page publishes this Studio City office.",a:[["Los Angeles","11846 Ventura Blvd, #302, Studio City, CA 91604"]]},
   {n:"House of Representatives, A Talent Agency Inc., The",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, commercials and children. Santa Monica office, matching SAG-AFTRA's listing · (310) 451-2345.",a:[["Santa Monica","2665 30th St, Suite 106, Santa Monica, CA 90405"]]},
   {n:"Hudson Artists Agency",t:"small",c:["NY"],v:1,s:"email",w:"hudsonartistsagency.com",note:"NYC boutique across television, theatre and film. Submissions to info@haanyc.com. NOTE: this agency does not appear on SAG-AFTRA's current franchised list.",a:[["New York","225 W 34th St, Floor 9, New York, NY 10122"]]},
@@ -24926,7 +26036,7 @@ const TALENT_AGENCIES=[
   {n:"Jackson Agency",t:"small",c:["LA"],v:1,s:"check",w:"tja.agency",note:"Los Angeles talent agency. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Los Angeles","1901 Avenue Of The Stars, 2FL, Los Angeles, CA 90067"]]},
   {n:"Jager Campbell Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"jagercampbelltalentagency.com",note:"Represents actors, models, speakers, comedians, voice-over artists and creators. Its official site identifies the Los Angeles and Glendale area but does not publish a street address.",a:[["Glendale","201 N Brand Blvd, Suite 207, Glendale, CA 91203"]]},
   {n:"Jana Luker Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical, TV, commercials, daytime drama and industrials. Street address from SAG-AFTRA's franchised agents list · (310) 441-2822.",a:[["Woodland Hills","20501 Ventura Blvd, Suite 115, Woodland Hills, CA 91364"]]},
-  {n:"Janet Tscha Talent",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Sherman Oaks 91401 · (323) 683-9228.",a:[]},
+  {n:"Janet Tscha Talent",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"jttalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Sherman Oaks 91401 · (323) 683-9228.",a:[]},
   {n:"Jarvis Co. Agency LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"jcotalent.com",note:"A SAG-AFTRA-franchised Los Angeles talent agency representing actors. Its official site publishes the city and ZIP but not a street address.",a:[]},
   {n:"JBS Agency LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, commercials, children, dancers, comedians. Listed at Hermosa Beach 90254 · (585) 507-0430.",a:[["Hermosa Beach","836 Bard St, Hermosa Beach, CA 90254"]]},
   {n:"JC William Agency, Inc.",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"jcwilliamagency.com",note:"Represents actors, theatrical, TV, commercials and daytime drama. The ZIP matches SAG-AFTRA's New York 10023 listing · (646) 420-0037.",a:[["New York","157 Columbus Ave, 4th Floor, New York, NY 10023"]]},
@@ -24941,7 +26051,7 @@ const TALENT_AGENCIES=[
   {n:"Kathleen Schultz Associates (Los Angeles)",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"kathleenschultzassociates.com",note:"Represents theatrical, TV, commercials, daytime drama, industrials. Listed at Valencia 91355 · (818) 760-3100.",a:[]},
   {n:"Ken Lindner and Associates, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"kenlindner.com",note:"Represents theatrical. Listed at Century City 90067 · (310) 277-9223.",a:[["Los Angeles","1901 Avenue of the Stars, Ste 1010, Los Angeles, CA 90067"]]},
   {n:"Kia Todd Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"kiatoddtalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Woodland Hills 91367 · (818) 463-3161.",a:[["Woodland Hills","5850 Canoga Ave, Suite 400, Woodland Hills, CA 91367"]]},
-  {n:"Kismet Talent Agency",t:"small",c:["LA"],v:1,s:"check",w:"kismettalentagency.com",note:"Santa Monica talent agency. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Santa Monica","3435 Ocean Park Blvd., Suite 107, Santa Monica, CA 90405"]]},
+  {n:"Kismet Talent Agency",t:"small",c:["LA"],v:1,s:"check",w:"",note:"Santa Monica talent agency. Address verified in August 2026. Their website stopped answering in late 2026, so confirm they are still open before you send anything.",a:[["Santa Monica","3435 Ocean Park Blvd., Suite 107, Santa Monica, CA 90405"]]},
   {n:"Kit International Talent LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"kitinternationaltalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Long Beach 90802 · (800) 473-8063.",a:[["Long Beach","100 W Broadway, Suite 3000, Long Beach, CA 90802"]]},
   {n:"L.A. Talent, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"latalent.com",note:"Represents adult and youth talent for commercial, film, television and theatre work. Its official site publishes this Los Angeles office.",a:[["Los Angeles","7700 Sunset Blvd, Los Angeles, CA 90046"]]},
   {n:"LA Talent Agency",t:"small",c:["LA"],v:1,s:"form",w:"latalentagency.com",note:"States plainly that they are always looking for new talent. Online submission form. SAG-AFTRA franchises 'L.A. Talent, Inc.' in the 90046 zip, which may be a different firm from this one — address withheld until we establish which is which.",a:[["Beverly Hills","9350 Wilshire Blvd, Suite 203, Beverly Hills, CA 90212"]]},
@@ -24972,9 +26082,9 @@ const TALENT_AGENCIES=[
   {n:"MMV, LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"mmvagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Porter Ranch 91326 · (323) 206-5050.",a:[]},
   {n:"Modern Artists",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"modernartists.net",note:"A West Hollywood talent agency representing performers. Its official site publishes the city but not a street address.",a:[]},
   {n:"Momentum Talent & Literary Agency, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"momentumtalent.com",note:"Represents adult and youth talent for film, television, commercial and print work. Its official site publishes this Burbank office.",a:[["Los Angeles","3500 W Olive Ave, Suite 300, Burbank, CA 91505"]]},
-  {n:"Montana Artists Agency",t:"small",c:["LA"],v:1,s:"check",w:"montanartists.com",note:"Beverly Hills talent agency. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Beverly Hills","9150 Wilshire Blvd., Suite 100, Beverly Hills, CA 90212"]]},
-  {n:"More Meaningful Voices",sag:1,t:"small",c:["NY"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at New York 10027 · (212) 655-7628.",a:[]},
-  {n:"Movement Talent Agency, The",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents dancers, choreographers and other performing talent. SAG-AFTRA's franchised list shows this North Hollywood office · (323) 462-5300.",a:[["North Hollywood","4605 Lankershim Blvd, Suite 340, North Hollywood, CA 91602"]]},
+  {n:"Montana Artists Agency",t:"small",c:["LA"],v:1,s:"check",w:"",note:"Beverly Hills talent agency. Address verified in August 2026. Their website address is now parked (Dec 2026), so confirm they are still open before you send anything.",a:[["Beverly Hills","9150 Wilshire Blvd., Suite 100, Beverly Hills, CA 90212"]]},
+  {n:"More Meaningful Voices",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"mmvtalent.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at New York 10027 · (212) 655-7628.",a:[]},
+  {n:"Movement Talent Agency, The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"movement-agency.com",note:"Represents dancers, choreographers and other performing talent. Their own website gives this North Hollywood office (December 2026) · (323) 462-5300.",a:[["North Hollywood","5161 Lankershim Blvd, Suite 250, North Hollywood, CA 91601"]]},
   {n:"MPM Models and Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"mpmmodels.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Los Angeles 90014 · (213) 955-7777.",a:[["Los Angeles","860 S Los Angeles Street, Suite 704, Los Angeles, CA 90014"]]},
   {n:"Murtha Skouras Agency",t:"small",c:["LA"],v:1,s:"check",w:"murthaskouras.com",note:"Santa Monica talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Santa Monica","1025 Colorado Ave, Santa Monica, CA 90401"]]},
   {n:"MZA, \"THE MICHAEL ZANUCK AGENCY\"",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"mza.agency",note:"Represents actors, theatrical, TV, commercials, children. Listed at Huntington Beach 92649 · (818) 707-9747.",a:[["Los Angeles","4929 Wilshire Blvd, Ste 808, Los Angeles, CA 90010"]]},
@@ -24983,19 +26093,19 @@ const TALENT_AGENCIES=[
   {n:"Nava Artists, Inc.",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"navaartists.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Encino 91436 · (310) 600-6315.",a:[]},
   {n:"Now Talent Group, LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"nowtalentgroup.com",note:"Represents actors, theatrical, commercials, comedians, musical artists. Listed at Burbank 91502 · (818) 469-1876.",a:[]},
   {n:"O'Neill Talent Group, LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"oneilltalent.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Glendale 91208 · (818) 566-7717.",a:[]},
-  {n:"Pacific Bay Entertainment",t:"small",c:["LA"],v:1,s:"check",w:"pacificbayentertainment.com",note:"Santa Monica talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Santa Monica","3000 West Olympic Bl, Santa Monica, CA 90404"]]},
+  {n:"Pacific Bay Entertainment",t:"small",c:["LA"],v:1,s:"check",w:"",note:"Santa Monica talent agency. Their old website now describes a film and TV production company (Dec 2026), so confirm the agency is still open before you send anything.",a:[["Santa Monica","3000 West Olympic Bl, Santa Monica, CA 90404"]]},
   {n:"Pakula King & Associates",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, TV, daytime drama. Listed at Los Angeles 90069 · (310) 281-4868.",a:[["West Hollywood","9229 Sunset Blvd, Suite 400, West Hollywood, CA 90069"]]},
   {n:"Paloma Model & Talent, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"palomamodelandtalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Manhattan Beach 90266 · (323) 800-7500.",a:[["Manhattan Beach","1600 Rosecrans Ave, Media Center, 4th Floor, Manhattan Beach, CA 90266"]]},
-  {n:"Palomera Group (Los Angeles)",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Glendale 91203 · (305) 499-4185.",a:[]},
+  {n:"Palomera Group (Los Angeles)",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"palomeragroup.com.mx",note:"Represents actors, theatrical, TV, commercials, children. Listed at Glendale 91203 · (305) 499-4185.",a:[]},
   {n:"Pantera/Murphy, The Agency",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"panteramurphytheagency.com",note:"Represents actors, TV, daytime drama, dancers, comedians. Listed at New York 10018 · (212) 219-9330.",a:[]},
-  {n:"Pantheon Talent Group, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"pantheontalent.com",note:"Represents actors, theatrical, TV, commercials and children. Century City office · (310) 201-0120.",a:[["Los Angeles","1880 Century Park East, Suite 711, Los Angeles, CA 90067"]]},
-  {n:"The Paradise Group",t:"small",c:["LA"],v:1,s:"check",w:"theparadisegroup.com",note:"West Hollywood talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["West Hollywood","7211 Santa Monica Blvd #500, West Hollywood, CA 90046"]]},
+  {n:"Pantheon Talent Group, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"",note:"Represents actors, theatrical, TV, commercials and children. Century City office · (310) 201-0120. Their website stopped answering in late 2026, so confirm they are still open before you send anything.",a:[["Los Angeles","1880 Century Park East, Suite 711, Los Angeles, CA 90067"]]},
+  {n:"The Paradise Group",t:"small",c:["LA"],v:1,s:"check",w:"",note:"West Hollywood talent agency. Their old website now belongs to an unrelated investment firm (Dec 2026), so confirm the agency is still open before you send anything.",a:[["West Hollywood","7211 Santa Monica Blvd #500, West Hollywood, CA 90046"]]},
   {n:"Park Agency, Inc., The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"theparkagency.com",note:"Represents actors, theatrical, TV, commercials and children. This address is published on the agency's own contact page and matches SAG-AFTRA's 90068 listing · (310) 430-4083.",a:[["Los Angeles","3800 Barham Blvd, Suite 420, Los Angeles, CA 90068"]]},
   {n:"Park Noack Agency LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"parknoack.com",note:"Represents theatrical, TV, commercials, children, seniors. Listed at Santa Monica 90404 · (310) 228-3180.",a:[["Santa Monica","2450 Colorado Avenue, Suite 100E, Santa Monica, CA 90404"]]},
   {n:"The Partos Company",t:"small",c:["LA"],v:1,s:"check",w:"partos.com",note:"Santa Monica talent agency. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Santa Monica","227 Broadway, Ste 204, Santa Monica, CA 90401"]]},
   {n:"Peak Models and Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"peakmodels.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Westlake Village 91361 · (818) 889-8800.",a:[["Westlake Village","280 N Westlake Blvd, Ste 110, Westlake Village, CA 91362"]]},
   {n:"Peter Kallinteris Talent Agency, Inc.",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents theatrical. Listed at Los Angeles 90020 · (310) 849-2771.",a:[]},
-  {n:"Phillip L Hawkins DBA Pittmobile Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Hollywood 90028 · (888) 525-6774.",a:[]},
+  {n:"Phillip L Hawkins DBA Pittmobile Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"pittmobiletalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Hollywood 90028 · (888) 525-6774.",a:[]},
   {n:"Photogenics Media",t:"small",c:["LA"],v:1,s:"check",w:"photogenicsmedia.com",note:"Beverly Hills talent agency. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Beverly Hills","468 North Camden Drive, Suite #948P, Beverly Hills, CA 90210"]]},
   {n:"Pinstars Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"pinstarstalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Los Angeles 90066 · (786) 543-0377.",a:[]},
   {n:"Pittmobile Talent Agency",t:"small",c:["LA"],v:1,s:"check",w:"pittmobiletalentagency.com",note:"Hollywood talent agency. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["Hollywood","1800 Vine St, Hollywood, CA 90028"]]},
@@ -25011,15 +26121,15 @@ const TALENT_AGENCIES=[
   {n:"Reign Agency, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"reignagency.com",note:"Represents theatrical, television, commercial, youth and senior talent. Matches SAG-AFTRA's Beverly Hills 90212 listing · (310) 396-6462.",a:[["Beverly Hills","400 S Beverly Dr, Suite 250, Beverly Hills, CA 90212"]]},
   {n:"Resolute Artists Agency, LLC (New York)",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"resoluteartistsagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at New York 10170 · (212) 739-7856.",a:[]},
   {n:"Reveur",t:"small",c:["LA"],v:1,s:"check",w:"reveur.com",note:"Los Angeles talent agency. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Los Angeles","3450 Cahuenga Blvd, W #404, Los Angeles, CA 90068"]]},
-  {n:"Rise Agency Group LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Santa Monica 90404 · (916) 730-7867.",a:[]},
-  {n:"Robertson/Taylor Agency LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, TV, commercials, children, daytime drama. Listed at Los Angeles 90064 · (310) 321-8484.",a:[]},
+  {n:"Rise Agency Group LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"riseagencygroup.co",note:"Represents actors, theatrical, TV, commercials, children. Listed at Santa Monica 90404 · (916) 730-7867.",a:[]},
+  {n:"Robertson/Taylor Agency LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"thertagency.com",note:"Represents actors, TV, commercials, children, daytime drama. Listed at Los Angeles 90064 · (310) 321-8484.",a:[]},
   {n:"The Roster Agency",sag:1,t:"small",c:["NY"],v:1,s:"mail",w:"therosteragency.com",pc:1,note:"Openly accepting submissions right now, all types, for theatre, TV, film and commercials — photos and resumes by mail only. They also try to attend every showcase they're invited to, so an invitation is genuinely worth sending.",a:[["New York","247 W 38th St, 6th Floor, New York, NY 10018"]]},
   {n:"RPM Talent",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"rpmtalent.net",note:"Represents theatrical, television, commercial, print, voice-over and literary talent. Its official site publishes this Burbank office.",a:[["Los Angeles","2600 W Olive Ave, 5th Floor, Burbank, CA 91505"]]},
-  {n:"Ruth Gravity Artists",sag:1,t:"small",c:["NY"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Brooklyn 11205 · (212) 299-9186.",a:[]},
+  {n:"Ruth Gravity Artists",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"ruthgravity.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at Brooklyn 11205 · (212) 299-9186.",a:[]},
   {n:"Sabel Group LLC, The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"thesabelgroup.com",note:"Los Angeles-based full-service agency. This address is published on the agency's own site — there is no New York office · (213) 772-2423.",a:[["Los Angeles","3580 Wilshire Blvd, Suite 1260, Los Angeles, CA 90010"]]},
   {n:"Saint Agency Inc",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"saintagency.com",note:"Represents actors, theatrical, TV, commercials, dancers. Listed at West Hollywood 90069 · (424) 251-8409.",a:[["West Hollywood","750 N. San Vicente Blvd. Ste #RW800, West Hollywood, CA 90069"]]},
   {n:"Savage Agency, Inc., The",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"savageagency.net",note:"Represents theatrical, TV, commercials, daytime drama, hosting. Listed at Porter Ranch 91326 · (323) 461-8316.",a:[]},
-  {n:"Scout Talent Agency (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents models and on-camera talent. Its official Los Angeles contact page publishes this office.",a:[["Los Angeles","6363 Wilshire Blvd, #203, Los Angeles, CA 90048"]]},
+  {n:"Scout Talent Agency (Los Angeles)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"scouttm.com/la/talent",note:"Represents models and on-camera talent. Its official Los Angeles contact page publishes this office.",a:[["Los Angeles","6363 Wilshire Blvd, #203, Los Angeles, CA 90048"]]},
   {n:"SDB Partners, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical and television talent. A current business directory record lists this Beverly Hills office.",a:[["Los Angeles","315 S Beverly Dr, Suite 411, Beverly Hills, CA 90212"]]},
   {n:"Shirley A. Wilson Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents theatrical, TV, commercials, voice-over. Listed at Hollywood 90038 · (323) 857-6977.",a:[]},
   {n:"Shirley Grant Management",t:"small",c:["NY"],v:0,s:"email",w:"shirleygrant.com",note:"Over 40 years placing young and emerging artists in TV, film, commercials, Broadway and modelling. Submit by email to submit@shirleygrant.com. Street address still being confirmed.",a:[]},
@@ -25027,32 +26137,32 @@ const TALENT_AGENCIES=[
   {n:"Smith & Hervey/Grimes Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"smithherveygrimes.com",note:"Represents theatrical, TV, commercials. Listed at Manhattan Beach 90266 · (310) 475-2010.",a:[]},
   {n:"So Cal Talent",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"socaltalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Marina Del Rey 90292 · (714) 880-4968.",a:[]},
   {n:"Sovereign Talent Group",sag:1,t:"small",c:["LA"],v:1,s:"mail",w:"sovereigntg.com",note:"Founded 2008. Commercials, pilots, music videos and features. Accepts either email or hard-copy submissions from talent seeking representation — one of the few that will take a physical package without a referral.",a:[["Los Angeles","1642 Westwood Blvd, Suite 202, Los Angeles, CA 90024"]]},
-  {n:"Special Artists Agency, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, theatrical, commercials, musical artists and voice-over. Matches SAG-AFTRA's West Hollywood 90069 listing · (310) 859-9688.",a:[["West Hollywood","9200 Sunset Blvd, Suite 410, West Hollywood, CA 90069"]]},
+  {n:"Special Artists Agency, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"specialartistsinternational.com",note:"Represents actors, theatrical, commercials, musical artists and voice-over. Matches SAG-AFTRA's West Hollywood 90069 listing · (310) 859-9688.",a:[["West Hollywood","9200 Sunset Blvd, Suite 410, West Hollywood, CA 90069"]]},
   {n:"Spectrum Global Agency",t:"small",c:["LA"],v:1,s:"check",w:"spectrumglobalagency.com",note:"Beverly Hills talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Beverly Hills","9100 Wilshire Blvd. #333-356 East, Beverly Hills, CA 90212"]]},
-  {n:"Stander Group, Inc., The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"standergroup.com",note:"Represents theatrical, TV, commercial and voice-over talent. This address appears on the agency's own site and on SAG-AFTRA's franchised list · (818) 905-7000.",a:[["Sherman Oaks","4533 Van Nuys Blvd, Suite 401, Sherman Oaks, CA 91403"]]},
+  {n:"Stander Group, Inc., The",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"scottstander.com",note:"Represents theatrical, TV, commercial and voice-over talent. This address appears on the agency's own site and on SAG-AFTRA's franchised list · (818) 905-7000.",a:[["Sherman Oaks","4533 Van Nuys Blvd, Suite 401, Sherman Oaks, CA 91403"]]},
   {n:"Starburst Talent LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials and children. SAG-AFTRA's franchised list shows Copperopolis, CA 95228 rather than a Los Angeles office · (408) 429-3082.",a:[]},
   {n:"Starwil Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical talent. SAG-AFTRA's franchised list shows this Beverly Hills office · (661) 272-4722.",a:[["Beverly Hills","433 N Camden Dr, 4th Floor, Beverly Hills, CA 90210"]]},
   {n:"Stefanie Talent & Entertainment, Inc.",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"stefanietalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Clark 07066 · (908) 276-1031.",a:[]},
-  {n:"Stone Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Sherman Oaks 91403 · (323) 334-0703.",a:[]},
+  {n:"Stone Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"stonetalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Sherman Oaks 91403 · (323) 334-0703.",a:[]},
   {n:"STW Talent Agency, Inc. (New York)",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"stwtalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Brooklyn 11201 · (315) 694-6228.",a:[]},
   {n:"Suite A Management Talent & Literary Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical and TV talent. Street address from SAG-AFTRA's franchised agents list · (310) 278-0801.",a:[["Beverly Hills","136 El Camino Dr, Suite 410, Beverly Hills, CA 90212"]]},
-  {n:"Sutton, Barth & Vennari",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents actors, TV, commercials, comedians and hosting. Matches SAG-AFTRA's Los Angeles 90036 listing · (323) 938-6000.",a:[["Los Angeles","5900 Wilshire Blvd, Suite 700, Los Angeles, CA 90036"]]},
+  {n:"Sutton, Barth & Vennari",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"sbvtalent.com",note:"Represents actors, TV, commercials, comedians and hosting. Matches SAG-AFTRA's Los Angeles 90036 listing · (323) 938-6000.",a:[["Los Angeles","5900 Wilshire Blvd, Suite 700, Los Angeles, CA 90036"]]},
   {n:"Svea Talent LLC",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"sveatalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Los Angeles 90028 · (310) 400-0158.",a:[]},
   {n:"SW Artists",t:"small",c:["NY"],v:1,s:"check",w:"sw-artists.com",note:"New York talent agency. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["New York","888C Eighth Ave. #247, New York, NY 10019"]]},
   {n:"Sweetheart Elite Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"sweetheartelite.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Torrance 90503 · (310) 702-4257.",a:[["Torrance","21515 Hawthorne Blvd Suite 200, Torrance, CA 90503"]]},
   {n:"Synergy Talent Group",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"synergytalent.net",note:"Represents actors, theatrical, TV, commercials, children. Listed at Studio City 91604 · (818) 995-6500.",a:[]},
-  {n:"Talent Mine, Inc., The",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"the-mine.com",note:"Represents theatrical talent. Graybar Building office · (212) 612-3200.",a:[["New York","420 Lexington Ave, Room 628, New York, NY 10170"]]},
+  {n:"Talent Mine, Inc., The",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"themineagency.com",note:"Represents theatrical talent, now known as The Mine. Midtown office from their own site, Dec 2026 · (212) 612-3200.",a:[["New York","575 Fifth Ave, 14th Floor, New York, NY 10017"]]},
   {n:"Talento LA",t:"small",c:["LA"],v:1,s:"check",w:"talentola.com",note:"Los Angeles talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Los Angeles","527 W 7th St, Ste 601, Los Angeles, CA 90014"]]},
   {n:"Tangerine Talent, LLC",sag:1,t:"small",c:["LA"],v:1,s:"email",w:"tangerinetalent.com",note:"Represents commercial and theatrical talent of all ages. Its official site publishes this Sherman Oaks office and an email submission route.",a:[["Los Angeles","15130 Ventura Blvd, Suite 308, Sherman Oaks, CA 91403"]]},
   {n:"Tanzanite Artists Group LLC",sag:1,t:"small",c:["LA"],v:1,s:"email",w:"tanzaniteagency.com",note:"Represents actors across theatrical, television, commercial and youth work. Its official representation page publishes this Los Angeles office and an email submission route.",a:[["Los Angeles","811 W 7th St, Suite 1200, Los Angeles, CA 90017"]]},
   {n:"Tarantula",t:"small",c:["LA"],v:1,s:"check",w:"trnt.la",note:"Los Angeles talent agency. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Los Angeles","1809 Apex Ave, Los Angeles, CA 90026"]]},
   {n:"TCA Mgmt",t:"small",c:["LA"],v:1,s:"check",w:"tcamgmt.com",note:"Beverly Hills talent agency. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Beverly Hills","8447 Wilshire Boulevard, Suite 100, Beverly Hills, CA 90211"]]},
   {n:"TGMD Talent Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"tgmdtalent.com",note:"Represents commercial and voice-over talent. Street address from SAG-AFTRA's franchised agents list · (323) 850-6767.",a:[["Los Angeles","6767 Forest Lawn Dr, Suite 206, Los Angeles, CA 90068"]]},
-  {n:"Tiffin Creative Talent",sag:1,t:"small",c:["LA"],v:0,s:"check",note:"Represents actors, theatrical, TV, commercials, children. Listed at Trabuco Cyn 92679 · (714) 501-2706.",a:[]},
+  {n:"Tiffin Creative Talent",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"creativetalentoc.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Trabuco Cyn 92679 · (714) 501-2706.",a:[]},
   {n:"Tilmar Talent Agency (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"tilmartalent.com",note:"Represents commercial and theatrical talent. Its official site publishes this Los Angeles office.",a:[["Los Angeles","6404 Wilshire Blvd, Suite 735, Los Angeles, CA 90048"]]},
   {n:"Torde Sillas",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"tordesillastalent.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Valley Village 91607 · (818) 468-0943.",a:[]},
   {n:"True Artists Agency, LLC",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"trueartistsagency.com",note:"Represents actors, commercials, children, comedians and seniors. This North Hollywood office is published on the agency's own site · (818) 646-9644.",a:[["North Hollywood","5161 Lankershim Blvd, Suite 250, North Hollywood, CA 91601"]]},
-  {n:"UGA Talent",t:"small",c:["NY"],v:1,s:"check",w:"ugatalent.com",note:"New York talent agency. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["New York","447 Broadway 2nd Floor, Suite 251, New York, NY 10013"]]},
+  {n:"UGA Talent",t:"small",c:["NY"],v:1,s:"check",w:"",note:"New York talent agency. Their website went offline in December 2026. Nothing here says they are taking submissions.",a:[["New York","447 Broadway 2nd Floor, Suite 251, New York, NY 10013"]]},
   {n:"UIA Talent Agency, Inc.",sag:1,t:"small",c:["NY"],v:1,s:"check",w:"uiatalent.com",note:"Represents theatrical talent. This address is published on the agency's own site and matches SAG-AFTRA's 10019 listing · (212) 969-1797.",a:[["New York","850 Seventh Ave, Suite 1003, New York, NY 10019"]]},
   {n:"United Crafted Artists Agency LLC",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"ucaagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at New York 10005 · (914) 222-3503.",a:[]},
   {n:"Vie Model & Talent Agency",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"vieagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Mount Laurel 08054 · (609) 902-1360.",a:[]},
@@ -25060,11 +26170,11 @@ const TALENT_AGENCIES=[
   {n:"Visionary Talent Agency",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"visionarytalentagency.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at West Hollywood 90046 · (323) 890-6160.",a:[]},
   {n:"Vox, Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"voxusa.net",note:"Represents actors, commercials, hosting and voice-over. Matches SAG-AFTRA's Los Angeles 90048 listing · (323) 655-8699.",a:[["Los Angeles","6420 Wilshire Blvd, Suite 1080, Los Angeles, CA 90048"]]},
   {n:"Ward Agency (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical talent. Street address from SAG-AFTRA's franchised agents list · (323) 466-7566.",a:[["Los Angeles","1617 N El Centro Ave, Suite 15, Los Angeles, CA 90028"]]},
-  {n:"The Wayne Agency",sag:1,t:"small",c:["LA"],v:0,s:"mail",w:"thewayneagency.com",note:"SAG-AFTRA franchised and WGA signatory, and openly seeking new AEA talent right now. Hard-copy submissions accepted by post. SAG-AFTRA's franchise record lists this agency in Indio, CA (92203), not Los Angeles — we have pulled the street address until we can confirm which office is current.",a:[]},
+  {n:"The Wayne Agency",sag:1,t:"small",c:["LA"],v:0,s:"mail",w:"thewayneagency.com",note:"SAG-AFTRA franchised and WGA signatory, and openly seeking new AEA talent right now. Hard-copy submissions accepted by mail. SAG-AFTRA's franchise record lists this agency in Indio, CA (92203), not Los Angeles — we have pulled the street address until we can confirm which office is current.",a:[]},
   {n:"Who Management",t:"small",c:["LA"],v:1,s:"check",w:"whomanagement.com",note:"Los Angeles talent agency. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Los Angeles","1201 S Grand Ave, Los Angeles, CA 90015"]]},
   {n:"Wildflowers Agency",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"wildflowersagency.com",note:"Boutique modelling and talent agency representing actors, commercials, children and dancers. Los Angeles-based — there is no New York office · (323) 908-0999.",a:[["Los Angeles","1751 Colorado Blvd, Suite 401, Los Angeles, CA 90041"]]},
-  {n:"World Class Sports (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical and commercial talent. SAG-AFTRA's franchised list shows this Century Blvd office · (310) 665-9400.",a:[["Los Angeles","5777 W Century Blvd, Suite 1070, Los Angeles, CA 90045"]]},
-  {n:"Xpose Entertainment Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",note:"Represents theatrical talent. Street address from SAG-AFTRA's franchised agents list · (626) 240-4674.",a:[["Pasadena","1055 E Colorado Blvd, Suite 5, Pasadena, CA 91106"]]},
+  {n:"World Class Sports (SAG Only)",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"worldclass-sports.com",note:"Represents theatrical and commercial talent. SAG-AFTRA's franchised list shows this Century Blvd office · (310) 665-9400.",a:[["Los Angeles","5777 W Century Blvd, Suite 1070, Los Angeles, CA 90045"]]},
+  {n:"Xpose Entertainment Inc.",sag:1,t:"small",c:["LA"],v:1,s:"check",w:"xposeinc.com",note:"Represents theatrical talent. Street address from SAG-AFTRA's franchised agents list · (626) 240-4674.",a:[["Pasadena","1055 E Colorado Blvd, Suite 5, Pasadena, CA 91106"]]},
   {n:"YOU Talent Agency, LLC",sag:1,t:"small",c:["NY"],v:0,s:"check",w:"you-talentagency.com",note:"Represents actors, theatrical, TV, commercials, daytime drama. Listed at New York 10018 · (888) 881-1968.",a:[]},
   {n:"Youth Talent Connection",sag:1,t:"small",c:["LA"],v:0,s:"check",w:"youthtalentconnection.com",note:"Represents actors, theatrical, TV, commercials, children. Listed at Yorba Linda 92886 · (714) 315-8546.",a:[]},
   {n:"Zuri Agency (Zuri Model and Talent)",sag:1,t:"small",c:["LA","NY"],v:1,s:"email",w:"zuriagency.com",note:"Founded 2008, infants through adults for print, commercial and theatrical. Wants 3-4 recent photos — they explicitly do NOT need to be professional headshots. About as beginner-friendly as it gets.",a:[["Los Angeles","2121 Avenue of the Stars, Suite 800, Los Angeles, CA 90067"],["New York","159 W 25th St, Suite 508, New York, NY 10001"]]},
@@ -25075,7 +26185,7 @@ const TALENT_AGENCIES=[
   {n:"3G Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"3gmtalent.com",note:"San Fernando Valley management company also covering Albuquerque and Atlanta production.",a:[["Sherman Oaks","4905 Van Noord Avenue, Sherman Oaks, CA 91423"]]},
   {n:"42",t:"mgmt",c:["LA"],v:1,s:"check",w:"42mp.com",note:"Integrated management and production company representing actors, writers and directors.",a:[["Beverly Hills","9171 Wilshire Blvd, Suite 430, Beverly Hills, CA 90210"]]},
   {n:"44",t:"mgmt",c:["LA"],v:1,s:"no",w:"44mp.com",note:"Century City management and production company, also operating out of Sydney. They sign mostly through referral.",a:[["Los Angeles","10250 Constellation Blvd, Ste 100, Los Angeles, CA 90067"]]},
-  {n:"7 Sails Talent Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"7sails.com",note:"Studio City management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Studio City","11333 Moorpark Street, #239, Studio City, CA 91602"]]},
+  {n:"7 Sails Talent Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"",note:"Studio City management company. Their website stopped working in December 2026, so use the street address below.",a:[["Studio City","11333 Moorpark Street, #239, Studio City, CA 91602"]]},
   {n:"A.D.S. Management",t:"mgmt",c:["LA"],v:0,s:"check",note:"Talent management with desks in Los Angeles, Albuquerque and North Carolina. Street address unconfirmed.",a:[]},
   {n:"AAG Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"aagtalent.com",note:"Garment District management company.",a:[["New York","500 7th Avenue, 8th Floor, New York, NY 10018"]]},
   {n:"ACM Talent",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"acmtalent.com",note:"Management company with a strong digital-creator and voice practice alongside its actor roster.",a:[["Beverly Hills","9465 Wilshire Blvd., Third Floor, Beverly Hills, CA 90212"],["New York","57 West 57th Street, Third Floor, New York, NY"]]},
@@ -25116,9 +26226,9 @@ const TALENT_AGENCIES=[
   {n:"The Boothe Group",t:"mgmt",c:["LA","NY"],v:0,s:"check",w:"theboothegroup.com",note:"Bi-coastal talent management. Street addresses unconfirmed.",a:[]},
   {n:"Brave Artists Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"braveartists.com",note:"Studio City management company. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Studio City","11331 Ventura Blvd, Suite 2A, Studio City, CA 91604"]]},
   {n:"Brilliant Talent Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"brilliant-talent.com",note:"Management company covering Los Angeles, Atlanta and New York.",a:[["Calabasas","23679 Calabasas Road, Ste. 1078, Calabasas, CA 91302"]]},
-  {n:"Brillstein Entertainment Partners",t:"mgmt",c:["LA"],v:1,s:"check",note:"Long-established management and production company representing actors and comedians.",a:[["Beverly Hills","9150 Wilshire Blvd, Suite 350, Beverly Hills, CA 90212"]]},
+  {n:"Brillstein Entertainment Partners",t:"mgmt",c:["LA"],v:1,s:"check",w:"the.team/entertainment",note:"Long-established management and production company representing actors and comedians.",a:[["Beverly Hills","9150 Wilshire Blvd, Suite 350, Beverly Hills, CA 90212"]]},
   {n:"Brio Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Culver City-area talent management.",a:[["Culver City","6430 Green Valley Circle, #335, Culver City, CA 90230"]]},
-  {n:"Brookside Artist Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"Midtown management company representing actors.",a:[["New York","250 West 57th Street, Ste 1820, New York, NY 10107"]]},
+  {n:"Brookside Artist Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"brooksideartist.com",note:"Midtown management company representing actors.",a:[["New York","250 West 57th Street, Ste 1820, New York, NY 10107"]]},
   {n:"Bullett Management",t:"mgmt",c:["LA","NY"],v:1,s:"check",note:"Bi-coastal boutique talent management.",a:[["Los Angeles","1051 Ridgeley Drive, Los Angeles, CA 90019"],["New York","344 W 12th St., Ste 5G, New York, NY 10014"]]},
   {n:"Burke Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"burkeentertainment.com",note:"Beverly Hills talent management and production company representing actors.",a:[["Beverly Hills","9461 Charleville Blvd, #457, Beverly Hills, CA 90212"]]},
   {n:"Burn Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"burnentertain.com",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","9465 Wilshire Blvd, 3rd Floor, Beverly Hills, CA 90212"]]},
@@ -25134,27 +26244,27 @@ const TALENT_AGENCIES=[
   {n:"Citizen Skull Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"www.citizenskull.com",note:"Actor management with a genre and independent-film lean. Check the site for how they prefer to be approached.",a:[["Los Angeles","4150 Santa Monica Blvd., Suite E, Los Angeles, CA 90029"]]},
   {n:"CLA Partners",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"cla.partners",note:"Bi-coastal management and representation firm.",a:[["Beverly Hills","8383 Wilshire Blvd, Suite 800, Beverly Hills, CA 90211"],["New York","1501 Broadway, New York, NY"]]},
   {n:"Class Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors, directors and digital creators.",a:[["Beverly Hills","9696 Wilshire Blvd, Beverly Hills, CA 90212"]]},
-  {n:"Click Model Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"Long-running New York model and talent management.",a:[["New York","129 West 27th Street, Penthouse, New York, NY 10001"]]},
+  {n:"Click Model Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"clickmodelnyc.com",note:"Long-running New York model and talent management.",a:[["New York","129 West 27th Street, Penthouse, New York, NY 10001"]]},
   {n:"CMA Entertainment",t:"mgmt",c:["LA","NY"],v:0,s:"check",w:"cmaentertainment.com",note:"Bi-coastal management company. Street addresses unconfirmed.",a:[]},
-  {n:"Cobalt Sky Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",note:"New York management company. Contact address is a PO box.",a:[["New York","PO Box 458, New York, NY 10113"]]},
+  {n:"Cobalt Sky Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",w:"cobaltskyentertainment.com",note:"New York management company. Contact address is a PO box.",a:[["New York","PO Box 458, New York, NY 10113"]]},
   {n:"Code Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"codeentertainment.com",note:"Beverly Hills management company. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Beverly Hills","280 S. Beverly Drive, Suite 513, Beverly Hills, CA 90212"]]},
   {n:"Cohesive Entertainment Group (CEG)",t:"mgmt",c:["LA"],v:1,s:"check",w:"cohesiveentertainmentgroup.com",note:"Management company on the Miracle Mile with a New York desk.",a:[["Los Angeles","4751 Wilshire Boulevard, 3rd Floor, Los Angeles, CA 90010"]]},
   {n:"ColorCreative",t:"mgmt",c:["LA"],v:0,s:"form",w:"colorcreative.co",note:"Management company founded to open doors for under-represented writers and creators. Submissions run through their own site.",a:[]},
-  {n:"Complete Management Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"completemgmnt.com",note:"Management company north-west of Los Angeles with a New York desk.",a:[["Agoura Hills","5737 Kanan Road, Suite 711, Agoura Hills, CA 91301"]]},
+  {n:"Complete Management Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"",note:"Management company north-west of Los Angeles with a New York desk.",a:[["Agoura Hills","5737 Kanan Road, Suite 711, Agoura Hills, CA 91301"]]},
   {n:"Conquest Talent Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"conquestmgnt.com",note:"Burbank management company with a New York desk.",a:[["Burbank","601 S Glenoaks Blvd, Burbank, CA 91502"]]},
   {n:"Creamy White",t:"mgmt",c:["LA"],v:1,s:"check",w:"creamyw.com",note:"Beverly Hills management company. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Beverly Hills","433 N. Camden Drive, Suite 600, Beverly Hills, CA 90210"]]},
-  {n:"Cultured Artists",t:"mgmt",c:["LA"],v:1,s:"check",note:"Bi-coastal management company representing film and television actors.",a:[["Beverly Hills","8306 Wilshire Blvd, Suite 1920, Beverly Hills, CA 90211"]]},
+  {n:"Cultured Artists",t:"mgmt",c:["LA"],v:1,s:"check",w:"culturedartists.com",note:"Bi-coastal management company representing film and television actors.",a:[["Beverly Hills","8306 Wilshire Blvd, Suite 1920, Beverly Hills, CA 90211"]]},
   {n:"Cylence Media Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"cylencemedia.com",note:"Management company also covering Atlanta production. Publishes a talent enquiries address.",a:[["Beverly Hills","9465 Wilshire Blvd, Suite 300, Beverly Hills, CA 90212"]]},
   {n:"Daniel Sladek Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management and production company representing actors and writers.",a:[["Beverly Hills","8306 Wilshire Blvd, Suite 510, Beverly Hills, CA 90211"]]},
   {n:"David Williams Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","269 S Beverly Drive, #1408, Beverly Hills, CA 90212"]]},
-  {n:"Deck of Cards Entertainment",t:"mgmt",c:["NY"],v:0,s:"check",w:"deckofcardsent.com",note:"Management and production company headquartered in New Jersey with a New York desk. New York street address unconfirmed.",a:[]},
+  {n:"Deck of Cards Entertainment",t:"mgmt",c:["NY"],v:0,s:"check",w:"",note:"Management and production company headquartered in New Jersey with a New York desk. New York street address unconfirmed.",a:[]},
   {n:"The Digital Dept.",t:"mgmt",c:["LA"],v:1,s:"check",w:"thedigitaldept.com",note:"Management company for digital creators and on-camera talent, with a New York office.",a:[["Los Angeles","1840 Century Park E, #200, Los Angeles, CA 90067"]]},
   {n:"Dissident",t:"mgmt",c:["LA"],v:1,s:"check",w:"dissident.la",note:"West Hollywood management company. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["West Hollywood","9229 Sunset Blvd., Suite 601, West Hollywood, CA 90069"]]},
   {n:"Dixon Talent",t:"mgmt",c:["NY"],v:1,s:"no",note:"Management company known for late-night and comedy clients. They sign mostly through referral.",a:[["New York","11 Madison Ave., 17th Floor, New York, NY 10010"]]},
   {n:"DNA Entertainment",t:"mgmt",c:["LA"],v:0,s:"check",note:"Beverly Hills management company representing actors. Street address unconfirmed.",a:[]},
-  {n:"DreamScope Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","324 S Beverly Drive, Suite 900, Beverly Hills, CA 90212"]]},
+  {n:"DreamScope Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"dreamscopeentertainment.com",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","324 S Beverly Drive, Suite 900, Beverly Hills, CA 90212"]]},
   {n:"Durable Goods",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"durablegoods.tv",note:"Management company with New York and Venice offices. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["New York","1205-224 West 30th St., New York, NY 10001"],["Venice","1301 Main St, Venice, CA 90291"]]},
-  {n:"E.M.A Worldwide",t:"mgmt",c:["LA"],v:1,s:"email",w:"entertainmentmanagementalliance.com",note:"Beverly Hills management and entertainment-services company representing actors. Publishes a submissions email address.",a:[["Beverly Hills","9350 Wilshire Blvd, Suite 203, Beverly Hills, CA 90212"]]},
+  {n:"E.M.A Worldwide",t:"mgmt",c:["LA"],v:1,s:"email",w:"",note:"Beverly Hills management and entertainment-services company representing actors. Their website went offline in December 2026.",a:[["Beverly Hills","9350 Wilshire Blvd, Suite 203, Beverly Hills, CA 90212"]]},
   {n:"EB Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"madeineb.com",note:"International management company with a Beverly Hills office representing actors and other talent.",a:[["Beverly Hills","8820 Wilshire Blvd, #340, Beverly Hills, CA 90211"]]},
   {n:"Echelon Artists Agency",t:"mgmt",c:["LA"],v:1,s:"check",w:"echelonartists.com",note:"Studio City management company. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Studio City","11271 Ventura Blvd., Suite 707, Studio City, CA 91604"]]},
   {n:"Echo Lake Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"echolakeentertainment.com",note:"Management, production and financing company representing actors and other creatives.",a:[["Beverly Hills","9696 Wilshire Blvd, 3rd Floor, Beverly Hills, CA 90212"]]},
@@ -25165,7 +26275,7 @@ const TALENT_AGENCIES=[
   {n:"Emagine Content",t:"mgmt",c:["LA"],v:1,s:"check",w:"emaginecontent.com",note:"Beverly Hills management and content company, also with a London desk. Street address unconfirmed.",a:[["Beverly Hills","9461 Charleville Blvd, Suite 394, Beverly Hills, CA 90212"]]},
   {n:"Encompass Arts Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"encompassarts.com",note:"Upper West Side management company.",a:[["New York","119 W 72nd Street, New York, NY 10023"]]},
   {n:"Endorse Management Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"endorsemanagement.com",note:"Talent management with a branding and endorsement focus.",a:[["Los Angeles","9854 National Blvd #454, Los Angeles, CA 90034"]]},
-  {n:"Entertainment 360",t:"mgmt",c:["LA","NY"],v:0,s:"no",note:"Management and production company behind a large film and television roster. Signs through industry referral.",a:[]},
+  {n:"Entertainment 360",t:"mgmt",c:["LA","NY"],v:0,s:"no",w:"ent360.com",note:"Management and production company behind a large film and television roster. Signs through industry referral.",a:[]},
   {n:"Entertainment Lab",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"entlab.la",note:"Bi-coastal management company representing actors.",a:[["Beverly Hills","8447 Wilshire Blvd., Suite 103, Beverly Hills, CA 90211"],["New York","1441 Broadway, 6th Floor, New York, NY"]]},
   {n:"Esquire Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",w:"esquireentertainment.com",note:"Chelsea management company.",a:[["New York","130 W. 25th Street, Suite 5A, New York, NY 10001"]]},
   {n:"Established Artists",t:"mgmt",c:["LA"],v:1,s:"check",w:"establishedartists.com",note:"Westwood-based actor management.",a:[["Los Angeles","10940 Wilshire Blvd., Suite 1600, Los Angeles, CA 90024"]]},
@@ -25176,9 +26286,10 @@ const TALENT_AGENCIES=[
   {n:"Fictious",t:"mgmt",c:["LA"],v:0,s:"check",w:"fictious.com",note:"Management company split between Los Angeles and Sydney. Street address unconfirmed.",a:[]},
   {n:"FilmEngine",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills production, financing and management company with an actor roster.",a:[["Beverly Hills","345 N Maple Drive, Suite 294, Beverly Hills, CA 90210"]]},
   {n:"Fire House Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"firehousemanagement.com",note:"Los Angeles management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Los Angeles","P.O. Box 91385, Los Angeles, CA 90009"]]},
-  {n:"Flavor Unit Entertainment",t:"mgmt",c:["LA"],v:1,s:"no",note:"Management and production company founded by Queen Latifah and Shakim Compere. They sign mostly through referral.",a:[["Beverly Hills","8484 Wilshire Blvd, Beverly Hills, CA 90211"]]},
+  {n:"Fixated (formerly Studio71)",t:"mgmt",c:["LA"],v:0,s:"check",w:"fixated.com",note:"Creator and talent management company. It bought Studio71's North American business in April 2026, and Studio71 now operates as part of Fixated. Street address unconfirmed.",a:[]},
+  {n:"Flavor Unit Entertainment",t:"mgmt",c:["LA"],v:1,s:"no",w:"flavor-unit.com",note:"Management and production company founded by Queen Latifah and Shakim Compere. They sign mostly through referral.",a:[["Beverly Hills","8484 Wilshire Blvd, Beverly Hills, CA 90211"]]},
   {n:"FORM.B entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","8383 Wilshire Blvd, Suite 230, Beverly Hills, CA 90211"]]},
-  {n:"Forte Artist Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"New York management company. Contact address is a PO box.",a:[["New York","PO Box 20846, New York, NY 10025"]]},
+  {n:"Forte Artist Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"forteartistmgmt.com",note:"New York management company. Contact address is a PO box.",a:[["New York","PO Box 20846, New York, NY 10025"]]},
   {n:"Forward Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing established film and television actors.",a:[["Beverly Hills","8549 Wilshire Blvd, #2064, Beverly Hills, CA 90211"]]},
   {n:"Fourward",t:"mgmt",c:["LA"],v:0,s:"check",w:"fourward.com",note:"Talent management company representing actors and other film, television and music creatives. Street address unconfirmed.",a:[]},
   {n:"Framework Entertainment",t:"mgmt",c:["NY"],v:1,s:"no",w:"frameworkent.com",note:"Long-running bi-coastal management firm. Second office in West Hollywood. They sign mostly through referral.",a:[["New York","129 W 27th St., 12th Floor Penthouse, New York, NY 10001"]]},
@@ -25192,7 +26303,7 @@ const TALENT_AGENCIES=[
   {n:"Golden Artists Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"goldenartistsentertainment.com",note:"Management company split between Los Angeles and Las Vegas.",a:[["Los Angeles","1301 N. Orange Dr., Los Angeles, CA 90028"]]},
   {n:"Goldstar Talent Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"New York management company representing actors.",a:[["New York","240 Central Park South, Suite 8R, New York, NY 10019"]]},
   {n:"Gorgeous Media Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"gorgeousmediagroup.com",note:"Beverly Hills talent management company representing actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, #913, Beverly Hills, CA 90210"]]},
-  {n:"Grandview",t:"mgmt",c:["LA"],v:1,s:"no",note:"Management and production company representing writers, directors and actors. They sign mostly through referral.",a:[["Los Angeles","7122 Beverly Blvd., Ste. F, Los Angeles, CA 90036"]]},
+  {n:"Grandview",t:"mgmt",c:["LA"],v:1,s:"no",w:"grandviewla.com",note:"Management and production company representing writers, directors and actors. They sign mostly through referral.",a:[["Los Angeles","7122 Beverly Blvd., Ste. F, Los Angeles, CA 90036"]]},
   {n:"The Green Room",t:"mgmt",c:["LA"],v:1,s:"check",w:"thegreenroommgmt.com",note:"Actor management in the heart of Hollywood.",a:[["Los Angeles","7080 Hollywood Blvd, 7th Floor, Los Angeles, CA 90028"]]},
   {n:"Gregg Baker Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"gb-management.com",note:"Bi-coastal boutique management company.",a:[["Los Angeles","8023 Beverly Blvd., Suite 206, Los Angeles, CA 90048"]]},
   {n:"Gregg Edwards Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Boutique Hollywood management company.",a:[["Los Angeles","6072 Franklin Ave, Ste 304, Los Angeles, CA 90028"]]},
@@ -25217,7 +26328,7 @@ const TALENT_AGENCIES=[
   {n:"Insight",t:"mgmt",c:["LA"],v:1,s:"check",note:"Talent management at Gower Studios in Hollywood.",a:[["Los Angeles","1438 North Gower, Bldg #5 Suite 407, Los Angeles, CA 90028"]]},
   {n:"Inspire Entertainment",t:"mgmt",c:["LA","NY"],v:1,s:"check",note:"Bi-coastal talent management.",a:[["Los Angeles","2332 Cotner Avenue, Ste. #302, Los Angeles, CA 90064"],["New York","200 Park Avenue South, 8th Floor, New York, NY 10003"]]},
   {n:"International Artists PR & Talent Management",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"iatalent.com",note:"Bi-coastal firm doing both publicity and talent management.",a:[["Los Angeles","3010 Wilshire Blvd., Ste. 594, Los Angeles, CA 90010"],["New York","217 Centre Street, Ste. 371, New York, NY 10013"]]},
-  {n:"Invictus Entertainment",t:"mgmt",c:["NY"],v:0,s:"check",note:"New York talent management. Street address unconfirmed.",a:[]},
+  {n:"Invictus Entertainment",t:"mgmt",c:["NY"],v:0,s:"check",w:"invictus-ent.com",note:"New York talent management. Street address unconfirmed.",a:[]},
   {n:"Ivy Rock Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"Theatre-district management company.",a:[["New York","245 W 51st Street, Suite #411, New York, NY 10019"]]},
   {n:"J.F Entertainment Management",t:"mgmt",c:["LA"],v:1,s:"email",note:"Beverly Hills management company representing actors. Publishes a submissions email address.",a:[["Beverly Hills","468 N Camden Drive, Suite 200, Beverly Hills, CA 90210"]]},
   {n:"Jeffrey Loseff Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"jloseff.com",note:"North Hollywood management company. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["North Hollywood","4521 Colfax Avenue, Ste 205, North Hollywood, CA 91602"]]},
@@ -25239,13 +26350,13 @@ const TALENT_AGENCIES=[
   {n:"Larger Than Life Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"largerthanlifemgmt.com",note:"West Hills management company. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["West Hills","6941 Deveron Ridge Rd., West Hills, CA 91307"]]},
   {n:"Larry Thompson Organization",t:"mgmt",c:["LA"],v:1,s:"check",w:"larrythompsonorg.com",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, Suite 801, Beverly Hills, CA 90210"]]},
   {n:"Laugh Factory Management Company",t:"mgmt",c:["LA"],v:1,s:"check",w:"laughfactory.com",note:"Comedy management company associated with the Laugh Factory and representing performers.",a:[["West Hollywood","8001 Sunset Blvd, West Hollywood, CA 90046"]]},
-  {n:"Leslie Allan-Rice Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, Suite 1414, Beverly Hills, CA 90210"]]},
+  {n:"Leslie Allan-Rice Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"larmgmt.com",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, Suite 1414, Beverly Hills, CA 90210"]]},
   {n:"Liberation Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, Suite 1079, Beverly Hills, CA 90210"]]},
   {n:"Liebman Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",note:"Long-running New York management company.",a:[["New York","29 West 46th Street, 5th Floor, New York, NY 10036"]]},
-  {n:"Lighthouse Management & Media",t:"mgmt",c:["LA"],v:1,s:"check",note:"Management and media company representing actors and authors.",a:[["Los Angeles","137 N. Larchmont Blvd., Suite 677, Los Angeles, CA 90004"]]},
+  {n:"Lighthouse Management & Media",t:"mgmt",c:["LA"],v:1,s:"check",w:"lighthousemm.com",note:"Management and media company representing actors and authors.",a:[["Los Angeles","137 N. Larchmont Blvd., Suite 677, Los Angeles, CA 90004"]]},
   {n:"Linden Entertainment",t:"mgmt",c:["LA","NY"],v:0,s:"check",note:"Bi-coastal talent management. Offices in Los Angeles and New York; street address unconfirmed.",a:[]},
   {n:"Link Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Talent management working across film, television and streaming.",a:[["Los Angeles","1640 South Sepulveda Blvd., Suite 101, Los Angeles, CA 90025"]]},
-  {n:"Luber Roklin Entertainment",t:"mgmt",c:["LA","NY"],v:1,s:"no",note:"Bi-coastal management with a long-standing actor roster. Referral and industry introduction.",a:[["Los Angeles","710 Seward St., Los Angeles, CA 90038"],["New York","310 Bowery, 2nd Floor, New York, NY 10012"]]},
+  {n:"Luber Roklin Entertainment",t:"mgmt",c:["LA","NY"],v:1,s:"no",w:"luberroklin.com",note:"Bi-coastal management with a long-standing actor roster. Referral and industry introduction.",a:[["Los Angeles","710 Seward St., Los Angeles, CA 90038"],["New York","310 Bowery, 2nd Floor, New York, NY 10012"]]},
   {n:"M88",t:"mgmt",c:["LA"],v:1,s:"no",w:"staym88.com",note:"Management company founded to represent multicultural talent across film, TV and music. They sign mostly through referral.",a:[["Los Angeles","6255 Sunset Blvd, Los Angeles, CA 90028"]]},
   {n:"Madhouse Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Management and production company. Separate firm from Madhouse Talent Management.",a:[["Los Angeles","10390 Santa Monica Blvd, #110, Los Angeles, CA 90025"]]},
   {n:"Madhouse Talent Management",t:"mgmt",c:["LA"],v:0,s:"check",w:"madhousetalent.com",note:"Los Angeles talent management. Street address unconfirmed.",a:[]},
@@ -25253,9 +26364,9 @@ const TALENT_AGENCIES=[
   {n:"Main Title Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing film and television actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, Suite 733, Beverly Hills, CA 90210"]]},
   {n:"Mainstay Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"mainstayentertainment.com",note:"Talent management in the Seward Street production corridor.",a:[["Los Angeles","959 Seward St, Ste. 307, Los Angeles, CA 90038"]]},
   {n:"Manage-ment",t:"mgmt",c:["LA"],v:1,s:"check",w:"manage-ment.com",note:"Boutique Westwood management company.",a:[["Los Angeles","1103 1/2 Glendon Ave., Los Angeles, CA 90024"]]},
-  {n:"Management Production Entertainment (MPE)",t:"mgmt",c:["LA"],v:1,s:"check",note:"Management and production company in the Hollywood Hills.",a:[["West Hollywood","1130 Sunset Vale Ave., West Hollywood, CA 90069"]]},
+  {n:"Management Production Entertainment (MPE)",t:"mgmt",c:["LA"],v:1,s:"check",w:"mpe-la.com",note:"Management and production company in the Hollywood Hills.",a:[["West Hollywood","1130 Sunset Vale Ave., West Hollywood, CA 90069"]]},
   {n:"Managing Artistic Concepts",t:"mgmt",c:["LA"],v:1,s:"check",w:"managingartisticconcepts.com",note:"Los Angeles management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Los Angeles","645 W 9th St, 191, Los Angeles, CA 90015"]]},
-  {n:"Marta Michaud Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"martamichaud.com",note:"East Village management company.",a:[["New York","249 1/2 East 13th Street, New York, NY 10003"]]},
+  {n:"Marta Michaud Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"",note:"East Village management company.",a:[["New York","249 1/2 East 13th Street, New York, NY 10003"]]},
   {n:"Matter Media Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"mattermediagroup.com",note:"Los Angeles management company. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Los Angeles","724 S. Spring St., Suite 1403-1404, Los Angeles, CA 90014"]]},
   {n:"Mattie Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"mattiemanagement.com",note:"Santa Monica management company. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Santa Monica","2633 Lincoln Boulevard, 208, Santa Monica, CA 90405"]]},
   {n:"Maude Kaplan Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"mkmtalent.com",note:"Upper West Side management company, also with a Playa Del Rey desk.",a:[["New York","2424 Broadway, #114, New York, NY 10025"]]},
@@ -25265,11 +26376,11 @@ const TALENT_AGENCIES=[
   {n:"MGMT Artists",t:"mgmt",c:["LA"],v:1,s:"check",w:"mgmtartists.com",note:"Talent management working across film and television.",a:[["Los Angeles","451 S. Beaudry Ave., Ste F 180, Los Angeles, CA 90017"]]},
   {n:"The Michael Abrams Group",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"michaelabramsgroup.com",note:"Bi-coastal talent management.",a:[["New York","2 Park Avenue, 20th Floor, New York, NY 10016"],["West Hollywood","9229 Sunset Boulevard, West Hollywood, CA 90069"]]},
   {n:"Michael Forman Management",t:"mgmt",c:["LA"],v:0,s:"check",note:"Beverly Hills management company representing actors and stunt performers. Street address unconfirmed.",a:[]},
-  {n:"Midnight Artists",t:"mgmt",c:["NY"],v:1,s:"check",w:"midnightam.com",note:"Bi-coastal management company. Los Angeles desk is phone-only.",a:[["New York","10 E 29th St, Ste 15D, New York, NY 10016"]]},
+  {n:"Midnight Artists",t:"mgmt",c:["NY"],v:1,s:"check",w:"",note:"Bi-coastal management company. Los Angeles desk is phone-only. Their website stopped answering in late 2026, so confirm they are still open before you send anything.",a:[["New York","10 E 29th St, Ste 15D, New York, NY 10016"]]},
   {n:"Monami Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"monamient.com",note:"Beverly Hills management and production company representing actors and music artists.",a:[["Beverly Hills","8447 Wilshire Blvd, Suite 101, Beverly Hills, CA 90211"]]},
   {n:"Monster Talent Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"monstertalentinc.com",note:"Actor management based at the Farmers Market offices.",a:[["Los Angeles","6333 W 3rd St, Ste 912, Los Angeles, CA 90036"]]},
   {n:"Morra, Brezner, Steinberg and Tenenbaum Entertainment (MBST)",t:"mgmt",c:["LA"],v:1,s:"check",w:"mbst.com",note:"Beverly Hills management company. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["Beverly Hills","345 N Maple Dr, Ste 200, Beverly Hills, CA 90210"]]},
-  {n:"Mosaic",t:"mgmt",c:["LA"],v:1,s:"check",note:"Management and production company representing actors, writers and comedians.",a:[["Beverly Hills","407 N Maple Drive, Suite 100, Beverly Hills, CA 90210"]]},
+  {n:"Mosaic",t:"mgmt",c:["LA"],v:1,s:"check",w:"mosaicla.com",note:"Management and production company representing actors, writers and comedians.",a:[["Beverly Hills","407 N Maple Drive, Suite 100, Beverly Hills, CA 90210"]]},
   {n:"MRK MGMT",t:"mgmt",c:["LA"],v:1,s:"check",w:"mrkmgmt.co",note:"Boutique Los Angeles talent management.",a:[["Los Angeles","5850 W. 3rd St, Ste E #383, Los Angeles, CA 90036"]]},
   {n:"MTM Talent Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors. Contact address is a box address.",a:[["Beverly Hills","Box K, Beverly Hills, CA 90213-3208"]]},
   {n:"MultiEthnic Talent",t:"mgmt",c:["NY"],v:1,s:"check",w:"met-mgmt.com",note:"New York management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["New York","470 Lenox Ave, Apt 14T, New York, NY 10037"]]},
@@ -25281,7 +26392,7 @@ const TALENT_AGENCIES=[
   {n:"New York Office",t:"mgmt",c:["LA","NY"],v:1,s:"check",w:"nyoffice.net",note:"Management company with New York and Los Angeles offices. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["New York","68 Jay Street, Ste 503, New York, NY 11201"],["Los Angeles","7095 Hollywood Blvd, Ste 814, Los Angeles, CA 90028"]]},
   {n:"Next Level Entertainment",t:"mgmt",c:["LA"],v:0,s:"email",w:"nextlevelentertainmentglobal.com",note:"Los Angeles management company. Publishes a submissions email address rather than a street office.",a:[]},
   {n:"Noble Media",t:"mgmt",c:["NY"],v:1,s:"check",note:"Management company with New York and Los Angeles desks.",a:[["New York","2070 5th Avenue, Suite 1, New York, NY 10035"]]},
-  {n:"Odenkirk Provissiero Entertainment (OPE)",t:"mgmt",c:["LA"],v:0,s:"no",w:"odenkirk-provissiero.com",note:"Comedy-forward management and production company. Listed twice on IMDbPro (also as OPE Partners) — same firm. They sign mostly through referral.",a:[]},
+  {n:"Odenkirk Provissiero Entertainment (OPE)",t:"mgmt",c:["LA"],v:0,s:"no",w:"odenkirk-provissiero.com",note:"Comedy-forward management and production company. Also known as OPE Partners — same firm. They sign mostly through referral.",a:[]},
   {n:"Omni Artists",t:"mgmt",c:["LA"],v:1,s:"check",w:"omniartistsltd.com",note:"Beverly Hills talent management.",a:[["Beverly Hills","9800 Wilshire Blvd, Beverly Hills, CA 90212"]]},
   {n:"Omnium Entertainment Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"omniumentertainment.com",note:"Los Angeles management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Los Angeles","1201 W. 5th Street, Suite F180, Los Angeles, CA 90017"]]},
   {n:"One Collective Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"onecollectiveent.com",note:"Beverly Hills management company representing actors and stunt performers.",a:[["Beverly Hills","325 N Maple Drive, #10222, Beverly Hills, CA 90210"]]},
@@ -25291,9 +26402,9 @@ const TALENT_AGENCIES=[
   {n:"Pink Hammer Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"pinkhammerent.com",note:"San Fernando Valley management company with a New York desk. Los Angeles contact is a box address.",a:[["Granada Hills","18039 Chatsworth Street, Box 33306, Granada Hills, CA 91394"]]},
   {n:"Pipeline Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",w:"pipeline-talent.com",note:"Hell's Kitchen management company.",a:[["New York","330 West 42nd Street, 23rd Floor, New York, NY 10036"]]},
   {n:"Play Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"playmgmt.com",note:"Talent management and representation company working with actors in film, television, voice-over and commercials.",a:[["Los Angeles","2029 Century Park East, Suite 400, Los Angeles, CA 90067"]]},
-  {n:"Prestige Management Group",t:"mgmt",c:["LA","NY"],v:0,s:"check",note:"Bi-coastal management company representing actors. Street address unconfirmed.",a:[]},
+  {n:"Prestige Management Group",t:"mgmt",c:["LA","NY"],v:0,s:"check",w:"pmgmodelny.com",note:"Bi-coastal management company representing actors. Street address unconfirmed.",a:[]},
   {n:"Priluck Company",t:"mgmt",c:["LA"],v:0,s:"check",w:"priluckcompany.com",note:"Los Angeles talent management. Street address unconfirmed.",a:[]},
-  {n:"Principal Entertainment LA",t:"mgmt",c:["LA"],v:1,s:"no",w:"principalentla.com",note:"Long-established management company. They sign mostly through referral.",a:[["West Hollywood","9255 Sunset Blvd, Ste 500, West Hollywood, CA 90069"]]},
+  {n:"Principal Entertainment LA",t:"mgmt",c:["LA"],v:1,s:"no",w:"",note:"Long-established management company. They sign mostly through referral. Their website stopped answering in late 2026.",a:[["West Hollywood","9255 Sunset Blvd, Ste 500, West Hollywood, CA 90069"]]},
   {n:"Producer Entertainment Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"producerentertainment.com",note:"Burbank management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Burbank","2201 N Hollywood Way, Burbank, CA 91505"]]},
   {n:"Protea Group International",t:"mgmt",c:["LA"],v:1,s:"check",w:"protea-group.com",note:"North Hollywood management company. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["North Hollywood","11304 Chandler Blvd. Apt. 998, North Hollywood, CA 91601"]]},
   {n:"Q4 Entertainment Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"q4entertainment.com",note:"Studio City management company. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Studio City","12400 Ventura Blvd, #901, Studio City, CA 91604"]]},
@@ -25301,7 +26412,7 @@ const TALENT_AGENCIES=[
   {n:"Rain",t:"mgmt",c:["LA"],v:1,s:"check",w:"rainla.com",note:"West Los Angeles management company.",a:[["Los Angeles","11162 La Grange Ave, Los Angeles, CA 90025"]]},
   {n:"Range Media Partners",t:"mgmt",c:["LA"],v:1,s:"check",w:"rangemp.com",note:"Santa Monica management company. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Santa Monica","2425 Michigan Ave., Santa Monica, CA 90404"]]},
   {n:"Rebel Creative Group",t:"mgmt",c:["LA"],v:1,s:"check",note:"Bi-coastal management and creative agency.",a:[["West Hollywood","9255 Sunset Blvd., Suite 1100, West Hollywood, CA 90069"]]},
-  {n:"Red Letter Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",w:"redletterent.com",note:"Hell's Kitchen management company.",a:[["New York","550 W. 45th Street, Suite 501, New York, NY 10036"]]},
+  {n:"Red Letter Entertainment",t:"mgmt",c:["NY"],v:1,s:"check",w:"",note:"Hell's Kitchen management company. Their website has expired (Dec 2026), so confirm they are still open before you send anything.",a:[["New York","550 W. 45th Street, Suite 501, New York, NY 10036"]]},
   {n:"Redrock Entertainment Development",t:"mgmt",c:["LA"],v:1,s:"check",w:"redrockentertainment.com",note:"Burbank management company. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["Burbank","435 S San Fernando Blvd, Burbank, CA 91502"]]},
   {n:"Renaissance Literary & Talent",t:"mgmt",c:["LA"],v:1,s:"check",w:"renaissancemgmt.net",note:"Beverly Hills literary and talent representation company with actor clients.",a:[["Beverly Hills","PO Box 17379, Beverly Hills, CA 90209"]]},
   {n:"Richard Rosenwald Associates",t:"mgmt",c:["NY"],v:1,s:"check",note:"Midtown West management company.",a:[["New York","300 West 55th Street, 5Y, New York, NY 10019"]]},
@@ -25316,7 +26427,7 @@ const TALENT_AGENCIES=[
   {n:"Rugolo Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","269 S Beverly Drive, Suite 1140, Beverly Hills, CA 90212"]]},
   {n:"S C Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"sandcmanagement.com",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","9663 Santa Monica Blvd, Suite 1040, Beverly Hills, CA 90210"]]},
   {n:"Scale Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"scalemanagement.co",note:"Bi-coastal management company on the Miracle Mile.",a:[["Los Angeles","6300 Wilshire Blvd, Ste. 980, Los Angeles, CA 90048"]]},
-  {n:"Schuller Talent",t:"mgmt",c:["LA"],v:1,s:"check",note:"Management company trading since 1953, with a New York desk on Fifth Avenue.",a:[["West Hollywood","8335 Sunset Blvd., 2nd Floor, West Hollywood, CA 90069"]]},
+  {n:"Schuller Talent",t:"mgmt",c:["LA"],v:1,s:"check",w:"schullertalent.com",note:"Management company trading since 1953, with a New York desk on Fifth Avenue.",a:[["West Hollywood","8335 Sunset Blvd., 2nd Floor, West Hollywood, CA 90069"]]},
   {n:"Seen Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"seenentertainment.com",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","9440 Santa Monica Blvd, Suite 301, Beverly Hills, CA 90210"]]},
   {n:"Select Management Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"select.co",note:"Talent management company representing digital creators and on-camera performers.",a:[["Beverly Hills","345 N Maple Drive, Suite 230, Beverly Hills, CA 90210"]]},
   {n:"SESLER",t:"mgmt",c:["LA"],v:1,s:"check",w:"sesler.com",note:"Beverly Hills management company. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Beverly Hills","113 N San Vicente Blvd, 2nd Floor, Beverly Hills, CA 90211"]]},
@@ -25325,7 +26436,7 @@ const TALENT_AGENCIES=[
   {n:"Shelter Entertainment Group",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management and production company representing actors.",a:[["Beverly Hills","269 S Beverly Drive, Suite 386, Beverly Hills, CA 90212"]]},
   {n:"Silberhorn Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"silberhornmanagement.com",note:"Los Angeles management company. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["Los Angeles","325 W Adams Blvd, 5134, Los Angeles, CA 90007"]]},
   {n:"SILLAR Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"sillarmanagement.com",note:"Los Angeles management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Los Angeles","8033 W. Sunset Blvd, Suite 965, Los Angeles, CA 90046"]]},
-  {n:"Sinclair Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"West Village management company.",a:[["New York","95 Christopher St, #6F, New York, NY 10014"]]},
+  {n:"Sinclair Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"sinclairmgt.com",note:"West Village management company.",a:[["New York","95 Christopher St, #6F, New York, NY 10014"]]},
   {n:"Smith Talent Group",t:"mgmt",c:["NY"],v:1,s:"check",w:"smithtalentgroup.com",note:"Brooklyn management company, with a Manhattan number as well.",a:[["Brooklyn","91 Hudson Avenue, 2, Brooklyn, NY 11201"]]},
   {n:"So What Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"Upper West Side management company.",a:[["New York","890 West End Ave, 1A, New York, NY 10025"]]},
   {n:"Soffer Entertainment",t:"mgmt",c:["LA","NY"],v:0,s:"check",w:"sofferent.com",note:"Bi-coastal management company. Street addresses unconfirmed.",a:[]},
@@ -25336,10 +26447,9 @@ const TALENT_AGENCIES=[
   {n:"Stanulis & Associates",t:"mgmt",c:["NY"],v:1,s:"check",note:"Midtown management company.",a:[["New York","1745 Broadway, 17th Floor, New York, NY 10019"]]},
   {n:"Stein Entertainment Group",t:"mgmt",c:["NY"],v:1,s:"check",w:"steinentertainment.com",note:"Upper East Side management company.",a:[["New York","215 E 68th Street #12A, New York, NY 10065"]]},
   {n:"Steinberg Talent Management Group",t:"mgmt",c:["NY"],v:1,s:"check",w:"steinbergtalent.com",note:"Midtown management company.",a:[["New York","57 West 58th Street, Suite 6D, New York, NY 10019"]]},
-  {n:"Strand Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",note:"Talent management working in film and television.",a:[["Los Angeles","3330 Cahuenga Blvd., Suite 500, Los Angeles, CA 90068"]]},
+  {n:"Strand Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"strand-ent.com",note:"Talent management working in film and television.",a:[["Los Angeles","3330 Cahuenga Blvd., Suite 500, Los Angeles, CA 90068"]]},
   {n:"Studio Talent Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"studiotalentgroup.com",note:"Santa Monica management company. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Santa Monica","1328 12th St, Santa Monica, CA 90401"]]},
   {n:"Studio XIV",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing on-camera talent.",a:[["Beverly Hills","9107 Wilshire Blvd, Suite 450, Beverly Hills, CA 90210"]]},
-  {n:"Studio71",t:"mgmt",c:["LA"],v:1,s:"check",w:"studio71.com",note:"Large management company for digital creators and on-camera talent, with a New York desk.",a:[["Beverly Hills","8383 Wilshire Blvd, Ste 1050, Beverly Hills, CA 90211"]]},
   {n:"Sugar23",t:"mgmt",c:["LA"],v:1,s:"check",w:"sugar23.com",note:"Beverly Hills management company. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Beverly Hills","100 N. Crescent Drive, Suite 150, Beverly Hills, CA 90210"]]},
   {n:"Sullivan Talent Group",t:"mgmt",c:["NY"],v:1,s:"check",w:"sullivantalentgroup.com",note:"Upper West Side management company.",a:[["New York","305 W 105th Street, Ste 3B, New York, NY 10025"]]},
   {n:"Suskin/Karshan Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"sk-mgmt.com",note:"West Village management company. Publishes a general enquiries address.",a:[["New York","3 Sheridan Sq, Unit 7H, New York, NY 10014"]]},
@@ -25348,24 +26458,24 @@ const TALENT_AGENCIES=[
   {n:"Sweet180",t:"mgmt",c:["NY"],v:1,s:"check",w:"sweet180.com",note:"New York management company representing actors and writers.",a:[["New York","141 West 28th Street, Suite 300, New York, NY 10001"]]},
   {n:"Talent 8 Management",t:"mgmt",c:["NY"],v:0,s:"check",w:"talent8mgmt.com",note:"New York talent management. Street address unconfirmed.",a:[]},
   {n:"TalentInk LA-Chicago-NY",t:"mgmt",c:["LA"],v:1,s:"check",w:"talentink.net",note:"Burbank management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Burbank","3500 West Olive Avenue, Suite 300, Burbank, CA 91505"]]},
-  {n:"Tash Moseley Management",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","8306 Wilshire Blvd, Suite 717, Beverly Hills, CA 90211"]]},
+  {n:"Tash Moseley Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"moseleymgmt.com",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","8306 Wilshire Blvd, Suite 717, Beverly Hills, CA 90211"]]},
   {n:"Tassell Talent Group",t:"mgmt",c:["LA","NY"],v:0,s:"check",note:"Management company headquartered in Atlanta with Los Angeles and New York desks. Street addresses for the coastal offices unconfirmed.",a:[]},
   {n:"Tendency Talent",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management company representing actors.",a:[["Beverly Hills","8549 Wilshire Blvd, Suite 3186, Beverly Hills, CA 90211"]]},
   {n:"Three Six Zero Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"threesixzero.com",note:"International management company representing film, television and music talent.",a:[["Beverly Hills","139 S Beverly Drive, Beverly Hills, CA 90212"]]},
   {n:"Thruline Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"thruline.com",note:"Beverly Hills talent management and production company representing actors.",a:[["Beverly Hills","345 N Maple Drive, Suite 285, Beverly Hills, CA 90210"]]},
   {n:"Torque Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"torque-entertainment.com",note:"Santa Monica management company. Both the street address and the website checked out in August 2026 — look at how they ask to be approached before you write.",a:[["Santa Monica","2118 Wilshire Blvd. #160, Santa Monica, CA 90403"]]},
   {n:"Trademark Talent",t:"mgmt",c:["LA"],v:1,s:"check",w:"trademarktalent.com",note:"Beverly Hills management company representing film and television actors.",a:[["Beverly Hills","269 S Beverly Drive, Suite 450, Beverly Hills, CA 90212"]]},
-  {n:"Trillion Management",t:"mgmt",c:["NY"],v:1,s:"check",note:"Management company with New York, Los Angeles and Toronto desks.",a:[["New York","One World Trade Center, Floor 85, New York, NY 10007"]]},
+  {n:"Trillion Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"trillionmanagement.com",note:"Management company with New York, Los Angeles and Toronto desks.",a:[["New York","One World Trade Center, Floor 85, New York, NY 10007"]]},
   {n:"Tropf Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"tropfmanagement.com",note:"Beverly Hills talent management company representing actors and digital creators.",a:[["Beverly Hills","9663 Santa Monica Blvd, #1060, Beverly Hills, CA 90210"]]},
   {n:"Tsu Tsu Unlimited",t:"mgmt",c:["NY"],v:1,s:"check",w:"tsutsuunlimited.com",note:"West Village management company.",a:[["New York","145 West 12th Street, #1-4, New York, NY 10011"]]},
   {n:"Twenty One Management",t:"mgmt",c:["NY"],v:1,s:"check",w:"twentyonemgmt.com",note:"Brooklyn management company. Confirmed against a current listing and a working site in August 2026. Their own page is the last word on whether they are open.",a:[["Brooklyn","345 Berry St, Brooklyn, NY 11249"]]},
-  {n:"Underground",t:"mgmt",c:["LA"],v:1,s:"no",note:"Management and production company with a substantial comedy roster. They sign mostly through referral.",a:[["Los Angeles","1180 S Beverly Dr, Los Angeles, CA 90035"]]},
+  {n:"Underground",t:"mgmt",c:["LA"],v:1,s:"no",w:"undergroundfilms.net",note:"Management and production company with a substantial comedy roster. They sign mostly through referral.",a:[["Los Angeles","1180 S Beverly Dr, Los Angeles, CA 90035"]]},
   {n:"Untamed Artists LA",t:"mgmt",c:["LA"],v:1,s:"check",w:"untamedartistsla.com",note:"Sunset Boulevard management firm representing actors.",a:[["West Hollywood","9229 Sunset Boulevard, 8th Floor, West Hollywood, CA 90069"]]},
   {n:"Untitled Entertainment",t:"mgmt",c:["LA","NY"],v:1,s:"no",w:"untitledent.com",note:"Major bi-coastal management firm, also with a London office. They sign mostly through referral.",a:[["Los Angeles","7122 Beverly Boulevard, Los Angeles, CA 90036"],["New York","215 Park Avenue South, 8th Floor, New York, NY 10003"]]},
   {n:"Van Johnson Company",t:"mgmt",c:["LA"],v:0,s:"check",w:"vanjoco.com",note:"Beverly Hills management and production company representing actors. Street address unconfirmed.",a:[]},
   {n:"Vanguard Management Group",t:"mgmt",c:["LA"],v:1,s:"check",w:"vanguard-management.com",note:"Melrose-based management firm with a New York desk.",a:[["Los Angeles","8060 Melrose Ave, Ste 400, Los Angeles, CA 90046"]]},
   {n:"Vault Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"vault-ent.com",note:"Los Angeles management company representing film and television actors.",a:[["Los Angeles","10720 McCune Avenue, Los Angeles, CA 90034"]]},
-  {n:"Veteran Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"veteran.management",note:"Burbank management company. Verified in August 2026 — the address resolves and the site is up. Follow whatever their site says about unsolicited material.",a:[["Burbank","1812 Burbank Blvd, Ste 670, Burbank, CA 91506"]]},
+  {n:"Veteran Management",t:"mgmt",c:["LA"],v:1,s:"check",w:"",note:"Burbank management company. Address verified in August 2026. Their website stopped answering in late 2026, so confirm they are still open before you send anything.",a:[["Burbank","1812 Burbank Blvd, Ste 670, Burbank, CA 91506"]]},
   {n:"Vital Management Group (VMG)",t:"mgmt",c:["NY"],v:0,s:"check",note:"New York management and production company. Street address unconfirmed.",a:[]},
   {n:"We Are Free",t:"mgmt",c:["NY"],v:1,s:"check",w:"wearefree.com",note:"Brooklyn management company. Address and site were both live when we checked in August 2026. Read their submission page before you send anything.",a:[["Brooklyn","61 Greenpoint Ave, #508, Brooklyn, NY 11222"]]},
   {n:"Weiner Management",t:"mgmt",c:["LA"],v:0,s:"check",note:"Beverly Hills management company representing actors. Street address unconfirmed.",a:[]},
@@ -25373,7 +26483,7 @@ const TALENT_AGENCIES=[
   {n:"Who's That Kid",t:"mgmt",c:["NY"],v:0,s:"check",w:"whosthatkid.com",note:"New York management company working with young performers. Street address unconfirmed.",a:[]},
   {n:"Wicked Curve",t:"mgmt",c:["LA"],v:1,s:"check",note:"Beverly Hills management and production company representing actors and writers.",a:[["Beverly Hills","339 N Oakhurst Drive, Suite 303, Beverly Hills, CA 90210"]]},
   {n:"William-Michael International Artist Relations",t:"mgmt",c:["LA"],v:1,s:"check",w:"wmiar.com",note:"Studio City management company. Address and website verified in August 2026. Nothing here says they are taking submissions, so check the site first.",a:[["Studio City","3940 Laurel Canyon Blvd, Box 785, Studio City, CA 91604"]]},
-  {n:"Wonder Street",t:"mgmt",c:["LA"],v:1,s:"check",note:"Management and production company based on the Paramount lot.",a:[["Los Angeles","5555 Melrose Ave, Swanson Building 110, Los Angeles, CA 90038"]]},
+  {n:"Wonder Street",t:"mgmt",c:["LA"],v:1,s:"check",w:"wonderstreetentertainment.com",note:"Management and production company based on the Paramount lot.",a:[["Los Angeles","5555 Melrose Ave, Swanson Building 110, Los Angeles, CA 90038"]]},
   {n:"World Builder Entertainment",t:"mgmt",c:["LA"],v:1,s:"check",w:"worldbuilderent.com",note:"West Los Angeles management company.",a:[["Los Angeles","814 S. Westgate Avenue, Suite 130, Los Angeles, CA 90049"]]},
   {n:"Writ Large",t:"mgmt",c:["LA"],v:1,s:"no",w:"writ-large.com",note:"Literary management — writers and directors rather than actors. Listed for completeness.",a:[["Los Angeles","959 Seward St., Suite 301, Los Angeles, CA 90038"]]},
   {n:"The Zachary Co.",t:"mgmt",c:["LA"],v:0,s:"check",note:"Los Angeles talent management. Street address unconfirmed.",a:[]},
@@ -25586,6 +26696,7 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   // mailing list (see SharedMailList) — useNameSet keeps both sheets in sync.
   const [picked,togglePick]=useNameSet(TAD_PICK_KEY);
   const [cdPicked]=useNameSet(CDX_PICK_KEY);
+  useMailListSync();
 
   useEffect(()=>{
     if(!open)return;
@@ -25640,7 +26751,7 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   const row=(a)=>{
     const sub=TAD_SUB[a.s];
     // 305 of these entries have no website on file (the SAG-franchised offices, plus the
-    // managers IMDbPro lists without one). Telling those to "check their site" points
+    // managers listed without one). Telling those to "check their site" points
     // at nothing, so the copy changes and we offer a search instead of inventing a URL.
     const subLabel=(a.s==="check"&&!a.w)?"Look them up first":sub[1];
     const findUrl="https://www.google.com/search?q="+encodeURIComponent(
@@ -25671,7 +26782,7 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
           {a.v&&a.a.length?(
             <div className="tad-acts">
               <button className="tad-b" onClick={()=>copyText(a.a.map(x=>x[1]).join("\n"),a.n)}>{copied===a.n?"Copied":"Copy address"}</button>
-              <button className={"tad-b add"+(isPicked?" on":"")} onClick={()=>togglePick(a.n)}>{isPicked?"On my list":"+ Add to mailing list"}</button>
+              <MlAddButton kind="ag" name={a.n} isPicked={isPicked} togglePick={togglePick}/>
             </div>
           ):null}
         </div>
@@ -25799,7 +26910,7 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
                   return(<div key={t}>
                     <div className="tad-gh"><h3>{title}</h3><span className="ln"/><span className="ct">{ct}</span></div>
                     <p className="tad-gsub">{blurb}</p>
-                    {t==="mgmt"&&<div className="tad-fn" style={{marginTop:0,marginBottom:11}}><b>A manager is not an agent.</b> An agent is licensed by the state and franchised by SAG-AFTRA to get you auditions and negotiate the deal. A manager is not licensed to procure work — they build the career around it: strategy, introductions, which agency you should be at. Many actors have both, and pay both. <b>The fee rule does not change.</b> A real manager takes a commission (usually 10–15%) after you get paid, never a fee up front, never mandatory classes at their own studio. These {counts.mgmt} are the Los Angeles and New York management companies IMDbPro currently lists as active; unlike the agencies above, almost none of them take unsolicited mail, which is why most are marked "check their site first" — or, where IMDbPro lists no website for them either, "look them up first".</div>}
+                    {t==="mgmt"&&<div className="tad-fn" style={{marginTop:0,marginBottom:11}}><b>A manager is not an agent.</b> An agent is licensed by the state and franchised by SAG-AFTRA to get you auditions and negotiate the deal. A manager is not licensed to procure work — they build the career around it: strategy, introductions, which agency you should be at. Many actors have both, and pay both. <b>The fee rule does not change.</b> A real manager takes a commission (usually 10–15%) after you get paid, never a fee up front, never mandatory classes at their own studio. These {counts.mgmt} are the Los Angeles and New York management companies we found active; unlike the agencies above, almost none of them take unsolicited mail, which is why most are marked "check their site first" — or, where we found no website for them either, "look them up first".</div>}
                     <div className="tad-rows">{list.map(row)}</div>
                     {t==="large"&&<div className="tad-fn"><b>Why ICM isn't on this list.</b> You'll find ICM Partners on most agency lists online — it hasn't existed as a separate company since CAA absorbed it in 2022. If a service is still selling you an ICM address, that list hasn't been checked in years.</div>}
                   </div>);
@@ -25824,8 +26935,8 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
               </>)}
 
             {tab==="list"&&(!isPremium
-              ? lockPane("Your mailing list is a Premium feature",
-                  "Tick the agencies you want to write to and CastSlate keeps the list, the addresses and a record of who you've already sent to.")
+              ? <MailListLocked onUnlock={()=>{setOpen(false);setClosing(false);onNavigate("membership");}} fallback={lockPane("Your mailing list is a Premium feature",
+                  "Tick the agencies you want to write to and CastSlate keeps the list, the addresses and a record of who you've already sent to.")}/>
               : <SharedMailList emptyHint={<>Go to the <b>Agencies</b> tab and hit <b>+ Add to mailing list</b> on any agency marked <b>Mail OK</b>.</>}/>)}
           </div>
       </div>
@@ -25836,108 +26947,108 @@ function TalentAgencyDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
 // ═══════════════════════════════════════════
 // CASTING COMPANIES DIRECTORY (premium dashboard card + slide-in sheet)
 // Sister to the Talent Agency Directory: same card, same sheet, same toolbar.
-// Source, Oct 2026: IMDbPro casting companies in LA + NY, cut to real casting
+// Source, Oct 2026: casting companies in LA + NY, cut to real casting
 // offices (no extras/background, no studios/platforms/agencies) and to offices
-// with recent evidence of work (IMDbPro credits, ProductionList, Backstage,
+// with recent evidence of work (ProductionList, Backstage,
 // own site). p = submission policy as the office publishes it (Backstage):
 // mail | both | email | web | inv | other | agents | no | "" (not published).
 // av = address status: v confirmed by the office's own site or ProductionList
-// 2026 · u IMDbPro only, shown as "Not yet confirmed" · x sources disagree,
+// 2026 · u one unconfirmed source, shown as "Not yet confirmed" · x sources disagree,
 // address withheld · n none on file. an = a note shown under the address.
 // When re-checking, change av only on evidence — never flip u to v by eye.
 // ═══════════════════════════════════════════
 const CASTING_OFFICES=[
 {"n":"Amy Gossels Casting","c":["NY"],"w":"amygosselscasting.com","a":[["New York","175 E 74th St, 5F, New York, NY 10021"]],"av":"v","an":"","p":"mail","pt":"Headshot/resume by mail only. Union and nonunion. No drop-offs.","st":"active"},
-{"n":"Automatic Sweat","c":["LA"],"w":"automaticsweat.com","a":[["Los Angeles","2656 S La Cienega Blvd, Los Angeles, CA 90034"]],"av":"v","an":"Moved — IMDbPro still lists the old Wilshire office","p":"mail","pt":"Union only. Accepts headshot/resume/demo reel by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Automatic Sweat","c":["LA"],"w":"automaticsweat.com","a":[["Los Angeles","5150 Wilshire Blvd, Los Angeles, CA 90036"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"mail","pt":"Union only. Accepts headshot/resume/demo reel by mail only. No calls. No drop-offs.","st":"active"},
 {"n":"Barden/Schnee Casting","c":["NY","LA"],"w":"bardenschnee.com","a":[["Los Angeles","5068 Packard St, Los Angeles, CA 90019"]],"av":"v","an":"LA office moved; New York address withheld until confirmed","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Jeff Hardwick Casting","c":["LA"],"w":"jeffhardwickcasting.com","a":[["Los Angeles","3940 Laurel Canyon Blvd, Ste 1158, Studio City, CA 91604"]],"av":"v","an":"","p":"mail","pt":"Union and nonunion. Accepts headshot/resume/demo reel by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Judy Keller Casting","c":["NY"],"w":"judykellercasting.com","a":[["New York","230 East 48th Street, PHS, New York, NY 10017"]],"av":"v","an":"Moved — IMDbPro still lists W 38th St","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"likely"},
+{"n":"Jeff Hardwick Casting","c":["LA"],"w":"jeffhardwickcasting.com","a":[["Los Angeles","12605 Ventura Blvd #1030, Studio City, CA 91604"]],"av":"v","an":"Mailing address as the office's own site gives it","p":"mail","pt":"Union and nonunion. Accepts headshot/resume/demo reel by mail. No calls. No drop-offs.","st":"active"},
+{"n":"Judy Keller Casting","c":["NY"],"w":"judykellercasting.com","a":[["New York","230 East 48th Street, PHS, New York, NY 10017"]],"av":"v","an":"Moved from W 38th St","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"likely"},
 {"n":"Mark Teschner Casting","c":["LA"],"w":"markteschner.com","a":[["Los Angeles","4151 Prospect Ave, Los Angeles, CA 90027"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Morman Boling Casting","c":["LA"],"w":"mormanbolingcasting.com","a":[["Los Angeles","5455 Wilshire Blvd, Suite 1610, Los Angeles, CA 90036"]],"av":"v","an":"Moved — IMDbPro still lists the old West Hollywood office","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Calleri Jensen Davis","c":["NY"],"w":"callerijensendavis.com","a":[["New York","320 7th Avenue, #155, Brooklyn, NY 11215"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"likely"},
-{"n":"Carol Hanzel Casting","c":["NY"],"w":"carolhanzelcasting.com","a":[["New York","244 Fifth Ave., 2nd Fl. # 2067, New York, NY 10001"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"likely"},
+{"n":"Morman Boling Casting","c":["LA"],"w":"mormanbolingcasting.com","a":[["West Hollywood","8149 Santa Monica Blvd. #206, West Hollywood, CA 90046"]],"av":"v","an":"Mailing address from their own website (Dec 2026)","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Calleri Jensen Davis","c":["NY"],"w":"callerijensendavis.com","a":[["New York (mailing)","PO Box 133, Saugerties, NY 12477"]],"av":"v","an":"Moved: the office now takes mail at this P.O. Box","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"likely"},
+{"n":"Carol Hanzel Casting","c":["NY"],"w":"","a":[["New York","244 Fifth Ave., 2nd Fl. # 2067, New York, NY 10001"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"likely"},
 {"n":"Orpheus Casting Group","c":["NY"],"w":"orpheusgroupnyc.blogspot.com","a":[["New York office","1600 Broadway, Ste 410, New York, NY 10002"],["New York office","630 Ninth Ave., Ste. 411, New York, NY 10036"]],"av":"u","an":"","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"likely"},
 {"n":"Paladino Casting","c":["NY"],"w":"paladinocasting.com","a":[["New York","313 Church Street, 2nd Floor, New York, NY 10013"]],"av":"u","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume by mail or email, email preferred. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
-{"n":"Sanford Casting","c":["LA"],"w":"sanfordcasting.com","a":[["Los Angeles","645 W. 9th St., #507, Los Angeles, CA 90015"]],"av":"u","an":"","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"active"},
-{"n":"Stark Naked Productions","c":["NY"],"w":"starknakedproductions.com","a":[["New York","99-32 66th Road, #5N, New York, NY 11374"]],"av":"u","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume by email or mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Susan Johnston Casting","c":["LA"],"w":"susanjohnstoncasting.com","a":[["Los Angeles","2355 Westwood Blvd, #381, Los Angeles, CA 90064"]],"av":"u","an":"","p":"both","pt":"Submissions accepted through email only. No mail. No calls. No drop-offs.","st":"active"},
+{"n":"Sanford Casting","c":["LA"],"w":"sanfordcasting.com","a":[["Los Angeles","645 W. 9th St., #507, Los Angeles, CA 90015"]],"av":"v","an":"","p":"both","pt":"Accepts headshot/resume by mail or email. No calls. No drop-offs.","st":"active"},
+{"n":"Stark Naked Productions","c":["NY"],"w":"http://starknakedproductions.com","a":[["New York","99-32 66th Road, #5N, New York, NY 11374"]],"av":"v","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume by email or mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Susan Johnston Casting","c":["LA"],"w":"susanjohnstoncasting.com","a":[],"av":"n","an":"","p":"email","pt":"Submissions accepted through email only. No mail. No calls. No drop-offs.","st":"active"},
 {"n":"The Telsey Office","c":["NY"],"w":"thetelseyoffice.com","a":[["New York","322 W 52nd Street, Box 2282, New York, NY 10019"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. Additional submission options may be available on a project to project basis. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
-{"n":"Casting by Howard Meltzer","c":["LA"],"w":"castingbyhowardmeltzer.com","a":[],"av":"x","an":"Sources disagree on the building number","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Michael Cassara Casting","c":["NY"],"w":"michaelcassara.net","a":[],"av":"n","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume/demo reel by mail or email. Attends showcases. No calls. No drop-offs.","st":"active"},
+{"n":"Casting by Howard Meltzer","c":["LA"],"w":"castingbyhowardmeltzer.com","a":[["Los Angeles","1040 N Las Palmas Ave, Building 26, Room 110, Los Angeles, CA 90038"]],"av":"u","an":"Newest industry listing address (updated Dec 2026); not yet confirmed by the office","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
+{"n":"Michael Cassara Casting","c":["NY"],"w":"michaelcassara.net","a":[["New York","45-12 46th Street #228, Sunnyside, NY 11104"]],"av":"v","an":"","p":"both","pt":"Union and nonunion. Accepts headshot/resume/demo reel by mail or email. Attends showcases. No calls. No drop-offs.","st":"active"},
 {"n":"Avy Kaufman Casting","c":["NY"],"w":"","a":[["New York","180 Varick Street, Suite 1604, New York, NY 10014"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
 {"n":"Fern Champion Casting","c":["LA"],"w":"","a":[["Los Angeles","11050 Santa Monica Blvd, Los Angeles, CA 90025"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail for specific roles only. No calls. No drop-offs.","st":"active"},
 {"n":"Firefly Casting","c":["LA"],"w":"","a":[["Los Angeles","6525 Sunset Boulevard, Suite 706, Los Angeles, CA 90028"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume/demo reel by mail. No calls. No drop-offs.","st":"active"},
 {"n":"Sarah Finn Co.","c":["LA"],"w":"","a":[["Los Angeles","588 N Larchmont Blvd., Los Angeles, CA 90004"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
 {"n":"Blanca Valdez Casting","c":["LA"],"w":"","a":[["Los Angeles","1001 N Poinsettia Pl, West Hollywood, CA 90046"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Carol Lefko Casting","c":["LA"],"w":"","a":[["Los Angeles","100 S. Doheny Drive #406, Los Angeles, CA 90048"]],"av":"u","an":"","p":"mail","pt":"Union only. Accepts headshot/resume by mail only. No calls.","st":"active"},
+{"n":"Carol Lefko Casting","c":["LA"],"w":"","a":[["Los Angeles","P.O. Box 84509, Los Angeles, CA 90073"]],"av":"v","an":"Moved: the office now takes mail at this P.O. Box","p":"mail","pt":"Union only. Accepts headshot/resume by mail only. No calls.","st":"active"},
 {"n":"Cindi Rush Casting","c":["NY"],"w":"","a":[["New York","20 W 20th St, Ste 300, New York, NY 10011"]],"av":"u","an":"","p":"both","pt":"Accepts headshot/resume by mail or email. No drop-offs.","st":"active"},
-{"n":"Debra Zane Casting","c":["LA"],"w":"","a":[["Los Angeles","325 N. Larchmont Blvd., #308, Los Angeles, CA 90004"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume/demo reel by mail. No calls. No drop-offs.","st":"active"},
+{"n":"Debra Zane Casting","c":["LA"],"w":"","a":[["Los Angeles","5225 Wilshire Blvd., Suite 536, Los Angeles, CA 90036"]],"av":"u","an":"Google lists this office location as permanently closed; the office is still casting, so its mailing address is being re-checked","p":"mail","pt":"Accepts headshot/resume/demo reel by mail. No calls. No drop-offs.","st":"active"},
 {"n":"GO Casting","c":["LA"],"w":"","a":[["Los Angeles","6464 Sunset Blvd, Ste 970, Los Angeles, CA 90028"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Greenstein / Daniel Casting","c":["LA"],"w":"","a":[["Los Angeles","1030 Cole Avenue, Los Angeles, CA 90038"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Heidi Levitt Casting","c":["LA"],"w":"","a":[["Los Angeles","717 N. Cahuenga Blvd, Unit B1, Los Angeles, CA 90038"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Jeff Greenberg Casting","c":["LA"],"w":"","a":[["Los Angeles","10201 W Pico Blvd, Bldg 226, Room 115, Los Angeles, CA 90035"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Greenstein / Daniel Casting","c":["LA"],"w":"","a":[["Los Angeles","1030 Cole Avenue, Los Angeles, CA 90038"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
+{"n":"Heidi Levitt Casting","c":["LA"],"w":"heidilevitt.com","a":[["Los Angeles","717 N. Cahuenga Blvd, Unit B1, Los Angeles, CA 90038"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Jeff Greenberg Casting","c":["LA"],"w":"","a":[["Los Angeles","10201 W Pico Blvd, Bldg 226, Room 115, Los Angeles, CA 90035"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
 {"n":"Megan Foley Casting","c":["LA"],"w":"","a":[["Los Angeles","The Foley Marra Company, 11240 W. Magnolia, North Hllywood, CA 91601"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Wendy O'Brien Casting","c":["LA"],"w":"","a":[["Los Angeles","2233 Barry Ave, Los Angeles, CA 90064"]],"av":"u","an":"","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Allison Jones Casting","c":["LA"],"w":"","a":[],"av":"x","an":"Sources disagree on the current address","p":"mail","pt":"Accepts Headshot/resume by mail. No calls. No drop-offs.","st":"active"},
-{"n":"Eyde Belasco Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
-{"n":"Lisa Miller Katz Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No drop-offs.","st":"active"},
+{"n":"Wendy O'Brien Casting","c":["LA"],"w":"","a":[["Los Angeles","2233 Barry Ave, 2nd Floor, Los Angeles, CA 90064"]],"av":"u","an":"Google lists this office location as permanently closed; the office is still casting, so its mailing address is being re-checked","p":"mail","pt":"Accepts headshot/resume by mail. No calls. No drop-offs.","st":"active"},
+{"n":"Allison Jones Casting","c":["LA"],"w":"","a":[["Los Angeles","601 N Larchmont Blvd, Los Angeles, CA 90004"]],"av":"u","an":"Newest industry listing address (updated July 2026); not yet confirmed by the office","p":"mail","pt":"Accepts Headshot/resume by mail. No calls. No drop-offs.","st":"active"},
+{"n":"Eyde Belasco Casting","c":["LA"],"w":"eydebelascocasting.com","a":[["Los Angeles","c/o Western Sandblast, 3780 Wilshire Blvd., 7th Floor, Los Angeles, CA 90010"]],"av":"v","an":"","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Lisa Miller Katz Casting","c":["LA"],"w":"","a":[["Los Angeles","10201 W. Pico Blvd., Bldg. 214, 1st Floor, Los Angeles, CA 90035"]],"av":"u","an":"From an industry listing (the Fox lot); not yet confirmed by the office","p":"mail","pt":"Accepts headshot/resume by mail only. No drop-offs.","st":"active"},
 {"n":"Middleton Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"mail","pt":"Headshot/resume by mail only. No calls. No drop-offs. Interviews by appointment only.","st":"active"},
-{"n":"Pam Dixon Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"mail","pt":"Accepts headshot/resume by mail. No calls.","st":"active"},
-{"n":"Adrienne Stern Casting","c":["NY"],"w":"adriennestern.com","a":[["New York","PO Box 1037, New York, NY 10028"]],"av":"v","an":"","p":"email","pt":"Headshot/resume by email only.","st":"active"},
+{"n":"Pam Dixon Casting","c":["LA"],"w":"","a":[["Beverly Hills","P.O. Box 672, Beverly Hills, CA 90213"]],"av":"u","an":"Newest industry listing address (updated Dec 2026); not yet confirmed by the office","p":"mail","pt":"Accepts headshot/resume by mail. No calls.","st":"active"},
+{"n":"Adrienne Stern Casting","c":["NY"],"w":"","a":[["New York","PO Box 1037, New York, NY 10028"]],"av":"v","an":"","p":"email","pt":"Headshot/resume by email only.","st":"active"},
 {"n":"Barbara McNamara Casting","c":["NY"],"w":"barbmcasting.com","a":[["New York","105 West 86th Street, #333, New York, NY 10024"]],"av":"v","an":"","p":"web","pt":"Union and nonunion. Accepts headshot/resume/demo reel by mail or submit through website. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
-{"n":"Caroline Sinclair Casting","c":["NY","LA"],"w":"carolinesinclaircasting.com","a":[["New York office","720 Greenwich Street, Suite 7J, New York, NY 10014"],["Los Angeles office","Casting Society Of America, 1149 N Gower St Ste 110, Los Angeles, CA 90038"]],"av":"u","an":"","p":"email","pt":"Accepts headshot/resume by email only. No calls. No drop-offs.","st":"active"},
+{"n":"Caroline Sinclair Casting","c":["NY","LA"],"w":"carolinesinclaircasting.com","a":[],"av":"n","an":"","p":"email","pt":"Accepts headshot/resume by email only. No calls. No drop-offs.","st":"active"},
 {"n":"Gotham Casting","c":["NY"],"w":"gothamcasting.com","a":[["New York","251 W 39th Street, New York, NY 10018"]],"av":"u","an":"","p":"web","pt":"See website for submission instructions.","st":"likely"},
-{"n":"Henry Jaderlund Casting","c":["NY"],"w":"jaderlundcasting.com","a":[["New York office","Times Square, 1501 Broadway, Manhattan, New York City, NY 10036-5601"],["New York office","SoHo, 101 Avenue of the Americas, New York, NY 10013"]],"av":"u","an":"","p":"web","pt":"Submissions accepted by website only. Mailed submissions not accepted. No drop-offs.","st":"active"},
-{"n":"Laurie Records Casting","c":["LA"],"w":"laurierecordscasting.com","a":[["Los Angeles","200 South La Brea, 2nd Floor, Los Angeles, CA 90036"]],"av":"u","an":"","p":"email","pt":"Headshot/resume by email only. No calls. No drop-offs.","st":"likely"},
+{"n":"Henry Jaderlund Casting","c":["NY"],"w":"jaderlundcasting.com","a":[],"av":"n","an":"","p":"web","pt":"Submissions accepted by website only. Mailed submissions not accepted. No drop-offs.","st":"active"},
+{"n":"Laurie Records Casting","c":["LA"],"w":"laurierecordscasting.com","a":[],"av":"n","an":"","p":"email","pt":"Headshot/resume by email only. No calls. No drop-offs.","st":"likely"},
 {"n":"Amerifilm Casting","c":["NY"],"w":"amerifilmcasting.com","a":[],"av":"x","an":"Sources disagree on the current address","p":"email","pt":"Union and nonunion. Headshot/resume/demo reel by email. No calls. No drop-offs.","st":"active"},
-{"n":"Ken Lazer Casting","c":["NY"],"w":"kenlazercasting.com","a":[],"av":"n","an":"","p":"web","pt":"See website for submission details. No calls. No drop-offs.","st":"likely"},
+{"n":"Ken Lazer Casting","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"web","pt":"See website for submission details. No calls. No drop-offs.","st":"likely"},
 {"n":"Terry Berland Casting","c":["LA"],"w":"berlandcasting.com","a":[],"av":"x","an":"Sources disagree on the current address","p":"email","pt":"Accepts headshot/resume by email. No calls. No drop-offs.","st":"active"},
-{"n":"Wulf Casting","c":["NY"],"w":"wulfcasting.com","a":[],"av":"n","an":"","p":"email","pt":"Electronically to submissions email only, include name and current photos.","st":"likely"},
+{"n":"Wulf Casting","c":["NY"],"w":"wulfcasting.com","a":[["New York","80 West 40th Street, New York, NY 10018"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"email","pt":"Electronically to submissions email only, include name and current photos.","st":"likely"},
 {"n":"Jonathan Strauss Casting","c":["NY"],"w":"","a":[["New York","Chelsea Piers, Pier 62, Room 304, New York, NY 10011"]],"av":"v","an":"","p":"email","pt":"Headshot/resume by email only.","st":"active"},
 {"n":"Ivy Isenberg Casting","c":["LA"],"w":"","a":[["Los Angeles","444 N Larchmont Blvd, 206, Los Angeles, CA 90004"]],"av":"u","an":"","p":"email","pt":"Accepts headshot/resume by email. No calls. No drop-offs.","st":"active"},
 {"n":"Mark Sikes Casting","c":["LA"],"w":"","a":[["Los Angeles","8909 24th St, Los Angeles, CA 90034"]],"av":"u","an":"","p":"email","pt":"Accepts headshot/resume/demo reel by email only. No calls. No drop-offs.","st":"likely"},
 {"n":"Maura Fay Group","c":["LA"],"w":"","a":[["Los Angeles","1640 Fifth Ave., Suite 205, Santa Monica, CA 90401"]],"av":"u","an":"","p":"web","pt":"See website. Workshops occasionally offered.","st":"active"},
-{"n":"Melissa Skoff Casting","c":["LA"],"w":"","a":[["Los Angeles office","10107 Camarillo St, North Hollywood, CA 91601"],["Los Angeles office","11684 Ventura Blvd., Ste. 5141, Studio City, CA 91604"]],"av":"u","an":"","p":"email","pt":"Photos and resumes by email or call office. Accepts postcards and invitations. 8 years and older. Calls accepted. No drop-offs.","st":"likely"},
+{"n":"Melissa Skoff Casting","c":["LA"],"w":"melissaskoffacting.com","a":[["Los Angeles office","10107 Camarillo St, North Hollywood, CA 91601"],["Los Angeles office","11684 Ventura Blvd., Ste. 5141, Studio City, CA 91604"]],"av":"u","an":"","p":"email","pt":"Photos and resumes by email or call office. Accepts postcards and invitations. 8 years and older. Calls accepted. No drop-offs.","st":"likely"},
 {"n":"DMC Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"email","pt":"Accepts headshot/resume by email. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
 {"n":"Dream Big Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"email","pt":"Accepts invitations by email. No calls. No drop-offs.","st":"active"},
 {"n":"Eve Battaglia Casting","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"email","pt":"Headshot/resume by email. No drop-offs.","st":"active"},
 {"n":"Metal Flowers Media","c":["LA"],"w":"metalflowersmedia.com","a":[["Los Angeles","6715 Hollywood Boulevard, Suite 103, Hollywood, CA 90028"]],"av":"v","an":"","p":"","pt":"","st":"active"},
-{"n":"Binder Casting","c":["NY"],"w":"castingbyarc.com","a":[["New York","34-01 38th Avenue, Suite 302, New York, NY 11101"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Binder Casting","c":["NY"],"w":"castingbyarc.com","a":[["New York","34-01 38th Avenue, Suite 302, New York, NY 11101"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Currently Casting","c":["LA"],"w":"currentlycasting.net","a":[["Los Angeles","13636 Ventura Blvd, Suite 411, Sherman Oaks, CA 91423"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Envision Casting","c":["LA"],"w":"envisioncasting.com","a":[["Los Angeles","7083 Hollywood Blvd, Los Angeles, CA 90028"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Envision Casting","c":["LA"],"w":"envisioncasting.com","a":[["Los Angeles","7083 Hollywood Blvd, Los Angeles, CA 90028"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Findley Davidson Casting","c":["NY"],"w":"findleydavidsoncasting.com","a":[["New York","195 Chrystie Street, New York, NY 10002"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Gabrielle Schary Casting","c":["LA"],"w":"gabriellescharycasting.com","a":[["Los Angeles","5th Street Studios, 1216 5th Street, Santa Monica, CA 90401"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Impossible Casting","c":["NY"],"w":"impossiblecasting.com","a":[["New York","122 W. 26th St., Ste. 600, New York, NY 10001"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Gabrielle Schary Casting","c":["LA"],"w":"gabriellescharycasting.com","a":[["Los Angeles","5th Street Studios, 1216 5th Street, Santa Monica, CA 90401"]],"av":"v","an":"","p":"","pt":"","st":"active"},
+{"n":"Impossible Casting","c":["NY"],"w":"impossiblenyc.com","a":[["New York","50-12 Vernon Blvd. (Rear), Long Island City, NY"]],"av":"v","an":"Moved from W. 26th St","p":"","pt":"","st":"active"},
 {"n":"McBryde Casting","c":["LA","NY"],"w":"mcbrydecasting.com","a":[["New York","666 Fifth Avenue, #115, New York, NY 10103"]],"av":"u","an":"","p":"","pt":"","st":"likely"},
-{"n":"Michael Donovan Casting","c":["LA"],"w":"michaeldonovancasting.net","a":[["Los Angeles","P.O. Box 349, Hollywood, CA 90078"]],"av":"u","an":"","p":"other","pt":"Union and nonunion. No calls. No drop-offs.","st":"likely"},
+{"n":"Michael Donovan Casting","c":["LA"],"w":"michaeldonovancasting.com","a":[["Los Angeles","P.O. Box 349, Hollywood, CA 90078"]],"av":"v","an":"","p":"other","pt":"Union and nonunion. No calls. No drop-offs.","st":"likely"},
 {"n":"Picard Productions","c":["LA"],"w":"nicolepicard.com","a":[["Los Angeles","2500 4th Street, Santa Monica, CA 90405"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"SaYven Entertainment","c":["NY"],"w":"sayven.com","a":[["New York","928 Broadway, Suite 506, New York, NY 10010"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Uncut Casting Services","c":["LA"],"w":"launcut.com","a":[["Los Angeles","3877 Grand View Blvd Suite B, Los Angeles, CA 90066"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Uncut Casting Services","c":["LA"],"w":"www.launcut.com","a":[["Los Angeles","3877 Grand View Blvd Suite B, Los Angeles, CA 90066"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"Arab American Casting","c":["LA"],"w":"arabamericancasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
 {"n":"Black Sheep Casting","c":["LA","NY"],"w":"blacksheepcasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
-{"n":"WC Casting","c":["NY"],"w":"wccasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
+{"n":"WC Casting","c":["NY"],"w":"http://wccasting.com","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
 {"n":"Broad Range Casting","c":["LA"],"w":"","a":[["Los Angeles","5631 Hollywood Blvd, Suite E, Hollywood, CA 90028"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Caparelliotis Casting","c":["NY"],"w":"","a":[["New York","260 W 44th St, 3rd Floor, New York, NY 10036"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"CFB Casting","c":["LA"],"w":"","a":[["Los Angeles","8265 Sunset Blvd, West Hollywood, CA 90046"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Estrin/Bergstein","c":["NY"],"w":"","a":[["New York","100 E. 4th St., 2nd Fl, New York, NY 10003"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Gary Zuckerbrod Casting","c":["LA"],"w":"","a":[["Los Angeles","6735 Forest Lawn Dr, 4th Floor, Los Angeles, CA 90068"]],"av":"v","an":"","p":"","pt":"","st":"active"},
-{"n":"Stewart/Whitley","c":["NY"],"w":"","a":[["New York","213 W 35th St, #804, New York, NY 10001"]],"av":"v","an":"Moved — IMDbPro still lists 519 8th Ave","p":"","pt":"","st":"active"},
+{"n":"Stewart/Whitley","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
 {"n":"Aquila / Wood Casting","c":["LA"],"w":"","a":[["Los Angeles","1680 Vine St., Los Angeles, CA 90028"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"Bonnie Finnegan Casting","c":["NY"],"w":"","a":[["New York","330 W 38th St, New York, NY 10018"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"Brad Gilmore Casting","c":["LA"],"w":"","a":[["Los Angeles","646 N Beachwood Dr, Los Angeles, CA 90004"]],"av":"u","an":"","p":"","pt":"","st":"likely"},
-{"n":"Jeanne McCarthy Casting","c":["LA"],"w":"","a":[["Los Angeles","1750 Ocean Park Blvd, Ste 208, Santa Monica, CA 90405"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Johanna Ray and Associates","c":["LA"],"w":"","a":[["Los Angeles","1022 Palm Avenue, Suite #2, West Hollywood, CA 90069"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Judy Henderson & Associates Casting","c":["NY"],"w":"","a":[["New York","330 W 89th St, New York, NY 10024"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Liberman/Hirschfeld Casting","c":["LA"],"w":"","a":[["Los Angeles","5979 West 3rd Street, #204, Los Angeles, CA 90036"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Mackey/Sandrich Casting","c":["LA","NY"],"w":"","a":[["Los Angeles office","606 N. Larchmont Blvd., Ste. 4B, Los Angeles, CA 90004"],["New York office","42 West 38th Street, Suite 1001, New York, NY 10018"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Jeanne McCarthy Casting","c":["LA"],"w":"","a":[["Los Angeles","1750 Ocean Park Blvd, Ste 208, Santa Monica, CA 90405"]],"av":"v","an":"","p":"","pt":"","st":"active"},
+{"n":"Johanna Ray and Associates","c":["LA"],"w":"","a":[["Los Angeles","1022 Palm Avenue, Suite #2, West Hollywood, CA 90069"]],"av":"v","an":"","p":"","pt":"","st":"active"},
+{"n":"Judy Henderson & Associates Casting","c":["NY"],"w":"","a":[["New York","330 W 89th St, New York, NY 10024"]],"av":"v","an":"","p":"","pt":"","st":"active"},
+{"n":"Liberman/Hirschfeld Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
+{"n":"Mackey/Sandrich Casting","c":["LA","NY"],"w":"","a":[["Los Angeles","292 S. La Cienega Blvd., #219, Beverly Hills, CA 90211"],["New York","42 West 38th Street, Suite 1001, New York, NY 10018"]],"av":"v","an":"LA office moved from N. Larchmont Blvd","p":"","pt":"","st":"active"},
 {"n":"Mikkelsen Casting","c":["LA"],"w":"","a":[["Los Angeles","5225 Wilshire Blvd., Ste. 501, Los Angeles, CA 90036"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"MSI Entertainment","c":["LA"],"w":"","a":[["Los Angeles","9229 Sunset Blvd., Ste. 710, Los Angeles, CA 90069"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Nancy Klopper Casting","c":["LA"],"w":"","a":[["Los Angeles","c/o CSA, 1149 N Gower St, Ste 110, Los Angeles, CA 90038"]],"av":"u","an":"","p":"","pt":"","st":"likely"},
-{"n":"Patrick Rush Casting","c":["LA"],"w":"","a":[["Los Angeles","3808 W Riverside Dr, Ste 201, Burbank, CA 91505"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Nancy Klopper Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"likely"},
+{"n":"Patrick Rush Casting","c":["LA"],"w":"","a":[["Los Angeles","3808 W Riverside Dr, Ste 201, Burbank, CA 91505"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Revolutionary Artists","c":["NY"],"w":"","a":[["New York","156 W. 81st, New York, NY 10024"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Roman Candle Casting","c":["NY"],"w":"","a":[["New York","200 E 10th St # 555, New York, NY 10003"]],"av":"u","an":"","p":"","pt":"","st":"active"},
-{"n":"Sally Lear Casting","c":["LA"],"w":"","a":[["Los Angeles","c/o CSA, 1149 N Gower St. Ste 110, Los Angeles, CA 90038"]],"av":"u","an":"","p":"","pt":"","st":"likely"},
-{"n":"Tucker Meyerson Casting","c":["NY"],"w":"","a":[["New York","11 Broadway, Ste 415, New York, NY 10004"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Roman Candle Casting","c":["NY"],"w":"romancandlecasting.com","a":[["New York","200 E 10th St # 555, New York, NY 10003"]],"av":"u","an":"","p":"","pt":"","st":"active"},
+{"n":"Sally Lear Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"likely"},
+{"n":"Tucker Meyerson Casting","c":["NY"],"w":"","a":[["New York","11 Broadway, Ste 415, New York, NY 10004"]],"av":"v","an":"","p":"","pt":"","st":"active"},
 {"n":"Zane/Pillsbury Casting","c":["LA"],"w":"","a":[["Los Angeles","585 N Larchmont Blvd, Los Angeles, CA 90004"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"Zora DeHorter Casting","c":["LA"],"w":"","a":[["Los Angeles","6380 Wilshire Blvd., Suite 100, Los Angeles, CA 90048"]],"av":"u","an":"","p":"","pt":"","st":"active"},
 {"n":"BHR Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"likely"},
@@ -25945,46 +27056,141 @@ const CASTING_OFFICES=[
 {"n":"Eleni Larchanidou Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"likely"},
 {"n":"Hamil Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
 {"n":"JS Snyder & Associates Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
-{"n":"Robi Reed & Associates","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"","st":"active"},
-{"n":"ASG Casting","c":["LA"],"w":"asgcasting.com","a":[["Los Angeles","4200 Lankershim Blvd., Suite  202, North Hollywood, CA 91602"]],"av":"v","an":"","p":"agents","pt":"Union and nonunion. Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"likely"},
-{"n":"Ross Lacy Casting","c":["LA"],"w":"rosslacycasting.com","a":[["Los Angeles","200 S La Brea Ave, Los Angeles, CA 90036"]],"av":"v","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"likely"},
+{"n":"Robi Reed & Associates","c":["LA"],"w":"","a":[["Los Angeles","10635 Santa Monica Blvd., 2nd Floor, Los Angeles, CA 90025"]],"av":"v","an":"","p":"","pt":"","st":"active"},
+{"n":"ASG Casting","c":["LA"],"w":"asgcasting.com","a":[["Los Angeles","4200 Lankershim Blvd., North Hollywood, CA 91602"]],"av":"v","an":"","p":"agents","pt":"Union and nonunion. Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"likely"},
+{"n":"Ross Lacy Casting","c":["LA"],"w":"rosslacycasting.com","a":[["Los Angeles (mailing)","12405 Venice Blvd. #325, Los Angeles, CA 90066"],["Los Angeles (studio)","200 S La Brea Ave, 2nd Floor, Los Angeles, CA 90036"]],"av":"v","an":"Mail goes to the Venice Blvd address; the La Brea studio is for sessions","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"likely"},
 {"n":"Barbara Bersell Casting","c":["LA"],"w":"bersellcasting.com","a":[["Los Angeles","2698 Greenfield Ave, Los Angeles, CA 90064"]],"av":"u","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"likely"},
 {"n":"Donald Case Casting","c":["NY"],"w":"donaldcasecasting.com","a":[["New York","192 Lexington Avenue, Suite 1004, New York, NY"]],"av":"u","an":"","p":"agents","pt":"Headshots/resumes through agents and managers only. All ages. Accepts postcards and invitations by mail.","st":"likely"},
-{"n":"Stephanie Klapper Casting","c":["NY"],"w":"klappercasting.com","a":[["New York","330 W 38th St, New York, NY 10018"]],"av":"u","an":"","p":"agents","pt":"Accepts submissions my mail through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Stephanie Klapper Casting","c":["NY"],"w":"klappercasting.com","a":[["New York","330 West 38th Street, Suite 1402, New York, NY 10018"]],"av":"v","an":"","p":"agents","pt":"Accepts submissions my mail through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Carmen Cuba Casting","c":["LA"],"w":"","a":[["Los Angeles","846 N Cahuenga Blvd, Bldg A, Rm 200, Los Angeles, CA 90038"]],"av":"v","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Chrystie Street Casting","c":["NY"],"w":"","a":[["New York","195 Chrystie St, Suite 402F, New York, NY 10002"]],"av":"v","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Rene Haynes Casting","c":["LA"],"w":"","a":[["Los Angeles","121 W Lexington Dr, Suite 301, Glendale, CA 91203"]],"av":"v","an":"","p":"agents","pt":"Submissions through agent or manager only. No drop-ins.","st":"active"},
-{"n":"Beth Melsky Casting","c":["NY"],"w":"","a":[["New York","49 West 37th St, 8th Floor, New York, NY 10018"]],"av":"u","an":"","p":"agents","pt":"Through agents and managers only. No calls. No drop-offs.","st":"likely"},
-{"n":"Francine Maisler & Associates","c":["LA"],"w":"","a":[["Los Angeles","10202 W Washington Blvd, Culver City, CA 90232"]],"av":"u","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
-{"n":"Julie Ashton Casting","c":["LA"],"w":"","a":[["Los Angeles","6253 Hollywood Blvd, Ste 505, Hollywood, CA 90028"]],"av":"u","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Beth Melsky Casting","c":["NY"],"w":"bethmelskycasting.com","a":[["New York","49 West 37th St, 8th Floor, New York, NY 10018"]],"av":"v","an":"","p":"agents","pt":"Through agents and managers only. No calls. No drop-offs.","st":"likely"},
+{"n":"Francine Maisler & Associates","c":["LA"],"w":"","a":[["Los Angeles","10202 W Washington Blvd, Culver City, CA 90232"]],"av":"v","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Julie Ashton Casting","c":["LA"],"w":"","a":[["Los Angeles","6715 Hollywood Blvd, Suite 203, Los Angeles, CA 90028"]],"av":"v","an":"Moved from 6253 Hollywood Blvd","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Kathleen Chopin Casting","c":["NY"],"w":"","a":[["New York","12 W 32nd St, New York, NY 10001"]],"av":"u","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
-{"n":"Vickie Thomas Casting","c":["LA"],"w":"","a":[["Los Angeles","8500 Wilshire Blvd, Beverly Hills, CA 90211"]],"av":"u","an":"","p":"agents","pt":"Accepts headshot/resume by email through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Vickie Thomas Casting","c":["LA"],"w":"","a":[["Los Angeles","8500 Wilshire Blvd., Suite 521, Beverly Hills, CA 90211"]],"av":"v","an":"","p":"agents","pt":"Accepts headshot/resume by email through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"April Webster & Associates","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Bowling/Miscia Casting","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
 {"n":"Denise Chamian Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"agents","pt":"Accepts submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
-{"n":"Danielle Eskinazi","c":["LA"],"w":"daniellecasting.com","a":[["Los Angeles","10950 Burbank Blvd, North Hollywood, CA 91601"]],"av":"v","an":"Moved — IMDbPro still lists an old c/o address","p":"no","pt":"Submissions through agents or managers only. No unsolicited emails. No calls. No drop-offs.","st":"likely"},
-{"n":"McCorkle Casting","c":["NY"],"w":"mccorklecasting.com","a":[["New York","575 8th Avenue, 18th Floor, New York, NY 10018"]],"av":"v","an":"","p":"no","pt":"Accepts headshot/resume by mail. No unsolicited demos. No calls. No drop-offs.","st":"active"},
-{"n":"Cricket Feet","c":["LA"],"w":"cricketfeet.com","a":[["Los Angeles","PO Box 1138, Santa Monica, CA 90406"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. No calls.","st":"active"},
+{"n":"Danielle Eskinazi","c":["LA"],"w":"daniellecasting.com","a":[["Los Angeles","10950 Burbank Blvd, North Hollywood, CA 91601"]],"av":"v","an":"Moved from an old c/o address","p":"no","pt":"Submissions through agents or managers only. No unsolicited emails. No calls. No drop-offs.","st":"likely"},
+{"n":"McCorkle Casting","c":["NY"],"w":"mccorklecasting.com","a":[],"av":"n","an":"","p":"no","pt":"No open headshot submissions. Email only about a specific project they are casting.","st":"active"},
+{"n":"Cricket Feet","c":["LA"],"w":"cricketfeet.com","a":[["Los Angeles","PO Box 1417, Hollywood, CA 90028"]],"av":"v","an":"Mailing address from their own contact page (Dec 2026)","p":"no","pt":"No unsolicited submissions. No calls.","st":"active"},
 {"n":"Kara Sullivan Casting (KSC)","c":["LA"],"w":"karasullivancasting.com","a":[["Los Angeles","350 N, La Jolla Ave, Los Angeles, CA"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions.","st":"active"},
 {"n":"Matthew Messinger Casting","c":["NY"],"w":"matthewmessingercasting.com","a":[["New York","244 W 72nd St, New York, NY 10023"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. No drop-offs.","st":"likely"},
 {"n":"O'Haver & Company","c":["LA"],"w":"ohavercasting.com","a":[["Los Angeles","On Your Mark Studios, 13425 Ventura Blvd. 2nd Floor, Sherman Oaks, Los Angeles, CA 91423"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. SAG-AFTRA and nonunion. No calls. No drop-offs.","st":"likely"},
-{"n":"Stuart Stone Casting","c":["LA","NY"],"w":"stonecasting.tv","a":[["Los Angeles office","c/o Castaway Studios, 8899 Beverly Blvd, Los Angeles, CA 90048"],["New York office","12 W 27th St, 10 North, New York, NY"],["Los Angeles office","8899 Beverly Blvd, West Hollywood, CA 90048"]],"av":"u","an":"","p":"no","pt":"No unsolicited emails. No calls. No drop-offs.","st":"likely"},
+{"n":"Stuart Stone Casting","c":["LA","NY"],"w":"stonecasting.tv","a":[["Los Angeles","c/o Silver Layne Studios, 6630 W. Sunset Blvd., Ste. 102, Los Angeles, CA 90028"]],"av":"v","an":"Moved: now at Silver Layne Studios","p":"no","pt":"No unsolicited emails. No calls. No drop-offs.","st":"likely"},
 {"n":"Beach / Katzman Casting","c":["LA"],"w":"","a":[["Los Angeles","606 N Larchmont Blvd, Suite 311, Los Angeles, CA 90004"]],"av":"v","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
 {"n":"Bialy / Thomas Casting","c":["LA"],"w":"","a":[["Los Angeles","1149 N Gower St, Suite 242, Los Angeles, CA 90038"]],"av":"v","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
 {"n":"Sheila Jaffe Casting","c":["LA"],"w":"","a":[["Los Angeles","6671 Sunset Blvd., Bldg. 1509 Ste. 104, Los Angeles, CA 90028"]],"av":"v","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
 {"n":"Deborah Kurtz Casting","c":["LA"],"w":"","a":[["Los Angeles","8899 Beverly Blvd, Suite 206, Los Angeles, CA 90048"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"likely"},
 {"n":"Mark Saks Casting","c":["NY"],"w":"","a":[["New York","180 Varick St., Ste. 419, New York, NY 10014"]],"av":"u","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
-{"n":"Atomic Honey","c":["LA","NY"],"w":"","a":[],"av":"n","an":"","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Atomic Honey","c":["LA","NY"],"w":"atomichoney.com","a":[],"av":"n","an":"","p":"no","pt":"No unsolicited submissions.","st":"active"},
 {"n":"Dawn Hershey Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"no","pt":"Does not accept headshot/resume but accepts demo reel by email only. No calls. No drop-offs.","st":"active"},
 {"n":"Ferne Cassel Casting","c":["LA"],"w":"","a":[],"av":"n","an":"","p":"no","pt":"No unsolicited submissions.","st":"likely"},
-{"n":"Lynn Kressel Casting","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"}
+{"n":"Lynn Kressel Casting","c":["NY"],"w":"","a":[],"av":"n","an":"","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Fincannon & Associates","c":["ATL","NC"],"w":"fincannoncasting.com","a":[["Atlanta","Trilith Studios, 461 Sandy Creek Road, Fayetteville, GA 30214"],["Wilmington","2013 Olde Regent Way, Box 150109, Leland, NC 28451-4129"]],"av":"v","an":"Addresses from their own website (Dec 2026)","p":"agents","pt":"Submissions through agents and managers only. No drop-bys or deliveries at either office.","st":"active"},
+{"n":"Big Picture Casting","c":["ATL"],"w":"bigpicturecasting.com","a":[["Atlanta","Atlanta Entertainment Warehouse, 620 Kentucky St., Scottdale, GA 30079"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"other","pt":"Principal casting only, no extras. Real-people calls are posted on its social media.","st":"active"},
+{"n":"Brian Beegle Casting","c":["ATL"],"w":"brianbeegle.com","a":[["Atlanta","1465 Northside Dr NW #218, Atlanta, GA 30318"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"C&J Casting (Corrigan & Johnston)","c":["NC"],"w":"cjcasting.com","a":[["Charlotte","3006 N. Davidson St., Charlotte, NC 28205"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"Coulon Casting","c":["NOLA"],"w":"couloncasting.com","a":[["New Orleans","c/o Secondline Stages, 1523 Constance Street, Suite 2D, New Orleans, LA 70130"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"web","pt":"Keep your Actors Access, Casting Networks and My Casting File profiles up to date. No mail policy published.","st":"active"},
+{"n":"Vicky Boone Casting","c":["ATX"],"w":"vickyboonecasting.com","a":[["Austin","1901 E 51st St., Red Building, Suite #106, Austin, TX 78723"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"Midthunder Casting","c":["NM"],"w":"midthundercasting.com","a":[],"av":"n","an":"No mailing address on their website; open calls are posted online","p":"other","pt":"Open calls are posted on its Facebook and Instagram. Does not cast background. The contact email is for producers and directors only.","st":"active"},
+{"n":"Casting by Jen","c":["NM"],"w":"castingbyjen.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"email","pt":"Unrepresented New Mexico actors, and unrepresented Native American actors in the Southwest, email their details, height and recent photos to the office.","st":"active"},
+{"n":"Good Faith Casting","c":["AZ"],"w":"goodfaithcasting.com","a":[["Scottsdale","9414 E San Salvador Dr, Suite 115, Scottsdale, AZ 85258"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"email","pt":"Headshot/resume by email, or submit to each breakdown on Actors Access or Casting Networks. No calls from actors.","st":"active"},
+{"n":"Freihofer Casting","c":["OK"],"w":"freihofercasting.com","a":[["Norman","3750 W. Main St., 5 Park A, Norman, OK 73072"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"both","pt":"Accepts submissions by email or mail. No phone calls.","st":"active"},
+{"n":"CP Casting","c":["BOS"],"w":"cpcasting.com","a":[["Salem","18 Abbott Street, Salem, MA 01970"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"both","pt":"Email is the best way to reach the office. All mail goes to its Salem business address.","st":"active"},
+{"n":"Boston Casting","c":["BOS"],"w":"bostoncasting.com","a":[["Boston","500 Harrison Avenue, Suite 4R-D, Boston, MA 02118"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"web","pt":"Submissions through the free talent application on its website. No unsolicited headshots by email or in person.","st":"active"},
+{"n":"Asylum Casting","c":["BOS"],"w":"asylumcasting.com","a":[["Boston","239 Causeway Street, Boston, MA 02114"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"email","pt":"Headshot/resume by email for its talent files. Also casts through Casting Networks and Boston agents. No fees to actors.","st":"active"},
+{"n":"Donna Belajac Casting","c":["PIT"],"w":"donnabelajaccasting.com","a":[["Pittsburgh","109 Market Street, 2nd Floor, Pittsburgh, PA 15222"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"Angela Boehm Casting","c":["CLE"],"w":"angelaboehmcasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Submit for the roles posted on its social media. Free sign-up for its casting list on its website.","st":"active"},
+{"n":"Paskal Rudnicke Casting","c":["CHI"],"w":"prcasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"email","pt":"Actors contact the office by email.","st":"active"},
+{"n":"Thea Washington Casting","c":["DC"],"w":"theawashingtoncasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Apply through the casting calls posted on its website.","st":"active"},
+{"n":"Wright/Laird Casting","c":["KC"],"w":"wrightlairdcasting.com","a":[["Kansas City","1719 1/2 W. 39th St., Ste 209, Kansas City, MO 64111"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"Bear Casting","c":["MO"],"w":"bearcasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Join the free talent hub on its website and self-submit to public calls. Also uses Actors Access and Casting Networks. No unsolicited headshots by email.","st":"active"},
+{"n":"Cast Iron Studios","c":["PDX"],"w":"castironstudios.com","a":[["Portland","PO Box 68734, Portland, OR 97268"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"web","pt":"Speaking roles only, no extras. Agents submit through Casting Frontier; unrepresented actors can make a free Casting Frontier profile. Open calls are posted on Facebook and Instagram.","st":"active"},
+{"n":"Diversity Casting","c":["SF"],"w":"diversitycasting.com","a":[["San Francisco","250 Columbus Avenue, Ste. 204, San Francisco, CA 94133"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"mail","pt":"Accepts a hard-copy headshot/resume by mail for its casting files.","st":"active"},
+{"n":"Beau Bonneau Casting","c":["SF"],"w":"beaubonneaucasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Talent registers on Casting Networks for principal and extras work.","st":"active"},
+{"n":"Aura Casting","c":["SF"],"w":"auracasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Talent registers free in its online database. Self-tapes go through its online form.","st":"active"},
+{"n":"Alyson Horn Casting","c":["LA"],"w":"ahccasting.us","a":[["Los Angeles","200 South La Brea, Los Angeles, CA 90036"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"EB Casting Co.","c":["NY","LA"],"w":"ebcastingco.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"email","pt":"Submissions by email to the address given for each project on its Currently Casting page.","st":"active"},
+{"n":"The TRC Company","c":["NY"],"w":"thetrccompany.com","a":[["New York","1501 Broadway, Suite 2900, New York, NY 10036"]],"av":"v","an":"Formerly Tara Rubin Casting. Address from their own website (Dec 2026)","p":"email","pt":"Headshot/resume by email, with the project name in the subject line.","st":"active"},
+{"n":"Susan Shopmaker Casting","c":["NY"],"w":"susanshopmakercasting.com","a":[],"av":"n","an":"No mailing address on their website; submissions by email","p":"email","pt":"Headshot/resume by email only. No calls. No drop-offs.","st":"active"},
+{"n":"HDB Casting","c":["NY"],"w":"hdbcasting.com","a":[],"av":"n","an":"No mailing address on their website; they take submissions online","p":"web","pt":"Submissions through Actors Access for each project.","st":"active"},
+{"n":"JV8INC (Jennifer Venditti)","c":["NY"],"w":"jv8inc.com","a":[],"av":"n","an":"","p":"email","pt":"Talent submissions by email to casting8@jv8inc.com: a short bio, measurements and 2 natural snapshots (face and body). Address by request, appointment only.","st":"active"},
+{"n":"Cassandra Kulukundis Casting","c":["NY","LA"],"w":"","a":[],"av":"n","an":"","p":"","pt":"Works project by project with no permanent public office. Reach her through your agent or manager.","st":"active"},
+{"n":"Clockwork Casting","c":["LA"],"w":"clockworkcasting.com","a":[["North Hollywood","Reco Studios, 10950 Burbank Blvd., North Hollywood, CA 91601"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"email","pt":"Actors can introduce themselves by email.","st":"active"},
+{"n":"Mel and Liz Casting","c":["LA"],"w":"melandlizcasting.com","a":[["Los Angeles","5723 Melrose Avenue, Los Angeles, CA 90038"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"esther + casting","c":["LA"],"w":"esthercasting.com","a":[["Santa Monica","1145 11th St #B, Santa Monica, CA 90403"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"SHANE. a casting company","c":["LA"],"w":"shanecasting.com","a":[["Los Angeles","Silver Layne Studios, 6630 Sunset Blvd., Suite 102, Los Angeles, CA 90028"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"Tiffany Company Casting","c":["LA"],"w":"tiffanycompanycasting.com","a":[],"av":"n","an":"No mailing address published; they take submissions online or by email","p":"web","pt":"Actors apply for current projects through the Apply page on its website.","st":"active"},
+{"n":"Jeanie Bacharach Casting","c":["LA"],"w":"","a":[["Los Angeles","3000 W Olympic Blvd, Los Angeles, CA 90006"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Carla Hool Casting","c":["LA"],"w":"","a":[["Los Angeles","13731 Ventura Blvd, Suite A, Los Angeles, CA 91423"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"email","pt":"Submissions by email. Specializes in Latin American and international projects. No calls. No drop-offs.","st":"active"},
+{"n":"Rachel Tenner Casting","c":["LA"],"w":"","a":[["Los Angeles","5657 Wilshire Blvd, Suite 220, Los Angeles, CA 90036"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Bass Casting","c":["LA"],"w":"","a":[["Studio City","11440 Ventura Blvd, #200, Studio City, CA 91604"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Betty Mae Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Wittney Horton Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Oneiric Asylum (Rich Mento)","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions online or by email","p":"email","pt":"Headshot/resume by email only.","st":"active"},
+{"n":"C12 Casting","c":["NY"],"w":"","a":[["New York","231 W. 39th St., 12th Floor, New York, NY 10018"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Julie Schubert Casting","c":["NY"],"w":"","a":[["New York","330 W 38th St, New York, NY 10018"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Kromer Casting","c":["NY"],"w":"","a":[["New York","222 W. 37th St., Suite 1504, New York, NY 10018"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Laura Rosenthal Casting","c":["NY"],"w":"","a":[["New York","225 Broadway, Suite 200, New York, NY 10007"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Vitamin Enriched Casting","c":["NY"],"w":"vitaminenrichedfilms.com","a":[["Forest Hills","75-52 113th St, Ste BR, Forest Hills, NY 11375"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"email","pt":"Check the current casting calls on its website first, then email only if you fit the project.","st":"active"},
+{"n":"RPM Casting","c":["NOLA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions online or by email","p":"email","pt":"Headshot/resume by email only. No calls. No drop-offs.","st":"active"},
+{"n":"Caballero Casting","c":["NOLA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Jeff Johnson Casting","c":["SLC"],"w":"","a":[["Salt Lake City","2105 S Main Street, Salt Lake City, UT 84115"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"email","pt":"Headshot/resume by email. No calls. No drop-offs.","st":"active"},
+{"n":"Claire Simon Casting","c":["CHI"],"w":"","a":[["Chicago","2558 W. 16th Street, 5th Floor, Chicago, IL 60608"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"No calls. No drop-offs.","st":"active"},
+{"n":"Beth Sepko Casting","c":["ATX"],"w":"","a":[["Austin","1901 East 51st Street, Suite 201, Austin, TX 78723"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"","pt":"","st":"active"},
+{"n":"Feldstein|Paris Casting","c":["ATL"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions. No calls.","st":"active"},
+{"n":"Heery Loftus Casting","c":["PHL"],"w":"castinghl.com","a":[["Philadelphia","2618-22 East Cumberland Street, Philadelphia, PA 19125"],["Thorofare, NJ","427 Grove Road, Thorofare, NJ 08086"]],"av":"v","an":"Addresses from their own website (Dec 2026)","p":"email","pt":"Submissions by email: a video, photo and resume with your name, phone, email and city. No need to follow up.","st":"active"},
+{"n":"Kimberly Wistedt Casting","c":["ATL"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"arvold.","c":["ATL"],"w":"arvold.com","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"The Cast Station","c":["ATX"],"w":"thecaststation.com","a":[["Austin","130 Pedernales St., Suite 318, Austin, TX 78752"]],"av":"u","an":"Address from an industry listing; not published on their own website","p":"","pt":"","st":"active"},
+{"n":"Lowry Johnson/Goldstein Casting","c":["LA"],"w":"","a":[["West Hollywood","1041 N Formosa Ave, Formosa Building, Suite 94, West Hollywood, CA 90046"]],"av":"u","an":"Newest industry listing address (updated June 2026); not yet confirmed by the office","p":"mail","pt":"Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Rapaport/Baldasare Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions online or by email","p":"email","pt":"Accepts headshot/resume by email only. No calls. No drop-offs.","st":"active"},
+{"n":"Backyard Casting (Linda Lowy)","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Romano/Benner Casting","c":["LA"],"w":"","a":[],"av":"n","an":"They take mail but don't publish a mailing address","p":"mail","pt":"Accepts postcards by mail. No unsolicited headshots/resumes. No calls. No drop-offs.","st":"active"},
+{"n":"Day & Page Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"No unsolicited submissions. Through agents and managers only.","st":"active"},
+{"n":"5th House Casting","c":["LA"],"w":"","a":[["Los Angeles","2681 Glendale Blvd, Los Angeles, CA 90039"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Aufiero/Horn Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Spot Casting","c":["LA"],"w":"spotcasting.net","a":[["Los Angeles","200 South La Brea Avenue, 2nd Floor, Los Angeles, CA 90036"]],"av":"v","an":"Address from their own website (Dec 2026)","p":"","pt":"","st":"active"},
+{"n":"Ulrich/Dawson/Kritzer Casting","c":["LA"],"w":"","a":[["Valley Village","4705 Laurel Canyon Blvd, Suite 204, Valley Village, CA 91607"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"mail","pt":"Union only. Accepts headshot/resume by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Rick Montgomery Casting","c":["LA"],"w":"","a":[["Santa Monica","c/o Envision Studios, 1756 22nd St, Santa Monica, CA 90404"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Seth Yanklewitz Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Melissa Kostenbauder Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Emily Schweber Casting","c":["LA"],"w":"","a":[["Santa Monica","1512 11th Street, Santa Monica, CA 90401"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"mail","pt":"Accepts headshot/resume/demo reel by mail only. No calls. No drop-offs.","st":"active"},
+{"n":"Jessica Munks Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Chrissy Fiorilli Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only.","st":"active"},
+{"n":"Simkin/Sitowitz Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Rich Delia Casting","c":["LA"],"w":"","a":[["West Hollywood","8581 Santa Monica Blvd., Ste. 575, West Hollywood, CA 90069"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Susan Vash Casting","c":["LA"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Kim Coleman Casting","c":["LA"],"w":"","a":[["Los Angeles","5225 Wilshire Blvd, Suite 501, Los Angeles, CA 90036"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Beth Lipari Casting","c":["LA"],"w":"","a":[["Los Angeles","606 N. Larchmont Blvd., Ste. 311, Los Angeles, CA 90004"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"no","pt":"No unsolicited submissions. No drop-offs.","st":"active"},
+{"n":"Beverly Holloway Casting","c":["LA"],"w":"","a":[["Culver City","5721 W. Slauson Ave., Suite 110, Culver City, CA 90230"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"mail","pt":"Accepts headshot/resume by mail only. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
+{"n":"Matthew Lessall Casting","c":["LA"],"w":"lessallcasting.com","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Bright/Daniels Casting","c":["LA"],"w":"","a":[["Los Angeles","5225 Wilshire Blvd, Los Angeles, CA 90036"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"no","pt":"No unsolicited submissions. No calls. No drop-offs.","st":"active"},
+{"n":"Liz Lewis Casting Partners","c":["NY"],"w":"lizlewis.com","a":[["New York","151 W 19th St, 3rd Floor, New York, NY 10011"]],"av":"u","an":"From their Google business listing (Dec 2026); not yet confirmed by the office","p":"mail","pt":"Headshot/resume/demo reel by mail only. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
+{"n":"Wojcik Casting Team","c":["NY"],"w":"wojcasting.com","a":[["New York","247 West 38th Street, Suite 609, New York, NY 10018"]],"av":"u","an":"Newest industry listing address (updated Sept 2026); not yet confirmed by the office","p":"mail","pt":"Send a hard-copy photo/resume with a cover letter naming the role, and write the project on the envelope.","st":"active"},
+{"n":"Cindy Tolan Casting","c":["NY"],"w":"","a":[["New York","27 W 20th St, 6th Floor, New York, NY 10011"]],"av":"u","an":"Newest industry listing address (updated Dec 2026); not yet confirmed by the office","p":"mail","pt":"Accepts headshot/resume/demo reel by mail only. Accepts postcards and invitations. No calls. No drop-offs.","st":"active"},
+{"n":"X Casting","c":["NY"],"w":"","a":[],"av":"n","an":"No website or mailing address published","p":"","pt":"","st":"active"},
+{"n":"Jim Carnahan Casting","c":["NY"],"w":"","a":[],"av":"n","an":"No website or mailing address published","p":"","pt":"","st":"active"},
+{"n":"Nina Day Casting","c":["NY"],"w":"ninaday.com","a":[],"av":"n","an":"No mailing address published; they take submissions online or by email","p":"web","pt":"Submissions through the online forms on its website.","st":"active"},
+{"n":"Meredith Tucker Casting","c":["NY"],"w":"","a":[["New York","330 W. 38th St, Suite 308, New York, NY 10018"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"email","pt":"Accepts headshot/resume by email only. No calls. No drop-offs.","st":"active"},
+{"n":"Gayle Keller Casting","c":["NY"],"w":"","a":[["New York","246 Fifth Ave, Suite 413, New York, NY 10001"]],"av":"u","an":"Address from an industry listing; they have no website to confirm it against","p":"no","pt":"No unsolicited submissions.","st":"active"},
+{"n":"Ellen Lewis Casting","c":["NY"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only. No calls. No drop-offs.","st":"active"},
+{"n":"Jessica Daniels Casting","c":["NY"],"w":"","a":[],"av":"n","an":"No mailing address published; they don't take unsolicited submissions","p":"no","pt":"No unsolicited materials. No calls. No drop-offs.","st":"active"},
+{"n":"Aibel/Holbrook Casting","c":["NY"],"w":"","a":[],"av":"n","an":"No mailing address published; they take submissions through agents and managers","p":"agents","pt":"Submissions through agents and managers only. No drop-offs.","st":"active"}
 ];
+// Office cities. LA and NY are the two home markets; the rest are the other US film cities (added 2026-12-20).
+const CDX_CITY={LA:"Los Angeles",NY:"New York",ATL:"Atlanta",NC:"North Carolina",NOLA:"New Orleans",ATX:"Austin",NM:"New Mexico",AZ:"Arizona",OK:"Oklahoma",BOS:"Boston",PIT:"Pittsburgh",CLE:"Cleveland",CHI:"Chicago",DC:"Washington, DC",SLC:"Salt Lake City",PHL:"Philadelphia",KC:"Kansas City",MO:"Missouri",PDX:"Portland",SF:"San Francisco"};
+const cdxCity=x=>CDX_CITY[x]||x;
+const cdxElsewhere=a=>a.c.some(x=>x!=="LA"&&x!=="NY");
 const CDX_PICK_KEY="cs_casting_maillist_v1";
 const CDX_SENT_KEY="cs_casting_sent_v1";
 const CDX_POL={
   mail:["tad-mail","mail","Accepts headshots by mail"],
   both:["tad-mail","mail","Accepts headshots by mail or email"],
-  email:["tad-email","send","Headshots by email only — don't post"],
+  email:["tad-email","send","Headshots by email only — don't mail"],
   web:["tad-email","device-laptop","Submit through their website"],
   inv:["tad-form","send","Invitations by email"],
   other:["tad-form","info-circle","See their submission policy"],
@@ -25993,18 +27199,22 @@ const CDX_POL={
   no:["cdx-nosub","ban","No unsolicited submissions"]
 };
 const CDX_ACC=new Set(["mail","both","email","web"]);
-const cdxGroup=a=>CDX_ACC.has(a.p)?(a.w?"accw":"acc"):(a.p==="agents"?"agents":a.p==="no"?"no":"unk");
+const cdxGroup=a=>CDX_ACC.has(a.p)?"acc":(a.p==="agents"?"agents":a.p==="no"?"no":"unk");
+// Owner 2026-12-21: inside each section, the most mail-ready offices come first.
+// 1 confirmed address + website, 2 confirmed address, 3 address being confirmed
+// + website, 4 address being confirmed, 5 website only, 6 nothing yet.
+const cdxReady=a=>a.a&&a.a.length?(a.av==="v"?(a.w?1:2):(a.w?3:4)):(a.w?5:6);
+const cdxByReady=(x,y)=>cdxReady(x)-cdxReady(y)||x.n.localeCompare(y.n);
 // Order is the reading order: the open doors first, the closed ones last.
 const CDX_GROUPS=[
-  ["accw","Accept headshots — with a website","Start here. These offices say they accept headshots directly, and each has a working website where you can read the details before you send anything."],
-  ["acc","Accept headshots","These offices accept headshots directly too, but have no working website on file. Use the Google link to double-check before you post."],
+  ["acc","Accept headshots","Start here. These offices say they accept headshots directly. The ones at the top have a confirmed address; read each office's policy before you send anything."],
   ["unk","Policy not published","No published submission policy. Look them up first — many only take submissions through agents."],
   ["agents","Agents & managers only","These offices only take submissions from agents and managers. Don't mail them — reach them through representation."],
   ["no","No unsolicited submissions","Listed so you know who they are. Please don't send anything unless they post a breakdown you fit."]
 ];
 const CDX_TIPS=[
   {k:"Where to start",h:"Start with the offices that ask for headshots",p:[
-    {t:"p",x:"The top of the list is every office that says it accepts headshots directly — by mail, by email or through its website. Those are the doors that are actually open. Read the exact policy on each row: <b>“by mail only”</b> means don't email, and <b>“email only”</b> means don't post."}]},
+    {t:"p",x:"The top of the list is every office that says it accepts headshots directly — by mail, by email or through its website. Those are the doors that are actually open. Read the exact policy on each row: <b>“by mail only”</b> means don't email, and <b>“email only”</b> means don't mail."}]},
   {k:"From anywhere",h:"It doesn't matter where you're mailing from",p:[
     {t:"p",x:"New York, Los Angeles, another state or another country: the post reaches their desk all the same. Casting directors are looking for the right face and the right energy, not the nearest address."},
     {t:"p",x:"If you're right for a role, distance won't stop them. The first meeting is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office in LA or New York, flight and hotel included."},
@@ -26016,12 +27226,12 @@ const CDX_TIPS=[
     {t:"p",x:"Those offices are on the list so you know who they are, not so you can mail them. Sending anyway doesn't make you look keen — it makes you look like someone who doesn't read instructions, and casting directors remember names."}]},
   {k:"The card",h:"A card, not an envelope",p:[
     {t:"p",x:"A CastSlate card goes straight onto a desk or a pinboard. An envelope has to be opened first, and most aren't. Write two lines by hand on the back. Nothing more."},
-    {t:"p",x:"For mailing, go bigger: the <b>Mailing Postcard (6 × 4 in)</b> or the <b>Agent Promo Card (7 × 5 in)</b>, both printed from your dashboard. The 3.5 × 2 in Business Card is made for handing over in person; in the post, the larger sizes are the ones that get pinned up."},
+    {t:"p",x:"For mailing, go bigger: the <b>Mailing Postcard (6 × 4 in)</b> or the <b>Agent Promo Card (7 × 5 in)</b>, both printed from your dashboard. The 3.5 × 2 in Business Card is made for handing over in person; in the mail, the larger sizes are the ones that get pinned up."},
     {t:"script",lbl:"Example note",x:"Loved your casting on [project]. I'm a [city]-based actor — my reel's on the QR code. I'd love to be on your radar for [type of role]."}]},
   {k:"Follow-up",h:"Send again when you have news",p:[
     {t:"p",x:"One card is easy to forget. A second one three or four months later — when you've booked something, shot a new reel or opened in a play — is what turns a stranger into a familiar face. Give them a reason each time."}]},
   {k:"Never",h:"Don't call, don't drop by",p:[
-    {t:"dodont",do:["Follow each office's own policy exactly","Check the address on their site before posting","Submit properly when they post a breakdown"],
+    {t:"dodont",do:["Follow each office's own policy exactly","Check the address on their site before mailing","Submit properly when they post a breakdown"],
      dont:["Phone the office","Turn up at the door","Email offices that ask for mail only"]}]}
 ];
 
@@ -26034,6 +27244,223 @@ function readNameSet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"
 function writeNameSet(k,s){
   try{localStorage.setItem(k,JSON.stringify([...s]));}catch(_){}
   try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}
+  if(typeof mlTouch==="function")mlTouch();
+}
+// ── Mailing list saved to the member's account (owner approved the demo 2026-12-20) ──
+// localStorage stays the fast copy every directory component reads; the account row in
+// public.member_mailing_lists (RLS: own row only) is the source of truth. It survives
+// another device, cleared browser data, Safari's 7-day storage purge and a paused
+// membership (kept forever). Shape: {v,ag:[names],cd:[names],hist:{"cd:Name":["YYYY-MM-DD"|"?"]},
+// lists:[{id,name,items:["cd:Name"]}]}. "?" = an old yes/no "sent" mark with no date.
+const ML_HIST_KEY="cs_maillist_hist_v1";
+const ML_LISTS_KEY="cs_maillist_lists_v1";
+const ML_OWNER_KEY="cs_maillist_owner_v1";
+const ML_DIRTY_KEY="cs_maillist_dirty_v1";
+const ML_MOVED_KEY="cs_maillist_moved_v1";
+// Ready-made lists (owner 2026-12-20): only what the site can't know. Added once per account;
+// the "st" flag rides in the saved data so a member who deletes them never gets them back.
+const ML_STARTER_KEY="cs_maillist_starter_v1";
+const ML_STARTER=[{id:"aud",name:"Auditioned for"},{id:"met",name:"Met with"}];
+const mlTodayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function mlReadJSON(k,def){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?def:v;}catch(_){return def;}}
+function mlWriteJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}}
+function mlFoldLegacySent(){
+  let hist=null;
+  [["ag","cs_agency_sent_v1"],["cd","cs_casting_sent_v1"]].forEach(([kind,key])=>{
+    let raw=null;try{raw=localStorage.getItem(key);}catch(_){}
+    if(raw==null)return;
+    hist=hist||mlReadJSON(ML_HIST_KEY,{});
+    readNameSet(key).forEach(n=>{const k=kind+":"+n;if(!(hist[k]&&hist[k].length))hist[k]=["?"];});
+    try{localStorage.removeItem(key);}catch(_){}
+  });
+  if(hist)mlWriteJSON(ML_HIST_KEY,hist);
+}
+function mlSnapshot(){
+  mlFoldLegacySent();
+  let st=0;try{st=localStorage.getItem(ML_STARTER_KEY)==="1"?1:0;}catch(_){}
+  return {v:1,ag:[...readNameSet("cs_agency_maillist_v1")],cd:[...readNameSet("cs_casting_maillist_v1")],hist:mlReadJSON(ML_HIST_KEY,{}),lists:mlReadJSON(ML_LISTS_KEY,[]),st};
+}
+const mlIsEmpty=d=>!d||(!(d.ag||[]).length&&!(d.cd||[]).length&&!Object.keys(d.hist||{}).length&&!(d.lists||[]).length);
+function mlApplyLocal(d){
+  d=d||{};
+  try{localStorage.setItem("cs_agency_maillist_v1",JSON.stringify(d.ag||[]));localStorage.setItem("cs_casting_maillist_v1",JSON.stringify(d.cd||[]));}catch(_){}
+  mlWriteJSON(ML_HIST_KEY,d.hist||{});mlWriteJSON(ML_LISTS_KEY,Array.isArray(d.lists)?d.lists:[]);
+  try{if(d.st)localStorage.setItem(ML_STARTER_KEY,"1");else localStorage.removeItem(ML_STARTER_KEY);}catch(_){}
+  try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}
+}
+function mlMerge(a,b){
+  const u=(x,y)=>[...new Set([...(x||[]),...(y||[])])];
+  const hist={...(a.hist||{})};
+  Object.entries(b.hist||{}).forEach(([k,v])=>{hist[k]=u(hist[k],v).sort();});
+  const lists=(a.lists||[]).map(l=>({...l,items:[...(l.items||[])]}));
+  (b.lists||[]).forEach(l=>{
+    const m=lists.find(x=>x.id===l.id)||lists.find(x=>String(x.name).trim().toLowerCase()===String(l.name).trim().toLowerCase());
+    if(m)m.items=u(m.items,l.items);else lists.push({...l,items:[...(l.items||[])]});
+  });
+  return {v:1,ag:u(a.ag,b.ag),cd:u(a.cd,b.cd),hist,lists,st:(a.st||b.st)?1:0};
+}
+const ML={uid:null,status:"idle",timer:null,lastPull:0,busy:false};
+function mlSetStatus(st){ML.status=st;try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
+async function mlUid(){try{const{data:{session}}=await window.sb.auth.getSession();return session&&session.user?session.user.id:null;}catch(_){return null;}}
+async function mlPush(){
+  if(!window.sb)return false;
+  const uid=ML.uid||await mlUid();if(!uid)return false;
+  mlSetStatus("saving");
+  try{
+    const {error}=await window.sb.from("member_mailing_lists").upsert({user_id:uid,data:mlSnapshot(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error){mlSetStatus("offline");return false;}
+  }catch(_){mlSetStatus("offline");return false;}
+  try{localStorage.removeItem(ML_DIRTY_KEY);}catch(_){}
+  mlSetStatus("saved");return true;
+}
+function mlTouch(){
+  if(ML.applying)return;
+  try{localStorage.setItem(ML_DIRTY_KEY,"1");}catch(_){}
+  if(!ML.uid)return;
+  clearTimeout(ML.timer);ML.timer=setTimeout(mlPush,700);
+}
+// Adds the ready-made lists once, only after this account's saved copy has been pulled
+// (so it can never overwrite the cloud) and only once the member has something on the list.
+function mlSeedStarter(){
+  if(!ML.uid||!ML.lastPull||ML.status==="offline"||ML.busy)return false;
+  try{if(localStorage.getItem(ML_STARTER_KEY)==="1")return false;}catch(_){return false;}
+  if(!readNameSet("cs_agency_maillist_v1").size&&!readNameSet("cs_casting_maillist_v1").size)return false;
+  const lists=mlReadJSON(ML_LISTS_KEY,[]);
+  const has=n=>lists.some(l=>String(l.name).trim().toLowerCase()===n.toLowerCase());
+  const add=ML_STARTER.filter(x=>!has(x.name)&&!lists.some(l=>l.id===x.id)).map(x=>({id:x.id,name:x.name,items:[]}));
+  try{localStorage.setItem(ML_STARTER_KEY,"1");}catch(_){}
+  mlSetLists(lists.concat(add));
+  return true;
+}
+async function mlSync(force){
+  await mlSyncCore(force);
+  mlSeedStarter();
+}
+async function mlSyncCore(force){
+  if(!window.sb||ML.busy)return;
+  ML.busy=true;
+  try{
+    const uid=await mlUid();
+    if(!uid){ML.uid=null;mlSetStatus("idle");return;}
+    if(!force&&ML.uid===uid&&Date.now()-ML.lastPull<60000)return;
+    let res;try{res=await window.sb.from("member_mailing_lists").select("data").eq("user_id",uid).maybeSingle();}catch(_){res={error:1};}
+    if(res.error){ML.uid=uid;mlSetStatus("offline");return;}
+    ML.uid=uid;ML.lastPull=Date.now();
+    const cd=res.data&&res.data.data;const cloud=cd&&Object.keys(cd).length?cd:null;
+    let owner=null,dirty=false;try{owner=localStorage.getItem(ML_OWNER_KEY);dirty=localStorage.getItem(ML_DIRTY_KEY)==="1";}catch(_){}
+    if(owner&&owner!==uid){ // a different account used this browser before: never mix lists
+      ML.applying=true;mlApplyLocal(cloud||{});ML.applying=false;
+      try{localStorage.setItem(ML_OWNER_KEY,uid);localStorage.removeItem(ML_DIRTY_KEY);localStorage.removeItem(ML_MOVED_KEY);}catch(_){}
+      mlSetStatus("saved");return;
+    }
+    if(!owner){ // first visit since this shipped: move what was saved in this browser into the account
+      const local=mlSnapshot();
+      const merged=cloud?mlMerge(cloud,local):local;
+      ML.applying=true;mlApplyLocal(merged);ML.applying=false;
+      try{localStorage.setItem(ML_OWNER_KEY,uid);}catch(_){}
+      if(!mlIsEmpty(local)){try{localStorage.setItem(ML_MOVED_KEY,"1");}catch(_){}}
+      if(mlIsEmpty(merged)&&!cloud){mlSetStatus("saved");return;}
+      await mlPush();return;
+    }
+    if(dirty){await mlPush();return;} // changes made here while offline: this copy wins
+    ML.applying=true;mlApplyLocal(cloud||{});ML.applying=false;
+    mlSetStatus("saved");
+  }finally{ML.busy=false;}
+}
+let mlBooted=false;
+function useMailListSync(){
+  useEffect(()=>{
+    mlSync(true);
+    if(mlBooted)return;mlBooted=true;
+    try{window.sb&&window.sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")setTimeout(()=>mlSync(true),0);});}catch(_){}
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")mlSync(false);});
+    window.addEventListener("online",()=>{let d=null;try{d=localStorage.getItem(ML_DIRTY_KEY);}catch(_){}if(d)mlPush();});
+  },[]);
+}
+function useMlState(){
+  const [tick,setTick]=useState(0);
+  useEffect(()=>{
+    const f=()=>setTick(x=>x+1);
+    window.addEventListener(MAILLIST_EVT,f);window.addEventListener("storage",f);
+    return()=>{window.removeEventListener(MAILLIST_EVT,f);window.removeEventListener("storage",f);};
+  },[]);
+  return {tick,hist:mlReadJSON(ML_HIST_KEY,{}),lists:mlReadJSON(ML_LISTS_KEY,[]),status:ML.status,uid:ML.uid};
+}
+function mlSetHist(h){mlWriteJSON(ML_HIST_KEY,h);mlTouch();try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
+function mlSetLists(l){mlWriteJSON(ML_LISTS_KEY,l);mlTouch();try{window.dispatchEvent(new Event(MAILLIST_EVT));}catch(_){}}
+const ML_CLOUD_SVG=(sz)=><svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke="#146B31" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.7 8.4 4.8 4.8 0 0 1 17 18z"/><path d="M9.5 13l2 2 3.5-3.5"/></svg>;
+function MailListLocked({fallback,onUnlock}){
+  const [agPick]=useNameSet("cs_agency_maillist_v1");const [cdPick]=useNameSet("cs_casting_maillist_v1");const ms=useMlState();
+  const n=agPick.size+cdPick.size;
+  if(!n&&!ms.lists.length)return fallback;
+  const mails=Object.values(ms.hist).reduce((t,a)=>t+(a||[]).length,0);
+  return(<div className="mll2-lock">
+    {ML_CLOUD_SVG(34)}
+    <h3>Your mailing list is saved</h3>
+    <p>Everything you built is kept in your account: your offices, your lists and every mailing you logged. Rejoin Premium and it opens exactly as you left it, on any device.</p>
+    <div className="mll2-kept"><div><b>{n}</b><span>offices &amp; agencies</span></div><div><b>{ms.lists.length}</b><span>lists of your own</span></div><div><b>{mails}</b><span>mailings logged</span></div></div>
+    <button className="btn-p" onClick={onUnlock}>Rejoin Premium <Tri/></button>
+  </div>);
+}
+// Directory "+ Add to mailing list" button (2026-12-20, owner: filing an office in two trips was
+// redundant). First click adds the office as before; if the member has lists of their own a small
+// menu opens right there to tick lists. "On my list" opens the same menu (lists + remove).
+// Rendered through BodyPortal with fixed coordinates so the scrolling sheet can't clip or trap it.
+function MlAddButton({kind,name,isPicked,togglePick}){
+  const ms=useMlState();const lists=ms.lists;const key=kind+":"+name;
+  const btn=useRef(null);
+  const [pos,setPos]=useState(null);
+  const [nn,setNn]=useState("");
+  const close=useCallback(()=>setPos(null),[]);
+  const open=()=>{
+    const r=btn.current.getBoundingClientRect();const w=270;
+    const left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8));
+    setNn("");
+    setPos(window.innerHeight-r.bottom>300?{left,top:r.bottom+6}:{left,bottom:window.innerHeight-r.top+6});
+  };
+  useEffect(()=>{
+    if(!pos)return;
+    const inside=t=>t&&t.closest&&(t.closest(".mll2-dpop")||(btn.current&&btn.current.contains(t)));
+    const f=e=>{if(!inside(e.target))close();};
+    const sc=e=>{if(!inside(e.target))close();};
+    const k=e=>{if(e.key==="Escape")close();};
+    document.addEventListener("mousedown",f);document.addEventListener("touchstart",f);
+    window.addEventListener("scroll",sc,true);window.addEventListener("resize",close);window.addEventListener("keydown",k);
+    return()=>{document.removeEventListener("mousedown",f);document.removeEventListener("touchstart",f);
+      window.removeEventListener("scroll",sc,true);window.removeEventListener("resize",close);window.removeEventListener("keydown",k);};
+  },[pos,close]);
+  const click=()=>{
+    if(!isPicked){togglePick(name);mlSeedStarter();if(mlReadJSON(ML_LISTS_KEY,[]).length)open();}
+    else if(pos)close();else open();
+  };
+  const toggleIn=lid=>mlSetLists(lists.map(l=>l.id!==lid?l:{...l,items:(l.items||[]).includes(key)?l.items.filter(x=>x!==key):(l.items||[]).concat(key)}));
+  const addNew=()=>{const t=nn.trim().slice(0,40);if(!t)return;mlSetLists(lists.concat({id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:t,items:[key]}));setNn("");};
+  const remove=()=>{
+    if(isPicked)togglePick(name);
+    if(lists.some(l=>(l.items||[]).includes(key)))mlSetLists(lists.map(l=>({...l,items:(l.items||[]).filter(x=>x!==key)})));
+    close();
+  };
+  return(<>
+    <button ref={btn} className={"tad-b add"+(isPicked?" on":"")} onClick={click} aria-haspopup="dialog" aria-expanded={!!pos}>{isPicked?<>On my list <span aria-hidden="true" style={{fontSize:9,marginLeft:2}}>▾</span></>:"+ Add to mailing list"}</button>
+    {pos&&<BodyPortal><div className="mll2-dpop" role="dialog" aria-label="Mailing lists" style={pos}>
+      <div className="mll2-dh"><Ico n="check" s={13}/> On your mailing list</div>
+      {lists.length?<div className="mll2-dsub">Add it to a list too:</div>:<div className="mll2-dsub">Sort your offices into lists, like NY casting directors or Auditioned for.</div>}
+      {lists.map(l=><label key={l.id}><input type="checkbox" checked={(l.items||[]).includes(key)} onChange={()=>toggleIn(l.id)}/> {l.name}</label>)}
+      <div className="mll2-nl"><input type="text" value={nn} maxLength={40} placeholder="New list name" onChange={e=>setNn(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")addNew();}}/><button type="button" className="tad-b" onClick={addNew}>Add</button></div>
+      <div className="mll2-dfoot"><button type="button" className="mll2-drem" onClick={remove}>Remove from mailing list</button><button type="button" className="btn-p" onClick={close}>Done</button></div>
+    </div></BodyPortal>}
+  </>);
+}
+function MlNameModal({title,initial,ok,onOk,onClose}){
+  const [v,setV]=useState(initial||"");
+  useEffect(()=>{const k=e=>{if(e.key==="Escape")onClose();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[onClose]);
+  const go=()=>{const t=v.trim().slice(0,40);if(t)onOk(t);};
+  return(<div className="mll2-modal" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><div role="dialog" aria-label={title}>
+    <h3>{title}</h3>
+    <input autoFocus value={v} maxLength={40} placeholder="List name" onChange={e=>setV(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")go();}}/>
+    {!initial&&<div className="mll2-sugg">{["NY casting directors","LA casting directors","Auditioned for","Comedy offices","Agents to query"].map(x=><button key={x} type="button" onClick={()=>setV(x)}>{x}</button>)}</div>}
+    <div className="mll2-mrow"><button className="btn-s" onClick={onClose}>Cancel</button><button className="btn-p" onClick={go}>{ok}</button></div>
+  </div></div>);
 }
 // Monthly re-check status (cdx-recheck edge fn, public.get_directory_status): names whose
 // website link was hidden automatically because the domain was hijacked or parked (the
@@ -26084,18 +27511,270 @@ function useNameSet(k){
   return [s,toggle];
 }
 
+// ── Address labels for the mailing list (owner approved the demo 2026-12-20) ──
+// Prints on the standard Avery 5160 / 8160 sheet: US Letter, 30 labels 2.625 x 1 in,
+// 3 columns x 10 rows, top margin 0.5 in, side margins 0.1875 in, 0.125 in between
+// columns, no gap between rows. Positions are absolute inches; @page margin 0 so the
+// browser adds no header/footer. Verified against the template from a Chrome PDF.
+const AVERY5160={top:0.5,left:0.1875,w:2.625,h:1,gapX:0.125,pitchY:1,cols:3,rows:10};
+const LBL_CSS='.sheet{position:relative;width:8.5in;height:11in;overflow:hidden;background:#fff}'
+  +'.lbl{position:absolute;width:2.625in;height:1in;padding:0.08in 0.16in;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font-family:Helvetica,Arial,sans-serif;color:#000;box-sizing:border-box}'
+  +'.lbl .l{white-space:nowrap;line-height:1.18}.lbl .l1{font-weight:700}.lbl.ret .l1{font-weight:600}'
+  +'.sheet.guides .lbl{outline:0.5pt dashed #9aa}.lbl.skip{background:repeating-linear-gradient(45deg,#f3f3f3 0 4px,#fff 4px 8px)}';
+const lblName=n=>String(n).replace(/\s*\((Los Angeles|New York|NY|LA)\)\s*$/i,"");
+// "3940 Laurel Canyon Blvd, Ste 1158, Studio City, CA 91604" -> street line + "Studio City, CA 91604"
+function lblSplitAddr(s){
+  const m=String(s).match(/^(.*?),\s*([^,]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)\s*$/);
+  return m?[m[1],m[2]]:[String(s)];
+}
+// Shrink a long line a little (to 8pt), then let it wrap, and never let text leave the label.
+function lblFit(root){
+  root.querySelectorAll(".lbl").forEach(l=>{
+    const ls=[...l.querySelectorAll(".l")];if(!ls.length)return;
+    const cs=l.ownerDocument.defaultView.getComputedStyle(l);
+    const maxW=l.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const maxH=l.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    let pt=9.5;
+    const apply=()=>ls.forEach(x=>{x.style.fontSize=pt+"pt";});
+    const wide=()=>ls.some(x=>x.scrollWidth>maxW+0.5);
+    const tall=()=>ls.reduce((h,x)=>h+x.getBoundingClientRect().height,0)>maxH+0.5;
+    apply();
+    while(pt>8&&wide()){pt-=0.25;apply();}
+    if(wide())ls.forEach(x=>{if(x.scrollWidth>maxW+0.5)x.style.whiteSpace="normal";});
+    while(pt>6.5&&tall()){pt-=0.25;apply();}
+  });
+}
+function lblSheetsHTML(cells,guides,forPrint){
+  const A=AVERY5160,per=A.cols*A.rows;
+  const esc=(v)=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sheets=Math.max(1,Math.ceil(cells.length/per));
+  let h="";
+  for(let s=0;s<sheets;s++){
+    h+='<div class="sheet'+(guides?' guides':'')+'">';
+    for(let k=0;k<per;k++){
+      const c=cells[s*per+k];
+      const col=k%A.cols,row=Math.floor(k/A.cols);
+      const pos='left:'+(A.left+col*(A.w+A.gapX))+'in;top:'+(A.top+row*A.pitchY)+'in';
+      if(!c){if(guides)h+='<div class="lbl" style="'+pos+'"></div>';continue;}
+      if(c.skip){h+='<div class="lbl'+(forPrint?'':' skip')+'" style="'+pos+'"></div>';continue;}
+      h+='<div class="lbl'+(c.ret?' ret':'')+'" style="'+pos+'">'+c.lines.map((t,j)=>'<div class="l l'+(j+1)+'">'+esc(t)+'</div>').join("")+'</div>';
+    }
+    h+='</div>';
+  }
+  return {html:h,sheets};
+}
+const LBL_RET_KEY="cs-label-return";
+function AddressLabelsPanel({groups,initialFor,where,onClose,onPrinted}){
+  const [forT,setForT]=useState(initialFor||"all");
+  const gcd=groups.cd||[],gag=groups.ag||[];
+  // Casting offices print first, then agencies, so the two never mix on a sheet.
+  const items=forT==="cd"?gcd:forT==="ag"?gag:gcd.concat(gag);
+  const [which,setWhich]=useState("unsent");
+  const [startAt,setStartAt]=useState(0);
+  const [picks,setPicks]=useState({});
+  const [guides,setGuides]=useState(true);
+  const [ret,setRet]=useState(()=>{try{return JSON.parse(localStorage.getItem(LBL_RET_KEY)||"null")||{on:false,l1:"",l2:"",l3:""};}catch(_){return {on:false,l1:"",l2:"",l3:""};}});
+  useEffect(()=>{try{localStorage.setItem(LBL_RET_KEY,JSON.stringify(ret));}catch(_){}},[ret]);
+  useEffect(()=>{const k=(e)=>{if(e.key==="Escape")onClose();};window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);},[onClose]);
+  const pool=items.filter(it=>which==="all"||!it.sent);
+  const multi=pool.filter(it=>(it.offices||[]).length>1);
+  const noAddr=[],unconf=[],out=[],outKeys=[];
+  pool.forEach(it=>{
+    const offs=it.offices||[];
+    if(!offs.length){noAddr.push(it.n);return;}
+    if(it.unconf)unconf.push(it.n),it.noWeb&&(unconf.noWeb=true);
+    const o=offs[Math.min(picks[it.kind+it.n]||0,offs.length-1)];
+    out.push([lblName(it.n)].concat(lblSplitAddr(o[1])));outKeys.push(it.key);
+  });
+  const skippedSent=items.length-pool.length;
+  const cells=useMemo(()=>{
+    const c=[];
+    for(let i=0;i<startAt;i++)c.push({skip:true});
+    out.forEach(l=>c.push({lines:l}));
+    const r=[ret.l1,ret.l2,ret.l3].map(x=>(x||"").trim()).filter(Boolean);
+    if(ret.on&&r.length){const rem=(30-c.length%30)%30;for(let i=0;i<rem;i++)c.push({lines:r,ret:true});}
+    return c;
+  },[JSON.stringify(out),startAt,ret]);
+  const prevRef=useRef(null),boxRef=useRef(null);
+  const [scale,setScale]=useState(0.6);
+  const prev=lblSheetsHTML(cells,guides,false);
+  useLayoutEffect(()=>{
+    if(prevRef.current)lblFit(prevRef.current);
+    const fit=()=>{const w=boxRef.current?boxRef.current.clientWidth:500;setScale(Math.min(1,w/816));};
+    fit();window.addEventListener("resize",fit);return()=>window.removeEventListener("resize",fit);
+  },[prev.html]);
+  const print=(test)=>{
+    const r=lblSheetsHTML(cells,test,true);
+    const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Address labels - Avery 5160</title><style>'
+      +'@page{size:8.5in 11in;margin:0}html,body{margin:0;padding:0;background:#fff}*{box-sizing:border-box}'+LBL_CSS
+      +'.sheet{page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}'
+      +'</style></head><body>'+r.html+'</body></html>';
+    const f=document.createElement("iframe");
+    f.setAttribute("aria-hidden","true");
+    f.style.cssText="position:fixed;right:0;bottom:0;width:8.5in;height:11in;border:0;visibility:hidden;";
+    document.body.appendChild(f);
+    const cleanup=()=>{try{document.body.removeChild(f);}catch(_){}};
+    const d=f.contentWindow.document;d.open();d.write(doc);d.close();
+    setTimeout(()=>{try{lblFit(d);const w=f.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}
+      if(!test&&onPrinted)onPrinted(outKeys.slice());},150);
+  };
+  const n=out.length,used=startAt;
+  return(<>
+    <div className="mll-ov" onClick={onClose}/>
+    <div className="mll-panel" role="dialog" aria-label="Print address labels">
+      <div className="mll-ph"><h2>Print address labels</h2><button className="mll-x" onClick={onClose} aria-label="Close">×</button></div>
+      <div className="mll-pb">
+        <div>
+          <div className="mll-grp"><h3>Print labels for</h3>
+            <div className="mll-for">{[["cd",gcd.length],["ag",gag.length],["all",gcd.length+gag.length]].map(([t,c])=><button type="button" key={t} className={forT===t?"on":""} onClick={()=>setForT(t)}>{ML_TYPE[t]}<span>{c} {c===1?"office":"offices"}</span></button>)}</div>
+            <div className="mll-hint">{where?<>From <b>{where}</b>, the view you had open. </>:null}{forT==="all"&&gcd.length&&gag.length?"Casting offices print first, then agencies, so they never mix on a sheet.":null}</div>
+          </div>
+          <div className="mll-grp"><h3>Label sheet</h3>
+            <div className="mll-std"><b>Avery 5160</b> (or 8160 for inkjet)<br/>30 labels per sheet · 1" × 2⅝" · US Letter<br/><span>Store brands that say "compatible with Avery 5160" use the same layout.</span></div>
+          </div>
+          <div className="mll-grp"><h3>Which addresses</h3>
+            <label className="mll-opt"><input type="radio" checked={which==="unsent"} onChange={()=>setWhich("unsent")}/> Only offices I haven't mailed yet</label>
+            <label className="mll-opt"><input type="radio" checked={which==="all"} onChange={()=>setWhich("all")}/> Everyone on my list</label>
+          </div>
+          {multi.length?<div className="mll-grp"><h3>Which office</h3>
+            {multi.map(it=><div key={it.kind+it.n} className="mll-multi"><b>{lblName(it.n)}</b>
+              <select value={picks[it.kind+it.n]||0} onChange={e=>setPicks(p=>({...p,[it.kind+it.n]:+e.target.value}))}>
+                {it.offices.map((o,k)=><option key={k} value={k}>{o[0]} office</option>)}
+              </select></div>)}
+          </div>:null}
+          <div className="mll-grp"><h3>Start on label</h3>
+            <div className="mll-mini">{Array.from({length:30},(_,i)=><div key={i} title={"Label "+(i+1)} className={i<used?"used":i===used?"start":i<used+n?"fill":""} onClick={()=>setStartAt(i)}/>)}</div>
+            <div className="mll-hint">Using a sheet you already peeled some labels from? Click the first empty label. The labels before it stay blank.</div>
+          </div>
+          <div className="mll-grp"><h3>My return address <span>(optional)</span></h3>
+            <label className="mll-opt"><input type="checkbox" checked={ret.on} onChange={e=>setRet(r=>({...r,on:e.target.checked}))}/> Fill the rest of the sheet with my return address</label>
+            <input className="mll-in" placeholder="Your name" value={ret.l1} onChange={e=>setRet(r=>({...r,l1:e.target.value}))}/>
+            <input className="mll-in" placeholder="Street and apartment" value={ret.l2} onChange={e=>setRet(r=>({...r,l2:e.target.value}))}/>
+            <input className="mll-in" placeholder="City, State ZIP" value={ret.l3} onChange={e=>setRet(r=>({...r,l3:e.target.value}))}/>
+          </div>
+          {(noAddr.length||unconf.length||skippedSent)?<div className="mll-grp"><h3>Heads up</h3><div className="mll-notes">
+            {noAddr.length?<div><b>Left out (no confirmed address):</b> {noAddr.join(", ")}. Check their website for where to send.</div>:null}
+            {unconf.length?<div><b>Address being confirmed:</b> {unconf.join(", ")}. {unconf.noWeb?"Check their website, or with the office if it has none, before mailing.":"Check their website for where to send."}</div>:null}
+            {skippedSent&&which==="unsent"?<div>{skippedSent} already mailed {skippedSent===1?"is":"are"} not printed.</div>:null}
+          </div></div>:null}
+        </div>
+        <div>
+          <div className="mll-cap"><span>{n} label{n===1?"":"s"} · {prev.sheets} sheet{prev.sheets===1?"":"s"}</span><label><input type="checkbox" checked={guides} onChange={e=>setGuides(e.target.checked)}/> Show label outlines</label></div>
+          <div ref={boxRef} className="mll-box" style={{height:Math.round(1056*prev.sheets*scale+(prev.sheets-1)*12*scale)}}>
+            <style>{LBL_CSS.replace(/(^|\})\./g,"$1.mll-prev .")}</style>
+            <div ref={prevRef} className="mll-prev" style={{transform:"scale("+scale+")"}} dangerouslySetInnerHTML={{__html:prev.html}}/>
+          </div>
+          <div className="mll-actions">
+            <button className="btn-p" disabled={!n} onClick={()=>print(false)}>Print labels</button>
+            <button className="btn-s" onClick={()=>print(true)}>Test print on plain paper</button>
+          </div>
+          <div className="mll-how"><b>For labels that line up</b>
+            <ol>
+              <li>In the print window, set <b>Scale</b> to <b>100%</b> (or "Actual size"). Never "Fit to page".</li>
+              <li>Turn <b>Headers and footers</b> off.</li>
+              <li>Do the <b>test print</b> on plain paper first, hold it against a label sheet up to a window, then load the label sheet.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </>);
+}
+
+// City of one office line: label first ("New York", "Los Angeles office"), else the state.
+function mlOfficeCity(o){
+  const lb=String(o[0]||"").toLowerCase(),ad=String(o[1]||"");
+  if(/^new york|^nyc|brooklyn|manhattan|queens/.test(lb))return "NY";
+  if(/^los angeles|^la\b|hollywood|santa monica|burbank|beverly/.test(lb))return "LA";
+  if(/san francisco|oakland|bay area/.test(lb))return "";
+  if(/,\s*(NY|NJ)\s+\d{5}/.test(ad))return "NY";
+  if(/,\s*CA\s+\d{5}/.test(ad))return "LA";
+  return "";
+}
+const ML_CITY={NY:"New York",LA:"Los Angeles"};
+const ML_TYPE={all:"Both",cd:"Casting offices",ag:"Agencies & managers"};
 function SharedMailList({emptyHint}){
+  useState(()=>{mlFoldLegacySent();return 0;});
   const [agPick,toggleAgPick]=useNameSet(TAD_PICK_KEY);
-  const [agSent,toggleAgSent]=useNameSet(TAD_SENT_KEY);
   const [cdPick,toggleCdPick]=useNameSet(CDX_PICK_KEY);
-  const [cdSent,toggleCdSent]=useNameSet(CDX_SENT_KEY);
+  const ms=useMlState();
+  const hist=ms.hist,lists=ms.lists;
+  const [cur,setCur]=useState("all");
+  const [type,setType]=useState("all");
+  const [pop,setPop]=useState(null);
+  const [dp,setDp]=useState(null);   // date picker: {key,edit,w:"t"|"o",d,err}
+  const [ban,setBan]=useState(null); // after printing: {keys:[...]}
+  const [banW,setBanW]=useState("t");
+  const [banD,setBanD]=useState("");
+  const [modal,setModal]=useState(null);
+  const [newName,setNewName]=useState("");
+  const [moved,setMoved]=useState(false);
+  useEffect(()=>{try{if(localStorage.getItem(ML_MOVED_KEY)==="1")setMoved(true);}catch(_){}},[ms.tick]);
+  const hideMoved=()=>{setMoved(false);try{localStorage.removeItem(ML_MOVED_KEY);}catch(_){}};
   const [copied,setCopied]=useState(false);
+  const [labelsOpen,setLabelsOpen]=useState(false);
+  const city=cur==="NY"||cur==="LA"?cur:null;
+  const cl=city?null:(lists.find(l=>l.id===cur)||null);
+  useEffect(()=>{if(cur!=="all"&&!city&&!cl)setCur("all");},[cur,cl,city]);
+  useEffect(()=>{mlSeedStarter();},[ms.uid,ms.status]);
+  useEffect(()=>{
+    if(dp==null)return;
+    const f=e=>{if(!(e.target.closest&&e.target.closest(".mll2-dpk,.mll2-logbtn,.mll2-dchip")))setDp(null);};
+    document.addEventListener("mousedown",f);document.addEventListener("touchstart",f);
+    return()=>{document.removeEventListener("mousedown",f);document.removeEventListener("touchstart",f);};
+  },[dp]);
+  useEffect(()=>{
+    if(pop==null)return;
+    const f=e=>{if(!(e.target.closest&&e.target.closest(".mll2-pop,.mll2-addl")))setPop(null);};
+    document.addEventListener("mousedown",f);document.addEventListener("touchstart",f);
+    return()=>{document.removeEventListener("mousedown",f);document.removeEventListener("touchstart",f);};
+  },[pop]);
+  const mk=(it)=>{const key=it.kind+":"+it.n;const h=hist[key]||[];return {...it,key,hist:h,sent:h.length>0};};
   // Agencies keep their own shape: a.a is [[label,address]], a.v marks verified.
-  const ag=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],pc:a.pc,sent:agSent.has(a.n)}));
-  const cd=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).map(a=>({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),unconf:a.av!=="v",sent:cdSent.has(a.n)}));
-  const all=ag.concat(cd);
-  const toggleSent=(it)=>it.kind==="ag"?toggleAgSent(it.n):toggleCdSent(it.n);
-  const remove=(it)=>it.kind==="ag"?toggleAgPick(it.n):toggleCdPick(it.n);
+  const agAll=TALENT_AGENCIES.filter(a=>agPick.has(a.n)).map(a=>mk({kind:"ag",n:a.n,addr:a.v?a.a.map(x=>x[1]):[],offices:a.v?a.a:[],pc:a.pc,cities:a.c||[]}));
+  const cdAll=CASTING_OFFICES.filter(a=>cdPick.has(a.n)).slice().sort(cdxByReady).map(a=>mk({kind:"cd",n:a.n,addr:a.a.map(x=>x[1]),offices:a.a,unconf:a.av!=="v",noWeb:!a.w,cities:a.c||[]}));
+  // City views fill in by themselves from the directory: an office counts if it works in that
+  // city or has an address there; when it has an address there, only that address is shown/printed.
+  const inCity=(it,c)=>(it.cities||[]).includes(c)||(it.offices||[]).some(o=>mlOfficeCity(o)===c);
+  const cityCut=it=>{if(!city)return it;const offs=(it.offices||[]).filter(o=>mlOfficeCity(o)===city);if(!offs.length)return {...it,offices:[],addr:[],noCity:true};return offs.length<it.offices.length?{...it,offices:offs,addr:offs.map(o=>o[1])}:it;};
+  const inCur=it=>city?inCity(it,city):(!cl||(cl.items||[]).includes(it.key));
+  const ag=type==="cd"?[]:agAll.filter(inCur).map(cityCut),cd=type==="ag"?[]:cdAll.filter(inCur).map(cityCut);
+  const all=ag.concat(cd),everyone=agAll.concat(cdAll);
+  const today=mlTodayISO();
+  const fmtD=d=>d==="?"?"date not recorded":new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+  const histText=h=>(h.length===1?"Mailed once":"Mailed "+h.length+" times");
+  const histDates=h=>h.filter(x=>x!=="?").sort().reverse().concat(h.filter(x=>x==="?")).map(fmtD).join(" · ");
+  // Mailing log (owner approved the demo 2026-12-20): any past date, every date editable/removable.
+  const isoShift=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+  const shortD=d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const setDates=(key,arr)=>{const h={...hist};if(arr.length)h[key]=arr;else delete h[key];mlSetHist(h);};
+  const delDate=(key,d)=>{const a=(hist[key]||[]).slice();const i=a.indexOf(d);if(i>=0)a.splice(i,1);setDates(key,a);};
+  const saveDp=()=>{
+    const d=dp.w==="t"?today:(dp.d||"");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today){setDp({...dp,err:"Pick a date that isn't in the future."});return;}
+    const a=(hist[dp.key]||[]).slice();
+    if(dp.edit!=null){const i=a.indexOf(dp.edit);if(i>=0)a.splice(i,1);}
+    if(a.includes(d)){setDp({...dp,err:"That date is already logged."});return;}
+    a.push(d);setDates(dp.key,a.sort());setDp(null);
+  };
+  const logBatch=()=>{
+    const d=banW==="t"?today:banW==="y"?isoShift(1):banD;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today)return;
+    const h={...hist};ban.keys.forEach(k=>{const a=(h[k]||[]).slice();if(!a.includes(d))a.push(d);h[k]=a.sort();});
+    mlSetHist(h);setBan(null);
+  };
+  const askAfterPrint=keys=>{const ks=[...new Set(keys)];if(ks.length){setBanW("t");setBanD(isoShift(1));setBan({keys:ks});}};
+  const remove=it=>{
+    (it.kind==="ag"?toggleAgPick:toggleCdPick)(it.n);
+    if(lists.some(l=>(l.items||[]).includes(it.key)))mlSetLists(lists.map(l=>({...l,items:(l.items||[]).filter(x=>x!==it.key)})));
+  };
+  const offList=it=>mlSetLists(lists.map(l=>l.id===cl.id?{...l,items:(l.items||[]).filter(x=>x!==it.key)}:l));
+  const toggleIn=(lid,key)=>mlSetLists(lists.map(l=>l.id!==lid?l:{...l,items:(l.items||[]).includes(key)?l.items.filter(x=>x!==key):(l.items||[]).concat(key)}));
+  const mkId=()=>"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const newList=(name,addKey)=>{const id=mkId();mlSetLists(lists.concat({id,name,items:addKey?[addKey]:[]}));if(!addKey)setCur(id);};
+  const renameList=name=>mlSetLists(lists.map(l=>l.id===cl.id?{...l,name}:l));
+  const delList=()=>{if(window.confirm('Delete the list "'+cl.name+'"? The offices stay under Everyone, with their mailing history.')){mlSetLists(lists.filter(l=>l.id!==cl.id));setCur("all");}};
+  const where=[type==="all"?"":ML_TYPE[type],city?ML_CITY[city]:(cl?cl.name:"")].filter(Boolean).join(" · ")||"My Mailing List";
   const copyAll=async()=>{
     const txt=all.filter(it=>it.addr.length).map(it=>it.n+"\n"+it.addr.join("\n")).join("\n\n");
     try{await navigator.clipboard.writeText(txt);setCopied(true);setTimeout(()=>setCopied(false),1400);}catch(_){}
@@ -26107,9 +27786,9 @@ function SharedMailList({emptyHint}){
     const sect=(title,items)=>items.length?'<h2>'+esc(title)+'</h2>'+items.map(it=>
       '<div class="item'+(it.sent?" done":"")+'"><div class="box">'+(it.sent?"&#10003;":"")+'</div><div class="body"><h3>'+esc(it.n)+'</h3>'
       +(it.addr.length?it.addr.map(x=>'<div class="ln">'+esc(x)+'</div>').join(""):'<div class="pend">No confirmed address — check the directory before sending.</div>')
-      +(it.unconf&&it.addr.length?'<div class="pend">Address not yet confirmed — check their website first.</div>':"")
-      +(it.sent?'<div class="sent">Sent</div>':'<div class="todo">Not sent yet</div>')+'</div></div>').join(""):"";
-    const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>My Mailing List</title><style>'
+      +(it.unconf&&it.addr.length?'<div class="pend">'+(it.noWeb?'Address being confirmed — no website, check with the office before mailing.':'Address being confirmed — check their website for where to send.')+'</div>':"")
+      +(it.sent?'<div class="sent">'+esc(histText(it.hist))+' &middot; '+esc(histDates(it.hist))+'</div>':'<div class="todo">Not mailed yet</div>')+'</div></div>').join(""):"";
+    const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(where)+'</title><style>'
       +'@page{margin:16mm;}*{box-sizing:border-box;}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1A1A2E;font-size:12pt;}'
       +'header{border-bottom:2px solid #1A1A2E;padding-bottom:10px;margin-bottom:14px;}h1{margin:0 0 4px;font-size:19pt;}header p{margin:0;font-size:9.5pt;color:#5A5A72;}'
       +'h2{font-size:10pt;letter-spacing:.12em;text-transform:uppercase;color:#5A5A72;margin:18px 0 4px;}'
@@ -26118,7 +27797,7 @@ function SharedMailList({emptyHint}){
       +'h3{margin:0 0 3px;font-size:12.5pt;}.ln{font-size:10.5pt;line-height:1.45;}.pend{font-size:9.5pt;font-style:italic;color:#8E8EA0;}'
       +'.sent{font-size:9pt;font-weight:700;color:#146B31;margin-top:3px;}.todo{font-size:9pt;color:#8E8EA0;margin-top:3px;}'
       +'footer{margin-top:20px;padding-top:10px;border-top:1px solid #E5DFD2;font-size:9pt;color:#5A5A72;line-height:1.5;}'
-      +'</style></head><body><header><h1>My Mailing List</h1><p>CastSlate &middot; '+esc(today)+'</p></header>'
+      +'</style></head><body><header><h1>'+esc(where)+'</h1><p>CastSlate &middot; '+esc(today)+'</p></header>'
       +sect("Talent agencies & management",ag)+sect("Casting offices",cd)
       +'<footer><strong>One at a time.</strong> A handful of offices you actually researched will beat forty sent blind. Two handwritten lines on the back of your CastSlate card &mdash; nothing more.</footer></body></html>';
     const frame=document.createElement("iframe");
@@ -26127,42 +27806,100 @@ function SharedMailList({emptyHint}){
     document.body.appendChild(frame);
     const cleanup=()=>{try{document.body.removeChild(frame);}catch(_){}};
     frame.onload=()=>{try{const w=frame.contentWindow;w.focus();w.onafterprint=cleanup;w.print();setTimeout(cleanup,60000);}catch(_){cleanup();}};
+    const notYet=all.filter(it=>!it.sent);askAfterPrint((notYet.length?notYet:all).map(it=>it.key));
     const d=frame.contentWindow.document;d.open();d.write(doc);d.close();
   };
-  if(!all.length)return(
+  if(!everyone.length)return(
     <div className="tad-mlempty">
       <div style={{marginBottom:12}}><Ico n="mail" s={32}/></div>
       <h4>Nothing on your list yet</h4>
       <p>{emptyHint} Agencies and casting offices collect here together, with their addresses, so you can write them all in one sitting and tick them off as they go out.</p>
     </div>);
-  const item=(it)=>(
-    <div className={"tad-mlitem"+(it.sent?" done":"")} key={it.kind+it.n}>
-      <div className={"tad-mlcb"+(it.sent?" on":"")} onClick={()=>toggleSent(it)}>{it.sent&&<Ico n="check" s={13}/>}</div>
+  const dpBox=()=>(<div className="mll2-dpk" role="dialog" aria-label="Mailing date">
+    <div className="mll2-poph">{dp.edit!=null?"Change this date":"When did you mail it?"}</div>
+    <label><input type="radio" checked={dp.w==="t"} onChange={()=>setDp({...dp,w:"t",err:""})}/> Today ({shortD(today)})</label>
+    <label><input type="radio" checked={dp.w==="o"} onChange={()=>setDp({...dp,w:"o",err:""})}/> Another date</label>
+    {dp.w==="o"?<input type="date" className="mll2-date" max={today} value={dp.d||""} onChange={e=>setDp({...dp,d:e.target.value,err:""})}/>:null}
+    {dp.err?<div className="mll2-derr">{dp.err}</div>:null}
+    <div className="mll2-dfoot"><button type="button" className="tad-b" onClick={()=>setDp(null)}>Cancel</button><button type="button" className="btn-p" onClick={saveDp}>Save</button></div>
+  </div>);
+  const item=(it)=>{
+    const inLists=lists.filter(l=>(l.items||[]).includes(it.key));
+    const sortedH=it.hist.filter(x=>x!=="?").sort().reverse().concat(it.hist.filter(x=>x==="?"));
+    const openDp=edit=>setDp({key:it.key,edit,w:edit==null?"t":"o",d:edit&&edit!=="?"?edit:isoShift(edit==="?"?30:3),err:""});
+    return(
+    <div className={"tad-mlitem mll2-item"+(it.sent?" hasmail":"")+(pop===it.key||(dp&&dp.key===it.key)?" popopen":"")} key={it.key}>
       <div>
         <h4>{it.n}</h4>
         {it.addr.length
           ? it.addr.map(x=><div className="ad" key={x}>{x}</div>)
-          : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>No confirmed address — check the directory before sending.</div>}
-        {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>Address not yet confirmed — check their website first.</div>:null}
+          : <div className="ad" style={{fontStyle:"italic",color:"var(--t3)"}}>{it.noCity?"No "+ML_CITY[city]+" address on file yet — check their website before mailing.":"No confirmed address — check the directory before sending."}</div>}
+        {it.unconf&&it.addr.length?<div className="ad" style={{fontStyle:"italic",color:"#9A5B0E"}}>{it.noWeb?"Address being confirmed — no website, check with the office before mailing.":"Address being confirmed — check their website for where to send."}</div>:null}
         {it.pc?<div className="sentmark">Accepts postcards — your card can go on its own</div>:null}
-        {it.sent&&<div className="sentmark">Marked as sent</div>}
+        <div className="mll2-log">
+          {it.sent?<>
+            <span className="mll2-loglbl">{histText(it.hist)}</span>
+            {sortedH.map(d=><span key={d} className={"mll2-dchip"+(d==="?"?" unk":"")}><button type="button" title={d==="?"?"Add the real date":"Change this date"} onClick={()=>openDp(d)}>{fmtD(d)}</button><button type="button" className="x" aria-label={"Remove "+fmtD(d)} onClick={()=>delDate(it.key,d)}>×</button></span>)}
+            <button type="button" className="mll2-logbtn more" onClick={()=>openDp(null)}>+ Log another mailing</button>
+          </>:<span className="mll2-lognone">Not mailed yet</span>}
+        </div>
+        {dp&&dp.key===it.key?dpBox():null}
+        <div className="mll2-tags">
+          {inLists.map(l=><span key={l.id} className="mll2-tag">{l.name}</span>)}
+          <button type="button" className="mll2-addl" onClick={()=>{setNewName("");setPop(pop===it.key?null:it.key);}}>+ Add to list</button>
+        </div>
+        {pop===it.key&&<div className="mll2-pop">
+          <div className="mll2-poph">Add to lists</div>
+          {lists.length?lists.map(l=><label key={l.id}><input type="checkbox" checked={(l.items||[]).includes(it.key)} onChange={()=>toggleIn(l.id,it.key)}/> {l.name}</label>)
+            :<div className="mll2-none">No lists yet. Name your first one below.</div>}
+          <div className="mll2-nl"><input type="text" value={newName} maxLength={40} placeholder="New list name" onChange={e=>setNewName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&newName.trim()){newList(newName.trim(),it.key);setNewName("");}}}/><button type="button" className="tad-b" onClick={()=>{if(newName.trim()){newList(newName.trim(),it.key);setNewName("");}}}>Add</button></div>
+        </div>}
       </div>
-      <button className="tad-b" onClick={()=>remove(it)}>Remove</button>
+      <div className="mll2-right">
+        {!it.sent?<button type="button" className="mll2-logbtn" onClick={()=>openDp(null)}><Ico n="check" s={13}/> Log a mailing</button>:null}
+        {cl?<button className="tad-b" onClick={()=>offList(it)}>Take off this list</button>:<button className="tad-b" onClick={()=>remove(it)}>Remove</button>}
+      </div>
     </div>);
+  };
   return(<>
+    {ms.uid?<div className={"mll2-saved"+(ms.status==="offline"?" off":"")}>{ML_CLOUD_SVG(16)}{ms.status==="offline"
+      ?<span><b>Not saved yet.</b> You seem to be offline. It saves to your account as soon as you're back.</span>
+      :<span><b>Saved to your account.</b> Same list on your phone and computer, and it stays saved even if your membership pauses.</span>}</div>:null}
+    {moved?<div className="mll2-moved"><span>We moved the list that was saved on this device into your account, so nothing was lost.</span><button type="button" onClick={hideMoved} aria-label="Dismiss">×</button></div>:null}
+    <div className="mll2-lists">
+      <button type="button" className={"mll2-chip"+(cur==="all"?" on":"")} onClick={()=>setCur("all")}>Everyone <i>{everyone.length}</i></button>
+      {["NY","LA"].map(c=><button type="button" key={c} className={"mll2-chip auto"+(city===c?" on":"")} onClick={()=>setCur(c)} title={"Fills in by itself: everything on your list in "+ML_CITY[c]}>{ML_CITY[c]} <i>{everyone.filter(x=>inCity(x,c)).length}</i></button>)}
+      <span className="mll2-sep" aria-hidden="true"/>
+      {lists.map(l=><button type="button" key={l.id} className={"mll2-chip"+(cl&&cl.id===l.id?" on":"")} onClick={()=>setCur(l.id)}>{l.name} <i>{everyone.filter(x=>(l.items||[]).includes(x.key)).length}</i></button>)}
+      <button type="button" className="mll2-chip new" onClick={()=>setModal({mode:"new"})}>+ New list</button>
+    </div>
+    <div className="mll2-type"><span>Show</span><div className="mll2-seg" role="group" aria-label="Show">{["all","cd","ag"].map(t=><button type="button" key={t} className={type===t?"on":""} onClick={()=>setType(t)}>{ML_TYPE[t]}</button>)}</div></div>
+    {city?<div className="mll2-listbar"><b>Automatic.</b> Everything on your list in {ML_CITY[city]}. Nothing to sort by hand.</div>:null}
+    {cl?<div className="mll2-listbar">Showing <b>{cl.name}</b> · <button type="button" onClick={()=>setModal({mode:"rename"})}>Rename</button> · <button type="button" onClick={delList}>Delete list</button></div>:null}
     <div className="tad-mlhead">
       <div>
-        <b>{all.length} on your list</b><br/>
-        <span>{ag.length} {ag.length===1?"agency":"agencies"} · {cd.length} casting {cd.length===1?"office":"offices"} · {all.filter(it=>it.sent).length} sent</span>
+        <b>{all.length} {city?"in "+ML_CITY[city]:"on "+(cl?"this list":"your list")}{type!=="all"?" · "+ML_TYPE[type]:""}</b><br/>
+        <span>{ag.length} {ag.length===1?"agency":"agencies"} · {cd.length} casting {cd.length===1?"office":"offices"} · {all.filter(it=>it.sent).length} mailed</span>
       </div>
       <span style={{flex:1}}/>
-      <button className="tad-b" onClick={copyAll}>{copied?"Copied":"Copy all addresses"}</button>
-      <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList}>Print my list</button>
+      <button className="tad-b" onClick={copyAll} disabled={!all.length}>{copied?"Copied":"Copy addresses"}</button>
+      <button className="btn-p" style={{padding:"11px 18px",fontSize:12.5}} onClick={printList} disabled={!all.length}>Print my list</button>
+      <button className="btn-p mll-open" style={{padding:"11px 18px",fontSize:12.5}} onClick={()=>setLabelsOpen(true)} disabled={!all.length}>Print address labels<i>New</i></button>
     </div>
+    {labelsOpen&&<BodyPortal><AddressLabelsPanel onPrinted={keys=>{setLabelsOpen(false);askAfterPrint(keys);}} groups={{cd,ag}} initialFor={type} where={city?ML_CITY[city]:(cl?cl.name:"")} onClose={()=>setLabelsOpen(false)}/></BodyPortal>}
+    {modal&&<BodyPortal><MlNameModal title={modal.mode==="new"?"New list":"Rename list"} initial={modal.mode==="rename"&&cl?cl.name:""} ok={modal.mode==="new"?"Create list":"Save"} onClose={()=>setModal(null)} onOk={name=>{if(modal.mode==="new")newList(name);else renameList(name);setModal(null);}}/></BodyPortal>}
+    {!all.length?<div className="tad-mlempty" style={{padding:"34px 20px"}}><p>{city?<>Nothing {type==="all"?"":"of this kind "}in {ML_CITY[city]} on your list yet. Add offices from the directory and they show up here by themselves.</>:cl?<>Nothing on this list yet. Go to <b>Everyone</b> and use <b>+ Add to list</b> on any office.</>:<>Nothing of this kind on your list yet.</>}</p></div>:null}
     {ag.length?<div className="tad-gh"><h3>Talent agencies &amp; management</h3><span className="ln"/><span className="ct">{ag.length}</span></div>:null}
     {ag.map(item)}
     {cd.length?<div className="tad-gh"><h3>Casting offices</h3><span className="ln"/><span className="ct">{cd.length}</span></div>:null}
     {cd.map(item)}
+    {ban?<div className="mll2-ban" role="region" aria-label="Log this mailing">
+      <div className="t"><b>Did you mail {ban.keys.length===1?"this office":"these "+ban.keys.length+" offices"}?</b><span>Log {ban.keys.length===1?"it":"them all"} as mailed, so next time you'll know.</span></div>
+      <select value={banW} onChange={e=>setBanW(e.target.value)} aria-label="When"><option value="t">Today ({shortD(today)})</option><option value="y">Yesterday</option><option value="o">Another date…</option></select>
+      {banW==="o"?<input type="date" max={today} value={banD} onChange={e=>setBanD(e.target.value)} aria-label="Date"/>:null}
+      <button type="button" className="btn-p" onClick={logBatch}>{ban.keys.length===1?"Log mailing":"Log "+ban.keys.length+" mailings"}</button>
+      <button type="button" className="skip" onClick={()=>setBan(null)}>Not yet</button>
+    </div>:null}
     <div className="tad-fn"><b>One at a time.</b> A handful of offices you actually researched will beat forty sent blind.</div>
   </>);
 }
@@ -26187,6 +27924,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   const [copied,setCopied]=useState(null);
   const [picked,togglePick]=useNameSet(CDX_PICK_KEY);
   const [agPicked]=useNameSet(TAD_PICK_KEY);
+  useMailListSync();
 
   useEffect(()=>{
     if(!open)return;
@@ -26206,16 +27944,15 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   const linkOff=useMemo(()=>dirBlocked(dirSt,"cdx"),[dirSt]);
   const counts=useMemo(()=>{
     const c={all:CASTING_OFFICES.length,acc:0,agents:0,no:0,unk:0,conf:0,tips:CDX_TIPS.length};
-    CASTING_OFFICES.forEach(a=>{const g=cdxGroup(a);if(g==="accw"||g==="acc")c.acc++;else c[g]++;if(a.av==="v")c.conf++;});
+    CASTING_OFFICES.forEach(a=>{const g=cdxGroup(a);c[g]=(c[g]||0)+1;if(a.av==="v")c.conf++;});
     return c;
   },[]);
   const shown=useMemo(()=>{
     const needle=q.trim().toLowerCase();
     return CASTING_OFFICES.filter(a=>{
       const g=cdxGroup(a);
-      if(pol==="acc"&&g!=="accw"&&g!=="acc")return false;
-      if(pol!=="all"&&pol!=="acc"&&g!==pol)return false;
-      if(city!=="all"&&!a.c.includes(city))return false;
+      if(pol!=="all"&&g!==pol)return false;
+      if(city==="US"?!cdxElsewhere(a):city!=="all"&&!a.c.includes(city))return false;
       if(confOnly&&a.av!=="v")return false;
       if(needle&&!(a.n+" "+a.pt+" "+a.a.map(x=>x[1]).join(" ")).toLowerCase().includes(needle))return false;
       return true;
@@ -26225,7 +27962,10 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
   const copyText=async(text,key)=>{
     try{await navigator.clipboard.writeText(text);setCopied(key);setTimeout(()=>setCopied(null),1400);}catch(_){}
   };
-  const gUrl=(a)=>"https://www.google.com/search?q="+encodeURIComponent(a.n+" casting "+(a.c.includes("LA")?"Los Angeles":"New York"));
+  const gUrl=(a)=>"https://www.google.com/search?q="+encodeURIComponent(a.n+" casting "+cdxCity(a.c[0]));
+  // Most sites are https; a few only answer on plain http, so their w keeps the scheme.
+  const wHref=(w)=>/^https?:\/\//.test(w)?w:"https://"+w;
+  const wShow=(w)=>w.replace(/^https?:\/\//,"");
 
   const row=(a)=>{
     const P=CDX_POL[a.p]||CDX_POL[""];
@@ -26236,23 +27976,24 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
         <div>
           <div className="tad-nm">
             <h4>{a.n}</h4>
-            {a.c.map(x=><span key={x} className="tad-cityb">{x==="LA"?"Los Angeles":"New York"}</span>)}
+            {a.c.map(x=><span key={x} className="tad-cityb">{cdxCity(x)}</span>)}
           </div>
           <p className="tad-note">{a.pt?"“"+a.pt+"”":"No submission policy published."}</p>
           {a.w&&!linkOff.has(a.n)
-            ? <a className="tad-web" href={"https://"+a.w} target="_blank" rel="noopener noreferrer">{a.w} ↗</a>
+            ? <a className="tad-web" href={wHref(a.w)} target="_blank" rel="noopener noreferrer">{wShow(a.w)} ↗</a>
             : <a className="tad-web tad-find" href={gUrl(a)} target="_blank" rel="noopener noreferrer">No website on file — search for them on Google ↗</a>}
         </div>
         <div className="tad-meta">
           <span className={"tad-sc "+P[0]}><Ico n={P[1]} s={13}/>{P[2]}</span>
           {a.a.length
-            ? a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}{a.av==="v"?<span className="cdx-ok">✓ Confirmed</span>:<span className="cdx-unc">Not yet confirmed</span>}</span>{x[1]}</div>)
+            ? <>{a.a.map(x=><div key={x[0]+x[1]} className="tad-addr"><span className="lb">{x[0]}{a.av==="v"?<span className="cdx-ok">✓ Confirmed</span>:null}</span>{x[1]}</div>)}
+              {a.av!=="v"?<div className="cdx-being">{a.w?<>Address being confirmed — check {!linkOff.has(a.n)?<a className="tad-web" href={wHref(a.w)} target="_blank" rel="noopener noreferrer">their website ↗</a>:"their website"} for where to send.</>:"Address being confirmed — they have no website, so check with the office before mailing."}</div>:null}</>
             : <div className="tad-pend">{a.av==="x"?"Address withheld — our sources disagree on where they are now.":"No street address on file."} <a className="tad-web" href={gUrl(a)} target="_blank" rel="noopener noreferrer">Search on Google ↗</a></div>}
           {a.an?<div className="cdx-an">{a.an}</div>:null}
           {a.a.length?(
             <div className="tad-acts">
               <button className="tad-b" onClick={()=>copyText(a.a.map(x=>x[1]).join("\n"),a.n)}>{copied===a.n?"Copied":"Copy address"}</button>
-              {canMail&&<button className={"tad-b add"+(isPicked?" on":"")} onClick={()=>togglePick(a.n)}>{isPicked?"On my list":"+ Add to mailing list"}</button>}
+              {canMail&&<MlAddButton kind="cd" name={a.n} isPicked={isPicked} togglePick={togglePick}/>}
             </div>
           ):null}
         </div>
@@ -26286,18 +28027,18 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
         </div>
       </div>
       <div className="dirc-body">
-        <p className="dirc-sub"><b>Casting offices</b> in LA &amp; New York — which ones accept headshots, and where to send your CastSlate card.</p>
+        <p className="dirc-sub"><b>Casting offices</b> in LA, New York and across the US — which ones accept headshots, and where to send your CastSlate card.</p>
         <div className="dirc-mini">
           <div><b>{counts.all}</b><span>Casting offices</span></div>
           <div><b>{counts.acc}</b><span>Accept headshots</span></div>
-          <div><b>LA · NY</b><span>Cities</span></div>
+          <div><b>{new Set(CASTING_OFFICES.flatMap(a=>a.c)).size}</b><span>Cities</span></div>
         </div>
         <button className={"dirc-cta"+(isPremium?" open":"")} onClick={e=>{e.stopPropagation();openSheet();}}>
           {isPremium?<>Open the Directory <Tri/></>:<>Unlock the Directory <Tri/></>}
         </button>
       </div>
       {/* LAST child on purpose — anything after it would paint over the panel. */}
-      <span className="tad-tip"><b>Know which doors are open</b>The casting offices of New York and Los Angeles in one place: <em>which ones accept headshots</em>, each office's website, address and submission policy, plus tips on how to approach them. The open doors come first, so you stop sending headshots to offices that will never look at them.</span>
+      <span className="tad-tip"><b>Know which doors are open</b>The casting offices of New York, Los Angeles and other US film cities in one place: <em>which ones accept headshots</em>, each office's website, address and submission policy, plus tips on how to approach them. The open doors come first, so you stop sending headshots to offices that will never look at them.</span>
     </div>
 
     {open&&ReactDOM.createPortal(<>
@@ -26310,7 +28051,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
             <h2>Casting Companies Directory</h2>
           </div>
           <div className="tad-intro">
-            <p>Casting offices in Los Angeles and New York. The ones that accept headshots come first, each with its website, address and submission policy.</p>
+            <p>Casting offices in Los Angeles, New York and other US film cities. The ones that accept headshots come first, each with its website, address and submission policy.</p>
             <div className="tad-curated"><Ico n="check" s={15}/>Re-checked by hand every month: active offices only</div>
           </div>
 
@@ -26339,7 +28080,7 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
                     <button key={v} className={pol===v?"on":""} onClick={()=>setPol(v)}>{label} <span className="n">{n}</span></button>)}
                 </div>
                 <div className="tad-seg">
-                  {[["all","Both coasts"],["LA","Los Angeles"],["NY","New York"]].map(([v,label])=>
+                  {[["all","All cities"],["LA","Los Angeles"],["NY","New York"],["US","Other US cities"]].map(([v,label])=>
                     <button key={v} className={city===v?"on":""} onClick={()=>setCity(v)}>{label}</button>)}
                 </div>
                 <label className="cdx-chk"><input type="checkbox" checked={confOnly} onChange={e=>setConfOnly(e.target.checked)}/> Confirmed address only</label>
@@ -26357,27 +28098,31 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
                     <div className="tad-stats">
                       <div><b>{counts.all}</b><span>Casting offices</span></div>
                       <div><b>{counts.acc}</b><span>Accept headshots</span></div>
-                      <div><b>LA + NY</b><span>Both coasts</span></div>
+                      <div><b>{new Set(CASTING_OFFICES.flatMap(a=>a.c)).size}</b><span>Cities</span></div>
                     </div>
                     <button className="btn-p" onClick={()=>{setOpen(false);setClosing(false);onNavigate("membership");}}>Unlock with Premium <Tri/></button>
                   </div>
                 </div>
               ):(<>
                 <div className="tad-green">
-                  Read the policy on each row before you send anything. Where an office takes mail, send your CastSlate card. The Mailing Postcard (6 × 4 in) or the Agent Promo Card (7 × 5 in) land best, with two lines on the back by hand and no envelope. Where it says email only, don't post.
+                  Read the policy on each row before you send anything. Where an office takes mail, send your CastSlate card. The Mailing Postcard (6 × 4 in) or the Agent Promo Card (7 × 5 in) land best, with two lines on the back by hand and no envelope. Where it says email only, don't mail.
                 </div>
                 {(()=>{let budget=settled?Infinity:SHEET_FIRST_ROWS;return CDX_GROUPS.map(([g,title,blurb])=>{
-                  const all=shown.filter(a=>cdxGroup(a)===g);
+                  const all=shown.filter(a=>cdxGroup(a)===g).sort(cdxByReady);
                   if(!all.length||budget<=0)return null;
                   const list=all.slice(0,budget);budget-=list.length;
+                  // Accept-headshots only: two small dividers, ready to mail vs check first
+                  const ready=g==="acc"?list.filter(a=>cdxReady(a)<=2):[],rest=g==="acc"?list.filter(a=>cdxReady(a)>2):list;
                   return(<div key={g}>
                     <div className="tad-gh"><h3>{title}</h3><span className="ln"/><span className="ct">{all.length}</span></div>
                     <p className="tad-gsub">{blurb}</p>
-                    <div className="tad-rows">{list.map(row)}</div>
+                    {g==="acc"&&ready.length?<><div className="cdx-tier">Ready to mail <span>{ready.length}</span></div><div className="tad-rows">{ready.map(row)}</div></>:null}
+                    {g==="acc"&&ready.length&&rest.length?<div className="cdx-tier">Check before you send <span>{rest.length}</span></div>:null}
+                    {rest.length?<div className="tad-rows">{rest.map(row)}</div>:null}
                   </div>);
                 });})()}
                 {!shown.length&&<div style={{padding:"40px 0",textAlign:"center",color:"var(--t3)",fontSize:14}}>No casting offices match those filters.</div>}
-                <div className="tad-fn"><b>Curated by hand, not scraped, and re-checked every month</b> (last check: {dirCheckedLabel(dirSt,"cdx")}). Every office here was checked one by one by the CastSlate team to make sure it is an active casting office with projects happening now, not a closed office padding the number. Policies are quoted as each office publishes them. Offices move: if an address says “Not yet confirmed”, check their site before you post anything.</div>
+                <div className="tad-fn"><b>Curated by hand, not scraped, and re-checked every month</b> (last check: {dirCheckedLabel(dirSt,"cdx")}). Every office here was checked one by one by the CastSlate team to make sure it is an active casting office with projects happening now, not a closed office padding the number. Policies are quoted as each office publishes them. Offices move: if an address says “Address being confirmed”, check their website for where to send before you post anything.</div>
               </>)}
             </>}
 
@@ -26397,8 +28142,8 @@ function CastingDirectoryCard({isPremium,onNavigate,sheetOnly=false}){
               </>)}
 
             {tab==="list"&&(!isPremium
-              ? lockPane("Your mailing list is a Premium feature",
-                  "Tick the casting offices and agencies you want to write to and CastSlate keeps one list, the addresses, and a record of who you've already sent to.")
+              ? <MailListLocked onUnlock={()=>{setOpen(false);setClosing(false);onNavigate("membership");}} fallback={lockPane("Your mailing list is a Premium feature",
+                  "Tick the casting offices and agencies you want to write to and CastSlate keeps one list, the addresses, and a record of who you've already sent to.")}/>
               : <SharedMailList emptyHint={<>Go to <b>Casting offices</b> and hit <b>+ Add to mailing list</b> on any office that accepts headshots by mail.</>}/>)}
           </div>
       </div>
@@ -26423,9 +28168,16 @@ const CDX_FIELDS=[
   ["Agents-only offices","Marked — don't mail"],
   ["One mailing list","With your agencies"]
 ];
+// {ALL} {ACC} {MAIL} {MAIL_NY} {MAIL_LA} in an answer are filled from CASTING_OFFICES here,
+// and by _cdx_seo() in build-html.py for Google, so the numbers always match the directory.
+const CDX_FAQ_N=(()=>{const m=CASTING_OFFICES.filter(a=>a.p==="mail"||a.p==="both"),c=x=>m.filter(a=>a.c.includes(x)).length;
+  return{ALL:CASTING_OFFICES.length,ACC:CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).length,MAIL:m.length,MAIL_NY:c("NY"),MAIL_LA:c("LA")};})();
 const CDX_FAQ=[
+  ["Which casting offices accept headshots by mail?","{MAIL} of the {ALL} active casting offices in the CastSlate directory take headshots by mail, including {MAIL_NY} in New York and {MAIL_LA} in Los Angeles. Others prefer email or a form on their website, and some only accept submissions from agents and managers. Most offices that take mail also ask for no phone calls and no drop-offs, so mail it and let your headshot do the talking. The directory shows each office's policy next to its name."],
+  ["What should I send to a casting director?","Your headshot, your résumé, and a way to watch your work: a link or a QR code to your reel or self-tapes. Add one or two short lines about who you are and the kind of roles you play. Skip the long cover letter, and check the office's policy first, because some want union actors only or take submissions by email only."],
+  ["Do I need an agent to be seen by casting directors?","Not always. Some offices only take submissions from agents and managers, but {ACC} offices in the directory accept headshots straight from actors. Many smaller films, student films and commercials also cast from open casting calls, where you apply yourself. An agent helps most with bigger film and TV roles that are never posted publicly."],
   ["What's the difference between a casting director and an agent?","A casting director works for the production: they find actors for specific roles on specific projects. An agent works for you: they submit you to casting directors and negotiate when you book. You approach an agent to be represented, and a casting office so they know you exist when the right role comes up."],
-  ["I don't live in Los Angeles or New York. Can I still mail them?","Yes, and you should. Where you live doesn't decide who you can approach. Actors post cards to LA and New York offices from all over the US and from around the world. If you're the right face and the right energy for a role, distance won't stop a casting office: the first step is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office, flight and hotel included."],
+  ["I don't live in Los Angeles or New York. Can I still mail them?","Yes, and you should. Where you live doesn't decide who you can approach. Actors mail cards to LA and New York offices from all over the US and from around the world. If you're the right face and the right energy for a role, distance won't stop a casting office: the first step is usually a self-tape or a video call, and when a production wants you in the room, it can arrange the trip to its office, flight and hotel included."],
   ["Can I send my headshot straight to a casting office?","Some offices welcome it, many don't. That's why every office in the directory shows its own submission policy: by mail, by email, through its website, agents and managers only, or no unsolicited submissions at all. The ones that accept headshots are listed first."],
   ["Why send a card instead of an email?","An email lands in an inbox with a few hundred others. A CastSlate card lands on a desk: your headshot, your details and a QR code that opens your live profile with your reel. Where an office asks for email only, follow that instead."],
   ["How do you know these offices are still active?","Because we check again every month. Every office on this list is checked one by one by the CastSlate team, by hand, and the whole list is re-checked on the first of each month: current and upcoming projects, whether the website still works, the address, and the submission policy. We only keep offices that are active right now, with projects recently cast or in the works. Offices that have closed, gone quiet or stopped casting are taken off rather than left in to pad the number. Addresses are marked confirmed only once we have matched them against a current source, and each office's submission policy is shown as the office itself publishes it."]
@@ -26435,20 +28187,21 @@ const CDX_FAQ=[
 // photo slot (400x662) like /assets/agd-cards. k2 is the middle card of the fan.
 // Logo strip for /casting-directory, built like AGD_STUDIOS (h = desktop px, hm = phone px,
 // a = aspect ratio from each SVG's own viewBox, so the row reserves its width before the
-// files arrive). Only networks/streamers that offices IN THIS DIRECTORY have cast for:
-// Netflix (Stranger Things, Carmen Cuba), HBO (Curb Your Enthusiasm, Allison Jones),
-// Apple TV+ (The Morning Show, Vickie Thomas), Prime Video (Mr. & Mrs. Smith, Carmen Cuba),
-// Disney+ (Loki, Sarah Finn; Daredevil: Born Again, Bowling/Miscia), NBC (Suits: LA,
-// Zane/Pillsbury). Past work, not a partnership; the line under the row says so.
+// files arrive). Only studios/streamers that offices IN THIS DIRECTORY have cast for:
+// Warner Bros. (Barbie, Allison Jones), Universal (Bridesmaids, Allison Jones),
+// Miramax (The Holdovers, Susan Shopmaker), New Line Cinema (Weapons, Allison Jones),
+// DC Studios (Superman 2025, John Papsidera / Automatic Sweat), Columbia Pictures (Once Upon
+// a Time in Hollywood, Vickie Thomas). Past work, not a partnership; the line under the row says so.
 // If one of those offices leaves the list, re-check that its logo still has a credit behind it.
-// SVGs from Wikimedia Commons.
+// SVGs from Wikimedia Commons (miramax.svg: their wordmark, with the classic FILMS line redrawn).
+// Owner 2026-12-22: Warner + Universal swapped with Netflix + HBO from the agencies page; Miramax replaced Apple TV+.
 const CDX_STUDIOS=[
-  {n:"Netflix",    f:"/logos/netflix.svg",   h:34,hm:20,a:3.700},
-  {n:"HBO",        f:"/logos/hbo.svg",       h:40,hm:23,a:2.427},
-  {n:"Apple TV+",  f:"/logos/appletv.svg",   h:40,hm:23,a:2.636},
-  {n:"Prime Video",f:"/logos/primevideo.svg",h:42,hm:24,a:3.249},
-  {n:"Disney+",    f:"/logos/disneyplus.svg",h:54,hm:31,a:1.842},
-  {n:"NBC",        f:"/logos/nbc.svg",       h:62,hm:36,a:1.015}
+  {n:"Warner Bros. Pictures",f:"/logos/warner-mono.svg",  h:74,hm:40,a:0.881},
+  {n:"Universal Pictures",   f:"/logos/universal-pad.svg",h:52,hm:30,a:1.967},
+  {n:"Miramax Films",        f:"/logos/miramax.svg",      h:31,hm:20,a:4.505},
+  {n:"New Line Cinema",  f:"/logos/newline.svg",  h:65,hm:43,a:1.896},
+  {n:"DC Studios",       f:"/logos/dcstudios.svg",h:74,hm:48,a:0.819},
+  {n:"Columbia Pictures",f:"/logos/columbia.svg", h:43,hm:24,a:3.720}
 ];
 const CDX_CARDS=[
   {name:"Darius Cole",head:"Actor · Film & TV",loc:"Los Angeles, CA",slug:"darius-cole",
@@ -26467,7 +28220,39 @@ const CDX_SAMPLES=[
   {formatKey:"postcard",displayName:"Elena Marsh",headline:"Actor · Theatrical",location:"New York, NY",tags:["Meisner","Period Drama"],unionStatus:"SAG-AFTRA",img:"/assets/cdx-cards/cdx-postcard-elena.jpg",slug:"elena-marsh",posY:40},
   {formatKey:"agent",displayName:"Luca Varga",headline:"Actor · Film & TV",location:"Los Angeles, CA",tags:["Fluent Italian","Dance"],unionStatus:"Non-Union",img:"/assets/cdx-cards/cdx-card-3.jpg",slug:"luca-varga",posY:40}
 ];
-function CdxCardSample({s,bg='#ffffff'}){
+const CDX_SCAN={formatKey:"postcard",displayName:"Talia Lang",headline:"Actor · Film & TV",location:"New York, NY",tags:["Improv","Dance"],unionStatus:"SAG-AFTRA",img:"/assets/cdx-cards/cdx-scan-talia.jpg",slug:"talia-lang",posY:40};
+// The same sample card, drawn large over the page. Esc, the X or a click outside closes it.
+function CdxCardZoom({s,bg,onClose}){
+  const base=s.formatKey==="business"?390:520;
+  const f=ABC_CARD_FORMATS[s.formatKey];
+  const xRef=useRef(null);
+  const fit=()=>Math.min(760,window.innerWidth-48,(window.innerHeight-170)*f.width/f.height);
+  const [w,setW]=useState(fit);
+  useEffect(()=>{
+    const back=document.activeElement;
+    const key=e=>{if(e.key==="Escape")onClose();else if(e.key==="Tab"){e.preventDefault();if(xRef.current)xRef.current.focus();}};
+    const size=()=>setW(fit());
+    const old=document.body.style.overflow;document.body.style.overflow="hidden";
+    document.addEventListener("keydown",key);window.addEventListener("resize",size);
+    if(xRef.current)xRef.current.focus();
+    return()=>{document.body.style.overflow=old;document.removeEventListener("keydown",key);window.removeEventListener("resize",size);if(back&&back.focus)back.focus({preventScroll:true});};
+  },[]);
+  const k=w/base;
+  const label={business:"Business Card · 3.5 × 2 in",postcard:"Mailing Postcard · 6 × 4 in",agent:"Agent Promo Card · 7 × 5 in"}[s.formatKey];
+  return ReactDOM.createPortal(
+    <div className="cdz" role="dialog" aria-modal="true" aria-label={label+", example card for "+s.displayName} onClick={onClose}>
+      <button type="button" ref={xRef} className="cdz-x" aria-label="Close" onClick={onClose}><Ico n="x" s={22}/></button>
+      <div className="cdz-card" style={{width:w,height:base*f.height/f.width*k}} onClick={e=>e.stopPropagation()}>
+        <div style={{position:"absolute",top:0,left:0,width:base,transform:"scale("+k+")",transformOrigin:"top left",pointerEvents:"none"}}>
+          <ActorCardPreview cardBg={bg} formatKey={s.formatKey} side="front" displayName={s.displayName} headline={s.headline}
+            showLocation={true} location={s.location} tags={s.tags} showUnion={true} unionStatus={s.unionStatus}
+            headshotUrl={s.img} publicSlug={s.slug} qrDataUrl={agdQr(s.slug)} photoZoom={1} photoPosX={50} photoPosY={s.posY} photoFit="cover"/>
+        </div>
+      </div>
+      <p className="cdz-cap">{label}</p>
+    </div>,document.body);
+}
+function CdxCardSample({s,bg='#ffffff',onOpen}){
   const base=s.formatKey==="business"?390:520;
   const f=ABC_CARD_FORMATS[s.formatKey];
   const ref=useRef(null);
@@ -26489,15 +28274,17 @@ function CdxCardSample({s,bg='#ffffff'}){
   const k=w?Math.min(1,w/base):0;
   const qr=agdQr(s.slug);
   return(
-    <div ref={ref} className="cdx-sample" style={{height:k?Math.round(base*f.height/f.width*k)+2:undefined,aspectRatio:k?undefined:f.width+"/"+f.height}} aria-hidden="true">
+    <div ref={ref} className="cdx-sample" onClick={onOpen?()=>{if(window.innerWidth>760)onOpen(s);}:undefined} style={{height:k?Math.round(base*f.height/f.width*k)+2:undefined,aspectRatio:k?undefined:f.width+"/"+f.height}} aria-hidden="true">
       {k?<div style={{position:"absolute",top:0,left:0,width:base,transform:"scale("+k+")",transformOrigin:"top left",pointerEvents:"none"}}>
         <ActorCardPreview cardBg={bg} formatKey={s.formatKey} side="front" displayName={s.displayName} headline={s.headline}
           showLocation={true} location={s.location} tags={s.tags} showUnion={true} unionStatus={s.unionStatus}
-          headshotUrl={s.img} publicSlug={s.slug} qrDataUrl={qr} photoZoom={1} photoPosX={50} photoPosY={s.posY}/>
+          headshotUrl={s.img} publicSlug={s.slug} qrDataUrl={qr} photoZoom={1} photoPosX={50} photoPosY={s.posY} photoFit="cover"/>
       </div>:null}
     </div>);
 }
 function CastingDirectoryPage({onNavigate,isPremium=false}){
+  const [zoomCard,setZoomCard]=useState(null);
+  const zoomBtn=c=><button type="button" className="cdz-open" aria-label={"Enlarge "+c.displayName+"'s example card"} onClick={()=>setZoomCard(c)}><Ico n="zoom-in" s={17}/>Enlarge</button>;
   // Card color swatches above the sample cards: anyone (signed in or out, free or
   // premium) can flip the three samples through the same tints the studio offers.
   const [sampleColor,setSampleColor]=useState('black-gold');
@@ -26511,7 +28298,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
   const acc=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).length;
   const la=CASTING_OFFICES.filter(a=>a.c.includes("LA")).length;
   const ny=CASTING_OFFICES.filter(a=>a.c.includes("NY")).length;
-  const sample=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).slice(0,5).map((a,i)=>[a.c.length>1?"LA + New York":a.c[0]==="LA"?"Los Angeles":"New York",(CDX_POL[a.p]||CDX_POL[""])[2].replace(" — don't post",""),a.w?"On file":"—",[134,152,120,146,128][i]]);
+  const sample=CASTING_OFFICES.filter(a=>CDX_ACC.has(a.p)).slice(0,5).map((a,i)=>[a.c.length>1?"LA + New York":a.c[0]==="LA"?"Los Angeles":"New York",(CDX_POL[a.p]||CDX_POL[""])[2].replace(" — don't mail",""),a.w?"On file":"—",[134,152,120,146,128][i]]);
   return(<div className="page agdx cdxx">
     {isPremium&&<CastingDirectoryCard isPremium onNavigate={onNavigate} sheetOnly/>}
     <div className="agd-herobg"><div className="agd-wrap">
@@ -26524,7 +28311,7 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
             <button className="agd-btn gold" onClick={go}>{cta}</button>
             <button className="agd-btn line" onClick={()=>{const el=document.getElementById("cdx-inside");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}}>See what's inside ↓</button>
           </div>
-          <p className="agdx-coast">Mail from anywhere. An actor in London or Lagos can post a card to an LA or New York office just like someone down the street.</p>
+          <p className="agdx-coast">Mail from anywhere. An actor in London or Lagos can mail a card to an LA or New York office just like someone down the street.</p>
         </div>
         <div className="agd-fan" ref={fanRef}>
           {CDX_CARDS.map((c,i)=><AgdCard key={c.slug} c={c} k={"k"+(i+1)}/>)}
@@ -26582,13 +28369,37 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
     </section></div>
 
     <div className="agdx-band">
-      <div className="agd-wrap"><section className="agd-blk">
+      <div className="agd-wrap"><section className="agd-blk agd-big">
+        {zoomCard&&<CdxCardZoom s={zoomCard} bg={sampleBg} onClose={()=>setZoomCard(null)}/>}
+        <div className="cdxx-top">
+          <div>
         <div className="section-label">Directory + Actor Business Card</div>
         <h2 className="agd-h2">Put your face on a casting director's desk.</h2>
         <div className="agd-steps">
           <div className="agd-step"><div className="n">1</div><div><h5>Pick your offices</h5><p>Start with the ones that accept headshots and cast the kind of work you fit.</p></div></div>
-          <div className="agd-step"><div className="n">2</div><div><h5 className="cdx-prem-h">Design your card <span className="cdx-prem-pill">Premium</span></h5><p>In the Actor Card Studio, pick your photo, colors and layout, print it in one of three sizes, write two lines on the back and post it.</p></div></div>
-          <div className="agd-step"><div className="n">3</div><div><h5>They scan — you're live</h5><p>Headshots, self-tapes, credits, contact. Update it tomorrow; the same card shows the new version.</p></div></div>
+          <div className="agd-step"><div className="n">2</div><div><h5 className="cdx-prem-h">Design your card <span className="cdx-prem-pill">Premium</span></h5><p>In the Actor Card Studio, pick your photo, colors and layout, print it in one of three sizes, write two lines on the back and mail it.</p></div></div>
+          <div className="agd-step"><div className="n">3</div><div><h5>Never reprint for an update</h5><p>New reel or new credit? Update your profile, and every card you've already mailed opens the new version.</p></div></div>
+        </div>
+          </div>
+          <div className="cdxx-scan">
+            <div><CdxCardSample bg={sampleBg} s={CDX_SCAN} onOpen={setZoomCard}/><p className="cap">They scan the code on your card</p>{zoomBtn(CDX_SCAN)}</div>
+            <div className="go" aria-hidden="true"><Tri/></div>
+            <div className="cdxx-hand"><p className="cap">Your live profile opens</p><div className="box" aria-hidden="true"><div className="in">
+              <img className="ph" src="/assets/cdx-cards/cdx-hand-camel.jpg" alt="" width="848" height="1060" decoding="async" ref={el=>{if(el&&el.complete)el.parentNode.classList.add("ld");}} onLoad={e=>e.currentTarget.parentNode.classList.add("ld")} onError={e=>e.currentTarget.parentNode.classList.add("ld")}/>
+              <div className="scr"><div className="sb"><span>9:41</span><i/><b/></div>
+                <div className="pic"><img src="/assets/cdx-cards/cdx-scan-talia.jpg" alt=""/></div>
+                <div className="inf"><div className="nm">Talia Lang</div><div className="mt">Actor · New York, NY</div>
+                  <div className="r v"><b>▶ Slate video</b><span>0:07</span></div><div className="r"><b>Credits</b><span>Resume</span></div><div className="r"><b>Contact</b><span>Email</span></div></div>
+                <div className="gest"/></div>
+            </div></div></div>
+          </div>
+        </div>
+        <div className="cdxx-sizes">
+        <div className="agd-trust">
+          <div className="agd-card cdx-sizecard s0"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]} onOpen={setZoomCard}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="id" s={18}/></div>{zoomBtn(CDX_SAMPLES[0])}</div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
+          <div className="agd-card cdx-sizecard s1"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]} onOpen={setZoomCard}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="mail" s={18}/></div><span className="cdxx-best">Best for mailing</span>{zoomBtn(CDX_SAMPLES[1])}</div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for mailing. Big enough to pin on a casting board, with nothing to open.</p></div>
+          <div className="agd-card cdx-sizecard s2"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]} onOpen={setZoomCard}/></div><div className="cdxx-icrow"><div className="ic"><Ico n="star" s={18}/></div>{zoomBtn(CDX_SAMPLES[2])}</div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
+        </div>
         </div>
         <div className="cdx-colors" role="radiogroup" aria-label="Card color">
           <span className="cdx-colors-l">Try a card color <span className="cdxx-cur">{(ABC_CARD_COLORS.find(c=>c.key===sampleColor)||ABC_CARD_COLORS[0]).name}</span></span>
@@ -26599,11 +28410,6 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
                 <span className="nm">{c.name}</span>
               </button>);})}
           </div>
-        </div>
-        <div className="agd-trust" style={{marginTop:16}}>
-          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[0]}/></div><div className="ic"><Ico n="id" s={18}/></div><h5>Business Card · <span style={{whiteSpace:"nowrap"}}>3.5 × 2 in</span></h5><p>Ten to a sheet. For auditions, workshops and handing over in person.</p></div>
-          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[1]}/></div><div className="ic"><Ico n="mail" s={18}/></div><h5>Mailing Postcard · <span style={{whiteSpace:"nowrap"}}>6 × 4 in</span></h5><p>Made for the post. Big enough to pin on a casting board, with nothing to open.</p></div>
-          <div className="agd-card cdx-sizecard"><div className="cdxx-stage"><CdxCardSample bg={sampleBg} s={CDX_SAMPLES[2]}/></div><div className="ic"><Ico n="star" s={18}/></div><h5>Agent Promo Card · <span style={{whiteSpace:"nowrap"}}>7 × 5 in</span></h5><p>The largest. For the offices you most want to be seen by: it's hard to overlook on a desk.</p></div>
         </div>
         <div className="cdxx-cta">
           <button className="agd-btn line" onClick={()=>onNavigate("actor-business-card")}>Design your card <Tri/></button>
@@ -26619,12 +28425,12 @@ function CastingDirectoryPage({onNavigate,isPremium=false}){
         <h2 className="agd-h2">Questions actors ask about casting directors.</h2>
         <div className="agd-faq">
           {CDX_FAQ.map(([q,a],i)=><details key={i}><summary><span>{q}</span><FaqIcon/></summary>
-            <div className="a"><p>{a}</p></div></details>)}
+            <div className="a"><p>{a.replace(/\{([A-Z_]+)\}/g,(m,k)=>CDX_FAQ_N[k]??m)}</p></div></details>)}
         </div>
       </section>
       <section className="agd-blk" style={{paddingTop:0}}><div className="agd-final">
         <h2 className="agd-h2">{isPremium?"It's all included in your Premium.":"The list opens the moment you upgrade."}</h2>
-        <p>{n} active casting offices across Los Angeles and New York, plus 650+ talent agencies and management companies and all 351 acting schools and film programs, your Actor Business Card, unlimited submissions, Manager Mode and your Slate video.</p>
+        <p>{n} active casting offices across Los Angeles, New York and other US film cities, plus 650+ talent agencies and management companies and all 351 acting schools and film programs, your Actor Business Card, unlimited submissions, Manager Mode and your Slate video.</p>
         <button className="agd-btn gold" onClick={go}>{isPremium?"Open the directory":"Go Premium — $17.99/mo"}</button>
         {!isPremium&&<div className="agd-guarantee">$129/year if you'd rather pay once</div>}
       </div></section>
@@ -26713,17 +28519,19 @@ function fsdMount(root,ctx){
         ${o?"":`<button class="fsd-unlockbtn" ${actFor(s)}><i class="ti ti-lock"></i><span class="t">${lockCtaFor(s,"Unlock all with Premium")}</span></button>`}
       </div></div>`;}
   function arow(s){const K=AK[s.k]||AK.studio;const o=isOpen(s);
+    // Open cards show their tags under the description (wide column), locked ones in the side column.
+    const teach=s.tags.length?`<div class="tad-addr"><span class="lb">Teaches &amp; offers</span></div><div class="fsd-chips">${(o?s.tags.filter(x=>x!=="Kids & teens"):(st.tech!=="all"&&s.tags.includes(st.tech)?[st.tech]:[]).concat(s.tags.filter(x=>x!==st.tech&&x!=="Kids & teens")).slice(0,3)).map(x=>`<span class="${x===st.tech?"hit":""}">${esc(x)}</span>`).join("")}${!o&&s.tags.filter(x=>x!=="Kids & teens").length>3?`<span class="lk"><i class="ti ti-lock"></i>+${s.tags.filter(x=>x!=="Kids & teens").length-3} more</span>`:""}</div>`:"";
     return `<div class="tad-row${o&&isRev(s)?" fsd-justopen":""}"><div>
         <div class="tad-nm">${o?`<h4>${esc(s.n)}</h4>`:`<span class="agd-redact fsd-rname" style="width:${NAMEW(s)}px" aria-label="Hidden school name"></span>`}<span class="tad-cityb">${s.c==="LA"?"Los Angeles":"New York"}</span>${o&&isRev(s)?'<span class="fsd-unl"><i class="ti ti-lock-open"></i>Unlocked</span>':""}</div>
         <p class="tad-note">${o?esc(s.d):esc(blurb(s))}</p>
-        ${o?`<div class="fsd-links"><a class="tad-web" href="https://${esc(s.w)}" target="_blank" rel="noopener noreferrer">${esc(host(s.w))} ↗</a></div>`:`<div class="fsd-links"><span class="fsd-lockl"><i class="ti ti-lock"></i>Name, teachers &amp; website open with a free account</span></div>`}</div>
+        ${o?`<div class="fsd-links"><a class="tad-web" href="https://${esc(s.w)}" target="_blank" rel="noopener noreferrer">${esc(host(s.w))} ↗</a></div>${teach?`<div class="fsd-teach">${teach}</div>`:""}`:`<div class="fsd-links"><span class="fsd-lockl"><i class="ti ti-lock"></i>Name, teachers &amp; website open with a free account</span></div>`}</div>
       <div class="tad-meta">
         <span class="tad-sc ${K[0]}"><i class="ti ti-${K[1]}" style="font-size:13px"></i>${K[2]}</span>
         <div class="tad-addr"><span class="lb">Where</span>${esc(s.a)}</div>
         ${o&&s.addr?`<div class="tad-addr"><span class="lb">Address</span>${esc(s.addr)}</div>`:""}
         ${o&&s.teach?`<div class="tad-addr"><span class="lb">Teachers</span>${esc(s.teach)}</div>`:""}
         ${!o&&s.tl>0?`<div class="tad-addr"><span class="lb">Teachers</span><span class="agd-redact" style="width:${90+(s.tl*7)%90}px"></span></div>`:""}
-        ${s.tags.length?`<div class="tad-addr"><span class="lb">Teaches &amp; offers</span></div><div class="fsd-chips">${(o?s.tags.filter(x=>x!=="Kids & teens"):(st.tech!=="all"&&s.tags.includes(st.tech)?[st.tech]:[]).concat(s.tags.filter(x=>x!==st.tech&&x!=="Kids & teens")).slice(0,3)).map(x=>`<span class="${x===st.tech?"hit":""}">${esc(x)}</span>`).join("")}${!o&&s.tags.filter(x=>x!=="Kids & teens").length>3?`<span class="lk"><i class="ti ti-lock"></i>+${s.tags.filter(x=>x!=="Kids & teens").length-3} more</span>`:""}</div>`:""}
+        ${o?"":teach}
         ${o?`<span class="fsd-casts"><i class="ti ti-circle-check" style="font-size:13px"></i>Active · checked by hand</span>`
           :`<button class="fsd-unlockbtn" ${actFor(s)}><i class="ti ti-lock"></i><span class="t">${lockCtaFor(s,`Unlock all ${ACT.length} with Premium`)}</span></button>`}
       </div></div>`;}
@@ -26935,6 +28743,10 @@ function FirstFramePage({onNavigate}){
     $('nTotal').textContent=FF_DATA.length;
     $('nNY').textContent=FF_DATA.filter(x=>x.city.includes('NY')).length;
     $('nLA').textContent=FF_DATA.filter(x=>x.city.includes('LA')).length;
+    // Viewfinder corners (.ff-vf): close in as each photo appears; while searching they are simply there.
+    const vfStill=!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const vfIo=vfStill?null:new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;vfIo.unobserve(e.target);e.target.style.setProperty('--vd',(.2+.14*Math.min(n++,5)).toFixed(2)+'s');e.target.classList.add('ff-vf');});},{rootMargin:'0px 0px -15% 0px'});
+    const vfArm=()=>{if(vfIo)vfIo.disconnect();$('grid').querySelectorAll('.ff-pic').forEach(p=>{if(!vfIo||st.q)p.classList.add('ff-vf','ff-vfs');else vfIo.observe(p);});};
     const draw=()=>{
       const q=st.q.trim().toLowerCase();
       const isFeat=x=>!!x.featuredUntil&&Date.now()<Date.parse(x.featuredUntil);
@@ -26945,6 +28757,7 @@ function FirstFramePage({onNavigate}){
       $('grid').innerHTML=rows.map((x,i)=>isFeat(x)?feat(x):'<a class="ff-ph" href="'+esc(x.url)+'" target="_blank" rel="noopener nofollow"><span class="ff-pic">'+(x.img?'<img src="'+esc(csVercelImg(x.img,640))+'" data-o="'+esc(x.img)+'" alt="" loading="'+(i<9?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer" style="opacity:0;transition:opacity .3s ease,transform .5s ease;object-position:'+esc(x.pos||'50% 25%')+'">':'')+'<em>'+esc(x.name)+'</em></span><span class="ff-txt"><b>'+esc(x.name)+'</b><span class="ff-where">'+esc(x.area?x.area+' · '+city(x.city):city(x.city))+'</span><span class="ff-go">'+esc(host(x.url))+' ↗</span></span></a>').join('');
       // Card-sized copies (about 30KB each, was 400KB on average); the photographer's original is the fallback.
       $('grid').querySelectorAll('img').forEach(im=>{const show=()=>{im.style.opacity='1';};im.onload=show;if(im.complete&&im.naturalWidth>0)show();im.onerror=()=>{const o=im.getAttribute('data-o');if(o&&!im.dataset.f&&im.getAttribute('src')!==o){im.dataset.f='1';im.src=o;return;}im.parentNode.classList.add('ff-none');im.remove();};});
+      vfArm();
       $('empty').style.display=rows.length?'none':'block';
       $('count').textContent=rows.length+' photographer'+(rows.length===1?'':'s');
     };
@@ -27052,12 +28865,12 @@ function FirstFramePage({onNavigate}){
     const kick=()=>{if(!raf&&mono&&mono.offsetParent)raf=requestAnimationFrame(tick);};
     let rz=0;const onResize=()=>{clearTimeout(rz);rz=setTimeout(prep,120);kick();};
     if(mono){window.addEventListener('scroll',kick,{passive:true});window.addEventListener('resize',onResize);kick();}
-    return()=>{if(io)io.disconnect();if(raf)cancelAnimationFrame(raf);window.removeEventListener('scroll',kick);window.removeEventListener('resize',onResize);clearTimeout(rz);};
+    return()=>{if(io)io.disconnect();if(vfIo)vfIo.disconnect();if(raf)cancelAnimationFrame(raf);window.removeEventListener('scroll',kick);window.removeEventListener('resize',onResize);clearTimeout(rz);};
   },[]);
   return(<>
     <style>{FF_CSS}</style>
     <div className="ffp" ref={rootRef} dangerouslySetInnerHTML={{__html:FF_HTML}}/>
-    <Footer onNavigate={onNavigate}/>
+    <Footer onNavigate={onNavigate} backToTop/>
   </>);
 }
 
@@ -27066,7 +28879,7 @@ function FirstFramePage({onNavigate}){
 // Premium sees everything. Gating is server-side (get_school_directory / unlock_school).
 // Static copy below is the approved demo's markup; the two videos are React portals
 // (BufferedLoopVideo: poster first, seamless loop files, lite copies on slow wifi).
-const SCHOOL_DIR_HTML="<div class=\"agd-herobg\"><div class=\"agd-wrap\">\n    <section class=\"agd-hero\"><div class=\"agd-hero-grid\">\n      <div>\n        <div class=\"section-label agdx-label\" id=\"heroEyebrow\">Free to browse</div>\n        <h1 class=\"agd-h1\"><span data-cnt=\"tot\">351</span> acting schools and film programs. Most actors know only a handful.</h1>\n        <p class=\"agd-lede\">Studios, conservatories, improv schools and film programs in LA and New York, with what each one teaches, where it is and a link to its own site.</p>\n        <div class=\"agd-ctas\">\n          <button class=\"agd-btn gold\" data-goto=\"act\">Acting schools · <span data-cnt=\"na\">273</span> ↓</button>\n          <button class=\"agd-btn line\" data-goto=\"film\">Film schools · <span data-cnt=\"n\">78</span> ↓</button>\n        </div>\n        <p class=\"agdx-coast\">No paid placements and no star ratings. Every school was checked by hand for current classes.</p>\n      </div>\n      <div class=\"fsd-set fsd-room fsdx-hero\"><div class=\"fsd-vslot\" data-vslot=\"class\"></div><div class=\"tag tag-class\"><i></i>In class · Scene work</div></div>\n        </div>\n</section>\n  </div></div>\n\n  <div class=\"agd-wrap\"><div class=\"agd-stats\">\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"na\">273</span></div><div class=\"l\">Acting schools &amp; studios</div></div>\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"n\">78</span></div><div class=\"l\">Film programs</div></div>\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"la\">215</span></div><div class=\"l\">Los Angeles area</div></div>\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"ny\">136</span></div><div class=\"l\">New York area</div></div>\n  </div></div>\n\n  <div class=\"agd-wrap\"><section class=\"agd-blk\"><div class=\"agd-flow fsdx-rooms\">\n    <div>\n      <div class=\"section-label\">Knowledge most actors never get</div>\n      <h2 class=\"agd-h2\">The rooms working actors trained in, in one place.</h2>\n    </div>\n    <div>\n      <p class=\"agd-sub\">Most actors only hear about the schools with the biggest ads. The Meisner studio three blocks away, the weekend Shakespeare class, the audition room run by a casting director: you usually find these by word of mouth, years in. <b>CastSlate gathers them so you find them on day one.</b></p>\n      <p class=\"agd-sub\">Every school was checked for 2026 classes. Schools that have closed, like AADA's Los Angeles campus, Second City Hollywood and Digital Film Academy, were taken off.</p>\n    </div>\n    \n  </div></section></div>\n\n  <div class=\"agd-wrap\"><section class=\"agd-blk\" id=\"fsd-directory\" style=\"padding-top:0\">\n    <div class=\"section-label\">The directory</div>\n    <h2 class=\"agd-h2\">Find where to train, and where to get cast.</h2>\n    <p class=\"agd-sub\" style=\"margin-bottom:6px\">Two lists: acting schools and studios to train in, and film schools whose students cast actors. Search by name, neighbourhood or technique, and filter by coast.</p>\n    <div id=\"fsd-dir\"></div>\n  </section></div>\n\n  <div class=\"fsd-band fsdx-filmband\">\n    <div class=\"agd-wrap\"><section class=\"agd-blk\"><div class=\"agd-flow fsdx-film\">\n      <div><div class=\"fsd-set fsdx-filmvid\"><div class=\"fsd-vslot\" data-vslot=\"film\"></div><div class=\"tag\"><i></i>Rolling · Scene 2, Take 2</div></div></div>\n      <div>\n        <div class=\"section-label\">From film school to your reel</div>\n        <h2 class=\"agd-h2\">Today's film students are tomorrow's directors.</h2>\n        <p class=\"agd-sub\" style=\"margin-bottom:0\">A well-shot student film is how most actors get their first real footage, and the people on set are casting their own features a few years later.</p>\n        <div class=\"agd-steps\">\n          <div class=\"agd-step\"><div class=\"n\">1</div><div><h5>Pick your schools</h5><p>Start near you, with programs that make fiction films.</p></div></div>\n          <div class=\"agd-step\"><div class=\"n\">2</div><div><h5>Watch their casting calls</h5><p>They post on CastSlate and their own school boards.</p></div></div>\n          <div class=\"agd-step\"><div class=\"n\">3</div><div><h5>Apply with your profile</h5><p>Send your CastSlate link with headshots, reel and credits.</p></div></div>\n        </div>\n      </div>\n    </div></section></div>\n  </div>\n\n  <div class=\"agd-wrap\">\n    <section class=\"agd-blk agdx-qa\">\n      <div class=\"section-label\">Training and student films</div>\n      <h2 class=\"agd-h2\">Questions actors ask.</h2>\n      <div class=\"agd-faq\"><details><summary><span>Which acting technique should I study?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>There's no single right answer. <b>Meisner</b> trains truthful listening and reacting. <b>The Method</b> works from sense memory and personal experience. <b>Adler</b> builds characters from imagination and the given circumstances. <b>Chekhov</b> uses the body and the imagination. Most studios mix techniques, and many teach on-camera and audition skills separately. Use the <b>Technique</b> filter in the directory to see every school that teaches each one.</p><p>The best way to choose is to <b>audit</b>: many schools on this list let you sit in on a class for free before you enroll.</p></div></details><details><summary><span>Conservatory, ongoing class or college degree?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>A <b>conservatory</b> is full-time training, usually one to two years. An <b>ongoing class</b> meets once or twice a week and fits around work and auditions, and most LA studios work this way. A <b>college degree</b> (BFA or MFA) adds a diploma and is often where industry showcases happen. Community colleges are the lowest-cost way to train seriously.</p></div></details><details><summary><span>Why haven't I heard of most of these schools?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Because most lists only repeat the same famous names. Many of the best rooms are small studios run by one master teacher, a theatre company's training program, or a college theatre department in your own neighbourhood. CastSlate gathers all of them in one place, checks that each one is still teaching, and marks what it teaches, so you can find the right room instead of the best-advertised one.</p></div></details><details><summary><span>How do I get cast in student films?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Student productions post their roles on <b>CastSlate</b>, and many film programs also run their own casting boards. Pick the programs near you from this list, check their program pages, and look for their productions by school name, especially in spring and summer, when thesis films cast.</p><p>When you apply, send a link to your CastSlate profile so the director sees your headshots and any footage straight away.</p></div></details><details><summary><span>Do student films pay?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Usually very little or nothing. Most pay in footage, credit and experience, and many cover meals on set. Before you agree, ask what's covered and get it in writing.</p></div></details><details><summary><span>Which programs make the strongest footage?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Graduate thesis films are usually the most polished: MFA programs have bigger crews, bigger budgets and better equipment. Filter the film schools by <b>Graduate</b> to see them. Undergraduate and community college films are smaller, but they shoot more often and are easier to get into.</p></div></details><details><summary><span>I'm in SAG-AFTRA. Can I still do student films?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Yes. SAG-AFTRA has a Student Film Agreement for qualifying student productions. Ask the production whether it has signed the agreement before you accept the role.</p></div></details><details><summary><span>Will I get a copy of the film?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Only if you ask. Students graduate and move on, so agree in writing before the shoot that you'll receive the finished film or your scenes, and roughly when. A short email that the director confirms is enough.</p></div></details><details><summary><span>Do I need to live in Los Angeles or New York?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Most student films shoot near their school and rarely pay for travel, so the schools close to you are the best place to start. Auditions are often a self-tape, though, so you can still be seen by programs further away.</p></div></details></div>\n    </section>\n    <section class=\"agd-blk\" style=\"padding-top:0\"><div class=\"agd-final\" id=\"fsdFinal\" style=\"visibility:hidden\">\n      <h2 class=\"agd-h2\">Train, get footage, get seen.</h2>\n      <p>Make your free CastSlate profile so teachers, directors and casting can see your headshots, reel and credits, then apply to castings in New York and Los Angeles.</p>\n      <a class=\"agd-btn gold\" href=\"/register-talent\" data-nav=\"register-talent\" style=\"text-decoration:none\">Create your free profile</a>\n      <div class=\"agd-guarantee\">Free to join</div>\n    </div></section>\n  </div>\n<div class=\"fsd-toast\" id=\"fsdToast\" role=\"status\" aria-live=\"polite\"></div>";
+const SCHOOL_DIR_HTML="<div class=\"agd-herobg\"><div class=\"agd-wrap\">\n    <section class=\"agd-hero\"><div class=\"agd-hero-grid\">\n      <div>\n        <div class=\"section-label agdx-label\" id=\"heroEyebrow\">Free to browse</div>\n        <h1 class=\"agd-h1\"><span data-cnt=\"tot\">351</span> acting schools and film programs. Most actors know only a handful.</h1>\n        <p class=\"agd-lede\">Studios, conservatories, improv schools and film programs in LA and New York, with what each one teaches, where it is and a link to its own site.</p>\n        <div class=\"agd-ctas\">\n          <button class=\"agd-btn gold\" data-goto=\"act\">Acting schools · <span data-cnt=\"na\">273</span> ↓</button>\n          <button class=\"agd-btn line\" data-goto=\"film\">Film schools · <span data-cnt=\"n\">78</span> ↓</button>\n        </div>\n        <p class=\"agdx-coast\">No paid placements and no star ratings. Every school was checked by hand for current classes.</p>\n      </div>\n      <div class=\"fsd-set fsd-room fsdx-hero\"><div class=\"fsd-vslot\" data-vslot=\"class\"></div><div class=\"tag tag-class\"><i></i>In class · Scene work</div></div>\n        </div>\n</section>\n  </div></div>\n\n  <div class=\"agd-wrap\"><div class=\"agd-stats\">\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"na\">273</span></div><div class=\"l\">Acting schools &amp; studios</div></div>\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"n\">78</span></div><div class=\"l\">Film programs</div></div>\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"la\">215</span></div><div class=\"l\">Los Angeles area</div></div>\n    <div class=\"agd-stat\"><div class=\"v\"><span data-cnt=\"ny\">136</span></div><div class=\"l\">New York area</div></div>\n  </div></div>\n\n  <div class=\"agd-wrap\"><section class=\"agd-blk\"><div class=\"agd-flow fsdx-rooms\">\n    <div>\n      <div class=\"section-label\">Knowledge most actors never get</div>\n      <h2 class=\"agd-h2\">The rooms working actors trained in, in one place.</h2>\n    </div>\n    <div>\n      <p class=\"agd-sub\">Most actors only hear about the schools with the biggest ads. The Meisner studio three blocks away, the weekend Shakespeare class, the audition room run by a casting director: you usually find these by word of mouth, years in. <b>CastSlate gathers them so you find them on day one.</b></p>\n      <p class=\"agd-sub\">Every school was checked for 2026 classes. Schools that have closed, like AADA's Los Angeles campus, Second City Hollywood and Digital Film Academy, were taken off.</p>\n    </div>\n    \n  </div></section></div>\n\n  <div class=\"agd-wrap\"><section class=\"agd-blk\" id=\"fsd-directory\" style=\"padding-top:0\">\n    <div class=\"section-label\">The directory</div>\n    <h2 class=\"agd-h2\">Find where to train, and where to get cast.</h2>\n    <p class=\"agd-sub\" style=\"margin-bottom:6px\">Two lists: acting schools and studios to train in, and film schools whose students cast actors. Search by name, neighbourhood or technique, and filter by coast.</p>\n    <div id=\"fsd-dir\"></div>\n  </section></div>\n\n  <div class=\"fsd-band fsdx-filmband\">\n    <div class=\"agd-wrap\"><section class=\"agd-blk\"><div class=\"agd-flow fsdx-film\">\n      <div><div class=\"fsd-set fsdx-filmvid\"><div class=\"fsd-vslot\" data-vslot=\"film\"></div><div class=\"tag\"><i></i>Rolling · Scene 2, Take 2</div></div></div>\n      <div>\n        <div class=\"section-label\">From film school to your reel</div>\n        <h2 class=\"agd-h2\">Today's film students are tomorrow's directors.</h2>\n        <p class=\"agd-sub\" style=\"margin-bottom:0\">A well-shot student film is how most actors get their first real footage, and the people on set are casting their own features a few years later.</p>\n        <div class=\"agd-steps\">\n          <div class=\"agd-step\"><div class=\"n\">1</div><div><h5>Pick your schools</h5><p>Start near you, with programs that make fiction films.</p></div></div>\n          <div class=\"agd-step\"><div class=\"n\">2</div><div><h5>Watch their casting calls</h5><p>They post on CastSlate and their own school boards.</p></div></div>\n          <div class=\"agd-step\"><div class=\"n\">3</div><div><h5>Apply with your profile</h5><p>Send your CastSlate link with headshots, reel and credits.</p></div></div>\n        </div>\n      </div>\n    </div></section></div>\n  </div>\n\n  <div class=\"agd-wrap\">\n    <section class=\"agd-blk agdx-qa\">\n      <div class=\"section-label\">Training and student films</div>\n      <h2 class=\"agd-h2\">Questions actors ask.</h2>\n      <div class=\"agd-faq\"><details><summary><span>How much do acting classes cost in New York and Los Angeles?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Ongoing weekly classes usually run about <b>$150 to $500 a month</b>, depending on the studio, the class size and the teacher. Private coaching costs more per hour, and full-time conservatories cost thousands a year. Prices change often, so check with the school before you sign up.</p><p>To spend less, look at <b>community colleges</b>, and ask about a free audit or trial class first.</p></div></details><details><summary><span>Can I try an acting class for free?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Often, yes. <b>65 acting schools</b> in the directory offer a free audit or trial class: 21 in New York and 44 in Los Angeles. Use the <b>Free audit or trial</b> filter to see them. Watch how the teacher gives notes and how much time each actor gets on their feet.</p></div></details><details><summary><span>Where can I study Meisner in New York or Los Angeles?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>The directory lists <b>17 schools in New York</b> and <b>18 in Los Angeles</b> that teach the Meisner technique, from small studios to full conservatories. Choose <b>Meisner</b> in the Technique filter to see them. Many Meisner programs are taught in order over one or two years, so ask when the next first-year class begins.</p></div></details><details><summary><span>Which acting technique should I study?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>There's no single right answer. <b>Meisner</b> trains truthful listening and reacting. <b>The Method</b> works from sense memory and personal experience. <b>Adler</b> builds characters from imagination and the given circumstances. <b>Chekhov</b> uses the body and the imagination. Most studios mix techniques, and many teach on-camera and audition skills separately. Use the <b>Technique</b> filter in the directory to see every school that teaches each one.</p><p>The best way to choose is to <b>audit</b>: many schools on this list let you sit in on a class for free before you enroll.</p></div></details><details><summary><span>Conservatory, ongoing class or college degree?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>A <b>conservatory</b> is full-time training, usually one to two years. An <b>ongoing class</b> meets once or twice a week and fits around work and auditions, and most LA studios work this way. A <b>college degree</b> (BFA or MFA) adds a diploma and is often where industry showcases happen. Community colleges are the lowest-cost way to train seriously.</p></div></details><details><summary><span>Why haven't I heard of most of these schools?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Because most lists only repeat the same famous names. Many of the best rooms are small studios run by one master teacher, a theatre company's training program, or a college theatre department in your own neighbourhood. CastSlate gathers all of them in one place, checks that each one is still teaching, and marks what it teaches, so you can find the right room instead of the best-advertised one.</p></div></details><details><summary><span>How do I get cast in student films?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Student productions post their roles on <b>CastSlate</b>, and many film programs also run their own casting boards. Pick the programs near you from this list, check their program pages, and look for their productions by school name, especially in spring and summer, when thesis films cast.</p><p>When you apply, send a link to your CastSlate profile so the director sees your headshots and any footage straight away.</p></div></details><details><summary><span>Do student films pay?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Usually very little or nothing. Most pay in footage, credit and experience, and many cover meals on set. Before you agree, ask what's covered and get it in writing.</p></div></details><details><summary><span>Which programs make the strongest footage?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Graduate thesis films are usually the most polished: MFA programs have bigger crews, bigger budgets and better equipment. Filter the film schools by <b>Graduate</b> to see them. Undergraduate and community college films are smaller, but they shoot more often and are easier to get into.</p></div></details><details><summary><span>I'm in SAG-AFTRA. Can I still do student films?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Yes. SAG-AFTRA has a Student Film Agreement for qualifying student productions. Ask the production whether it has signed the agreement before you accept the role.</p></div></details><details><summary><span>Will I get a copy of the film?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Only if you ask. Students graduate and move on, so agree in writing before the shoot that you'll receive the finished film or your scenes, and roughly when. A short email that the director confirms is enough.</p></div></details><details><summary><span>Do I need to live in Los Angeles or New York?</span><span class=\"faq-dl\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M2.6 11.6Q2.2 12 2.6 12.4L12 13.05 21.4 12.4Q21.8 12 21.4 11.6L12 10.95Z\" fill=\"currentColor\"/><path d=\"M11.6 2.6Q12 2.2 12.4 2.6L13.05 12 12.4 21.4Q12 21.8 11.6 21.4L10.95 12Z\" fill=\"currentColor\"/></svg></span></summary><div class=\"a\"><p>Most student films shoot near their school and rarely pay for travel, so the schools close to you are the best place to start. Auditions are often a self-tape, though, so you can still be seen by programs further away.</p></div></details></div>\n    </section>\n    <section class=\"agd-blk\" style=\"padding-top:0\"><div class=\"agd-final\" id=\"fsdFinal\" style=\"visibility:hidden\">\n      <h2 class=\"agd-h2\">Train, get footage, get seen.</h2>\n      <p>Make your free CastSlate profile so teachers, directors and casting can see your headshots, reel and credits, then apply to castings in New York and Los Angeles.</p>\n      <a class=\"agd-btn gold\" href=\"/register-talent\" data-nav=\"register-talent\" style=\"text-decoration:none\">Create your free profile</a>\n      <div class=\"agd-guarantee\">Free to join</div>\n    </div></section>\n  </div>\n<div class=\"fsd-toast\" id=\"fsdToast\" role=\"status\" aria-live=\"polite\"></div>";
 function SchoolDirectoryPage({onNavigate,session}){
   const rootRef=React.useRef(null);
   const apiRef=React.useRef(null);
@@ -27086,9 +28899,9 @@ function SchoolDirectoryPage({onNavigate,session}){
   useEffect(()=>()=>{if(apiRef.current){apiRef.current.destroy();apiRef.current=null;}},[]);
   return(<div className="page fsd-page agdx fsdx">
     <div ref={rootRef} dangerouslySetInnerHTML={{__html:SCHOOL_DIR_HTML}}/>
-    {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
-    {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
-    <Footer onNavigate={onNavigate}/>
+    {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1-c.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
+    {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1-c.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
+    <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
 
@@ -27096,6 +28909,50 @@ function SchoolDirectoryPage({onNavigate,session}){
 // broken-image handling as the main page's NewsSection, but starts after its 8 stories so
 // nothing repeats, and leaves out upsetting stories and AI stories on a member's own dashboard.
 const DASH_NEWS_SKIP=/\b(shoot|shooting|shot dead|kill|killed|killing|murder|murdered|dead|dies|died|death|suicide|rape|assault|abuse|massacre|war|terror|bomb|whiteface|blackface|AI|artificial intelligence)\b/i;
+// ── One subject, one story (owner 2026-12-23: "no news should repeat in the same day and website
+// section"). Two headlines are the same subject when they share a film/show title, a two-word name
+// (person, company) or 3+ names. Checked on all 1,131 headlines. The news agent uses the SAME rule
+// (supabase/functions/news-refresh/index.ts): change both together.
+const SUBJ_STOP=new Set("the a an and of in on at to for with from by as is are its it his her their after over new film films movie movies tv series season first trailer teaser review reviews exclusive studio studios festival festivals award awards show shows star stars starring cast casting director directors netflix hbo max disney amazon mgm apple prime video hulu peacock nbc bbc cbs abc fox warner universal sony hollywood broadway off-broadway says say sets set gets get lands joins join will how why what who when where up out back off into than dies dead was were has have more most best worst top world premiere premieres release date dates golden globe globes oscar oscars emmy emmys tony tonys grammy grammys sag-aftra box office york los angeles london paris red carpet photos photo watch january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday one two three four five part chapter episode executive producer producers musical documentary doc drama thriller comedy horror opening weekend million billion ceo international national theater theatre actor actors actress writer book game games live us uk interview renewed renewal returns return look reveals revealed unveils drops takes among about during asian european be to-be honored honor honors signs sign management literary leaders industry global content selects feature race works progress i i'm i've i'd i'll it's don't we we're you you're he he's she she's they my me our not no yes can could should would might must do does did just like got getting make makes made making take taking go going goes come comes coming see seen know think want wants need talk talks talking explains explain tells tell told all any some every other another own much many still again always never ever here there now then so if or but nor yet too very really even only also because while until before between against without within through across around behind beyond under above near this that these those which whose being been am done ahead early late latest old young big bigger biggest small great good bad high low long short full top-grossing highest-grossing second third fourth fifth final next last 1st 2nd 3rd day days week weeks month year years time times today night morning team company studio's head chief officer president boss founder names named name joined joining star's returning debut debuts drama's series' summit karlovy vary zurich venice toronto cannes berlin sundance tiff doha locarno busan tribeca annecy market awards' people life love story stories update updates friday's deal rights sales sells acquires picks buys lead leads led adds add boards board wins win winner winners nominees nominations nominated reaction reactions critics performance performances concert music song songs album artist artists filmmaker filmmakers producing production productions development distribution streaming streamer broadcast network networks channel digital creative entertainment media group pictures pics partners partnership launches launch inside look's watch's listen photos' video's clip clips scene scenes role roles character characters part's set's original special event events live-action animated animation action supernatural psychological crime mystery sci-fi fantasy biopic reboot sequel prequel spinoff franchise adaptation remake revival tour stage play plays opens open closes closing extends extension".split(" "));
+function subjNorm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d]/g,'"');}
+function subjNames(t){const out=[];for(let w of t.replace(/'s\b/g,"").split(/[^A-Za-z0-9'-]+/)){w=w.replace(/^['-]+|['-]+$/g,"");if(w.length<2||!/^[A-Z0-9]/.test(w)||/^\d+$/.test(w))continue;const l=w.toLowerCase();if(!SUBJ_STOP.has(l))out.push(l);}return out;}
+function subjKey(t){
+  const s=subjNorm(t),titles=[],pairs=[];
+  const re=/(^|[\s(:;,-])['"]([A-Z0-9].*?)['"](?=$|[\s).,:;!?-])/g;let m;
+  while((m=re.exec(s))){
+    const ws=m[2].split(/\s+/);
+    if(ws.length>1&&ws.some(w=>w.length>4&&/^[a-z]/.test(w)))continue; // a spoken quote, not a title
+    const q=m[2].toLowerCase().replace(/[^a-z0-9: ]+/g,"").replace(/^the /,"").trim();
+    if(q.length>=4&&q.split(" ").length<=9&&!SUBJ_STOP.has(q))titles.push(q);
+  }
+  const W=s.replace(/'s\b/g,"").split(/\s+/);
+  for(let i=1;i<W.length;i++){
+    if(/[,.:;!?)'"]$/.test(W[i-1])||/^['"(]/.test(W[i]))continue;
+    const a=subjNames(W[i-1]),b=subjNames(W[i]);
+    if(a.length===1&&b.length===1)pairs.push(a[0]+" "+b[0]);
+  }
+  return {titles,names:new Set(subjNames(s)),pairs:new Set(pairs)};
+}
+function sameSubject(a,b){
+  for(const x of a.titles)for(const y of b.titles){
+    if(x===y||x.split(":")[0]===y||y.split(":")[0]===x)return true;
+    const s=x.length<y.length?x:y,l=s===x?y:x;
+    if(s.includes(" ")&&s.length>=8&&(" "+l+" ").includes(" "+s+" "))return true;
+  }
+  let n=0;for(const x of a.names)if(b.names.has(x)&&++n>=3)return true;
+  for(const p of a.pairs)if(b.pairs.has(p))return true;
+  return false;
+}
+function newsPhoto(a){const m=String(a.original_image_url||a.image_url||"").split("?")[0].match(/([^\/]{9,})$/);return m?m[1].toLowerCase():"";}
+// Newest first; keeps the first story on each subject. days = how far apart a repeat still counts.
+function newsUnique(list,days=Infinity){
+  const kept=[];
+  for(const a of list||[]){
+    const k=subjKey(a.original_headline||a.headline),t=new Date(a.written_at).getTime(),ph=newsPhoto(a);
+    if(!kept.some(b=>Math.abs(b.t-t)<days*86400000&&((ph&&ph===b.ph)||sameSubject(k,b.k))))kept.push({a,k,t,ph});
+  }
+  return kept.map(x=>x.a);
+}
 function DashNews({onNavigate,maxRows=3}){
   const[items,setItems]=React.useState(null);
   const[bad,setBad]=React.useState(()=>new Set());
@@ -27103,15 +28960,16 @@ function DashNews({onNavigate,maxRows=3}){
     let alive=true;
     (async()=>{
       try{
-        const{data:ss}=await window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle();
+        const{data:ss}=await csSettings();
         if(ss&&ss.news_section_enabled===false){if(alive)setItems([]);return;}
-        const{data}=await window.sb.from("news_articles")
+        const pub=await csPublic("core");
+        const{data}=pub&&Array.isArray(pub.news)?{data:pub.news}:await window.sb.from("news_articles")
           .select("slug,headline,category,image_url,source_name,source_url,original_headline,original_image_url,written_at")
           .eq("published",true).eq("status","published")
           .order("written_at",{ascending:false}).limit(40);
         const seen=new Set();
         const list=(data||[]).filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;});
-        if(alive)setItems(list.slice(8).filter(a=>!DASH_NEWS_SKIP.test(a.original_headline||a.headline||"")));
+        if(alive)setItems(newsUnique(list).slice(8).filter(a=>!DASH_NEWS_SKIP.test(a.original_headline||a.headline||"")));
       }catch(_){if(alive)setItems([]);}
     })();
     return()=>{alive=false;};
@@ -27198,7 +29056,7 @@ function TalentDashboard({session,myProfile,onNavigate,onViewCastingById,casting
     // Per-device preview override: set localStorage cs_dash_v2_preview="1" to see
     // v2 on THIS browser only, without enabling it for everyone (for owner testing).
     let preview=false;try{preview=localStorage.getItem("cs_dash_v2_preview")==="1";}catch(_){}
-    try{const{data}=await window.sb.from("site_settings").select("dashboard_cards_v2_enabled").eq("id",1).maybeSingle();if(alive)setDashV2(preview||data?.dashboard_cards_v2_enabled===true);}catch(_){if(alive)setDashV2(preview);/* else stay on the safe original row */}
+    try{const{data}=await csSettings();if(alive)setDashV2(preview||data?.dashboard_cards_v2_enabled===true);}catch(_){if(alive)setDashV2(preview);/* else stay on the safe original row */}
   })();return()=>{alive=false;};},[]);
 
   // ── Role matcher (Premium): ONE strict age+gender-matched role per day, shared
@@ -28925,7 +30783,7 @@ function CDDashboard({onViewProfile,onNavigate,session,myProfile,castingsVersion
     // Step 1: Load applications (no nested joins — PostgREST schema cache can silently
     // return empty arrays for newly-created FK relationships).
     const {data,error}=await window.sb.from("applications")
-      .select("*,profiles(*),roles(id,name)")
+      .select(`*,profiles(${PROFILE_COLS}),roles(id,name)`)
       .eq("role_id",role.id).order("created_at",{ascending:false});
     if(error)console.warn("[review] openRole error:",error.message);
     const stub={id:null,display_name:"Anonymous Applicant",headshot_url:null,skills:[],additional_photos:[],video_links:[]};
@@ -30868,7 +32726,7 @@ function CheckInViewModal({message,onClose,onNavigate,onRead}){
 
         {/* Body */}
         <div style={{flex:1,overflowY:"auto",padding:"24px 26px"}}>
-          <div style={{fontWeight:800,fontSize:20,letterSpacing:"-0.5px",marginBottom:2}}>Your Monthly Actor Check-In</div>
+          <div style={{fontWeight:800,fontSize:20,letterSpacing:"-0.5px",marginBottom:2}}>{content.headline||"Your Monthly Actor Check-In"}</div>
           <div style={{fontSize:12,color:"var(--t3)",marginBottom:24,letterSpacing:0.2}}>{weekLabel} · CastSlate Career Team</div>
 
           <CheckInSection icon="" title="This month's note" body={content.note}/>
@@ -32371,7 +34229,7 @@ function AdminCastingVerification({casting}){
   useEffect(()=>{let dead=false;(async()=>{
     const [{data:r},{data:p},{data:t}]=await Promise.all([
       window.sb.from("casting_verifications").select("*").eq("casting_id",casting.id).maybeSingle(),
-      window.sb.from("profiles").select("email,created_at,identity_verified,verification_status,verification_session_id,verification_provider").eq("id",casting.cd_id).maybeSingle(),
+      window.sb.from("profiles").select("id,created_at,identity_verified,verification_status,verification_provider").eq("id",casting.cd_id).maybeSingle().then(async res=>{if(res.data)await scWithPrivate(res.data);return res;}),
       window.sb.rpc("cd_track_record",{p_cd:casting.cd_id})
     ]);
     if(dead)return;
@@ -33068,6 +34926,8 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
           rate_amount:isFinite(rateNum)&&rateNum>0?rateNum:null,
           rate_unit:isFinite(rateNum)&&rateNum>0?(r.rate_unit||"day"):null,
           est_days:isFinite(daysNum)&&daysNum>0?daysNum:null,
+          est_hours:(r.rate_unit==="hour"&&parseFloat(r.est_hours)>0)?Math.min(24,parseFloat(r.est_hours)):null,
+          est_weeks:(r.rate_unit==="week"&&parseFloat(r.est_weeks)>0)?Math.min(104,parseFloat(r.est_weeks)):null,
           required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:null,
           prescreen:(r.prescreen&&r.prescreen!=="none")?r.prescreen:null};
       });
@@ -33142,7 +35002,7 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
           {TALENT_SCOPES.map(s=><option key={s} value={s}>{s}</option>)}
         </select>
         {(()=>{
-          const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})));
+          const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks})),hoursPerDay([f.pay,f.schedule_note].join(" ")));
           if(roll.top==null)return <p style={{fontSize:11,color:"var(--t3)",marginTop:8,lineHeight:1.5}}>Add a rate to any role below and the “paid roles up to” line is calculated for you.</p>;
           return(
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
@@ -33224,12 +35084,18 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
             <div><label className="label">Rate ($)</label><input className="input" type="number" min="0" step="1" value={r.rate_amount} onChange={e=>setRole(i,"rate_amount",e.target.value)} placeholder="e.g. 200"/></div>
             <div><label className="label">Per</label><select className="select" style={{width:"100%"}} value={r.rate_unit||"day"} onChange={e=>setRole(i,"rate_unit",e.target.value)}>{RATE_UNITS.map(u=><option key={u.v} value={u.v}>{u.l}</option>)}</select></div>
           </div>
-          {r.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:10,marginBottom:0}}>
+          {r.rate_unit==="week"?<div className="form-group" style={{marginTop:10,marginBottom:0}}>
+            <label className="label">Estimated weeks of work</label>
+            <input className="input" type="number" min="1" step="1" value={r.est_weeks||""} onChange={e=>setRole(i,"est_weeks",e.target.value)} placeholder="e.g. 3"/>
+          </div>:r.rate_unit==="hour"?<div className="form-row" style={{marginTop:10,marginBottom:0}}>
+            <div><label className="label">Hours per day</label><input className="input" type="number" min="1" max="24" step="0.5" value={r.est_hours||""} onChange={e=>setRole(i,"est_hours",e.target.value)} placeholder="e.g. 4"/></div>
+            <div><label className="label">Estimated days of work</label><input className="input" type="number" min="1" step="1" value={r.est_days} onChange={e=>setRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div>
+          </div>:r.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:10,marginBottom:0}}>
             <label className="label">Estimated days of work</label>
             <input className="input" type="number" min="1" step="1" value={r.est_days} onChange={e=>setRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/>
           </div>}
-          {(()=>{const tot=roleTotalPay({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days});
-            return tot==null?null:<div style={{marginTop:8,fontSize:12,fontWeight:700,color:"#15803d"}}>Estimated total for this role: {fmtMoney(tot)}</div>;})()}
+          {(()=>{const tot=roleTotalPay({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks},hoursPerDay([f.pay,f.schedule_note].join(" ")));
+            return tot==null?null:<div style={{marginTop:8,fontSize:12,fontWeight:700,color:"#15803d"}}>Estimated total for this role: {fmtMoney(tot)} <span style={{fontWeight:500,color:"#6b6457"}}>({payMath({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks},hoursPerDay([f.pay,f.schedule_note].join(" ")))})</span></div>;})()}
 
           <div className="form-group" style={{marginTop:10,marginBottom:0}}>
             <label className="label">Submit with</label>
@@ -33320,6 +35186,8 @@ function NewCastingModal({onClose,onPosted,uid,myProfile}){
 // Owner 2026-11-28: six castings, then an end card ("Find the role that fits you." + four
 // more open castings with their real deadlines + Browse all). Was 12 cards with dots.
 const FCS_SHOW=6;
+// Owner 2026-12-22: only castings with more than 2 roles belong in this section (others stay on Browse).
+const FCS_MIN_ROLES=3;
 function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=useState([]);
@@ -33379,7 +35247,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("FCS timed out after 10s")),10000);});
         ({data,error}=await Promise.race([
           window.sb.from("castings")
-            .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+            .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
             .eq("status","open").eq("published",true)
             // Scheduled publishing: exclude castings whose go-live time hasn't arrived yet.
             .or("go_live_at.is.null,go_live_at.lte."+new Date().toISOString())
@@ -33442,6 +35310,8 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
           rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
           rate_unit:r.rate_unit||null,
           est_days:r.est_days==null?null:Number(r.est_days),
+          est_hours:r.est_hours==null?null:Number(r.est_hours),
+          est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
           required_media:Array.isArray(r.required_media)?r.required_media:null,
           prescreen:r.prescreen||null
         }))
@@ -33449,8 +35319,9 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
       // Owner 2026-12-12: at most 2 CastSlate Picks lead, and only while posted in the last
       // 14 days; everything else (older Picks included, badge kept) runs newest first.
       const fcsPosted=c=>Date.parse(c.go_live_at||c.created_at||"")||0;
-      const fcsLive=mapped
-        .filter(c=>c.status!=="archived"&&!castingIsExpired(c)&&!castingIsScheduled(c))
+      const fcsOpen=mapped.filter(c=>c.status!=="archived"&&!castingIsExpired(c)&&!castingIsScheduled(c));
+      const fcsBig=fcsOpen.filter(c=>c.roles.length>=FCS_MIN_ROLES);
+      const fcsLive=(fcsBig.length?fcsBig:fcsOpen) // never an empty section
         .slice()
         .sort((a,b)=>fcsPosted(b)-fcsPosted(a));
       const fcsLead=fcsLive.filter(c=>c.featured&&Date.now()-fcsPosted(c)<14*864e5).slice(0,2);
@@ -33649,7 +35520,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
     <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,marginBottom:18,flexWrap:"wrap",...(isMobileVpw?{}:{maxWidth:cardWidth,marginLeft:"auto",marginRight:"auto"})}}>
       <div style={{flex:1,minWidth:0}}>
         <div className="section-label"><Lx en="Featured Castings" es="Castings destacados"/></div>
-        <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}><Lx en="Roles open right now." es="Papeles abiertos ahora mismo."/></h2>
+        <h2 style={{fontWeight:800,fontSize:isMobileVpw?22:30,letterSpacing:-1,margin:0,lineHeight:1.2,wordBreak:"break-word"}}><Lx en="Open roles" es="Papeles abiertos"/></h2>
         {!isMobileVpw&&<p style={{color:"var(--t2)",fontSize:13,marginTop:6}}><Lx en="Updated live — same listings as Browse Castings. Tap any card to view full role breakdown and apply." es="Actualizado en vivo, con los mismos anuncios que Convocatorias. Toca cualquier tarjeta para ver los papeles y postular."/></p>}
       </div>
       {/* Teal button again (owner 2026-11-29): the header is what everyone sees; the end card button is a navy outline. */}
@@ -33876,7 +35747,8 @@ function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
 const LANDING_SWIPE_DEMO=[
   // Order (owner, 2026-12-03): Otis stays the opener (best premium/signup period so far), then women on
   // every even card. First three = range (older Black man, young woman, young man); look-alikes kept apart
-  // (Otis/Marcus/Malik, Rhys/Alexander, Isla/Claire/Olivia, Otis/Esteban); ends on Esteban's smile.
+  // (Otis/Marcus/Malik, Rhys/Nate, Isla/Claire/Olivia, Otis/Esteban); ends on Esteban's smile.
+  // 2026-12-28 (owner): Nate Brenner took Alexander Dravik's place; Alexander is now the Manager Mode actor (hero + card).
   // Older per-card notes (Nayara, Kira, Valeria, Jordan) are in git history before this commit.
   {id:8,name:"Otis Langford",age:62,gender:"Male",height:"6'3\"",pos:"center 35%",img:"/assets/landing/otis-langford.jpg",skills:["Military Background","Bass Vocals","Character Work"]},
   {id:1,name:"Isla Bennett",age:22,gender:"Female",height:"5'6\"",pos:"center 5%",img:"/assets/landing/isla-bennett.jpg",skills:["Meisner Trained","Stage Combat","Ballet"]},
@@ -33888,7 +35760,7 @@ const LANDING_SWIPE_DEMO=[
   {id:6,name:"Lidia Kovalenko",age:65,gender:"Female",height:"5'6\"",pos:"center 30%",img:"/assets/landing/lidia-kovalenko.jpg",skills:["Indie Film","Drama","Guitar"]},
   {id:19,name:"Malik Jensen",age:22,gender:"Male",height:"6'0\"",pos:"center 18%",img:"/assets/landing/deck-malik-jensen.jpg",skills:["Music Video","Indie","Dance"]},
   {id:11,name:"Olivia Sterling",age:26,gender:"Female",height:"5'11\"",pos:"center 22%",img:"/assets/landing/olivia-sterling.jpg",skills:["Action","Commercial","Improv"]},
-  {id:3,name:"Alexander Dravik",age:28,gender:"Male",height:"6'0\"",pos:"center 38%",img:"/assets/landing/alexander-dravik-v2.jpg",skills:["Drama","Film & TV","Screen Acting"]},
+  {id:3,name:"Nate Brenner",age:24,gender:"Male",height:"5'11\"",pos:"45% 30%",img:"/assets/landing/nate-brenner.jpg",skills:["Drama","Thriller","Stage Combat"]},
   {id:2,name:"Esteban Moreno",age:61,gender:"Male",height:"6'0\"",pos:"center 22%",img:"/assets/landing/esteban-moreno.jpg",skills:["Drama","Bilingual Spanish","Classical Guitar"]}
 ];
 // SLOW-MODE (2026-11-21): on a slow line the 12 deck photos (1.8 MB) starved everything else. Use 600px copies
@@ -33902,6 +35774,25 @@ try{ const f=window.__csDeckFront, d0=LANDING_SWIPE_DEMO[0]; if(f&&d0&&d0.img&&d
 // navigation (Home → other page → Home doesn't replay), but resets on a real
 // reload / address-bar entry / new tab — exactly when the logo splash runs too.
 let swipeIntroSeen=false;
+// DECK PHOTOS AHEAD OF THE SWIPE (owner 2026-12-19: "Fix both"). Admin stats after the Dec 17 fix still showed slow
+// Android visits swiping through the demo with 12 of 14 photos blank for 5-8 s: on a slow line cards 3-12 only
+// started downloading after the reel's videos (up to 40 s), so each new front card began its own download the
+// moment it came up. Now one queue fetches the deck photos IN DECK ORDER, starting from the card on screen, always
+// keeping the next two ready (slow line, one file at a time) or all of them (fast line, two at a time). The first
+// swipe releases the rest on a slow line too: someone swiping wants the photos more than the reel's next clip. A card
+// behind the front one only gets its src once its photo is fully in, so the cards never fire 11 downloads at once.
+const csDeckWarm={done:new Set(),on:new Set(),q:[],subs:new Set()};
+function csDeckPump(){
+  const W=csDeckWarm, max=csSlowNet()?1:2;
+  while(W.on.size<max&&W.q.length){
+    const u=W.q.shift(); if(W.done.has(u)||W.on.has(u)) continue;
+    W.on.add(u);
+    const im=new Image(); im.decoding="async"; try{ im.fetchPriority=W.on.size===1?"high":"low"; }catch(_){}
+    const fin=function(){ if(!W.on.has(u)) return; W.on.delete(u); W.done.add(u); W.subs.forEach(function(f){ try{ f(); }catch(_){} }); csDeckPump(); };
+    im.onload=function(){ if(im.decode) im.decode().then(fin,fin); else fin(); }; im.onerror=fin; im.src=u;
+  }
+}
+function csDeckWant(urls){ const W=csDeckWarm; W.q=urls.filter(function(u){ return u&&!W.done.has(u)&&!W.on.has(u); }); csDeckPump(); }
 function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your free profile"}={}){
   const demo=LANDING_SWIPE_DEMO;
   const total=demo.length;
@@ -33919,8 +35810,17 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
   // Every device since 2026-10-20: the photo people see first must not share the line
   // with the 11 behind it (Safari on a busy connection showed it blank ~12s). Fallback
   // 4s, 15s on slow Android. In-app return visits (intro already seen) skip the wait.
-  const [backOk,setBackOk]=useState(()=>{try{return !!window.__csHeroReady||swipeIntroSeen;}catch(_){return true;}});
-  React.useEffect(()=>{if(backOk)return;const ok=()=>setBackOk(true);const ev=csSlowNet()?"cs:reel-ready":"cs:hero-ready";if(csSlowNet()&&window.__csReelReady){ok();return;}window.addEventListener(ev,ok);const t=setTimeout(ok,csSlowNet()?40000:window.__csMoonWait?15000:4000);return()=>{window.removeEventListener(ev,ok);clearTimeout(t);};},[backOk]); // slow line: the cards behind wait for the reel
+  // (2026-12-19) The deck queue above (csDeckWarm) now decides when each card behind the front one gets its photo:
+  // as soon as that photo is in. backOk is only the 40 s safety net if the queue ever stalls.
+  const [backOk,setBackOk]=useState(()=>{try{return swipeIntroSeen;}catch(_){return true;}});
+  React.useEffect(()=>{if(backOk)return;const t=setTimeout(()=>setBackOk(true),40000);return()=>clearTimeout(t);},[backOk]);
+  const [,setWarmTick]=useState(0);
+  React.useEffect(()=>{const f=()=>setWarmTick(n=>n+1);csDeckWarm.subs.add(f);return()=>{csDeckWarm.subs.delete(f);};},[]);
+  const held=img=>!backOk&&!csDeckWarm.done.has(img);
+  const [frontIn,setFrontIn]=useState(()=>{try{return !!window.__csHeroReady||swipeIntroSeen;}catch(_){return true;}});
+  const [reelOk,setReelOk]=useState(()=>{try{return !csSlowNet()||!!window.__csReelReady;}catch(_){return true;}});
+  React.useEffect(()=>{if(reelOk)return;const ok=()=>setReelOk(true);window.addEventListener("cs:reel-ready",ok);const t=setTimeout(ok,40000);return()=>{window.removeEventListener("cs:reel-ready",ok);clearTimeout(t);};},[reelOk]);
+  const [touched,setTouched]=useState(false);
   const [superFly,setSuperFly]=useState(false);
   const dragging=useRef(false);
   const startX=useRef(0);
@@ -33953,21 +35853,20 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
   // and only then play it — otherwise it finishes unseen behind the overlay.
   // Idle nudge resumes after. Skipped under prefers-reduced-motion.
   React.useEffect(()=>{
-    if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setArmed(true);setIntro(false);return;}
-    if(swipeIntroSeen){setArmed(true);setIntro(false);return;}
+    if(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){setArmed(true);setIntro(false);setFrontIn(true);return;}
+    if(swipeIntroSeen){setArmed(true);setIntro(false);setFrontIn(true);return;}
     // Warm every deck photo now, while the curtain still covers the page —
     // the back cards only enter the DOM when the deal-in starts, and cold
     // image fetch+decode mid-animation was a visible desktop stutter.
     // Front card FIRST (2026-10-20): all 13 used to start at once, so on a slow
     // phone the photo everyone sees first (it's the page's main image for Google's
     // speed score) arrived 5th, ~7s after the others. The rest follow once it's in.
+    // (2026-12-19) The cards behind it now come through the deck queue, in deck order (effect below).
     try{
-      const warm=(d,pri)=>new Promise(res=>{const im=new Image();im.decoding="async";try{im.fetchPriority=pri;}catch(_){}im.onload=im.onerror=()=>res();im.src=d.img;if(im.decode)im.decode().catch(()=>{});});
       const front=demo[0];
-      // Slow line (2026-12-17): the second card's photo still comes right after the front one (one ~70 KB file), so the
-      // first swipe lands on a photo, not an empty card; the other ten wait for the reel as before.
-      const rest=()=>{if(csSlowNet()&&!window.__csReelReady){if(demo[1])warm(demo[1],"low");const f=()=>{window.removeEventListener("cs:reel-ready",f);demo.slice(2).forEach(d=>warm(d,"low"));};window.addEventListener("cs:reel-ready",f);setTimeout(f,40000);return;}demo.slice(1).forEach(d=>warm(d,"low"));};
-      if(front){let fired=false;const go=()=>{if(!fired){fired=true;rest();}};warm(front,"high").then(()=>{try{window.__csHeroReady=true;window.dispatchEvent(new Event("cs:hero-ready"));}catch(_){}go();});setTimeout(go,window.__csMoonWait?15000:4000);}else rest();
+      if(front){let fired=false;const go=()=>{if(!fired){fired=true;setFrontIn(true);}};const im=new Image();im.decoding="async";try{im.fetchPriority="high";}catch(_){}
+        im.onload=im.onerror=()=>{csDeckWarm.done.add(front.img);try{window.__csHeroReady=true;window.dispatchEvent(new Event("cs:hero-ready"));}catch(_){}go();};im.src=front.img;if(im.decode)im.decode().catch(()=>{});
+        setTimeout(go,window.__csMoonWait?15000:4000);}else setFrontIn(true);
     }catch(e){}
     let started=false,endTm,poll,safety,lead;
     function play(){if(started)return;started=true;swipeIntroSeen=true;setArmed(true);endTm=setTimeout(()=>setIntro(false),2400);}
@@ -33985,8 +35884,15 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
     safety=setTimeout(()=>{clearInterval(poll);clearTimeout(lead);play();},16000);
     return ()=>{clearInterval(poll);clearTimeout(safety);clearTimeout(lead);clearTimeout(endTm);};
   },[]);
+  // Keep the photos ahead of the visitor coming, in the order they will see them (2026-12-19).
+  React.useEffect(()=>{
+    if(!frontIn||idx>=total)return;
+    const ahead=demo.slice(idx+1).map(d=>d.img);
+    try{csDeckWant(reelOk||touched?ahead:ahead.slice(0,2));}catch(_){}
+  },[idx,frontIn,reelOk,touched]);
   function advance(dir){
     if(animating)return;
+    setTouched(true);
     setNudge(0);
     setAnimating(true);
     setFlyDir(dir);
@@ -34002,6 +35908,7 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
   // gold SHORTLISTED treatment — a standout to revisit, distinct from a callback.
   function shortlist(){
     if(animating)return;
+    setTouched(true);
     setNudge(0);
     setAnimating(true);
     setSuperFly(true);
@@ -34052,11 +35959,11 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
     <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
       <div style={{position:"relative",width:300,height:450}}>
         {!intro&&<div className="s-card" style={{transform:"scale(.94) translateY(10px)",opacity:.35,zIndex:1,pointerEvents:"none"}}>
-          <SwipeCardPhoto t={nt} pri="low" hold={!backOk}/>
+          <SwipeCardPhoto t={nt} pri="low" hold={held(nt.img)}/>
         </div>}
         {intro&&Array.from({length:total-1},(_,k)=>k+1).map(i=>{const bc=demo[Math.min(i,total-1)];const rest=`translateY(${i*5}px) scale(${(1-i*0.03).toFixed(3)})`;const ro=Math.max(0.74,1-i*0.035).toFixed(2);return(
           <div key={"swin"+i} className={"s-card "+(armed?"sw-intro-back":"sw-pre")} style={{"--rest":rest,"--ro":ro,"--d":`${(0.45+i*0.10).toFixed(2)}s`,zIndex:total-i,pointerEvents:"none",boxShadow:"none"}}>
-            <SwipeCardPhoto t={bc} pri="low" hold={!backOk}/>
+            <SwipeCardPhoto t={bc} pri="low" hold={held(bc.img)}/>
           </div>);})}
         <div className={"s-card"+(intro?(armed?" sw-intro-top":" sw-pre"):"")}
           style={{transform:cardTransform,transition:cardTransition,zIndex:30,cursor:dragging.current?"grabbing":"grab",touchAction:"pan-y",userSelect:"none"}}
@@ -34129,16 +36036,17 @@ function NewsSection({onNavigate}){
     let alive=true;
     (async()=>{
       try{
-        const{data:ss}=await window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle();
+        const{data:ss}=await csSettings();
         if(alive&&ss)setEnabled(ss.news_section_enabled!==false);
-        const{data}=await window.sb.from("news_articles")
+        const pub=await csPublic("core");
+        const{data}=pub&&Array.isArray(pub.news)?{data:pub.news.slice(0,20)}:await window.sb.from("news_articles")
           .select("slug,headline,excerpt,category,image_url,source_name,source_url,original_headline,original_image_url,written_at")
           .eq("published",true).eq("status","published")
           .order("written_at",{ascending:false}).limit(20);
         // Safety net: never render the same story twice (dedupe by source/slug).
         const seen=new Set();
         const deduped=(data||[]).filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;});
-        if(alive)setItems(deduped);
+        if(alive)setItems(newsUnique(deduped)); // never two stories on one subject
       }catch(_){ if(alive)setItems([]); }
     })();
     return()=>{alive=false;};
@@ -34215,25 +36123,6 @@ function NewsSection({onNavigate}){
 // News archive /news (owner 2026-11-25): every published story, newest first, grouped by month,
 // 20 at a time, category chips + "Jump to" months. Reads in pages of 1000 (PostgREST row cap).
 const NAR_PAGE=24; // whole rows of 4
-// Same event from two outlets (Deadline + Variety on the same death, casting, review...): hide the
-// older copy. Names in the headlines, within 2 days. Tuned on all 970 headlines (2026-11-25):
-// 3+ shared names covering 60%+ of the shorter headline, or 2 that cover all of it.
-const NAR_STOP=new Set("The A An And Of In On At To For With From By As Is Are Its After Over New Film Films Movie TV Series Season First Trailer Review Exclusive Studio Studios Festival Awards Award Show Star Stars Cast Casting Director Directors Netflix HBO Disney Amazon Apple Hollywood Broadway Says Sets Gets Lands Joins Will How Why What Who Up Out Back Off Into Than Dies Dead Was Were Has Have Had Be Been Box Office Weekend Year Years Old Best Top World Premiere Wins Win Takes Debut Debuts Release Releases Date Deal Talks Book Books Return Returns Final Last Next Two Three One Day Night Not No Your You Our All More Most About This That These Those Her His Their Him She He They It We Big Inside Watch Live Here Now Get Make Makes Made Set Story Stories Life Love Home Man Woman Women Men Girl Boy Family House Black White Red Blue Green Part Chapter Comedy Drama Horror Thriller Documentary Doc Musical Play Theater Theatre Stage Music Album Song Songs Video Pictures Media Entertainment News Report Reports Update Original Officially Official Small Short Long Feature Features Special Episode Episodes Shows Network Streaming Streamer Global Million Billion Oscars Oscar Emmy Emmys Tony Tonys Selects International Critics Saying Actor Actress Producer Filmmaker".split(" "));
-function narNames(t){const out=new Set();String(t||"").replace(/[\u2019']s\b/g,"").split(/\s+/).forEach(w=>{w=w.replace(/[^A-Za-z0-9\u00C0-\u00FF'-]/g,"");if(w.length>=3&&/^[A-Z\u00C0-\u00DD]/.test(w)&&!NAR_STOP.has(w))out.add(w.toLowerCase());});return out;}
-function narDedupe(list){
-  const kept=[];
-  for(const a of list){
-    const A=narNames(a.original_headline||a.headline),ta=new Date(a.written_at).getTime();
-    const dup=A.size>0&&kept.some(k=>{
-      if(Math.abs(k._t-ta)>2*86400000)return false;
-      let n=0;A.forEach(x=>{if(k._n.has(x))n++;});
-      const r=n/Math.min(A.size,k._n.size);
-      return (n>=3&&r>=0.6)||(n>=2&&r>=1);
-    });
-    if(!dup)kept.push(Object.assign({},a,{_n:A,_t:ta}));
-  }
-  return kept;
-}
 function NewsArchivePage({onNavigate}){
   const[items,setItems]=useState(null);
   const[cat,setCat]=useState("All");
@@ -34253,7 +36142,7 @@ function NewsArchivePage({onNavigate}){
           if(!data||data.length<1000)break;
         }
         const seen=new Set();
-        const list=narDedupe(all.filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;}));
+        const list=newsUnique(all.filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;}),2.5);
         if(alive)setItems(list);
       }catch(_){if(alive)setItems([]);}
     })();
@@ -34297,7 +36186,7 @@ function NewsArchivePage({onNavigate}){
       {!done&&<div className="nar-more"><button type="button" className="btn-s" onClick={()=>setShown(s=>s+NAR_PAGE)}>Show older news</button></div>}
       {done&&list.length>0&&<p className="nar-end">You've reached the start of CastSlate News ({first}).</p>}
     </>}
-  </div><Footer onNavigate={onNavigate}/></div>);
+  </div><Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
 // Full article page (/news/<slug>). Fetches by slug so it survives a refresh.
@@ -34448,7 +36337,7 @@ function csMeasureKbps(){
       const ms=e.responseEnd-e.responseStart;
       if(/\.(mp4|webm|m4v)(\?|$)/i.test(e.name)) return;
       const big=/\/app\.js/.test(e.name)?1e12:e.transferSize;
-      if(e.transferSize>60000&&ms>20&&big>bestSize){ bestSize=big; best=e.transferSize*8/ms; }
+      if(e.transferSize>60000&&ms>20&&big>bestSize){ bestSize=big; best=e.transferSize*8/ms*(big===1e12?CS_APP_KF:1); }
     });
   }catch(_){}
   return best;
@@ -34488,7 +36377,7 @@ function csVideoGoLite(){
   try{ window.dispatchEvent(new Event('cs:vid-lite')); }catch(_){}
 }
 function csLiteUrl(src){
-  return src.replace('/video-formats/reel6/','/video-formats/reel5-lite/').replace('/video-formats/reel5/','/video-formats/reel5-lite/').replace('/assets/video/','/assets/video/lite/');
+  return src.replace('/video-formats/reel7/','/video-formats/reel7-lite/').replace('/video-formats/reel5/','/video-formats/reel5-lite/').replace('/assets/video/','/assets/video/lite/');
 }
 // Whole-file fetch queue: at most 2 downloads at once, lowest prio first.
 const csVidQ={active:0,max:2,wait:[],jobs:{}};
@@ -34568,7 +36457,7 @@ const CS_VID2=(function(){
       const c=navigator.connection; if(c&&c.saveData) return;
       if(csVideoMode()==="lite") return;
       const urls=Array.from(document.querySelectorAll("video")).map(function(v){ return v.currentSrc||v.getAttribute("src")||""; })
-        .filter(function(u){ return /\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
+        .filter(function(u){ return /\/(video-formats\/reel[567](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
       // Also the sign-up and sign-in clips (owner 2026-12-17), saved last, so those pages open with them playing.
       try{ urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.mirror)); urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.fog)); }catch(_){}
       if(!urls.length) return;
@@ -34687,6 +36576,9 @@ const csNet=(function(){
   const MAX=2, active=new Map(), wait=[];
   let gateOpen=false, gateAt=0, seq=0, tk=0;
   const onScreen=function(el){ try{ const r=el.getBoundingClientRect(); return r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
+  // On screen, or within about one screen below/half a screen above the visible area (where a visitor scrolling
+  // down arrives within a few seconds). Horizontal position is ignored so a moving reel row counts while it is in view.
+  const nearScreen=function(el){ try{ const r=el.getBoundingClientRect(), H=innerHeight; return r.width>0&&r.height>0&&r.bottom>-0.5*H&&r.top<2*H&&r.right>0&&r.left<innerWidth; }catch(_){ return false; } };
   const full=function(v){ try{ const d=v.duration,b=v.buffered; return d>0&&isFinite(d)&&b&&b.length>0&&b.end(b.length-1)>=d-0.25; }catch(_){ return false; } };
   const photosIn=function(){
     try{
@@ -34719,11 +36611,14 @@ const csNet=(function(){
     for(let i=wait.length-1;i>=0;i--){ if(wait[i].v.isConnected===false) wait.splice(i,1); }
     if(!gateOpen&&wait.length){ if(!gateAt) gateAt=Date.now(); if(photosIn()||Date.now()-gateAt>3000) gateOpen=true; }
     while(gateOpen&&wait.length){
-      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
-      // A clip the visitor is looking at never waits behind downloads for clips that scrolled away:
-      // it may take one extra slot as long as fewer than MAX on-screen clips are loading.
-      let seen=0; active.forEach(function(a,v){ if(onScreen(v)) seen++; });
-      if(!(active.size<MAX||(onScreen(wait[0].v)&&seen<MAX&&active.size<MAX+1))) break;
+      wait.sort(function(a,b){ return (onScreen(b.v)-onScreen(a.v))||(nearScreen(b.v)-nearScreen(a.v))||(a.prio-b.prio)||(a.seq-b.seq); });
+      // A clip the visitor is looking at (or is about to scroll to) never waits behind downloads for clips that
+      // scrolled away: it starts as long as fewer than MAX such clips are loading, however many others are.
+      // (2026-12-21, measured on a 9 Mbit/s desktop line: the "Seen full-screen" film waited 7 s on screen behind
+      // three off-screen downloads, because the old extra slot was capped at MAX+1, and only got its file after
+      // the visitor had scrolled past the whole section. Same files, same quality; only the order changed.)
+      let seen=0; active.forEach(function(a,v){ if(nearScreen(v)) seen++; });
+      if(!(active.size<MAX||(nearScreen(wait[0].v)&&seen<MAX))) break;
       begin(wait.shift());
     }
     if(wait.length||active.size) ensureTick();
@@ -34767,7 +36662,8 @@ const csNet=(function(){
         const im=e.target; if(!im||im.tagName!=='IMG'||im.__csRetried) return;
         const s=im.currentSrc||im.src||''; if(!s||s.indexOf(location.origin+'/')!==0) return;
         im.__csRetried=true;
-        setTimeout(function(){ try{ im.src=s+(s.indexOf('?')<0?'?':'&')+'r=1'; }catch(_){} },800);
+        const was=im.src; // skipped if the picture has already switched to its original (evImgErr, CsImg)
+        setTimeout(function(){ try{ if(im.src!==was) return; im.src=s+(s.indexOf('?')<0?'?':'&')+'r=1'; }catch(_){} },800);
       },true);
     }
   }catch(_){}
@@ -34823,6 +36719,35 @@ const csNet=(function(){
     if(hasRvfc) ask(); else bv.addEventListener("timeupdate",bMark);
     bv.addEventListener("waiting",function(){ if(bStart!==null&&!done) bStalls++; });
   }
+  // 2026-12-24 (owner: "Fix the number"): banner_start_ms counts from page start, while the banner is still hidden
+  // behind the opening curtain and, on a first visit, the "Be Inspired" veil (tested Dec 21: on 35 of 36 first visits
+  // the cosmonaut was already moving by the time anyone could see it). bShown = the moment the visitor can first see
+  // it: curtain on its way down (400 ms into the fall) or gone, any veil or dark layer over it lifted (rules below),
+  // video in place and on screen, tab visible.
+  // banner_wait_ms = how long they then looked at a still cosmonaut (0 = already moving when first seen).
+  // Homepage film (#mon, assets/mon/mon.js, since 2026-12-22): the film sits under a black layer that lifts when the curtain
+  // falls ("lights come up": .dark, 2.4 s from 0.25 s after .on), so it counts as seen 1.25 s after .on; with the "Be Inspired"
+  // words (#mon-bi, signed-out, once per session) when their halves part, 1.5 s after #mon-bi appears; later pages (.again) at once.
+  let bShown=null, goSeen=0, veilGoSeen=0, biSeen=false;
+  const bShownTick=function(){
+    if(done||bShown!==null||!bv) return;
+    const t=now();
+    const cur=document.getElementById("cs-intro");
+    if(cur&&!cur.classList.contains("cs-go")) return;
+    if(!goSeen) goSeen=t;   // the fall began (or the curtain was already gone when this started counting)
+    const monEl=document.getElementById("mon"), mon=(monEl&&monEl.contains(bv))?monEl:null;
+    if(monEl&&document.getElementById("mon-bi")) biSeen=true;   // added with .on, as the fall begins
+    if(document.hidden||held()||!bv.__mhIn) return;
+    if(cur&&t-goSeen<400) return;
+    if(mon){
+      if(biSeen){ if(t-goSeen<1500) return; }
+      else if(!mon.classList.contains("again")&&!mon.classList.contains("done")&&mon.classList.contains("on")){ if(t-goSeen<1250) return; }
+    }
+    const host=bv.closest?bv.closest(".featured-class-stripe"):null;
+    if(host&&host.querySelector(".fci-veil")){ if(!host.classList.contains("fci-go")) return; if(!veilGoSeen) veilGoSeen=t; if(t-veilGoSeen<2020) return; }
+    bShown=visNow();
+  };
+  const bShownIv=setInterval(function(){ bShownTick(); if(done||bShown!==null) clearInterval(bShownIv); },100);
   const clips=new Map(), photos=new Map();
   let pSeen=0, pSlow=0, pFail=0, pMax=0;
   const fold=function(p,t){
@@ -34834,6 +36759,7 @@ const csNet=(function(){
   const introDone=function(){ return window.__CS_INTRO_DONE!==false; };
   let last=now(), tk=0;
   const sample=function(){
+    try{ bShownTick(); }catch(_){}
     const t=now(), dt=t-last; last=t;
     const vis=!document.hidden;
     if(bv){
@@ -34877,7 +36803,7 @@ const csNet=(function(){
     if(location.pathname===path0) try{ sample(); }catch(_){}
     done=true;
     const t=now(), vms=visNow();
-    try{ clearInterval(tk); if(io) io.disconnect(); }catch(_){}
+    try{ clearInterval(tk); clearInterval(bShownIv); if(io) io.disconnect(); }catch(_){}
     document.removeEventListener("visibilitychange",onVis); document.removeEventListener("visibilitychange",onHide);
     window.removeEventListener("pagehide",onPageHide); if(bv) bv.removeEventListener("timeupdate",bMark);
     try{ if(HTMLMediaElement.prototype.play===mhPlay) HTMLMediaElement.prototype.play=prevPlay; }catch(_){}
@@ -34904,6 +36830,7 @@ const csNet=(function(){
         conn:nc&&nc.effectiveType||null, save_data:nc?!!nc.saveData:null, reduced_motion:rm,
         first_visit:firstVisit, sw:swCtl, slow_line:slow, light:window.__csLight===true,
         banner_file:bMounted?bFile:null, banner_start_ms:bMounted?bStart:null, banner_seen_ms:bMounted?Math.round(bSeen):null,
+        banner_wait_ms:(bMounted&&bShown!==null)?Math.max(0,(bStart!==null?bStart:vms)-bShown):null,
         banner_stalls:bStalls, banner_freezes:fr, banner_frozen:fr>0, banner_blocked:blocked,
         banner_lite:!!(bFile&&/lite/.test(bFile)),
         clips_seen:cSeen, clips_started:cStarted, clips_late:cLate,
@@ -35169,15 +37096,23 @@ function HomeEcho({onNavigate}){
       vid.addEventListener('waiting',()=>{clearTimeout(heStillT);heStillT=setTimeout(()=>{if(vid.readyState<3){const p=hePoster();if(p)p.style.visibility='';}},1000);});
       vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
       vid.addEventListener('play',()=>{if(heSlow&&!heReady&&vid.readyState<4){try{vid.pause();}catch(_){}}});
-      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
+      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&!/-m2(-c)?\.mp4/.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
       // csNet (2026-12-10): the film's file is handed out by csNet.load (max 2 clips downloading at once, photos
       // first) and taken back on unmount; vid.__csQ stops a second request while it waits for its turn.
       const go=()=>{if(!vid.src&&!vid.__csQ){vid.__csQ=1;const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
+        // Phones (2026-12-21): the 'mid' phone copy (634x900, 2.0 MB) is bigger AND lower-res than the normal phone file
+        // (760x1080, 1.5 MB; SSIM 0.978 between them), so a slow phone now keeps the normal file: less to download, same look.
         // Film quality by line speed (owner 2026-11-22: the small copy looked blurry): full HD normally, 720p below
         // 2.5 Mbit/s, the small copy only on a one-bar line (<1 Mbit/s, or the shell's early guess with no reading).
         heSlow=(k>0&&k<2500)||(k===0&&early)||csVidMode==='lite';if(heSlow)setTimeout(()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}},25000);
-        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500)?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
-      try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'200px 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
+        csNet.load(vid,((k>0&&k<1000)||(k===0&&early))?csLiteUrl(u):(k>0&&k<2500&&!mobile())?u.replace('/assets/video/','/assets/video/mid/'):u,3,()=>{if(!heSlow||heReady){try{vid.play().catch(()=>{});}catch(_){}}});}if(vid.src&&(!heSlow||heReady)){try{vid.play().catch(()=>{});}catch(_){}}};
+      // Slow line (2026-12-21, measured on slow 4G phone): starting the film 200px early left it a still for ~10 s
+      // while the visitor scrolled through the whole section. Now it starts one screen ahead. Same file as before.
+      // On a slow line the film's still (.he-poster, a lazy photo) comes first: the film waits until the still has
+      // arrived (6 s at most), so the visitor never looks at an empty box while the film downloads.
+      const goSlow=()=>{const p=hePoster();if(!p||(p.complete&&p.naturalWidth>0)||vid.__csPW){go();return;}vid.__csPW=1;let d=false;const f=()=>{if(d)return;d=true;go();};
+        try{p.loading='eager';}catch(_){}p.addEventListener('load',f,{once:true});p.addEventListener('error',f,{once:true});setTimeout(f,6000);};
+      try{vio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){if(csSlowNet())goSlow();else go();}else{try{vid.pause();}catch(_){}}},{rootMargin:csSlowNet()?'100% 0px':'1200px 0px'});vio.observe(r);}catch(_){go();}}
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),seg=(p,a,b)=>clamp((p-a)/(b-a),0,1),ease=t=>t*t*(3-2*t);
     // FLY (default since 2026-11-15, owner): instead of fading the cream, the camera flies into a letter — the cream stays
     // solid, the stroke grows until the film fills the screen, then the line appears.
@@ -35190,7 +37125,7 @@ function HomeEcho({onNavigate}){
     // nearest the middle of the screen (found by scanning the painted word) and zooms until that stroke covers
     // every corner of the screen. Measured from real pixels, so it works for any word and font.
     const flyTarget=(Wd,BH,Hs,CY,fs,lh,sp)=>{try{
-      const c0=document.createElement('canvas');draw2d(c0,1);const d=geo.dpr,x=c0.getContext('2d'),cw=c0.width,ch=c0.height;
+      const c0=document.createElement('canvas');c0.getContext('2d',{willReadFrequently:true});draw2d(c0,1);const d=geo.dpr,x=c0.getContext('2d'),cw=c0.width,ch=c0.height;
       const alphaRow=y=>x.getImageData(0,Math.round(y*d),cw,1).data,alphaCol=(xx)=>x.getImageData(Math.round(xx*d),0,1,ch).data;
       const top=CY-(L.length*lh)/2+fs*0.72;let best=null;
       for(let n=0;n<L.length;n++){const y=top+n*lh-fs*0.35,row=alphaRow(y);let i=0;
@@ -35400,7 +37335,7 @@ function HomeEcho({onNavigate}){
       <div className="he-stage">
         <div className="he-box">
           <img className="he-poster" src="/assets/video/actor-journey-set-hd-poster.jpg" alt="" loading={csSlowNet()?"lazy":undefined}/>
-          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3.mp4" data-msrc="/assets/video/actor-journey-set-m2.mp4"/>
+          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3-c.mp4" data-msrc="/assets/video/actor-journey-set-m2-c.mp4"/>
           <div className="he-shade"/>
           <div className="he-covers" aria-hidden="true"><canvas className="he-cover"/><canvas className="he-cover" style={{opacity:0}}/></div>
           <div className="he-after">
@@ -35473,6 +37408,8 @@ function BufferedLoopVideo(props){
 // stills made by ffmpeg, so a card visibly "lit up" when its clip took over (2026-11-15). WebKit gets stills
 // captured from WebKit's own rendering of each clip's first frame (<file>-sf.jpg); Chrome/Firefox matched already.
 const CS_WEBKIT_VIDEO=(function(){try{const u=navigator.userAgent;return /iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\//.test(u)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(u));}catch(_){return false;}})();
+// Phones only (owner 2026-12-22): most exciting clip first. FormatReel puts the first one fully on screen.
+const FORMAT_PHONE_ORDER=["musical4s70","feature4","stage2","commercials3","voiceover6","student3","indie3"];
 function FormatReel(){
   const reelRef=React.useRef(null);
   // Decided once, at first render (app.js has finished downloading by then, so
@@ -35487,9 +37424,10 @@ function FormatReel(){
     const w=phone?Math.min(vw*0.8,300):Math.min(300,Math.max(236,vw*0.24)), step=w+(phone?14:20);
     const x=Math.max(0,vw-w-(phone?18:40));
     const k=Math.min(n-1,Math.ceil(x/step));
-    const cards=FORMAT_CARDS.map(function(_,i){ return FORMAT_CARDS[(i-k+n)%n]; });
-    const delay=k*step>x?((k*step-x)/step)*8.675:0;
-    return {cards:cards,delay:'-'+delay.toFixed(3)+'s'};
+    const list=phone?FORMAT_PHONE_ORDER.map(function(f){ return FORMAT_CARDS.find(function(c){ return c.file===f; }); }).filter(Boolean):FORMAT_CARDS;
+    const cards=list.map(function(_,i){ return list[(i-k+n)%n]; });
+    const delay=k*step>x?((k*step-x)/step)*(phone?17.35:8.675):0; // seconds per card = animation-duration / 7
+    return {cards:cards,delay:'-'+delay.toFixed(3)+'s',wait:phone&&typeof IntersectionObserver!=='undefined'};
   });
   React.useEffect(function(){
     const reel=reelRef.current; if(!reel) return;
@@ -35499,6 +37437,17 @@ function FormatReel(){
     const wrap=reel.parentNode||reel;
     const offs=vids.map(csArmLoopVideo);
     const n=FORMAT_CARDS.length, timers=[], unhooks=[];
+    // Phones (owner 2026-12-22): the row holds still until it is on screen, so everyone sees the first card first. The clips
+    // keep playing meanwhile; as the row comes into view they go back to their first frame (the dancers' lift).
+    if(reelStart.wait){
+      const track=reel.querySelector('.fmt-track'); let rewound=false;
+      const io=new IntersectionObserver(function(es){ es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        if(!rewound){ rewound=true; vids.slice(0,n).forEach(function(v){ try{ if(v.readyState>=2&&v.currentTime>.5) v.currentTime=0; }catch(_){} }); }
+        if(e.intersectionRatio>=.5){ track.classList.remove('fmt-wait'); io.disconnect(); }
+      }); },{threshold:[0,.5]});
+      io.observe(reel); unhooks.push(function(){ io.disconnect(); });
+    }
     let gone=false, begun=false, nearIo=null;
     const urlOf=function(v){ return csVideoMode()==='lite'?csLiteUrl(v.dataset.src):v.dataset.src; };
     // csNet: at most 2 clips download at once, cards on screen first; the second copy of the row last.
@@ -35614,6 +37563,9 @@ function FormatReel(){
   // reel6/ (2026-12-10): the same seven clips, same frames/frame count/colour tags, re-encoded to 1.1-2.5 MB
   // each (was 1.1-7.3 MB, 21.5 MB for the row; now 11.9 MB). Posters and the -sf stills stay in reel5/, lite
   // copies stay in reel5-lite/ (csLiteUrl maps both folders there).
+  // reel7/ + reel7-lite/ (2026-12-30): reel6 and reel5-lite again, every picture byte identical, with the file's index
+  // split into half-second blocks (tools/media/rechunk.py; why: build-html.py, "-c" files). Same for /assets/video/*-c.mp4.
+  // Any NEW homepage clip must go through that tool as its last step, or it starts late on every iPhone and Mac Safari.
   // Clips lived in /video-formats/reel5/ (was reel4/, reel3/, reel2/, loop/): pre-cropped to
   // the card's 3:4 frame at full source resolution. The old files were the same
   // 8s shot repeated to 60s at 16:9 (25MB total, most of it cropped away).
@@ -35621,9 +37573,9 @@ function FormatReel(){
   return (
     <div className="fmt-reel-wrap">
       <div className="fmt-reel" ref={reelRef} role="list" aria-label="Production formats">
-        <div className="fmt-track" style={{animationDelay:reelStart.delay}}>
-          {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel6/'+c.file+'.mp4'; return (
-            <article className={'fmt-card'+(c.light?' fmt-card-light':'')} role="listitem" tabIndex={0} key={c.file+'-'+i} aria-hidden={first?undefined:'true'}>
+        <div className={'fmt-track'+(reelStart.wait?' fmt-wait':'')} style={{animationDelay:reelStart.delay}}>
+          {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel7/'+c.file+'.mp4'; return (
+            <article className={'fmt-card'+(c.light?' fmt-card-light':'')+(c.file==='stage2'?' fmt-card-th':'')} role="listitem" tabIndex={0} key={c.file+'-'+i} aria-hidden={first?undefined:'true'}>
               <img className="fmt-poster" src={'/video-formats/reel5/'+c.file+(CS_WEBKIT_VIDEO?'-sf':'')+'.jpg'} alt={c.cat+' — production footage'} decoding="async"/>
               <video className="fmt-video" data-src={url} muted loop playsInline autoPlay preload="auto" aria-hidden="true"/>
               <div className="fmt-shade"/>
@@ -35767,14 +37719,15 @@ const ADX_FIELDS=[
 // soft join into the Manager Mode section below. Owner is tired of gold: never add it here.
 // 3arts.com palette (owner 2026-12-05: "copy the same coloring they use"), read off their
 // homepage cycle: black/white, green/white, black/pink, pink/black, then cinematic blue/white (owner swap for their white/green).
+// Owner 2026-12-27: starts at pink, so the first color people meet while scrolling is the bright one (same loop, rotated).
 const ADX_SCHEMES=[
-  ["#000000","#FFFFFF"],
   ["#FF85FC","#000000"],
   ["#2B5D8C","#FFFFFF"],  // owner 12-05: cinematic blue + white instead of their white/green
-  ["#000000","#FF85FC"]
+  ["#000000","#FF85FC"],
+  ["#000000","#FFFFFF"]
 ];
 // Order (12-05): green and orange both tried and dropped (owner: orange felt like too much).
-// Every step flips background AND letters except black/pink -> black/white on the restart.
+// Every step flips background AND letters except black/pink -> black/white.
 // Hold per stop. Tried 1400ms with a 500ms snap — technically "faster", but a
 // hard 500ms flip between light and dark is a big change for the eye to absorb
 // and it read as flickering rather than energetic. A LONG fade at a SLOW hold is
@@ -35784,7 +37737,7 @@ const ADX_SCHEMES=[
 // hold brings the blink straight back.
 // 6.1s per colour (owner, 2026-10-12: "slower", from 2.6s via the carousel demo).
 // The fade stays 1.2s; a longer hold only lengthens the calm between fades.
-const ADX_HOLD_MS=6100;
+const ADX_HOLD_MS=5000; // owner 2026-12-29: 5s, from 6.1s
 // Three directories share this one section as slides (owner-approved demo
 // landing-directories-carousel-demo.html, 2026-10-12): each holds ADX_SLIDE_MS (9s), the next
 // enters from the right, tabs + a fill bar show what is next (no hover pause),
@@ -35797,11 +37750,11 @@ const ADX_SLIDES=[
    h:["Learn in an afternoon","what took everyone else","years."],
    lede:"For every company: the mailing address, the website, the division to write to, how big they are, and whether they take unsolicited mail at all — plus the ones charging a fee, flagged so you walk away.",
    meta:["354 agencies","309 management companies","Re-checked every few months"],fields:ADX_FIELDS,to:null},
-  {tab:"Casting",eyebrow:"Premium — Casting Companies Directory",num:131,plus:false,
-   cap:"Active casting offices · Los Angeles + New York",
+  {tab:"Casting",eyebrow:"Premium — Casting Companies Directory",num:222,plus:false,
+   cap:"Active casting offices · LA, New York + 18 more cities",
    h:["Know which casting offices","want your headshot,","and which don't."],
    lede:"For every office: whether it accepts headshots, its stated submission policy, the website and a mailing address — and the ones that only take submissions through agents, flagged so you don't waste a stamp.",
-   cta:"See the Casting Directory",meta:["131 active offices","Los Angeles + New York","Re-checked every month"],to:"casting-directory",
+   cta:"See the Casting Directory",meta:["222 active offices","LA, New York + 18 more","Re-checked every month"],to:"casting-directory",
    fields:[["Accepts headshots","Yes"],["Submission policy","On file"],["Mailing address","Confirmed"],["Website","On file"],["Agents only","Flagged"],["No unsolicited mail","Flagged"],["Los Angeles office","On file"],["New York office","On file"],["Recent projects","Confirmed"],["Last re-checked","This month"],["Closed since last check","Removed"],["Address not yet confirmed","Marked"],["Still casting","Confirmed"],["Where to mail your card","On file"],["Mailing postcard","Best fit"],["Agent promo card","Best fit"],["Mailing list","One click"],["Already sent","Tracked"],["Policy not published","Noted"],["Shared list with agencies","Yes"],["Hand-checked","One by one"],["Mail from anywhere","Yes"]]},
   {tab:"Schools",eyebrow:"New — Acting & Film School Directory",num:351,plus:false,
    cap:"Acting schools & film programs · LA + New York",
@@ -35815,10 +37768,10 @@ const ADX_SLIDES_ES={
     h:["Aprende en una tarde","lo que a otros","les tomó años."],
     lede:"De cada empresa: la dirección postal, el sitio web, la división a la que escribir, su tamaño y si acepta envíos no solicitados. Además, las que cobran una tarifa, marcadas para que las evites.",
     meta:["354 agencias","309 empresas de management","Revisado cada pocos meses"]},
-  Casting:{tab:"Casting",eyebrow:"Premium: Directorio de empresas de casting",cap:"Oficinas de casting activas · Los Ángeles y Nueva York",
+  Casting:{tab:"Casting",eyebrow:"Premium: Directorio de empresas de casting",cap:"Oficinas de casting activas · LA, Nueva York y 18 ciudades más",
     h:["Descubre qué oficinas de casting","quieren tu headshot","y cuáles no."],
     lede:"De cada oficina: si acepta headshots, su política de envíos, el sitio web y una dirección postal. Las que solo aceptan envíos a través de agentes están marcadas para que no gastes un sello.",
-    cta:"Ver el directorio de casting",meta:["131 oficinas activas","Los Ángeles y Nueva York","Revisado cada mes"]},
+    cta:"Ver el directorio de casting",meta:["222 oficinas activas","LA, Nueva York y 18 más","Revisado cada mes"]},
   Schools:{tab:"Escuelas",eyebrow:"Nuevo: Directorio de escuelas de actuación y cine",cap:"Escuelas de actuación y programas de cine · LA y Nueva York",
     h:["Encuentra dónde formarte","y las escuelas de cine","que buscan actores."],
     lede:"Cada escuela está elegida y revisada una por una, así que solo ves las que dan clases ahora mismo, sin estudios cerrados ni sitios web caídos. Estudios Meisner, escuelas de improvisación, talleres de audición, conservatorios y programas de cine cuyos estudiantes necesitan actores cada semestre.",
@@ -35850,18 +37803,24 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
       el.style.setProperty("--adx-fg",fg);
     };
     paint(0);
-    let i=0,t=0;
+    let i=0,t=0,left=ADX_HOLD_MS,from=0;
     // Only cycle (and run the walls' marquee, .is-live, and the slide timer)
     // while the stripe is near the viewport — a long landing page, and this work
     // competes with the video decoders further up the page on phones.
-    const start=()=>{if(!t&&!still){t=setInterval(()=>{i=(i+1)%ADX_SCHEMES.length;paint(i);},ADX_HOLD_MS);}setLive(true);};
-    const stop=()=>{if(t){clearInterval(t);t=0;}setLive(false);};
-    if(!("IntersectionObserver" in window)){start();return()=>stop();}
+    // Scrolling away pauses the clock and coming back continues it: restarting from zero kept short visits on pink.
+    const tick=()=>{if(t||still)return;from=Date.now();t=setTimeout(()=>{t=0;left=ADX_HOLD_MS;i=(i+1)%ADX_SCHEMES.length;paint(i);tick();},left);};
+    const rest=()=>{if(t){clearTimeout(t);t=0;left=Math.max(0,left-(Date.now()-from));}};
+    const start=()=>setLive(true);
+    const stop=()=>{rest();setLive(false);};
+    if(!("IntersectionObserver" in window)){start();tick();return()=>stop();}
     const io=new IntersectionObserver((entries)=>{
       entries.forEach(e=>{if(e.isIntersecting)start();else stop();});
     },{rootMargin:"200px 0px",threshold:0});
     io.observe(el);
-    return()=>{io.disconnect();stop();};
+    // The color clock runs whenever ANY part of the section is on screen (owner 2026-12-29; it used to wait for 30%).
+    const io2=new IntersectionObserver(es=>{if(es[es.length-1].isIntersecting)tick();else rest();},{threshold:0});
+    io2.observe(el);
+    return()=>{io.disconnect();io2.disconnect();stop();};
   },[]);
   const count=(k)=>{
     const el=numRefs.current[k],s=ADX_SLIDES[k];
@@ -35886,15 +37845,23 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   React.useEffect(()=>{if(prev===null)return;const t=setTimeout(()=>setPrev(null),700);return()=>clearTimeout(t);},[prev]);
   // Slide timer, with pause/resume keeping the remaining time (hover, off-screen).
   // The 13s clock runs only while the section is really on screen (30%+), not
-  // from the 200px pre-roll the colour flip uses, and there is NO hover pause:
-  // a resting desktop mouse sat over the section and froze slide 1 (owner, 2026-10-12).
+  // from the 200px pre-roll the colour flip uses. Hover pause (owner, 2026-12-29: "it waits until unhover", colours
+  // keep changing): only a mouse that really MOVES over the section holds the slide. A mouse left resting there
+  // after a scroll does not, because that froze slide 1 before (owner, 2026-10-12).
   React.useEffect(()=>{
     const el=secRef.current;if(!el)return;
     if(!("IntersectionObserver" in window)){setInView(true);return;}
     const io=new IntersectionObserver(es=>es.forEach(e=>setInView(e.isIntersecting)),{threshold:.3});
     io.observe(el);return()=>io.disconnect();
   },[]);
-  const hold=!inView||still;
+  const[reading,setReading]=React.useState(false);
+  const mouseAt=React.useRef(null);
+  const onMouse=e=>{
+    if(e.pointerType!=="mouse")return;
+    const m=mouseAt.current;mouseAt.current=[e.screenX,e.screenY];
+    if(m&&(m[0]!==e.screenX||m[1]!==e.screenY))setReading(true); // browsers also send a move with the same position after a scroll
+  };
+  const hold=!inView||still||reading;
   React.useEffect(()=>{
     if(hold)return;
     wentRef.current=false;
@@ -35921,6 +37888,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   };
   return(
     <section className={"adx-section"+(live?" is-live":"")+(hold?" adx-hold":"")} ref={secRef}
+      onPointerEnter={onMouse} onPointerMove={onMouse} onPointerLeave={()=>{mouseAt.current=null;setReading(false);}}
       onTouchStart={e=>{x0.current=e.touches[0].clientX;}}
       onTouchEnd={e=>{if(x0.current==null)return;const dx=e.changedTouches[0].clientX-x0.current;x0.current=null;if(Math.abs(dx)>45)go((cur+(dx<0?1:ADX_SLIDES.length-1))%ADX_SLIDES.length);}}>
       <div className="adx-stack">
@@ -36020,7 +37988,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     let alive=true;
     (async()=>{
       try{
-        const{data}=await window.sb.from("site_settings").select("tagline_under_marquee").eq("id",1).maybeSingle();
+        const{data}=await csSettings();
         if(alive&&data)setTaglineOn(data.tagline_under_marquee!==false);
       }catch(_){}
     })();
@@ -36219,14 +38187,14 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         <div className="lh-site-copy">
           <p className="lh-site-eyebrow">{L("Your profile, your website","Tu perfil, tu sitio web")}</p>
           <h2>{L("Skip the website builder.","Olvídate de crear un sitio web.")}</h2>
-          <p className="lh-site-lede">{L(<>Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colours, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</>,<>Tu perfil de CastSlate es tu sitio web de actor. Con Premium, <b>dale tu estilo</b>: elige un diseño y colores y, si quieres, ábrelo con tu propio nombre, como ninaross.com. Sin creadores de sitios web, nada que configurar.</>)}</p>
+          <p className="lh-site-lede">{L(<>Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colors, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</>,<>Tu perfil de CastSlate es tu sitio web de actor. Con Premium, <b>dale tu estilo</b>: elige un diseño y colores y, si quieres, ábrelo con tu propio nombre, como ninaross.com. Sin creadores de sitios web, nada que configurar.</>)}</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
             {/* 2026-11-29: own domain added. 2026-11-30 (owner): + Your look (layouts/themes/accents) and QR actor card; gallery + reel merged. 5 Free + 6 Premium. Keep counts true to PL_LAYOUTS (+Photo grid) / PL_THEMES. */}
-            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
-            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 colour themes, accent colours"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b.split("/").map((p,i)=>i?<React.Fragment key={i}>/<wbr/>{p}</React.Fragment>:p)}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 color themes, accent colors"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
             <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>{L("Create my free profile","Crear mi perfil gratis")} <Tri/></button>
@@ -36252,7 +38220,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <div className="hiw-card">
       <div className="hiw-card-inner">
         <div className="hiw-card-img">
-          <BufferedLoopVideo src="/assets/video/casting-director-set-v4d.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
+          <BufferedLoopVideo src="/assets/video/casting-director-set-v4d-c.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
         </div>
         <div className="hiw-card-body">
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",margin:0}}>{L("For Casting Directors","Para directores de casting")}</p>
@@ -36261,7 +38229,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             video that extra height became uneven white space above/below it (57px vs 75px).
             Keep any future wording short enough to wrap at 2 lines in a ~280px column. */}
             {L("Review one actor at a time.","Revisa un actor a la vez.")}</h2>
-          <p style={{color:"var(--t2)",fontSize:14,lineHeight:1.7,margin:0}}>{L("Instead of burying actors in crowded thumbnail grids, CastSlate presents each profile clearly — headshots, credits, skills, résumé, and reels organized for faster decisions.","En lugar de enterrar a los actores en cuadrículas llenas de miniaturas, CastSlate presenta cada perfil con claridad: headshots, créditos, habilidades, currículum y reels organizados para decidir más rápido.")}</p>
+          <p style={{color:"var(--t1)",fontSize:17,lineHeight:1.6,margin:0}}>{L("Instead of burying actors in crowded thumbnail grids, CastSlate presents each profile clearly — headshots, credits, skills, résumé, and reels organized for faster decisions.","En lugar de enterrar a los actores en cuadrículas llenas de miniaturas, CastSlate presenta cada perfil con claridad: headshots, créditos, habilidades, currículum y reels organizados para decidir más rápido.")}</p>
           <div className="hiw-card-steps">
             {/* Step labels stay short enough to hold ONE line at the narrowest desktop
                 copy column (280px at 1001-1100px). "Shortlist and message faster." wrapped
@@ -36311,7 +38279,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             <p><b>Free to start.</b> Your first headshot and first casting submission are free.</p>
             <p><b>Premium: $129 a year</b> ($10.75/month), and it stays $129 every year. Or <b>$79</b> for 6 months ($13.17/month), or <b>$17.99</b> month to month.</p>
             <div className="fq-k">Every Premium plan includes</div>
-            <ul><li>Unlimited submissions and media uploads</li><li>Actor Slate Video and Business Card with QR code</li><li>Manager Mode monthly career check-ins</li><li>Monthly industry events in New York and LA</li><li>Directories: 650+ agencies &amp; managers, 131 casting offices, 351 schools</li></ul>
+            <ul><li>Unlimited submissions and media uploads</li><li>Actor Slate Video and Business Card with QR code</li><li>Manager Mode monthly career check-ins</li><li>Monthly industry events in New York and LA</li><li>Directories: 650+ agencies &amp; managers, 222 casting offices, 351 schools</li></ul>
             <p className="fq-foot">No hidden tiers. No per-submission fees. No introductory rate that rises later.</p></div>},
           {q:"How is CastSlate different from legacy casting websites?",a:<div className="fq-new">
             <p><b>Every submission is seen full-screen, one at a time.</b></p>
@@ -36330,7 +38298,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
             <p><b>Gratis para empezar.</b> Tu primer headshot y tu primera postulación a un casting son gratis.</p>
             <p><b>Premium: $129 al año</b> ($10.75/mes), y se mantiene en $129 cada año. O <b>$79</b> por 6 meses ($13.17/mes), o <b>$17.99</b> mes a mes.</p>
             <div className="fq-k">Todos los planes Premium incluyen</div>
-            <ul><li>Postulaciones y archivos ilimitados</li><li>Actor Slate Video y tarjeta de presentación con código QR</li><li>Manager Mode: seguimiento mensual de tu carrera</li><li>Eventos mensuales de la industria en Nueva York y LA</li><li>Directorios: más de 650 agencias y mánagers, 131 oficinas de casting, 351 escuelas</li></ul>
+            <ul><li>Postulaciones y archivos ilimitados</li><li>Actor Slate Video y tarjeta de presentación con código QR</li><li>Manager Mode: seguimiento mensual de tu carrera</li><li>Eventos mensuales de la industria en Nueva York y LA</li><li>Directorios: más de 650 agencias y mánagers, 222 oficinas de casting, 351 escuelas</li></ul>
             <p className="fq-foot">Sin niveles ocultos. Sin cargos por postulación. Sin precio de entrada que suba después.</p></div>},
           {q:"¿En qué se diferencia CastSlate de los sitios de casting tradicionales?",a:<div className="fq-new">
             <p><b>Cada postulación se ve a pantalla completa, una a la vez.</b></p>
@@ -36371,31 +38339,19 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         rounds: a whole section with a prop letter for a monthly note read as overselling, and it was
         the homepage's closing impression). Manager Mode stays in the nav and on /manager-mode.
         Kept behind MM_HOME_TEASER so it can come back in one line. */}
+    {/* Since 2026-12-29: "Full black", black and gold like /manager-mode, with the same inbox seen from
+        another angle and its own messages (MM_HOME_CHECKINS). Styles .mmh in the global CSS. */}
     {MM_HOME_TEASER&&(
-    <section className="lh-mm mm-d2" style={{padding:"80px 40px 80px",position:"relative",overflow:"hidden"}}>
-      <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
-        <div className="mm-copy" style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
-          <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#E6DDCC",margin:"0 0 16px"}}>
-            {L("New — Manager Mode","Nuevo: Manager Mode")}
-          </p>
-          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("Your own career check-in, before you have a manager.","Tu propio seguimiento de carrera, antes de tener un mánager.")}</h2>
-          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("Once a month, a short note on how your submissions are doing, the one thing to fix on your profile, and the new roles worth your time.","Una vez al mes, una nota breve sobre cómo van tus envíos, lo único que debes mejorar en tu perfil y los nuevos papeles que valen tu tiempo.")}</p>
-          <div style={{display:"flex",gap:20,margin:"0 0 30px",flexWrap:"wrap"}}>
-            {L(["Your real numbers","One thing to fix","Roles worth sending to"],["Tus números reales","Una cosa por mejorar","Papeles que valen la pena"]).map(f=>(
-              <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(241,230,212,0.86)"}}>
-                <span style={{color:"#E6DDCC",fontWeight:800}}><Ico n="check" s={24}/></span>{f}
-              </div>
-            ))}
-          </div>
-          <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
-        </div>
-        {/* Card column may shrink: on a 375px phone the section leaves ~295px, and a fixed
-            280–340px card overflowed and was clipped at the right edge. */}
-        <div style={{flex:"0 1 390px",minWidth:0,maxWidth:"100%",display:"flex",justifyContent:"center",paddingBottom:30}}>
-          <MmPeelLetter onNavigate={onNavigate}/>
-        </div>
+    <section className="mmh"><div className="mmh-in">
+      <div className="mmh-copy">
+        <p className="mmh-eye">{L("New — Manager Mode","Nuevo: Manager Mode")}</p>
+        <h2><span>{L(<>Your own career <i>check-in,</i></>,"Tu propio seguimiento de carrera,")}</span>{L(" before you have a manager."," antes de tener un mánager.")}</h2>
+        <p className="mmh-lede">{L("Once a month, a short note on how your submissions are doing, the one thing to fix on your profile, and the new roles worth your time.","Una vez al mes, una nota breve sobre cómo van tus envíos, lo único que debes mejorar en tu perfil y los nuevos papeles que valen tu tiempo.")}</p>
+        <div className="mmh-ticks">{L(["Your real numbers","One thing to fix","Roles worth sending to"],["Tus números reales","Una cosa por mejorar","Papeles que valen la pena"]).map(f=>(<div key={f}><Ico n="check" s={24}/>{f}</div>))}</div>
+        <button className="mm-glass-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
       </div>
-    </section>
+      <MMInbox home/>
+    </div></section>
     )}
 
     <Footer onNavigate={onNavigate} noSpacer backToTop/>
@@ -39386,6 +41342,8 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
     // until the period ends, so this flag is what turns "Renews" into "Access
     // until" everywhere below.
     const isCancelling=isPremiumMember&&hasStripe&&!!profile?.cancel_at_period_end;
+    const owed=owedState(profile);
+    const dropped=!!(owed&&owed.cancelled&&!owed.monthly);
     const endDateObj=renewDate?new Date(renewDate):null;
     const endLabel=endDateObj&&!isNaN(endDateObj)
       ? endDateObj.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})
@@ -39410,7 +41368,7 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             }}>
               {["talent","actor"].includes(role)?isPremiumMember?"PREMIUM":"FREE":isAdminRole?"ADMIN":"CREATOR"}
             </span>
-            {isCancelling&&<span style={{background:"rgba(200,137,31,0.13)",color:"#C8891F",padding:"6px 14px",borderRadius:20,fontSize:11,fontWeight:700}}>{endLabel?`ENDS ${endLabel.toUpperCase()}`:"ENDS AT PERIOD END"}</span>}
+            {isCancelling&&<span style={{background:"rgba(200,137,31,0.13)",color:"#C8891F",padding:"6px 14px",borderRadius:20,fontSize:11,fontWeight:700}}>{dropped?"ENDING":endLabel?`ENDS ${endLabel.toUpperCase()}`:"ENDS AT PERIOD END"}</span>}
             {isOverride&&<span style={{background:"rgba(99,60,180,0.1)",color:"var(--acc)",padding:"6px 14px",borderRadius:20,fontSize:11,fontWeight:700}}>TEST/ADMIN OVERRIDE</span>}
           </div>
         </div>
@@ -39423,9 +41381,9 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
                   up for, so showing today's pricing here would be a lie. If we
                   have no stored amount, show nothing rather than a wrong number. */}
               {hasStripe&&profile?.plan_price!=null&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Billing:</span> <strong>${Number(profile.plan_price).toFixed(2)}{(profile?.plan_type||"monthly")==="monthly"?"/month":(profile.plan_type==="yearly"?"/year":" every 6 months")}</strong></div>}
-              <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> <strong style={{color:renewExpired?"var(--red)":isCancelling?"var(--amber,#C8891F)":"var(--grn)"}}>{renewExpired?"Expired":isCancelling?"Cancelling":"Active"}</strong></div>
-              {endLabel&&hasStripe&&<div style={{fontSize:13,color:renewExpired?"var(--red)":"var(--t2)"}}>
-                <span style={{color:"var(--t3)"}}>{isCancelling?"Access until:":"Renewal:"}</span> <strong>{endLabel}</strong>
+              <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> <strong style={{color:renewExpired?"var(--red)":isCancelling?"var(--amber,#C8891F)":owed?"var(--red)":"var(--grn)"}}>{renewExpired?"Expired":isCancelling?"Cancelling":owed?"Payment past due":"Active"}</strong></div>
+              {endLabel&&hasStripe&&!(owed&&!owed.monthly)&&<div style={{fontSize:13,color:renewExpired?"var(--red)":"var(--t2)"}}>
+                <span style={{color:"var(--t3)"}}>{isCancelling?"Access until:":owed?"Period ends:":"Renewal:"}</span> <strong>{endLabel}</strong>
               </div>}
             </div>
             {isOverride&&<p style={{fontSize:12,color:"var(--t3)",marginTop:10,marginBottom:0}}>Premium access granted via admin/test override. No real Stripe subscription is attached to this account.</p>}
@@ -39452,7 +41410,8 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
         ):hasStripe?(
           isCancelling?(
             <div style={{color:"var(--t2)",fontSize:13}}>
-              Your membership is cancelled and will not renew.{endLabel?<> You keep full Premium access until <strong style={{color:"var(--t1)"}}>{endLabel}</strong>, then your account returns to the free plan automatically.</>:<> You keep full Premium access until the end of your current billing period, then your account returns to the free plan automatically.</>} Nothing is deleted — your profile, media and application history stay.
+              <PaymentDueNotice profile={profile} onError={m=>showMsg(m,true)}/>
+              Your membership is cancelled and will not renew.{dropped?null:endLabel?<> You keep full Premium access until <strong style={{color:"var(--t1)"}}>{endLabel}</strong>, then your account returns to the free plan automatically.</>:<> You keep full Premium access until the end of your current billing period, then your account returns to the free plan automatically.</>} Nothing is deleted — your profile, media and application history stay.
               <div style={{marginTop:12,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
                 <ManageBillingBtn label="Manage subscription"/>
                 <span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600,fontSize:13}} onClick={()=>onNavigate("contact",{subject:"Billing or payment question"})}>Ask us for help →</span>
@@ -39461,12 +41420,14 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             </div>
           ):(
             <div style={{color:"var(--t2)",fontSize:13}}>
-              Your subscription is managed through Stripe.{endLabel?<> It renews automatically on <strong style={{color:"var(--t1)"}}>{endLabel}</strong>.</>:null}
+              <PaymentDueNotice profile={profile} onError={m=>showMsg(m,true)}/>
+              <RenewalNotice profile={profile}/>
+              Your subscription is managed through Stripe.{endLabel&&!owed?<> It renews automatically on <strong style={{color:"var(--t1)"}}>{endLabel}</strong>.</>:null}
               <div style={{marginTop:12,display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
                 <ManageBillingBtn label="Manage subscription"/>
                 <span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600,fontSize:13}} onClick={()=>onNavigate("contact",{subject:CANCEL_SUBJECT})}>Prefer we do it? Contact us →</span>
               </div>
-              <div style={{marginTop:8,fontSize:12,color:"var(--t3)"}}>Opens your secure Stripe billing page — update your card, download invoices, or cancel. Cancelling keeps your Premium access until the end of the period you already paid for.</div>
+              <div style={{marginTop:8,fontSize:12,color:"var(--t3)"}}>Opens your secure Stripe billing page — update your card, download invoices, or cancel.{owed?null:" Cancelling keeps your Premium access until the end of the period you already paid for."}</div>
             </div>
           )
         ):(
@@ -39500,16 +41461,18 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
             <div style={{fontSize:28}}><Ico n="credit-card" s={22}/></div>
             <div>
               <div style={{fontWeight:700,fontSize:16}}>Stripe Billing Connected</div>
-              <div style={{color:"var(--t2)",fontSize:13,marginTop:2}}>Your subscription is active and managed through Stripe.</div>
+              <div style={{color:"var(--t2)",fontSize:13,marginTop:2}}>{pastDueState(profile)||profile?.cancel_at_period_end?"Your subscription is managed through Stripe.":"Your subscription is active and managed through Stripe."}</div>
             </div>
           </div>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"6px 24px",marginBottom:16}}>
             <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Plan:</span> <strong>{planInfo.label}</strong></div>
             <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Billing:</span> <strong>${planInfo.monthly.toFixed(2)}/month</strong></div>
-            {renewDate&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Renews:</span> <strong>{new Date(renewDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</strong></div>}
-            <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> {pastDueState(profile)?.kind==="grace"?<strong style={{color:"var(--red)"}}>Payment past due</strong>:<strong style={{color:"var(--grn)"}}>Active</strong>}</div>
+            {renewDate&&!(owedState(profile)&&!owedState(profile).monthly)&&<div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>{profile?.cancel_at_period_end?"Access until:":pastDueState(profile)?"Period ends:":"Renews:"}</span> <strong>{new Date(renewDate).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</strong></div>}
+            <div style={{fontSize:13}}><span style={{color:"var(--t3)"}}>Status:</span> {profile?.cancel_at_period_end?<strong style={{color:"var(--amber,#C8891F)"}}>Cancelling</strong>:pastDueState(profile)?.kind==="grace"?<strong style={{color:"var(--red)"}}>Payment past due</strong>:<strong style={{color:"var(--grn)"}}>Active</strong>}</div>
           </div>
-          {pastDueState(profile)?.kind==="grace"&&<div style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55}}>
+          {owedState(profile)?.cancelled&&<PaymentDueNotice profile={profile} onError={m=>showMsg(m,true)}/>}
+          <RenewalNotice profile={profile}/>
+          {pastDueState(profile)?.kind==="grace"&&!profile.cancel_at_period_end&&<div style={{margin:"0 0 14px",padding:"12px 14px",borderRadius:10,background:"#FFF4E0",border:"1px solid #F0C98A",fontSize:13,color:"#6B4308",lineHeight:1.55}}>
             Your last payment didn’t go through. {pastDueState(profile).ends&&pastDueState(profile).ends>new Date()?<>Update your card by <strong>{pastDueState(profile).ends.toLocaleDateString(undefined,{month:"long",day:"numeric"})}</strong> to keep Premium.</>:"Update your card to keep Premium."}
             <div style={{marginTop:10}}><UpdateCardButton onError={m=>showMsg(m,true)}/></div>
           </div>}
@@ -39887,6 +41850,12 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
   </>);
 }
 
+// @@CS-ADMIN-CHUNK-START
+// SPLIT BUNDLE (2026-12-21, owner: "smooth on slow connections"). Everything from here to @@CS-ADMIN-CHUNK-END is
+// the admin area (casting generator data, admin pages). build-html.py compiles it into its own file, /admin.js,
+// which loads only when an admin opens the Admin page (CsAdminLazy). Visitors no longer download or run ~40% of
+// the app. Nothing outside this block may use a name declared inside it except AdminPage (via CsAdminLazy);
+// build-html.py checks that and stops the build if it changes.
 // ═══════════════════════════════════════════
 // ADMIN: CASTING GENERATOR
 // Platform-led casting drafts posted by CastSlate.
@@ -48552,6 +50521,211 @@ const ACG = (()=>{
          {s:"the stranger",r:"Supporting",a:"adult",g:"M",x:"Soaked, polite, speaks very little English. Keeps one hand on a waterproof bag the whole night."}]}
   ];
   R27_SEEDS.forEach(s=>{s._r27=true;if(!FILM_SEEDS.some(x=>x.k===s.k))FILM_SEEDS.push(s);});
+  // ── Round 45 (2026-12-29): action and thriller premises, asked for by the owner.
+  // Each has somebody who wants something now, a physical problem, a clock or a rule,
+  // and one place a small crew can really shoot. tech = production lines written for
+  // this story (summary); tlog = a technical logline for it ({F} = the format).
+  const R45_SEEDS=[
+    {k:"r45-driving-lesson-getaway",era:"now",genre:"action",tracks:["film","tv"],ttl:["Dual Control","Mirrors First","Hands at Ten and Two"],
+      p:"a driving instructor realizes her nervous new student is using the lesson as a getaway",
+      h:"the instructor has the only brake pedal that works, and the student is begging her not to use it",h2:"the car behind them is driven by the student's own brother",
+      w:["a driving school car","an empty stadium parking lot","a side street under an elevated train"],
+      c:[{s:"the instructor",r:"Lead",a:"adult",g:"F",x:"Unshockable and strict about turn signals. Keeps teaching through the whole chase because routine is the only thing keeping anybody calm."},
+         {s:"the student",r:"Lead",a:"youngAdult",g:"M",x:"Booked the lesson at the last minute under a cousin's name. Terrible at parallel parking, surprisingly good at everything else."},
+         {s:"the student's brother",r:"Supporting",a:"adult",g:"M",x:"Follows two cars back with his headlights off. Angry, scared, and sure he can still talk his way out of the day."}],
+      tech:["Most of it is shot inside a real moving car on a closed route, with a professional driver at the wheel for every fast stretch.","Neither lead needs to drive at speed; the chase is built from a camera car, a towed rig and a stunt driver."],
+      tlog:["Real-time chase {F} filmed almost entirely inside one car, using a towed rig, three mounted cameras and a stunt driver."]},
+    {k:"r45-coat-check-judo",era:"now",genre:"action",tracks:["film"],ttl:["Number Forty-One","Left Overnight","No Refunds on Coats"],
+      p:"a judo champion working coat check has to protect one coat from six people who want it",
+      h:"every one of the six has a real claim ticket with the same number",h2:"the coat belongs to a singer who is still on stage downstairs",
+      w:["a nightclub coat check room","a club stairwell","a loading door behind a club"],
+      c:[{s:"the coat check attendant",r:"Lead",a:"youngAdult",g:"F",x:"Missed the national team by a point and is working off a knee brace bill. Polite right up to the moment somebody climbs over the counter."},
+         {s:"the singer",r:"Supporting",a:"adult",g:"F",x:"Left the coat with a big tip and a strange instruction. Sings one more set than planned because stopping would be worse."},
+         {s:"the first claimant",r:"Supporting",a:"midCareer",g:"M",x:"Beautiful manners and a very expensive watch. Asks nicely three times and means it every time."}],
+      tech:["The fights are judo, not movie punching: throws and grips, choreographed by a coach and rehearsed on mats before anyone steps on set.","Real judo or wrestling background is a big plus for the lead, and we'll train the right person."],
+      tlog:["Close-quarters fight {F} built around real judo, choreographed for one very small room and shot in long takes."]},
+    {k:"r45-demolition-ninth-floor",era:"now",genre:"action",tracks:["film"],ttl:["Ninth Floor Clear","Charge Eleven","Last Sweep"],
+      p:"a demolition worker finds a stranger living on the ninth floor of a building about to come down",
+      h:"the stranger will not leave without one steel box that is bolted to the floor",h2:"the countdown has been moved up, and the man with the radio is the one who moved it",
+      w:["an abandoned office building","a concrete stairwell","a demolition site trailer"],
+      c:[{s:"the demolition worker",r:"Lead",a:"adult",g:"M",x:"Does the last walk-through on every job and has never found anyone until today. Fit, practical, bad at leaving people behind."},
+         {s:"the stranger",r:"Lead",a:"midCareer",g:"F",x:"Has lived up there for five months and knows every stair. Sharp and suspicious, with a good reason for the steel box."},
+         {s:"the site foreman",r:"Supporting",a:"mature",g:"M",x:"A calm voice on the radio for most of the story. Keeps saying there is plenty of time, and that is the first lie."}],
+      tech:["The story runs in real time, so the clock on screen is the real clock.","We have a vacant building with nine flights of working stairs; expect to climb them, and bring good knees. No explosives are used on set."],
+      tlog:["Real-time {F} shot in a vacant nine-story building, on the stairs as much as possible, with the blast added in post."]},
+    {k:"r45-rowers-speedboat",era:"now",genre:"action",tracks:["film"],ttl:["Catch and Drive","Eyes Forward","Power Ten"],
+      p:"four college rowers pull a man out of the river, and a speedboat comes back for him",
+      h:"rowers sit facing backward, so only the coxswain can see where the boat is going",h2:"the man was never drowning; he was hiding",
+      w:["a rowing shell on a river","a college boathouse","a riverbank under a bridge"],
+      c:[{s:"the coxswain",r:"Lead",a:"youngAdult",g:"F",x:"The smallest person on the crew and the only one steering. Loud on the water, shy on land. Has to think out loud for everybody."},
+         {s:"the stroke rower",r:"Lead",a:"youngAdult",g:"M",x:"Sets the rhythm and hates taking orders. Recognizes the speedboat a full minute before he admits it."},
+         {s:"the man in the water",r:"Supporting",a:"midCareer",g:"M",x:"Shivering, grateful and careful with his answers. Counts heads the second he is on board."}],
+      tech:["We're shooting on flat water with a safety boat beside the shell the whole time, and everyone must be a confident swimmer.","Rowing experience is a real advantage. Boathouse practice comes first for anyone who has never held an oar."],
+      tlog:["On-the-water action {F} filmed from a chase boat and a camera strapped to the shell, with a cast that does its own rowing."]},
+    {k:"r45-line-cook-back-door",era:"now",genre:"action",tracks:["film"],ttl:["Behind You, Hot","Eighty-Six","All Day Two"],
+      p:"a line cook has to hold a restaurant's back door through dinner while the dining room never notices",
+      h:"the men in the alley only want the dishwasher, and nobody on the line will give him up",h2:"the city's toughest food critic has just been seated by the window",
+      w:["a restaurant kitchen","an alley behind a restaurant","a walk-in cooler"],
+      c:[{s:"the line cook",r:"Lead",a:"youngAdult",g:"M",x:"Fast hands, short fuse, three weeks into the best job he has ever had. Fights with whatever is within reach and still plates on time."},
+         {s:"the head chef",r:"Lead",a:"midCareer",g:"F",x:"Refuses to stop service for anything short of a fire. Runs a brawl exactly the way she runs a busy Saturday."},
+         {s:"the dishwasher",r:"Supporting",a:"youngAdult",g:"M",x:"Quiet, generous with his staff meal, saving every dollar. Saw something at his last job and told the wrong person."}],
+      tech:["One working kitchen, one alley and no cuts we can avoid: the fights are blocked to the rhythm of a real dinner service.","A fight coordinator and a food stylist share the set. Pans are rubber, the knives are dull, and the burners are off whenever anyone is moving fast."],
+      tlog:["Single-kitchen action {F}, staged in long unbroken takes, with the fight choreography timed to a real dinner service."]},
+    {k:"r45-bodyguard-bridesmaid",era:"now",genre:"action comedy",tracks:["film","tv"],ttl:["Something Bulletproof","Table Four","The Peach Dress"],
+      p:"a bodyguard poses as a bridesmaid to protect a bride who does not know she is in danger",
+      h:"the maid of honor notices first and is sure it is an affair",h2:"the threat has a seat at the reception, right beside the bodyguard's own place card",
+      w:["a waterfront wedding hall","a bridal suite","a catering kitchen"],
+      c:[{s:"the bodyguard",r:"Lead",a:"adult",g:"F",x:"Can clear a room in four seconds and cannot make small talk. Has never been a bridesmaid and is taking it far too seriously."},
+         {s:"the bride",r:"Lead",a:"adult",g:"F",x:"Happy, overbooked, keeps thanking the new bridesmaid for being so calm. Finds out halfway down the aisle."},
+         {s:"the maid of honor",r:"Supporting",a:"adult",g:"F",x:"Organized the whole weekend and did not approve any extra bridesmaid. Investigates with a glue gun and a seating chart."}],
+      tech:["The stunts happen in formal wear, so the lead rehearses in the actual dress and heels with our fight coordinator.","Physical comedy matters as much as the fighting. Wardrobe has four copies of every bridesmaid dress because three will not survive."],
+      tlog:["Wedding-day action comedy {F} with practical stunts performed in full formal wear, no wires and very little CGI."]},
+    {k:"r45-suitcase-contortionist",era:"now",genre:"action comedy",tracks:["film"],ttl:["Overhead Bin","Oversize Item","Two Black Bags"],
+      p:"a contortionist hides in a suitcase for a hotel robbery, and the wrong person picks it up",
+      h:"the wrong person is a flight attendant already late for the airport",h2:"the crew upstairs is voting on whether to come and get her",
+      w:["a hotel lobby","an airport shuttle van","a hotel service corridor"],
+      c:[{s:"the contortionist",r:"Lead",a:"youngAdult",g:"F",x:"Tiny, fearless and very tired of being the one in the luggage. Runs her own rescue through a two-inch gap in a zipper."},
+         {s:"the flight attendant",r:"Lead",a:"adult",g:"M",x:"Cheerful, exhausted, talks to his suitcase when he thinks he is alone. Notices it is heavier and blames the shoes."},
+         {s:"the planner",r:"Supporting",a:"adult",g:"M",x:"Designed the whole job around a luggage tag. Will not admit he bought two matching bags."}],
+      tech:["We need a trained contortionist or a very flexible dancer for the lead. The suitcase is a breakaway prop with hidden air vents, and nobody is ever zipped in fully.","About a third of it is filmed from inside the bag, on a tiny lens built for medical cameras."],
+      tlog:["Heist comedy {F} filmed partly from inside a rolling suitcase, with a lens the size of a shirt button."]},
+    {k:"r45-rooftop-water-tank",era:"now",genre:"action",tracks:["film"],ttl:["Tar Beach","Parapet","No Street"],
+      p:"a water tank repairer who saw a killing must cross eleven rooftops without ever touching the sidewalk",
+      h:"the only open stairwell is in the building where it happened",h2:"the man chasing her grew up on the same roofs and knows every gap",
+      w:["a city rooftop with a water tank","a fire escape","a rooftop pigeon coop"],
+      c:[{s:"the water tank repairer",r:"Lead",a:"adult",g:"F",x:"Works at heights every day and is only afraid of elevators. Thinks with her hands. Knows which ledges hold and which only look solid."},
+         {s:"the man on the roof",r:"Lead",a:"adult",g:"M",x:"Never runs, because there is only one way out and he knows it. Talks across the gaps in a friendly voice, like a neighbor."},
+         {s:"the pigeon keeper",r:"Supporting",a:"senior",g:"M",x:"Has not come down to the street in weeks and sees everything. Decides to help in the slowest way possible."}],
+      tech:["All the jumps are done by a stunt double over a two-foot drop onto mats. The actors work on wide, railed rooftops with harnesses near every edge.","It's a daylight chase, shot with natural light so the position of the sun decides what we film and when."],
+      tlog:["Daylight foot-chase {F} shot on real city rooftops, with harnesses, a parkour double and not one scene at street level."]},
+    {k:"r45-marathon-pacer",era:"now",genre:"action thriller",tracks:["film"],ttl:["Three Forty-Five Group","Water Station Nine","Negative Split"],
+      p:"a marathon pacer realizes the runner beside her is being hunted along the course",
+      h:"men in volunteer jackets are waiting at every water station, so he cannot stop",h2:"his race number is registered to a woman who never picked it up",
+      w:["a marathon course on city streets","a race medical tent","a bridge closed to traffic"],
+      c:[{s:"the pacer",r:"Lead",a:"adult",g:"F",x:"Carries a sign, keeps perfect time and has never dropped a group. Forty strangers are following her sign, and she will not leave anyone behind."},
+         {s:"the runner",r:"Lead",a:"youngAdult",g:"M",x:"Wrong shoes, no training, running on fear since mile six. Funny when he can get the breath for it."},
+         {s:"the volunteer",r:"Supporting",a:"midCareer",g:"M",x:"Hands out cups with a smile and moves ahead by van. The only person on the course who is not sweating."}],
+      tech:["Both leads run in nearly every setup, usually at an easy pace for thirty seconds at a time, so real running fitness is a must.","The crowd shots come from an actual road race; the rest is a closed half-mile loop we dress four different ways."],
+      tlog:["Chase {F} at running pace: two leads in almost constant motion, filmed from a cargo bike on a closed half-mile loop."]},
+    {k:"r45-fencers-sword",era:"now",genre:"action comedy",tracks:["film","tv"],ttl:["Right of Way","En Garde Etcetera","Second Intention"],
+      p:"four college fencers break into a collector's house to take back a stolen championship sword",
+      h:"the collector is home, and he used to coach the team",h2:"the sword on his wall is a copy, and one of the four already knew",
+      w:["a collector's townhouse","a college fencing room","a townhouse garden"],
+      c:[{s:"the team captain",r:"Lead",a:"youngAdult",g:"F",x:"Made a floor plan, a schedule and matching shirts. Brilliant with a blade and hopeless when a plan changes."},
+         {s:"the freshman",r:"Lead",a:"youngAdult",g:"M",x:"Joined the team eight days ago to meet people. Has never won a bout and turns out to be very good at falling down stairs."},
+         {s:"the collector",r:"Supporting",a:"mature",g:"M",x:"Opens the door in a bathrobe, delighted to have a real match again. Corrects everyone's footwork in the middle of a duel."}],
+      tech:["The sword work is real saber fencing adapted for camera, with blunt blades and a fencing master on set every day.","Fencing or stage-combat training is preferred for the team; the freshman should look like he has none."],
+      tlog:["Four-on-one swordplay {F} set in a single townhouse, choreographed by a fencing master and performed without doubles."]},
+    {k:"r45-ambulance-turned-away",era:"now",genre:"action thriller",tracks:["film","tv"],ttl:["Diversion","Nearest Open Bed","Rig Seven"],
+      p:"a paramedic with a wounded witness aboard hears every hospital turn her ambulance away",
+      h:"the voice on the radio is using hospital call signs, and it is not a hospital",h2:"her partner has been texting the ambulance's location to somebody",
+      w:["the back of an ambulance","an ambulance garage","a closed hospital ramp"],
+      c:[{s:"the paramedic",r:"Lead",a:"adult",g:"F",x:"Good in a crisis and a mess the rest of the time. Keeps one hand on the wound and works out the radio trick with the other."},
+         {s:"the partner",r:"Lead",a:"adult",g:"M",x:"Jokes through every shift and drives like he was born in traffic. Has not made a joke in ten minutes."},
+         {s:"the wounded man",r:"Supporting",a:"midCareer",g:"M",x:"Drifts in and out and will only talk about his garden. There is a message in it, if anybody listens."}],
+      tech:["Nearly all of it takes place inside a decommissioned ambulance on a hydraulic rocker, with the city projected outside the windows.","A working paramedic is on set and trains the leads first, because the hands have to look right in close-up."],
+      tlog:["Contained {F} set inside one ambulance, built on a motion rig, with a working paramedic coaching every medical move."]},
+    {k:"r45-crane-operator",era:"now",genre:"action thriller",tracks:["film"],ttl:["Swing Radius","The Only Ladder","Load on the Hook"],
+      p:"a tower crane operator watches a kidnapping on the street below, and the kidnappers look up",
+      h:"the crane has one ladder, and somebody has started climbing it",h2:"the only thing she can reach the ground with is the hook",
+      w:["a tower crane cab","a construction site","a street beside a construction site"],
+      c:[{s:"the crane operator",r:"Lead",a:"adult",g:"F",x:"Prefers it up there. Can set down four tons on a dinner plate and has never had to do it angry. Alone on screen for long stretches."},
+         {s:"the climber",r:"Supporting",a:"adult",g:"M",x:"Afraid of heights and doing it anyway, which makes him more dangerous. Keeps up a conversation the whole way."},
+         {s:"the signalman",r:"Supporting",a:"midCareer",g:"M",x:"The operator's eyes on the ground, mostly by radio. Falls back on hand signals when the radio is taken away."}],
+      tech:["The crane cab is a full-size build on a warehouse floor, twelve feet up, with safety lines; nobody works at real height.","The lead spends most of the shoot in one chair, so we need someone who can carry a story with her face, her hands and a radio."],
+      tlog:["Vertical {F} with one actor in a crane cab built on a stage and a second one climbing toward her in real time."]},
+    {k:"r45-ransom-note-typo",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Sic","Track Changes","Second Paragraph"],
+      p:"a law firm proofreader recognizes a spelling mistake from a ransom note shown on the evening news",
+      h:"the same mistake is in a contract the managing partner wrote",h2:"the managing partner has started asking who read that file",
+      w:["a law office after hours","an office copy room","a train platform"],
+      c:[{s:"the proofreader",r:"Lead",a:"youngAdult",g:"F",x:"Invisible at work and secretly proud of never missing a comma. Tells no one at first, because who goes to the police over a vowel."},
+         {s:"the managing partner",r:"Lead",a:"mature",g:"M",x:"Warm, forgetful, remembers every birthday. Becomes very interested in who stays late, and never raises his voice."},
+         {s:"the detective",r:"Supporting",a:"midCareer",g:"F",x:"Takes the tip politely and nearly throws it away. Can't spell either, and says so."}],
+      tech:["We're shooting in a working law office after hours, so it stays small: a crew of nine and practical light from desk lamps.","Much of the tension is text on a page. Inserts are shot on a macro lens, and the lead has to make reading watchable."],
+      tlog:["Paper-trail {F} shot with macro lenses in a working law office, where the biggest scares are single letters on a page."]},
+    {k:"r45-set-builder-crime-scene",era:"now",genre:"thriller",tracks:["film"],ttl:["Exact Replica","Fourth Wall Missing","Built to Match"],
+      p:"a set builder realizes the apartment he was hired to copy is a real crime scene",
+      h:"the client corrects a detail that the police never made public",h2:"the finished room is for a rehearsal, and it is not for any movie",
+      w:["a warehouse with a half-built apartment set","a scene shop","a small real apartment"],
+      c:[{s:"the set builder",r:"Lead",a:"adult",g:"M",x:"Can make a new wall look ancient in an afternoon. Broke enough to skip the questions. Starts sleeping in the fake bedroom to meet the deadline."},
+         {s:"the client",r:"Lead",a:"midCareer",g:"F",x:"Precise, generous, always brings lunch. Straightens one picture frame every visit, always to the same wrong angle."},
+         {s:"the shop assistant",r:"Supporting",a:"youngAdult",g:"F",x:"Looks up everything, including this job. Finds the news story first and spends a whole day pretending she never saw it."}],
+      tech:["The set in the story is also our set: we build one apartment in a warehouse and show it going up, wall by wall, across the shoot.","It's shot in story order for that reason, which actors usually love."],
+      tlog:["Warehouse {F} shot in story order, so the cast watches the apartment get built around them from bare studs to wallpaper."]},
+    {k:"r45-chess-lose-at-noon",era:"now",genre:"thriller",tracks:["film"],ttl:["Zugzwang","Clock Side","Two Dollars a Game"],
+      p:"a chess hustler in a city park is paid to lose one game at exactly noon",
+      h:"the crowd is the point, because something is going to happen behind everybody's back",h2:"the opponent has no idea and is playing badly enough to ruin it",
+      w:["park chess tables","a city park path","a coffee cart"],
+      c:[{s:"the hustler",r:"Lead",a:"youngAdult",g:"M",x:"Talks through every game and has never thrown one. Needs money by tonight. Begins to look at the crowd instead of the board."},
+         {s:"the opponent",r:"Lead",a:"adult",g:"F",x:"On her lunch break, delighted to be winning. Makes a truly terrible move and calls it a strategy."},
+         {s:"the man who paid",r:"Supporting",a:"mature",g:"M",x:"Sits two benches away with a newspaper he is not reading. Checks his watch often and the board never."}],
+      tech:["It plays in real time over one chess game, and every move on the board is legal and planned with a chess coach.","We're filming in a public park with hidden and long-lens cameras, natural sound and no lighting package. You don't need to play chess, but you'll learn one full game by heart."],
+      tlog:["Daylight suspense {F} covering a single chess game in real time, filmed on long lenses in a working city park."]},
+    {k:"r45-boxing-client-date",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Eight Weeks Out","Saturday Regular","Southpaw Stance"],
+      p:"a boxing trainer realizes her new client is preparing to hurt one person by one date",
+      h:"the person is the trainer's own brother",h2:"the client tells her why, and she is no longer sure he is wrong",
+      w:["a small boxing gym","a gym locker room","a row house stoop"],
+      c:[{s:"the trainer",r:"Lead",a:"adult",g:"F",x:"Fair, funny and broke in the slow season. Has a rule that she never asks why people want to fight. Regrets the rule."},
+         {s:"the client",r:"Lead",a:"adult",g:"M",x:"An office worker with soft hands who never misses a session. Learns fast, says please, circles a day on the wall calendar."},
+         {s:"the trainer's brother",r:"Supporting",a:"midCareer",g:"M",x:"Charming, always owes somebody. Drops by for coffee and does not recognize the client at all."}],
+      tech:["The client gets visibly better on screen, so we shoot in story order and the actor keeps training with us as we go.","All boxing is light contact with a certified coach. No experience needed for the client; the trainer should already know her way around a pair of mitts."],
+      tlog:["Slow-burn {F} filmed in story order, so the audience watches its lead actor really learn to box."]},
+    {k:"r45-poker-dealer",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["House Rules Apply","Burn Card","The Fifth Chair"],
+      p:"a dealer at a private poker game is told to make sure one player never wins",
+      h:"the player knows, and he keeps raising anyway",h2:"the last dealer who refused is sitting at the table",
+      w:["a private card room above a restaurant","a restaurant stairwell","a parked car"],
+      c:[{s:"the dealer",r:"Lead",a:"youngAdult",g:"F",x:"Magician's hands and a nursing school tuition bill. Can put any card anywhere and has only ever done it for fun."},
+         {s:"the player",r:"Lead",a:"midCareer",g:"M",x:"Loses with a smile and tips well. Watches the dealer's hands the way a teacher grades homework."},
+         {s:"the host",r:"Supporting",a:"mature",g:"F",x:"Runs the room, pours the drinks and forgets nothing. Gives the instruction once, very quietly."}],
+      tech:["The whole thing is one table, five chairs and a single evening, covered by two cameras so nobody has to repeat a hand twenty times.","A card mechanic teaches the dealer every move. Close-up magic or real dealing experience goes to the top of the pile."],
+      tlog:["One-table {F} for five actors, shot with two cameras at once, with every card trick done live and in frame."]},
+    {k:"r45-police-dog-neighbor",era:"now",genre:"thriller",tracks:["film"],ttl:["Good Boy Rex","Alert","Sit Means Stay"],
+      p:"a woman adopts an old police dog that will not stop tracking the man next door",
+      h:"the man was part of the dog's last case, which was closed as an accident",h2:"the man offers to walk the dog while she is at work",
+      w:["a row house","a shared backyard","a neighborhood park"],
+      c:[{s:"the new owner",r:"Lead",a:"adult",g:"F",x:"Wanted company after a breakup and got a colleague. Learns the dog's commands from a photocopied manual and starts trusting that dog over people."},
+         {s:"the man next door",r:"Lead",a:"midCareer",g:"M",x:"Shovels everybody's steps and remembers names. Keeps dog treats in his pocket and has never owned a dog."},
+         {s:"the dog's handler",r:"Supporting",a:"mature",g:"F",x:"Gave up the dog with the paperwork half filled in. Picks up on the fourth call and wants to hang up by the first question."}],
+      tech:["Our dog is a trained working German shepherd with his own handler on set, and scenes are planned around his hours, not ours.","Both leads must be relaxed around large dogs and will spend two afternoons with him before we film."],
+      tlog:["Low-key {F} with a trained working dog in nearly every scene, much of it framed from his eye level."]},
+    {k:"r45-canal-car-diver",era:"now",genre:"thriller",tracks:["film"],ttl:["Lift Bag","Visibility Zero","Bottom Time"],
+      p:"a diver clearing cars from a city canal is told to leave one of them on the bottom",
+      h:"the car is registered to the officer standing on the bank",h2:"it was reported stolen this morning, and it has been underwater for years",
+      w:["a canal dock","a dive truck","the bank of an industrial canal"],
+      c:[{s:"the diver",r:"Lead",a:"adult",g:"M",x:"Works by touch in black water and likes that nobody can call him down there. Goes back for a second look because he cannot help it."},
+         {s:"the officer",r:"Lead",a:"midCareer",g:"F",x:"Signs the dive log, brings the coffee and stands a little too close to the edge. Practiced at waiting."},
+         {s:"the winch operator",r:"Supporting",a:"mature",g:"M",x:"Holds the diver's line and his secrets. Has pulled up stranger things and advises against knowing."}],
+      tech:["Underwater scenes are filmed in a heated training tank with a safety diver at arm's length. The canal itself is only ever shot from dry land.","The diver must be scuba certified or willing to certify before the shoot, and comfortable in a full-face mask."],
+      tlog:["Two-world {F}: the dry half shot on a real industrial canal, the underwater half in a blacked-out training tank."]},
+    {k:"r45-fire-drill-extra",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Assembly Point","Head Count Twenty-Three","Floor Warden"],
+      p:"an office fire warden counts one extra person on the sidewalk after a drill",
+      h:"the extra badge belongs to a woman who left the company last spring and was never seen again",h2:"nobody can remember who scheduled the drill",
+      w:["an open-plan office","a sidewalk outside an office tower","an office stairwell"],
+      c:[{s:"the fire warden",r:"Lead",a:"youngAdult",g:"M",x:"Took the job for the orange vest and two extra days off. The only person on the floor who reads the binder."},
+         {s:"the woman with the badge",r:"Lead",a:"adult",g:"F",x:"Knows where the good stapler is and which printer jams. Answers every question a half second late."},
+         {s:"the office manager",r:"Supporting",a:"mature",g:"F",x:"Wants the count fixed by lunch and the subject dropped. Keeps one drawer locked and checks it often."}],
+      tech:["We have one real office floor, fluorescent lights included; the look is security camera footage mixed with ordinary wide shots.","About twenty background coworkers appear in the drill, and the same twenty have to come back for the last scene."],
+      tlog:["Office {F} told half through security cameras, using one real workplace, its own bad lighting and a cast that never leaves the building's block."]},
+    {k:"r45-flower-delivery-rival",era:"now",genre:"thriller",tracks:["film","tv"],ttl:["Send Lilies","Card Enclosed","Fourteen Stems"],
+      p:"a flower courier notices that everyone on one customer's list dies within a week of delivery",
+      h:"today's list has the courier's own address on it",h2:"the customer is a hospice nurse who says the flowers are a kindness",
+      w:["a flower shop cooler","a delivery van","an apartment building lobby"],
+      c:[{s:"the courier",r:"Lead",a:"youngAdult",g:"M",x:"Sings to the radio, knows every doorman, reads the cards even though he should not. Starts making a list of his own."},
+         {s:"the nurse",r:"Lead",a:"midCareer",g:"F",x:"Orders in person, pays in cash, always asks about the courier's day. Gentle in a way that is hard to argue with."},
+         {s:"the shop owner",r:"Supporting",a:"mature",g:"F",x:"Will not lose her best customer over a coincidence. Changes her mind when she counts the ribbons."}],
+      tech:["Shot on 16mm with a small lighting package, so rehearsals are long and takes are few.","The flowers are real and the shop cooler really is cold. Bring a warm layer for between setups."],
+      tlog:["Color-heavy {F} shot on 16mm, moving between a refrigerated flower shop, one van and seven different front doors."]},
+    {k:"r45-swap-shift-guard",era:"now",genre:"action thriller",tracks:["film"],ttl:["Armored Lunch Break","Post Three","Coat of Varnish"],
+      p:"a museum guard covers a friend's shift and finds the friend's name on the robbers' guest list",
+      h:"the robbers think she is in on it and hand her a radio",h2:"the painting they want was already gone when she clocked in",
+      w:["an art museum gallery","a museum loading dock","a museum control room"],
+      c:[{s:"the guard",r:"Lead",a:"youngAdult",g:"F",x:"Art school dropout who covers shifts for extra cash. Bluffs one sentence at a time and finds out she is excellent at it."},
+         {s:"the lead robber",r:"Lead",a:"adult",g:"M",x:"Runs the job like a stage manager, with cues and a stopwatch. Likes the guard immediately, which is a problem for everybody."},
+         {s:"the friend",r:"Supporting",a:"adult",g:"M",x:"Not answering calls. Turns up at the loading dock with an apology and a very bad idea."}],
+      tech:["We have a small private gallery after closing, and nothing on the walls is real, so the fights can go right through the frames.","The gunplay is minimal and uses rubber props only. There are no blanks on this set."],
+      tlog:["Overnight heist {F} shot in one private gallery after closing, with rubber props, breakaway frames and no blanks fired."]}
+  ];
+  R45_SEEDS.forEach(s=>{s._r27=true;s._r45=true;(s.c||[]).forEach(z=>{z._lock=true;});if(!FILM_SEEDS.some(x=>x.k===s.k))FILM_SEEDS.push(s);});
   const R23_TYPES=/^(Short Film|Student Film|Feature Film|Independent Film|Experimental Film|Theater|Off-Broadway Theater|Off-Off-Broadway Theater|TV Series|Streaming Series|Limited Series|Miniseries|TV Pilot|Web Series)$/;
   function r23Left(h,res){return R23_SEEDS.filter(s=>!h.traits.has(clean("seed "+s.k))&&!res.traits.has(clean("seed "+s.k))&&!(res._seedFails&&res._seedFails[s.k]>=3));}
 
@@ -54465,7 +56639,7 @@ const ACG = (()=>{
     const r=Math.random();
     const read=/^(Table Read|Workshop \/ Staged Reading)$/.test(type);
     const tail=a=>{const used=x=>(C.h&&C.h.r22Tails&&C.h.r22Tails.has(clean(x)))||(C.res&&C.res._r22Tails&&C.res._r22Tails.has(clean(x)));const f=cgShuffle(a).find(x=>!used(x));if(f)extra.push(f);};
-    if(r<0.35)tail(stage||read?["Paid weekly.","Checks go out every Friday.","Paid at the end of each week.","Paid by check at closing.","Paid on the night."].slice(read?3:0,read?5:4):["Paid within two weeks of wrap.","Payroll runs the Friday after wrap.","Direct deposit within 30 days.","You'll be paid at the end of the shoot.","Payment goes out within ten days.","Paid by check on the day.","Invoices are paid net 15.","Paid through a payroll company, so bring ID.","Checks are mailed the week after wrap.","Same-day payment by Zelle or Venmo.","Paid on the last shoot day.","Money goes out the Monday after we wrap.","Payment within one week, by direct deposit.","Paid in full before the edit starts."]);
+    if(r<0.35)tail(stage||read?["Paid weekly.","Checks go out every Friday.","Paid at the end of each week.","Paid by check at closing.","Paid on the night."].slice(read?3:0,read?5:4):["Paid within two weeks of wrap.","Payroll runs the Friday after wrap.","Direct deposit within 30 days.","You'll be paid at the end of the shoot.","Payment goes out within ten days.","Paid by check on the day.","Invoices are paid net 15.","Paid through a payroll company, so bring ID.","Checks are mailed the week after wrap.","Paid in full at wrap.","Paid on the last shoot day.","Money goes out the Monday after we wrap.","Payment within one week, by direct deposit.","Paid in full before the edit starts."]);
     else if(r<0.7&&!/^(audio|anim)$/.test(v3Fam(type))&&st!=="stipendFlat")tail(read?["Coffee and pastries at the table.","Snacks provided.","Dinner after the read is on us."]:stage?["Program credit included.","Coffee and snacks at every call.","Two comp tickets come with it."]:["Meals on set.","Lunch is on us.","Credit and a hot lunch included.","Snacks all day and a real lunch.","Footage for your reel as well.","A copy of the final cut comes with it.","Coffee, lunch and a credit.","You get your scenes once the edit locks.","Lunch and parking are covered.","Credit in the end titles.","Everyone gets fed properly.","Craft table all day.","Breakfast and lunch on the day.","A link to the finished piece when it is out."]);
     (item._r18Mark=chosen.m);
     return [line].concat(extra).join(" ").replace(/\s{2,}/g," ").trim();
@@ -55417,22 +57591,22 @@ const ACG = (()=>{
       ?`${pick(["Fully clothed","Everything is fully clothed","All looks are fully clothed","Clothed looks only"])}${pick([", no swimwear."," and no lingerie.",", with hair and makeup on set.",", and we'll send the mood board ahead.","; please arrive camera-ready."])}`
       :host?`${pick(["Dress is","The dress code is","Please plan on"])} ${pick(["business casual","smart casual","a dark suit or dress","whatever you'd wear to a gallery opening"])}${pick([", no visible logos.","; a run of show comes the day before.",", and there's a teleprompter for the scripted bits.","."])}`
       :`${pick(["No experience needed","Experience is a plus, not a must","Beginners are welcome","You don't need a reel"])}${pick([", just be natural on camera.","; the lines are short and sent ahead.",". It's mostly reactions, very few lines.","; we'll walk you through every setup.",". Expect light dialogue."])}`);
+    // Owner 2026-12-23: no "Details:" block. Location, shoot date, pay and union already print
+    // from their own fields on the casting page, so repeating them in the summary was redundant.
+    // Only facts with no field of their own (usage) stay, as a plain sentence.
     const D=[];
-    const loc=String(item.shoot_location||"").trim();if(loc)D.push(["Location",loc]);
-    const dt=r42Date(item.shoot_start,item.shoot_end);if(dt)D.push([event?"Event date":"Shoot date",dt]);
-    let pay1=item.pay&&item.pay!=="null"?(v3Sentences(item.pay)[0]||String(item.pay)).replace(/[.]+$/,"").trim():"";if(!pay1){const rp=roles.map(r=>String(r.pay||"").trim()).filter(x=>/\$/.test(x));if(rp.length)pay1=rp.every(x=>x===rp[0])?rp[0]:`${rp[0]} for the lead; other parts from ${rp[rp.length-1]}`;}if(pay1)D.push(["Pay",pay1]);if(pay1&&(!item.pay||item.pay==="null"))item.pay=pay1.replace(/[.]+$/,"")+".";
+    let pay1=item.pay&&item.pay!=="null"?(v3Sentences(item.pay)[0]||String(item.pay)).replace(/[.]+$/,"").trim():"";if(!pay1){const rp=roles.map(r=>String(r.pay||"").trim()).filter(x=>/\$/.test(x));if(rp.length)pay1=rp.every(x=>x===rp[0])?rp[0]:`${rp[0]} for the lead; other parts from ${rp[rp.length-1]}`;}if(pay1&&(!item.pay||item.pay==="null"))item.pay=pay1.replace(/[.]+$/,"")+".";
     const um=(res&&res._usage)||0;
-    if(ad&&type!=="Spec Commercial"&&!/usage|airs|runs (on|online)|cable|broadcast|buyout/i.test(String(item.pay||""))){const span=um===6?"6 months":"1 year";D.push(["Usage",pick([`Social media and website, ${span}`,`Online and social, ${span}`,`Paid social and the company website, ${span}`,`Web and social channels, ${span}`])]);}
-    if(item.union_status&&Math.random()<0.6)D.push(["Union",item.union_status]);
-    const det=(Math.random()<0.5?"Details:\n":"")+D.map(x=>`${x[0]}: ${x[1]}`).join("\n");
+    if(ad&&type!=="Spec Commercial"&&!/usage|airs|runs (on|online)|cable|broadcast|buyout/i.test(String(item.pay||""))){const span=um===6?"6 months":"1 year";D.push(pick([`It runs on social media and the company website for ${span}.`,`The ${fmt} runs online and on social for ${span}.`,`Usage is paid social and the company website, ${span}.`,`It will be used on web and social channels for ${span}.`]));}
+    const det=D.join(" ");
     const close=`${pick(photo?["Please send","Apply with","Submit"]:["Please send","Apply with","Submit","Send us"])} ${pick(photo?["a recent photo and your sizes","two current photos (one full length) and your height","a clear photo and your measurements"]:["a recent photo","a current headshot or clear photo","a photo taken in the last six months","a recent photo and any on-camera experience"])}${pick([" along with your availability"," and confirm the date works",""])}.${Math.random()<0.4?" "+pick([`We hope to book by ${pick(["Friday","next week","the end of the month","mid-month"])}.`,`${pick(["Thanks","Thank you","Many thanks"])} ${pick(["for reading","for your interest","in advance","and good luck"])}${pick(["!","."])}`,`We ${pick(["look forward to","can't wait to start","are excited about"])} ${pick(["hearing from you","seeing your submissions","meeting the cast","this one"])}.`]):""}${!photo&&!host&&Math.random()<0.35?" "+`${pick(["Wardrobe:","For wardrobe,","Please bring","Bring"])} ${pick(["two or three","a couple of","three"])} ${pick(["solid-color","neutral","plain"])} ${pick(["outfits","tops","looks"])}${pick([", no logos.",", nothing with big prints.",", no visible brands.","."])}`:""}`
-    item.synopsis=S.join(" ")+"\n\n"+det+"\n\n"+close;
+    item.synopsis=S.join(" ")+"\n\n"+(det?det+" ":"")+close;
     // Logline: a practical line, never a story sentence.
     const rate=(()=>{const m=String(pay1||"").match(/\$\d[\d,]*(?:\.\d+)?/);return m?m[0].replace(/,$/,""):"";})();
     const unit=/half.?day/i.test(item.pay)?"half-day":/\bper hour|\/hr|an hour/i.test(item.pay)?"hourly":/\bflat\b/i.test(item.pay)?"flat-rate":"";
     const roleW=photo?(n===1?"model":"models"):host?(n===1?"host":"hosts"):event?(n===1?"performer":"performers"):(n===1?"on-camera role":"on-camera roles");
     const shortF={"commercial":"spot","promotional video":"promo","photo shoot":"shoot","modeling shoot":"modeling job","print campaign":"print job","branded video":"brand video","social media ad":"social ad","hosted video series":"hosting job","live event":"event"}[fmt]||fmt;
-    item.tagline=`${unit?unit+" ":""}${shortF}${town?` in ${town}`:""}: ${N} ${roleW}${rate?`, ${rate}${n>1?" each":""}`:""}${ad&&type!=="Spec Commercial"?", for social and web":""}.`.replace(/^./,m=>m.toUpperCase());
+    item.tagline=`${unit?unit+" ":""}${shortF}${town?` in ${town}`:""}: ${N} ${roleW}${ad&&type!=="Spec Commercial"?", for social and web":""}.`.replace(/^./,m=>m.toUpperCase());
   }
   const R42_NOTE=/\b(paid|cash|venmo|zelle|deposit|transfer|within|meal|meals|lunch|breakfast|dinner|craft|food|travel|metro|subway|fare|parking|overtime|time and a half|usage|footage|minimum|rehears|bump|housing|stipend|unpaid|deferred|installment|wardrobe)\b/i;
   function r42PayNote(item,res){
@@ -55537,13 +57711,278 @@ const ACG = (()=>{
     try{r36Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r36 '+e);}
     try{r41PayBank(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r41 '+e);}
     try{r38TagEcho(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r38 '+e);}
+    item._r45Hook=String(item.tagline||"");
     try{r39TagMix(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r39 '+e);}
     try{r40TitleBadge(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r40 '+e);}
     try{r42Teach(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r42 '+e);}
     try{r43Doc(item,h,res);r43FirstLook(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r43 '+e);}
+    try{r45Tech(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r45 '+e);}
+    {const sd=item._r26&&item._r26.seed;if(res&&sd&&!sd._r10&&(sd.tracks||[]).some(x=>x==="film"||x==="tv")&&R45_STORY.test(item.type)&&item._creatorKind!=="stage")res._r45Since=R45_ACT.test(String(sd.genre||""))?0:(res._r45Since==null?1:res._r45Since+1);}
+    try{r46Plain(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r46 '+e);}
+    try{r44Paras(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r44 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
+    try{r47Tbd(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r47 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
+  }
+  // ── Round 47 (owner, 2026-12-30): not every project names its pay ─────────
+  // About 1 casting in 5 says "Payment TBD", with every role marked TBD. Runs after all the checks, because
+  // they reject any draft with "TBD" in it. At most one per batch; never union, student, unpaid or deferred,
+  // and never when the text itself talks about money. The pay bank line it had goes back to the bank.
+  function r47Tbd(item,res){
+    if(!res)return;
+    const roles=item._roles||[];
+    if(res._r47Done||!roles.length||(res.storyCount||0)<2)return; // never the first of a batch, so two batches can't put two in a row
+    if(!/^Non-Union$/i.test(String(item.union_status||""))||/student/i.test(String(item.type||"")))return;
+    if(!/\$/.test(String(item.pay||""))||!roles.every(r=>/\$/.test(String(r.pay||""))))return;
+    const txt=[item.tagline,item.synopsis,item.schedule_note,item.submission_requirements].concat(roles.map(r=>r.description)).join(" ");
+    if(/\$|\bunpaid\b|\bpaid\b|\brates?\b|\bstipend\b|\bpay\b/i.test(txt))return;
+    if(Math.random()>=0.75)return;
+    res._r47Done=true;
+    item.pay=pick(["Payment TBD (to be determined).","Payment TBD (to be determined).","Payment TBD.","Payment to be determined."]);
+    roles.forEach(r=>{r.pay="TBD";r.rate_amount=null;r.rate_unit=null;});
+    if(item._r41){if(res._r41Taken)res._r41Taken=res._r41Taken.filter(x=>x!==item._r41);item._r41=null;}
+  }
+  // ── Round 46 (owner, 2026-12-30): easy enough for a 9-year-old ───────────
+  // Trade words become everyday words and long sentences are split. Words actors need (headshot, reel,
+  // audition, self-tape) stay. Titles, names, role names and the owner's pay lines are never touched.
+  const R46_WORDS=[
+    [/\b(one|1) on-camera talent\b/gi,"one person on camera"],[/\bon-camera talent\b/gi,"people on camera"],[/\ba heightened\b/gi,"an exaggerated"],[/\ban underplayed\b/gi,"a quiet"],
+    [/\ba reenactment role\b/gi,"a part in the acted-out scenes"],[/\ba reenactment\b/gi,"an acted-out scene"],[/\breenacted (?=scenes?\b)/gi,"acted-out "],
+    [/\b(?:recent |current )?full-body digitals\b/gi,"simple full-body photos"],[/\brecent digitals\b/gi,"simple, recent photos"],[/\bnaturalistic\b/gi,"natural"],[/\bheightened\b/gi,"exaggerated"],[/\bunderplayed\b/gi,"quiet"],
+    [/\bunretouched\b/gi,"unedited"],[/\bportraiture\b/gi,"portraits"],[/\breenactments\b/gi,"acted-out scenes"],[/\breenactment\b/gi,"acted-out scene"],[/\breenacted\b/gi,"acted out"],
+    [/\bfor consideration,/gi,"to apply,"],[/\busage is paid social\b/gi,"where it will be shown: social media ads"],[/\busage is\b/gi,"where it will be shown:"],[/\bpaid social\b/gi,"social media ads"],
+    [/\bwardrobe:/gi,"what to wear:"],[/\bduration:/gi,"length:"],[/\bcurrent digitals\b/gi,"simple, recent photos"],[/\bdigitals\b/gi,"simple, recent photos"],
+    [/\bprincipal photography\b/gi,"filming"],[/\bproof[- ]of[- ]concept short\b/gi,"short sample film"],[/\bslow-burn\b/gi,"slow, tense"],[/\bparticipants\b/gi,"people taking part"],
+    [/\bfiles the permits\b/gi,"takes care of the permits"],[/\bprior to\b/gi,"before"],[/\bapproximately\b/gi,"about"],[/\bcommences\b/gi,"starts"],[/\butilize\b/gi,"use"],[/\bcompensation\b/gi,"pay"],[/\bregarding\b/gi,"about"]
+  ];
+  function r46Text(t){
+    let x=String(t||"");if(!x)return t;
+    R46_WORDS.forEach(([re,to])=>{x=x.replace(re,m=>/^[A-Z]/.test(m)?to.charAt(0).toUpperCase()+to.slice(1):to);});
+    return x;
+  }
+  function r46Split(t){
+    return String(t||"").replace(/[^.!?\n]+[.!?]*/g,se=>{
+      if(se.trim().split(/\s+/).length<=22||/ in which .*:/i.test(se))return se;
+      return se.replace(/, and (here's the idea|the idea is simple):/i,(m,k)=>". "+k.charAt(0).toUpperCase()+k.slice(1)+":").replace(/ in which (?=(?:an?|the|two|three|four|five) )/i,". In it, ");
+    });
+  }
+  function r46Plain(item){
+    item.synopsis=r46Split(r46Text(item.synopsis));
+    ["tagline","schedule_note","submission_requirements"].forEach(k=>{if(item[k])item[k]=r46Text(item[k]);});
+    (item._roles||item.roles||[]).forEach(r=>{if(r&&r.description)r.description=r46Text(r.description);});
+  }
+  // ── Round 45 (owner, 2026-12-29): how it is made ─────────────────────────
+  // "The logline is story, then the summary is a story too, nowhere says technical
+  // details anymore. That does not feel real." Real posters also say how the thing
+  // is made. So on every story listing the logline, the summary, or both now carry
+  // concrete production details: camera, sound, staging, stunts, process, where it
+  // is headed. A story logline always comes with a technical line in the summary.
+  // The round-45 premises bring their own lines (seed.tech / seed.tlog), written for
+  // that story; everything else draws from the banks below. One line per category,
+  // and no line that ran in the last 150 listings. Never pay, dates or hours.
+  const R45_STORY=/^(Short Film|Student Film|Feature Film|Independent Film|Experimental Film|Proof of Concept|Pitch Trailer|Sizzle Reel|Pilot Presentation|TV Series|Streaming Series|Limited Series|Miniseries|TV Pilot|Web Series|Vertical Series|Theater|Off-Broadway Theater|Off-Off-Broadway Theater|Musical Theater|Workshop \/ Staged Reading|Podcast \/ Audio Drama)$/;
+  const R45_ACT=/action|thriller|suspense/i;
+  const R45_FMT={"Short Film":"short","Student Film":"student short","Feature Film":"feature","Independent Film":"indie feature","Experimental Film":"experimental short","Proof of Concept":"proof-of-concept short","Pitch Trailer":"pitch trailer","Sizzle Reel":"sizzle reel","Pilot Presentation":"pilot presentation","TV Series":"series","Streaming Series":"series","Limited Series":"limited series","Miniseries":"miniseries","TV Pilot":"pilot","Web Series":"web series","Vertical Series":"vertical series"};
+  const R45_SCREEN={
+    camera:["We're shooting on 16mm, so rehearsals are long and takes are few.","Handheld camera, natural light, and very little gear between you and the scene.","Two cameras run at once, so nobody has to match a performance twenty times.","Most scenes are planned as single long takes, which means real rehearsal and very few cutaways.","The camera stays at a distance on long lenses, so actors can move freely and forget about marks.","Locked-off frames throughout: the camera doesn't move, the actors do.","We're using one lens for the whole thing, a 35mm, to keep everything at the distance of a person in the room.","The look is simple and close, on vintage lenses with practical lamps instead of a lighting rig.","It's framed in 4:3, mostly close-ups, so small changes in a face will read.","Steadicam carries the movement scenes, and we'll walk those routes with you before we roll.","It's shot digitally with a two-person camera team, so setups are quick and there's time for performance.","Wide masters first, then close-ups; most scenes get three setups and no more.","Real locations only, no built sets, with the furniture and the light that's already there.","Blocking is loose: you move where the scene takes you and the operator keeps up.","We shoot on a small mirrorless camera that fits in corners a big rig can't, so expect tight rooms and close quarters."],
+    sound:["All dialogue is recorded live on set; we're not planning any ADR.","There's no score, only the sound of the rooms, so we record a lot of room tone and ask for quiet sets.","About a third of it plays without dialogue, and the storyboards for those sections come with the sides.","Dialogue overlaps on purpose, and everyone wears a mic so nobody has to wait for a line.","Some scenes run under voiceover, which we record after the edit in one short session.","Phones, radios and TVs in the scenes play for real on set, so you'll be reacting to actual sound."],
+    process:["We rehearse on location before the camera arrives, then shoot with a crew of ten.","The script is locked, storyboarded and broken down by scene; you'll get the full script at callbacks.","Scenes are shot in story order wherever the locations allow it.","Crew of twelve, one location move at most on any given day.","There's a full read-through, then blocking rehearsals on the real set.","The shot list is finished and we're happy to share it with the cast.","A camera test and a costume test come first, so nobody is meeting on day one.","Each scene is about three pages, and we plan on four or five pages a day.","Sides come from the shooting draft, so what you read is what we film.","Hair and makeup are kept simple and continuity is tracked with photos, scene by scene."],
+    finish:["The editor is already attached and cuts as we shoot.","Color and sound mix are booked, and we're submitting to festivals after that.","We'll finish in 4K with a proper sound mix and take it to festivals first.","We're mixing in 5.1 and mastering for theaters first, then for streaming.","Post is handled in-house by the director and one editor.","An original score is being written now, and the composer will be on set for a day.","A colorist is attached, and the look is being built from test footage we already have."]
+  };
+  const R45_SERIES={
+    format:["Episodes run eight to ten minutes and each one is block-shot by location, not by episode.","We shoot by location, so scenes from different episodes often fall on the same day; a breakdown by scene comes with the scripts.","Each episode has a cold open, three short acts and no recap, all of it already written.","The season is shot as one continuous block and split into episodes in the edit."],
+    camera:R45_SCREEN.camera.slice(1,5).concat(R45_SCREEN.camera.slice(7)),
+    process:R45_SCREEN.process.slice(3),
+    finish:["The first two episodes get finished ahead of the rest and go out to buyers.","Rough cuts of the first episode will be shared with the cast.","It's planned for online release, with captions and a full sound mix on every episode."]
+  };
+  const R45_VERT={format:["It's framed 9:16 from the start, so blocking is tight and mostly face to face.","Episodes run about ninety seconds and each one ends on a turn.","Vertical framing means a lot of close-ups, quick setups and many pages a day, so fast memorization helps."],process:R45_SERIES.process,finish:["Captions are burned in, since most people will watch with the sound off."]};
+  const R45_STAGE={
+    staging:["It's staged in the round, so every seat gets a different view and blocking stays loose.","One set, no blackouts: scene changes are done by the cast in full view.","The set is a single table and whatever the actors carry on.","It's performed without microphones in a small house.","Seating is on three sides, with the front row almost inside the scene.","Minimal set, full sound design, and live foley done by the cast."],
+    process:["Table work comes first, then we're on our feet with tape on the floor by the end of the first week.","The script is still open to small changes in rehearsal, and new pages may arrive.","Sides are drawn from the current draft, and callbacks are read around a table with the director."],
+    finish:["It runs without an intermission.","A three-camera archival recording is made for the company and the cast.","The production is meant to transfer, so the set is built to travel."]
+  };
+  const R45_AUDIO={sound:["It's recorded with everyone in one room, on separate mics, so actors can play off each other.","Binaural sound: listeners will hear where you're standing, so there's a little movement at the mic.","Sound design is built after the voices, with real locations recorded for the backgrounds."],process:["Scripts are finished, and each scene is read through once before we record.","We record in story order, two or three takes a scene."],finish:["Episodes run about twenty minutes, mixed for headphones."]};
+  function r45Bank(type,stage){
+    if(stage)return R45_STAGE;
+    if(/Podcast/.test(type))return R45_AUDIO;
+    if(type==="Vertical Series")return R45_VERT;
+    if(/Series|Miniseries/.test(type))return R45_SERIES;
+    return R45_SCREEN;
+  }
+  // Facts already on the listing decide what may be said ("rehearse", "festival"…).
+  const R45_TOPIC=[/\brehears|read-through/i,/\bfestivals?\b/i,/\bin (story )?order\b/i,/\bcrew\b/i,/\bscripts?\b/i,/\blong (unbroken )?takes?|single take/i,/\bhandheld\b/i,/\bbuyers?\b/i,/\bintermission\b/i,/\bcameras?\b/i,/\bmicrophones?|mics?\b/i,/\bscore\b/i];
+  function r45Clash(line,text){return R45_TOPIC.some(re=>re.test(line)&&re.test(text));}
+  // Fresh = not on any of the newest 40 listings or in this batch.
+  function r45Fresh(list,h,res){
+    const L=list.filter(x=>r45Free(x,h,res)),old=(h&&h.r45Older)||"";
+    const never=L.filter(x=>!old.includes(clean(x)));
+    return cgShuffle(never.length?never:L);
+  }
+  function r45Free(x,h,res){
+    const k=clean(x);
+    if(res&&res._r45Used&&res._r45Used.has(k))return false;
+    return !((h&&h.r45Recent)||"").includes(k);
+  }
+  function r45Take(x,res){if(res)(res._r45Used=res._r45Used||new Set()).add(clean(x));}
+  function r45First(t){return clean(t).split(" ").slice(0,2).join(" ");}
+  function r45Openers(h,res){return ((res&&res._r45Open)||[]).concat(((h&&h.r36Recent)||[]).slice(0,40).map(x=>r45First(String(x).split("\u00a6")[0])));}
+  // A technical logline made from the listing's own facts.
+  function r45Logline(item,seed,h,res,stage){
+    const type=String(item.type||"");
+    const G=String(v3Genre(seed)||"").replace(/^romantic$/,"romance").replace(/^family$/,"family drama").replace(/^period$/,"period drama").replace(/^sports$/,"sports drama").replace(/^science fiction$/,"sci-fi");
+    const roles=(item._roles||[]).filter(r=>!/background|ensemble/i.test(`${r.role_type||""} ${r.name||""}`));
+    const n=roles.length,N=v3Words(n);
+    const F=R45_FMT[type]||"";
+    const openers=r45Openers(h,res);
+    const bare=clean(String(item._r8Bare||item.title||""));
+    const ok=t=>t&&!/^(A|An|This|It|It's)\b/.test(t)&&openers.indexOf(r45First(t))<0&&r45Free(t,h,res)&&!(bare.length>3&&` ${clean(t)} `.indexOf(` ${bare} `)>-1);
+    const own=(seed.tlog||[]).map(t=>String(t).replace(/\{F\}/g,F||"project"));
+    const hit=!stage&&F?own.find(ok):"";
+    if(hit)return hit;
+    const cands=[];
+    if(stage){
+      const f=/Musical/.test(type)?"musical":/Reading/.test(type)?"staged reading":"play";
+      const cast=n===1?"one actor":`${N} actors`;
+      cands.push(`Intermission-free ${G} for ${cast}, staged with the audience on three sides.`,`${capFirst(N)}-actor ${G} on a nearly bare stage, with every scene change done in view.`,`Staged in one small room, this ${G} puts ${cast} within arm's reach of the front row.`,`New ${G} with a cast of ${N}, performed without microphones or blackouts.`,`Chamber-size ${f} for ${cast}: one set, live sound, no intermission.`);
+    }else if(/Podcast/.test(type)){
+      cands.push(`Full-cast ${G} recorded in one room, with ${N} voices and binaural sound.`,`Scripted ${G} for headphones: ${N} voices, no narrator, real locations in the background.`,`Audio ${G} performed live to mic by a cast of ${N}, then built up with sound design.`);
+    }else if(type==="Vertical Series"){
+      cands.push(`Vertical ${G} framed for phones, with ninety-second episodes and a cast of ${N}.`,`Phone-first ${G} in 9:16, shot fast and close with ${N} actors.`,`Bite-size ${G} episodes, all shot vertically and mostly in close-up.`);
+    }else{
+      const series=/Series|Miniseries/.test(type);
+      cands.push(
+        `Handheld ${G} ${F} shot in natural light, with a cast of ${N}.`,
+        `Shot on 16mm with a cast of ${N}: ${v3Aa(G)} ${F} built on long takes and few cuts.`,
+        `Small-cast ${G} ${F}, told almost entirely in close-ups and shot with one lens.`,
+        `Two-camera ${G} ${F} with overlapping dialogue and ${v3Aa(N)}-person cast.`.replace(/\ban? (one|two|three|four|five|six|seven|eight|nine|ten)-person/,(m,w)=>`${w==="eight"?"an":"a"} ${w}-person`),
+        `Low-light ${G} ${F} using practical lamps only, no lighting rig, and ${n===1?"one actor":`${N} actors`} on screen.`,
+        `Performance-first ${G} ${F}: full rehearsals, live sound and long uncut scenes.`,
+        `Framed in 4:3 and scored with nothing but real sound, ${v3Aa(G)} ${F} for a cast of ${N}.`,
+        `Storyboarded start to finish, ${v3Aa(G)} ${F} shot mostly with a locked-off camera.`,
+        `Quiet, close-up ${G} ${F} with a third of its scenes played without dialogue.`,
+        `Director-shot ${G} ${F} with a ten-person crew and a cast of ${N}.`
+      );
+      if(series)cands.push(`Block-shot ${G} ${F}, filmed in one continuous block and split into episodes in the edit.`,`Season-long ${G} ${F} for a core cast of ${N}, shot by location instead of by episode.`);
+      if(type==="Proof of Concept")cands.push(`Proof of concept for a longer ${G}: one complete scene, full crew, festival-ready sound.`,`Test scene for a feature-length ${G}, shot at full quality with a cast of ${N}.`);
+      if(type==="Pitch Trailer"||type==="Sizzle Reel")cands.push(`Pitch material for a full ${G}, made up of key scenes shot at final quality.`,`Key moments from an unmade ${G}, filmed to show buyers its look and its cast of ${N}.`);
+      if(/^(TV Pilot|Pilot Presentation)$/.test(type))cands.push(`Single-camera ${G} pilot, shot as a complete first episode with ${v3Aa("core cast")} of ${N}.`);
+    }
+    return r45Fresh(cands,h,res).find(ok)||"";
+  }
+  // True only when the chosen details agree with each other on both lines.
+  const R45_PAIRS=[[/no score|real sound|sound of the rooms|live sound|recorded live/i,/no score|real sound|sound of the rooms|live sound|recorded live|actual sound/i],[/built sets|real locations/i,/locked-off/i],[/16mm/i,/4K|vintage lens|two cameras|two-camera|handheld|natural light|digital|mirrorless|colorist/i],[/handheld/i,/long lenses|at a distance|lighting rig/i],[/three setups/i,/long takes|two cameras|two-camera|no coverage/i],[/two cameras|two-camera/i,/one lens|single long takes|long takes|locked-off/i],[/locked-off|doesn't move/i,/handheld|steadicam|long lenses/i],[/close-ups?|one lens|35mm/i,/long lenses|at a distance/i],[/natural light/i,/practical lamps|low-light/i],[/no score|nothing but real sound|only the sound of the rooms/i,/original score|composer/i],[/ten-person|crew of ten/i,/crew of twelve|full crew/i],[/storyboard/i,/storyboard/i],[/without dialogue/i,/without dialogue|overlap/i],[/three sides|in the round/i,/three sides|in the round/i],[/nearly bare|one set|single table/i,/full sound design|built to travel/i],[/without microphones/i,/microphone/i],[/intermission/i,/intermission/i],[/4:3/i,/9:16|big screen/i],[/scene change/i,/scene change/i],[/live sound/i,/recorded live/i]];
+  function r45Agree(line,text){return !R45_PAIRS.some(([a,b])=>(a.test(line)&&b.test(text))||(b.test(line)&&a.test(text)));}
+  function r45Tech(item,h,res){
+    const type=String(item.type||"");
+    if(!R45_STORY.test(type))return;
+    const seed=(item._r26&&item._r26.seed)||null;
+    if(!seed||seed._r10||v3IsBrief(seed))return;
+    const stage=item._creatorKind==="stage"||/Theater|Reading/.test(type);
+    const screen=!stage&&!/Podcast/.test(type);
+    const hook=String(item._r45Hook||"").trim();
+    const cur=String(item.tagline||"").trim();
+    const mixed=!!hook&&cur!==hook&&cur.indexOf(hook.replace(/[.!?]*$/,""))===0; // story hook + short format tail
+    const count=!!hook&&cur!==hook&&!mixed;                                     // bare "Five parts, 24 shoot days"
+    const lastTech=res&&res._r45Last;
+    const want=Math.random()<(lastTech===true?0.3:lastTech===false?0.65:0.5);
+    let tech="";
+    if(want)tech=r45Logline(item,seed,h,res,stage);
+    if(tech){
+      item.tagline=tech;r45Take(tech,res);
+      // The story beat the logline was carrying goes back into the summary.
+      if(hook){
+        const w=x=>new Set(clean(x).split(" ").filter(y=>y.length>3));
+        const H=w(hook);const S=v3Sentences(item.synopsis);
+        const told=S.some(x=>{const X=w(x);let n=0;H.forEach(y=>{if(X.has(y))n++;});return H.size&&n/H.size>=0.6;});
+        if(!told&&S.length){
+          const P=w(r35Premise(seed));let at=0,bn=-1;
+          S.forEach((x,i)=>{const X=w(x);let n=0;P.forEach(y=>{if(X.has(y))n++;});if(n>bn){bn=n;at=i;}});
+          S.splice(at+1,0,hook.replace(/^Then ([a-z])/,(m,c)=>c.toUpperCase()));
+          item.synopsis=S.join(" ");
+        }
+      }
+    }else if(count&&hook)item.tagline=hook;
+    if(res)res._r45Last=!!tech;
+    if(res)(res._r45Open=res._r45Open||[]).unshift(r45First(item.tagline));
+    // The summary: always technical when the logline is story, often even when it is not.
+    if(tech&&Math.random()<0.45){item._r45="logline";return;}
+    const lines=[];
+    const all=()=>`${item.tagline} ${item.synopsis} ${item.schedule_note||""} ${lines.join(" ")}`;
+    if(screen&&seed.tech)seed.tech.filter(x=>r45Free(x,h,res)).slice(0,Math.random()<0.6?2:1).forEach(x=>lines.push(x));
+    if(!lines.length){
+      const B=r45Bank(type,stage);
+      const target=Math.random()<0.55?2:1;
+      for(const cat of cgShuffle(Object.keys(B))){
+        if(lines.length>=target)break;
+        if(/Student|Pitch|Sizzle|Presentation|Pilot|Reading/.test(type)&&cat==="finish")continue;
+        const x=r45Fresh(B[cat],h,res).find(l=>r45Agree(l,all())&&!r45Clash(l,all()));
+        if(x)lines.push(x);
+      }
+    }
+    if(!lines.length)return;
+    lines.forEach(x=>r45Take(x,res));
+    // One vague mood line makes room for the real information.
+    let S=v3Sentences(item.synopsis);
+    if(S.length>=4){
+      const G=(v3Genre(seed)||"").split(" ").slice(-1)[0].toLowerCase();
+      const mood=new Set((R26_TONE[G]||[]).concat(R35_TONE_MORE[G]||[],R26_WANT).map(x=>clean(x)));
+      const i=S.findIndex((x,j)=>j>0&&mood.has(clean(x)));if(i>0)S.splice(i,1);
+    }
+    // Most listings say it after the story, some lead with it.
+    const lead=lines[0];
+    if(Math.random()<0.25&&!/^(A|An|This|It|It's|The|About)\b/.test(lead)&&!/^(Hey|Hi|Hello)\b/.test(S[0]||""))S=lines.concat(S);
+    else S=S.concat(lines);
+    item.synopsis=S.join(" ").replace(/\s{2,}/g," ").trim();
+    item._r45=tech?"both":"summary";
+  }
+  // Action and thriller stories stay in rotation: about two film or TV stories in
+  // five, never two in a row, the untold round-45 premises first.
+  function r45Pull(choices,T,res){
+    if(!T||(T.track!=="film"&&T.track!=="tv"))return null;
+    const act=choices.filter(z=>R45_ACT.test(String(z.genre||"")));
+    const rest=choices.filter(z=>!R45_ACT.test(String(z.genre||"")));
+    const since=res._r45Since==null?-1:res._r45Since;
+    // Not this time: the pick comes from the other genres, so the new stories never flood the board.
+    if(act.length&&since!==0&&(since>=2||Math.random()<0.4)){const n=act.filter(z=>z._r45);return {pool:n.length?n:act,act:true};}
+    return rest.length?{pool:rest,act:false}:null;
+  }
+  // ── Round 44: paragraphs (owner, 2026-12-23) ─────────────────────────────
+  // Studied Actors Access breakdowns and 77 Backstage castings: short summaries are one
+  // paragraph, but every professional long one is split into short paragraphs with a
+  // blank line between them (the project / the story / who we're casting). Long one-block
+  // summaries read as a wall of text. Runs last, so no other pass sees the line breaks.
+  const R44_ABBR=/(?:\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|vs|No|Mt|Ave|Rd|Blvd|approx|etc|Inc|Co|Ltd|Ft|Lt|Sgt|Gen|Capt|Prof|Rev)|\b[ap]\.m|\bU\.S|\b[A-Z])\.$/;
+  const R44_CUE=/^(?:We(?:'|\u2019)re (?:casting|looking|seeking)|We (?:are|need|want)|Casting\b|Looking for|Seeking|We(?:'|\u2019)ll need|You(?:'|\u2019)ll|You (?:will|should|must)|The (?:shoot|role|part|day)|Shoot|Pay\b|Submit|Please|Send|All roles|Everyone|No experience|Auditions?|Rehearsals?)/;
+  function r44Sentences(t){
+    // No lookbehind (older Safari can't parse it, which would break the whole bundle).
+    const raw=String(t).replace(/([.!?]["'\u201D\u2019)]*)\s+(?=["'\u201C\u2018(]?[A-Z0-9])/g,"$1\u0001").split("\u0001");
+    const out=[];
+    raw.forEach(x=>{if(out.length&&R44_ABBR.test(out[out.length-1].trim()))out[out.length-1]+=" "+x;else out.push(x);});
+    return out.map(x=>x.trim()).filter(Boolean);
+  }
+  const R44_TURN=/^(?:What the (?:viewer|audience|camera) sees|The (?:story|setup|idea|spot|film|play|show|premise|plot)\b|Picture\b|Imagine\b|Here(?:'|\u2019)s (?:the|what)|Then\b|Until\b|But\b|Now\b|Years later|That night|One (?:night|day|morning))/;
+  function r44Paras(item){
+    const s=String(item.synopsis||"").trim();
+    if(s.length<400||/\n/.test(s))return;
+    const S=r44Sentences(s);
+    if(S.length<3||S.join(" ").replace(/\s+/g," ")!==s.replace(/\s+/g," "))return;
+    const n=((s.length>=750&&S.length>=5)||(s.length>=550&&S.length>=7))?3:2;
+    const L=S.map(x=>x.length+1),total=L.reduce((a,b)=>a+b,0);
+    // Cost of breaking BEFORE sentence j: prefer natural seams, avoid orphaning a short line.
+    const seam=j=>{const x=S[j];let c=0;if(R44_CUE.test(x))c-=30;else if(R44_TURN.test(x))c-=20;if(x.length<32&&!R44_CUE.test(x))c+=25;if(/:$/.test(S[j-1]))c+=40;return c;};
+    let best=null;
+    const tryCuts=cuts=>{
+      const P=[];let st=0;cuts.concat([S.length]).forEach(c=>{P.push(S.slice(st,c));st=c;});
+      const lens=P.map(p=>p.reduce((a,x)=>a+x.length+1,0));
+      if(lens.some(l=>l<70||l<total*0.16))return;
+      let cost=lens.reduce((a,l)=>a+Math.abs(l-total/n),0)/total*100;
+      cuts.forEach(j=>{cost+=seam(j);});
+      if(!best||cost<best.cost)best={cost,P};
+    };
+    for(let i=1;i<S.length;i++){if(n===2)tryCuts([i]);else for(let j=i+1;j<S.length;j++)tryCuts([i,j]);}
+    if(!best)return;
+    item.synopsis=best.P.map(p=>p.join(" ")).join("\n\n");
   }
   // ── Round 24: varied role labels (owner, 2026-11-19) ─────────────────────
   // Browse cards read "Mason / Deborah / Melissa" because every story part
@@ -55946,7 +58385,7 @@ const ACG = (()=>{
         if(mode==="terse"){
           const xs=nouns(rand(0,2,1));
           const days1=Math.max(...(item._roles||[]).map(r=>+r.est_days||1))<=1;
-          out=pick([`${R}${xs.length?". "+capFirst(xs.join(", "))+".":"."}`,`${R}, paid by ${pick(["Venmo or Zelle","direct deposit","check"])} within ${pick(["7","10","14","15"])} days${xs.length?", plus "+xs[0]:""}.`,`Pay: ${R} (about ${pick(["8","9","10"])} hours a day)${xs.length?". "+capFirst(xs[0])+".":"."}`,`${R} + ${(xs.length?xs:["meals"]).join(" + ")}.`,days1?`Paid same day: ${A}${low===top?"":" for the biggest part"}.`:`${R}, paid the Friday after wrap.`,`${R}${xs.length?" + "+xs.join(" + "):""}.`,`Day rate: ${R}${xs.length?"; "+xs.join("; "):""}.`.replace("Day rate","Rate"),`See roles. ${low===top?A:`${L} to ${A}`}${per}${xs.length?", "+xs[0]:""}.`,`${R}, ${pick(["guaranteed","non-negotiable","firm","per performer"])}${xs.length?". "+capFirst(xs[0])+".":"."}`]);
+          out=pick([`${R}${xs.length?". "+capFirst(xs.join(", "))+".":"."}`,`${R}, paid by ${pick(["direct deposit","check","bank transfer"])} within ${pick(["7","10","14","15"])} days${xs.length?", plus "+xs[0]:""}.`,`Pay: ${R} (about ${pick(["8","9","10"])} hours a day)${xs.length?". "+capFirst(xs[0])+".":"."}`,`${R} + ${(xs.length?xs:["meals"]).join(" + ")}.`,days1?`Paid same day: ${A}${low===top?"":" for the biggest part"}.`:`${R}, paid the Friday after wrap.`,`${R}${xs.length?" + "+xs.join(" + "):""}.`,`Day rate: ${R}${xs.length?"; "+xs.join("; "):""}.`.replace("Day rate","Rate"),`See roles. ${low===top?A:`${L} to ${A}`}${per}${xs.length?", "+xs[0]:""}.`,`${R}, ${pick(["guaranteed","non-negotiable","firm","per performer"])}${xs.length?". "+capFirst(xs[0])+".":"."}`]);
         }else if(mode==="line"){
           const xs=nouns(rand(1,2,1));
           const head=low===top?pick([`Everyone gets ${A}${per}`,`It pays ${A}${per} for every part`,`${A}${per} across the board`,`The rate is ${A}${per}, same for everyone`]):pick([`The leads get ${A}${per} and smaller parts ${L}`,`Pay goes from ${L} up to ${A}${per}`,`${A}${per} for the biggest parts, ${L} for the smallest`,`Somewhere between ${L} and ${A}${per}, depending on the part`,`Rates are set by part: up to ${A}${per}`]);
@@ -56921,16 +59360,19 @@ const ACG = (()=>{
     if(!stage&&item.shoot_start&&item.shoot_end){const d=Math.round((Date.parse(item.shoot_end)-Date.parse(item.shoot_start))/864e5)+1;if(d>=1&&d<=30)days=d;}
     const daysTxt=days?(days===1?"one shoot day":`${v3Words(days)} shoot days`):"";
     let top=0;roles.forEach(r=>{let a=+r.rate_amount||0;if(a&&!/day/i.test(String(r.rate_unit||"")))a=0;if(!a){const m=String(r.pay||"").match(/\$(\d{2,4})\s*(?:\/|a |per )\s*day/i);if(m)a=+m[1];}if(a>top)top=a;});
-    const payTxt=top>0?`up to $${top} a day`:"";
+    // Owner 2026-12-23: loglines never carry pay (it prints from its own field), and more of
+    // them are technical lines about the project rather than story: ~35% technical,
+    // ~30% story hook + format tail, ~35% pure story.
+    const payTxt="";
     const roll=Math.random();
     // Owner 2026-12-07: mix 2/2/1 (story / hook+tail / practical), was 3/1/1.
     // Hooks up to 18 words take a tail; without shoot dates the tail is just format + place.
     const canB=hook.split(/\s+/).length<=18;
-    if(roll<0.40&&canB){
+    if(roll>=0.35&&roll<0.65&&canB){
       // hook + practical tail; only short hooks, so the line stays readable
       const tail=(stage||!daysTxt)?`${capFirst(fmt)} in ${place}.`:`${capFirst(fmt)}, ${daysTxt.replace(" shoot","")} in ${place}.`;
       item.tagline=`${hook.replace(/[.!?]*$/,".")} ${tail}`;if(res)res._r39B=(res._r39B||0)+1;
-    }else if((roll>=0.40&&roll<0.68)||(roll<0.40&&Math.random()<0.2)){
+    }else if(roll<0.35||(roll<0.65&&Math.random()<0.3)){
       // practical line, two shapes so it never reads as one template
       if(main<1||!(daysTxt||payTxt))return;
       const parts=`${v3Words(main)} ${main===1?"part":"parts"}`;
@@ -58409,10 +60851,13 @@ const ACG = (()=>{
       // Hand-written premises are the better writing, so they go first; the
       // composed ones only fill in once the bank has nothing unused left.
       const preferred=(spaced.length?spaced:choices).filter(z=>!z._r9);
-      const r23First=choices.filter(z=>z._r23||z._r27);
-      const r27First=choices.filter(z=>z._r27);
-      const bankFirst=choices.filter(z=>z._bank);
-      const seed=pick(bankFirst.length?bankFirst:r27First.length&&Math.random()<0.75?r27First:r23First.length?r23First:preferred.length?preferred:(spaced.length?spaced:choices));
+      const r45P=r45Pull(choices,T,res);
+      const from45=r45P&&!r45P.act?r45P.pool:choices;
+      const r23First=from45.filter(z=>z._r23||z._r27);
+      const r27First=from45.filter(z=>z._r27);
+      const bankFirst=from45.filter(z=>z._bank);
+      const pref45=preferred.filter(z=>from45.indexOf(z)>-1);
+      const seed=r45P&&r45P.act?pick(r45P.pool):pick(bankFirst.length?bankFirst:r27First.length&&Math.random()<0.75?r27First:r23First.length?r23First:pref45.length?pref45:preferred.length?preferred:(spaced.length?spaced:choices));
       const brief=v3IsBrief(seed);
       const own=[seed.h,seed.h2].filter(Boolean);
       res._tagFail=res._tagFail||new Set();
@@ -59283,6 +61728,8 @@ const ACG = (()=>{
     v3HistoryInit(h,existing,seenKeys);
     r37BoardInit(h,existing);
     // r36d: the newest 80 headlines and opening lines, in order, for the hook-word gate.
+    h.r45Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,40).map(c=>clean(`${c.tagline||""} ${c.synopsis||""}`)).join(" | ");
+    h.r45Older=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(40,150).map(c=>clean(`${c.tagline||""} ${c.synopsis||""}`)).join(" | ");
     h.r36Recent=(existing||[]).slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,80).map(c=>`${c.tagline||""} ¦ ${String(c.synopsis||"").split(/(?<=[.!?])\s/)[0]||""}`);
     (existing||[]).forEach(c=>{
       addUsed(h.titles,c.title);addUsed(h.prods,c.prod);addUsed(h.prods,c.posted_by_label);addUsed(h.pays,c.pay);addUsed(h.tags,c.tagline);splitLines(c.synopsis).forEach(s=>addUsed(h.lines,s));(c.roles||[]).forEach(r=>{if(r&&r.description)addUsed(h.lines,r.description);});
@@ -60894,7 +63341,34 @@ function AdminCastingGenerator({session}){
       // cannot re-pick a story the first round just used.
       const keysThisRun=[...(seenKeys||[])];
       // Fresh Story Bank premises go in ahead of the built-in ones.
-      try{const fresh=(await loadBank()).filter(b=>b.status==="fresh");ACG.addSeeds(fresh.map(b=>b.seed));}catch(e){console.warn("[ACG] story bank skipped",e);}
+      const readyIds=[];
+      try{
+        const fresh=(await loadBank()).filter(b=>b.status==="fresh");
+        ACG.addSeeds(fresh.map(b=>b.seed));
+        // A row with seed.ready is a finished casting (owner 2026-12-29): it is
+        // saved word for word, before anything is generated, with dates counted
+        // from today. The row is claimed first so it can never be saved twice.
+        for(const b of fresh.filter(x=>x.seed&&x.seed.ready).slice(0,target)){
+          const R=b.seed.ready,D=R.days||{};
+          const {data:mine,error:mErr}=await window.sb.from("story_bank").update({status:"used",used_at:new Date().toISOString()}).eq("k",b.k).eq("status","fresh").select("k");
+          if(mErr||!mine||!mine.length){if(mErr)console.warn("[ACG] ready casting not claimed",mErr);continue;}
+          const day=n=>new Date(Date.now()+n*86400000);
+          const iso=d=>d.toISOString().slice(0,10);
+          const start=day(D.start||45);while(start.getUTCDay()!==1)start.setUTCDate(start.getUTCDate()+1);
+          const end=new Date(+start+(D.length||26)*86400000-86400000);
+          const {data:rc,error:rcErr}=await window.sb.from("castings").insert({...R.casting,cd_id:adminId,status:"draft",published:false,is_admin_created:true,
+            deadline:iso(day(D.deadline||30)),expires_at:iso(day((D.deadline||30)+2))+"T23:59:59Z",shoot_start:iso(start),shoot_end:iso(end)}).select("id").single();
+          let bad=rcErr;
+          if(!bad){
+            const {error:rrErr}=await window.sb.from("roles").insert((R.roles||[]).map(r=>({...r,casting_id:rc.id})));
+            if(rrErr){bad=rrErr;await window.sb.from("castings").delete().eq("id",rc.id);}
+          }
+          if(bad){fail++;errors.push(bad.message);console.warn("[ACG] ready casting failed",bad);await window.sb.from("story_bank").update({status:"fresh",used_at:null}).eq("k",b.k);continue;}
+          await window.sb.from("story_bank").update({used_casting_id:rc.id}).eq("k",b.k);
+          readyIds.push(rc.id);ok++;
+          seenThisRun.push({...R.casting,id:rc.id,roles:R.roles||[]});
+        }
+      }catch(e){console.warn("[ACG] story bank skipped",e);}
       while(ok<target&&rounds<5){
         rounds++;
         const batch=ACG.generateBatch(adminId,seenThisRun,target-ok,keysThisRun);
@@ -60933,6 +63407,7 @@ function AdminCastingGenerator({session}){
               rate_amount:rt?rt.rate_amount:null,
               rate_unit:rt?rt.rate_unit:null,
               est_days:isFinite(days)&&days>0?days:null,
+              ...genRoleUnitFields(rt?rt.rate_unit:null,r.pay,[item.pay,item.schedule_note].join(" "),days),
               required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:(lead?["headshot","reel"]:["headshot"]),
               prescreen:r.prescreen!==undefined?(r.prescreen||null):(lead?"selftape":null)};
           });
@@ -60960,6 +63435,8 @@ function AdminCastingGenerator({session}){
           }
         }
       }
+      // The list shows newest first, so finished castings are stamped last.
+      if(readyIds.length)await window.sb.from("castings").update({created_at:new Date().toISOString()}).in("id",readyIds);
       if(ok>0)await window.sb.rpc("admin_record_casting_generator_run");
       const suffix=ok<target?` Could only save ${ok} of ${target}${errors.length?`: ${errors[errors.length-1]}`:"."}`:fail?` (${fail} failed but were retried)`:"";
       showMsg(`Generated ${ok} draft listing${ok!==1?"s":""}.${suffix}`,8000);
@@ -61080,6 +63557,7 @@ function AdminCastingGenerator({session}){
           return {casting_id:c.id,name:r.name,description:r.description,gender:r.gender,role_type:rtype,age_range:r.age_range,ethnicity:r.ethnicity,pay:r.pay||null,
             rate_amount:rt?rt.rate_amount:null,rate_unit:rt?rt.rate_unit:null,
             est_days:isFinite(days)&&days>0?days:null,
+            ...genRoleUnitFields(rt?rt.rate_unit:null,r.pay,[fresh.pay,fresh.schedule_note].join(" "),days),
             required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:(lead?["headshot","reel"]:["headshot"]),
             prescreen:r.prescreen!==undefined?(r.prescreen||null):(lead?"selftape":null)};
         }));
@@ -61158,6 +63636,8 @@ function AdminCastingGenerator({session}){
           rate_amount:isFinite(rateNum)&&rateNum>0?rateNum:null,
           rate_unit:isFinite(rateNum)&&rateNum>0?(r.rate_unit||"day"):null,
           est_days:isFinite(daysNum)&&daysNum>0?daysNum:null,
+          est_hours:(r.rate_unit==="hour"&&parseFloat(r.est_hours)>0)?Math.min(24,parseFloat(r.est_hours)):null,
+          est_weeks:(r.rate_unit==="week"&&parseFloat(r.est_weeks)>0)?Math.min(104,parseFloat(r.est_weeks)):null,
           required_media:(Array.isArray(r.required_media)&&r.required_media.length)?r.required_media:null,
           prescreen:(r.prescreen&&r.prescreen!=="none")?r.prescreen:null};
       };
@@ -61490,7 +63970,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
     // don't let the DB fetch clobber them.
     if(savedDraft&&Array.isArray(savedDraft.roles))return;
     (async()=>{
-      const {data}=await window.sb.from("roles").select("id,name,description,gender,age_range,ethnicity,pay,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode,rate_amount,rate_unit,est_days,required_media,prescreen").eq("casting_id",listing.id).order("id");
+      const {data}=await window.sb.from("roles").select("id,name,description,gender,age_range,ethnicity,pay,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen").eq("casting_id",listing.id).order("id");
       // Round 10 step 5: board order (Lead → Principal → Supporting → Featured →
       // Day Player → Voiceover → Background, bigger part first), not uuid order.
       if(Array.isArray(data))data.sort(compareRoles);
@@ -61498,6 +63978,8 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
         rate_amount:r.rate_amount==null?"":String(r.rate_amount),
         rate_unit:r.rate_unit||"day",
         est_days:r.est_days==null?"":String(r.est_days),
+        est_hours:r.est_hours==null?"":String(r.est_hours),
+        est_weeks:r.est_weeks==null?"":String(r.est_weeks),
         required_media:Array.isArray(r.required_media)?r.required_media:[],
         prescreen:r.prescreen||"none",
         _showAudInstr:false,_uploadingPdf:false})));
@@ -61720,7 +64202,7 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
         <option value="">— Not specified —</option>
         {TALENT_SCOPES.map(s=><option key={s} value={s}>{s}</option>)}
       </select>
-      {(()=>{const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days})));
+      {(()=>{const roll=castingPayRollup(roles.map(r=>({rate_amount:r.rate_amount,rate_unit:r.rate_unit,est_days:r.est_days,est_hours:r.est_hours,est_weeks:r.est_weeks})),hoursPerDay([form.pay,form.schedule_note].join(" ")));
         if(roll.top==null)return null;
         return <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
           <span className="badge" style={{background:"rgba(21,128,61,0.10)",color:"#15803d",border:"1px solid rgba(21,128,61,0.25)"}}>Top rate {fmtTopRate(roleTopRate(roles))}</span>
@@ -61830,10 +64312,15 @@ function AdminCastingEditModal({listing,onClose,onSave,onPublish,adminId}){
             <div><label className="label" style={{fontSize:11}}>Rate ($)</label><input className="input" style={{fontSize:13}} type="number" min="0" step="1" value={role.rate_amount||""} onChange={e=>updateRole(i,"rate_amount",e.target.value)} placeholder="e.g. 200"/></div>
             <div><label className="label" style={{fontSize:11}}>Per</label><select className="select" style={{width:"100%",fontSize:13}} value={role.rate_unit||"day"} onChange={e=>updateRole(i,"rate_unit",e.target.value)}>{RATE_UNITS.map(u=><option key={u.v} value={u.v}>{u.l}</option>)}</select></div>
           </div>
-          {role.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated days of work</label>
+          {role.rate_unit==="week"?<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated weeks of work</label>
+            <input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_weeks||""} onChange={e=>updateRole(i,"est_weeks",e.target.value)} placeholder="e.g. 3"/></div>
+          :role.rate_unit==="hour"?<div className="form-row" style={{marginTop:8,marginBottom:0}}>
+            <div><label className="label" style={{fontSize:11}}>Hours per day</label><input className="input" style={{fontSize:13}} type="number" min="1" max="24" step="0.5" value={role.est_hours||""} onChange={e=>updateRole(i,"est_hours",e.target.value)} placeholder="e.g. 4"/></div>
+            <div><label className="label" style={{fontSize:11}}>Estimated days of work</label><input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_days||""} onChange={e=>updateRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div></div>
+          :role.rate_unit!=="flat"&&<div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Estimated days of work</label>
             <input className="input" style={{fontSize:13}} type="number" min="1" step="1" value={role.est_days||""} onChange={e=>updateRole(i,"est_days",e.target.value)} placeholder="e.g. 2"/></div>}
-          {(()=>{const tot=roleTotalPay({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days});
-            return tot==null?null:<div style={{marginTop:6,fontSize:11,fontWeight:700,color:"#15803d"}}>Estimated total: {fmtMoney(tot)}</div>;})()}
+          {(()=>{const tot=roleTotalPay({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days,est_hours:role.est_hours,est_weeks:role.est_weeks},hoursPerDay([form.pay,form.schedule_note].join(" ")));
+            return tot==null?null:<div style={{marginTop:6,fontSize:11,fontWeight:700,color:"#15803d"}}>Estimated total: {fmtMoney(tot)} <span style={{fontWeight:500,color:"#6b6457"}}>({payMath({rate_amount:role.rate_amount,rate_unit:role.rate_unit,est_days:role.est_days,est_hours:role.est_hours,est_weeks:role.est_weeks},hoursPerDay([form.pay,form.schedule_note].join(" ")))})</span></div>;})()}
           <div className="form-group" style={{marginTop:8,marginBottom:0}}><label className="label" style={{fontSize:11}}>Submit with</label>
             <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
               {REQUIRED_MEDIA_OPTS.map(m=>{
@@ -62046,6 +64533,90 @@ Disclosure shown (v${r.policy_version}):
   </div>);
 }
 
+// ─── Dispute Radar: risk of a chargeback for the members on the watch list (2026-12-21).
+//     All data and actions go through the dispute-radar edge function (super admin only).
+//     Refunds and cancellations here need two clicks; only bank signals refund by themselves.
+function AdminDisputeRadar(){
+  const [data,setData]=useState(null);
+  const [err,setErr]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [ask,setAskRaw]=useState(null); // "refund:cus_…" | "cancel:cus_…"
+  // The "Yes" button appears where the first button was, so it stays off for a second:
+  // a double-click must never move money.
+  const [armed,setArmed]=useState(false);
+  const setAsk=(v)=>{setArmed(false);setAskRaw(v);};
+  useEffect(()=>{if(!ask)return;const t=setTimeout(()=>setArmed(true),1000);return()=>clearTimeout(t);},[ask]);
+  const call=async(body)=>{
+    const{data:d,error}=await window.sb.functions.invoke("dispute-radar",{body});
+    if(error){let m=error.message;try{m=(await error.context.json()).error||m;}catch(_){}throw new Error(m);}
+    return d;
+  };
+  const load=async()=>{
+    setBusy(true);setErr("");
+    try{setData(await call({action:"list"}));}catch(e){setErr(e.message||"Could not load the radar.");}
+    setBusy(false);
+  };
+  useEffect(()=>{load();},[]);
+  const act=async(body)=>{
+    setBusy(true);setErr("");setAsk(null);
+    try{await call(body);await load();}catch(e){setErr(e.message||"That did not work.");setBusy(false);}
+  };
+  const usd=(c)=>"$"+(c/100).toFixed(2);
+  const day=(s)=>new Date(s*1000).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});
+  const LV={urgent:["Urgent","#b3261e"],high:["High risk","#b3261e"],watch:["Watch","#8a5a00"],fine:["Fine","#14785f"]};
+  const DID={refunded:"Refunded",canceled:"Subscription cancelled",needs_you:"Needs your decision",too_late:"Too late to refund"};
+  const nameOf=(id)=>(data?.members.find(m=>m.customer_id===id)||{}).name||"Member";
+  return(<div>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:6}}>
+      <h2 style={{fontSize:22,fontWeight:800,margin:0}}>Dispute Radar</h2>
+      <button className="btn-s btn-sm" disabled={busy} onClick={load}>{busy?"Checking…":"Check now"}</button>
+    </div>
+    <p style={{fontSize:13,color:"var(--t2)",marginBottom:18,maxWidth:720,lineHeight:1.55}}>
+      Watches the members below for signs of a dispute. A fraud warning or a question from their bank refunds a charge of $20 or less and stops their billing. Everything else waits for you. It cannot see a dispute before the bank files it, so some $15 fees can still get through.
+    </p>
+    {err&&<div role="alert" style={{background:"rgba(255,100,100,0.1)",border:"1px solid rgba(255,100,100,0.3)",color:"#c0392b",padding:"10px 14px",borderRadius:8,fontSize:13,marginBottom:14}}>{err}</div>}
+    {!data&&!err&&<div style={{fontSize:13,color:"var(--t3)"}}>Checking Stripe…</div>}
+    {data&&<div style={{display:"flex",flexDirection:"column",gap:14}}>
+      {data.members.map(m=>{const[label,color]=LV[m.level];const c=m.last_charge;const cid=m.customer_id;return(
+        <div key={cid} style={{border:"1px solid var(--bdr)",borderRadius:12,padding:"16px 18px",background:"var(--s2)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"flex-start",flexWrap:"wrap"}}>
+            <div>
+              <div style={{fontWeight:700,fontSize:16,color:"var(--t1)"}}>{m.name}</div>
+              <div style={{fontSize:12.5,color:"var(--t2)",marginTop:3}}>
+                {c?`Last charge ${usd(c.amount)} on ${day(c.created)}${c.brand?" · "+c.brand[0].toUpperCase()+c.brand.slice(1):""}${c.refunded?" · refunded":""}`:"No charges"}
+              </div>
+              <div style={{fontSize:12.5,color:"var(--t2)",marginTop:3}}>
+                {m.subscription?(m.subscription.next_charge?`Subscription running, charges again ${day(m.subscription.next_charge)}`:"Subscription ends without another charge"):"No subscription running"}
+              </div>
+            </div>
+            <span style={{fontSize:12,fontWeight:800,padding:"4px 11px",borderRadius:99,color:"#fff",background:color}}>{label}</span>
+          </div>
+          {m.signals.length>0?<ul style={{margin:"12px 0 0",paddingLeft:18,fontSize:13.5,lineHeight:1.6,color:"var(--t1)"}}>{m.signals.map(s=><li key={s.text}>{s.text}</li>)}</ul>
+            :<div style={{marginTop:12,fontSize:13.5,color:"var(--t2)"}}>No warning signs.</div>}
+          {m.can_refund&&<div style={{marginTop:10,fontSize:12.5,color:"var(--t2)"}}>Refund now: {usd(c.amount)}. If they dispute and win: {usd(c.amount+1500)}.</div>}
+          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14,alignItems:"center"}}>
+            {m.subscription&&(ask==="cancel:"+cid
+              ?<><button className="btn-p btn-sm" disabled={busy||!armed} onClick={()=>act({action:"cancel",customer_id:cid})}>Yes, stop billing now</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Keep it</button></>
+              :<button className="btn-s btn-sm" disabled={busy} onClick={()=>setAsk("cancel:"+cid)}>Cancel subscription</button>)}
+            {m.can_refund&&(ask==="refund:"+cid
+              ?<><button className="btn-p btn-sm" disabled={busy||!armed} onClick={()=>act({action:"refund",customer_id:cid,charge_id:c.id,amount:c.amount})}>Yes, refund {usd(c.amount)}</button><button className="btn-s btn-sm" onClick={()=>setAsk(null)}>Don't refund</button></>
+              :<button className="btn-s btn-sm" disabled={busy} onClick={()=>setAsk("refund:"+cid)}>Refund {usd(c.amount)}</button>)}
+            <label style={{display:"flex",alignItems:"center",gap:7,fontSize:12.5,color:"var(--t2)",cursor:"pointer"}}>
+              <input type="checkbox" checked={m.auto_refund} disabled={busy} onChange={e=>act({action:"auto",customer_id:cid,on:e.target.checked})}/>
+              Refund automatically if the bank sends a warning
+            </label>
+          </div>
+        </div>);})}
+      <h3 style={{fontSize:14,fontWeight:800,margin:"8px 0 0"}}>What the radar did</h3>
+      {data.logs.length===0?<div style={{fontSize:13,color:"var(--t2)"}}>Nothing yet. No bank signals have come in.</div>
+        :data.logs.map(l=><div key={l.id} style={{fontSize:13,color:"var(--t2)",borderTop:"1px solid var(--bdr)",paddingTop:9}}>
+          <strong style={{color:"var(--t1)"}}>{DID[l.action]||l.action}</strong> · {nameOf(l.customer_id)}{l.amount?" · "+usd(l.amount):""} · {new Date(l.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+          {l.detail&&<div>{l.detail}</div>}
+        </div>)}
+    </div>}
+  </div>);
+}
+
 function AdminPage({session,profile,isSuperAdmin,onNavigate}){
   // Read initial section from URL hash (e.g. /admin#users)
   const [section,setSection]=useState(()=>{
@@ -62113,6 +64684,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {isSuperAdmin&&<AdminNavLink current={section} target="news-controls" label="News Controls" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="legal-pages" label="Legal Pages" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="terms-acceptance" label="Terms Acceptance" onClick={goToSection}/>}
+      {isSuperAdmin&&<AdminNavLink current={section} target="dispute-radar" label="Dispute Radar" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="dispute-evidence" label="Dispute Evidence" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="emails" label="Emails Sent" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="email-digests" label="Email Digests" onClick={goToSection}/>}
@@ -62122,6 +64694,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {isSuperAdmin&&<AdminNavLink current={section} target="weekly-checkins" label="Monthly Check-Ins" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="manager-mode" label="Manager Mode" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="seo-agent" label="SEO Agent" onClick={goToSection}/>}
+      {isSuperAdmin&&<AdminNavLink current={section} target="growth-agent" label="Growth Agent" onClick={goToSection}/>}
       {isSuperAdmin&&<AdminNavLink current={section} target="blog" label="Blog" onClick={goToSection}/>}
       {/* Direct jump to the CD dashboard — admins inherit CD capabilities, so they post + review
           submissions from there using the exact same interface as regular casting directors. */}
@@ -62154,6 +64727,7 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="news-controls"&&isSuperAdmin&&<AdminNews session={session}/>}
       {section==="legal-pages"&&isSuperAdmin&&<AdminLegalPages/>}
       {section==="terms-acceptance"&&isSuperAdmin&&<AdminTermsAcceptance session={session}/>}
+      {section==="dispute-radar"&&isSuperAdmin&&<AdminDisputeRadar/>}
       {section==="dispute-evidence"&&isSuperAdmin&&<AdminDisputeEvidence/>}
       {section==="emails"&&isSuperAdmin&&<AdminEmailLog/>}
       {section==="email-digests"&&isSuperAdmin&&<AdminEmailDigests/>}
@@ -62163,9 +64737,12 @@ function AdminPage({session,profile,isSuperAdmin,onNavigate}){
       {section==="weekly-checkins"&&isSuperAdmin&&<AdminWeeklyCheckIns session={session}/>}
       {section==="manager-mode"&&isSuperAdmin&&<AdminManagerMode session={session}/>}
       {section==="seo-agent"&&isSuperAdmin&&<AdminSeoAgent/>}
+      {section==="growth-agent"&&isSuperAdmin&&<AdminGrowthAgent/>}
       {section==="blog"&&isSuperAdmin&&<AdminBlog/>}
-      <div style={{marginTop:40}}><Footer onNavigate={onNavigate}/></div>
     </div>
+    {/* Footer spans both grid columns: it centres itself on its parent (left:50% / 100vw), so inside
+        the right-hand column it sat 124px off to the right (owner 2026-12-21). */}
+    <div style={{gridColumn:"1 / -1",marginTop:12}}><Footer onNavigate={onNavigate}/></div>
   </div>);
 }
 // ─── Admin → CastSlate Submit ──────────────────────────────────────────────
@@ -62230,6 +64807,237 @@ function AdminSeoAgent(){
           <div style={{fontSize:12,color:"var(--t3)"}}>castslate.com/casting-calls/{p.key}{p.source_query?` · for "${p.source_query}"`:""}</div>
         </div>)}
     </div>
+  </div>);
+}
+
+// ─── Admin → Growth Agent (2026-12-19) ──────────────────────────────────────
+// Actor outreach rebuilt from the DeepSeek handoff. Everything runs on Cloudflare: the
+// castslate-growth Worker + its D1 database (source: growth-worker/). This page only talks to
+// that Worker, sending the owner's session token; the Worker lets super_admin through only.
+// Find actors = one Tavily search per query, then one page check per request (keeps each
+// request small for Workers Free). Send approved = one email per request through the owner's
+// SEPARATE mailbox. The Worker refuses SES/bulk services and castslate.com sender addresses.
+const GROWTH_API="https://castslate-growth.castslate.workers.dev/api";
+async function growthCall(action,extra){
+  const {data}=await window.sb.auth.getSession();
+  const t=data?.session?.access_token;
+  const r=await fetch(GROWTH_API,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(t||"")},body:JSON.stringify({action,...(extra||{})})});
+  let j={};try{j=await r.json();}catch(_){}
+  if(!r.ok&&!j.error)j.error="The Growth Agent server said "+r.status+".";
+  return j;
+}
+const GA_TABS=[["drafted","Needs review"],["approved","Approved"],["sent","Sent"],["other","Rejected & other"]];
+function AdminGrowthAgent(){
+  const [st,setSt]=useState(null);
+  const [err,setErr]=useState("");
+  const [tab,setTab]=useState("drafted");
+  const [showSet,setShowSet]=useState(false);
+  const [form,setForm]=useState(null);
+  const [qText,setQText]=useState("");
+  const [nQ,setNQ]=useState(0); /* 0 = keep going until GA_TARGET actors found */
+  const [run,setRun]=useState(null);
+  const stopRef=useRef(false);
+  const [busy,setBusy]=useState("");
+  const [msg,setMsg]=useState("");
+  const [edits,setEdits]=useState({});
+  const load=useCallback(async()=>{
+    const j=await growthCall("state");
+    if(!j.ok){setErr(j.error||"Could not load.");return;}
+    setErr("");setSt(j);
+    setForm(f=>f||{...j.settings,tavily_key:"",smtp_pass:""});
+    setQText(q=>q||(j.settings.queries||[]).join("\n"));
+  },[]);
+  useEffect(()=>{load();},[load]);
+
+  const saveSettings=async()=>{
+    setBusy("save");setMsg("");
+    const queries=qText.split("\n").map(s=>s.trim()).filter(Boolean);
+    const j=await growthCall("save_settings",{settings:{...form,queries}});
+    setBusy("");
+    if(!j.ok){setMsg("✕ "+j.error);return;}
+    setForm(f=>({...f,tavily_key:"",smtp_pass:""}));
+    setMsg("✓ Saved.");load();
+  };
+  const find=async()=>{
+    const list=qText.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!list.length){setMsg("✕ Add at least one search.");return;}
+    const auto=nQ===0,GA_TARGET=150,GA_MAX_SEARCHES=250;
+    stopRef.current=false;setMsg("");
+    let added=0,checked=0,total=0,searches=0,fails=0,dry=0,stopNote="";const why={};
+    setRun({phase:"Searching…",added,checked,total,searches});
+    while(!stopRef.current&&(auto?(added<GA_TARGET&&searches<GA_MAX_SEARCHES):searches<nQ)){
+      const q=list;searches++;
+      let s=await growthCall("search",{queries:q});
+      if(!s.ok&&auto&&/network|fetch|50\d|timeout/i.test(s.error||"")&&fails<5){fails++;await new Promise(r=>setTimeout(r,5000));continue;}
+      if(!s.ok){setMsg("✕ "+s.error+(added?` (found ${added} before this)`:""));break;}
+      total+=s.candidates.length;
+      // 2026-12-24: a run once spun for an hour on searches that only returned pages already checked. Stop after 12 in a row.
+      if(!s.candidates.length){dry++;if(auto&&dry>=12){stopNote=" Stopped: the last 12 searches only brought back pages already checked. Add new searches or click Find actors again later.";break;}continue;}
+      dry=0;
+      // 4 sites checked at a time (was 1): about 4x faster.
+      const queue=s.candidates.slice();
+      const worker=async()=>{while(queue.length&&!stopRef.current&&!(auto&&added>=GA_TARGET)){const c=queue.shift();
+        setRun({phase:"Checking "+(c.url.replace(/^https?:\/\//,"").slice(0,60))+` · search ${searches}`+(s.total?` of ${s.total}`:""),added,checked,total,searches});
+        const r=await growthCall("check",c);checked++;
+        if(r.added){added++;if(added%10===0)load();}else if(r.reason)why[r.reason]=(why[r.reason]||0)+1;
+        setRun({phase:"Checking",added,checked,total,searches});}};
+      await Promise.all([worker(),worker(),worker(),worker()]);
+    }
+    const top=Object.entries(why).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>v+" "+k).join(" · ");
+    setRun(null);
+    setMsg(`✓ Checked ${checked} new page${checked===1?"":"s"}, found ${added} actor${added===1?"":"s"}.`+(top?" Skipped: "+top+".":"")+(stopNote||(!checked?" Those searches only brought back pages already checked; click Find actors again to move on to the next ones.":"")));
+    setTab("drafted");load();
+  };
+  const sendAll=async()=>{
+    if(!window.confirm("Send the approved emails now, up to today's limit?"))return;
+    stopRef.current=false;setMsg("");let n=0;
+    setRun({phase:"Sending…",added:0,checked:0,total:0,sending:true});
+    for(let i=0;i<60&&!stopRef.current;i++){
+      const r=await growthCall("send_next");
+      if(!r.ok){setMsg("✕ "+r.error+(n?` (${n} sent before this)`:""));break;}
+      if(r.finished){setMsg(`✓ Sent ${n}. `+(r.note||""));break;}
+      if(r.sent){n++;setRun({phase:"Sent to "+r.sent,added:n,checked:0,total:0,sending:true});}
+      await new Promise(res=>setTimeout(res,4000+Math.random()*4000));
+    }
+    setRun(null);load();
+  };
+  const testSend=async()=>{
+    setBusy("test");setMsg("");
+    const j=await growthCall("send_test");
+    setBusy("");setMsg(j.ok?"✓ Test email sent to "+j.to+". Check that inbox (and spam).":"✕ "+j.error);
+  };
+  const approveAll=async()=>{
+    if(!window.confirm("Approve every draft in Needs review as it is? Read them first: you're responsible for every email."))return;
+    const j=await growthCall("approve_all");setMsg(j.ok?`✓ Approved ${j.approved}.`:"✕ "+j.error);load();
+  };
+  const act=async(l,op)=>{
+    const e=edits[l.id]||{};
+    setBusy(op+l.id);
+    const j=await growthCall("update",{id:l.id,op,subject:e.subject??l.subject,body:e.body??l.body});
+    setBusy("");
+    if(!j.ok){setMsg("✕ "+j.error);return;}
+    setEdits(x=>{const y={...x};delete y[l.id];return y;});
+    load();
+  };
+
+  const card={background:"var(--s1)",border:"1px solid var(--bdr)",borderRadius:14,padding:"20px 22px",marginBottom:16};
+  const inp={width:"100%",boxSizing:"border-box",height:38,borderRadius:9,border:"1px solid var(--bdr)",background:"#fff",padding:"0 12px",fontSize:14,color:"var(--t1)",fontFamily:"inherit"};
+  const lab={display:"block",fontSize:12,fontWeight:700,color:"var(--t2)",margin:"0 0 5px"};
+  const small={fontSize:12,color:"var(--t3)",lineHeight:1.5,margin:"5px 0 0"};
+  const field=(k,label,props,hint)=><div style={{minWidth:0}}><label style={lab}>{label}</label><input style={inp} value={form[k]??""} onChange={e=>setForm({...form,[k]:e.target.value})} {...(props||{})}/>{hint&&<p style={small}>{hint}</p>}</div>;
+
+  if(err&&!st)return(<div><h2 className="section-title">Growth Agent</h2><p style={{color:"var(--red)",fontWeight:600}}>{err}</p><button className="btn-s" onClick={load}>Try again</button></div>);
+  if(!st||!form)return(<div><h2 className="section-title">Growth Agent</h2><p style={{color:"var(--t3)"}}>Loading…</p></div>);
+
+  const leads=st.leads||[];
+  const inTab=leads.filter(l=>tab==="other"?!["drafted","approved","sent","sending"].includes(l.status):tab==="sent"?(l.status==="sent"||l.status==="sending"):l.status===tab);
+  const cnt=(k)=>k==="other"?leads.filter(l=>!["drafted","approved","sent","sending"].includes(l.status)).length:leads.filter(l=>l.status===k).length;
+  const S=st.settings;
+
+  return(<div>
+    <h2 className="section-title" style={{marginBottom:6}}>Growth Agent</h2>
+    <p style={{color:"var(--t2)",fontSize:14,margin:"0 0 16px",maxWidth:680,lineHeight:1.6}}>Finds early-career actors who publish their email on their own acting website, writes a short personal note, and sends only what you approve, from your separate outreach mailbox. It skips social networks, agencies, schools, represented actors, anyone who mentions being under 18, current CastSlate members and anyone who unsubscribed. Runs on Cloudflare.</p>
+
+    <div style={{...card,display:"flex",flexWrap:"wrap",gap:"8px 22px",alignItems:"center"}}>
+      <div><b>{cnt("drafted")}</b> to review</div>
+      <div><b>{cnt("approved")}</b> approved</div>
+      <div><b>{st.sent_today}</b> / {S.daily_cap} sent today</div>
+      <div><b>{(st.counts.sent||0)+(st.counts.replied||0)}</b> sent in total</div>
+      <div><b>{(st.joined||[]).length}</b> joined CastSlate</div>
+      <div><b>{st.suppressed}</b> do not contact</div>
+      <div style={{flex:"1 1 100%",fontSize:13,fontWeight:600,color:st.sending_problem?"#8A6420":"var(--grn)"}}>{st.sending_problem?"Sending is off: "+st.sending_problem:"✓ Sending is ready ("+S.smtp_from+")."}</div>
+    </div>
+
+    <div style={card}>
+      <button onClick={()=>setShowSet(!showSet)} style={{all:"unset",cursor:"pointer",fontWeight:800,fontSize:16}}>{showSet?"▾":"▸"} Settings</button>
+      {!S.has_tavily&&!showSet&&<span style={{marginLeft:10,fontSize:13,color:"#8A6420"}}>Add your Tavily key to start finding actors.</span>}
+      {showSet&&<div style={{marginTop:14}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:14}}>
+          {field("sender_name","Your first name",{placeholder:"Georgi"},"Emails are signed by you.")}
+          {field("sender_title","Your title",{placeholder:"Founder"})}
+          {field("company_address","Postal address",{placeholder:"Business name, street, city, state, ZIP"},"The law requires a real postal address in every email.")}
+          {field("tavily_key","Tavily key",{type:"password",autoComplete:"off",placeholder:S.has_tavily?"Saved ✓ (type to replace)":"tvly-…"},"Free at app.tavily.com. Each search uses 1 of your monthly free searches.")}
+        </div>
+        <div style={{fontWeight:700,fontSize:14,margin:"20px 0 4px"}}>Outreach mailbox</div>
+        <p style={{...small,margin:"0 0 12px"}}>A normal mailbox on a separate domain (not castslate.com), e.g. Zoho Mail or Google Workspace. Not Amazon SES, Resend, Brevo or other bulk services.</p>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:14}}>
+          {field("smtp_from","Send from",{placeholder:"georgi@yourotherdomain.com"})}
+          {field("smtp_host","SMTP server",{placeholder:"smtppro.zoho.com"})}
+          <div style={{minWidth:0}}><label style={lab}>Port</label><select style={inp} value={String(form.smtp_port||"465")} onChange={e=>setForm({...form,smtp_port:e.target.value})}><option value="465">465 (SSL)</option><option value="587">587 (STARTTLS)</option></select></div>
+          {field("smtp_user","Username",{placeholder:"usually the email address",autoComplete:"off"})}
+          {field("smtp_pass","Password",{type:"password",autoComplete:"new-password",placeholder:S.has_smtp_pass?"Saved ✓ (type to replace)":"app password"},"Use an app password if the mailbox offers one.")}
+          {field("reply_to","Replies go to (optional)",{placeholder:"same as Send from"})}
+          <div style={{minWidth:0}}><label style={lab}>Daily limit</label><input style={inp} type="number" min="1" max="50" value={form.daily_cap} onChange={e=>setForm({...form,daily_cap:e.target.value})}/><p style={small}>Start at 5 to 10 a day on a new mailbox. Max 50.</p></div>
+        </div>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:16}}>
+          <button className="btn-p" disabled={busy==="save"} onClick={saveSettings}>{busy==="save"?"Saving…":"Save settings"}</button>
+          <button className="btn-s" disabled={busy==="test"||!!st.sending_problem} onClick={testSend}>{busy==="test"?"Sending…":"Send a test to me"}</button>
+        </div>
+      </div>}
+    </div>
+
+    <div style={card}>
+      <div style={{fontWeight:800,fontSize:16,marginBottom:8}}>Find actors</div>
+      <label style={lab}>Searches (one per line, from the top)</label>
+      <textarea value={qText} onChange={e=>setQText(e.target.value)} rows={5} style={{...inp,height:"auto",padding:"10px 12px",lineHeight:1.5,resize:"vertical"}}/>
+      <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginTop:12}}>
+        <select style={{...inp,width:"auto"}} value={nQ} onChange={e=>setNQ(Number(e.target.value))}>
+          <option value={0}>Keep going until 150 found</option>
+          {[1,2,3,4,5].map(n=><option key={n} value={n}>Run {n} search{n>1?"es":""}</option>)}
+        </select>
+        {!run&&<button className="btn-p" disabled={!S.has_tavily} onClick={find}>Find actors</button>}
+        {run&&!run.sending&&<button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button>}
+        <span style={{fontSize:12,color:"var(--t3)"}}>Each search returns up to 20 pages and uses 1 Tavily search. {"{place}"} in a search is filled in with a city, New York area first; Los Angeles is skipped. Changed searches are saved with Save settings.</span>
+      </div>
+      {run&&!run.sending&&<p style={{margin:"12px 0 0",fontSize:13,color:"var(--t2)"}}>{run.phase} · search {run.searches||1} · {run.checked}/{run.total||"?"} checked · <b>{run.added} found</b>{nQ===0?" of 150 — keep this tab open (it can sit in the background); Stop any time":""}</p>}
+    </div>
+
+    {msg&&<p style={{margin:"0 0 14px",fontWeight:600,color:msg.startsWith("✓")?"var(--grn)":"var(--red)"}}>{msg}</p>}
+    {err&&<p style={{margin:"0 0 14px",fontWeight:600,color:"var(--red)"}}>{err}</p>}
+
+    <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12,alignItems:"center"}}>
+      {GA_TABS.map(([k,l])=><button key={k} onClick={()=>setTab(k)} style={{height:34,padding:"0 14px",borderRadius:17,border:"1px solid "+(tab===k?"var(--t1)":"var(--bdr)"),background:tab===k?"var(--t1)":"#fff",color:tab===k?"#fff":"var(--t1)",fontSize:13,fontWeight:600,cursor:"pointer",fontFamily:"inherit"}}>{l} ({cnt(k)})</button>)}
+      <div style={{flex:1}}/>
+      {tab==="drafted"&&cnt("drafted")>0&&<button className="btn-s" onClick={approveAll}>Approve all</button>}
+      {tab==="approved"&&cnt("approved")>0&&!run&&<button className="btn-p" disabled={!!st.sending_problem} onClick={sendAll}>Send approved</button>}
+      {run?.sending&&<><span style={{fontSize:13}}>{run.phase} ({run.added})</span><button className="btn-s" onClick={()=>{stopRef.current=true;}}>Stop</button></>}
+    </div>
+
+    {inTab.length===0&&<div style={{...card,color:"var(--t3)",textAlign:"center"}}>Nothing here yet.</div>}
+    {inTab.map(l=>{
+      const e=edits[l.id]||{};
+      const editable=l.status==="drafted"||l.status==="approved"||l.status==="rejected"||l.status==="failed";
+      const set=(k,v)=>setEdits(x=>({...x,[l.id]:{...(x[l.id]||{}),[k]:v}}));
+      return(<div key={l.id} style={card}>
+        <div style={{display:"flex",flexWrap:"wrap",gap:"4px 12px",alignItems:"baseline",marginBottom:6}}>
+          <b style={{fontSize:16}}>{l.name}</b>
+          <span style={{fontSize:13,color:"var(--t2)"}}>{l.email}</span>
+          <span style={{fontSize:11,fontWeight:700,padding:"2px 8px",borderRadius:10,background:l.tier==="lower"?"#FBF1DF":"#E4F2EE",color:l.tier==="lower"?"#8A6420":"#276551"}}>{l.tier==="lower"?"Weaker match":"Early-career"}</span>
+          <span style={{fontSize:11,color:"var(--t3)"}}>{l.status}{l.sent_at?" · "+new Date(l.sent_at).toLocaleString():""}</span>
+        </div>
+        <div style={{fontSize:13,color:"var(--t2)",lineHeight:1.5,marginBottom:4}}>Why: {l.fit_reason}</div>
+        {l.snippet&&<div style={{fontSize:13,color:"var(--t3)",lineHeight:1.5,marginBottom:4}}>"{l.snippet.slice(0,240)}"</div>}
+        <a href={l.profile_url} target="_blank" rel="noopener noreferrer" style={{fontSize:13,color:"var(--teal)",wordBreak:"break-all"}}>{l.profile_url}</a>
+        {l.error&&<div style={{fontSize:13,color:"var(--red)",marginTop:6}}>Error: {l.error}</div>}
+        <div style={{marginTop:12}}>
+          <input style={inp} value={e.subject??l.subject} disabled={!editable} onChange={ev=>set("subject",ev.target.value)}/>
+          <textarea value={e.body??l.body} disabled={!editable} onChange={ev=>set("body",ev.target.value)} rows={9} style={{...inp,height:"auto",marginTop:8,padding:"10px 12px",lineHeight:1.5,resize:"vertical"}}/>
+          {editable&&<p style={small}>Your name, postal address and a "reply no thanks to opt out" line are added under the message when it's sent. When someone replies no thanks, click Do not contact on their card.</p>}
+        </div>
+        {editable&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
+          {l.status!=="approved"&&<button className="btn-p" disabled={!!busy} onClick={()=>act(l,"approve")}>Approve</button>}
+          {(e.subject!==undefined||e.body!==undefined)&&<button className="btn-s" disabled={!!busy} onClick={()=>act(l,"save")}>Save changes</button>}
+          {l.status==="approved"&&<button className="btn-s" disabled={!!busy} onClick={()=>act(l,"unapprove")}>Move back to review</button>}
+          {l.status!=="rejected"&&<button className="btn-s" disabled={!!busy} onClick={()=>act(l,"reject")}>Reject</button>}
+          <button className="btn-s" disabled={!!busy} onClick={()=>{if(window.confirm("Never contact "+l.email+"?"))act(l,"dnc");}}>Do not contact</button>
+        </div>}
+      </div>);
+    })}
+
+    {st.events?.length>0&&<div style={card}>
+      <div style={{fontWeight:800,fontSize:15,marginBottom:8}}>Activity</div>
+      {st.events.slice(0,15).map(ev=><div key={ev.id} style={{fontSize:12,color:"var(--t2)",padding:"4px 0",borderTop:"1px solid var(--bdr)"}}>{new Date(ev.created_at).toLocaleString()} · <b>{ev.type}</b> · {ev.detail}</div>)}
+    </div>}
   </div>);
 }
 
@@ -62476,7 +65284,18 @@ function AdminMemberAnnounce({session,SUPA}){
       +preview.premium+" will get the Premium version\n"+preview.free+" will get the Free version\n\n"
       +"This sends real email and cannot be undone.")) return;
     setErr("");setBusy(true);
-    try{ setResult(await call({action:"run",audience,confirm:true})); await doCount(); }
+    // The function now sends ~60 a minute and stops after ~90s (2026-12-21 outage);
+    // keep calling until nothing is left. The log table means nobody gets it twice.
+    try{
+      let total=0,errs=[],guard=0,d=null;
+      while(guard++<60){
+        d=await call({action:"run",audience,confirm:true});
+        total+=d.sent||0; if(d.errors?.length) errs=errs.concat(d.errors);
+        setResult({...d,sent:total,errors:errs.slice(0,5),progress:(d.remaining>0?d.remaining:0)});
+        if(!(d.remaining>0)||!(d.sent>0)) break;
+      }
+      await doCount();
+    }
     catch(e){ setErr(e.message); }
     finally{ setBusy(false); }
   };
@@ -62515,7 +65334,7 @@ function AdminMemberAnnounce({session,SUPA}){
     </div>}
 
     {result&&<div style={{background:"rgba(27,135,62,.08)",border:"1px solid rgba(27,135,62,.3)",borderRadius:10,padding:"12px 14px",marginBottom:12,fontSize:13,color:"#146B31",fontWeight:600}}>
-      Sent {result.sent} email{result.sent===1?"":"s"}.{result.errors?.length?" Errors: "+result.errors.join("; "):""}
+      Sent {result.sent} email{result.sent===1?"":"s"}.{busy&&result.progress>0?" Still sending, about 60 a minute — "+result.progress+" to go. Keep this page open.":""}{result.errors?.length?" Errors: "+result.errors.join("; "):""}
     </div>}
 
     <div style={{borderTop:"1px solid var(--bdr)",paddingTop:12,display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
@@ -63037,7 +65856,8 @@ function AdminMonthlyEvent({session}){
   useEffect(()=>{loadPremium();},[loadPremium]);
 
   const fetchPremiumRecipients=async()=>{
-    const {data}=await window.sb.from("profiles").select("email,display_name,banned").eq("membership_status","active").limit(5000);
+    const {data}=await window.sb.from("profiles").select("id,display_name,banned").eq("membership_status","active").limit(5000);
+    await scWithPrivate(data||[]);
     const re=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;const seen=new Set();const out=[];
     (data||[]).forEach(p=>{const email=(p.email||"").toLowerCase().trim();if(!email||!re.test(email)||p.banned||seen.has(email))return;seen.add(email);out.push({email,name:(p.display_name||"").trim()});});
     return out;
@@ -63088,8 +65908,9 @@ function AdminMonthlyEvent({session}){
   const loadMembers=useCallback(async()=>{
     setMembersErr("");
     try{
-      const {data,error}=await window.sb.from("profiles").select("email,display_name,banned,premium_started_at,created_at").eq("membership_status","active").limit(5000);
+      const {data,error}=await window.sb.from("profiles").select("id,display_name,banned,premium_started_at,created_at").eq("membership_status","active").limit(5000);
       if(error)throw error;
+      await scWithPrivate(data||[]);
       const re=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;const seen=new Set();const out=[];
       (data||[]).forEach(p=>{const email=(p.email||"").toLowerCase().trim();if(!email||!re.test(email)||p.banned||seen.has(email))return;seen.add(email);out.push({email,name:(p.display_name||"").trim(),since:p.premium_started_at||p.created_at});});
       out.sort((a,b)=>new Date(b.since||0)-new Date(a.since||0));
@@ -63368,6 +66189,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
   const [audit,setAudit]=useState([]);
   const [pendingBookings,setPendingBookings]=useState(null);
   const [err,setErr]=useState("");
+  const extraLateRef=useRef(null); // traffic tiles arrive after the overview renders
   // Member drill-down: clicking the Premium / Paid tiles opens a list of those members.
   const [members,setMembers]=useState({premium:[],paid:[]});
   const [memberList,setMemberList]=useState(null); // {title, rows} when the list modal is open
@@ -63380,13 +66202,14 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
       // the catalog was fixed: a .limit(5000) does not lift PostgREST's
       // 1000-row response cap, so these tiles quietly stopped counting the
       // newest rows the moment a table crossed 1000.
-      const [pu,cu,a,au,br,xs]=await Promise.all([
-        fetchAllRows(()=>window.sb.from("profiles").select("id,display_name,email,headshot_url,user_type,banned,suspended,verified,featured,verification_status,can_post_castings,membership_status,plan_type,subscription_status,created_at").order("created_at",{ascending:false})),
+      // Traffic tiles (admin_extra_stats) can take seconds when the DB is slow; load them AFTER the overview shows (owner 2026-12-21).
+      window.sb.rpc("admin_extra_stats").then(xs=>{const d=(xs&&!xs.error&&xs.data)?xs.data:null;extraLateRef.current=d;if(d)setStats(st=>st?{...st,extra:d}:st);}).catch(()=>{});
+      const [pu,cu,a,au,br]=await Promise.all([
+        fetchAllRows(()=>window.sb.from("profiles").select("id,display_name,headshot_url,user_type,banned,suspended,verified,featured,verification_status,can_post_castings,membership_status,plan_type,subscription_status,created_at").order("created_at",{ascending:false})).then(rows=>scWithPrivate(rows)),
         fetchAllRows(()=>window.sb.from("castings").select("status,featured").order("created_at",{ascending:false})),
         window.sb.rpc("admin_application_stats"),
         window.sb.from("audit_logs").select("*").order("created_at",{ascending:false}).limit(10),
-        window.sb.from("class_booking_requests").select("id,status",{count:"exact"}).eq("status","pending_review").limit(5),
-        window.sb.rpc("admin_extra_stats")
+        window.sb.from("class_booking_requests").select("id,status",{count:"exact"}).eq("status","pending_review").limit(5)
       ]);
       if(a.error||au.error){setErr((a.error||au.error).message);return;}
       const ap=a.data||{};
@@ -63419,7 +66242,7 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
         // in — those are members inside the retry window, not lost revenue.
         plan_monthly:pu.filter(x=>isPayingSub(x)&&x.plan_type==="monthly").length,
         plan_yearly:pu.filter(x=>isPayingSub(x)&&x.plan_type==="yearly").length,
-        extra:(xs&&!xs.error&&xs.data)?xs.data:null
+        extra:extraLateRef.current
       });
       const byNewest=(arr)=>arr.slice().sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
       setMembers({
@@ -63432,7 +66255,8 @@ function AdminOverview({onGoToBookingRequests,session,myProfile}){
   // Fetch the full profile row on demand, then render it with the same views the Users tab uses.
   const openProfile=async(id)=>{
     setOpeningId(id);
-    const {data,error}=await window.sb.from("profiles").select("*").eq("id",id).single();
+    const {data,error}=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",id).single();
+    if(data)await scWithPrivate(data);
     setOpeningId(null);
     if(error||!data){alert("Could not load profile: "+(error?.message||"not found"));return;}
     setMemberList(null);
@@ -63650,13 +66474,13 @@ function MediaHealthPanel(){
       <h3 style={{fontWeight:800,fontSize:15,margin:0,color:"var(--t2)"}}>Media health · homepage videos and photos</h3>
       <div style={{display:"flex",gap:6}}>{[1,7,30].map(x=><button key={x} className={days===x?"btn-p btn-sm":"btn-s btn-sm"} onClick={()=>setDays(x)}>{x===1?"24 hours":x+" days"}</button>)}</div>
     </div>
-    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px",lineHeight:1.55}}>One anonymous report from each real visitor who lands on the homepage (since 10 Dec 2026; no staff, no bots, cookie choices respected). A <b>problem visit</b> = the cosmonaut never started, its picture froze, a looping clip sat still 8 s or more, or a photo failed to load. Waits on a slow connection and phones in Low Power Mode are shown but not counted: the site keeps a still on purpose there. A daily email goes out if problem visits pass about 2% (20+ visits, 3+ problems).</p>
+    <p style={{color:"var(--t3)",fontSize:12,margin:"0 0 12px",lineHeight:1.55}}>One anonymous report from each real visitor who lands on the homepage (since 10 Dec 2026; no staff, no bots, cookie choices respected). The cosmonaut is timed from the moment a visitor can first see the banner, after the opening curtain and the "Be Inspired" opening (since 24 Dec 2026; older visits were timed from page load, ≤4 s counted as on time). A <b>problem visit</b> = the cosmonaut never started (or sat still 8 s+ once seen), its picture froze, a looping clip sat still 8 s or more, or a photo failed to load. Waits on a slow connection and phones in Low Power Mode are shown but not counted: the site keeps a still on purpose there. A daily email goes out if problem visits pass about 2% (20+ visits, 3+ problems).</p>
     {err&&<p style={{color:"#c0392b",fontSize:13,margin:"0 0 12px"}}>{err}</p>}
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,marginBottom:16}}>
       <StatTile num={d?visits:"—"} label="Visits reported"/>
       <StatTile num={d?n("problem_visits")+" ("+pct(n("problem_visits"),visits)+")":"—"} label="Problem visits" danger={n("problem_visits")>0}/>
-      <StatTile num={d?pct(n("banner_ok"),bv):"—"} label="Cosmonaut moving by curtain (≤4 s)"/>
-      <StatTile num={d?n("banner_late"):"—"} label="Cosmonaut late (4–10 s)"/>
+      <StatTile num={d&&n("banner_shown")?pct(n("banner_moving_seen"),n("banner_shown")):"—"} label="Cosmonaut moving when first seen"/>
+      <StatTile num={d?n("banner_late"):"—"} label="Cosmonaut late (still ½–8 s once seen)"/>
       <StatTile num={d?n("banner_never"):"—"} label="Cosmonaut never started" danger={n("banner_never")>0}/>
       <StatTile num={d?n("banner_frozen"):"—"} label="Cosmonaut picture froze" danger={n("banner_frozen")>0}/>
       <StatTile num={d?n("clips_late"):"—"} label="Clip still 8 s+" danger={n("clips_late")>0}/>
@@ -63670,14 +66494,14 @@ function MediaHealthPanel(){
         <table style={{width:"100%",borderCollapse:"collapse",minWidth:640}}>
           <thead><tr>
             <th style={{...head,textAlign:"left"}}>Browser and device</th><th style={head}>Visits</th><th style={head}>Problems</th>
-            <th style={head}>Cosmonaut ≤4 s</th><th style={head}>Never</th><th style={head}>Froze</th><th style={head}>Clip still</th>
+            <th style={head}>Moving when seen</th><th style={head}>Never</th><th style={head}>Froze</th><th style={head}>Clip still</th>
             <th style={head}>Photo 5 s+</th><th style={head}>Photo failed</th><th style={head}>Slow line</th>
           </tr></thead>
           <tbody>{d.groups.map((g,i)=><tr key={i}>
             <td style={{...cell,textAlign:"left",fontWeight:700}}>{mhWhere(g)}</td>
             <td style={cell}>{g.visits}</td>
             <td style={{...cell,...bad(g.problem_visits)}}>{g.problem_visits} <span style={{color:"var(--t3)",fontWeight:400}}>({pct(g.problem_visits,g.visits)})</span></td>
-            <td style={cell}>{pct(g.banner_ok,g.banner_visits)}</td>
+            <td style={cell}>{g.banner_shown?pct(g.banner_moving_seen,g.banner_shown):"—"}</td>
             <td style={{...cell,...bad(g.banner_never)}}>{g.banner_never}</td>
             <td style={{...cell,...bad(g.banner_frozen)}}>{g.banner_frozen}</td>
             <td style={{...cell,...bad(g.clips_late)}}>{g.clips_late}</td>
@@ -63694,6 +66518,7 @@ function MediaHealthPanel(){
         {d.recent.map((r,i)=>{
           const bits=[];
           if(r.b_never)bits.push("cosmonaut never started");
+          else if(r.banner_wait_ms!=null)bits.push(r.banner_wait_ms<=500?"cosmonaut moving when first seen":"cosmonaut still "+(r.banner_wait_ms/1000).toFixed(1)+" s after it could be seen");
           else if(r.banner_start_ms!=null)bits.push("cosmonaut moving at "+(r.banner_start_ms/1000).toFixed(1)+" s");
           if(r.b_frozen)bits.push("cosmonaut froze "+(r.banner_freezes||1)+"×");
           if(r.clips_late>0)bits.push(r.clips_late+" of "+r.clips_seen+" clips still 8 s+");
@@ -63768,10 +66593,11 @@ function AdminCDVerification(){
   const reload=useCallback(async()=>{
     setLoading(true);
     const {data,error}=await window.sb.from("profiles")
-      .select("id,display_name,email,phone,company_name,company_role,user_type,verification_status,identity_verified,background_check_status,can_post_castings,verification_provider,verification_submitted_at,verification_approved_at,verification_rejected_at,verification_notes,created_at")
+      .select("id,display_name,company_name,company_role,user_type,verification_status,identity_verified,background_check_status,can_post_castings,verification_provider,verification_submitted_at,verification_approved_at,verification_rejected_at,created_at")
       .in("user_type",["cd","admin","super_admin"])
       .order("created_at",{ascending:false})
       .limit(500);
+    if(data)await scWithPrivate(data);
     if(error){setMsg("Load failed: "+error.message);setMsgType("error");}
     setUsers(data||[]);setLoading(false);
   },[]);
@@ -63897,7 +66723,8 @@ function AdminUsers({isSuperAdmin,session,myProfile}){
   const [viewingProfile,setViewingProfile]=useState(null);
   const reload=useCallback(async()=>{
     setLoading(true);
-    const {data,error}=await window.sb.from("profiles").select("*,verification_status,identity_verified,background_check_status,can_post_castings,verification_submitted_at,verification_approved_at,verification_rejected_at,verification_notes,verification_provider").order("created_at",{ascending:false}).limit(1000);
+    const {data,error}=await window.sb.from("profiles").select(PROFILE_COLS).order("created_at",{ascending:false}).limit(1000);
+    if(data)await scWithPrivate(data);
     if(error){setMsg("Load failed: "+error.message);setMsgType("error");}
     setUsers(data||[]);setLoading(false);
   },[]);
@@ -64147,12 +66974,13 @@ function AdminHeadshotCatalog({session,myProfile}){
     let data;
     try{
       data=await fetchAllRows(()=>window.sb.from("profiles")
-        .select("id,display_name,email,location,union_status,headshot_url,additional_photos,verified,featured,banned,suspended,created_at,membership_status,public_slug,visible")
+        .select("id,display_name,location,union_status,headshot_url,additional_photos,verified,featured,banned,suspended,created_at,membership_status,public_slug,visible")
         .eq("user_type","talent")
         .not("headshot_url","is",null)
         .neq("headshot_url","")
         .order("created_at",{ascending:false}));
     }catch(error){setMsg("Load failed: "+error.message);setLoading(false);return;}
+    await scWithPrivate(data||[]);
     setProfiles(data||[]);setMsg("");
     // Application counts come from admin_talent_application_counts(), which
     // aggregates in Postgres and returns a single {talent_id: n} row. Counting
@@ -64550,10 +67378,11 @@ function AdminCastings({onPendingCountChange}){
   const reload=useCallback(async()=>{
     setLoading(true);
     const {data,error}=await window.sb.from("castings")
-      .select("*,profiles:cd_id(display_name,email,company_name,user_type),roles(id,name,description,gender,age_range,ethnicity,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode)")
+      .select("*,profiles:cd_id(display_name,company_name,user_type),roles(id,name,description,gender,age_range,ethnicity,role_type,sides_pdf_url,direction_notes,slate_instructions,video_length_limit,audition_deadline,wardrobe_notes,official_takes_allowed,submission_mode)")
       .order("created_at",{ascending:false}).limit(1000);
     if(error){setMsg("Load failed: "+error.message);setMsgType("error");}
     const list=data||[];
+    await scWithPrivate(list,"cd_id","profiles");
     setCastings(list);
     setLoading(false);
     // Notify parent (AdminPanel sidebar badge)
@@ -64839,7 +67668,8 @@ function AdminApplications(){
   const [msg,setMsg]=useState("");
   const reload=useCallback(async()=>{
     setLoading(true);
-    const {data,error}=await window.sb.from("applications").select("*,talent:talent_id(display_name,email),casting:casting_id(title,prod),role:role_id(name)").order("created_at",{ascending:false}).limit(1000);
+    const {data,error}=await window.sb.from("applications").select("*,talent:talent_id(display_name),casting:casting_id(title,prod),role:role_id(name)").order("created_at",{ascending:false}).limit(1000);
+    if(data)await scWithPrivate(data,"talent_id","talent");
     if(error)setMsg("Load failed: "+error.message);
     setApps(data||[]);setLoading(false);
   },[]);
@@ -64910,11 +67740,12 @@ function AdminReports(){
   const reload=useCallback(async()=>{
     setLoading(true);
     let q=window.sb.from("reports")
-      .select("id,reporter_id,reason,details,status,created_at,resolved_at,admin_notes,subject_profile_id,subject_casting_id,reporter:reporter_id(display_name,email,user_type),subject_profile:subject_profile_id(display_name,company_name,email,user_type),subject_casting:subject_casting_id(title,prod,location,status)")
+      .select("id,reporter_id,reason,details,status,created_at,resolved_at,admin_notes,subject_profile_id,subject_casting_id,reporter:reporter_id(display_name,user_type),subject_profile:subject_profile_id(display_name,company_name,user_type),subject_casting:subject_casting_id(title,prod,location,status)")
       .order("created_at",{ascending:false}).limit(100);
     if(statusFilter!=="all")q=q.eq("status",statusFilter);
     const {data,error}=await q;
     if(error)setMsg("Load failed: "+error.message);
+    if(data){await scWithPrivate(data,"reporter_id","reporter");await scWithPrivate(data,"subject_profile_id","subject_profile");}
     setRows(data||[]);setLoading(false);
   },[statusFilter]);
   useEffect(()=>{reload();},[reload]);
@@ -65671,7 +68502,7 @@ function AdminEmailLogDetail({id,onBack}){
     </div>
     <div style={{border:"1px solid var(--bdr)",borderRadius:12,background:"#fff",padding:12}}>
       <div style={{display:"flex",gap:4,marginBottom:10}}>{tabBtn("preview","Preview")}{tabBtn("text","Plain text")}{tabBtn("html","HTML")}</div>
-      {!html&&!row.text_body?<div style={{padding:24,fontSize:14,color:"var(--t3)",textAlign:"center"}}>{row.fn==="external"?(row.kind?"No copy of this email was saved, so only its status is shown.":"Sign-in and confirmation emails are sent by the login system, so no copy is kept. Only its status is shown."):row.html_bytes?"The full email is no longer stored (kept 30 days).":"No copy of this email was stored."}</div>
+      {!html&&!row.text_body?<div style={{padding:24,fontSize:14,color:"var(--t3)",textAlign:"center"}}>{row.fn==="external"?(row.kind?"No copy of this email was saved, so only its status is shown.":"Sign-in and confirmation emails are sent by the login system, so no copy is kept. Only its status is shown."):row.html_bytes?row.fn==="premium-upsell"?"The full email is no longer stored. Upgrade emails are kept 3 days, plus one example of each version from every send.":"The full email is no longer stored (kept 30 days).":"No copy of this email was stored."}</div>
       :tab==="preview"?<iframe title="Email preview" sandbox="" srcDoc={html||`<pre style="font-family:sans-serif;white-space:pre-wrap">${(row.text_body||"").replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</pre>`} style={{width:"100%",height:820,border:"1px solid var(--bdr)",borderRadius:8,background:"#fff"}}/>
       :<pre style={{margin:0,padding:14,maxHeight:820,overflow:"auto",background:"var(--s2)",borderRadius:8,fontSize:12,lineHeight:1.5,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{tab==="html"?html:(row.text_body||(html?html.replace(/<style[\s\S]*?<\/style>/gi,"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n\n").trim():""))}</pre>}
     </div>
@@ -67328,10 +70159,11 @@ function AdminAllBookingRequests(){
   const reload=useCallback(async()=>{
     setLoading(true);setLoadErr("");
     const{data,error}=await window.sb.from("class_booking_requests")
-      .select("*,talent:user_id(id,display_name,email,headshot_url),class:class_id(id,title,instructor_name)")
+      .select("*,talent:user_id(id,display_name,headshot_url),class:class_id(id,title,instructor_name)")
       .order("created_at",{ascending:false})
       .limit(200);
     if(error){setLoadErr("Load failed: "+error.message);setLoading(false);return;}
+    await scWithPrivate(data||[],"user_id","talent");
     setRequests(data||[]);setLoading(false);
   },[]);
   useEffect(()=>{reload();},[reload]);
@@ -67556,12 +70388,13 @@ function AdminClassBookingRequests({cls,onClose}){
     setLoading(true);
     const[{data,error},{data:bsData}]=await Promise.all([
       window.sb.from("class_booking_requests")
-        .select("*,user:user_id(display_name,email,headshot_url,resume_url)")
+        .select("*,user:user_id(display_name,headshot_url,resume_url)")
         .eq("class_id",cls.id).order("created_at",{ascending:false}),
       window.sb.from("class_booked_sessions")
         .select("time_slot_id,selected_date").eq("class_id",cls.id)
     ]);
     if(error){setMsg("Load failed: "+error.message);setLoading(false);return;}
+    await scWithPrivate(data||[],"user_id","user");
     setRequests(data||[]);
     setBookedKeys(new Set((bsData||[]).map(r=>`${r.time_slot_id}_${r.selected_date}`)));
     setLoading(false);
@@ -67726,11 +70559,15 @@ function AdminClassInvitations({session}){
     if(!talentQuery.trim()){setTalentResults([]);return;}
     const t=setTimeout(async()=>{
       setSearchingTalent(true);
+      const q=talentQuery.trim().toLowerCase();
+      const pm=await scPrivate(null);
+      const eids=Object.keys(pm).filter(id=>(pm[id]?.email||"").toLowerCase().includes(q)).slice(0,40);
       const{data}=await window.sb.from("profiles")
-        .select("id,display_name,email,headshot_url")
+        .select("id,display_name,headshot_url")
         .eq("user_type","talent")
-        .or(`display_name.ilike.%${talentQuery}%,email.ilike.%${talentQuery}%`)
+        .or(`display_name.ilike.%${talentQuery}%`+(eids.length?`,id.in.(${eids.join(",")})`:""))
         .limit(8);
+      (data||[]).forEach(r=>{if(pm[r.id])Object.assign(r,pm[r.id]);});
       setTalentResults(data||[]);setSearchingTalent(false);
     },300);
     return()=>clearTimeout(t);
@@ -68205,6 +71042,7 @@ function EditCastingModal({casting,onClose,onSaved}){
   </div></div>);
 }
 
+// @@CS-ADMIN-CHUNK-END
 // ═══════════════════════════════════════════
 // URL ↔ PAGE ROUTING HELPERS
 // ═══════════════════════════════════════════
@@ -68503,7 +71341,7 @@ const ABC_CARD_COLORS=[
 ];
 const ABC_INK_LIGHT={dark:false,bar:'#1A1A2E',lgbg:'#1A1A2E',lgfg:'#fff',lgtx:'#1A1A2E',name:'#1A1A2E',head:'#6B6B80',sub:'#8E8EA0',sub2:'#9090A0',chipbg:'#F0F0F8',chipfg:'#1A1A2E',chipbd:'#E0E0F0',union:'#2563EB',rule:'#EDEDF0',slug:'#1A1A2E',border:'#E0E0E8',divider:'#E8E8F0'};
 function abcInk(hex){const c=ABC_CARD_COLORS.find(x=>x.hex===hex);return c&&c.ink?{...ABC_INK_LIGHT,...c.ink}:ABC_INK_LIGHT;}
-function ActorCardPreview({cardBg='#ffffff',formatKey='business',side='front',mailingMessage,displayName,headline,directContact,showLocation,location,tags,showUnion,unionStatus,headshotUrl,publicSlug,qrDataUrl,photoZoom,photoPosX,photoPosY,photoOffX=0,photoOffY=0,photoRef,onPhotoMouseDown,onPhotoTouchStart,isDragging,watermark,onOpen,exportMode,rootRef}){
+function ActorCardPreview({cardBg='#ffffff',formatKey='business',side='front',mailingMessage,displayName,headline,directContact,showLocation,location,tags,showUnion,unionStatus,headshotUrl,publicSlug,qrDataUrl,photoZoom,photoPosX,photoPosY,photoOffX=0,photoOffY=0,photoRef,onPhotoMouseDown,onPhotoTouchStart,isDragging,watermark,onOpen,exportMode,rootRef,photoFit='contain'}){
   const format=ABC_CARD_FORMATS[formatKey]||ABC_CARD_FORMATS.business;
   const large=formatKey!=='business';
   // Dark card colours flip the front's ink; the back (mailing side) always stays light.
@@ -68539,7 +71377,7 @@ function ActorCardPreview({cardBg='#ffffff',formatKey='business',side='front',ma
       ):(
         <>
           <div ref={photoRef} style={{width:`${format.photoPct*100}%`,flexShrink:0,position:'relative',marginTop:5,overflow:'hidden',cursor:headshotUrl&&onPhotoMouseDown?(isDragging?'grabbing':'grab'):'default',background:'#E8E8F2',userSelect:'none'}} onMouseDown={onPhotoMouseDown} onTouchStart={onPhotoTouchStart}>
-            {headshotUrl?<><div data-abc-photo="1" style={{position:'absolute',inset:0,backgroundImage:`url(${headshotUrl})`,backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:`${photoPosX}% ${photoPosY}%`,transform:`translate(${photoOffX}%,${photoOffY}%) scale(${photoZoom})`,transformOrigin:`${photoPosX}% ${photoPosY}%`,pointerEvents:'none',userSelect:'none'}}/>{!large&&!exportMode&&<div style={{position:'absolute',bottom:0,left:0,right:0,background:'linear-gradient(transparent,rgba(26,26,46,0.45))',padding:'10px 0 4px',pointerEvents:'none',zIndex:1,color:'#fff'}}><div style={{fontSize:7,textAlign:'center',color:'rgba(255,255,255,0.85)',letterSpacing:0.5,fontWeight:600}}>{photoZoom>1.05?'drag to reposition':'zoom in to crop'}</div></div>}</>:<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:36,color:'#C0C0D0'}}><Ico n="user" s={22}/></div>}
+            {headshotUrl?<><div data-abc-photo="1" style={{position:'absolute',inset:0,backgroundImage:`url(${headshotUrl})`,backgroundSize:photoFit,backgroundRepeat:'no-repeat',backgroundPosition:`${photoPosX}% ${photoPosY}%`,transform:`translate(${photoOffX}%,${photoOffY}%) scale(${photoZoom})`,transformOrigin:`${photoPosX}% ${photoPosY}%`,pointerEvents:'none',userSelect:'none'}}/>{!large&&!exportMode&&onPhotoMouseDown&&<div style={{position:'absolute',bottom:0,left:0,right:0,background:'linear-gradient(transparent,rgba(26,26,46,0.45))',padding:'10px 0 4px',pointerEvents:'none',zIndex:1,color:'#fff'}}><div style={{fontSize:7,textAlign:'center',color:'rgba(255,255,255,0.85)',letterSpacing:0.5,fontWeight:600}}>{photoZoom>1.05?'drag to reposition':'zoom in to crop'}</div></div>}</>:<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:36,color:'#C0C0D0'}}><Ico n="user" s={22}/></div>}
           </div>
           <div style={{flex:1,padding:large?'22px 22px 15px':'16px 14px 12px',display:'flex',flexDirection:'column',minWidth:0,marginTop:5,overflow:'hidden'}}>
             <div style={{marginBottom:large?13:7,flexShrink:0}}>{logo}</div>
@@ -68665,6 +71503,20 @@ function ActorBusinessCardPage({session,myProfile,onNavigate}){
       .catch(()=>setQrErr(true))
       .finally(()=>setQrLoading(false));
   },[profileUrl,qrRetryNonce]);
+  // Retry the QR by itself: as soon as the connection comes back, and a few
+  // spaced tries for a flaky connection. The Retry QR button stays as a fallback.
+  const qrAutoTries=useRef(0);
+  useEffect(()=>{if(qrDataUrl)qrAutoTries.current=0;},[qrDataUrl]);
+  useEffect(()=>{
+    if(!qrErr||!profileUrl)return;
+    const retry=()=>setQrRetryNonce(n=>n+1);
+    window.addEventListener('online',retry);
+    let t=null;
+    if(qrAutoTries.current<3&&navigator.onLine!==false){
+      t=setTimeout(()=>{qrAutoTries.current++;retry();},[4000,8000,15000][qrAutoTries.current]);
+    }
+    return()=>{window.removeEventListener('online',retry);if(t)clearTimeout(t);};
+  },[qrErr,profileUrl]);
 
   // Drag handlers for headshot crop
   const handlePhotoMouseDown=useCallback((e)=>{
@@ -69214,12 +72066,12 @@ const PAGE_PATH={
 const PAGE_SEO={
   "home":{title:"CastSlate: Casting Calls, Auditions & Acting Jobs — Film, TV & Theater",desc:"CastSlate is a modern casting platform where actors get seen, submit to roles, and casting teams review talent one profile at a time. Free to join for actors."},
   "search":{title:"Casting Calls & Auditions in NYC and Nationwide | CastSlate",desc:"Browse open casting calls for film, TV, theater, and commercials. Submit your actor profile to roles that match your look and skills."},
-  "pricing":{title:"Pricing — Free to Join, Premium from $10.75/mo | CastSlate",desc:"CastSlate is free to join for actors and your first submission is free. Upgrade to Premium from $10.75/mo for unlimited submissions, Actor Slate Video, Actor Business Card, Manager Mode, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (131 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more. See all plans and what's included."},
+  "pricing":{title:"Pricing — Free to Join, Premium from $10.75/mo | CastSlate",desc:"CastSlate is free to join for actors and your first submission is free. Upgrade to Premium from $10.75/mo for unlimited submissions, Actor Slate Video, Actor Business Card, Manager Mode, the Talent Agency & Manager Directory (650+ agencies and managers in LA, Beverly Hills & NYC), the Casting Companies Directory (222 active casting offices), the Acting & Film School Directory (351 schools and film programs), and more. See all plans and what's included."},
   "classes":{title:"Acting Classes in NYC & Online | CastSlate",desc:"Online and in-person acting classes taught by working industry professionals. Sharpen your craft and get camera-ready."},
   "actor-toolkit":{title:"Actor Toolkit: Agencies, Castings & Career Tools | CastSlate",desc:"There's no secret actor toolkit — just talent, and the right places to be found. Find agencies, apply to castings that fit, and run your own career with CastSlate."},
   "resources":{title:"Resources for Actors & Casting Directors | CastSlate",desc:"Guides and resources for actors and casting directors on the CastSlate platform."},
   "trust-safety":{title:"Casting Standards: Trust & Safety for Actors | CastSlate",desc:"The standards every casting on CastSlate meets: no audition fees, approved casting teams, clear pay labels and audition rules that keep performers safe."},
-  "pay-talent":{title:"Pay Talent — Actor Payments for Productions | CastSlate",desc:"Fast, secure talent payments for casting directors and producers. Pay actors directly through CastSlate."},
+  "pay-talent":{title:"CastSlate Pay: Coming Soon | CastSlate",desc:"Coming soon: a way for productions to pay actors where they cast them. CastSlate Pay is not open yet. Request early access."},
   "about":{title:"About CastSlate — The Casting Platform Built for Actors",desc:"CastSlate is a modern casting platform built for working actors and the industry professionals who discover them."},
   "blog":{title:"Casting News & Actor Tips — CastSlate Blog",desc:"Casting industry news, actor tips, and platform updates from the CastSlate team."},
   "careers":{title:"Careers at CastSlate",desc:"Join the team building the future of casting. Open roles at CastSlate."},
@@ -69230,13 +72082,13 @@ const PAGE_SEO={
   "accessibility":{title:"Accessibility | CastSlate",desc:"How CastSlate works to be usable by everyone: the WCAG 2.2 AA standard we aim to meet, what works today, where we are still improving, and how to get help."},
   "casting-policy":{title:"Casting Policy | CastSlate",desc:"The few kinds of castings CastSlate never accepts because they put real people in danger, and what happens when a casting breaks these rules."},
   "fair-casting":{title:"Fair Casting & Inclusion | CastSlate",desc:"CastSlate has zero tolerance for discrimination and harassment. How role requirements work, how your personal details stay private, and how to report a problem."},
-  "studios":{title:"For Studios & Production Companies | CastSlate",desc:"CastSlate for studios and production companies. Post castings, review talent, and hire fast."},
+  "studios":{title:"Casting for Studios & Production Companies | CastSlate",desc:"Post your breakdown for free, review actor submissions role by role, collect self-tapes in one place and let every actor know where they stand."},
   "news":{title:"Film, TV & Theater News for Actors | CastSlate",desc:"Industry news for actors from the trades: film, TV, theater and casting headlines, updated daily and archived by month."},
   "events":{title:"Industry Events for Actors in New York and Los Angeles | CastSlate",desc:"Film festivals, screenings, panels and mixers in New York and Los Angeles, curated every month to help actors and filmmakers meet in person."},
   "manager-mode":{title:"Manager Mode — Career Check-ins for Actors | CastSlate",desc:"CastSlate Manager Mode is a premium monthly career check-in that helps actors improve their profiles, understand casting lanes, and receive one focused task each month to become more castable."},
   "tapelink":{title:"TapeLink: Self-Tape Auditions Built Into Casting",desc:"TapeLink is CastSlate's built-in self-tape workflow. Casting directors attach sides, set self-tape instructions and take limits, and receive actor tapes through the same role page. Actors practice, record, and submit without leaving the platform."},
   "agency-directory":{title:"Talent Agency & Management Directory — 650+ Agencies in LA & NYC",desc:"CastSlate's Premium directory of 650+ talent agencies and management companies across Los Angeles, Beverly Hills and New York. Office addresses, websites, SAG-AFTRA franchised status, company size, and how each one takes submissions."},
-  "casting-directory":{title:"Casting Companies Directory — Active Casting Offices in LA & NYC",desc:"CastSlate's Premium directory of active casting offices, re-checked by hand every month, in Los Angeles and New York: each office's own submission policy, website and mailing address, with the offices that accept headshots listed first."},
+  "casting-directory":{title:"Casting Companies Directory — Active Casting Offices in LA, NYC & Across the US",desc:"CastSlate's Premium directory of active casting offices, re-checked by hand every month, in Los Angeles, New York and other US film cities: each office's own submission policy, website and mailing address, with the offices that accept headshots listed first."},
   "school-directory":{title:"Acting & Film School Directory — Acting Schools, Studios & Film Programs in LA & NYC",desc:"Free to browse: every active acting school, studio, conservatory and film program in Los Angeles and New York, checked by hand, with the techniques and classes each one teaches. A free account unlocks one school in each city; Premium unlocks them all."},
   "newsletter":{title:"Casting Calls by Email: Get New Roles in Your Inbox | CastSlate",desc:"Get open casting calls by email from CastSlate: film, TV, theater and commercial roles with age range, location and pay. Occasional emails, one-click unsubscribe."},
   "first-frame":{title:"First Frame: Hand-Picked Headshot Photographers in NYC & LA | CastSlate",desc:"First Frame is CastSlate's hand-picked list of 85 active actor-headshot photographers in New York and Los Angeles, reviewed by our team. CastSlate earns nothing from it: no commission, no referral fees and no paid placements."},
@@ -69311,7 +72163,8 @@ function setPageSEO(page,opts){
       if(!rb.dataset.orig)rb.dataset.orig=rb.getAttribute("content")||"index, follow";
       const onCs=/(^|\.)castslate\.com$/.test(window.location.hostname);
       // News story pages are template text over another outlet's story: kept out of Google too (owner 2026-12-14; vercel.json header as well).
-      rb.setAttribute("content",(page==="talent-public"&&onCs)||page==="news-article"?"noindex, follow":rb.dataset.orig);
+      // Pay Talent stays out until payments really open (owner 2026-12-24; headers too).
+      rb.setAttribute("content",(page==="talent-public"&&onCs)||page==="news-article"||page==="pay-talent"?"noindex, follow":rb.dataset.orig);
     }
   }catch(_){}
 }
@@ -69459,7 +72312,7 @@ function App(){
   const [classesOn,setClassesOn]=useState(()=>{try{return window.__SC_CLASSES_ON!==false;}catch(_){return true;}});
   useEffect(()=>{(async()=>{
     try{
-      const{data}=await window.sb.from("site_settings").select("classes_section_enabled").eq("id",1).maybeSingle();
+      const{data}=await csSettings();
       const on=data?.classes_section_enabled!==false;
       try{window.__SC_CLASSES_ON=on;}catch(_){}
       setClassesOn(on);
@@ -69580,6 +72433,24 @@ function App(){
     // the previous person's first name until the next poll tick.
     try{ window.dispatchEvent(new CustomEvent("cs:assistant-identity")); }catch(_){}
   },[isLoggedIn,myProfile?.membership_status,myProfile?.display_name]);
+  // The floating launcher steps aside while it sits on an Apply button or the homepage swiper's Next (2026-12-22) and fades back 0.4s after it is clear,
+  // so scrolling a list of roles hides it once instead of blinking per role.
+  useEffect(()=>{
+    let raf=0,back=0,hid=false;
+    const hostEl=()=>document.getElementById("castoria-root");
+    const put=on=>{hid=on;const h=hostEl();if(h)h.classList.toggle("cs-aside",on);};
+    const run=()=>{raf=0;const sr=hostEl()?.shadowRoot;const L=sr&&sr.getElementById("launch");if(!L)return;
+      if(!sr.getElementById("cs-aside-css")){const st=document.createElement("style");st.id="cs-aside-css";st.textContent=":host(.cs-aside) .launch:not(.open){opacity:0!important;visibility:hidden!important;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s!important;}";sr.appendChild(st);}
+      const a=L.getBoundingClientRect();let over=false;
+      if(a.width)for(const b of document.querySelectorAll(".b5-apply,.apply-cta,.trec-apply,.fcs-ctrl-next")){const r=b.getBoundingClientRect();
+        if(r.width&&r.right>a.left-4&&r.left<a.right+4&&r.bottom>a.top-4&&r.top<a.bottom+4){over=true;break;}}
+      if(over){clearTimeout(back);back=0;if(!hid)put(true);}
+      else if(hid&&!back)back=setTimeout(()=>{back=0;put(false);},400);};
+    const on=()=>{if(!raf)raf=requestAnimationFrame(run);};
+    document.addEventListener("scroll",on,{passive:true,capture:true});window.addEventListener("resize",on);
+    const wt=setInterval(on,1000);on();
+    return()=>{document.removeEventListener("scroll",on,{capture:true});window.removeEventListener("resize",on);clearInterval(wt);clearTimeout(back);if(raf)cancelAnimationFrame(raf);put(false);};
+  },[]);
   // Kill switch. site_settings.castoria_enabled=false turns the assistant off
   // site-wide with no deploy. The column does not have to exist: a missing one
   // throws, we swallow it, and the assistant stays on — so this can only ever
@@ -69588,7 +72459,7 @@ function App(){
     let alive=true;
     (async()=>{
       try{
-        const{data}=await window.sb.from("site_settings").select("castoria_enabled").eq("id",1).maybeSingle();
+        const{data}=await csSettings();
         if(!alive||data?.castoria_enabled!==false)return;
         window.__CS_CASTORIA_OFF=true;
         const host=document.getElementById("castoria-root");
@@ -69605,6 +72476,10 @@ function App(){
   const emailMatchesOwner=!!(session?.user?.email&&session.user.email.toLowerCase()===adminEmail);
   const isSuperAdmin=myProfile?.user_type==="super_admin"||(emailMatchesOwner&&!myProfile);
   const isAdmin=["admin","super_admin"].includes(myProfile?.user_type)||isSuperAdmin||(emailMatchesOwner&&!myProfile);
+  // Admins: fetch the admin file in a quiet moment after sign-in, so the Admin page opens at once (2026-12-21).
+  useEffect(()=>{ if(!isAdmin) return; const go=()=>{ csLoadAdmin().catch(()=>{}); };
+    const t=setTimeout(()=>{ if(typeof requestIdleCallback==="function") requestIdleCallback(go,{timeout:4000}); else go(); },3000);
+    return ()=>clearTimeout(t); },[isAdmin]);
 
   const loadProfile=useCallback(async(uid)=>{
     const _dbg=()=>{window.__SC_DBG=window.__SC_DBG||{};return window.__SC_DBG;};
@@ -69614,7 +72489,7 @@ function App(){
       let tid;
       const timeout=new Promise((_,rej)=>{tid=setTimeout(()=>rej(new Error("Profile load timed out")),10000);});
       let {data,error}=await Promise.race([
-        window.sb.from("profiles").select("*").eq("id",uid).maybeSingle(),
+        window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle(),
         timeout
       ]);
       clearTimeout(tid);
@@ -69640,11 +72515,11 @@ function App(){
             user_type:["talent","cd","admin","super_admin"].includes(pendingT)?pendingT:"talent",
             display_name:metaName||null,
             visible:true,suspended:false
-          }).select().maybeSingle();
+          }).select(PROFILE_COLS).maybeSingle();
           if(!insErr&&created){data=created;}
           else{
             // Row may already exist but RLS hid it (race); retry fetch once
-            const retry=await window.sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+            const retry=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle();
             if(!retry.error&&retry.data)data=retry.data;
             else{console.warn("[auth] profile auto-create failed:",insErr?.message||insErr);setMyProfile(null);return null;}
           }
@@ -69653,7 +72528,7 @@ function App(){
       if(data&&data.onboarded!==true&&!data.location&&!data.bio&&!data.company_name){
         try{
           await window.sb.rpc("apply_signup_metadata_to_profile");
-          const re=await window.sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+          const re=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle();
           if(!re.error&&re.data)data=re.data;
         }catch(e){console.warn("[auth] backfill RPC failed:",e?.message||e);}
       }
@@ -69665,7 +72540,7 @@ function App(){
         sessionStorage.removeItem("swipecast_pending_type");
         try{
           await window.sb.from("profiles").update({user_type:"cd"}).eq("id",uid);
-          const re2=await window.sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+          const re2=await window.sb.from("profiles").select(PROFILE_COLS).eq("id",uid).maybeSingle();
           if(!re2.error&&re2.data)data=re2.data;
         }catch(e){console.warn("[auth] pending type upgrade failed:",e?.message||e);}
       }else if(pendingType){
@@ -69685,6 +72560,7 @@ function App(){
           }else{data={...data,public_slug:base};}
         }catch(_){}
       }
+      if(data)await scWithPrivate(data);
       csSendSignupSource(data);
       setMyProfile(data||null);return data||null;
     }catch(e){
@@ -70251,7 +73127,7 @@ function App(){
     if(!castingId)return null;
     try{
       const{data,error}=await window.sb.from("castings")
-        .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+        .select("id,slug,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,casting_image_url,casting_image_path,casting_images,casting_website_url,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
         .eq("id",castingId).maybeSingle();
       if(error||!data)return null;
       const c={
@@ -70276,6 +73152,8 @@ function App(){
           rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
           rate_unit:r.rate_unit||null,
           est_days:r.est_days==null?null:Number(r.est_days),
+          est_hours:r.est_hours==null?null:Number(r.est_hours),
+          est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
           required_media:Array.isArray(r.required_media)?r.required_media:null,
           prescreen:r.prescreen||null,
         })),
@@ -70362,7 +73240,7 @@ function App(){
     // loadProfile here too (that created a double-fetch race). Fetch a minimal row
     // just to decide routing.
     try{
-      const {data,error}=await window.sb.from("profiles").select("user_type,email,membership_status,headshot_url,created_at").eq("id",user.id).maybeSingle();
+      const {data,error}=await window.sb.from("profiles").select("user_type,membership_status,headshot_url,created_at").eq("id",user.id).maybeSingle();
       if(error)console.warn("[auth] route fetch error:",error.message);
       const email=(data?.email||user.email||"").toLowerCase();
       const fallbackOwner=email&&email===(window.SC_CONFIG?.ADMIN_EMAIL||"").toLowerCase();
@@ -70431,7 +73309,7 @@ function App(){
 
   // Staff browsing never counts in the homepage media-health report either (read when it sends).
   // An admin sign-in also marks this browser for good, so it stays out of the numbers after sign-out (owner 12-16).
-  useEffect(()=>{try{const adm=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));if(adm)localStorage.setItem(CS_STAFF_DEV,"1");window.__csStaff=adm||csIsStaffDevice();}catch(_){}},[myProfile]);
+  useEffect(()=>{try{const adm=!!(myProfile&&["admin","super_admin"].includes(myProfile.user_type));if(adm)localStorage.setItem(CS_STAFF_DEV,"1");window.__csStaff=adm||CS_TEST_VISIT||csIsStaffDevice();}catch(_){}},[myProfile]);
   // Lightweight pageview tracking for site traffic (visitors/pageviews). Fire-and-forget
   // beacon on each route change; never blocks or errors the UI. Aggregated in admin-stats.
   useEffect(()=>{
@@ -70445,7 +73323,7 @@ function App(){
       // Never count staff/owner browsing, and never count admin pages.
       if(myProfile&&["admin","super_admin"].includes(myProfile.user_type))return;
       // Owner's own browsers stay out even when signed out (marked below or via ?notrack=1).
-      if(csIsStaffDevice())return;
+      if(CS_TEST_VISIT||csIsStaffDevice())return;
       if(typeof window!=="undefined"&&(window.location.pathname||"").startsWith("/admin"))return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
@@ -70533,7 +73411,7 @@ function App(){
         const isUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug);
         const field=isUUID?"id":"slug";
         const {data,error}=await window.sb.from("castings")
-          .select("id,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,status,published,has_nudity,nudity_details,casting_image_url,casting_image_path,casting_images,casting_website_url,slug,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
+          .select("id,title,type,prod,tagline,synopsis,location,pay,deadline,expires_at,go_live_at,created_at,union_status,featured,is_admin_created,admin_verified,cd_id,status,published,has_nudity,nudity_details,casting_image_url,casting_image_path,casting_images,casting_website_url,slug,shoot_start,shoot_end,shoot_location,schedule_note,talent_scope,creator_path,audition_mode,crew_credits,roles(id,name,description,gender,age_range,ethnicity,pay,role_type,rate_amount,rate_unit,est_days,est_hours,est_weeks,required_media,prescreen),profiles:cd_id(display_name,company_name,headshot_url,verified,identity_verified,background_check_status,can_post_castings,verification_status)")
           .eq(field,slug).maybeSingle();
         if(cancelled||error||!data)return;
         // Guard: hide pending/unpublished AND not-yet-live (scheduled) castings from
@@ -70573,6 +73451,8 @@ function App(){
             rate_amount:r.rate_amount==null?null:Number(r.rate_amount),
             rate_unit:r.rate_unit||null,
             est_days:r.est_days==null?null:Number(r.est_days),
+            est_hours:r.est_hours==null?null:Number(r.est_hours),
+            est_weeks:r.est_weeks==null?null:Number(r.est_weeks),
             required_media:Array.isArray(r.required_media)?r.required_media:null,
             prescreen:r.prescreen||null,
           })),
@@ -70632,10 +73512,11 @@ function App(){
   const loadBlogNav=useCallback(()=>{
     if(window.__csBlogNavP)return window.__csBlogNavP.then(d=>{setBlogNav(d);return d;});
     window.__csBlogNavP=(async()=>{try{
-      const [b,n,ss]=await Promise.all([
+      const pub=await csPublic("core");
+      const [b,n,ss]=pub&&Array.isArray(pub.news)&&Array.isArray(pub.blog)&&pub.settings?[{data:pub.blog},{data:pub.news.slice(0,10)},{data:pub.settings}]:await Promise.all([
         window.sb.from("blog_posts").select("slug,title,category,published_at,image").eq("status","published").order("sort_at",{ascending:false}).limit(2),
         window.sb.from("news_articles").select("slug,headline,category,image_url,source_name,source_url,written_at").eq("published",true).eq("status","published").order("written_at",{ascending:false}).limit(10),
-        window.sb.from("site_settings").select("news_section_enabled").eq("id",1).maybeSingle()]);
+        csSettings()]);
       const seen=new Set();
       const news=(ss?.data?.news_section_enabled===false)?[]:(n.data||[]).filter(a=>{const k=a.source_url||a.slug;if(!a.image_url||seen.has(k))return false;seen.add(k);return true;});
       return {posts:(b.data||[]).filter(x=>x.slug),news};
@@ -70739,6 +73620,7 @@ function App(){
   // varies by page (promo is home-only) and account (free-talent banner), and
   // by viewport, so we re-measure on resize and whenever those inputs change.
   const siteTopRef=useRef(null);
+  useLayoutEffect(()=>{window.__csMonNav=navigate;if(window.__csMonPage)window.__csMonPage(page==="home");},[page,navigate]);
   useLayoutEffect(()=>{
     const el=siteTopRef.current;
     if(!el)return;
@@ -70763,14 +73645,38 @@ function App(){
 
   // Show a soft shadow under the white nav only after scrolling a hair down;
   // none at the very top. Matches the Backstage-style scroll affordance.
-  const [navScrolled,setNavScrolled]=useState(false);
-  useEffect(()=>{navCardEdges();const t=setTimeout(navCardEdges,1200);window.addEventListener('resize',navCardEdges);return()=>{clearTimeout(t);window.removeEventListener('resize',navCardEdges);};},[navScrolled]);
+  // 2026-12-22 (owner: slight stutter when scrolling): this used to be app state, so the first and last pixel of every
+  // scroll re-rendered the whole app (~50 ms). The class now goes straight onto the bar. className below stays constant.
+  useEffect(()=>{navCardEdges();const t=setTimeout(navCardEdges,1200);window.addEventListener('resize',navCardEdges);return()=>{clearTimeout(t);window.removeEventListener('resize',navCardEdges);};},[page,isLoggedIn]);
   useEffect(()=>{
-    const onScroll=()=>setNavScrolled(window.scrollY>4);
+    const onScroll=()=>{const n=document.querySelector(".site-top>.nav");if(n){const on=window.scrollY>4;if(n.classList.contains("scrolled")!==on)n.classList.toggle("scrolled",on);}};
     onScroll();
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
-  },[]);
+  },[page]);
+
+  // Endless little animations rest while nobody can see them (2026-12-30, owner: phones stuttered). An animation off the screen can't be
+  // handed to the graphics chip, so the browser redrew the whole page 60 times a second for it: 16 tiny arrows in the castings line and
+  // three hidden dots kept a slow phone ~80% busy all the way down the homepage. Coming back, each one continues exactly where it would
+  // have been, so nothing looks different. Left alone: the ones that already pause themselves (tracks, directory columns) and the opening.
+  useEffect(()=>{
+    if(!("IntersectionObserver" in window)||!document.getAnimations)return;
+    const byEl=new Map(),from=new Map();
+    const show=a=>{if(!from.has(a))return;const t=from.get(a);from.delete(a);try{if(a.playState==="paused")a.startTime=t;}catch(_){}};
+    const io=new IntersectionObserver(es=>es.forEach(e=>(byEl.get(e.target)||[]).forEach(a=>{
+      if(e.isIntersecting)show(a);
+      else if(!from.has(a)&&a.playState==="running"&&a.startTime!==null)try{const t=a.startTime;a.pause();from.set(a,t);}catch(_){}
+    })),{rootMargin:"150px"});
+    const scan=()=>{try{document.getAnimations().forEach(a=>{
+      const f=a.effect,el=f&&f.target;
+      if(!el||!a.animationName||a.playState!=="running"||f.getTiming().iterations!==Infinity||el.closest("#cs-intro")||el.matches(".mq-track,.fmt-track,.adx-col"))return;
+      const L=byEl.get(el);if(L&&L.includes(a))return;
+      if(L){L.push(a);io.unobserve(el);}else byEl.set(el,[a]);
+      io.observe(el);
+    });}catch(_){}};
+    const ts=[600,2500,7000,15000].map(ms=>setTimeout(scan,ms));
+    return()=>{ts.forEach(clearTimeout);io.disconnect();[...from.keys()].forEach(show);};
+  },[page,isLoggedIn]);
 
   // ─── First-run headshot step gate ───────────────────────────────────────
   // Talent with no headshot get asked for one on their first authenticated
@@ -70962,7 +73868,7 @@ function App(){
       <div className="site-top" ref={siteTopRef}>
       {/* Thin sliding marquee directly above the featured-class banner —
           homepage only. Folds away in sync with the banner on scroll. */}
-      {page==="home"&&<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>}
+      {page==="home"&&(!window.__csMon?<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>:window.__csMonMq?ReactDOM.createPortal(<MarqueeStripe onNavigate={navigate} onViewCastingById={viewCastingById}/>,window.__csMonMq):null)}
       {/* Featured-class banner — homepage only. Replaces the old yearly promo
           stripe in this slot. Uses the Scene Study Workshop artwork as-is; the
           "view classes" hotspot routes to the Classes page. */}
@@ -70975,7 +73881,7 @@ function App(){
       {/* Removed from Browse 2026-11-21 (owner): read as a promo bar, off-palette, repeated Join Free + "Updated live";
           photo was also an unlicensed iStock preview. Component kept; flip BJS_ON to bring it back. */}
       {BJS_ON&&<BrowseJoinStripe page={page} session={session} myProfile={myProfile} authReady={authReady} onNavigate={navigate}/>}
-      <nav className={"nav"+(navScrolled?" scrolled":"")}
+      <nav className="nav"
         onPointerEnter={e=>{if(e.pointerType!=="mouse"||window.innerWidth<=900)return;clearTimeout(window.__navHoverT);navCardEdges();e.currentTarget.setAttribute("data-hov","");}}
         onPointerLeave={e=>{if(e.pointerType!=="mouse")return;clearTimeout(window.__navHoverT);const nv=e.currentTarget;window.__navHoverT=setTimeout(()=>nv.removeAttribute("data-hov"),120);}}>
         <NavLogoFold onClick={()=>navThen("home")}/>
@@ -70993,14 +73899,13 @@ function App(){
             onPointerEnter={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);clearTimeout(mmTimer.current);setMmOpen(false);setBlogOpen(false);setJoinOpen(false);setAcctOpen(false);setDirOpen(true);}}}
             onPointerLeave={e=>{if(e.pointerType==="mouse"){clearTimeout(dirTimer.current);dirTimer.current=setTimeout(()=>setDirOpen(false),180);}}}>
             {navT('nav.directories')}<span className="nav-dd-tri" aria-hidden="true"><Tri/></span>
-            {dirOpen&&<div className="nav-ddm" role="menu" onClick={e=>e.stopPropagation()}>
+            {dirOpen&&<div className="nav-ddm nav-dirs" role="menu" onClick={e=>e.stopPropagation()}>
               <div className="ddx-lbl">{navT('nav.directories')}</div>
+              {/* Owner 2026-12-22: Casting first, schools live in the footer only. */}
+              <button role="menuitem" className={page==="casting-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("casting-directory");}}>
+                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} casting offices · printable actor cards</small></button>
               <button role="menuitem" className={page==="agency-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("agency-directory");}}>
                 <i className="ic"><Ico n="building-bank" s={17}/></i><b>{navT('nav.agencyDirectory')}</b><small>650+ talent agencies &amp; managers · LA + NY</small></button>
-              <button role="menuitem" className={page==="casting-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("casting-directory");}}>
-                <i className="ic"><Ico n="movie" s={17}/></i><b>{navT('nav.castingDirectory')}</b><small>{CASTING_OFFICES.length} active casting offices · who accepts headshots</small></button>
-              <button role="menuitem" className={page==="school-directory"?"on":""} onClick={()=>{setDirOpen(false);navigate("school-directory");}}>
-                <i className="ic"><Ico n="school" s={17}/></i><b>{navT('nav.schoolDirectory')}</b><small>351 schools &amp; film programs · LA + NY</small></button>
               {/* Bottom row (owner 2026-11-21, demo castslate-nav-option1-states-demo.html): same structure as Manager Mode; Premium members get "Open…" instead of the sales line. */}
               {/* p, not span: .nav-links span (bold, padding) would otherwise leak in. Premium: no link, the columns are the links. */}
               <div className="ddx-foot">
@@ -71168,9 +74073,8 @@ function App(){
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <button className="mm-link" onClick={()=>navThen("search")}>{navT('nav.browse')}</button>
             <div className="mm-sect">{navT('nav.directories')}</div>
-            <button className="mm-link" onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
             <button className="mm-link" onClick={()=>navThen("casting-directory")}>{navT('nav.castingDirectory')}</button>
-            <button className="mm-link" onClick={()=>navThen("school-directory")}>{navT('nav.schoolDirectory')}</button>
+            <button className="mm-link" onClick={()=>navThen("agency-directory")}>{navT('nav.agencyDirectory')}</button>
             <button className="mm-link" style={{marginTop:10}} onClick={()=>navThen("manager-mode")}>{navT('nav.managerMode')}<small className="mm-link-sub">{navT('nav.mmSub')}</small></button>
             <button className="mm-link" onClick={()=>navThen("blog")}>{navT('nav.blog')}<small className="mm-link-sub">{navT('nav.blogMob')}</small></button>
             <button className="mm-link" onClick={()=>navThen("about")}>{navT('nav.about')}</button>
@@ -71278,7 +74182,7 @@ function App(){
           :<PageLoader/>)}
         {page==="admin"&&(!authReady?<PageLoader/>:isLoggedIn&&isAdmin?
           <ErrorBoundary label="Admin" onReset={()=>navigate("home")}>
-            <AdminPage session={session} profile={myProfile} isSuperAdmin={isSuperAdmin} onNavigate={navigate}/>
+            <CsAdminLazy session={session} profile={myProfile} isSuperAdmin={isSuperAdmin} onNavigate={navigate}/>
           </ErrorBoundary>
           :isLoggedIn?<PageLoader/>:<PageLoader/>)}
         {/* Registration pages are guarded — a logged-in user with an existing

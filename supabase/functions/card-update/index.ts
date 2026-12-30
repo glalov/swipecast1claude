@@ -29,6 +29,16 @@
 // GET  ?action=go&t=<token>                  → redirect to the member's Stripe payment page
 // GET/POST ?action=unsubscribe&uid=<id>      → stop THESE emails for that member
 //
+// Members who CANCELLED while a payment was unpaid (owner, 2026-12-21, Terms 10.3)
+// get none of these emails. Instead every run settles what they owe:
+//   monthly          — only the current month stays collectible; automatic
+//                      collection is switched off on any older open invoice.
+//                      (Stripe itself stops collecting when the subscription ends.)
+//   6-month / yearly — the unpaid renewal is dropped: the subscription is
+//                      cancelled now, then its open invoices are voided. Cancel
+//                      FIRST: voiding first would make Stripe call the
+//                      subscription "active" for the whole unpaid term.
+//
 // Gated by site_settings.card_update_enabled (cron job calls run_card_update()).
 
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
@@ -182,6 +192,26 @@ async function stripe(path: string, init?: { method?: string; form?: Record<stri
   return j;
 }
 
+export async function settleCancelled(subId: string, dry: boolean, api = stripe): Promise<string> {
+  const sub = await api(`subscriptions/${subId}?expand[]=latest_invoice`);
+  if (!["past_due", "unpaid"].includes(sub.status) || !(sub.cancel_at_period_end || sub.cancel_at)) return `nothing to do (${sub.status})`;
+  const latest = sub.latest_invoice;
+  if (latest?.status !== "open") return `nothing to do (invoice ${latest?.status ?? "none"})`;
+  const rec = sub.items?.data?.[0]?.price?.recurring;
+  if (!rec?.interval) return "skipped: unknown billing interval";
+  const open = (await api(`invoices?subscription=${encodeURIComponent(subId)}&status=open&limit=100`)).data || [];
+  if (rec.interval === "month" && (rec.interval_count ?? 1) === 1) {
+    const older = open.filter((i: any) => i.id !== latest.id && i.auto_advance);
+    if (!dry) for (const i of older) await api(`invoices/${i.id}`, { method: "POST", form: { auto_advance: "false" } });
+    return `monthly: current month still owed, ${older.length} older invoice(s) stopped`;
+  }
+  if (!dry) {
+    await api(`subscriptions/${subId}`, { method: "DELETE", form: { invoice_now: "false", prorate: "false" } });
+    for (const i of open) await api(`invoices/${i.id}/void`, { method: "POST" });
+  }
+  return `long plan: renewal dropped, ${open.length} invoice(s) voided`;
+}
+
 function planLabel(sub: any): string {
   const price = sub?.items?.data?.[0]?.price;
   if (!price?.unit_amount) return "membership price";
@@ -294,11 +324,20 @@ serve(async (req) => {
     if (action !== "run" && action !== "preview") return res({ error: "Unknown action" }, 400);
     const dry = action === "preview";
     const now = Date.now();
-    const report: any = { due: [], skipped: [], sent: 0, failed: 0, recovered: 0 };
+    const report: any = { due: [], skipped: [], settled: [], sent: 0, failed: 0, recovered: 0 };
+
+    // ── 0. Cancelled while unpaid: settle what they still owe ──
+    const { data: gone, error: gErr } = await sb.from("profiles").select("id,stripe_subscription_id")
+      .in("subscription_status", ["past_due", "unpaid"]).eq("cancel_at_period_end", true).not("stripe_subscription_id", "is", null);
+    if (gErr) console.error("[card-update] cancelled lookup failed:", gErr.message);
+    for (const g of gone || []) {
+      try { report.settled.push({ id: g.id, what: await settleCancelled(g.stripe_subscription_id, dry) }); }
+      catch (e) { console.error(`[card-update] settling ${g.id} failed:`, e); report.settled.push({ id: g.id, what: `error: ${String(e).slice(0, 160)}` }); }
+    }
 
     // ── 1. Members who are past due right now (per our DB) ──
     const { data: members, error: mErr } = await sb.from("profiles")
-      .select("id,email,display_name,membership_status,subscription_status,past_due_since,stripe_customer_id,stripe_subscription_id")
+      .select("id,email,display_name,membership_status,subscription_status,past_due_since,stripe_customer_id,stripe_subscription_id,cancel_at_period_end")
       .in("subscription_status", ["past_due", "unpaid"]).not("past_due_since", "is", null).not("stripe_subscription_id", "is", null);
     if (mErr) return res({ error: mErr.message }, 500);
 
@@ -315,6 +354,7 @@ serve(async (req) => {
       const email = String(m.email || "").trim().toLowerCase();
       const who = { name: (m.display_name || "").split(" ")[0], email };
       if (!email || !email.includes("@")) { report.skipped.push({ ...who, why: "no email" }); continue; }
+      if (m.cancel_at_period_end) { report.skipped.push({ ...who, why: "cancelled" }); continue; }
       if (optedOut.has(m.id)) { report.skipped.push({ ...who, why: "turned these emails off" }); continue; }
       if (suppressed.has(email)) { report.skipped.push({ ...who, why: "unsubscribed from all email" }); continue; }
 
@@ -332,7 +372,7 @@ serve(async (req) => {
       let sub: any;
       try { sub = await stripe(`subscriptions/${m.stripe_subscription_id}?expand[]=latest_invoice`); }
       catch (e) { report.skipped.push({ ...who, why: `stripe error: ${String(e).slice(0, 120)}` }); continue; }
-      if (!["past_due", "unpaid"].includes(sub.status) || sub.latest_invoice?.status !== "open") { report.skipped.push({ ...who, why: `stripe says ${sub.status}, invoice ${sub.latest_invoice?.status ?? "none"}` }); continue; }
+      if (sub.cancel_at_period_end || !["past_due", "unpaid"].includes(sub.status) || sub.latest_invoice?.status !== "open") { report.skipped.push({ ...who, why: `stripe says ${sub.status}, invoice ${sub.latest_invoice?.status ?? "none"}` }); continue; }
 
       const paused = m.membership_status !== "active";
       const link = m.stripe_customer_id ? await lastFailWasLink(m.stripe_customer_id) : false;

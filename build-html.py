@@ -1,6 +1,8 @@
 import re, datetime, subprocess, os, sys, tempfile, shutil, time
 
 BUILD_VERSION = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S")
+MON_CSS = open("assets/mon/mon.css", encoding="utf-8").read()
+MON_JS = open("assets/mon/snow.js", encoding="utf-8").read() + "\n" + open("assets/mon/newyear.js", encoding="utf-8").read() + "\n" + open("assets/mon/mon.js", encoding="utf-8").read()  # snow and New Year first: mon.js starts them
 JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
 BABEL_CACHE = os.path.expanduser("~/.castslate_babel_standalone.js")
 # Self-hosted @font-face rules for DM Sans + Source Serif 4 (2026-10-21). Their
@@ -9,6 +11,8 @@ BABEL_CACHE = os.path.expanduser("~/.castslate_babel_standalone.js")
 # shape late). Same files/axes Google served — no visual change. Other subsets in
 # this CSS still point at fonts.gstatic.com and only load if those characters appear.
 SELF_FONTS_CSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor/fonts/fonts.css"), encoding="utf-8").read().strip()
+# Icon stylesheet + small icon font made by tools/build-icons.py (its two file names, one per line).
+ICONS_CSS, ICONS_FONT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor/icons/current.txt"), encoding="utf-8").read().split()
 SELF_FONT_PRELOADS = ["/vendor/fonts/dmsans-latin-206ef647.woff2", "/vendor/fonts/serif-latin-0d04bb72.woff2", "/vendor/fonts/fraunces-latin-9fe3e924.woff2"]
 SELF_FONT_PRELOAD_TAGS = "\n".join(f'  <link rel="preload" as="font" type="font/woff2" href="{u}" crossorigin/>' for u in SELF_FONT_PRELOADS)
 
@@ -103,22 +107,56 @@ jsx_raw += "\ntry{var __seo=document.getElementById('cs-seo');if(__seo)__seo.rem
 DEV_RUNTIME_BABEL = ("--dev" in sys.argv) or (os.environ.get("CASTSLATE_DEV") == "1")
 MAX_ATTEMPTS = 5
 
-compiled_js, compile_err = None, None
-if DEV_RUNTIME_BABEL:
-    print("  --dev: skipping build-time compile (in-browser Babel — LOCAL PREVIEW ONLY)")
-else:
-    print("  Compiling JSX…")
+# ── Split bundle (2026-12-21) ────────────────────────────────────────────────
+# The admin area (casting generator data + admin pages, ~40% of the source) is compiled into its own file,
+# admin.js, loaded only when an admin opens the Admin page (CsAdminLazy in the JSX). Every visitor downloads
+# and runs a much smaller app.js. Both files are classic scripts, so admin.js sees app.js's top-level names.
+# Guard: nothing outside the block may use a name declared inside it, except AdminPage (through CsAdminLazy);
+# otherwise the build stops, because that name would not exist for visitors.
+ADMIN_START, ADMIN_END = "// @@CS-ADMIN-CHUNK-START", "// @@CS-ADMIN-CHUNK-END"
+admin_raw = None
+_ma = re.search(r'^' + re.escape(ADMIN_START) + r'$', jsx_raw, flags=re.M)
+_mb = re.search(r'^' + re.escape(ADMIN_END) + r'$', jsx_raw, flags=re.M)
+if not DEV_RUNTIME_BABEL and _ma and _mb:
+    _a = _ma.start(); _b = _mb.end()
+    admin_raw = jsx_raw[_a:_b]
+    _main = jsx_raw[:_a] + jsx_raw[_b:]
+    _names = re.findall(r'^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:const|let|var|class)\s+([A-Za-z_$][\w$]*)', admin_raw, flags=re.M)
+    _names = [x or y for x, y in _names]
+    _leaks = [n for n in _names if n != "AdminPage" and re.search(r'(?<![\w$.])' + re.escape(n) + r'(?![\w$])', _main)]
+    if _leaks or "AdminPage" not in _names:
+        print(f"  ✗ BUILD ABORTED — admin split: names used outside the admin block: {_leaks or 'AdminPage missing'}")
+        print("    Move the shared code out of the @@CS-ADMIN-CHUNK block. NO files were changed.")
+        sys.exit(1)
+    jsx_raw = _main
+
+def compile_with_retries(src, what):
+    out, err = None, None
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        compiled_js, compile_err = compile_jsx(jsx_raw)
-        if compiled_js:
+        out, err = compile_jsx(src)
+        if out:
             note = "" if attempt == 1 else f" — succeeded on attempt {attempt}"
-            print(f"  ✓ JSX pre-compiled ({len(compiled_js):,} chars){note}")
-            break
-        print(f"  ⚠ compile attempt {attempt}/{MAX_ATTEMPTS} failed: {compile_err}")
+            print(f"  ✓ {what} pre-compiled ({len(out):,} chars){note}")
+            return out, None
+        print(f"  ⚠ {what} compile attempt {attempt}/{MAX_ATTEMPTS} failed: {err}")
         if attempt < MAX_ATTEMPTS:
             wait = 2 * attempt
             print(f"    retrying in {wait}s (compile failures are usually transient)…")
             time.sleep(wait)
+    return None, err
+
+compiled_js, compile_err = None, None
+compiled_admin = None
+if DEV_RUNTIME_BABEL:
+    print("  --dev: skipping build-time compile (in-browser Babel — LOCAL PREVIEW ONLY)")
+else:
+    print("  Compiling JSX…")
+    compiled_js, compile_err = compile_with_retries(jsx_raw, "JSX")
+    if compiled_js and admin_raw is not None:
+        compiled_admin, compile_err = compile_with_retries(admin_raw, "Admin JSX")
+        if not compiled_admin or "function AdminPage(" not in compiled_admin:
+            compiled_js = None
+            compile_err = compile_err or "admin.js has no AdminPage"
 
 if compiled_js:
     USE_BABEL_RUNTIME = False
@@ -143,7 +181,10 @@ else:
 # HTML file per crawlable route without duplicating the (huge) app on disk.
 if not USE_BABEL_RUNTIME:
     APP_FILE = "app.js"
+    compiled_js = compiled_js.replace("__CS_BUILD_VERSION__", BUILD_VERSION)
     open(APP_FILE, "w", encoding="utf-8").write(compiled_js)
+    if compiled_admin:
+        open("admin.js", "w", encoding="utf-8").write(compiled_admin)
     # Sequenced boot (see loader below): the intro owns the main thread for
     # its opening beat. All payloads start DOWNLOADING at t=0 via preload
     # hints; EXECUTION of react -> react-dom -> supabase -> client init ->
@@ -201,9 +242,15 @@ if not USE_BABEL_RUNTIME:
       if(noHold||!document.getElementById('cs-intro')){once();return;}
       /* ?intro=v2 test (2026-12-03): measured in Chrome, the pen worker froze ~0.77s while app.js ran, so on the
          first page of a visit app.js waits until the pen has finished drawing (the turn after it is compositor-timed). */
-      var hold=(window.__csV2&&window.__csPenOn)?1850:900;
-      requestAnimationFrame(function(){setTimeout(once,hold);});
-      setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      function boot(){
+        /* 2026-12-29: the arrows opening replaced the pen and lost this wait (app.js froze Safari ~0.43s while the name slid
+           out). Tied to the opening's own class now, so it holds whenever the arrows play. */
+        var hold=(window.__csV2&&document.querySelector('#cs-intro.cs-ar'))?1640:900;
+        requestAnimationFrame(function(){setTimeout(once,hold);});
+        setTimeout(once,hold+700);   /* hidden tab: rAF never fires - boot anyway */
+      }
+      /* loaded in the background by Chrome (prerender): start with the opening, when the page is on screen (its listener was added first) */
+      if(document.prerendering)document.addEventListener('prerenderingchange',boot,{once:true});else boot();
     })();
   </script>'''
     app_tag = BOOT_LOADER.replace("__APPSRC__", f"/app.js?v={BUILD_VERSION}")
@@ -242,8 +289,8 @@ SITE = "https://www.castslate.com"
 # scripts, so the bytes are in cache before React ever mounts the element.
 # Keep this route-scoped — preloading the studio strip on all 18 routes would
 # spend the budget on pages that never show it.
-STUDIO_LOGOS = ["warner", "universal", "disney", "sony", "paramount", "marvel"]
-CDX_STUDIO_LOGOS = ["netflix", "hbo", "appletv", "primevideo", "disneyplus", "nbc"]
+STUDIO_LOGOS = ["netflix", "hbo", "disney", "sony", "paramount", "marvel"]
+CDX_STUDIO_LOGOS = ["warner-mono", "universal-pad", "miramax", "newline", "dcstudios", "columbia"]
 ROUTE_PRELOADS = {
     "/agency-directory": [(f"/logos/{n}.svg", "image") for n in STUDIO_LOGOS],
     "/casting-directory": [(f"/logos/{n}.svg", "image") for n in CDX_STUDIO_LOGOS]
@@ -292,6 +339,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     }}catch(e){{}}
   }})();
   </script>
+  <!-- Full-screen film opening on the homepage (assets/mon, owner, live 2026-12-22). /?mon=0 = the previous homepage. -->
+  <script>window.__csMon=!window.__CS_MEMBER_HOST&&!/[?&]mon=0(&|$)/.test(location.search);if(window.__csMon&&(location.pathname==='/'||location.pathname==='/index.html'))document.documentElement.className+=' mon';</script>
+  <style>{MON_CSS}</style>
   <style>html.cs-pre,html.cs-pre body{{background:#0A0A0A}}.cs-member #cs-intro,.cs-member #cs-seo,.cs-member #cs-stub-launch,.cs-member #cs-loading .logo{{display:none!important}}</style>
   <title>{title}</title>
   <meta name="description" content="{desc}"/>
@@ -402,11 +452,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        round trip before any text could paint. -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@1,9..40,400&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@500;600;700;800&amp;family=Roboto:wght@400;500;600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"/>
   <!-- Tabler line-icon webfont (replaces emoji UI icons). Loaded async so a
-       slow CDN can never block the first paint — the intro must start
+       slow line can never block the first paint — the intro must start
        instantly; icons are only consumed after React mounts anyway. -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" onload="this.onload=null;this.rel='stylesheet'"/>
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css"/></noscript>
+  <link rel="preload" as="style" href="/vendor/icons/{ICONS_CSS}" onload="this.onload=null;this.rel='stylesheet'"/>
+  <noscript><link rel="stylesheet" href="/vendor/icons/{ICONS_CSS}"/></noscript>
   <!-- Structured Data: WebSite -->
   <script type="application/ld+json">
   {{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.castslate.com/#website","name":"CastSlate","alternateName":["Cast Slate","CastSlate Casting"],"url":"https://www.castslate.com/","inLanguage":"en-US","publisher":{{"@id":"https://www.castslate.com/#organization"}}}}
@@ -498,6 +547,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       will-change:transform;
     }}
     #cs-intro.cs-go .cs-intro-hold{{-webkit-animation:cs-mark-up 1.6s ease forwards;animation:cs-mark-up 1.6s ease forwards;}}
+    /* Moonlight (owner, 2026-12-23; 2026-12-24 owner picked "Softest, gentle centre": even along the whole edge, faint wide lift in the middle). homepage only. A soft cool glow just above the falling edge, so the black curtain
+       is visible over the dark film. Sibling of the curtain (which clips), moves with the same keyframes. Transform/opacity only. */
+    #cs-intro .cs-edge{{display:none;}}
+    html.mon #cs-intro .cs-edge{{display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;will-change:transform;}}
+    #cs-intro .cs-edge i{{position:absolute;left:0;right:0;bottom:100%;height:170px;opacity:0;-webkit-transition:opacity .3s ease;transition:opacity .3s ease;will-change:opacity;background:radial-gradient(85% 100% at 50% 100%,rgba(196,212,236,.06),rgba(196,212,236,.022) 45%,rgba(196,212,236,0) 80%),linear-gradient(to top,rgba(196,212,236,.08),rgba(196,212,236,.034) 36%,rgba(196,212,236,.01) 68%,rgba(196,212,236,0));}}
+    html.mon #cs-intro.cs-go .cs-edge{{-webkit-animation:cs-bg-down 1.6s ease forwards;animation:cs-bg-down 1.6s ease forwards;}}
+    #cs-intro.cs-go .cs-edge i{{opacity:1;}}
     #cs-intro .cs-intro-mark{{
       display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:16px;
       opacity:0;-webkit-transform:translateY(28px) scale(.965);transform:translateY(28px) scale(.965);
@@ -505,9 +561,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
          bundle executes on cold loads; without this the text re-rasters
          between frames under load and visibly flickers ("blinks"). */
       will-change:transform,opacity;-webkit-backface-visibility:hidden;backface-visibility:hidden;
-      /* The viewpoint for the cube's 3D turn. Without it rotateY renders flat
-         and the turn reads as a squash rather than a rotation. */
-      -webkit-perspective:700px;perspective:700px;
+      /* The viewpoint for the cube's 3D turn: centre of the whole logo, 700px away. It sits inside the cs-turn keyframes
+         (2026-12-24) because Safari ignored `perspective` on this element and the card squashed flat on iPhones.
+         --cs-px = from the box centre to the logo centre = (gap + name) / 2. */
+      --cs-px:126px;
     }}
     /* Animations begin only on .cs-ready — added on the second painted frame,
        so the fade always starts from a frame the user actually saw and can
@@ -523,7 +580,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        name ("blink"). Sizes are in em so the media query below still scales it. */
     #cs-intro .cs-intro-name{{position:relative;display:block;flex-shrink:0;font-size:52px;width:4.539em;height:1.302em;}}
     #cs-intro .cs-intro-name svg{{display:block;width:100%;height:100%;}}
-    @media (max-width:359px){{#cs-intro .cs-intro-name{{font-size:49px;}}}}
+    @media (max-width:359px){{#cs-intro .cs-intro-name{{font-size:49px;}}#cs-intro .cs-intro-mark{{--cs-px:119px;}}}}
     /* Desktop sizing: the lockup scales with the screen (about 30vw wide, 52px
        type floor = the old size, 720px-wide cap) and sits at ~47% of the screen
        height instead of dead centre. Phones/tablets (<1024px) keep the original
@@ -531,7 +588,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        box, gap and name stay in proportion. */
     @media (min-width:1024px){{
       #cs-intro .cs-intro-hold{{box-sizing:border-box;padding-bottom:6vh;}}
-      #cs-intro .cs-intro-mark{{font-size:clamp(52px,4.74vw,113px);gap:.3077em;}}
+      #cs-intro .cs-intro-mark{{font-size:clamp(52px,4.74vw,113px);gap:.3077em;--cs-px:2.4234em;}}
       #cs-intro .cs-intro-box{{width:1.4231em;height:1.4231em;border-radius:.3077em;}}
       #cs-intro .cs-intro-name{{font-size:1em;}}
     }}
@@ -615,17 +672,17 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     #cs-intro.cs-pen .cs-intro-mark{{position:relative;}}
     #cs-intro.cs-pen .cs-de,#cs-intro.cs-pen .cs-dh,#cs-intro.cs-pen .cs-draw-rect,#cs-intro.cs-pen .cs-draw-ol,#cs-intro.cs-pen .cs-draw-nc{{display:none;}}
     #cs-intro.cs-pen .cs-intro-name>svg{{opacity:0;will-change:opacity;}}
-    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{{-webkit-animation:csd-in .18s ease 1.72s forwards;animation:csd-in .18s ease 1.72s forwards;}}
-    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{{-webkit-animation:csd-in .18s ease 1.70s forwards;animation:csd-in .18s ease 1.70s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-intro-name>svg{{-webkit-animation:csd-rise .66s linear 1.02s forwards;animation:csd-rise .66s linear 1.02s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-draw-bg,#cs-intro.cs-pen.cs-ready .cs-intro-box>svg.cs-arrow{{-webkit-animation:csd-rise .66s linear 1.02s forwards;animation:csd-rise .66s linear 1.02s forwards;}}
     #cs-intro .cs-pen-cv{{will-change:opacity;}}
     /* identical to demo B2: the logo appears in place (no rise, no breathing), lifts once when it ignites, and the turn
        has only the rake on the box (no hairline through the name) */
     #cs-intro.cs-pen .cs-intro-mark{{-webkit-transform:none;transform:none;}}
-    #cs-intro.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.68s;}}
+    #cs-intro.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.47s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift .5s cubic-bezier(.3,1.4,.5,1) 1.47s;}}
     #cs-intro.cs-pen .cs-intro-glow{{display:none;}}
     @-webkit-keyframes csd-lift{{0%{{-webkit-transform:scale(1);transform:scale(1);}}40%{{-webkit-transform:scale(1.025);transform:scale(1.025);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
     @keyframes csd-lift{{0%{{-webkit-transform:scale(1);transform:scale(1);}}40%{{-webkit-transform:scale(1.025);transform:scale(1.025);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
-    #cs-intro.cs-pen.cs-ready .cs-pen-cv{{-webkit-animation:csd-out .42s ease 1.82s forwards;animation:csd-out .42s ease 1.82s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-pen-cv{{-webkit-animation:csd-out .36s ease 1.66s forwards;animation:csd-out .36s ease 1.66s forwards;}}
     /* 2026-12-02 glow that stays (owner, demo glow-stays.html v2): after the flash the pen glow hands over to a
        soft static halo (letters .4, card .2 so the white block doesn't bloom). The card halo turns with the card;
        both go out as the curtain falls. Static box-shadow/filter, only opacity + transform animate. Pen mode only. */
@@ -636,9 +693,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       box-shadow:0 0 11px rgba(255,255,255,.95),0 0 28px rgba(200,230,255,.75);}}
     #cs-intro.cs-pen .cs-name-halo{{display:block;position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;will-change:opacity;}}
     #cs-intro .cs-name-halo svg{{fill:#fff;-webkit-filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(200,230,255,.8));filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(200,230,255,.8));}}
-    #cs-intro.cs-pen.cs-ready .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease 1.74s forwards;animation:cs-halo-in .5s ease 1.74s forwards;}}
-    #cs-intro.cs-pen.cs-ready .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards;animation:cs-bhalo-in .5s ease 1.74s forwards;}}
-    #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease 1.53s forwards;animation:cs-halo-in .5s ease 1.53s forwards;}}
+    #cs-intro.cs-pen.cs-ready .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards;animation:cs-bhalo-in .5s ease 1.53s forwards;}}
+    #cs-intro.cs-pen.cs-ready.cs-flash .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-name-halo{{-webkit-animation:cs-halo-out .9s ease forwards;animation:cs-halo-out .9s ease forwards;}}
     #cs-intro.cs-pen.cs-ready.cs-go .cs-box-halo{{-webkit-animation:cs-bhalo-out .9s ease forwards;animation:cs-bhalo-out .9s ease forwards;}}
     @-webkit-keyframes cs-halo-in{{from{{opacity:0;}}to{{opacity:.4;}}}}@keyframes cs-halo-in{{from{{opacity:0;}}to{{opacity:.4;}}}}
@@ -652,6 +709,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     @-webkit-keyframes csd-name{{0%{{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);opacity:1;}}92%{{opacity:1;}}100%{{-webkit-transform:translate3d(100%,0,0);transform:translate3d(100%,0,0);opacity:0;}}}}
     @keyframes csd-name{{0%{{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);opacity:1;}}92%{{opacity:1;}}100%{{-webkit-transform:translate3d(100%,0,0);transform:translate3d(100%,0,0);opacity:0;}}}}
     @-webkit-keyframes csd-out{{to{{opacity:0;}}}}@keyframes csd-out{{to{{opacity:0;}}}}
+    @-webkit-keyframes csd-rise{{0%{{opacity:0.000;}}4%{{opacity:0.000;}}8%{{opacity:0.002;}}12%{{opacity:0.008;}}16%{{opacity:0.019;}}20%{{opacity:0.038;}}24%{{opacity:0.065;}}28%{{opacity:0.102;}}32%{{opacity:0.149;}}36%{{opacity:0.204;}}40%{{opacity:0.267;}}44%{{opacity:0.337;}}48%{{opacity:0.412;}}52%{{opacity:0.490;}}56%{{opacity:0.568;}}60%{{opacity:0.645;}}64%{{opacity:0.717;}}68%{{opacity:0.784;}}72%{{opacity:0.843;}}76%{{opacity:0.894;}}80%{{opacity:0.934;}}84%{{opacity:0.964;}}88%{{opacity:0.984;}}92%{{opacity:0.995;}}96%{{opacity:0.999;}}100%{{opacity:1.000;}}}}@keyframes csd-rise{{0%{{opacity:0.000;}}4%{{opacity:0.000;}}8%{{opacity:0.002;}}12%{{opacity:0.008;}}16%{{opacity:0.019;}}20%{{opacity:0.038;}}24%{{opacity:0.065;}}28%{{opacity:0.102;}}32%{{opacity:0.149;}}36%{{opacity:0.204;}}40%{{opacity:0.267;}}44%{{opacity:0.337;}}48%{{opacity:0.412;}}52%{{opacity:0.490;}}56%{{opacity:0.568;}}60%{{opacity:0.645;}}64%{{opacity:0.717;}}68%{{opacity:0.784;}}72%{{opacity:0.843;}}76%{{opacity:0.894;}}80%{{opacity:0.934;}}84%{{opacity:0.964;}}88%{{opacity:0.984;}}92%{{opacity:0.995;}}96%{{opacity:0.999;}}100%{{opacity:1.000;}}}}
     @-webkit-keyframes csd-in{{to{{opacity:1;}}}}@keyframes csd-in{{to{{opacity:1;}}}}
     #cs-intro .cs-intro-box::after{{content:"";position:absolute;top:-40%;right:-40%;bottom:-40%;left:-40%;pointer-events:none;z-index:3;opacity:0;
       background:linear-gradient(108deg,transparent 34%,rgba(255,255,255,0.25) 44%,#fff 50%,rgba(255,255,255,0.25) 56%,transparent 66%);
@@ -663,10 +721,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     #cs-intro.cs-flash .cs-intro-box{{-webkit-animation:cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;animation:cs-turn .7s cubic-bezier(.42,0,.2,1) forwards;}}
     #cs-intro.cs-flash .cs-intro-box::after{{-webkit-animation:cs-rake .7s cubic-bezier(.42,0,.3,1) forwards;animation:cs-rake .7s cubic-bezier(.42,0,.3,1) forwards;}}
     #cs-intro.cs-flash .cs-intro-box::before{{-webkit-animation:cs-shade .7s ease-in-out forwards;animation:cs-shade .7s ease-in-out forwards;}}
-    @-webkit-keyframes cs-turn{{0%{{-webkit-transform:rotateY(0) scale(1);transform:rotateY(0) scale(1);}}50%{{-webkit-transform:rotateY(180deg) scale(1.05);transform:rotateY(180deg) scale(1.05);}}100%{{-webkit-transform:rotateY(360deg) scale(1);transform:rotateY(360deg) scale(1);}}}}
-    @keyframes cs-turn{{0%{{-webkit-transform:rotateY(0) scale(1);transform:rotateY(0) scale(1);}}50%{{-webkit-transform:rotateY(180deg) scale(1.05);transform:rotateY(180deg) scale(1.05);}}100%{{-webkit-transform:rotateY(360deg) scale(1);transform:rotateY(360deg) scale(1);}}}}
+    @-webkit-keyframes cs-turn{{0%{{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);}}50%{{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);}}100%{{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);}}}}
+    @keyframes cs-turn{{0%{{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(0) scale(1);}}50%{{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(180deg) scale(1.05);}}100%{{-webkit-transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);transform:translateX(var(--cs-px)) perspective(700px) translateX(calc(var(--cs-px) * -1)) rotateY(360deg) scale(1);}}}}
     @-webkit-keyframes cs-rake{{0%{{opacity:0;-webkit-transform:translateX(-140%);transform:translateX(-140%);}}20%{{opacity:1;}}70%{{opacity:1;}}100%{{opacity:0;-webkit-transform:translateX(140%);transform:translateX(140%);}}}}
     @keyframes cs-rake{{0%{{opacity:0;-webkit-transform:translateX(-140%);transform:translateX(-140%);}}20%{{opacity:1;}}70%{{opacity:1;}}100%{{opacity:0;-webkit-transform:translateX(140%);transform:translateX(140%);}}}}
+    /* 2026-12-24 (owner: no shine in the arrow on the phone): it crossed in ~70ms, 2-4 phone frames. Half the travel = twice as long; desktop unchanged. */
+    @-webkit-keyframes cs-rake-m{{0%{{opacity:0;-webkit-transform:translateX(-75%);transform:translateX(-75%);}}20%{{opacity:1;}}70%{{opacity:1;}}100%{{opacity:0;-webkit-transform:translateX(75%);transform:translateX(75%);}}}}
+    @keyframes cs-rake-m{{0%{{opacity:0;-webkit-transform:translateX(-75%);transform:translateX(-75%);}}20%{{opacity:1;}}70%{{opacity:1;}}100%{{opacity:0;-webkit-transform:translateX(75%);transform:translateX(75%);}}}}
     @-webkit-keyframes cs-shade{{0%,100%{{opacity:0;}}50%{{opacity:1;}}}}
     @keyframes cs-shade{{0%,100%{{opacity:0;}}50%{{opacity:1;}}}}
     /* The hairline through the wordmark: a glowing DUPLICATE of the word,
@@ -716,20 +777,38 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        scheduled from cs-ready with CSS delays (--td = 820+EXTRA ms, set in csReady), so the compositor starts them
        on time even if app.js is busy on the main thread. The rules are the same with or without .cs-flash, so the
        JS class (still added for the curtain logic) restarts nothing. Halos hand over to the cs-go rules via :not(.cs-go). */
-    #cs-intro.cs-sched.cs-ready .cs-intro-box{{-webkit-animation:cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
-    #cs-intro.cs-sched.cs-ready .cs-intro-box::after{{-webkit-animation:cs-rake .7s cubic-bezier(.42,0,.3,1) var(--td) forwards;animation:cs-rake .7s cubic-bezier(.42,0,.3,1) var(--td) forwards;}}
-    #cs-intro.cs-sched.cs-ready .cs-intro-box::before{{-webkit-animation:cs-shade .7s ease-in-out var(--td) forwards;animation:cs-shade .7s ease-in-out var(--td) forwards;}}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box{{-webkit-animation:cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box::after{{-webkit-animation:cs-rake var(--sp,.7s) cubic-bezier(.42,0,.3,1) var(--td) forwards;animation:cs-rake var(--sp,.7s) cubic-bezier(.42,0,.3,1) var(--td) forwards;}}
+    #cs-intro.cs-sched.cs-ready .cs-intro-box::before{{-webkit-animation:cs-shade var(--sp,.7s) ease-in-out var(--td) forwards;animation:cs-shade var(--sp,.7s) ease-in-out var(--td) forwards;}}
     #cs-intro.cs-sched.cs-ready .cs-intro-glow{{-webkit-animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-o .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}}
     #cs-intro.cs-sched.cs-ready .cs-glow-win{{-webkit-animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-w .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}}
     #cs-intro.cs-sched.cs-ready .cs-glow-in{{-webkit-animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;animation:cs-hair-i .95s cubic-bezier(.45,0,.25,1) var(--tg) forwards;}}
+    /* ARROWS (owner 2026-12-28, picked "2 - Arrows + spin" from _logo-opening-demo/combined.html, replaced the pen drawing):
+       first page of a visit, for everyone. Two solid arrows meet, the card opens where they touched, the name slides out from
+       behind it (csArrows, transform-only Web Animations on .cs-ar-st), then the real logo takes over in the same spot and
+       does its usual turn, shine and glow. */
+    #cs-intro.cs-ar .cs-intro-mark,#cs-intro.cs-ar.cs-ready .cs-intro-mark{{opacity:0;-webkit-transform:none;transform:none;-webkit-animation:none;animation:none;}}
+    #cs-intro.cs-ar.cs-ready .cs-intro-mark{{-webkit-animation:cs-ar-on .02s linear 1.344s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;animation:cs-ar-on .02s linear 1.344s forwards,cs-breathe 1.3s ease-in-out 6s infinite alternate;}}
+    @-webkit-keyframes cs-ar-on{{to{{opacity:1;}}}}
+    @keyframes cs-ar-on{{to{{opacity:1;}}}}
+    .cs-ar-st,.cs-ar-st div,.cs-ar-st svg{{position:absolute;display:block;}}
+    .cs-ar-st div{{will-change:transform;}}
     /* ?intro=v2 (owner 2026-12-03, lift-demo version 3): the old csd-lift grew 2.5% and sprang back with an overshoot
        below 1, which read as the letters moving backwards. Now a 1.8% swell that settles slowly and evenly, no spring. */
     @-webkit-keyframes csd-lift2{{0%{{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}}30%{{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
     @keyframes csd-lift2{{0%{{-webkit-transform:scale(1);transform:scale(1);-webkit-animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-timing-function:cubic-bezier(.2,.7,.3,1);}}30%{{-webkit-transform:scale(1.018);transform:scale(1.018);-webkit-animation-timing-function:cubic-bezier(.45,0,.55,1);animation-timing-function:cubic-bezier(.45,0,.55,1);}}100%{{-webkit-transform:scale(1);transform:scale(1);}}}}
-    #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.68s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.68s;}}
-    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.74s forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
+    #cs-intro.cs-sched.cs-pen.cs-ready .cs-intro-mark{{-webkit-animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.47s;animation:cs-intro-in .3s cubic-bezier(.2,.7,.2,1) .05s forwards,csd-lift2 1.3s linear 1.47s;}}
+    #cs-intro.cs-sched.cs-pen.cs-ready:not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease 1.53s forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
     #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-name-halo{{-webkit-animation:cs-halo-in .5s ease var(--th) forwards;animation:cs-halo-in .5s ease var(--th) forwards;}}
-    #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn .7s cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
+    #cs-intro.cs-sched.cs-ready:not(.cs-pen):not(.cs-go) .cs-box-halo{{-webkit-animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;animation:cs-bhalo-in .5s ease var(--th) forwards,cs-turn var(--sp,.7s) cubic-bezier(.42,0,.2,1) var(--td) forwards;}}
+    @media (max-width:1023px){{
+      #cs-intro.cs-sched.cs-ready .cs-intro-box::after{{-webkit-animation-name:cs-rake-m;animation-name:cs-rake-m;}}
+      #cs-intro .cs-name-halo svg{{-webkit-filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 11px rgba(200,230,255,.8));}}
+      #cs-intro .cs-box-halo{{box-shadow:0 0 8px rgba(255,255,255,.95),0 0 21px rgba(200,230,255,.75)!important;}}
+    }}
+    /* Moonlight behind the logo (owner 2026-12-24, picked "Moonlight" over "Softer moonlight" in _premium-pen-demo): pen opening on the
+       homepage only. Comes up as the logo turns white, waits for the falling curtain edge, then rides down with it. Transform/opacity only. */
+    #cs-intro .cs-carry{{position:absolute;left:50%;top:50%;width:min(1100px,130vw);height:240px;margin:-120px 0 0 max(-550px,-65vw);z-index:3;pointer-events:none;opacity:0;will-change:transform,opacity;background:radial-gradient(50% 50% at 50% 50%,rgba(206,224,255,.30) 0,rgba(206,224,255,.13) 38%,rgba(206,224,255,0) 100%);}}
     @media (prefers-reduced-motion: reduce){{#cs-intro{{display:none;}}}}
   </style>
 </head>
@@ -746,9 +825,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       function pick(){{
         var w=window.innerWidth||1280,d=window.devicePixelRatio||1,ph=false;
         try{{ph=window.matchMedia("(max-width: 768px)").matches;}}catch(e){{}}
+        if(window.__csMon)return w<=600?"/assets/banner/moon-film-p4-c.mp4":(window.innerHeight||800)*1.1*d>1250?"/assets/banner/moon-film-d4-xl-c.mp4":"/assets/banner/moon-film-d4-c.mp4";
         if(ph)return "/assets/banner/moon-set-v6-m.mp4";
         return (w*0.68*d>1800)?"/assets/banner/moon-set-v6-xl.mp4":"/assets/banner/moon-set-v6.mp4"; /* v6 2026-12-10: same frames, half the bytes (Apple Store first-visit fix) */
       }}
+      /* "-c" files (2026-12-30): the same films, every picture byte identical, with their index split into half-second blocks
+         (tools/media/rechunk.py). Safari plays a block only once ALL of it is in, and the old files had 1 MB blocks (the light
+         copies one single block), so on iPhone the cosmonaut stood still until 1 MB, or the whole light file, had arrived. */
       window.__csMoonPick=pick;
       try{{
         var p=location.pathname;
@@ -767,7 +850,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         v.muted=true;v.defaultMuted=true;
         ["muted","playsinline","webkit-playsinline","loop","autoplay"].forEach(function(a){{v.setAttribute(a,"");}});
         v.setAttribute("aria-hidden","true");v.setAttribute("tabindex","-1");
-        v.setAttribute("poster","/assets/banner/moon-set-v4.jpg");
+        var csPoster=window.__csMon?"/assets/mon/moon-film-"+((window.innerWidth||1280)<=600?"p4":"d4")+".jpg":"/assets/banner/moon-set-v4.jpg";v.setAttribute("poster",csPoster);
         try{{v.disableRemotePlayback=true;}}catch(e){{}}
         v.preload="auto";
         /* ANDROID ONLY: slow connections the browser can report (navigator.connection)
@@ -783,7 +866,9 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
            only starts if, after the page has loaded, app.js proves the line can carry it (>=2.5 Mbit/s). */
         var csC=navigator.connection,csConnSlow=false;
         try{{csConnSlow=!!(csC&&(csC.saveData||/^(slow-2g|2g|3g)$/.test(csC.effectiveType||"")||(/Android/i.test(navigator.userAgent||"")&&typeof csC.downlink==="number"&&csC.downlink>0&&csC.downlink<2)));}}catch(e){{}}
-        var csKbps=function(re){{var best=0;try{{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){{if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){{var k=e.transferSize*8/ms;if(k>best)best=k;}}}});}}catch(e){{}}return best;}};
+        var csKbps=function(re){{var best=0;try{{performance.getEntriesByType("navigation").concat(performance.getEntriesByType("resource")).forEach(function(e){{if(re&&!re.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize>8000&&ms>15){{var k=e.transferSize*8/ms;if(/\/app\.js/.test(e.name))k*=1.25;if(k>best)best=k;}}}});}}catch(e){{}}return best;}};
+        /* app.js readings x1.25 (2026-12-21): app.js is 43% smaller since the admin split and reads 3-19% slower on the same
+           line; the factor keeps every banner/photo choice as before. Same factor as CS_APP_KF in swipecast-full.jsx. */
         /* 2026-12-03 (owner: the cosmonaut must already be playing when the curtain opens): the file downloads right away and plays
            from ~0.7s (the pending v.play() at the end of this script), so it is running long before the curtain falls. Measured:
            pen still 0 frame gaps with it playing. cs:turn / cs:intro-done are only backups. Never hold this clip behind the curtain. */
@@ -806,14 +891,16 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
            blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
            page is drawn. The 100 ms check is only the backup. */
-        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u="/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
+        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl(-c)?\.mp4/.test(u))u=window.__csMon?"/assets/banner/moon-film-d4-c.mp4":"/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
         window.__csBannerGo=csLate;
-        var csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoNow();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(!csGoWait||v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();}},100);}};
+        /* 2026-12-21: app.js now often arrives before this check runs (it is 43% smaller); it then takes the same size rule as
+           a late start (csLate: light copy under 5 Mbit/s), so the banner file per line speed is the same as before the split. */
+        var csGo=function(){{if(v.getAttribute("src")||csGoWait)return;if(csAppIn()){{csGoWait=true;csLate();return;}}csGoWait=true;vt("banner waits for app.js");var w0=Date.now(),iv=setInterval(function(){{if(!csGoWait||v.getAttribute("src")){{clearInterval(iv);return;}}if(!csAppIn()&&Date.now()-w0<12000)return;clearInterval(iv);csLate();}},100);}};
         var csGoNow=function(u){{if(v.getAttribute("src"))return;v.src=u||pick();var pl=function(){{if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};if(window.__csV2&&!window.__CS_INTRO_DONE&&!window.__csTurned){{window.addEventListener("cs:turn",pl);window.addEventListener("cs:intro-done",pl);}}else pl();}};
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
-        window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4/.test(pick());var L=ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4|moon-film-p4-c\.mp4/.test(pick());var L=window.__csMon?(ph?"/assets/banner/moon-film-p4-lite-c.mp4":"/assets/banner/moon-film-d4-lite-c.mp4"):ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
         /* 2026-12-17 (owner: "Fix the photos too"): on a slow line the front deck photo only started once app.js had arrived
            and drawn the page, then took another 2-4 s on 2 Mbit/s (an empty card). Start its small copy (70 KB) now, next to
            app.js; the deck shows this same file on its first card (LANDING_SWIPE_DEMO, swipecast-full.jsx). If the deck's
@@ -831,13 +918,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
              (connection API says so, or the poster is slow too) keep the old path. */
           var settled=false;
           var slowPath=function(){{if(settled)return;settled=true;vt("slow path");csDeckPre();var after=function(){{setTimeout(function(){{var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}},1500);}};var fired=false,once=function(){{if(fired)return;fired=true;after();}};if(document.readyState==="complete")once();else{{window.addEventListener("load",once);setTimeout(once,4500);}}}};
-          var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
+          var probe=function(dt){{if(settled||csConnSlow)return;var kp=0,cached=false;try{{performance.getEntriesByType("resource").forEach(function(e){{if(!/moon-set-v4\.jpg|moon-film-[pd]4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);}});}}catch(e){{}}
             if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
             if(!cached&&kp>0&&kp<2500)csDeckPre(); /* under 2.5 Mbit/s the deck uses the small photos (csSlowNet), even when the banner may play */
             vt("poster "+(cached?"cached":Math.round(kp)+"k")+" dt="+dt);
             if(cached||kp>=1500){{settled=true;window.__csSlowNet=false;window.__csMoonWait=false;csGo();vt("src "+v.getAttribute("src"));}}else slowPath();}};
           if(csConnSlow)slowPath();
-          else{{var im=new Image(),t0=performance.now();im.onload=function(){{var dt=Math.round(performance.now()-t0);setTimeout(function(){{probe(dt);}},0);}};im.src="/assets/banner/moon-set-v4.jpg";setTimeout(slowPath,4000);}}
+          else{{var im=new Image(),t0=performance.now();im.onload=function(){{var dt=Math.round(performance.now()-t0);setTimeout(function(){{probe(dt);}},0);}};im.src=csPoster;setTimeout(slowPath,4000);}}
         }};
         if(document.readyState!=="loading")csDecide();
         else document.addEventListener("readystatechange",function f(){{if(document.readyState!=="loading"){{document.removeEventListener("readystatechange",f);csDecide();}}}});
@@ -848,7 +935,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         window.__csMoonVid=v;
         if(/[?&]vdbg=1/.test(location.search))setTimeout(function(){{try{{var r=performance.getEntriesByType("resource"),f=function(re){{var e=r.filter(function(x){{return re.test(x.name);}})[0];return e?Math.round(e.responseStart)+"-"+Math.round(e.responseEnd)+"ms "+Math.round((e.transferSize||0)/1024)+"KB":"none";}};
           var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
-          bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-set-v[56]/)+"\\nposter "+f(/moon-set-v4/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
+          bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-(set-v[56]|film)[^?]*\.mp4/)+"\\nposter "+f(/moon-(set-v4|film-[pd]4)\.jpg/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
           bx.onclick=function(){{bx.remove();}};document.body.appendChild(bx);}}catch(e){{}}}},12000);
         if(!csHeld())try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}
       }}catch(e){{}}
@@ -860,6 +947,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        away top-down (no fade, no movement) while revealing the site (~4.0s). The whole
        overlay is removed from the DOM afterward so nothing can linger. Plays on every page load. -->
   <div id="cs-intro" aria-hidden="true" data-nosnippet>
+    <div class="cs-edge"><i></i></div>
     <div id="cs-intro-bg">
       <div class="cs-intro-hold">
         <div class="cs-intro-mark">
@@ -882,7 +970,10 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       window.__CS_INTRO_DONE_AT=Date.now();
       try{{window.dispatchEvent(new Event('cs:intro-done'));}}catch(e){{}}
     }}
-    (function(){{
+    /* 2026-12-24 (owner: "the pen logo plays again on the first refresh"): while an address is typed, Chrome loads the page
+       in the background (prerender) and throws away what it saved in sessionStorage there, so the once-per-visit note was
+       lost. The whole opening now starts when the page is really on screen. */
+    function csIntroRun(){{
       var el=document.getElementById('cs-intro');
       if(!el){{csIntroDone();return;}}
       var skip=false;
@@ -899,59 +990,103 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       /* First page of the visit gets the drawn-in-light opening (.cs-draw): 1300ms longer before the turn and the curtain. */
       var csFirst=false;
       try{{ if(!sessionStorage.getItem('cs_open_draw')){{ csFirst=true; sessionStorage.setItem('cs_open_draw','1'); }} }}catch(e){{}}
-      if(csFirst)el.classList.add('cs-draw');
-      /* PEN setup (first page of a visit only). Measures the logo once, hands a canvas to a Worker and returns it;
-         false = not supported, the compositor-only drawing (.cs-draw) plays instead. */
-      function csPenSetup(){{
+      /* The arrows opening. Everything is laid out at its LARGEST size and scaled down, so it stays sharp; every movement is a
+         transform, so it keeps running smoothly while app.js loads. false = not supported, the plain drawing (.cs-draw) plays. */
+      var csArGo=null,SPD=1.6; /* owner 2026-12-28 picked "2 - Faster" (_logo-opening-demo/speed.html): arrows 1.6x, spin 660ms, curtain about 2.2s after the start (was 3.2) */
+      function csArrows(){{
         try{{
-          if(!(window.Worker&&window.OffscreenCanvas&&window.Path2D&&HTMLCanvasElement.prototype.transferControlToOffscreen))return false;
-          try{{if(navigator.deviceMemory&&navigator.deviceMemory<=2)return false;}}catch(e){{}} /* very weak phones: the compositor-only drawing instead */
-          var mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
-          if(!mark||!box||!nm||!wm)return false;
-          el.classList.add('cs-pen');
-          var mw=mark.offsetWidth,mh=mark.offsetHeight;if(!mw||!mh){{el.classList.remove('cs-pen');return false;}}
-          try{{var hb=el.querySelector('.cs-box-halo');if(hb){{hb.style.left=box.offsetLeft+'px';hb.style.top=box.offsetTop+'px';hb.style.width=box.offsetWidth+'px';hb.style.height=box.offsetHeight+'px';hb.style.borderRadius=getComputedStyle(box).borderRadius;}}}}catch(e){{}}
-          var pad=Math.round(mh*.9),dpr=Math.min(window.devicePixelRatio||1,2);
-          var bx=box.offsetLeft+pad,by=box.offsetTop+pad,bs=box.offsetWidth/32,nx=nm.offsetLeft+pad,ny=nm.offsetTop+pad,ns=nm.offsetWidth/4564;
-          var NS='http://www.w3.org/2000/svg',tmp=document.createElementNS(NS,'svg');tmp.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(tmp);
-          var len=function(d){{var p=document.createElementNS(NS,'path');p.setAttribute('d',d);tmp.appendChild(p);return p.getTotalLength();}};
-          var R='M7,0.35 H25 Q31.65,0.35 31.65,7 V25 Q31.65,31.65 25,31.65 H7 Q0.35,31.65 0.35,25 V7 Q0.35,0.35 7,0.35 Z';
-          var A1='M16,12 L12,12 L12,9 L4,16 L12,23 L12,20 L16,20',A2='M16,12 L20,12 L20,9 L28,16 L20,23 L20,20 L16,20';
-          var B=function(d){{return {{d:d,len:len(d),x:bx,y:by,s:bs,lw:.75,hw:1.9,hl:5.4}};}};
-          var hlN=5.4*bs/ns,items=wm.getAttribute('d').split(/(?=M)/).filter(function(x){{return x.replace(/\s/g,'');}}).map(function(d){{return {{d:d,len:len(d),x:nx,y:ny-(-992*ns)*0,s:ns,lw:33,hw:84,hl:hlN}};}});
-          items.forEach(function(it){{it.y=ny+992*ns;}});
-          tmp.parentNode.removeChild(tmp);
-          var groups=[{{t0:.15,t1:.65,items:[B(R)]}},{{t0:.56,t1:.82,items:[B(A1)]}},{{t0:.74,t1:1.0,items:[B(A2)]}},{{t0:.86,t1:1.48,items:items}}];
-          var cv=document.createElement('canvas');cv.className='cs-pen-cv';cv.setAttribute('aria-hidden','true');
-          cv.width=Math.round((mw+pad*2)*dpr);cv.height=Math.round((mh+pad*2)*dpr);
-          cv.style.cssText='position:absolute;left:'+(-pad)+'px;top:'+(-pad)+'px;width:'+(mw+pad*2)+'px;height:'+(mh+pad*2)+'px;pointer-events:none;z-index:8;';
-          mark.appendChild(cv);
-          var off=cv.transferControlToOffscreen();
-          var w=new Worker(URL.createObjectURL(new Blob(["var C,X,K,KX,D,G,F,GL,t0=0,on=false;function ease(p){{return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}}function line(ctx,it,dash,off,lw,blur,sc){{ctx.setTransform(D*it.s,0,0,D*it.s,D*it.x,D*it.y);ctx.setLineDash(dash);ctx.lineDashOffset=off;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.shadowColor=sc;ctx.shadowBlur=blur*D;ctx.stroke(it.p);}}function frame(now){{var T=(now-t0)/1000;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,C.width,C.height);var head=null; for(var g=0;g<G.length;g++){{var gr=G[g];if(T<gr.t0)continue;var P=Math.min(1,(T-gr.t0)/(gr.t1-gr.t0)),done=gr.total*ease(P),acc=0;  for(var i=0;i<gr.items.length;i++){{var it=gr.items[i];   if(it.cached){{acc+=it.len;continue;}}   if(done>=acc+it.len-0.0001){{line(KX,it,[],0,it.lw,3,'rgba(255,255,255,.55)');it.cached=true;acc+=it.len;continue;}}   var q=done-acc;if(q>0){{line(X,it,[q,it.len*2],0,it.lw,3,'rgba(255,255,255,.55)');head={{it:it,q:q}};}}   break;}}}} KX.setTransform(1,0,0,1,0,0);X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.drawImage(K,0,0); if(head){{var it=head.it,h=Math.min(it.hl,head.q);line(X,it,[h,it.len*3],-(head.q-h),it.hw,9,'rgba(190,225,255,.95)');}} if(T>=F){{var k=Math.min(1,(T-F)/.25);if(!GL){{GL=new OffscreenCanvas(C.width,C.height);var g=GL.getContext('2d');g.shadowColor='rgba(255,255,255,1)';g.shadowBlur=11*D;g.drawImage(K,0,0);g.shadowColor='rgba(200,230,255,.8)';g.shadowBlur=28*D;g.drawImage(K,0,0);}}X.setTransform(1,0,0,1,0,0);X.shadowBlur=0;X.globalAlpha=k;X.drawImage(GL,0,0);X.globalAlpha=1;}} if(T<2.3)requestAnimationFrame(frame);}}onmessage=function(e){{var m=e.data; if(m.c){{C=m.c;X=C.getContext('2d');D=m.dpr;F=m.flare;K=new OffscreenCanvas(C.width,C.height);KX=K.getContext('2d');G=m.groups;  G.forEach(function(gr){{gr.total=0;gr.items.forEach(function(it){{it.p=new Path2D(it.d);gr.total+=it.len;}});}});return;}} if(m.go&&!on&&X){{on=true;t0=performance.now();requestAnimationFrame(frame);}}}};"],{{type:'text/javascript'}})));
-          w.postMessage({{c:off,dpr:dpr,flare:1.52,groups:groups}},[off]);
-          return w;
-        }}catch(e){{try{{el.classList.remove('cs-pen');var c=el.querySelector('.cs-pen-cv');if(c)c.parentNode.removeChild(c);}}catch(_){{}} return false;}}
+          if(!el.animate)return false;
+          var hold=el.querySelector('.cs-intro-hold'),mark=el.querySelector('.cs-intro-mark'),box=el.querySelector('.cs-intro-box'),nm=el.querySelector('.cs-intro-name'),wm=document.getElementById('cs-wm');
+          if(!hold||!mark||!box||!nm||!wm)return false;
+          el.classList.add('cs-ar');
+          var h=hold.getBoundingClientRect(),b=box.getBoundingClientRect(),n=nm.getBoundingClientRect(),W=h.width,B=b.width;
+          if(!B||!n.width){{el.classList.remove('cs-ar');return false;}}
+          var G=n.left-b.right,cy=b.top+b.height/2-h.top,x1=b.left+B/2-h.left,x0=W/2,S=Math.min(W*.34,300)/.75,u=S/32;
+          var cl=function(v){{return v<0?0:v>1?1:v;}},io=function(p){{return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;}},sg=function(t,a,z){{return cl((t-a)/(z-a));}};
+          var arr=function(t){{return Math.pow(1-sg(t,.05,1),3.4);}},op=function(t){{return io(sg(t,1,1.5));}},zm=function(t){{return 1+(S/B-1)*(1-io(sg(t,1.05,1.75)));}},sl=function(t){{return io(sg(t,1.4,2.15));}};
+          var px=function(v){{return v.toFixed(2)+'px';}},T=function(v){{return 'translate3d('+px(v)+',0,0)';}};
+          var st=document.createElement('div');st.className='cs-ar-st';st.style.cssText='top:0;right:0;bottom:0;left:0;overflow:hidden;';
+          var mk=function(par,css){{var d=document.createElement('div');d.style.cssText=css;par.appendChild(d);return d;}};
+          var svg=function(par,inner){{par.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="left:0;top:0;width:'+px(S)+';height:'+px(S)+'" aria-hidden="true">'+inner+'</svg>';return par.firstChild;}};
+          var full='left:0;top:0;width:'+px(S)+';height:'+px(S)+';';
+          /* the name: a window that travels with the card's right edge, the word counter-moves inside it */
+          var nwL=x1+B/2+G*.35,nw=mk(st,'overflow:hidden;left:'+px(nwL)+';top:'+px(n.top-h.top)+';width:'+px(W+n.width)+';height:'+px(n.height)+';');
+          var ni=mk(nw,'left:'+px(G*.65)+';top:0;width:'+px(n.width)+';height:'+px(n.height)+';');
+          ni.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -992 4564 1302" style="left:0;top:0;width:100%;height:100%" aria-hidden="true"><use href="#cs-wm"/></svg>';
+          /* the card and arrows */
+          var g=mk(st,'left:'+px(x1-S/2)+';top:'+px(cy-S/2)+';width:'+px(S)+';height:'+px(S)+';');
+          var al=mk(g,full),ar=mk(g,full);
+          svg(al,'<path fill="#fff" d="M4,16L12,9L12,12L16.4,12L16.4,20L12,20L12,23Z"/>');svg(ar,'<path fill="#fff" d="M28,16L20,9L20,12L15.6,12L15.6,20L20,20L20,23Z"/>');
+          var card='<rect width="32" height="32" rx="'+(32*parseFloat(getComputedStyle(box).borderTopLeftRadius)/B).toFixed(3)+'" fill="#fff"/><path fill="#0A0A0A" d="M4,16L12,9L12,12L20,12L20,9L28,16L20,23L20,20L12,20L12,23Z"/>';
+          /* each half: a still frame (cl/cr) > a window sliding out from the middle > the card, counter-moving so it stands still */
+          var hf='overflow:hidden;top:0;height:'+px(S)+';',cL=mk(g,hf+'left:0;width:'+px(S/2+6)+';'),cR=mk(g,hf+'left:'+px(S/2)+';width:'+px(S/2)+';');
+          var wl=mk(cL,hf+'left:0;width:'+px(S/2+6)+';'),wr=mk(cR,hf+'left:0;width:'+px(S/2)+';');
+          var il=mk(wl,full),ir=mk(wr,'left:'+px(-S/2)+';top:0;width:'+px(S)+';height:'+px(S)+';');svg(il,card);svg(ir,card);
+          /* a black strip over the join of the two halves, then one whole card once it is open: no line down the middle in Safari */
+          var jn=mk(g,'background:#0A0A0A;left:'+px(S/2-3)+';top:'+px(12.2*u)+';width:6px;height:'+px(7.6*u)+';'),wh=mk(g,full);svg(wh,card);
+          hold.appendChild(st);
+          /* 2026-12-29: Firefox hides its new-tab bookmarks bar just after this is laid out, so the page grows ~27px and the real logo
+             re-centres while this one stayed put: a 13px drop at the hand-over. Follow the real logo's centre on every resize. */
+          var fit=function(){{var r=box.getBoundingClientRect(),dy=r.top+r.height/2-hold.getBoundingClientRect().top-cy;st.style.top=px(dy);st.style.bottom=px(-dy);}};
+          window.addEventListener('resize',fit);
+          var far=W/2+S*.45,D=2200,run=function(e,f,o){{var k=[];for(var i=0;i<=110;i++){{var q=f(i/110*D/1000);q.offset=i/110;k.push(q);}}var a=e.animate(k,{{duration:D/SPD,fill:'both',easing:'linear'}});a.pause();return a;}};
+          var tf=function(f){{return function(t){{return {{transform:f(t)}};}};}},half=S/2+8;
+          var on=function(f){{return function(t){{return {{opacity:f(t)?1:0}};}};}}; /* parts that are not in use are switched off, so Safari can't show a hairline at their edges */
+          var A=[
+            run(cL,on(function(t){{return t>1&&t<1.54;}})),run(cR,on(function(t){{return t>1&&t<1.54;}})),run(jn,on(function(t){{return op(t)>.03&&t<1.54;}})),run(wh,on(function(t){{return t>=1.5;}})),
+            run(g,tf(function(t){{return T((x0-x1)*(1-sl(t)))+' scale('+(zm(t)*B/S).toFixed(5)+')';}})),
+            run(al,function(t){{return {{transform:T(-far*arr(t)),opacity:t<1.52?1:0}};}}),run(ar,function(t){{return {{transform:T(far*arr(t)),opacity:t<1.52?1:0}};}}),
+            run(wl,tf(function(t){{return T(half*(1-op(t)));}})),run(il,tf(function(t){{return T(-half*(1-op(t)));}})),
+            run(wr,tf(function(t){{return T(-half*(1-op(t)));}})),run(ir,tf(function(t){{return T(half*(1-op(t)));}})),
+            run(nw,tf(function(t){{return T((x0-x1)*(1-sl(t)));}})),
+            run(ni,function(t){{var p=sl(t),o=sg(p,.1,.8);return {{transform:T(-n.width*.45*(1-p)),opacity:(o*o*(3-2*o)).toFixed(4)}};}}),
+            st.animate([{{opacity:1}},{{opacity:1,offset:.962}},{{opacity:0}}],{{duration:2260/SPD,fill:'both'}})];
+          A[A.length-1].pause();
+          csArGo=function(){{A.forEach(function(a){{a.play();}});fit();setTimeout(function(){{window.removeEventListener('resize',fit);if(st.parentNode)st.parentNode.removeChild(st);}},2700/SPD);}};
+          return true;
+        }}catch(e){{el.classList.remove('cs-ar');var q=el.querySelector('.cs-ar-st');if(q)q.parentNode.removeChild(q);return false;}}
       }}
+      var csAr=csFirst&&csArrows();
+      if(csFirst&&!csAr)el.classList.add('cs-draw');
       try{{var hb0=el.querySelector('.cs-box-halo'),bx0=el.querySelector('.cs-intro-box');if(hb0&&bx0){{hb0.style.left=bx0.offsetLeft+'px';hb0.style.top=bx0.offsetTop+'px';hb0.style.width=bx0.offsetWidth+'px';hb0.style.height=bx0.offsetHeight+'px';hb0.style.borderRadius=getComputedStyle(bx0).borderRadius;}}}}catch(e){{}}
-      var csPenW=csFirst?csPenSetup():false;
-      window.__csPenOn=!!csPenW;
-      var EXTRA=csFirst?(csPenW?1250:1130):0; /* 2026-12-02 polish (owner): pen finishes the final e, then a softer wider bloom, fill at 1.70, spin at ready+820+EXTRA (~2.07s; was 2.4s with a 0.85s dead hold); curtain check starts during the spin so the beat after it is steady */
+      var EXTRA=csAr?610:csFirst?1130:0,FALL=csAr?790:850; /* arrows end at 1.34s and the real logo is in; spin at ready+820+EXTRA (1.43s); FALL = spin start to curtain */
+      if(csAr)el.style.setProperty('--sp','660ms');
       var flashed=false,flashedAt=0;
       function csFlash(){{ if(flashed||gone)return; flashed=true; flashedAt=(V2&&readyAt)?readyAt+TD:Date.now(); el.classList.add('cs-flash'); window.__csTurned=true; try{{window.dispatchEvent(new Event('cs:turn'));}}catch(e){{}}
         /* every page (owner 2026-12-01): the curtain falls the moment the 700ms box turn ends, no pause.
            Only if the site behind is ready; otherwise the poll below lets it fall as soon as it is. */
-        setTimeout(function(){{ if(appReady())goWhenQuiet(V2?flashedAt+850:Date.now()+300); }},550); }}  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
+        setTimeout(function(){{ if(appReady())goWhenQuiet(V2?flashedAt+FALL:Date.now()+300); }},FALL-300); }}  /* 700ms turn + a fixed 150ms beat so the spin lands (owner 2026-12-01) */
       var V2=!!window.__csV2,TD=820+EXTRA,readyAt=0;
       if(V2){{ /* test link: any video that starts behind the curtain waits until it has fallen */
         var held=[],onp=function(e){{var t=e.target;if(window.__CS_INTRO_DONE||!t||t.tagName!=='VIDEO'||t===window.__csMoonVid)return;try{{t.pause();}}catch(_){{}}if(held.indexOf(t)<0)held.push(t);}};
         document.addEventListener('play',onp,true);
         window.addEventListener('cs:intro-done',function(){{document.removeEventListener('play',onp,true);held.forEach(function(v){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(_){{}}}});}});
       }}
+      /* moonlight: .cs-carry, see its CSS */
+      var carry=null,carryY=0;
+      function csCarryIn(){{
+        try{{
+          if(!document.documentElement.classList.contains('mon')||!el.animate)return;
+          var m=el.querySelector('.cs-intro-mark').getBoundingClientRect(),c=document.createElement('div');
+          c.className='cs-carry';c.setAttribute('aria-hidden','true');carryY=m.top+m.height/2;c.style.top=carryY+'px';el.appendChild(c);carry=c;
+          c.animate([{{opacity:0}},{{opacity:.6}}],{{duration:900,delay:1240,easing:'ease',fill:'both'}});
+        }}catch(e){{}}
+      }}
+      function csCarryFall(){{ /* the curtain's own curve (ease, 1.6s): still until the edge reaches it, then down with the edge */
+        if(!carry)return;
+        try{{
+          var bz=function(p){{var a=0,b=1,t=0;for(var i=0;i<24;i++){{t=(a+b)/2;if(3*(1-t)*(1-t)*t*.25+3*(1-t)*t*t*.25+t*t*t<p)a=t;else b=t;}}return 3*(1-t)*(1-t)*t*.1+3*(1-t)*t*t+t*t*t;}};
+          var H=el.clientHeight||window.innerHeight,k=[];
+          for(var i=0;i<=40;i++){{var p=i/40,d=Math.max(0,bz(p)*H*1.01-carryY);
+            k.push({{offset:p,transform:'translate3d(0,'+d+'px,0) scale('+(1+.5*d/H)+',1)',opacity:d?Math.max(0,.6+.25*Math.min(1,d/(H*.12))-.85*Math.pow(d/(H-carryY),1.6)):.6}});}}
+          carry.animate(k,{{duration:1600,fill:'both'}});
+        }}catch(e){{}}
+      }}
       function csReady(){{
         if(el.classList.contains('cs-ready'))return;
         if(V2){{readyAt=Date.now();el.style.setProperty('--td',TD+'ms');el.style.setProperty('--tg',(TD+120)+'ms');el.style.setProperty('--th',(TD+450)+'ms');el.classList.add('cs-sched');}}
         el.classList.add('cs-ready');
-        if(csPenW){{try{{csPenW.postMessage({{go:1}});}}catch(e){{}}}}
+        if(csArGo)csArGo();
         setTimeout(csFlash,820+EXTRA);
       }}
       raf(function(){{raf(csReady);}});
@@ -1032,7 +1167,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         if(gone)return;
         try{{document.documentElement.classList.remove('cs-pre');}}catch(e){{}}
         gone=true;goAt=Date.now();
-        el.classList.add('cs-go');
+        try{{sessionStorage.setItem('cs_open_draw','1');}}catch(e){{}} /* again here, for browsers that preload without saying so */
+        el.classList.add('cs-go');csCarryFall();
         /* nav logo turns over (white -> black) as the curtain uncovers it (2026-11-17) */
         if(!CS_CF){{try{{document.documentElement.classList.add('cs-lf-go');}}catch(e){{}}}}
         /* 1600ms is the curtain's own fall duration (cs-bg-down), so this is
@@ -1057,16 +1193,17 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* Fall already begun but frozen while hidden - if its 1600ms is long
            past in wall-clock terms, take the node out rather than resume. */
         if(gone){{ if(Date.now()-goAt>=1750)kill(); }}
-        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+850);
+        else if(e>=MIN&&flashed&&appReady())goWhenQuiet(flashedAt+FALL);
       }});
       (function poll(){{
         if(gone)return;
         var e=Date.now()-t0;
         if(capHit()){{go();return;}}
-        if(e>=MIN&&flashed&&appReady()){{goWhenQuiet(flashedAt+850);return;}} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
+        if(e>=MIN&&flashed&&appReady()){{goWhenQuiet(flashedAt+FALL);return;}} /* 850 = the 700ms turn + 150ms beat, same as the flash path */
         setTimeout(poll,120);
       }})();
-    }})();
+    }}
+    if(document.prerendering)document.addEventListener('prerenderingchange',csIntroRun,{{once:true}});else csIntroRun();
   </script>
   <!-- Loading indicator — shown until React mounts -->
   <div id="cs-loading" data-nosnippet>
@@ -1089,6 +1226,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     <button onclick="window.location.reload()" data-t="Reload"></button>
   </div>
   <div id="root"></div>
+  <script>{MON_JS}</script>
   <div id="cs-seo" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0"><h1>{_seo_h1}</h1><p>{_seo_p}</p>{seo_more}</div>
   <!-- Crawlable fallback for search engines that don't execute JavaScript -->
   <noscript>
@@ -1112,7 +1250,6 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         <li><a href="/actor-toolkit" style="color:#6366f1;font-weight:600;">Actor Toolkit</a></li>
         <li><a href="/classes" style="color:#6366f1;font-weight:600;">Acting Classes</a></li>
         <li><a href="/resources" style="color:#6366f1;font-weight:600;">Resources</a></li>
-        <li><a href="/pay-talent" style="color:#6366f1;font-weight:600;">Pay Talent</a></li>
         <li><a href="/manager-mode" style="color:#6366f1;font-weight:600;">Manager Mode</a></li>
         <li><a href="/about" style="color:#6366f1;font-weight:600;">About</a></li>
         <li><a href="/blog" style="color:#6366f1;font-weight:600;">Blog</a></li>
@@ -1373,7 +1510,7 @@ ROUTES = [
     ("actor-toolkit.html",    "/actor-toolkit",   "Actor Toolkit: Agencies, Castings & Career Tools | CastSlate", "There's no secret actor toolkit — just talent, and the right places to be found. Find agencies, apply to castings that fit, and run your own career with CastSlate."),
     ("resources.html",        "/resources",       "Resources for Actors & Casting Directors | CastSlate", "Guides and resources for actors and casting directors on the CastSlate platform."),
     ("trust-safety.html",     "/trust-safety",    "Casting Standards: Trust & Safety for Actors | CastSlate", "The standards every casting on CastSlate meets: no audition fees, approved casting teams, clear pay labels and audition rules that keep performers safe."),
-    ("pay-talent.html",       "/pay-talent",      "Pay Talent — Actor Payments for Productions | CastSlate", "Fast, secure talent payments for casting directors and producers. Pay actors directly through CastSlate."),
+    ("pay-talent.html",       "/pay-talent",      "CastSlate Pay: Coming Soon | CastSlate", "Coming soon: a way for productions to pay actors where they cast them. CastSlate Pay is not open yet. Request early access."),
     ("about.html",            "/about",           "About CastSlate — The Casting Platform Built for Actors", "CastSlate is a modern casting platform built for working actors and the industry professionals who discover them."),
     ("blog.html",             "/blog",            "Casting News & Actor Tips — CastSlate Blog", "Casting industry news, actor tips, and platform updates from the CastSlate team."),
     ("careers.html",          "/careers",         "Careers at CastSlate", "Join the team building the future of casting. Open roles at CastSlate."),
@@ -1384,11 +1521,12 @@ ROUTES = [
     ("accessibility.html",    "/accessibility",   "Accessibility | CastSlate", "How CastSlate works to be usable by everyone: the WCAG 2.2 AA standard we aim to meet, what works today, where we are still improving, and how to get help."),
     ("casting-policy.html",   "/casting-policy",  "Casting Policy | CastSlate", "The few kinds of castings CastSlate never accepts because they put real people in danger, and what happens when a casting breaks these rules."),
     ("fair-casting.html",     "/fair-casting",    "Fair Casting & Inclusion | CastSlate", "CastSlate has zero tolerance for discrimination and harassment. How role requirements work, how your personal details stay private, and how to report a problem."),
+    ("studios.html",          "/studios",         "Casting for Studios & Production Companies | CastSlate", "Post your breakdown for free, review actor submissions role by role, collect self-tapes in one place and let every actor know where they stand."),
     ("news.html",             "/news",            "Film, TV & Theater News for Actors | CastSlate", "Industry news for actors from the trades: film, TV, theater and casting headlines, updated daily and archived by month."),
     ("events.html",           "/events",          "Industry Events for Actors in New York and Los Angeles | CastSlate", "Film festivals, screenings, panels and mixers in New York and Los Angeles, curated every month to help actors and filmmakers meet in person."),
     ("manager-mode.html",     "/manager-mode",    "Manager Mode — Career Check-ins for Actors | CastSlate", "CastSlate Manager Mode is a premium weekly career check-in that helps actors improve their profiles, understand casting lanes, and receive one focused task each week to become more castable."),
     ("agency-directory.html", "/agency-directory", "Talent Agency & Management Directory \u2014 650+ Agencies in LA & NYC", "CastSlate's Premium directory of 650+ talent agencies and management companies across Los Angeles, Beverly Hills and New York. Office addresses, websites, SAG-AFTRA franchised status, company size, and how each one takes submissions."),
-    ("casting-directory.html", "/casting-directory", "Casting Companies Directory \u2014 Active Casting Offices in LA & NYC", "CastSlate's Premium directory of active casting offices, re-checked by hand every month, in Los Angeles and New York: each office's own submission policy, website and mailing address, with the offices that accept headshots listed first."),
+    ("casting-directory.html", "/casting-directory", "Casting Companies Directory \u2014 Active Casting Offices in LA, NYC & Across the US", "CastSlate's Premium directory of active casting offices, re-checked by hand every month, in Los Angeles, New York and other US film cities: each office's own submission policy, website and mailing address, with the offices that accept headshots listed first."),
     ("school-directory.html", "/school-directory", "Acting & Film School Directory \u2014 Acting Schools, Studios & Film Programs in LA & NYC", "Free to browse: every active acting school, studio, conservatory and film program in Los Angeles and New York, checked by hand, with the techniques and classes each one teaches. A free account unlocks one school in each city; Premium unlocks them all."),
     ("first-frame.html",     "/first-frame",     "First Frame: Hand-Picked Headshot Photographers in NYC & LA | CastSlate", "First Frame is CastSlate's hand-picked list of 85 active actor-headshot photographers in New York and Los Angeles, reviewed by our team. CastSlate earns nothing from it: no commission, no referral fees and no paid placements."),
     ("newsletter.html",      "/newsletter",      "Casting Calls by Email: Get New Roles in Your Inbox | CastSlate", "Get open casting calls by email from CastSlate: film, TV, theater and commercial roles with age range, location and pay. Occasional emails, one-click unsubscribe."),
@@ -1441,6 +1579,70 @@ def _agd_seo():
     head = '  <script type="application/ld+json">' + _j.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
     return more, head
 _AGD_MORE, _AGD_LD = _agd_seo()
+
+# Casting + School Directory: the pages' own visible copy and questions for Google
+# (2026-12-22), read from the JSX so it can never drift. No office or school names.
+def _faq_ld(qa):
+    import json as _j
+    ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    return '  <script type="application/ld+json">' + _j.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+
+def _cdx_seo():
+    import html as _h, json as _j, re as _re
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    m = _re.search(r"const CDX_FAQ=(\[.*?\]);\n", src, _re.S)
+    i = src.find("const CASTING_OFFICES=[")
+    pa, pb = src.find("function CastingDirectoryPage("), src.find("PAGE: TALENT DASHBOARD", src.find("function CastingDirectoryPage("))
+    if not m or i < 0 or pa < 0 or pb < 0:
+        print("  ! CDX_FAQ / CASTING_OFFICES not found in the JSX — /casting-directory built without its text")
+        return "", ""
+    rows = [_j.loads(l.strip().rstrip(",")) for l in src[i:src.find("\n];", i)].split("\n") if l.strip().startswith("{")]
+    acc = [r for r in rows if r.get("p") in ("mail", "both", "email", "web")]
+    mail = [r for r in rows if r.get("p") in ("mail", "both")]
+    city = lambda rs, c: sum(c in r["c"] for r in rs)
+    N = {"ALL": len(rows), "ACC": len(acc), "MAIL": len(mail), "MAIL_NY": city(mail, "NY"), "MAIL_LA": city(mail, "LA")}
+    page = src[pa:pb].replace("{n}", str(N["ALL"])).replace("{acc}", str(N["ACC"]))
+    e = lambda t: _h.escape(_h.unescape(t), quote=False)
+    clean = lambda x: " ".join(x.split()) if x and "{" not in x and "<" not in x else ""
+    body = []
+    for cls in ("agd-h1", "agd-lede", "agdx-coast"):
+        x = _re.search(r'className="%s"[^>]*>(.*?)</' % cls, page, _re.S)
+        if x and clean(x.group(1)): body.append(f"<p>{e(clean(x.group(1)))}</p>")
+    body.append(f"<p>{N['ALL']} active casting offices: {city(rows, 'LA')} in Los Angeles, {city(rows, 'NY')} in New York, and more in other US film cities. {N['ACC']} accept headshots.</p>")
+    for x in _re.finditer(r'className="agd-h2"[^>]*>(.*?)</h2>(?:\s*<p className="agd-sub"[^>]*>(.*?)</p>)?', page, _re.S):
+        h2, sub = clean(x.group(1)), clean(x.group(2) or "")
+        if h2 and not h2.startswith("Questions actors ask"):
+            body.append(f"<h2>{e(h2)}</h2>" + (f"<p>{e(sub)}</p>" if sub else ""))
+    for x in _re.finditer(r"<h5[^>]*>(.*?)</h5><p>(.*?)</p>", page, _re.S):
+        h5 = clean(_re.sub(r"<span className=\"cdx-prem-pill\">.*?</span>|<[^>]+>", "", x.group(1)))
+        if h5 and clean(x.group(2)): body.append(f"<h3>{e(h5)}</h3><p>{e(clean(x.group(2)))}</p>")
+    qa = [(q, _re.sub(r"\{([A-Z_]+)\}", lambda k: str(N[k.group(1)]), a)) for q, a in _j.loads(m.group(1))]
+    return ("".join(body) + "<h2>Questions actors ask about casting directors</h2>"
+            + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in qa)), _faq_ld(qa)
+
+def _fsd_seo():
+    import html as _h, json as _j, re as _re
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    m = _re.search(r'const SCHOOL_DIR_HTML=(".*?");?\n', src, _re.S)
+    if not m:
+        print("  ! SCHOOL_DIR_HTML not found in the JSX — /school-directory built without its text")
+        return "", ""
+    page = _j.loads(m.group(1))
+    txt = lambda x: " ".join(_h.unescape(_re.sub(r"<[^>]+>", "", _re.sub(r"</p>|<br ?/?>", " ", x))).split())
+    e = lambda t: _h.escape(t, quote=False)
+    qa = [(txt(q), txt(a)) for q, a in _re.findall(r"<details><summary><span>(.*?)</span>.*?<div class=\"a\">(.*?)</div></details>", page, _re.S)]
+    rest = page[:page.find('<div class="agd-faq">')]
+    body = []
+    for x in _re.finditer(r"<(h1|h2|h5|p)\b[^>]*>(.*?)</\1>", rest, _re.S):
+        t = txt(x.group(2))
+        if len(t) < 4 or t.startswith("Questions actors ask"): continue
+        tag = {"h1": "p", "h2": "h2", "h5": "h3", "p": "p"}[x.group(1)]
+        body.append(f"<{tag}>{e(t)}</{tag}>")
+    return ("".join(body) + "<h2>Questions actors ask about acting classes and student films</h2>"
+            + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in qa)), _faq_ld(qa)
+_CDX_MORE, _CDX_LD = _cdx_seo()
+_FSD_MORE, _FSD_LD = _fsd_seo()
 
 # /faq crawler copy (2026-10-06): every FAQ_CATEGORIES question + answer as plain
 # HTML in #cs-seo, plus FAQPage JSON-LD, so Google (and its AI answers) can read
@@ -1503,9 +1705,38 @@ def _res_seo():
     return "".join(out)
 _RES_MORE = _res_seo()
 
+# /studios + /fair-casting crawler copy (2026-12-21): the page's own visible headings,
+# paragraphs and list items, read from the JSX so Google gets what visitors read.
+# Decorative mock-ups (aria-hidden) and anything with a JSX expression are skipped.
+def _page_text_seo(fn):
+    import re as _re, html as _h
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    a = src.find("function " + fn + "(")
+    b = src.find("\nfunction ", a + 10)
+    if a < 0 or b < a:
+        print(f"  ! {fn} not found in the JSX - built without page text")
+        return ""
+    block = src[a:b]
+    block = _re.sub(r'<div className="stx-(?:mock|pcard)[^>]*aria-hidden="true">.*?(?=\n    </div></header>|\n      <div className="stx-fu">)', "", block, flags=_re.S)
+    block = _re.sub(r'<C c="[^"]*" h="([^"]*)">(.*?)</C>', r"<h3>\1</h3><p>\2</p>", block, flags=_re.S)
+    block = _re.sub(r'<div className="fci-tag[^"]*">(.*?)</div>', r"<h3>\1</h3>", block)  # "Welcome" / "Never allowed" must stay with their lists
+    out = []
+    for m in _re.finditer(r"<(h1|h2|h3|p|li)(?:\s[^>]*)?>(.*?)</\1>", block, _re.S):
+        tag, inner = m.group(1), m.group(2)
+        inner = _re.sub(r"<a [^>]*onClick=\{[^}]*\}[^>]*>", "", inner)
+        inner = _re.sub(r"<i>\d+</i>", "", inner).replace("</b><span>", ": ").replace("<br/>", " ")
+        t = " ".join(_h.unescape(_re.sub(r"<[^>]+>", "", inner)).split())
+        if not t or "{" in t or "=>" in t: continue
+        tag = "h2" if tag == "h1" else tag  # the block already opens with the page's h1
+        out.append(f"<{tag}>{_h.escape(t, quote=False)}</{tag}>")
+    if not out:
+        print(f"  ! no text parsed from {fn}")
+    return "".join(out)
+_STUDIOS_MORE, _FAIR_MORE = _page_text_seo("StudiosPage"), _page_text_seo("FairCastingPage")
+
 for filename, path, title, desc in ROUTES:
     canonical = SITE + ("/" if path == "/" else path)
-    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else ("", "")
+    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_CDX_MORE, _CDX_LD) if path == "/casting-directory" else (_FSD_MORE, _FSD_LD) if path == "/school-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
     open(filename, "w", encoding="utf-8").write(
         render_page(title, desc, canonical, route_preload_tags(path), *extra))
 

@@ -32,6 +32,10 @@ function readShell(file) {
   return null;
 }
 
+// Supabase not answering is NOT "this page doesn't exist". On 2026-12-21 Google visited a new blog post during
+// a freeze, got a permanent redirect to /blog and dropped the post. So a failed read throws, and the
+// answer is 503 "try again later" (Google keeps what it had and comes back). The body is still the normal
+// page, so a visitor's app loads as always. Never cached.
 async function rest(table, q) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 6000);
@@ -39,10 +43,18 @@ async function rest(table, q) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${q}`, {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, signal: ctl.signal,
     });
-    if (!r.ok) return [];
+    if (!r.ok) throw new Error(table + " " + r.status);
     const rows = await r.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (_) { return []; } finally { clearTimeout(timer); }
+    if (!Array.isArray(rows)) throw new Error(table + ": not a list");
+    return rows;
+  } finally { clearTimeout(timer); }
+}
+function tryLater(res, html) {
+  res.statusCode = 503;
+  res.setHeader("Retry-After", "600");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(html);
 }
 
 function setHead(html, { title, desc, url }) {
@@ -149,7 +161,7 @@ module.exports = async (req, res) => {
     if (kind === "classes") out = await classes(shell, slug);
     else if (kind === "events") out = await events(shell);
     else if (kind === "news") out = await news(shell);
-  } catch (_) { out = { html: shell }; }
+  } catch (e) { console.error("[lists]", kind, slug, e && e.message); return tryLater(res, shell); }
   if (out.redirect) { res.statusCode = 301; res.setHeader("Location", out.redirect); res.end(); return; }
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");

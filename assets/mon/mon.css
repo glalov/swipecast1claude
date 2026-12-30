@@ -1,0 +1,132 @@
+html.mon .site-top .mq-stripe,html.mon .featured-class-stripe{display:none!important}
+html.mon{--site-top-pad:0px!important}
+html.mon .site-top{background:transparent!important}
+html:not(.mon) #mon{display:none}
+#mon{position:relative;height:100vh;height:100svh;overflow:hidden;background:#020405;z-index:0;isolation:isolate}
+#mon .film{background:#020405 center/cover no-repeat url(/assets/mon/moon-film-d4.jpg);position:absolute;left:50%;top:10%;height:110%;aspect-ratio:2516/1080;transform:translateX(-46.2%);max-width:none}
+#mon .film video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:none}
+#mon .sky,#mon .dark,#mon .tx{pointer-events:none}
+#mon .push{position:absolute;inset:0;transform-origin:50% 62%;transform:scale(1.09);will-change:transform}
+#mon .sky{position:absolute;inset:0;background:linear-gradient(180deg,#020405 10%,rgba(2,4,5,0) 17%,rgba(2,4,5,0) 74%,rgba(2,4,5,.72) 100%)}
+#mon .dark{position:absolute;inset:0;background:#020405;will-change:opacity}
+#mon .tx{position:absolute;left:0;right:0;top:13.5vh;text-align:center}
+#mon p{margin:1.1em auto 0;padding:0 20px;color:#E9E4D8;font:500 21px/1.4 'DM Sans',sans-serif;text-wrap:balance;opacity:0}
+#mon h2{margin:0;text-align:center;color:#FBF7EE;font-family:Fraunces,serif;font-weight:500;font-size:min(9.4vw,15vh);line-height:1.02;letter-spacing:-.035em;white-space:nowrap}
+#mon h2 span{display:inline-block;overflow:hidden;padding:0 .06em .14em;margin-bottom:-.14em;vertical-align:top}
+#mon h2 i{display:inline-block;font-style:normal;transform:translateY(112%);will-change:transform}
+#mon .go{position:absolute;left:44px;bottom:40px;opacity:0;font:600 17px 'DM Sans',sans-serif;color:#1A1A2E;background:#EAC080;border-radius:10px;padding:0 28px;height:56px;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+#mon .go svg{width:11px;height:11px}
+#mon.on .dark{animation:monL 2.4s cubic-bezier(.3,0,.3,1) .25s both}
+#mon.on .push{animation:monP 7s cubic-bezier(.16,.7,.2,1) .25s both}
+#mon.on h2 i{animation:monT 1s cubic-bezier(.16,1,.3,1) .95s both}#mon.on h2 span:nth-of-type(2) i{animation-delay:1.1s}
+#mon.on p{animation:monF .6s ease 1.5s both}#mon.on .go{animation:monF .6s ease 1.7s both}
+/* the lights come up once per visit; after that everything is simply there */
+#mon.again .dark{display:none}#mon.again .push,#mon.again h2 i{animation:none!important;transform:none}#mon.again p,#mon.again .go{animation:none!important;opacity:1}
+@keyframes monL{from{opacity:1}to{opacity:0}}@keyframes monP{from{transform:scale(1.09)}to{transform:none}}@keyframes monT{from{transform:translateY(112%)}to{transform:none}}@keyframes monF{from{opacity:0}to{opacity:1}}
+/* the menu floats on the film until the first screen has passed */
+.site-top.mon-top .nav{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.ddm-open) .site-top.mon-top .nav-links,html:not(.ddm-open) .site-top.mon-top .nav-links>*,html:not(.ddm-open) .site-top.mon-top .nlf-word,html:not(.ddm-open) .site-top.mon-top .nav .btn-s{color:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .act{background:rgba(251,247,238,.14)!important}
+html:not(.ddm-open) .site-top.mon-top .nav.scrolled::before,html:not(.ddm-open) .site-top.mon-top .nav::before{opacity:0!important;box-shadow:none!important}.site-top.mon-top .nav.scrolled::after{display:none!important}
+.site-top.mon-top .nav-burger span,.site-top.mon-top .nav-burger i{background:#FBF7EE!important}.site-top.mon-top .nav-burger{color:#FBF7EE!important}.site-top.mon-top .nav-burger line,.site-top.mon-top .nav-burger path{stroke:#FBF7EE!important}
+html:not(.ddm-open) .site-top.mon-top .nav .btn-s{background:transparent!important;border-color:rgba(251,247,238,.6)!important}
+#mon.top~#castoria-root,#mon.top~#cs-stub-launch{opacity:0!important;pointer-events:none!important}
+@media(min-width:901px){
+html.mon .landing-hero{padding-top:52px!important;padding-bottom:60px!important}html.mon .landing-hero-title{font-size:72px!important;line-height:1.03!important;letter-spacing:-.03em!important}
+html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:60px!important;line-height:1.05!important;letter-spacing:-.025em!important}}
+@media(max-width:900px){#mon .tx{top:12vh}#mon h2{font-size:min(17.6vw,11vh);line-height:.98}#mon p{font-size:16px;margin-top:.8em;max-width:290px}#mon h2 span{display:block}#mon h2 span:nth-of-type(2){margin-top:.02em}
+#mon .film{top:9%;height:104%;transform:translateX(-49.6%)}#mon .go{left:20px;right:20px;bottom:24px;justify-content:center}
+html.mon .landing-hero-title{font-size:42px!important}html.mon .fcs-section h2,html.mon .news-sec h2,html.mon #root .lh-site h2,html.mon #root .hm-b h2{font-size:38px!important;line-height:1.05!important}}
+
+html:not(.ddm-open) .site-top.mon-top .nav-links>* svg,html:not(.ddm-open) .site-top.mon-top .nav-links>*>span:not([class*=pill]):not([class*=new]){color:#FBF7EE!important}
+/* Phones: the footage is 1080px tall, so it is shown at ~72% of the screen, not blown up past full height (that looked soft). */
+@media(max-width:600px){#mon .film{top:30%;height:72%;aspect-ratio:1;min-width:100%;transform:translateX(-50%);background-image:url(/assets/mon/moon-film-p4.jpg)}
+#mon .sky{background:linear-gradient(180deg,#020405 30.5%,rgba(2,4,5,0) 50%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
+/* Over the film the menu bar gets a cream logo tile (navy sank into the black), keeps the name while scrolling, and a soft shade behind it. */
+html:not(.ddm-open) .site-top.mon-top .nav .logo-i.logo-2s .lf-a{background:#FBF7EE;color:#1A1A2E}
+.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word{padding-left:8px}.site-top.mon-top .nav .logo.nlf.nlf-folded .nlf-word span{max-width:1em}.site-top.mon-top .nav .logo.nlf.nlf-folded .logo-i{transform:none}
+html.mon .site-top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .28s ease;background:linear-gradient(180deg,#020405 0%,#020405 68%,rgba(2,4,5,0) 100%)}
+html:not(.ddm-open) .site-top.mon-top::before{opacity:1}
+/* dark bar <-> white bar is a soft change, not a jump */
+html.mon .nav{transition:box-shadow .22s ease,background-color .28s ease}html.mon .nav-links>*{transition:color .28s ease,background-color .15s ease}
+html.mon .nav .logo.nlf .nlf-word{transition:padding .38s cubic-bezier(.65,0,.35,1),color .28s ease}html.mon .nav .logo-2s .lf-a{transition:background-color .28s ease,color .28s ease}
+#mon.done .dark{display:none}#mon.done .push,#mon.done h2 i{will-change:auto}
+/* signed-in bars (See Premium / Update card) make the top bar taller (--site-top-h, set by the app): move the title down by the same */
+#mon .tx{margin-top:max(0px,calc(var(--site-top-h,65px) - 72px))}
+/* iPad upright: film a little lower so the line of text clears the helmet */
+@media(min-width:601px) and (max-width:900px){#mon .film{top:21%;height:89%}#mon .sky{background:linear-gradient(180deg,#020405 21.5%,rgba(2,4,5,0) 38%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}#mon p{font-size:21px;max-width:none}}
+/* signed-in items (Dashboard, My Profile, inbox) and hovers over the film: light text on a faint light pill */
+html.mon .nav .nav-tl,html.mon .nav .nav-ib{transition:background-color .18s ease,color .28s ease}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-tl,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib{color:#FBF7EE}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-tl:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-ib:hover,html:not(.ddm-open) .site-top.mon-top .nav .nav-links>span:hover{background:rgba(251,247,238,.14)}
+html:not(.ddm-open) .site-top.mon-top .nav .nav-ib-n{box-shadow:0 0 0 2px #020405}
+/* outline buttons over the film fill cream at once, the light-page navy fill turned around (owner 2026-12-23) */
+html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:#FBF7EE!important;border-color:#FBF7EE!important;color:#1A1A2E!important;transition:none!important}
+/* the set's studio lamp (75-81% across, 3-15% down) hung in the black sky with its stand hidden and read as a glitch (owner 2026-12-22): melt that corner into the dark. The phone film is cropped without it. */
+@media(min-width:601px){#mon .film::after{content:"";position:absolute;left:56%;top:-1%;width:50%;height:53%;pointer-events:none;background:radial-gradient(50% 100% at 50% 0,#020405 46%,rgba(2,4,5,.8) 62%,rgba(2,4,5,.35) 82%,rgba(2,4,5,0) 100%)}}
+/* live count of open roles above the button, with a soft shade under it; both appear only once the number is known */
+#mon .say{position:absolute;left:44px;bottom:116px;color:#FBF7EE;font:500 34px/1.14 Fraunces,serif;letter-spacing:-.015em;text-shadow:0 1px 14px rgba(2,4,5,.75);pointer-events:none;opacity:0}
+#mon .shade{position:absolute;left:0;bottom:0;width:58%;height:62%;pointer-events:none;background:radial-gradient(100% 100% at 0 100%,rgba(2,4,5,.93) 0,rgba(2,4,5,.8) 40%,rgba(2,4,5,0) 100%)}
+#mon .shade{opacity:0;transition:opacity .9s ease}#mon.num .shade{opacity:1}#mon.on.num .say{animation:monF .6s ease 1.6s both}#mon.done.num .say{animation:monF .9s ease both}#mon.again.num .say{animation:none!important;opacity:1}
+@media(max-width:900px){#mon .say{left:20px;right:20px;bottom:96px;text-align:center}#mon .shade{width:100%;height:36%;background:linear-gradient(0deg,rgba(2,4,5,.95) 45%,rgba(2,4,5,0))}}
+@media(max-width:600px){#mon .say{font-size:25px;bottom:94px}}
+@media(max-height:520px){#mon .say,#mon .shade{display:none}}
+/* phone held sideways: headline on one line, clear of the menu bar */
+@media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}#mon h2 span{display:inline-block}#mon p{max-width:none}}
+
+/* Smaller film (85% of the screen) with the live castings rolling along its bottom edge; the next section shows underneath (owner 2026-12-23).
+   Short phones keep enough height for the text. */
+#mon{height:85vh;height:max(85svh,min(100svh,560px))}
+#mon .mq{position:absolute;left:0;right:0;bottom:0;height:38px;z-index:3;background:#020405;border-top:1px solid rgba(251,247,238,.16);box-sizing:border-box;overflow:hidden;opacity:0}
+#mon .mq .mq-stripe{height:100%;background:transparent}
+#mon.on .mq{animation:monF .6s ease 1.8s both}#mon.again .mq{animation:none!important;opacity:1}
+#mon:not(.top) .mq-track{animation-play-state:paused}
+#mon .go{bottom:68px}#mon .say{bottom:142px}
+@media(min-width:901px){#mon .tx{top:12vh}#mon h2{font-size:min(8.2vw,13vh)}#mon p{font-size:20px;margin-top:.9em}#mon .film{top:11%;height:max(102%,44.5vw);transform:translateX(-48.6%)}}
+@media(max-width:900px){#mon .mq{height:30px}#mon h2{font-size:min(16.2vw,10vh)}#mon .go{height:52px;bottom:50px}#mon .say{bottom:114px}}
+@media(min-width:601px) and (max-width:900px){#mon .film{top:24%}#mon .sky{background:linear-gradient(180deg,#020405 24.5%,rgba(2,4,5,0) 40%,rgba(2,4,5,0) 76%,rgba(2,4,5,.72) 100%)}}
+@media(max-width:600px){#mon .say{font-size:23px;bottom:112px}#mon .film{top:24.5%}#mon .sky{background:linear-gradient(180deg,#020405 25%,rgba(2,4,5,0) 45%,rgba(2,4,5,0) 78%,rgba(2,4,5,.72) 100%)}}
+/* phone held sideways keeps the full height */
+@media(max-height:520px){#mon{height:100svh}}
+@media(max-height:520px) and (max-width:1000px){#mon .tx{top:76px}#mon h2{font-size:14vh}}
+/* phone held sideways: the film always reaches both edges */
+@media(min-width:601px) and (max-width:900px){#mon .film{min-width:104%}}
+/* computers: one step smaller, 78% of the screen (owner 2026-12-23); phones and upright tablets stay at 85% */
+@media(min-width:901px) and (min-height:521px){#mon{height:78vh;height:max(78svh,min(100svh,520px))}#mon h2{font-size:min(7.5vw,12vh)}#mon p{font-size:19px;margin-top:.8em}#mon .film{top:12%}}
+/* computers: the count and button start on the same line as the logo and the page text (owner 2026-12-23). The next headline stays 72px: at 56px it left "look." alone and a hole under the buttons */
+@media(min-width:901px){#mon .say,#mon .go{left:max(40px,calc(50% - 560px))}#mon .shade{width:70%}}
+
+/* Title card above the headline (owner 2026-12-23, "option 2"): the name first, like a studio card before a film title */
+#mon .tc{margin:0 auto 1.15em;padding-left:.42em;color:rgba(246,241,231,.92);font:600 15px/1 'DM Sans',sans-serif;letter-spacing:.42em;text-transform:uppercase;opacity:0}
+#mon.on .tc{animation:monF .6s ease .8s both}
+#mon.again .tc{animation:none!important;opacity:1}
+@media(max-width:900px){#mon .tc{font-size:12px;margin-bottom:1em}}
+@media(max-width:600px){#mon .tc{letter-spacing:.2em;padding-left:.2em;white-space:nowrap}}
+@media(max-height:520px) and (max-width:1000px){#mon .tc{margin-bottom:.6em}}
+/* Phones (owner 2026-12-23): no small line under the headline; it sat over the astronaut. The CASTSLATE card + headline carry the top. */
+@media(max-width:600px){#mon p{display:none}}
+
+/* "Be Inspired. Be Inspiring." before the lights come up (owner 2026-12-24, "original, faster"). Visitors who are not signed in, once per
+   browser session, like the old banner: mon.js adds .insp as the curtain starts to fall and takes #mon-bi away again. Transform/opacity only. */
+/* The words slide in once the curtain is about two thirds down, so the slide is seen, and the panels leave at 1.5s: both lines readable ~0.75 s
+   (owner picked "1 - Quick" 2026-12-29 from three speeds, after 1.8s / ~0.9 s the same day). Don't go shorter. */
+/* Black and white split (owner picked "A · side by side" 2026-12-26): one line on each side, inside the film window
+   and below the menu bar, whose cream letters would vanish on the white half (owner 2026-12-26: not full screen);
+   phones stack it, white above black, and it opens up and down. */
+#mon-bi{position:absolute;inset:var(--site-top-h,65px) 0 0;z-index:4;pointer-events:none;overflow:hidden}
+#mon-bi .s{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;will-change:transform}
+#mon-bi .l{left:0;background:#fff;color:#000;animation:biPL .45s cubic-bezier(.7,0,.2,1) 1.5s forwards}#mon-bi .r{right:0;background:#000;color:#fff;animation:biPR .45s cubic-bezier(.7,0,.2,1) 1.5s forwards}
+#mon-bi b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 min(7.4vw,24vh)/.95 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.012em;white-space:nowrap;animation:biL .38s cubic-bezier(.16,1,.3,1) .5s both}
+#mon-bi .r b{animation-name:biR;animation-delay:.6s}
+@media(max-width:700px){#mon-bi .s{width:100%;height:50.1%}#mon-bi .l{bottom:auto;animation-name:biPU}#mon-bi .r{top:auto;animation-name:biPD}#mon-bi b{font-size:min(17vw,24vh)}}
+@keyframes biPU{to{transform:translate3d(0,-101%,0)}}@keyframes biPD{to{transform:translate3d(0,101%,0)}}
+@keyframes biL{from{opacity:0;transform:translate3d(-24%,0,0)}to{opacity:1;transform:none}}@keyframes biR{from{opacity:0;transform:translate3d(24%,0,0)}to{opacity:1;transform:none}}
+@keyframes biPL{to{transform:translate3d(-101%,0,0)}}@keyframes biPR{to{transform:translate3d(101%,0,0)}}
+/* No colour sweep since 2026-12-29 (owner: too much); black and white stay put. */
+/* the film's own titles follow the words */
+#mon.insp.on .dark,#mon.insp.on .push{animation-delay:.6s}#mon.insp.on .tc{animation-delay:1.65s}#mon.insp.on h2 i{animation-delay:1.7s}#mon.insp.on h2 span:nth-of-type(2) i{animation-delay:1.8s}
+#mon.insp.on p{animation-delay:2.05s}#mon.insp.on.num:not(.done) .say{animation-delay:2.05s}#mon.insp.on .go{animation-delay:2.05s}#mon.insp.on .mq{animation-delay:2.15s}
+
+/* New Year's opening, every Dec 31 to Jan 2 (assets/mon/newyear.js): the headline waits for the number made of sparks */
+#mon.nyn.insp.on h2 i{animation-delay:3.6s}#mon.nyn.insp.on h2 span:nth-of-type(2) i{animation-delay:3.7s}#mon.nyn.insp.on p{animation-delay:4s}
+#mon.ny1 #mon-bi b{font-size:min(6.5vw,24vh)}@media(max-width:700px){#mon.ny1 #mon-bi b{font-size:min(14.5vw,24vh)}}

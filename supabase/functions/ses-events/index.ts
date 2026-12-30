@@ -10,6 +10,12 @@
 //   Every event (Delivery, Open, Click, Bounce, Complaint, Reject, DeliveryDelay,
 //     Rendering Failure) → public.email_log_event() for the admin Emails page.
 //
+// Since 2026-12-21 the last two go through public.email_event_queue: reports that arrive within
+// the same half second are saved together in one request, and the database files them once a
+// minute (process_email_events). If saving fails we answer 500 and Amazon sends the report again;
+// its message id is the queue's key, so a repeat is never counted twice. Bounces and complaints
+// are still put on the do-not-email list right away.
+//
 // Security: every SNS message is checked against Amazon's signature (the signing
 // certificate must come from sns.<region>.amazonaws.com) and must come from a topic
 // in CastSlate's AWS account. Anything else gets 401 and is not processed.
@@ -107,10 +113,10 @@ async function suppress(emails: string[], reason: "bounce" | "complaint") {
 }
 
 // Admin Emails log (public.email_log): every event moves that email's status/timeline.
-async function logStatus(evt: Any, type: string) {
+function logArgs(evt: Any, type: string): Any | null {
   const mail = evt?.mail ?? {};
   const id = mail.messageId;
-  if (!id) return;
+  if (!id) return null;
   let status = "", at: string | null = null, detail: Any = null;
   switch (type) {
     case "Delivery": status = "delivered"; at = evt?.delivery?.timestamp; break;
@@ -128,57 +134,87 @@ async function logStatus(evt: Any, type: string) {
     case "Reject": status = "rejected"; detail = { reason: evt?.reject?.reason ?? null }; break;
     case "DeliveryDelay": status = "delivery_delayed"; at = evt?.deliveryDelay?.timestamp; detail = { why: evt?.deliveryDelay?.delayType ?? null }; break;
     case "Rendering Failure": case "RenderingFailure": status = "failed"; detail = { error: evt?.failure?.errorMessage ?? null }; break;
-    default: return;
+    default: return null;
   }
   const h = mail.commonHeaders ?? {};
-  const { error } = await db().rpc("email_log_event", {
+  return {
     p_message_id: id, p_status: status, p_at: at || mail.timestamp || new Date().toISOString(),
     p_detail: detail, p_to: Array.isArray(mail.destination) ? mail.destination[0] ?? null : null,
     p_subject: h.subject ?? null, p_from: Array.isArray(h.from) ? h.from[0] ?? null : (mail.source ?? null),
     p_sent: mail.timestamp ?? null, p_kind: firstTag(mail.tags, "campaign"),
-  });
-  if (error) console.error("[ses-events] email_log_event failed", id, type, error.message);
+  };
 }
 
-async function handleEvent(evt: Any): Promise<Record<string, unknown>> {
+// ── Queue: reports arriving close together share one database request ─────────
+type Queued = { row: Any; ok: () => void; fail: (e: unknown) => void };
+const FLUSH_MS = 500, FLUSH_AT = 50;
+let waiting: Queued[] = [];
+let timer: Any = null;
+async function flush() {
+  if (timer) { clearTimeout(timer); timer = null; }
+  const group = waiting;
+  waiting = [];
+  if (!group.length) return;
+  try {
+    const { error } = await db().rpc("enqueue_email_events", { p_events: group.map((q) => q.row) });
+    if (error) throw new Error(error.message);
+    group.forEach((q) => q.ok());
+  } catch (e) {
+    console.error(`[ses-events] could not queue ${group.length} report(s)`, String(e));
+    group.forEach((q) => q.fail(e));
+  }
+}
+function enqueue(row: Any): Promise<void> {
+  return new Promise((ok, fail) => {
+    waiting.push({ row, ok, fail });
+    if (waiting.length >= FLUSH_AT) flush();
+    else timer ??= setTimeout(flush, FLUSH_MS);
+  });
+}
+
+export async function handleEvent(evt: Any, snsId: string): Promise<Record<string, unknown>> {
   const type = String(evt?.eventType ?? evt?.notificationType ?? "");
   const mail = evt?.mail ?? {};
-  try { await logStatus(evt, type); } catch (e) { console.error("[ses-events] log status error", e); }
+  const log = logArgs(evt, type);
 
   if (type === "Bounce") {
     const bt = String(evt?.bounce?.bounceType ?? "");
-    if (bt !== "Permanent") return { ignored: `bounce:${bt || "unknown"} (not permanent)` };
+    if (bt !== "Permanent") {
+      if (log) await enqueue({ id: snsId, log, eng: null });
+      return { ignored: `bounce:${bt || "unknown"} (not permanent)` };
+    }
     const emails = (evt.bounce.bouncedRecipients ?? []).map((r: Any) => lower(r?.emailAddress)).filter((e: string) => e.includes("@"));
     if (emails.length) await suppress(emails, "bounce");
+    if (log) await enqueue({ id: snsId, log, eng: null });
     return { reason: "bounce", suppressed: emails.length };
   }
   if (type === "Complaint") {
     const emails = (evt?.complaint?.complainedRecipients ?? []).map((r: Any) => lower(r?.emailAddress)).filter((e: string) => e.includes("@"));
     if (emails.length) await suppress(emails, "complaint");
+    if (log) await enqueue({ id: snsId, log, eng: null });
     return { reason: "complaint", suppressed: emails.length };
   }
 
   // Delivery only feeds the Emails log (above); the activity tiers use opens and clicks.
   const event = type === "Open" ? "opened" : type === "Click" ? "clicked" : "";
-  if (!event) return { ignored: type || "unknown" };
+  if (!event) {
+    if (log) await enqueue({ id: snsId, log, eng: null });
+    return log ? { queued: type } : { ignored: type || "unknown" };
+  }
   const emails = (event === "delivered" ? (evt?.delivery?.recipients ?? mail.destination) : mail.destination) ?? [];
   const list = (Array.isArray(emails) ? emails : [emails]).map(lower).filter((e: string) => e.includes("@"));
   const occurred = String(evt?.open?.timestamp ?? evt?.click?.timestamp ?? evt?.delivery?.timestamp ?? mail.timestamp ?? "") || new Date().toISOString();
-  let recorded = 0;
-  for (const email of list) {
-    const { error } = await db().rpc("record_email_engagement", {
-      p_email: email,
-      p_event: event,
-      p_message_id: mail.messageId ?? null,
-      p_campaign: firstTag(mail.tags, "campaign"),
-      p_slot: firstTag(mail.tags, "slot"),
-      p_url: event === "clicked" ? (evt?.click?.link ?? null) : null,
-      p_occurred: occurred,
-    });
-    if (error) console.error("[ses-events] engagement record failed", email, error.message);
-    else recorded++;
-  }
-  return { event, recorded };
+  const eng = list.map((email: string) => ({
+    p_email: email,
+    p_event: event,
+    p_message_id: mail.messageId ?? null,
+    p_campaign: firstTag(mail.tags, "campaign"),
+    p_slot: firstTag(mail.tags, "slot"),
+    p_url: event === "clicked" ? (evt?.click?.link ?? null) : null,
+    p_occurred: occurred,
+  }));
+  await enqueue({ id: snsId, log, eng });
+  return { event, queued: eng.length };
 }
 
 export async function handle(req: Request): Promise<Response> {
@@ -202,7 +238,7 @@ export async function handle(req: Request): Promise<Response> {
   let evt: Any;
   try { evt = JSON.parse(String(m.Message ?? "")); } catch { return json({ ok: true, ignored: "message not json" }); }
   try {
-    return json({ ok: true, ...(await handleEvent(evt)) });
+    return json({ ok: true, ...(await handleEvent(evt, String(m.MessageId ?? crypto.randomUUID()))) });
   } catch (e) {
     console.error("[ses-events] handler error", e);
     return json({ error: "server_error" }, 500);   // SNS retries on 5xx

@@ -48,8 +48,14 @@
 // queues one manager_note_drafts row per member whose note day falls in the next `days`
 // days — the month's facts, the code-chosen theme and the writing rules. A weekly scheduled
 // Claude task (desktop app, owner's plan) writes `content` for each row. On the member's day
-// the send below uses that written note; only if there is none does it try Gemini/Claude API,
-// and if those fail too the member is deferred (never a template).
+// the send below uses that written note; if there is none the member is deferred.
+//
+// PERSONAL + FACT-CHECKED (owner 2026-12-29): notes are written from the member's own
+// photos, bio, skills, the roles they went for and open roles that fit them. A note can only
+// be saved through public.save_manager_note(), which checks every number, title and
+// recommended role against `facts` and sets checked_at. This function sends ONLY checked
+// drafts, re-checks them on the day (manager_note_stale) and has no unchecked AI fallback.
+// This repo is PUBLIC: never put a real member's details in this file.
 //
 // verify_jwt=false; caller must POST {secret} (pg_cron) or an admin/super_admin Bearer JWT.
 // TEST MODE:  POST {secret, only_talent_id} — process just that talent, bypass gates, return `sample`.
@@ -59,13 +65,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL  = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY   = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 
-// Gemini model fallback chain — tried in order, failing over INSTANTLY between models.
-// Fast+reliable flash-lite first (2.x is grandfathered out for new billing projects and
-// the full 3.5-flash intermittently 503s); 3.5-flash kept as a higher-quality fallback.
-const GEMINI_MODELS = ["gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"];
-const GEMINI_ROUNDS = 2;   // full passes over the chain before giving up
+const MEMBER_COLS = "id,display_name,headshot_url,bio,training,credits,skills,languages,accents,gender,open_to_role_genders,age_play_min,age_play_max,resume_url,reel_url,video_links,additional_photos,union_status,location,created_at";
 const MAX_PER_RUN = 8;     // talents processed per invocation (drain cron handles overflow)
 
 const corsHeaders = {
@@ -107,15 +108,13 @@ const BANNED_NOTE_PATTERNS: RegExp[] = [
 ];
 
 function violatesBannedTopics(c: Record<string, string>): string | null {
-  const joined = [c.note, c.doing_well, c.needs_attention, c.task, c.cta_label].join(" \n ");
+  const joined = [c.headline, c.note, c.doing_well, c.task, c.cta_label].join(" \n ");
   for (const re of BANNED_NOTE_PATTERNS) {
     const m = joined.match(re);
     if (m) return m[0];
   }
   return null;
 }
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // deno-lint-ignore no-explicit-any
 function profileFlags(t: any) {
@@ -181,30 +180,29 @@ type Stats = {
   submissions: number; decisions: number; shortlists: number; holds: number;
   auditions: number; savedOpen: number; savedClosingSoon: number; newMatching: number;
   missing: string[]; monthsActive: number;
+  photos: number; outsideAge: number; openFits: number; hasStory: boolean;
 };
 const THEMES: { id: string; brief: string; when: (s: Stats) => boolean }[] = [
-  { id: "month_recap", when: (s) => s.submissions > 0,
-    brief: "Recap the month using the real numbers only: what they submitted to, and what is still outstanding." },
-  { id: "decision_followup", when: (s) => s.decisions > 0,
-    brief: "A casting director made a decision on one of their submissions this month. Lead with that specific project and what it suggests about what to target next." },
+  { id: "what_answered", when: (s) => s.shortlists > 0,
+    brief: "Casting shortlisted them for a specific role. Say what that role has in common with the rest of what they do, or how it differs from what they usually go for, and point them at more of it." },
+  { id: "photo_fit", when: (s) => s.photos >= 2 && s.submissions >= 3,
+    brief: "Compare their photos with the roles they actually went for. Name the photo that suits those roles, or the look that is missing from the set." },
+  { id: "role_choice", when: (s) => s.submissions >= 4,
+    brief: "Look at the kind of roles they went for (leads, supporting, background; tone; type of project). Name the pattern you see and the one kind of role worth adding." },
+  { id: "age_range", when: (s) => s.outsideAge >= 3 && s.outsideAge * 4 >= s.submissions,
+    brief: "Several submissions were for roles outside the age range on their profile. Say it kindly with the real number, and point them at roles inside it, or at updating the range if it is wrong." },
+  { id: "hidden_strength", when: (s) => s.hasStory,
+    brief: "One real thing in their bio, training, skills or languages that their photos, clips or role choices do not show yet. Name it and say how to make casting see it." },
+  { id: "open_role_fit", when: (s) => s.openFits > 0,
+    brief: "One role in open_roles that suits them for a specific, real reason. Say why them, and exactly what the casting asks for." },
+  { id: "photo_read", when: (s) => s.photos >= 1,
+    brief: "How their main photo reads to a casting director in the first two seconds, what kind of part that suits, and one thing to add or swap." },
   { id: "audition_prep", when: (s) => s.auditions > 0,
-    brief: "They have an audition coming up. Give one concrete, practical piece of audition or self-tape preparation advice for it." },
+    brief: "They have an audition coming up. Give one concrete piece of preparation advice that fits that project." },
   { id: "saved_not_submitted", when: (s) => s.savedOpen > 0,
-    brief: "They saved roles and have not submitted to them. Name how many are still open and make the task submitting to one. Do not scold." },
-  { id: "closing_soon", when: (s) => s.savedClosingSoon > 0,
-    brief: "Saved roles are about to close. This is a short, useful deadline reminder with the specific titles." },
-  { id: "new_matching", when: (s) => s.newMatching > 0,
-    brief: "New roles went up in their area. Name the specific titles and make the task submitting to them." },
+    brief: "They saved roles and have not submitted to them. Pick the one that suits them best and say why. Do not scold." },
   { id: "profile_gap", when: (s) => s.missing.length > 0,
-    brief: "One specific thing is missing from their profile. Explain why that ONE thing changes what a casting director can tell about them, and nothing else." },
-  { id: "selftape_craft", when: () => true,
-    brief: "A craft note about self-tape quality: framing, sound, the reader, or the first fifteen seconds. Nothing about their profile." },
-  { id: "materials_refresh", when: () => true,
-    brief: "A note about keeping the resume and credits current. Concrete and specific, not generic advice." },
-  { id: "submission_habit", when: () => true,
-    brief: "A note about submission habits: how to pick roles worth the effort, or how many to target. Practical and specific." },
-  { id: "type_read", when: () => true,
-    brief: "A note about how their type reads to a casting director at a glance, and what kind of part that opens. Do not use the words brand, branding, narrative or archetype." },
+    brief: "One specific thing is missing from their profile. Tie it to something real about THEM: what they have done that casting cannot see without it." },
 ];
 // Deterministic per actor so two people in the same state do not get the same note, and
 // so re-running the same month reproduces the same choice.
@@ -217,58 +215,56 @@ function pickTheme(stats: Stats, recent: string[], seed: string) {
   const eligible = THEMES.filter((t) => t.when(stats) && !recentSet.has(t.id));
   // Everything used recently? Fall back to anything valid rather than sending nothing.
   const pool = eligible.length ? eligible : THEMES.filter((t) => t.when(stats));
-  const final = pool.length ? pool : THEMES.filter((t) => t.id === "selftape_craft");
-  return final[hashStr(seed) % final.length];
+  const final = pool.length ? pool : THEMES.filter((t) => t.id === "photo_read");
+  const i = hashStr(seed) % final.length;
+  // The writer may use the backup when the first subject has too little real material.
+  const others = pool.filter((t) => t.id !== final[i].id);
+  return { ...final[i], backup: others.length ? others[hashStr(seed + "b") % others.length] : null };
 }
 
 const SYSTEM_PROMPT =
-  "You are a working casting director writing a short, specific MONTHLY check-in note for an actor on the Cast Slate platform. " +
-  "Write it like a real person dashing off a quick personal note — plain, direct, human. Never like a form letter, a motivational speaker, or an AI assistant.\n" +
+  "You are this actor's manager: someone who has cast for years, has looked at their photos and read their bio, and is telling them the one thing you noticed. " +
+  "Short, plain, warm, direct. If the note could be sent to another actor by changing the name, it is wrong: write a different one.\n" +
+  "WHAT MAKES IT PERSONAL:\n" +
+  "- Build it on a real link or mismatch between two things in FACTS: their photos and the roles they went for, a skill and an open role, the one role that answered and all the others.\n" +
+  "- Use a detail only this actor has: a role name and what that character is like, a line from the bio, what a particular photo shows.\n" +
+  "- Write about this_months_theme. If it has too little real material, use backup_theme. One subject only.\n" +
   "ACCURACY (most important):\n" +
-  "- Use ONLY the facts in the JSON. Never invent or assume credits, skills, bookings, casting names, numbers, or experience that are not present.\n" +
-  "- If a detail is not in the facts, do not mention it. When unsure, say less.\n" +
-  "- Reflect their CURRENT state exactly: if the profile is complete, treat it as complete; if something is missing, name that specific thing.\n" +
-  "THIS MONTH'S SUBJECT IS ALREADY DECIDED:\n" +
-  "- 'this_months_theme.write_about' tells you what this note is about. Write about THAT and nothing else. Do not widen the subject, do not add a second topic, do not tack on profile advice that was not asked for.\n" +
-  "- Where the theme calls for numbers, lead with the real numbers in 'this_month'. The numbers are the point; adjectives about their profile are not.\n" +
-  "- This note covers a MONTH, not a week. Never write 'this week' or 'weekly'.\n" +
-  "NEVER MENTION (hard rule — breaking any of these makes the note unusable):\n" +
-  "- Their subscription, membership, premium status, plan, billing, price, renewal, or anything about paying for or getting value from the platform. They already know what they pay; raising it only invites second thoughts. Write as if money was never part of the relationship.\n" +
-  "- Whether they have logged in, how long since they last logged in, or that they have been away, quiet, inactive, absent or missed. Never comment on their attendance in any form. No 'it's been a while', no 'welcome back', no 'I haven't seen you', and never describe their month or week as quiet or slow.\n" +
-  "- Any guilt, disappointment, urgency, pressure or scolding about what they have not done. Assume they are a busy working actor with a life, not someone who owes you anything.\n" +
-  "SOUND HUMAN, NOT AI:\n" +
-  "- Use natural speech and contractions. Vary sentence length. Get to the point.\n" +
-  "- NEVER use AI-tell phrases or hype words, including: 'in today's competitive industry/landscape', 'as an actor', 'remember,', 'keep in mind', 'it is important to', 'let's dive in', 'journey', 'landscape', 'elevate', 'leverage', 'showcase your talent(s)', 'unlock', 'in the world of', 'when it comes to', 'branding', 'brand', 'narrative', 'archetype', 'personal story'. Say the plain thing instead.\n" +
-  "- No emojis. No markdown. American English.\n" +
-  "USEFULNESS:\n" +
-  "- The note must lead to ONE concrete action they can finish this month. No vague strategy, no pep talks.\n" +
-  "- Name specific project titles from the facts wherever the theme involves them.\n" +
-  "- If 'profile_changes_this_month' shows real changes, you may acknowledge them in one clause and build on them.\n" +
-  "OUTPUT: Return ONLY a JSON object (no prose, no code fences) with exactly these string keys:\n" +
-  '{"note","doing_well","needs_attention","task","cta_label","cta_action"}\n' +
-  "- note: 2-4 sentence opening on the given theme that mentions something specific and true about them.\n" +
-  "- doing_well: one specific thing grounded in the month's facts. If there is genuinely nothing to praise, say something small and honest rather than inventing a strength or complimenting the profile to fill space.\n" +
-  "- needs_attention: the single most useful, concrete focus for the month ahead — a specific opportunity or fixable gap, never a scolding.\n" +
-  "- task: ONE concrete action they can complete this month, stated plainly, matching the theme.\n" +
-  "- cta_action: MUST be exactly one of " + JSON.stringify(ALLOWED_CTA) + " — the one best matching 'task' (use 'castings' for submitting/browsing roles).\n" +
-  "- cta_label: a short button label (2-4 words) matching the task.";
-
-function extractJson(text: string): Record<string, unknown> | null {
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch (_) { return null; }
-}
+  "- Use ONLY the facts in the JSON and what you can see in the photos. Never guess credits, skills, languages, numbers or reasons why casting did something. When unsure, leave it out.\n" +
+  "- Only talk about photos you have opened. Count them before you give a number.\n" +
+  "- Numbers cover the 30 days before the note was written, and the note arrives some days later. So write 'I looked at your last 14 submissions', never 'you sent 14 this month'.\n" +
+  "- A role you recommend must be in open_roles. Say everything it still needs from them (still_need, asks_for). Never recommend a role that needs a language, skill or look the profile does not show.\n" +
+  "- If they already submitted for a role, say so; never tell them to go for it.\n" +
+  "- What a photo suits is your opinion. Say it like one ('reads', 'I'd use'), not as a fact.\n" +
+  "TALKING ABOUT PHOTOS: expression, clothes, setting, light, mood and the parts it suits. NEVER weight, body shape, race, ethnicity, skin, health, exact age, or how attractive they are.\n" +
+  "NEVER MENTION (breaking any of these makes the note unusable):\n" +
+  "- Subscription, membership, premium, plan, billing, price, renewal or value for money.\n" +
+  "- Logging in, how long since anything, being away, quiet or inactive, quiet or slow months, 'welcome back', or that they sent no submissions.\n" +
+  "- Guilt, pressure, scolding, or any promise that a step will get them a role.\n" +
+  "SOUND HUMAN: contractions, short sentences, simple words. No emojis, no markdown, American English. Never 'this week' or 'weekly'. " +
+  "Never: journey, landscape, elevate, leverage, unlock, showcase, brand, branding, narrative, archetype, 'as an actor', 'remember,', 'keep in mind', 'when it comes to'.\n" +
+  "TWO EXAMPLES OF THE STYLE (invented people, never reuse their facts or wording):\n" +
+  '- headline "Your photo is selling the wrong part". note "Your main photo is the friendly one, Ana: striped shirt, big smile. It\'s right for the cafe owner and the presenter. But nine of your last 20 submissions were for people like Vera, who hasn\'t slept and trusts nobody. The photo by the window is much closer to her." doing_well "You have two clearly different looks." task "Use the window photo for your next drama."\n' +
+  '- headline "Put the violin in the picture". note "You\'ve played violin since you were six, and it\'s the last word in your bio, Tom. None of your five photos show it. There\'s a street musician open right now, and they ask for a phone clip of you playing." doing_well "Your outdoor portrait is calm and clear." task "Film one minute of you playing, then submit for the street musician."\n' +
+  "OUTPUT: a JSON object with exactly these string keys: headline, note, doing_well, task, cta_label, cta_action\n" +
+  "- headline: 3-8 words, the point of the note, no name, no full stop.\n" +
+  "- note: 2-4 short sentences, at most 420 characters, using their first name once.\n" +
+  "- doing_well: one short, true, specific thing. Never invented praise.\n" +
+  "- task: ONE thing they can finish this month, one short sentence.\n" +
+  "- cta_action: exactly one of " + JSON.stringify(ALLOWED_CTA) + ", matching the task (castings = submitting).\n" +
+  "- cta_label: 2-4 words matching the task.";
 
 // deno-lint-ignore no-explicit-any
 function normalize(parsed: any): Record<string, string> | null {
   if (!parsed) return null;
-  const need = ["note", "doing_well", "needs_attention", "task"];
+  // needs_attention belongs to the older notes; the personal ones have a headline instead.
+  const need = ["headline", "note", "doing_well", "task"];
   for (const k of need) if (!parsed[k] || typeof parsed[k] !== "string" || !parsed[k].trim()) return null;
   let cta = String(parsed.cta_action || "").toLowerCase();
   if (!ALLOWED_CTA.includes(cta)) cta = "castings";
   const label = (typeof parsed.cta_label === "string" && parsed.cta_label.trim()) ? parsed.cta_label.trim() : CTA_LABELS[cta];
   const out = {
-    note: parsed.note, doing_well: parsed.doing_well, needs_attention: parsed.needs_attention,
+    headline: parsed.headline, note: parsed.note, doing_well: parsed.doing_well,
     task: parsed.task, cta_label: label, cta_action: cta,
   };
   // Reject rather than deliver: a note that mentions billing or absence is worse than
@@ -278,106 +274,61 @@ function normalize(parsed: any): Record<string, string> | null {
   return out;
 }
 
-// Try each Gemini model in order, failing over instantly on any error, up to GEMINI_ROUNDS
-// full passes. Returns the parsed JSON object or null.
-async function callGemini(key: string, factsStr: string): Promise<Record<string, unknown> | null> {
-  const payload = JSON.stringify({
-    system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-    contents: [{ role: "user", parts: [{ text: "FACTS:\n" + factsStr }] }],
-    generationConfig: { temperature: 0.9, maxOutputTokens: 2048, responseMimeType: "application/json" },
-  });
-  for (let round = 0; round < GEMINI_ROUNDS; round++) {
-    for (const model of GEMINI_MODELS) {
-      try {
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key);
-        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload });
-        if (r.ok) {
-          const data = await r.json();
-          const text: string = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const parsed = extractJson(text);
-          if (parsed) return parsed;
-        } else {
-          console.error("[checkin] gemini error", model, r.status, (await r.text()).slice(0, 200));
-        }
-      } catch (e) {
-        console.error("[checkin] gemini failed", model, String(e));
-      }
-      // instant failover to the next model
-    }
-    if (round < GEMINI_ROUNDS - 1) await sleep(1500);
-  }
-  return null;
-}
-
-async function callClaude(factsStr: string): Promise<Record<string, unknown> | null> {
-  if (!ANTHROPIC_KEY) return null;
-  try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
-        max_tokens: 900,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: "FACTS:\n" + factsStr }],
-      }),
-    });
-    if (!r.ok) { console.error("[checkin] anthropic error", r.status, await r.text()); return null; }
-    const data = await r.json();
-    const text: string = data?.content?.[0]?.text || "";
-    return extractJson(text);
-  } catch (e) { console.error("[checkin] claude failed", String(e)); return null; }
-}
-
-async function generateNote(geminiKey: string | null, input: {
-  // deno-lint-ignore no-explicit-any
-  t: any; flags: ReturnType<typeof profileFlags>; changes: string[];
-  stats: Stats; theme: { id: string; brief: string };
-  appTitles: string[]; decisionTitles: string[]; savedTitles: string[]; matchingTitles: string[];
-}): Promise<Record<string, string> | null> {
-  const factsStr = JSON.stringify(buildFacts(input), null, 2);
-  let parsed = geminiKey ? await callGemini(geminiKey, factsStr) : null;
-  let out = normalize(parsed);
-  if (!out) { parsed = await callClaude(factsStr); out = normalize(parsed); }
-  return out;
-}
-
 type NoteInput = {
   // deno-lint-ignore no-explicit-any
   t: any; flags: ReturnType<typeof profileFlags>; changes: string[];
-  stats: Stats; theme: { id: string; brief: string };
-  appTitles: string[]; decisionTitles: string[]; savedTitles: string[]; matchingTitles: string[];
+  stats: Stats; theme: ReturnType<typeof pickTheme>;
+  // deno-lint-ignore no-explicit-any
+  roles: any[]; openRoles: any[]; savedTitles: string[];
 };
+const clip = (x: unknown, n: number) => { const v = String(x ?? "").replace(/\s+/g, " ").trim(); return v.length > n ? v.slice(0, n) + "..." : v; };
+// deno-lint-ignore no-explicit-any
+const photoUrls = (t: any): string[] => [...new Set([t.headshot_url, ...(Array.isArray(t.additional_photos) ? t.additional_photos : [])].filter(Boolean) as string[])];
+
+function ageSpan(x: unknown): [number, number] | null {
+  const v = String(x ?? "").trim();
+  let m = v.match(/^(\d{1,2})\s*[-\u2013]\s*(\d{1,2})/);
+  if (m) return [Number(m[1]), Number(m[2])];
+  m = v.match(/^(\d{1,2})\s*\+/);
+  return m ? [Number(m[1]), 99] : null;
+}
+// New York and Los Angeles are written many ways ("NYC", "Bronx, New York", "Bushwick, Brooklyn").
+function area(loc: unknown): string {
+  const v = String(loc ?? "").toLowerCase();
+  if (/new york|\bny\b|\bnyc\b|manhattan|brooklyn|bronx|queens|staten island|harlem|yonkers|westchester|long island|hicksville|new jersey|\bnj\b/.test(v)) return "nyc";
+  if (/los angeles|hollywood|burbank|pasadena|santa monica|\bl\.?a\.?\b/.test(v)) return "la";
+  return v.split(",")[0].trim();
+}
+
 function buildFacts(input: NoteInput) {
-  const { t, flags, changes, stats, theme, appTitles, decisionTitles, savedTitles, matchingTitles } = input;
+  const { t, flags, changes, stats, theme, roles, openRoles, savedTitles } = input;
+  const by: Record<string, number> = {};
+  for (const r of roles) by[r.role_type || "Unlabelled"] = (by[r.role_type || "Unlabelled"] || 0) + 1;
+  const urls = photoUrls(t);
   return {
     name: t.display_name || "the actor",
-    // Settled before the model is called. It writes; it does not choose.
+    // Settled in code before anyone writes. The writer may only fall back to the backup.
     this_months_theme: { id: theme.id, write_about: theme.brief },
-    this_month: {
-      submissions: stats.submissions,
-      submitted_to_projects: appTitles.slice(0, 4),
-      casting_decisions_received: stats.decisions,
-      shortlisted_count: stats.shortlists,
-      on_hold_count: stats.holds,
-      decision_projects: decisionTitles.slice(0, 3),
-      upcoming_auditions: stats.auditions,
-      saved_roles_still_open_not_submitted: stats.savedOpen,
-      saved_role_titles: savedTitles.slice(0, 3),
-      saved_roles_closing_within_14_days: stats.savedClosingSoon,
-      new_roles_in_their_area: stats.newMatching,
-      new_role_titles: matchingTitles.slice(0, 3),
+    backup_theme: theme.backup ? { id: theme.backup.id, write_about: theme.backup.brief } : null,
+    as_of: new Date().toISOString().slice(0, 10),
+    member: {
+      plays_ages: t.age_play_min && t.age_play_max ? `${t.age_play_min}-${t.age_play_max}` : "not set",
+      bio: clip(t.bio, 1500), training: clip(t.training, 500), credits: clip(t.credits, 800),
+      skills: t.skills || [], languages: t.languages || [], accents: t.accents || [],
+      union_status: flags.union || "unknown", location: flags.location || "unknown",
+      has_resume: flags.hasResume, has_video: flags.hasReel, missing_items: stats.missing,
     },
-    profile: {
-      missing_items: stats.missing,
-      completeness: flags.completed + "/5 core items",
-      union_status: flags.union || "unknown",
-      location: flags.location || "unknown",
+    photos: { count: urls.length, main: t.headshot_url || null, all: urls },
+    last_30_days: {
+      submissions: stats.submissions, by_role_type: by, outside_their_age_range: stats.outsideAge,
+      casting_decisions: stats.decisions, shortlisted: stats.shortlists, on_hold: stats.holds,
+      upcoming_auditions: stats.auditions, saved_not_submitted: stats.savedOpen, saved_titles: savedTitles.slice(0, 5),
+      roles,
     },
-    profile_changes_this_month: changes.length ? changes : ["no profile changes"],
-    // NOTE: login recency is deliberately NOT provided. If the model can see it, it
-    // writes about it, and commenting on a paying member's absence reads as a reproach.
-    months_on_platform: stats.monthsActive,
+    open_roles: openRoles,
+    profile_changes: changes,
+    // NOTE: login recency is deliberately NOT provided. If the writer can see it, they
+    // write about it, and commenting on a paying member's absence reads as a reproach.
   };
 }
 
@@ -404,15 +355,20 @@ async function gather(admin: any, t: any, period: string, monthAgoIso: string): 
 
   // ── the month's real numbers ────────────────────────────────────────────
   const { data: apps } = await admin.from("applications")
-    .select("status,created_at,audition_at,reviewed_at,casting_id,castings(title)").eq("talent_id", t.id)
-    .order("created_at", { ascending: false }).limit(60);
+    .select("status,created_at,audition_at,reviewed_at,casting_id,castings(title,type),roles(name,role_type,age_range,description)").eq("talent_id", t.id)
+    .order("created_at", { ascending: false }).limit(300);
   const appsArr = apps || [];
   const thisMonthApps = appsArr.filter((a) => a.created_at >= monthAgoIso);
+  const mine: [number, number] | null = t.age_play_min && t.age_play_max ? [t.age_play_min, t.age_play_max] : null;
+  const outside = (x: unknown) => { const a = ageSpan(x); return !!(a && mine && (a[1] < mine[0] || a[0] > mine[1])); };
   // deno-lint-ignore no-explicit-any
-  const appTitles = thisMonthApps.map((a: any) => a?.castings?.title).filter(Boolean) as string[];
+  const roles = thisMonthApps.map((a: any) => ({
+    project: String(a.castings?.title || "").trim(), project_type: a.castings?.type || "", role: a.roles?.name || "",
+    role_type: a.roles?.role_type || "", ages: a.roles?.age_range || "", outside_their_age_range: outside(a.roles?.age_range),
+    result: a.status === "selected" ? "shortlisted" : a.status === "hold" ? "on hold" : a.status === "pending" ? "waiting" : "decided",
+    about: clip(a.roles?.description, 260),
+  }));
   const decided = appsArr.filter((a) => a.reviewed_at && a.reviewed_at >= monthAgoIso && a.status !== "pending");
-  // deno-lint-ignore no-explicit-any
-  const decisionTitles = decided.map((a: any) => a?.castings?.title).filter(Boolean) as string[];
   const shortlists = decided.filter((a) => a.status === "selected").length;
   const holds = decided.filter((a) => a.status === "hold").length;
   const upcomingAuditions = appsArr.filter((a) => a.audition_at && new Date(a.audition_at) > new Date()).length;
@@ -432,10 +388,43 @@ async function gather(admin: any, t: any, period: string, monthAgoIso: string): 
   // deno-lint-ignore no-explicit-any
   const savedClosingSoon = savedOpenRows.filter((r: any) => r.castings.deadline && new Date(r.castings.deadline) <= in14).length;
 
-  const { data: newCastings } = await admin.from("castings").select("title,location").eq("status", "open").gte("created_at", monthAgoIso).limit(120);
-  const locKey = (t.location || "").toLowerCase().split(",")[0].trim();
-  const matching = (newCastings || []).filter((c) => !locKey || (c.location || "").toLowerCase().includes(locKey));
-  const matchingTitles = matching.map((c) => c.title).filter(Boolean) as string[];
+  // Open roles that fit: right area, age and gender, nothing the profile cannot answer for.
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: openCastings } = await admin.from("castings")
+    .select("id,title,type,location,union_status,submission_requirements,expires_at,deadline,created_at,go_live_at,roles(id,name,role_type,age_range,gender,ethnicity,description,required_media)")
+    .eq("status", "open").eq("published", true).order("created_at", { ascending: false }).limit(400);
+  const here = area(t.location);
+  const genders = new Set([t.gender, ...(t.open_to_role_genders || [])].filter(Boolean));
+  const words = [...(t.languages || []).filter((l: string) => !/^english$/i.test(l)), ...(t.skills || [])].map((w: string) => String(w).toLowerCase().trim()).filter((w) => w.length > 3);
+  // deno-lint-ignore no-explicit-any
+  const fits: any[] = [];
+  let newMatching = 0;
+  for (const c of openCastings || []) {
+    if (!here || area(c.location) !== here || appliedCastingIds.has(c.id)) continue;
+    if (c.go_live_at && new Date(c.go_live_at) > new Date()) continue;
+    // Must stay open for a while: the note is read days after it is written.
+    if ((c.expires_at && new Date(c.expires_at) < in14) || (c.deadline && (c.deadline < today || new Date(c.deadline) < in14))) continue;
+    if (c.created_at >= monthAgoIso) newMatching++;
+    for (const r of c.roles || []) {
+      const a = ageSpan(r.age_range);
+      if (!a || !mine || a[1] < mine[0] || a[0] > mine[1]) continue;
+      if (!/^(any|all)/i.test(r.gender || "any") && !genders.has(r.gender)) continue;
+      // We never judge ethnicity for a member, so roles that ask for one are left out.
+      if (r.ethnicity && !/^(any|all|open)/i.test(r.ethnicity)) continue;
+      const need = r.required_media || [];
+      const still: string[] = [];
+      if (need.includes("resume") && !flags.hasResume) still.push("resume");
+      if (need.includes("reel") && !flags.hasReel) still.push("video or voice clip");
+      const text = `${r.name} ${r.description} ${c.type}`.toLowerCase();
+      fits.push({
+        hits: words.filter((w) => text.includes(w)).length, role_id: r.id, project: String(c.title).trim(), project_type: c.type, role: r.name,
+        role_type: r.role_type, ages: r.age_range, location: c.location, union_status: c.union_status, about: clip(r.description, 320),
+        asks_for: clip(c.submission_requirements, 420), still_need: still,
+      });
+    }
+  }
+  fits.sort((a, b) => b.hits - a.hits);
+  const openRoles = fits.slice(0, 14).map(({ hits: _h, ...r }) => r);
 
   const missing: string[] = [];
   if (!flags.hasHeadshot) missing.push("headshot");
@@ -449,7 +438,9 @@ async function gather(admin: any, t: any, period: string, monthAgoIso: string): 
   const stats: Stats = {
     submissions: thisMonthApps.length, decisions: decided.length, shortlists, holds,
     auditions: upcomingAuditions, savedOpen: savedOpenRows.length, savedClosingSoon,
-    newMatching: matching.length, missing, monthsActive,
+    newMatching, missing, monthsActive,
+    photos: photoUrls(t).length, outsideAge: roles.filter((r) => r.outside_their_age_range).length, openFits: openRoles.length,
+    hasStory: flags.bioLen > 80 || (t.languages || []).length > 1 || flags.skillsCount >= 2,
   };
 
   // ── theme, chosen HERE and not by the model ─────────────────────────────
@@ -457,7 +448,7 @@ async function gather(admin: any, t: any, period: string, monthAgoIso: string): 
     .select("theme").eq("talent_id", t.id).order("week_start", { ascending: false }).limit(6);
   const recentThemes = (pastThemes || []).map((r) => r.theme).filter(Boolean) as string[];
   const theme = pickTheme(stats, recentThemes, t.id + period);
-  return { t, flags, changes, stats, theme, appTitles, decisionTitles, savedTitles, matchingTitles };
+  return { t, flags, changes, stats, theme, roles, openRoles, savedTitles };
 }
 
 serve(async (req) => {
@@ -494,9 +485,18 @@ serve(async (req) => {
       if (ss && ss.checkin_enabled === false) return json({ skipped: true, reason: "disabled" });
       const paused = new Set(Array.isArray(ss?.checkin_paused_user_ids) ? ss.checkin_paused_user_ids : []);
       const { data: members } = await admin.from("profiles")
-        .select("id,display_name,headshot_url,bio,skills,resume_url,reel_url,video_links,additional_photos,union_status,location,created_at")
+        .select(MEMBER_COLS)
         .eq("user_type", "talent").eq("membership_status", "active").eq("account_status", "active").neq("banned", true).neq("suspended", true).limit(5000);
-      const { data: drafts } = await admin.from("manager_note_drafts").select("talent_id,period");
+      const { data: drafts } = await admin.from("manager_note_drafts").select("id,talent_id,period,status");
+      // Rows still waiting to be written get today's facts, so a note is never built on old ones.
+      const refreshed: string[] = [];
+      for (const d of (drafts || []).filter((x) => x.status === "to_write").slice(0, 40)) {
+        const t = (members || []).find((m) => m.id === d.talent_id);
+        if (!t) continue;
+        const input = await gather(admin, t, d.period, monthAgo);
+        const { error } = await admin.from("manager_note_drafts").update({ theme: input.theme.id, facts: buildFacts(input), rules: SYSTEM_PROMPT }).eq("id", d.id).eq("status", "to_write");
+        if (!error) refreshed.push(t.id);
+      }
       const have = new Set((drafts || []).map((d) => d.talent_id + "|" + d.period));
       const { data: logs } = await admin.from("weekly_checkin_logs").select("talent_id,week_start").gte("week_start", new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10));
       const queued: string[] = [], skipped: string[] = [];
@@ -515,7 +515,7 @@ serve(async (req) => {
         });
         if (!error) queued.push(`${t.display_name || t.id} (${d.toISOString().slice(0, 10)}, ${input.theme.id})`);
       }
-      return json({ ok: true, action: "prepare", days, queued, skipped_floor: skipped });
+      return json({ ok: true, action: "prepare", days, refreshed: refreshed.length, queued, skipped_floor: skipped });
     }
 
     const onlyId = (typeof body?.only_talent_id === "string" && body.only_talent_id) ? body.only_talent_id : null;
@@ -540,16 +540,12 @@ serve(async (req) => {
     if (!senderRow) return json({ skipped: true, reason: "no_sender" });
     const senderId = senderRow.id;
 
-    // AI key (Gemini primary, from Vault via the news RPC).
-    let geminiKey: string | null = null;
-    try { const { data } = await admin.rpc("news_get_gemini_key"); if (typeof data === "string" && data) geminiKey = data; } catch (_) { /* ignore */ }
-
     const period = monthKeyUTC();
     const monthAgoIso = new Date(Date.now() - 30 * 86400000).toISOString();
 
     // Eligible talent — Manager Mode is PREMIUM, so notes go ONLY to paying members.
     let talentQuery = admin.from("profiles")
-      .select("id,display_name,headshot_url,bio,skills,resume_url,reel_url,video_links,additional_photos,union_status,location,created_at")
+      .select(MEMBER_COLS)
       .eq("user_type", "talent");
     if (onlyId) talentQuery = talentQuery.eq("id", onlyId);
     else talentQuery = talentQuery.eq("membership_status", "active").eq("account_status", "active").neq("banned", true).neq("suspended", true);
@@ -590,14 +586,21 @@ serve(async (req) => {
       const input = await gather(admin, t, period, monthAgoIso);
       const { theme } = input;
 
-      // A note written ahead by the scheduled writer wins; the API is only a fallback.
-      const { data: draft } = await admin.from("manager_note_drafts").select("id,content,theme").eq("talent_id", t.id).eq("period", period).eq("status", "written").maybeSingle();
-      const fromDraft = draft?.content ? normalize(draft.content) : null;
-      const content = fromDraft || await generateNote(geminiKey, input);
-      const themeId = fromDraft ? draft!.theme : theme.id;
+      // Only a note that passed the fact check can go out, and it is checked again today:
+      // the role may have closed, or they may already have done the task.
+      const { data: draft } = await admin.from("manager_note_drafts").select("id,content,theme").eq("talent_id", t.id).eq("period", period).eq("status", "written").not("checked_at", "is", null).maybeSingle();
+      let content = draft?.content ? normalize(draft.content) : null;
+      if (content) {
+        const { data: stale, error: staleErr } = await admin.rpc("manager_note_stale", { p_id: draft!.id });
+        if (staleErr || stale) {
+          console.error("[checkin] note not sent", t.id, staleErr?.message || stale);
+          content = null;
+          if (stale && !dryRun && !onlyId) await admin.from("manager_note_drafts").update({ status: "to_write", content: null, checked_at: null, check_note: String(stale) }).eq("id", draft!.id);
+        }
+      }
+      const themeId = draft?.theme || theme.id;
 
-      // NO FALLBACK: if the AI didn't produce a real grounded note, skip this talent so
-      // a later run / the drain cron retries them. They never get a generic note.
+      // NO FALLBACK: nothing checked, nothing sent. The writer picks it up on the next run.
       if (!content) {
         deferred++;
         if (dryRun || onlyId) preview.push({ name: t.display_name, theme: theme.id, ok: false });
@@ -612,7 +615,7 @@ serve(async (req) => {
         .select("id").single();
       if (msgErr) { console.error("[checkin] insert msg failed", t.id, msgErr.message); deferred++; ai--; continue; }
       await admin.from("weekly_checkin_logs").insert({ talent_id: t.id, message_id: msg.id, week_start: period, status: "sent", task_action: content.cta_action || null, theme: themeId, profile_snapshot: input.flags });
-      if (fromDraft && draft?.id) await admin.from("manager_note_drafts").update({ status: "sent", used_at: new Date().toISOString() }).eq("id", draft.id);
+      if (draft?.id) await admin.from("manager_note_drafts").update({ status: "sent", used_at: new Date().toISOString() }).eq("id", draft.id);
       sent++;
 
       // Fire the premium check-in email nudge (non-fatal). The type string stays
@@ -626,7 +629,6 @@ serve(async (req) => {
         });
       } catch (e) { console.error("[checkin] email nudge failed", t.id, String(e)); }
 
-      if (geminiKey && i < eligible.length - 1) await sleep(600); // light pacing between real sends
     }
 
     if (!onlyId && !dryRun) await admin.from("site_settings").update({ checkin_last_run_at: new Date().toISOString() }).eq("id", 1);

@@ -106,6 +106,10 @@
             "destination": "/casting-policy.html"
         },
         {
+            "source": "/studios",
+            "destination": "/studios.html"
+        },
+        {
             "source": "/fair-casting",
             "destination": "/fair-casting.html"
         },
@@ -198,6 +202,15 @@
                     "value": "www.castslate.com"
                 }
             ],
+            "headers": [
+                {
+                    "key": "X-Robots-Tag",
+                    "value": "noindex, follow"
+                }
+            ]
+        },
+        {
+            "source": "/pay-talent",
             "headers": [
                 {
                     "key": "X-Robots-Tag",

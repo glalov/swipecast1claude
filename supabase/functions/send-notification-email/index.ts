@@ -267,10 +267,10 @@ const TONES: Record<ToneName, Tone> = {
   stone: { grad: "linear-gradient(150deg,#544c42 0%,#6E655A 70%,#5a5249 100%)", solid: "#6E655A", soft: "#F1EEE7", rule: "rgba(240,236,228,.5)" },
 };
 
-// White rounded tile holding the CastSlate arrow mark — reads as the brand
+// Cream rounded tile holding the website's real arrow mark — reads as the brand
 // "cube" on any colored header, and survives clients that strip inline SVG.
 function csLogo(): string {
-  return `<span style="display:inline-block;background:#FBF8F1;border-radius:8px;padding:8px;line-height:0;vertical-align:middle;box-shadow:0 3px 10px rgba(0,0,0,0.18)"><img src="${APP_URL}/logo-email.png" alt="CastSlate" width="22" height="22" style="display:block"/></span>`;
+  return `<img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="38" height="38" style="display:inline-block;vertical-align:middle;border:0"/>`;
 }
 
 // Tone-keyed detail card (session, shortlisted role, this week's task…).
@@ -304,7 +304,7 @@ function emailShell(a: ShellArgs): string {
     <table width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#FBF8F1;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 #EAE2D1">
       <tr><td style="background:${t.solid};background:${t.grad};padding:24px 36px 22px">
         <table cellpadding="0" cellspacing="0"><tr>
-          <td style="vertical-align:middle;white-space:nowrap">${csLogo()}<span style="display:inline-block;vertical-align:middle;margin-left:12px;font-size:20px;font-weight:800;letter-spacing:-0.3px;color:#FBF8F1">CastSlate</span></td>
+          <td style="vertical-align:middle;white-space:nowrap">${csLogo()}<img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="92" height="24" style="display:inline-block;vertical-align:middle;margin-left:12px;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:24px"/></td>
         </tr></table>
         <div style="margin-top:16px">${pill}</div>
         <div style="height:2px;background:${rule};margin-top:18px"></div>
@@ -444,12 +444,10 @@ function premiumWelcomeHtml(firstName: string): string {
       <tr><td class="mast-pad" style="background:#2E3050;background:radial-gradient(ellipse 72% 125% at 50% 102%,rgba(242,179,96,.36) 0%,rgba(240,176,96,.11) 46%,rgba(240,176,96,0) 72%),linear-gradient(118deg,#26273F 0%,#33355A 52%,#3E4168 100%);border-top:3px solid #C9A227;padding:34px 36px 32px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
           <td valign="middle" style="width:52px">
-            <span style="display:inline-block;background:#ffffff;border-radius:12px;padding:9px;line-height:0;box-shadow:0 4px 14px rgba(0,0,0,0.20)">
-              <img src="${APP_URL}/logo-email.png" alt="CastSlate" width="30" height="30" style="display:block"/>
-            </span>
+            <img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="48" height="48" style="display:block;border:0"/>
           </td>
           <td valign="middle" style="padding-left:14px">
-            <div class="mast-word" style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.1">CastSlate</div>
+            <img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="115" height="30" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:30px"/>
             <div class="mast-sub" style="margin-top:4px;font-size:11px;font-weight:600;color:#CFCFE4;letter-spacing:2px;text-transform:uppercase">Premium membership</div>
           </td>
           <td class="mast-pill" valign="middle" align="right" style="padding-left:12px">
@@ -476,9 +474,9 @@ function premiumWelcomeHtml(firstName: string): string {
           ${row("pw-upload", 2, "Upload everything you can", "Photos, all your stats, <strong>'Cast Me As'</strong> videos and your <strong>7-second Actor's Slate</strong>.")}
           ${row("pw-reel", 3, "Unlimited storage", "Demo reels, video clips and photos with no limits. Show your full range.")}
           ${row("pw-message", 4, "Message casting directors", "Send video messages directly to CDs, right from the platform.")}
-          ${row("pw-directory", 5, "Agency, Casting &amp; School Directories", "<strong>650+</strong> agencies and managers and <strong>131</strong> active casting offices, with how each one takes submissions, plus all <strong>351</strong> acting schools &amp; film programs, in LA &amp; NY.")}
+          ${row("pw-directory", 5, "Agency, Casting &amp; School Directories", "<strong>650+</strong> agencies and managers and <strong>222</strong> active casting offices, with how each one takes submissions, plus all <strong>351</strong> acting schools &amp; film programs, in LA &amp; NY.")}
           ${row("pw-bizcard", 6, "Actor Business Card + QR code", "One scan opens your full profile, reels, slate and stats for any industry pro.")}
-          ${row("pw-ticket", 7, "Monthly industry events", "Every vetted, in-person event in New York and LA this month, waiting at <a href=\"${APP_URL}/events\" style=\"color:#9A4127;font-weight:700;text-decoration:none\">castslate.com/events</a>.")}
+          ${row("pw-ticket", 7, "Monthly industry events", `Every vetted, in-person event in New York and LA this month, waiting at <a href="${APP_URL}/events" style="color:#9A4127;font-weight:700;text-decoration:none">castslate.com/events</a>.`)}
         </table>
       </td></tr>
       <!-- "How to waste your membership" note -->
@@ -561,6 +559,8 @@ function newActorWelcomeHtml(firstName: string): string {
   // the morning upsell. Step icons are PNGs (email/step-icons/*-clay.png)
   // because emoji are a font and render differently, or as a tofu box, across
   // clients; regenerate with tools/make-step-icons.py, never edit the PNGs.
+  // Logo (2026-12-22, owner): the website's real arrow on the cream tile and the DM Sans
+  // name, as PNGs. logo-email.png is an older, fatter black arrow; don't use it here.
   // Backdrop (2026-09-22): daytime "Stage gels" — terracotta, honey, teal and
   // plum washes, email/backgrounds/welcome-free-gels.jpg on the outer table,
   // fading to CS_CREAM above the card bottom (footer stays on cream). Made by
@@ -605,12 +605,10 @@ function newActorWelcomeHtml(firstName: string): string {
       <tr><td class="mast-pad" style="background:#2E3050;background:radial-gradient(ellipse 72% 125% at 50% 102%,rgba(242,179,96,.36) 0%,rgba(240,176,96,.11) 46%,rgba(240,176,96,0) 72%),linear-gradient(118deg,#26273F 0%,#33355A 52%,#3E4168 100%);border-top:3px solid #4A4C74;padding:34px 36px 32px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
           <td valign="middle" style="width:52px">
-            <span style="display:inline-block;background:#ffffff;border-radius:12px;padding:9px;line-height:0;box-shadow:0 4px 14px rgba(0,0,0,0.20)">
-              <img src="${APP_URL}/logo-email.png" alt="CastSlate" width="30" height="30" style="display:block"/>
-            </span>
+            <img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="48" height="48" style="display:block;border:0"/>
           </td>
           <td valign="middle" style="padding-left:14px">
-            <div class="mast-word" style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.1">CastSlate</div>
+            <img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="115" height="30" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:30px"/>
             <div class="mast-sub" style="margin-top:4px;font-size:11px;font-weight:600;color:#CFCFE4;letter-spacing:2px;text-transform:uppercase">Get seen. Get cast.</div>
           </td>
           <td class="mast-pill" valign="middle" align="right" style="padding-left:12px">
@@ -642,7 +640,7 @@ function newActorWelcomeHtml(firstName: string): string {
       <tr><td class="row-pad" style="padding:0 36px 30px">
         <div style="background:#FBEEE7;border:1px dashed #F1D6C8;border-radius:12px;padding:16px 18px">
           <div style="font-size:13px;font-weight:800;color:#1A1A2E;margin:0 0 4px">Want to move faster?</div>
-          <div style="font-size:13.5px;line-height:1.6;color:#555">Premium is <strong>$129 a year ($10.75/month)</strong>, or $17.99/month — it unlocks <strong>unlimited submissions</strong>, unlimited photos &amp; videos, your Actor&rsquo;s Slate, an Actor Business Card with a QR code, the <strong>Talent Agency &amp; Manager Directory</strong> — 650+ agencies and management companies across LA and New York — the <strong>Casting Companies Directory</strong> — 131 active casting offices — and the full <strong>Acting &amp; Film School Directory</strong> — 351 schools and film programs. Start free — upgrade whenever you&rsquo;re ready.</div>
+          <div style="font-size:13.5px;line-height:1.6;color:#555">Premium is <strong>$129 a year ($10.75/month)</strong>, or $17.99/month — it unlocks <strong>unlimited submissions</strong>, unlimited photos &amp; videos, your Actor&rsquo;s Slate, an Actor Business Card with a QR code, the <strong>Talent Agency &amp; Manager Directory</strong> — 650+ agencies and management companies across LA and New York — the <strong>Casting Companies Directory</strong> — 222 active casting offices, 93 of them accepting headshots — and the full <strong>Acting &amp; Film School Directory</strong> — 351 schools and film programs. Start free — upgrade whenever you&rsquo;re ready.</div>
         </div>
       </td></tr>
 
@@ -699,12 +697,10 @@ function cdWelcomeHtml(firstName: string): string {
       <tr><td class="mast-pad" style="background:#1C1F33;background:radial-gradient(ellipse 72% 125% at 50% 102%,rgba(222,182,96,.42) 0%,rgba(222,182,96,.13) 46%,rgba(222,182,96,0) 72%),linear-gradient(118deg,#0F111D 0%,#1A1D31 52%,#252943 100%);border-top:3px solid #B8923F;padding:34px 36px 32px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
           <td valign="middle" style="width:52px">
-            <span style="display:inline-block;background:#ffffff;border-radius:12px;padding:9px;line-height:0;box-shadow:0 4px 14px rgba(0,0,0,0.20)">
-              <img src="${APP_URL}/logo-email.png" alt="CastSlate" width="30" height="30" style="display:block"/>
-            </span>
+            <img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="48" height="48" style="display:block;border:0"/>
           </td>
           <td valign="middle" style="padding-left:14px">
-            <div class="mast-word" style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.1">CastSlate</div>
+            <img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="115" height="30" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:30px"/>
             <div class="mast-sub" style="margin-top:4px;font-size:11px;font-weight:600;color:#D9CFB4;letter-spacing:2px;text-transform:uppercase">For casting professionals</div>
           </td>
           <td class="mast-pill" valign="middle" align="right" style="padding-left:12px">
@@ -790,9 +786,9 @@ function castingLiveHtml(firstName: string, c: LiveCasting): string {
     <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;max-width:600px;width:100%">
       <tr><td class="mast-pad" style="background:#1B7A3B;background:radial-gradient(ellipse 72% 125% at 50% 102%,rgba(232,185,106,.30) 0%,rgba(232,185,106,.09) 46%,rgba(232,185,106,0) 72%),linear-gradient(118deg,#0F4A2B 0%,#17693A 52%,#1E8046 100%);border-top:3px solid #E8B96A;padding:30px 36px 28px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
-          <td valign="middle" style="width:52px"><span style="display:inline-block;background:#ffffff;border-radius:12px;padding:9px;line-height:0;box-shadow:0 4px 14px rgba(0,0,0,0.20)"><img src="${APP_URL}/logo-email.png" alt="CastSlate" width="30" height="30" style="display:block"/></span></td>
+          <td valign="middle" style="width:52px"><img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="48" height="48" style="display:block;border:0"/></td>
           <td valign="middle" style="padding-left:14px">
-            <div class="mast-word" style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.1">CastSlate</div>
+            <img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="115" height="30" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:30px"/>
             <div class="mast-sub" style="margin-top:4px;font-size:11px;font-weight:600;color:#CDEBD8;letter-spacing:2px;text-transform:uppercase">For casting professionals</div>
           </td>
           <td class="mast-pill" valign="middle" align="right" style="padding-left:12px"><span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.5px;padding:5px 13px;border-radius:20px;text-transform:uppercase;white-space:nowrap">&#9679; Live</span></td>
@@ -872,9 +868,9 @@ function postingApprovedHtml(firstName: string, company: string | null): string 
     <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;max-width:600px;width:100%">
       <tr><td class="mast-pad" style="background:#34399A;background:radial-gradient(ellipse 72% 125% at 50% 102%,rgba(232,185,106,.30) 0%,rgba(232,185,106,.09) 46%,rgba(232,185,106,0) 72%),linear-gradient(118deg,#23276B 0%,#34399A 52%,#4349B8 100%);border-top:3px solid #E8B96A;padding:30px 36px 28px">
         <table width="100%" cellpadding="0" cellspacing="0"><tr>
-          <td valign="middle" style="width:52px"><span style="display:inline-block;background:#ffffff;border-radius:12px;padding:9px;line-height:0;box-shadow:0 4px 14px rgba(0,0,0,0.20)"><img src="${APP_URL}/logo-email.png" alt="CastSlate" width="30" height="30" style="display:block"/></span></td>
+          <td valign="middle" style="width:52px"><img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="48" height="48" style="display:block;border:0"/></td>
           <td valign="middle" style="padding-left:14px">
-            <div class="mast-word" style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;line-height:1.1">CastSlate</div>
+            <img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="115" height="30" style="display:block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:30px"/>
             <div class="mast-sub" style="margin-top:4px;font-size:11px;font-weight:600;color:#D5D8FF;letter-spacing:2px;text-transform:uppercase">For casting professionals</div>
           </td>
           <td class="mast-pill" valign="middle" align="right" style="padding-left:12px"><span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.5px;padding:5px 13px;border-radius:20px;text-transform:uppercase;white-space:nowrap">&#10003; Approved</span></td>

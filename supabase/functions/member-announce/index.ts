@@ -177,8 +177,8 @@ function cityFacts(loc: string | null): string {
 // white one: the navy tile was a dark square on a black bar, so it disappeared.
 function masthead(tag: string): string {
   return `<tr><td class="cs-mast" style="background:#000000;padding:26px 24px 20px;text-align:center">
-    <img src="${APP_URL}/logo-email-tile-white.png" alt="" width="46" height="46" style="display:inline-block;width:46px;height:46px;border-radius:11px"/>
-    <div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;color:${T.cream};letter-spacing:.2px;margin:11px 0 0;line-height:1.1">CastSlate</div>
+    <img src="${APP_URL}/logo-email-mark-cream.png" alt="" width="46" height="46" style="display:inline-block;width:46px;height:46px;border:0"/>
+    <div style="margin:11px 0 0"><img src="${APP_URL}/logo-email-word-white.png" alt="CastSlate" width="123" height="32" style="display:inline-block;border:0;color:#ffffff;font-size:22px;font-weight:800;line-height:32px"/></div>
     <div style="margin:13px 0 0"><span style="display:inline-block;border:1px solid rgba(240,184,96,.5);border-radius:999px;padding:5px 13px;font-size:9.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:${T.gold}">${tag}</span></div>
   </td></tr>`;
 }
@@ -282,7 +282,7 @@ function cardStrip(k: Skin, locked: boolean): string {
 // button goes to /membership, which is where the plans live and stay correct.
 const PERKS = [
   `The Talent Agency &amp; Manager Directory &mdash; all ${DIR.total} across Los Angeles and New York`,
-  "The Casting Companies Directory &mdash; 131 active casting offices in Los Angeles and New York, and which ones accept headshots",
+  "The Casting Companies Directory &mdash; 222 active casting offices in LA, New York and across the US, and the 93 that accept headshots",
   "The full Acting &amp; Film School Directory &mdash; 351 acting schools and film programs in Los Angeles and New York",
   "Unlimited submissions (free accounts get one submission, total)",
   "Actor Business Card with QR code",
@@ -686,9 +686,17 @@ Deno.serve(async (req) => {
   }
 
   // ── send ──
+  // PACED (2026-12-21): 20 emails every 20s (~60/min) and stop after ~90s.
+  // Sending 500+ in one minute floods the database with delivery/open webhook
+  // writes and took the whole site down on 2026-12-21. Whatever is left is
+  // returned as `remaining`; the admin panel calls again until it is 0, and
+  // the log table makes sure nobody is emailed twice.
   let sent = 0; const errors:string[] = [];
-  for (let i = 0; i < outbox.length; i += 100) {
-    const chunk = outbox.slice(i, i + 100);
+  const CHUNK = 20, PAUSE_MS = 20_000, BUDGET_MS = 90_000, started = Date.now();
+  let i = 0;
+  for (; i < outbox.length; i += CHUNK) {
+    if (i > 0) { if (Date.now() - started + PAUSE_MS > BUDGET_MS) break; await new Promise((r) => setTimeout(r, PAUSE_MS)); }
+    const chunk = outbox.slice(i, i + CHUNK);
     const r = await sendBatch(chunk);
     if (!r.ok) { errors.push(r.err ?? "send failed"); continue; }
     const rows = chunk.map((c, n) => ({
@@ -701,5 +709,5 @@ Deno.serve(async (req) => {
     sent += chunk.length;
   }
 
-  return res({ ok: errors.length === 0, ...counts, sent, errors: errors.slice(0, 5) });
+  return res({ ok: errors.length === 0, ...counts, sent, remaining: Math.max(0, outbox.length - i), errors: errors.slice(0, 5) });
 });

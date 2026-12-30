@@ -52,3 +52,5 @@ _headers
 
 # Standby backend (server code, never served as a page)
 standby/
+# Growth Agent Worker source (2026-12-19): never served as a site file
+growth-worker/
