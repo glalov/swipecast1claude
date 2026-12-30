@@ -6379,7 +6379,8 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
 /* "Peak" (owner 2026-12-29, from _back-to-top-2d-demo): a flat triangle, still at rest. On hover, or as a tapped card
-   leaves, a dark peak (.pk, a white-on-ink copy of the card) rises from the bottom, then its white triangle rises in.
+   leaves, a dark peak (.pk, a white-on-ink copy of the card) rises from the bottom. No blinks (owner 2026-12-29): the
+   triangle and words never move or vanish, they only change colour where the peak covers them, and the card's own background never changes.
    Both layers use the same flex column so the words line up exactly. */
 .b2t-cube{border:0;overflow:hidden;gap:10px;font-weight:700;font-size:10px;letter-spacing:.9px;color:#14131A;}
 .b2t-cube .mark{display:block;position:relative;width:22px;height:20px;overflow:hidden;flex:none;}
@@ -6388,15 +6389,9 @@ body.fbsp-open #castoria-root{display:none!important;}
 html[lang="es"] .b2t-cube .lb{letter-spacing:.2px;text-indent:.2px;}
 .b2t-cube .pk{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:inherit;background:#1B1A22;color:#fff;-webkit-clip-path:polygon(50% 104%,230% 330%,-130% 330%);clip-path:polygon(50% 104%,230% 330%,-130% 330%);transition:clip-path .6s cubic-bezier(.5,0,.12,1),-webkit-clip-path .6s cubic-bezier(.5,0,.12,1);}
 .b2t-cube .pk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);}
-.b2t-cube .pk .mark i{transform:translateY(24px);transition:transform .3s cubic-bezier(.4,0,.2,1);}
-.b2t-cube{transition:background-color .2s linear;}
-.b2t-cube[data-peak]{background:#1B1A22;transition-delay:.45s;}
 .b2t-cube[data-peak] .pk{-webkit-clip-path:polygon(50% -190%,230% 110%,-130% 110%);clip-path:polygon(50% -190%,230% 110%,-130% 110%);}
-.b2t-cube[data-peak] .pk .mark i{transform:none;transition:transform .5s cubic-bezier(.16,.9,.2,1) .22s;}
 @media(hover:hover) and (pointer:fine){
-  .b2t-cube.show:not(.dropping):hover{background:#1B1A22;transition-delay:.45s;}
   .b2t-cube.show:not(.dropping):hover .pk{-webkit-clip-path:polygon(50% -190%,230% 110%,-130% 110%);clip-path:polygon(50% -190%,230% 110%,-130% 110%);}
-  .b2t-cube.show:not(.dropping):hover .pk .mark i{transform:none;transition:transform .5s cubic-bezier(.16,.9,.2,1) .22s;}
 }
 @keyframes b2tTumbleDown{
   0%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(-360deg) rotateX(4deg) rotateZ(-3deg) scale(.92);}
@@ -6407,7 +6402,7 @@ html[lang="es"] .b2t-cube .lb{letter-spacing:.2px;text-indent:.2px;}
   0%{transform:translateX(-50%) translateY(0) perspective(780px) rotateY(0deg) rotateX(0) rotateZ(0) scale(1);}
   100%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(360deg) rotateX(-3deg) rotateZ(3deg) scale(.92);} /* one turn (owner 2026-11-17), was 1.5 */
 }
-@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .pk,.b2t-cube .pk .mark i{transition:none!important;}}
+@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .pk{transition:none!important;}}
 /* ── Mobile: lift the cube clear of the footer's bottom links/buttons. It now lands
    in open space above the "© … all rights reserved" line and never covers the
    Privacy / Terms / Contact / Cookie or language buttons. A matching gap is opened
