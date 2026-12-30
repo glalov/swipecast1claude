@@ -1,28 +1,11 @@
 name: pp-diag
 on: {push: {branches: [phone-perf-diag]}}
 permissions: {contents: read}
-concurrency: {group: phone-perf-diag, cancel-in-progress: false}
 jobs:
-  webkit:
-    runs-on: ${{ matrix.os }}
-    strategy: {fail-fast: false, matrix: {os: [macos-26, macos-15-intel]}}
-    timeout-minutes: 28
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: 07628eec3b082a829490ea65ef443bde7b34a774, path: fix, fetch-depth: 1}
-      - uses: actions/checkout@v4
-        with: {ref: cde10db62cd5e541a6dd7c5422de6f3a65aee7cf, path: now, fetch-depth: 1}
-      - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
-      - run: node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & node srv.mjs fix 8102 0 0 cache > s2.log 2>&1 & sleep 2; bash mac.sh
   chrome:
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: 07628eec3b082a829490ea65ef443bde7b34a774, path: fix, fetch-depth: 1}
-      - uses: actions/checkout@v4
-        with: {ref: cde10db62cd5e541a6dd7c5422de6f3a65aee7cf, path: now, fetch-depth: 1}
       - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
-      - run: node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & node srv.mjs fix 8102 0 0 cache > s2.log 2>&1 & sleep 2; bash linux.sh
+      - run: node live.mjs
