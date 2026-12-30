@@ -1,6 +1,12 @@
 # CastSlate: one Oracle Always Free server (Ampere A1, 2 processors, 12 GB). Each Apply tries a
 # different Phoenix area, by the hour, until one has room.
-terraform { required_providers { oci = { source = "oracle/oci" } } }
+terraform {
+  required_providers {
+    oci = {
+      source = "oracle/oci"
+    }
+  }
+}
 variable "tenancy_ocid" {}
 variable "region" {}
 provider "oci" { region = var.region }
