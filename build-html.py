@@ -825,10 +825,13 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
       function pick(){{
         var w=window.innerWidth||1280,d=window.devicePixelRatio||1,ph=false;
         try{{ph=window.matchMedia("(max-width: 768px)").matches;}}catch(e){{}}
-        if(window.__csMon)return w<=600?"/assets/banner/moon-film-p4.mp4":(window.innerHeight||800)*1.1*d>1250?"/assets/banner/moon-film-d4-xl.mp4":"/assets/banner/moon-film-d4.mp4";
+        if(window.__csMon)return w<=600?"/assets/banner/moon-film-p4-c.mp4":(window.innerHeight||800)*1.1*d>1250?"/assets/banner/moon-film-d4-xl-c.mp4":"/assets/banner/moon-film-d4-c.mp4";
         if(ph)return "/assets/banner/moon-set-v6-m.mp4";
         return (w*0.68*d>1800)?"/assets/banner/moon-set-v6-xl.mp4":"/assets/banner/moon-set-v6.mp4"; /* v6 2026-12-10: same frames, half the bytes (Apple Store first-visit fix) */
       }}
+      /* "-c" files (2026-12-30): the same films, every picture byte identical, with their index split into half-second blocks
+         (tools/media/rechunk.py). Safari plays a block only once ALL of it is in, and the old files had 1 MB blocks (the light
+         copies one single block), so on iPhone the cosmonaut stood still until 1 MB, or the whole light file, had arrived. */
       window.__csMoonPick=pick;
       try{{
         var p=location.pathname;
@@ -888,7 +891,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* The boot loader below calls window.__csBannerGo the moment app.js has downloaded, BEFORE it runs app.js (which
            blocks the page for 1-2 s on a phone), so the banner is already loading, still in its hidden holder, when the
            page is drawn. The 100 ms check is only the backup. */
-        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl\.mp4/.test(u))u=window.__csMon?"/assets/banner/moon-film-d4.mp4":"/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
+        var csGoWait=false,csLate=function(){{if(!csGoWait||v.getAttribute("src"))return;csGoWait=false;var a=csKbps(/app\.js/);vt("app.js in "+Math.round(a)+"k");if(a>0&&a<5000&&window.__csMoonGoLite){{window.__csMoonGoLite();vt("src "+v.getAttribute("src"));}}else{{var u=pick();if(a>0&&a<12000&&/-xl(-c)?\.mp4/.test(u))u=window.__csMon?"/assets/banner/moon-film-d4-c.mp4":"/assets/banner/moon-set-v6.mp4";csGoNow(u);vt("src "+u);}}var k=function(){{v.removeEventListener("canplay",k);if(!csHeld()&&v.paused){{try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}}}};v.addEventListener("canplay",k);}};
         window.__csBannerGo=csLate;
         /* 2026-12-21: app.js now often arrives before this check runs (it is 43% smaller); it then takes the same size rule as
            a late start (csLate: light copy under 5 Mbit/s), so the banner file per line speed is the same as before the split. */
@@ -897,7 +900,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         /* Slow line (owner 2026-12-01, Starbucks): play a small 1 MB copy of the banner instead of leaving a still that looks frozen. */
         /* 2026-12-13: phones get a REAL light copy (960px, 0.9 MB; the old "lite" was the same 1.65 MB as the phone file, so slow
            Android phones gained nothing and lost what they had already downloaded). A clip that is already 40%+ downloaded keeps going. */
-        window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4|moon-film-p4\.mp4/.test(pick());var L=window.__csMon?(ph?"/assets/banner/moon-film-p4-lite.mp4":"/assets/banner/moon-film-d4-lite.mp4"):ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
+        window.__csMoonGoLite=function(){{var cur=v.getAttribute("src")||"",ph=/moon-set-v6-m\.mp4|moon-film-p4-c\.mp4/.test(pick());var L=window.__csMon?(ph?"/assets/banner/moon-film-p4-lite-c.mp4":"/assets/banner/moon-film-d4-lite-c.mp4"):ph?"/assets/banner/moon-set-v6-lite.mp4":"/assets/banner/moon-set-v5-lite-1280.mp4";if(cur.indexOf(L)>-1)return;try{{var d=v.duration,bf=v.buffered;if(cur&&d>0&&bf&&bf.length&&bf.end(bf.length-1)>=d*0.4)return;}}catch(e){{}}v.src=L;if(csHeld())return;try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}}};
         /* 2026-12-17 (owner: "Fix the photos too"): on a slow line the front deck photo only started once app.js had arrived
            and drawn the page, then took another 2-4 s on 2 Mbit/s (an empty card). Start its small copy (70 KB) now, next to
            app.js; the deck shows this same file on its first card (LANDING_SWIPE_DEMO, swipecast-full.jsx). If the deck's
@@ -932,7 +935,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         window.__csMoonVid=v;
         if(/[?&]vdbg=1/.test(location.search))setTimeout(function(){{try{{var r=performance.getEntriesByType("resource"),f=function(re){{var e=r.filter(function(x){{return re.test(x.name);}})[0];return e?Math.round(e.responseStart)+"-"+Math.round(e.responseEnd)+"ms "+Math.round((e.transferSize||0)/1024)+"KB":"none";}};
           var bx=document.createElement("pre");bx.style.cssText="position:fixed;left:6px;right:6px;top:6px;z-index:2147483646;background:rgba(0,0,0,.86);color:#9f9;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
-          bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-set-v[56]/)+"\\nposter "+f(/moon-set-v4/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
+          bx.textContent=VT.map(function(x){{return x[0]+"  "+x[1];}}).join("\\n")+"\\napp.js "+f(/app\.js/)+"\\nbanner "+f(/moon-(set-v[56]|film)[^?]*\.mp4/)+"\\nposter "+f(/moon-(set-v4|film-[pd]4)\.jpg/)+"\\nnow t="+(v.currentTime||0).toFixed(2)+" paused="+v.paused+" rs="+v.readyState+"\\n"+navigator.userAgent.slice(0,90)+"\\n(tap to close)";
           bx.onclick=function(){{bx.remove();}};document.body.appendChild(bx);}}catch(e){{}}}},12000);
         if(!csHeld())try{{var q=v.play();if(q&&q.catch)q.catch(function(){{}});}}catch(e){{}}
       }}catch(e){{}}

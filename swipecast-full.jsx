@@ -13952,7 +13952,7 @@ function csAuthSrc(C){
 // download, or this device's last reading) the clip is the 720-wide copy in /assets/video/lite/ (~1.8 MB,
 // ~0.37 Mbit/s, made from the xl file with the same colour tags). Every faster line is unchanged.
 function csAuthPlaySrc(C){
-  try{ if(csSlowNet()) return C.base.replace('/assets/video/','/assets/video/lite/')+'lite.mp4'; }catch(_){}
+  try{ if(csSlowNet()) return C.base.replace('/assets/video/','/assets/video/lite/')+'lite-c.mp4'; }catch(_){}
   return csAuthSrc(C);
 }
 function csFogVideo(clip){
@@ -28899,8 +28899,8 @@ function SchoolDirectoryPage({onNavigate,session}){
   useEffect(()=>()=>{if(apiRef.current){apiRef.current.destroy();apiRef.current=null;}},[]);
   return(<div className="page fsd-page agdx fsdx">
     <div ref={rootRef} dangerouslySetInnerHTML={{__html:SCHOOL_DIR_HTML}}/>
-    {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
-    {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
+    {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1-c.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
+    {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1-c.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
     <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
@@ -36377,7 +36377,7 @@ function csVideoGoLite(){
   try{ window.dispatchEvent(new Event('cs:vid-lite')); }catch(_){}
 }
 function csLiteUrl(src){
-  return src.replace('/video-formats/reel6/','/video-formats/reel5-lite/').replace('/video-formats/reel5/','/video-formats/reel5-lite/').replace('/assets/video/','/assets/video/lite/');
+  return src.replace('/video-formats/reel7/','/video-formats/reel7-lite/').replace('/video-formats/reel5/','/video-formats/reel5-lite/').replace('/assets/video/','/assets/video/lite/');
 }
 // Whole-file fetch queue: at most 2 downloads at once, lowest prio first.
 const csVidQ={active:0,max:2,wait:[],jobs:{}};
@@ -36457,7 +36457,7 @@ const CS_VID2=(function(){
       const c=navigator.connection; if(c&&c.saveData) return;
       if(csVideoMode()==="lite") return;
       const urls=Array.from(document.querySelectorAll("video")).map(function(v){ return v.currentSrc||v.getAttribute("src")||""; })
-        .filter(function(u){ return /\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
+        .filter(function(u){ return /\/(video-formats\/reel[567](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4/.test(u)&&u.indexOf("blob:")!==0; });
       // Also the sign-up and sign-in clips (owner 2026-12-17), saved last, so those pages open with them playing.
       try{ urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.mirror)); urls.push(location.origin+csAuthSrc(CS_AUTH_CLIPS.fog)); }catch(_){}
       if(!urls.length) return;
@@ -37096,7 +37096,7 @@ function HomeEcho({onNavigate}){
       vid.addEventListener('waiting',()=>{clearTimeout(heStillT);heStillT=setTimeout(()=>{if(vid.readyState<3){const p=hePoster();if(p)p.style.visibility='';}},1000);});
       vid.addEventListener('canplaythrough',()=>{if(!heReady){heReady=true;try{vid.play().catch(()=>{});}catch(_){}}});
       vid.addEventListener('play',()=>{if(heSlow&&!heReady&&vid.readyState<4){try{vid.pause();}catch(_){}}});
-      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&!/-m2\.mp4/.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
+      window.addEventListener('cs:vid-lite',()=>{const u=vid.getAttribute('src')||'';if(u&&!/\/(mid|lite)\//.test(u)&&!/-m2(-c)?\.mp4/.test(u)&&vid.readyState<4){heSlow=true;heReady=false;vid.src=u.replace('/assets/video/','/assets/video/mid/');vid.preload='auto';}});
       // csNet (2026-12-10): the film's file is handed out by csNet.load (max 2 clips downloading at once, photos
       // first) and taken back on unmount; vid.__csQ stops a second request while it waits for its turn.
       const go=()=>{if(!vid.src&&!vid.__csQ){vid.__csQ=1;const u=mobile()?vid.dataset.msrc:vid.dataset.src;const k=csLineKbps(),early=(function(){try{return window.__csSlowNet===true;}catch(_){return false;}})();
@@ -37335,7 +37335,7 @@ function HomeEcho({onNavigate}){
       <div className="he-stage">
         <div className="he-box">
           <img className="he-poster" src="/assets/video/actor-journey-set-hd-poster.jpg" alt="" loading={csSlowNet()?"lazy":undefined}/>
-          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3.mp4" data-msrc="/assets/video/actor-journey-set-m2.mp4"/>
+          <video muted playsInline loop preload="none" poster={csSlowNet()?undefined:"/assets/video/actor-journey-set-hd-poster.jpg"} aria-hidden="true" data-src="/assets/video/actor-journey-set-hd3-c.mp4" data-msrc="/assets/video/actor-journey-set-m2-c.mp4"/>
           <div className="he-shade"/>
           <div className="he-covers" aria-hidden="true"><canvas className="he-cover"/><canvas className="he-cover" style={{opacity:0}}/></div>
           <div className="he-after">
@@ -37563,6 +37563,9 @@ function FormatReel(){
   // reel6/ (2026-12-10): the same seven clips, same frames/frame count/colour tags, re-encoded to 1.1-2.5 MB
   // each (was 1.1-7.3 MB, 21.5 MB for the row; now 11.9 MB). Posters and the -sf stills stay in reel5/, lite
   // copies stay in reel5-lite/ (csLiteUrl maps both folders there).
+  // reel7/ + reel7-lite/ (2026-12-30): reel6 and reel5-lite again, every picture byte identical, with the file's index
+  // split into half-second blocks (tools/media/rechunk.py; why: build-html.py, "-c" files). Same for /assets/video/*-c.mp4.
+  // Any NEW homepage clip must go through that tool as its last step, or it starts late on every iPhone and Mac Safari.
   // Clips lived in /video-formats/reel5/ (was reel4/, reel3/, reel2/, loop/): pre-cropped to
   // the card's 3:4 frame at full source resolution. The old files were the same
   // 8s shot repeated to 60s at 16:9 (25MB total, most of it cropped away).
@@ -37571,7 +37574,7 @@ function FormatReel(){
     <div className="fmt-reel-wrap">
       <div className="fmt-reel" ref={reelRef} role="list" aria-label="Production formats">
         <div className={'fmt-track'+(reelStart.wait?' fmt-wait':'')} style={{animationDelay:reelStart.delay}}>
-          {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel6/'+c.file+'.mp4'; return (
+          {doubled.map(function(c,i){ const first=i<FORMAT_CARDS.length, url='/video-formats/reel7/'+c.file+'.mp4'; return (
             <article className={'fmt-card'+(c.light?' fmt-card-light':'')+(c.file==='stage2'?' fmt-card-th':'')} role="listitem" tabIndex={0} key={c.file+'-'+i} aria-hidden={first?undefined:'true'}>
               <img className="fmt-poster" src={'/video-formats/reel5/'+c.file+(CS_WEBKIT_VIDEO?'-sf':'')+'.jpg'} alt={c.cat+' — production footage'} decoding="async"/>
               <video className="fmt-video" data-src={url} muted loop playsInline autoPlay preload="auto" aria-hidden="true"/>
@@ -38217,7 +38220,7 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
     <div className="hiw-card">
       <div className="hiw-card-inner">
         <div className="hiw-card-img">
-          <BufferedLoopVideo src="/assets/video/casting-director-set-v4d.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
+          <BufferedLoopVideo src="/assets/video/casting-director-set-v4d-c.mp4" poster="/assets/video/casting-director-set-poster-v4.jpg" aria-label="Behind-the-scenes footage from a real film set: a camera operator filming two actors in a scene beside a small plane" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentNode.style.background="var(--s3)";}}/>
         </div>
         <div className="hiw-card-body">
           <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"var(--acc)",margin:0}}>{L("For Casting Directors","Para directores de casting")}</p>
