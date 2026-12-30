@@ -1,43 +1,14 @@
 name: ios-diag
 on: {push: {branches: [ios-smooth-diag]}}
 permissions: {contents: read}
-concurrency: {group: ios-smooth-diag, cancel-in-progress: true}
 jobs:
-  sim:
-    runs-on: macos-15
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: 2c2534a24eae95f701d10c159e6f4cb4b6463efc, path: now, fetch-depth: 1}
-      - uses: actions/checkout@v4
-        with: {ref: 4afea139c23e3db5877d0dc1c02c3b33cc5c4b5d, path: fix, fetch-depth: 1}
-      - uses: actions/checkout@v4
-        with: {ref: a197e44694b4edda3421a2d13bb80805dc9cf06c, path: old, fetch-depth: 1}
-      - run: |
-          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];r=sorted(k for k in d if 'iOS' in k and d[k]);print([x['udid'] for x in d[r[-1]] if 'iPhone' in x['name'] and 'Pro' in x['name']][0])")
-          echo "UDID=$U" >> $GITHUB_ENV; xcrun simctl boot $U; xcrun simctl bootstatus $U > /dev/null; mkdir -p out
-          node srv.mjs now 8101 cache > s1.log 2>&1 &
-          node srv.mjs fix 8102 cache > s2.log 2>&1 &
-          node srv.mjs old 8103 cache > s3.log 2>&1 &
-          sleep 30; sysctl -n machdep.cpu.brand_string hw.ncpu
-      - run: |
-          set +e; shot(){ xcrun simctl terminate $UDID com.apple.mobilesafari 2>/dev/null; sleep 2; xcrun simctl openurl $UDID "http://localhost:$1/$3"; for i in 1 2 3 4 5 6 7 8 9; do sleep 1.2; xcrun simctl io $UDID screenshot --type=jpeg out/$2-$i.jpg >/dev/null 2>&1; done; for i in 1 2 3 4 5 6 7 8 9; do sips -Z 700 -s formatOptions 45 out/$2-$i.jpg >/dev/null; echo "IMG $2-$i $(base64 -i out/$2-$i.jpg | tr -d '\n')"; done; }
-          shot 8102 warm "" >/dev/null; shot 8102 snow ""; shot 8102 ny2 "?ny=2"; shot 8102 ny3 "?ny=3"
-      - if: always()
-        run: tail -5 s1.log s2.log s3.log; ls cache | wc -l; ls out
-  webkit:
+  live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions: {contents: read}
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: 2c2534a24eae95f701d10c159e6f4cb4b6463efc, path: now, fetch-depth: 1}
-      - uses: actions/checkout@v4
-        with: {ref: 4afea139c23e3db5877d0dc1c02c3b33cc5c4b5d, path: fix, fetch-depth: 1}
-      - run: npm i playwright@1.60.0 >/dev/null && npx playwright install --with-deps webkit > /dev/null
+        with: {ref: dc3e8088d4281f7bc32d6327b4f8c28f6fe627d5, path: m, fetch-depth: 1}
       - run: |
-          mkdir -p out; node srv.mjs now 8101 cache > s1.log 2>&1 &
-          node srv.mjs fix 8102 cache > s2.log 2>&1 &
-          sleep 2; node wk2.mjs; for f in out/a out/b out/c out/d out/e; do echo "IMG $f $(base64 -w0 $f.jpg)"; done
+          set +e
+          for p in "" browse-castings manager-mode; do curl -sL -A "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" "https://www.castslate.com/$p" -o p.html -w "/$p %{http_code} %{size_download}\n"; grep -o 'app.js?v=[0-9-]*' p.html | sort -u; echo "csOff $(grep -c __csOff p.html)"; done
+          curl -sL "https://www.castslate.com/app.js?v=20261230-041445" -o a.js -w "app.js %{http_code}\n"; sha256sum a.js m/app.js
