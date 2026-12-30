@@ -61,6 +61,18 @@ if [ "$MODE" = standby ] && [ ! -f $C/dumps/.last-ok ] && [ -f $C/secrets/copy.e
   systemctl start --no-block castslate-copy-db.service
 fi
 
+# Web port: only Cloudflare may reach it. Docker's published ports skip the INPUT rules made in
+# setup.sh, so the rule has to sit in Docker's own DOCKER-USER chain. Rebuilt only from a good list.
+nets=$(curl -fsS -m 15 https://www.cloudflare.com/ips-v4 | grep -E '^[0-9.]+/[0-9]+$')
+wan=$(ip -o -4 route show default | awk '{print $5; exit}')
+if [ "$(echo "$nets" | wc -l)" -ge 10 ] && [ -n "$wan" ] && iptables -n -L DOCKER-USER >/dev/null 2>&1; then
+  { echo '*filter'; echo ':CASTSLATE-WEB - [0:0]'
+    for net in $nets; do echo "-A CASTSLATE-WEB -s $net -j RETURN"; done
+    echo '-A CASTSLATE-WEB -j DROP'; echo COMMIT; } | iptables-restore --noflush \
+  && { iptables -C DOCKER-USER -i "$wan" -p tcp --dport 443 -j CASTSLATE-WEB 2>/dev/null || iptables -I DOCKER-USER 1 -i "$wan" -p tcp --dport 443 -j CASTSLATE-WEB; } \
+  || log "web port rule could not be set"
+fi
+
 # Status page (no secrets).
 q() { docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
 jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.hash 2>/dev/null)" \
