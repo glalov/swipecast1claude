@@ -6129,13 +6129,13 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
 .b5-story{margin:0;font-size:16px;line-height:1.6;color:var(--t2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 .b5-story.b5-story-ll{-webkit-line-clamp:3;}
 .b5-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;}
-/* Ink, not teal (owner-approved 2026-09-26): green on the card means Apply only;
-   the breakdown button is the calm secondary step, sized near Apply. */
+/* Ink, not teal (owner-approved 2026-09-26): green on the card means Apply only.
+   On Browse cards the breakdown button is solid navy since 2026-12-30, see .b5-seeall. */
 .b5-ghost{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:#1A1A2E;border:1.25px solid #1A1A2E;border-radius:8px;padding:8px 15px;cursor:pointer;}
 .b5-ghost:hover{background:#1A1A2E;color:#fff;}
-.b5-save{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;background:#E8F3EF;color:#276551;border:1.25px solid #E8F3EF;border-radius:8px;padding:8px 14px 8px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
+.b5-save{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:14px;background:transparent;color:#1A1A2E;border:1.25px solid transparent;border-radius:8px;padding:8px 14px 8px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
 .b5-save svg{width:18px;height:18px;flex:none;}
-.b5-save:hover{background:#DCEDE7;border-color:#DCEDE7;}
+.b5-save:hover{background:#F2ECE0;border-color:#F2ECE0;}
 /* Saved = solid teal (owner, 2026-10-28, demo save option 3). */
 .b5-save.on{background:#33826A;border-color:#33826A;color:#fff;}
 .b5-save.on:hover{background:#276551;border-color:#276551;}
@@ -10217,8 +10217,9 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
   background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
 .nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
-/* Browse card See all roles = option C (owner 12-12): 1.5px navy outline + play arrow that nudges on hover */
-.b5-actions .b5-ghost.b5-seeall{border-width:1.5px!important;}
+/* Browse card See all roles = solid navy + plain Save (owner 2026-12-30, was a 1.5px navy outline); play arrow nudges on hover */
+.b5-actions .b5-ghost.b5-seeall{--fill:#2D2D44;border-width:1.5px!important;background-color:#1A1A2E;border-color:#1A1A2E;color:#fff;}
+.b5-actions .b5-ghost.b5-seeall:hover{border-color:#2D2D44;}
 .b5-actions .b5-seeall .cs-tri{width:8px;height:9px;transition:transform .15s;}
 @media(hover:hover){.b5-actions .b5-seeall:hover .cs-tri{transform:translateX(2px);}}
 .lh-hero-ctas>button.lh-cd-btn:hover,.rb-navbtn:hover:not(:disabled){background-color:#fff;}
