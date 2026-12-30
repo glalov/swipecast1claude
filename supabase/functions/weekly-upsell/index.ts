@@ -94,7 +94,7 @@ function csFooterA(reason: string, accent: string, unsubUrl: string): string {
 const FROM_EMAIL           = Deno.env.get("NOTIFY_FROM_EMAIL") ?? "CastSlate <notifications@castslate.com>";
 const CONTACT_EMAIL        = Deno.env.get("CONTACT_EMAIL") ?? "team@castslate.com";
 const UNSUB_BASE           = `${SUPABASE_URL}/functions/v1/weekly-upsell`;
-const ADMIN_SECRET         = Deno.env.get("ADMIN_CAMPAIGN_SECRET") ?? "cmpn_9e872b254fab6297129ac7ee95c021831a2163dd1f7a9906";
+const ADMIN_SECRET         = Deno.env.get("ADMIN_CAMPAIGN_SECRET") ?? "";
 const RESEND_API_KEY       = Deno.env.get("RESEND_API_KEY");
 
 // Assets, all self-hosted at the site root. The QR used to be fetched live from

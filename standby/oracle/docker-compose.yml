@@ -71,7 +71,11 @@ services:
     command: ["start", "--main-service", "/home/deno/functions/main"]
     volumes: ["/opt/castslate/built:/home/deno/functions:ro"]
     extra_hosts: ["mvqhqbjjvgkftninjcby.supabase.co:127.0.0.1"]
-    env_file: [/opt/castslate/secrets/core.env, /opt/castslate/secrets/functions.env]
+    env_file:
+      - path: /opt/castslate/secrets/generated.env   # made on this server by sync.sh
+        required: false
+      - /opt/castslate/secrets/core.env
+      - /opt/castslate/secrets/functions.env
     environment:
       SUPABASE_URL: http://gateway:8000
       VERIFY_JWT_FUNCTIONS: casting-indexer,cdx-recheck,seo-agent,day2-getnoticed,proof-email-code,castslate-submit-match,create-verification-session,gsc-queries-temp,winback-test-send

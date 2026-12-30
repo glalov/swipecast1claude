@@ -27,6 +27,12 @@ if [ -f $O/secrets/bundle.enc ] && [ "$(sha256sum < $O/secrets/bundle.enc)" != "
   rm -rf $t
 fi
 
+# Keys only this server needs to know (admin tools, address scrambling): random, made here once.
+if [ ! -s $C/secrets/generated.env ]; then
+  (umask 077; printf 'ADMIN_CAMPAIGN_SECRET=%s\nPRIVACY_IP_SALT=%s\nNEWSLETTER_IP_SALT=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" > $C/secrets/generated.env)
+  log "made this server's own admin keys"
+fi
+
 MODE=$(cat $C/mode 2>/dev/null || echo standby)
 # "apply": the repository's MODE file says live. From then on the nightly copy never runs again.
 if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
