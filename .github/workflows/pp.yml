@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: 59579d1392c3603046b31309f56fce68e77c25ae2c3603046b31309f56fce68e77c25ae, path: now, fetch-depth: 1}
+        with: {ref: 59579d1392c3603046b31309f56fce68e77c25ae, path: now, fetch-depth: 1}
       - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
       - run: |
           node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & sleep 2
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: 59579d1392c3603046b31309f56fce68e77c25ae2c3603046b31309f56fce68e77c25ae, path: now, fetch-depth: 1}
+        with: {ref: 59579d1392c3603046b31309f56fce68e77c25ae, path: now, fetch-depth: 1}
       - run: npm i playwright@1.60.0 >/dev/null 2>&1; google-chrome --version; nproc
       - run: |
           node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & sleep 2
