@@ -9,9 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: e1bab4fd8ec77d34aa31b5e0d7aea4fdf0fe2e07, path: now, fetch-depth: 1}
+        with: {ref: b2be57f2603c97ac64f72e1c4d47391e633e9c2a, path: now, fetch-depth: 1}
       - uses: actions/checkout@v4
-        with: {ref: 54e99ce501735a44c5476fb25e49eef9e99e7551, path: fix, fetch-depth: 1}
+        with: {ref: bc8ae79e3d9c24b3727a490b757599cedc2f7549, path: fix, fetch-depth: 1}
       - uses: actions/checkout@v4
         with: {ref: a197e44694b4edda3421a2d13bb80805dc9cf06c, path: old, fetch-depth: 1}
       - run: |
