@@ -6378,21 +6378,14 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.dropping{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleDown 1.1s cubic-bezier(.18,.82,.26,1.02) both;} /* owner 2026-11-17: ONE turn (was 2.5 turns / 1.33s) */
 .b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
-/* "Peak" (owner 2026-12-29, from _back-to-top-2d-demo): a flat triangle, still at rest. On hover, or as a tapped card
-   leaves, a dark peak (.pk, a white-on-ink copy of the card) rises from the bottom. No blinks (owner 2026-12-29): the
-   triangle and words never move or vanish, they only change colour where the peak covers them, and the card's own background never changes.
-   Both layers use the same flex column so the words line up exactly. */
+/* Flat card (owner 2026-12-29): always white. On hover only the triangle moves up a little. The dark "Peak" fill blinked for
+   the owner and was removed; don't bring back a fill or a background change. */
 .b2t-cube{border:0;overflow:hidden;gap:10px;font-weight:700;font-size:10px;letter-spacing:.9px;color:#14131A;}
-.b2t-cube .mark{display:block;position:relative;width:22px;height:20px;overflow:hidden;flex:none;}
-.b2t-cube .mark i{position:absolute;left:0;top:0;width:22px;height:19px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);}
+.b2t-cube .mark{display:block;position:relative;width:22px;height:20px;flex:none;}
+.b2t-cube .mark i{position:absolute;left:0;top:0;width:22px;height:19px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);transition:transform .28s cubic-bezier(.2,.7,.2,1);}
 .b2t-cube .lb{line-height:12px;text-indent:.9px;white-space:nowrap;}
 html[lang="es"] .b2t-cube .lb{letter-spacing:.2px;text-indent:.2px;}
-.b2t-cube .pk{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:inherit;background:#1B1A22;color:#fff;-webkit-clip-path:polygon(50% 104%,230% 330%,-130% 330%);clip-path:polygon(50% 104%,230% 330%,-130% 330%);transition:clip-path .6s cubic-bezier(.5,0,.12,1),-webkit-clip-path .6s cubic-bezier(.5,0,.12,1);}
-.b2t-cube .pk::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);}
-.b2t-cube[data-peak] .pk{-webkit-clip-path:polygon(50% -190%,230% 110%,-130% 110%);clip-path:polygon(50% -190%,230% 110%,-130% 110%);}
-@media(hover:hover) and (pointer:fine){
-  .b2t-cube.show:not(.dropping):hover .pk{-webkit-clip-path:polygon(50% -190%,230% 110%,-130% 110%);clip-path:polygon(50% -190%,230% 110%,-130% 110%);}
-}
+@media(hover:hover) and (pointer:fine){.b2t-cube.show:hover .mark i{transform:translateY(-4px);}}
 @keyframes b2tTumbleDown{
   0%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(-360deg) rotateX(4deg) rotateZ(-3deg) scale(.92);}
   78%{transform:translateX(-50%) translateY(6px) perspective(780px) rotateY(-30deg) rotateX(1deg) rotateZ(-1deg) scale(1.02);}
@@ -6402,7 +6395,7 @@ html[lang="es"] .b2t-cube .lb{letter-spacing:.2px;text-indent:.2px;}
   0%{transform:translateX(-50%) translateY(0) perspective(780px) rotateY(0deg) rotateX(0) rotateZ(0) scale(1);}
   100%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(360deg) rotateX(-3deg) rotateZ(3deg) scale(.92);} /* one turn (owner 2026-11-17), was 1.5 */
 }
-@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .pk{transition:none!important;}}
+@media(prefers-reduced-motion:reduce){.b2t-cube{animation:none!important;transition:opacity .2s ease!important;transform:translateX(-50%) translateY(0)!important;opacity:0!important;}.b2t-cube.show{opacity:1!important;}.b2t-cube .mark i{transition:none!important;}}
 /* ── Mobile: lift the cube clear of the footer's bottom links/buttons. It now lands
    in open space above the "© … all rights reserved" line and never covers the
    Privacy / Terms / Contact / Cookie or language buttons. A matching gap is opened
@@ -12947,8 +12940,6 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
   // starves while the page scrolls. Same keyframes, easing and timing, played as a Web Animation with
   // literal px so the compositor runs it. A direction flip mid-way starts from the current pose (no snap).
   const b2tBtn=React.useRef(null), b2tWa=React.useRef(null);
-  // A click or tap plays the "Peak" fill while the card flies up (hover plays it on computers, in CSS).
-  const b2tTap=e=>{const b=e.currentTarget;b.setAttribute('data-peak','');setTimeout(()=>b.removeAttribute('data-peak'),1900);scrollTop();};
   const B2T_WA=typeof Element!=="undefined"&&typeof Element.prototype.animate==="function";
   React.useLayoutEffect(()=>{ // layout effect: the animation starts in the same frame the class changes (no 1-frame jump)
     const el=b2tBtn.current;
@@ -13129,10 +13120,9 @@ function Footer({onNavigate,noSpacer,backToTop=false}){
     {/* Floating back-to-top cube — only on long pages (home, browse castings,
         tapelink, manager mode). Short pages scroll up in one flick, so the
         drop-down button is just noise there. */}
-    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={b2tTap} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
+    {backToTop&&<button ref={b2tBtn} type="button" className={"b2t-cube"+(B2T_WA?" wa":"")+(b2tShow?" show":"")+(b2tAnim==='in'?" dropping":"")+(b2tAnim==='out'?" leaving":"")} onClick={scrollTop} onAnimationEnd={(e)=>{if(e.target===e.currentTarget)setB2tAnim(null);}} aria-label={t('footer.backToTop')}>
       <span className="mark"><i/></span>
       <span className="lb">{t('footer.backToTop')}</span>
-      <span className="pk" aria-hidden="true"><span className="mark"><i/></span><span className="lb">{t('footer.backToTop')}</span></span>
     </button>}
     <footer ref={footRef} className={"site-footer has-wm"+(backToTop?" has-b2t":"")}>
       <div className="site-footer-inner">
