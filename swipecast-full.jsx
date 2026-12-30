@@ -9808,6 +9808,35 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 }
 @media(min-width:761px) and (max-width:860px){.mmi{width:auto;margin:20px calc(clamp(38px,4vw,56px)*-1) calc(clamp(44px,5vw,64px)*-1)}}
 @media(max-width:400px){.mmi-h{font-size:26px}.mmi-p{font-size:15.5px}.mmi-good{font-size:14.5px;margin-top:12px}.mmi-paper{padding:22px}.mmi-task strong{font-size:19px}}
+/* Homepage Manager Mode section, black and gold like /manager-mode (owner approved 2026-12-29) */
+.mmh{--hp:40px;position:relative;overflow:clip;background:#080606;color:#fff;padding:0 40px;margin-top:-1px;z-index:2}
+.mmh-in{position:relative;max-width:1100px;margin:0 auto;min-height:720px;display:flex;align-items:center}
+.mmh-copy{position:relative;z-index:2;width:46%;display:flex;flex-direction:column;align-items:flex-start}
+.mmh-eye{font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#F9E8C3;margin:0 0 16px}
+.mmh h2{font-size:clamp(30px,4vw,50px)!important;line-height:1.1;letter-spacing:-.6px;margin:0 0 18px;color:#fff;text-wrap:balance}
+.mmh h2 span{color:#F9E8C3}
+.mmh-lede{font-size:clamp(16px,1.8vw,18px);line-height:1.6;color:rgba(255,255,255,.84);margin:0 0 26px;max-width:500px}
+.mmh-ticks{display:flex;gap:10px 20px;flex-wrap:wrap;margin:0 0 30px}
+.mmh-ticks>div{display:flex;align-items:center;gap:6px;font-size:14px;color:rgba(255,255,255,.8)}
+.mmh-ticks .ti,.mmh-ticks svg{color:#F9E8C3}
+.mmh .mm-glass-btn{font-size:15px}.mmh .cs-tri{color:#F9E8C3}
+.mmh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(234,192,128,.75) 25%,rgba(234,192,128,.75) 75%,transparent)}
+.mmh h2 i{font-style:normal;white-space:nowrap}
+@media(min-width:861px) and (max-width:1100px){.mmh h2{font-size:38px!important}.mmh-in{min-height:660px}}
+@media(max-width:860px){.mmh{--hp:20px;padding:0 20px}.mmh-in{flex-direction:column;align-items:stretch;min-height:0;padding:60px 0 0}.mmh-copy{width:100%}.mmh .mmi{margin-bottom:20px}}
+@media(max-width:600px){.mmh-ticks{flex-direction:column;gap:8px}}
+/* homepage messages have longer headlines than the Manager Mode page */
+.mmh .mmi-h{font-size:26px;letter-spacing:-.5px;white-space:nowrap}
+@media(min-width:861px) and (max-width:1100px){.mmh .mmi-h{font-size:22px}}
+@media(max-width:860px){.mmh .mmi{--h:566px;height:636px}.mmh .mmi-sheet,.mmh .mmi-shade{height:442px}.mmh .mmi-paper{clip-path:inset(2px 22px 342px 22px round 15px)}.mmh .mmi.open .mmi-paper{clip-path:inset(0 0 0 0 round 20px)}}
+@media(max-width:860px){.mmh .mmi-h{font-size:25px;white-space:normal;text-wrap:balance}}
+
+/* homepage camera: seen from the other side and a little from above, turned toward the words */
+@media(min-width:861px){.mmh .mmi{perspective:1250px}
+.mmh .mmi-cam{transform:rotateY(24deg) rotateX(13deg) rotateZ(-3.5deg) scale(.95)}
+.mmh .mmi.open .mmi-cam{transform:rotateY(11deg) rotateX(5deg) rotateZ(-1.4deg) scale(1.02)}}
+@media(max-width:860px){.mmh .mmi-cam{transform:rotateY(14deg) rotateX(10deg) rotateZ(-2deg) scale(.94)}
+.mmh .mmi.open .mmi-cam{transform:rotateY(3deg) rotateX(2deg) rotateZ(-.5deg) scale(.985)}}
 @media(min-width:861px){.mm-live-hero{min-height:780px;display:flex;flex-direction:column;justify-content:center;}.mm-live-hero .mm-hero-row{width:100%;}}
 @media(max-width:860px){
   .mm-live-hero{display:flex;flex-direction:column;}
@@ -17164,21 +17193,40 @@ const MM_CHECKINS=[
   ["Fewer, better submissions","Four good fits beat twenty maybes. Check the part, the dates and the trip.","Submit to four roles that truly fit","your resume is easy to read."],
   ["Lead with your best credit","Your credits are read from the top. Put the strongest one first.","Reorder the credits on your resume","your skills are specific and honest."]
 ];
-const mmMonth=(n,f)=>{const d=new Date(Date.now()+7*864e5);return new Date(d.getFullYear(),d.getMonth()+n,1).toLocaleString("en-US",{month:f||"long"});};
-function MMInbox(){
+// Homepage section only (owner approved 2026-12-29): personal notes to one made-up actor, never the same as MM_CHECKINS.
+const MM_HOME_CHECKINS=[
+  ["You’re playing it too nice","You keep going out for the best friend, Nora. Your dark-jacket photo says detective. Follow that one.","Submit to one crime drama","that photo looks like nobody else’s."],
+  ["You read younger than you think","You submit for 35 and up. Your photos say late twenties. Try that range for a month and see who answers.","Submit to two roles in their twenties","your photos are recent and look like one person."],
+  ["Stop hiding your Spanish","It’s the last thing on your skills list, Nora. You could be going out for bilingual leads, not only the neighbor.","Move Spanish to the top","you’ve trained in both languages."],
+  ["Casting is telling you something","You sent nine this month. The three that answered were all family dramas. That’s your lane right now.","Submit to two more family dramas","three replies from nine submissions."]
+];
+const MM_HOME_CHECKINS_ES=[
+  ["Eres demasiado amable","Siempre buscas el papel de la mejor amiga, Nora. Tu foto con chaqueta oscura dice detective. Sigue esa.","Postúlate a un drama policial","esa foto no se parece a ninguna otra."],
+  ["Pareces más joven de lo que crees","Te postulas para 35 o más. Tus fotos dicen veintitantos. Prueba ese rango un mes y mira quién responde.","Postúlate a dos papeles de veintitantos","tus fotos son recientes y se parecen a ti."],
+  ["No escondas tu español","Es lo último en tu lista de habilidades, Nora. Podrías buscar protagonistas bilingües, no solo la vecina.","Pon el español primero","te formaste en los dos idiomas."],
+  ["Casting te está diciendo algo","Enviaste nueve este mes. Las tres que respondieron eran dramas familiares. Ese es tu camino ahora.","Postúlate a dos dramas familiares más","tres respuestas de nueve envíos."]
+];
+const MM_INBOX_EN={row:m=>"Your "+m+" check-in",isNew:"New",good:"Working well:",task:"This month’s task",start:"Start this task",started:"Started"};
+const MM_INBOX_ES={row:m=>"Tu revisión de "+m,isNew:"Nuevo",good:"Va bien:",task:"Tarea de este mes",start:"Empezar",started:"En marcha"};
+const mmMonth=(n,f,loc)=>{const d=new Date(Date.now()+7*864e5);return new Date(d.getFullYear(),d.getMonth()+n,1).toLocaleString(loc||"en-US",{month:f||"long"});};
+// home = the homepage copy: its own messages, 1.5s more per month, Spanish when the site is in Spanish.
+function MMInbox({home}){
+  const es=useLanguage().lang==="es"&&!!home;
   const root=React.useRef(null);
   React.useLayoutEffect(()=>{
     const r=root.current;if(!r)return;
     const q=s=>r.querySelector(s),list=q(".mmi-list"),paper=q(".mmi-paper"),cx=q(".mmi-cx"),cy=q(".mmi-cy"),cur=q(".mmi-cur"),ring=q(".mmi-ring"),cam=q(".mmi-cam"),win=q(".mmi-win"),sheet=q(".mmi-sheet");
-    const msg=n=>MM_CHECKINS[((n%4)+4)%4],off=[],rows=[];
+    const items=home?(es?MM_HOME_CHECKINS_ES:MM_HOME_CHECKINS):MM_CHECKINS;
+    const T=es?MM_INBOX_ES:MM_INBOX_EN,mon=(k,f)=>mmMonth(k,f,es?"es":"en-US");
+    const msg=n=>items[((n%4)+4)%4],off=[],rows=[];
     let n=0,clock=0,last=0,jobs=[],seen=true,dead=false;
     const words=(s,o)=>s.split(" ").map((w,i)=>`<span class="mmi-wd"><i style="--n:${o+i}">${w}</i></span>`).join(" ");
-    const rowHtml=(k,isNew)=>`<b>Your ${mmMonth(k)} check-in</b><p>${msg(k)[0]}</p><em>${isNew?"New":mmMonth(k,"short")}</em>`;
+    const rowHtml=(k,isNew)=>`<b>${T.row(mon(k))}</b><p>${msg(k)[0]}</p><em>${isNew?T.isNew:mon(k,"short")}</em>`;
     const row=(k,isNew)=>{const e=document.createElement("div");e.className="mmi-row"+(isNew?" new":"");e.innerHTML=rowHtml(k,isNew);list.appendChild(e);return e;};
     const place=()=>rows.forEach((e,i)=>e.style.setProperty("--i",i));
     const to=(x,y,ms)=>{r.style.setProperty("--ms",ms+"ms");cx.style.setProperty("--x",x+"px");cy.style.setProperty("--y",y+"px");};
     const away=ms=>to(cam.offsetWidth+30,cam.offsetHeight*.86,ms);
-    const fill=()=>{const c=msg(n);paper.innerHTML=`<div class="mmi-from"><span>${words("CastSlate",0)}</span><span>${words(mmMonth(n),1)}</span></div><div class="mmi-h">${words(c[0],0)}</div><div class="mmi-p">${words(c[1],5)}</div><div class="mmi-good"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#EAC080"/><path d="M6.4 11.4l3.1 3.1 6-6.6" stroke="#14110E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Working well:</b> ${c[3]}</span></div><div class="mmi-task"><small>This month’s task</small><strong>${c[2]}</strong><div class="mmi-btn"><u></u><span class="a">Start this task<i class="mmi-tri"></i></span><span class="b"><svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 9l4 4 8-9" stroke="#14110E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Started</span></div></div><div class="mmi-tint"></div><div class="mmi-row new mmi-cover">${rowHtml(n,true)}</div>`;};
+    const fill=()=>{const c=msg(n);paper.innerHTML=`<div class="mmi-from"><span>${words("CastSlate",0)}</span><span>${words(mon(n),1)}</span></div><div class="mmi-h">${words(c[0],0)}</div><div class="mmi-p">${words(c[1],5)}</div><div class="mmi-good"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#EAC080"/><path d="M6.4 11.4l3.1 3.1 6-6.6" stroke="#14110E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${T.good}</b> ${c[3]}</span></div><div class="mmi-task"><small>${T.task}</small><strong>${c[2]}</strong><div class="mmi-btn"><u></u><span class="a">${T.start}<i class="mmi-tri"></i></span><span class="b"><svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 9l4 4 8-9" stroke="#14110E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${T.started}</span></div></div><div class="mmi-tint"></div><div class="mmi-row new mmi-cover">${rowHtml(n,true)}</div>`;};
     for(let k=0;k<4;k++)rows.push(row(-k,k===0));
     r.classList.add("quick");place();away(0);fill();
     const clear=()=>{list.innerHTML="";paper.innerHTML="";r.classList.remove("open","read","good","task","out","quick");};
@@ -17190,6 +17238,7 @@ function MMInbox(){
     let up=curtain();
     const click=()=>{cur.classList.add("press");ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");at(.16,()=>cur.classList.remove("press"));};
     // The mouse starts right away on the first round (owner 2026-12-29).
+    const read=home?.9:0,rest=home?1.5:0;
     const month=(w=0)=>{
       const at=(t,f)=>jobs.push([clock+w+t,f]);
       const top=rows[0],W=cam.offsetWidth,btn=paper.querySelector(".mmi-btn"),cover=paper.querySelector(".mmi-cover");
@@ -17197,19 +17246,19 @@ function MMInbox(){
       at(.7,()=>top.classList.add("hov"));
       at(.95,()=>{click();top.classList.add("press");});
       at(1.08,()=>r.classList.add("open"));
-      at(1.5,()=>to(cam.offsetWidth*.92,W<420?424:416,800));
-      at(1.52,()=>{r.classList.add("read");top.classList.remove("hov","press","new");cover.classList.remove("new");top.querySelector("em").textContent=cover.querySelector("em").textContent=mmMonth(n,"short");});
+      at(1.5,()=>to(cam.offsetWidth*.92,W<420?(home?484:424):416,800));
+      at(1.52,()=>{r.classList.add("read");top.classList.remove("hov","press","new");cover.classList.remove("new");top.querySelector("em").textContent=cover.querySelector("em").textContent=mon(n,"short");});
       at(2.3,()=>r.classList.add("good"));
       at(2.8,()=>r.classList.add("task"));
-      at(6.6,()=>to(sheet.offsetLeft+btn.offsetLeft+btn.offsetWidth*.86,sheet.offsetTop+btn.offsetTop+27,700));
-      at(7.1,()=>btn.classList.add("hov"));
-      at(7.4,()=>{click();btn.classList.add("press");});
-      at(7.55,()=>{btn.classList.remove("press");btn.classList.add("done");});
+      at(6.6+read,()=>to(sheet.offsetLeft+btn.offsetLeft+btn.offsetWidth*.86,sheet.offsetTop+btn.offsetTop+27,700));
+      at(7.1+read,()=>btn.classList.add("hov"));
+      at(7.4+read,()=>{click();btn.classList.add("press");});
+      at(7.55+read,()=>{btn.classList.remove("press");btn.classList.add("done");});
       // Closing: the words slide out first, then the empty sheet folds back and melts into its line.
-      at(8.55,()=>{r.classList.add("out");away(850);});
-      at(8.8,()=>{r.classList.remove("open");top.classList.add("hold");});
-      at(9.7,()=>top.classList.remove("hold"));
-      at(9.95,()=>{
+      at(8.55+rest,()=>{r.classList.add("out");away(850);});
+      at(8.8+rest,()=>{r.classList.remove("open");top.classList.add("hold");});
+      at(9.7+rest,()=>top.classList.remove("hold"));
+      at(9.95+rest,()=>{
         r.classList.add("quick");r.classList.remove("read","good","task","out");n++;fill();
         const e=row(n,true);e.style.setProperty("--i",-1.1);void e.offsetWidth;r.classList.remove("quick");
         rows.unshift(e);place();if(rows.length>5)rows.pop().remove();month();
@@ -17235,11 +17284,11 @@ function MMInbox(){
       window.addEventListener("pointermove",move,{passive:true});off.push(()=>{window.removeEventListener("pointermove",move);cancelAnimationFrame(lean);});
     }
     return()=>{dead=true;cancelAnimationFrame(raf);off.forEach(f=>f());clear();};
-  },[]);
+  },[es]);
   return(
     <div className="mmi" ref={root} aria-hidden="true"><div className="mmi-tilt"><div className="mmi-cam">
       <div className="mmi-win"><div className="mmi-lite"/>
-        <div className="mmi-top"><div className="mmi-logo"><LogoMark/></div><div><b>Manager Mode</b><span>Your monthly check-ins</span></div></div>
+        <div className="mmi-top"><div className="mmi-logo"><LogoMark/></div><div><b>Manager Mode</b><span>{es?"Tu revisión de cada mes":"Your monthly check-ins"}</span></div></div>
         <div className="mmi-list"/><div className="mmi-dim"/>
       </div>
       <div className="mmi-shade"/>
@@ -38253,31 +38302,19 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         rounds: a whole section with a prop letter for a monthly note read as overselling, and it was
         the homepage's closing impression). Manager Mode stays in the nav and on /manager-mode.
         Kept behind MM_HOME_TEASER so it can come back in one line. */}
+    {/* Since 2026-12-29: "Full black", black and gold like /manager-mode, with the same inbox seen from
+        another angle and its own messages (MM_HOME_CHECKINS). Styles .mmh in the global CSS. */}
     {MM_HOME_TEASER&&(
-    <section className="lh-mm mm-d2" style={{padding:"80px 40px 80px",position:"relative",overflow:"hidden"}}>
-      <div style={{maxWidth:1100,margin:"0 auto",position:"relative",display:"flex",alignItems:"center",gap:"clamp(32px,5vw,72px)",flexWrap:"wrap"}}>
-        <div className="mm-copy" style={{flex:"1 1 320px",minWidth:280,display:"flex",flexDirection:"column",alignItems:"flex-start"}}>
-          <p style={{fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:12,letterSpacing:1.5,textTransform:"uppercase",color:"#E6DDCC",margin:"0 0 16px"}}>
-            {L("New — Manager Mode","Nuevo: Manager Mode")}
-          </p>
-          <h2 style={{fontFamily:"'Source Serif 4',Georgia,serif",fontWeight:700,fontSize:"clamp(30px,4vw,46px)",lineHeight:1.12,letterSpacing:-0.1,marginBottom:16,color:"#F1E6D4"}}>{L("Your own career check-in, before you have a manager.","Tu propio seguimiento de carrera, antes de tener un mánager.")}</h2>
-          <p style={{fontSize:"clamp(15px,1.8vw,18px)",lineHeight:1.65,color:"rgba(241,230,212,0.82)",marginBottom:28,maxWidth:520}}>{L("Once a month, a short note on how your submissions are doing, the one thing to fix on your profile, and the new roles worth your time.","Una vez al mes, una nota breve sobre cómo van tus envíos, lo único que debes mejorar en tu perfil y los nuevos papeles que valen tu tiempo.")}</p>
-          <div style={{display:"flex",gap:20,margin:"0 0 30px",flexWrap:"wrap"}}>
-            {L(["Your real numbers","One thing to fix","Roles worth sending to"],["Tus números reales","Una cosa por mejorar","Papeles que valen la pena"]).map(f=>(
-              <div key={f} style={{display:"flex",alignItems:"center",gap:6,fontSize:12.5,color:"rgba(241,230,212,0.86)"}}>
-                <span style={{color:"#E6DDCC",fontWeight:800}}><Ico n="check" s={24}/></span>{f}
-              </div>
-            ))}
-          </div>
-          <button className="mm-teaser-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
-        </div>
-        {/* Card column may shrink: on a 375px phone the section leaves ~295px, and a fixed
-            280–340px card overflowed and was clipped at the right edge. */}
-        <div style={{flex:"0 1 390px",minWidth:0,maxWidth:"100%",display:"flex",justifyContent:"center",paddingBottom:30}}>
-          <MmPeelLetter onNavigate={onNavigate}/>
-        </div>
+    <section className="mmh"><div className="mmh-in">
+      <div className="mmh-copy">
+        <p className="mmh-eye">{L("New — Manager Mode","Nuevo: Manager Mode")}</p>
+        <h2><span>{L(<>Your own career <i>check-in,</i></>,"Tu propio seguimiento de carrera,")}</span>{L(" before you have a manager."," antes de tener un mánager.")}</h2>
+        <p className="mmh-lede">{L("Once a month, a short note on how your submissions are doing, the one thing to fix on your profile, and the new roles worth your time.","Una vez al mes, una nota breve sobre cómo van tus envíos, lo único que debes mejorar en tu perfil y los nuevos papeles que valen tu tiempo.")}</p>
+        <div className="mmh-ticks">{L(["Your real numbers","One thing to fix","Roles worth sending to"],["Tus números reales","Una cosa por mejorar","Papeles que valen la pena"]).map(f=>(<div key={f}><Ico n="check" s={24}/>{f}</div>))}</div>
+        <button className="mm-glass-btn" onClick={()=>onNavigate("manager-mode")}>{L("Learn About Manager Mode","Conoce Manager Mode")}<Tri/></button>
       </div>
-    </section>
+      <MMInbox home/>
+    </div></section>
     )}
 
     <Footer onNavigate={onNavigate} noSpacer backToTop/>
