@@ -40,8 +40,8 @@
 	}
 	handle /realtime/v1/* {
 		uri replace /realtime/v1/ /socket/
-		@ws query apikey=sb_publishable_*
-		rewrite @ws {path}?apikey={env.ANON_KEY}&vsn=2.0.0
+		@ws expression `{query.apikey}.startsWith("sb_publishable_")`
+		rewrite @ws {path}?apikey={env.ANON_KEY}&vsn={query.vsn}
 		reverse_proxy realtime:4000 {
 			header_up Host realtime-dev.localhost
 		}

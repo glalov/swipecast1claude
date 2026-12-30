@@ -60,6 +60,13 @@ fi
 docker compose -f $O/docker-compose.yml up -d --wait db >/dev/null 2>&1 || log "database did not start"
 docker compose -f $O/docker-compose.yml exec -T db psql -X -q -U supabase_admin -d postgres -f /dev/stdin < $O/ensure.sql >/dev/null 2>&1
 docker compose -f $O/docker-compose.yml up -d --remove-orphans >/dev/null 2>&1 || log "compose up failed"
+# A changed front door (Caddyfile) is checked first, then the gateway starts again with it.
+gate=$(sha256sum < $O/Caddyfile)
+if [ "$gate" != "$(cat $C/.gateway-sha 2>/dev/null)" ]; then
+  if docker compose -f $O/docker-compose.yml run --rm -T --no-deps gateway caddy validate --config /etc/caddy/Caddyfile >> /var/log/castslate-sync.log 2>&1; then
+    docker compose -f $O/docker-compose.yml up -d --no-deps --force-recreate gateway >/dev/null 2>&1 && echo "$gate" > $C/.gateway-sha && log "gateway restarted with the new Caddyfile"
+  else log "new Caddyfile is not valid, kept the running gateway"; fi
+fi
 
 # First data: copy the live database once the keys to read it have arrived, and again if the
 # copy steps themselves changed. A failed copy waits for the nightly run or a fix.
