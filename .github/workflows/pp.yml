@@ -4,7 +4,7 @@ permissions: {contents: read}
 concurrency: {group: phone-perf-diag, cancel-in-progress: false}
 jobs:
   webkit:
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
@@ -23,5 +23,5 @@ jobs:
         with: {ref: c533d6002fe32b412e1408b58fdae14df2e4b876, path: fix, fetch-depth: 1}
       - uses: actions/checkout@v4
         with: {ref: cde10db62cd5e541a6dd7c5422de6f3a65aee7cf, path: now, fetch-depth: 1}
-      - run: npm i playwright@1.60.0 >/dev/null 2>&1
+      - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
       - run: node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & node srv.mjs fix 8102 0 0 cache > s2.log 2>&1 & sleep 2; bash linux.sh
