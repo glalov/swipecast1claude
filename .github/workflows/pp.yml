@@ -12,6 +12,7 @@ jobs:
         with: {ref: 59579d1392c3603046b31309f56fce68e77c25ae, path: now, fetch-depth: 1}
       - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
       - run: |
-          node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & sleep 2
-          node banner.mjs 8101 first 2000,4000,6000,8000,12000,25000 2
-          node banner.mjs 8101 return 6000,25000 3 return
+          cp -R now fix; for f in fix/assets/banner/moon-film-p4.mp4 fix/assets/banner/moon-film-p4-lite.mp4 fix/video-formats/reel6/*.mp4 fix/video-formats/reel5-lite/*.mp4 fix/assets/video/actor-journey-set-m2.mp4 fix/assets/video/casting-director-set-v4d.mp4 fix/assets/video/lite/*.mp4; do python3 rechunk.py $f $f.x >/dev/null && mv $f.x $f || echo "skip $f"; done
+          node srv.mjs fix 8102 0 0 cache > s2.log 2>&1 & sleep 2
+          node banner.mjs 8102 FIX 2000,4000,6000,8000,12000,25000 2
+          node run.mjs webkit 8102 fix / slow,mid
