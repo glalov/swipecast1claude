@@ -37748,7 +37748,7 @@ const ADX_SCHEMES=[
 // hold brings the blink straight back.
 // 6.1s per colour (owner, 2026-10-12: "slower", from 2.6s via the carousel demo).
 // The fade stays 1.2s; a longer hold only lengthens the calm between fades.
-const ADX_HOLD_MS=6100;
+const ADX_HOLD_MS=5000; // owner 2026-12-29: 5s, from 6.1s
 // Three directories share this one section as slides (owner-approved demo
 // landing-directories-carousel-demo.html, 2026-10-12): each holds ADX_SLIDE_MS (9s), the next
 // enters from the right, tabs + a fill bar show what is next (no hover pause),
