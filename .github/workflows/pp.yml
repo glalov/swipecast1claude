@@ -4,12 +4,13 @@ permissions: {contents: read}
 concurrency: {group: phone-perf-diag, cancel-in-progress: false}
 jobs:
   webkit:
-    runs-on: macos-14
+    runs-on: ${{ matrix.os }}
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, macos-15-intel]}}
     timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: c533d6002fe32b412e1408b58fdae14df2e4b876, path: fix, fetch-depth: 1}
+        with: {ref: 6fa0568bb2537d7cce350e15f1fc1856257ed6f9, path: fix, fetch-depth: 1}
       - uses: actions/checkout@v4
         with: {ref: cde10db62cd5e541a6dd7c5422de6f3a65aee7cf, path: now, fetch-depth: 1}
       - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
@@ -20,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: c533d6002fe32b412e1408b58fdae14df2e4b876, path: fix, fetch-depth: 1}
+        with: {ref: 6fa0568bb2537d7cce350e15f1fc1856257ed6f9, path: fix, fetch-depth: 1}
       - uses: actions/checkout@v4
         with: {ref: cde10db62cd5e541a6dd7c5422de6f3a65aee7cf, path: now, fetch-depth: 1}
       - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
