@@ -46,22 +46,31 @@ function rangeFrom(key, resp, rangeHeader) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, u = req.url;
   if (req.method !== 'GET') return;
-  if (!/\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4(\?|$)/.test(u)) return;
+  if (!/\/(video-formats\/reel[567](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4(\?|$)/.test(u)) return;
   var key = u.split('?')[0];
   e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(key).then(function (hit) {
+    return saved(c, key).then(function (hit) {
       if (hit) return req.headers.get('range') ? rangeFrom(key, hit, req.headers.get('range')) : hit;
       return fetch(req);
     });
   }));
 });
 
+/* 2026-12-30: the homepage clips were re-indexed under new names (tools/media/rechunk.py), pictures identical. A visitor who
+   already has the old copy keeps using it, so nobody downloads the same film twice. */
+function oldName(u) {
+  var o = u.replace('/video-formats/reel7-lite/', '/video-formats/reel5-lite/').replace('/video-formats/reel7/', '/video-formats/reel6/');
+  return o !== u ? o : u.replace(/-c\.mp4$/, '.mp4');
+}
+function saved(c, key) {
+  return c.match(key).then(function (hit) { if (hit) return hit; var o = oldName(key); return o === key ? undefined : c.match(o); });
+}
 var saveQ = [], saving = false;
 function saveNext() {
   if (saving || !saveQ.length) return;
   saving = true;
   var u = saveQ.shift();
-  caches.open(CACHE).then(function (c) { return c.match(u).then(function (hit) {
+  caches.open(CACHE).then(function (c) { return saved(c, u).then(function (hit) {
     if (hit) return;
     return fetch(u, { credentials: 'omit' }).then(function (r) { if (r.ok && r.status === 200) return c.put(u, r); });
   }); }).catch(function () {}).then(function () { saving = false; saveNext(); });
@@ -71,7 +80,7 @@ self.addEventListener('message', function (e) {
   if (d.type !== 'cs-save' || !Array.isArray(d.urls)) return;
   d.urls.forEach(function (u) {
     var key = String(u).split('?')[0];
-    if (/\/(video-formats\/reel[56](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4$/.test(key) && saveQ.indexOf(key) < 0) saveQ.push(key);
+    if (/\/(video-formats\/reel[567](-lite)?|assets\/banner|assets\/video)\/[^?]+\.mp4$/.test(key) && saveQ.indexOf(key) < 0) saveQ.push(key);
   });
   saveNext();
 });
