@@ -57708,7 +57708,26 @@ const ACG = (()=>{
     try{r44Paras(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r44 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
+    try{r47Tbd(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r47 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
+  }
+  // ── Round 47 (owner, 2026-12-30): not every project names its pay ─────────
+  // About 1 casting in 5 says "Payment TBD", with every role marked TBD. Runs after all the checks, because
+  // they reject any draft with "TBD" in it. At most one per batch; never union, student, unpaid or deferred,
+  // and never when the text itself talks about money. The pay bank line it had goes back to the bank.
+  function r47Tbd(item,res){
+    if(!res)return;
+    const roles=item._roles||[];
+    if(res._r47Done||!roles.length||(res.storyCount||0)<2)return; // never the first of a batch, so two batches can't put two in a row
+    if(!/^Non-Union$/i.test(String(item.union_status||""))||/student/i.test(String(item.type||"")))return;
+    if(!/\$/.test(String(item.pay||""))||!roles.every(r=>/\$/.test(String(r.pay||""))))return;
+    const txt=[item.tagline,item.synopsis,item.schedule_note,item.submission_requirements].concat(roles.map(r=>r.description)).join(" ");
+    if(/\$|\bunpaid\b|\bpaid\b|\brates?\b|\bstipend\b|\bpay\b/i.test(txt))return;
+    if(Math.random()>=0.75)return;
+    res._r47Done=true;
+    item.pay=pick(["Payment TBD (to be determined).","Payment TBD (to be determined).","Payment TBD.","Payment to be determined."]);
+    roles.forEach(r=>{r.pay="TBD";r.rate_amount=null;r.rate_unit=null;});
+    if(item._r41){if(res._r41Taken)res._r41Taken=res._r41Taken.filter(x=>x!==item._r41);item._r41=null;}
   }
   // ── Round 46 (owner, 2026-12-30): easy enough for a 9-year-old ───────────
   // Trade words become everyday words and long sentences are split. Words actors need (headshot, reel,
