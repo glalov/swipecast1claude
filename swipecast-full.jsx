@@ -37802,15 +37802,23 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   React.useEffect(()=>{if(prev===null)return;const t=setTimeout(()=>setPrev(null),700);return()=>clearTimeout(t);},[prev]);
   // Slide timer, with pause/resume keeping the remaining time (hover, off-screen).
   // The 13s clock runs only while the section is really on screen (30%+), not
-  // from the 200px pre-roll the colour flip uses, and there is NO hover pause:
-  // a resting desktop mouse sat over the section and froze slide 1 (owner, 2026-10-12).
+  // from the 200px pre-roll the colour flip uses. Hover pause (owner, 2026-12-29: "it waits until unhover", colours
+  // keep changing): only a mouse that really MOVES over the section holds the slide. A mouse left resting there
+  // after a scroll does not, because that froze slide 1 before (owner, 2026-10-12).
   React.useEffect(()=>{
     const el=secRef.current;if(!el)return;
     if(!("IntersectionObserver" in window)){setInView(true);return;}
     const io=new IntersectionObserver(es=>es.forEach(e=>setInView(e.isIntersecting)),{threshold:.3});
     io.observe(el);return()=>io.disconnect();
   },[]);
-  const hold=!inView||still;
+  const[reading,setReading]=React.useState(false);
+  const mouseAt=React.useRef(null);
+  const onMouse=e=>{
+    if(e.pointerType!=="mouse")return;
+    const m=mouseAt.current;mouseAt.current=[e.screenX,e.screenY];
+    if(m&&(m[0]!==e.screenX||m[1]!==e.screenY))setReading(true); // browsers also send a move with the same position after a scroll
+  };
+  const hold=!inView||still||reading;
   React.useEffect(()=>{
     if(hold)return;
     wentRef.current=false;
@@ -37837,6 +37845,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   };
   return(
     <section className={"adx-section"+(live?" is-live":"")+(hold?" adx-hold":"")} ref={secRef}
+      onPointerEnter={onMouse} onPointerMove={onMouse} onPointerLeave={()=>{mouseAt.current=null;setReading(false);}}
       onTouchStart={e=>{x0.current=e.touches[0].clientX;}}
       onTouchEnd={e=>{if(x0.current==null)return;const dx=e.changedTouches[0].clientX-x0.current;x0.current=null;if(Math.abs(dx)>45)go((cur+(dx<0?1:ADX_SLIDES.length-1))%ADX_SLIDES.length);}}>
       <div className="adx-stack">
