@@ -9,9 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: {ref: b2be57f2603c97ac64f72e1c4d47391e633e9c2a, path: now, fetch-depth: 1}
+        with: {ref: 2c2534a24eae95f701d10c159e6f4cb4b6463efc, path: now, fetch-depth: 1}
       - uses: actions/checkout@v4
-        with: {ref: e8a1d66cf2debb53ad3cd00368030dc7091851e1, path: fix, fetch-depth: 1}
+        with: {ref: 4afea139c23e3db5877d0dc1c02c3b33cc5c4b5d, path: fix, fetch-depth: 1}
       - uses: actions/checkout@v4
         with: {ref: a197e44694b4edda3421a2d13bb80805dc9cf06c, path: old, fetch-depth: 1}
       - run: |
@@ -22,7 +22,22 @@ jobs:
           node srv.mjs old 8103 cache > s3.log 2>&1 &
           sleep 30; sysctl -n machdep.cpu.brand_string hw.ncpu
       - run: |
-          one(){ xcrun simctl terminate $UDID com.apple.mobilesafari 2>/dev/null; sleep 2; xcrun simctl openurl $UDID "http://localhost:$1/?auto=$2"; for i in $(seq 1 90); do [ -f out/$2.json ] && break; sleep 1; done; [ -f out/$2.json ] && node sum.mjs $2 || { echo "NO REPORT $2"; cat out/$2-alive.json 2>/dev/null | head -c 600; xcrun simctl io $UDID screenshot out/$2.png >/dev/null; }; }
+          set +e; one(){ xcrun simctl terminate $UDID com.apple.mobilesafari 2>/dev/null; sleep 2; xcrun simctl openurl $UDID "http://localhost:$1/?auto=$2"; for i in $(seq 1 90); do [ -f out/$2.json ] && break; sleep 1; done; [ -f out/$2.json ] && node sum.mjs $2 || { echo "NO REPORT $2"; cat out/$2-alive.json 2>/dev/null | head -c 600; xcrun simctl io $UDID screenshot out/$2.png >/dev/null; }; }
           one 8101 warm > /dev/null; one 8101 now1; one 8102 fix1; one 8103 old1; one 8102 fix2; one 8101 now2; one 8103 old2
       - if: always()
         run: tail -5 s1.log s2.log s3.log; ls cache | wc -l; ls out
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 2c2534a24eae95f701d10c159e6f4cb4b6463efc, path: now, fetch-depth: 1}
+      - uses: actions/checkout@v4
+        with: {ref: 4afea139c23e3db5877d0dc1c02c3b33cc5c4b5d, path: fix, fetch-depth: 1}
+      - run: npm i playwright@1.60.0 >/dev/null && npx playwright install --with-deps webkit > /dev/null
+      - run: |
+          mkdir -p out; node srv.mjs now 8101 cache > s1.log 2>&1 &
+          node srv.mjs fix 8102 cache > s2.log 2>&1 &
+          sleep 2; node wk.mjs; for f in out/fix1-3500 out/ny2f-2300 out/ny2f-3500 out/ny3f-3500; do echo "IMG $f $(base64 -w0 $f.jpg)"; done
