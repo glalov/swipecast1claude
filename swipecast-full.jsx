@@ -24508,6 +24508,31 @@ let _castingsCache=null,_talentCache=null;
 // Same rows and columns as the direct query. Resolves to null on any problem, and the caller
 // then queries Supabase directly as before. One request at a time, reused for 30 s.
 let _feedRows=null,_feedAt=0,_feedInflight=null;
+// The request the page shell already made for this address (build-html.py __csEarly), used once.
+function csEarlyGet(u,ms){
+  const E=window.__csE,p=E&&E[u];
+  if(!p)return null;
+  E[u]=null;
+  return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("early request timed out")),ms))]);
+}
+// Safari has no scroll anchoring: a section that arrives late above the visitor pushes everything they are looking at
+// down. Call the returned function right before the update; the effect then puts the page back in the same frame.
+function useHoldPlace(dep){
+  const at=useRef(null);
+  useLayoutEffect(()=>{
+    const a=at.current;at.current=null;
+    if(!a||!a.el.isConnected)return;
+    const grew=document.documentElement.scrollHeight-a.h,moved=a.el.getBoundingClientRect().top+window.scrollY-a.top;
+    if(grew>4&&Math.abs(moved-grew)<4)window.scrollBy({top:grew,left:0,behavior:"instant"});
+  },[dep]);
+  return useCallback(()=>{
+    try{
+      if(!csIsWebKitEngine||window.scrollY<200)return; // Chrome and Firefox keep the place themselves
+      const hit=document.elementFromPoint(window.innerWidth/2,window.innerHeight/2),el=hit&&hit.closest("section");
+      if(el)at.current={el,top:el.getBoundingClientRect().top+window.scrollY,h:document.documentElement.scrollHeight};
+    }catch(_){}
+  },[]);
+}
 function csCastingsFeed(){
   if(_feedRows&&Date.now()-_feedAt<30000)return Promise.resolve(_feedRows);
   if(_feedInflight)return _feedInflight;
@@ -24543,7 +24568,7 @@ function csPublic(part){
     try{
       const ac=typeof AbortController!=="undefined"?new AbortController():null;
       t=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},8000);
-      const r=await fetch("/api/public-info?part="+part,ac?{signal:ac.signal}:{});
+      const r=await(csEarlyGet("/api/public-info?part="+part,8000)||fetch("/api/public-info?part="+part,ac?{signal:ac.signal}:{}));
       if(!r.ok)return null;
       const d=await r.json();
       if(!d||typeof d!=="object")return null;
@@ -35191,6 +35216,7 @@ const FCS_MIN_ROLES=3;
 function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
   const L=useL();const lng=useLanguage().lang;
   const [castings,setCastings]=useState([]);
+  const hold=useHoldPlace(castings),shownOnce=useRef(false);
   const [more,setMore]=useState([]); // the next few live castings, listed on the end card
   const [idx,setIdx]=useState(0);
   const [loading,setLoading]=useState(true);
@@ -35326,6 +35352,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
         .sort((a,b)=>fcsPosted(b)-fcsPosted(a));
       const fcsLead=fcsLive.filter(c=>c.featured&&Date.now()-fcsPosted(c)<14*864e5).slice(0,2);
       const liveCastings=[...fcsLead,...fcsLive.filter(c=>!fcsLead.includes(c))];
+      if(!shownOnce.current){shownOnce.current=true;hold();}
       setMore(liveCastings.slice(FCS_SHOW,FCS_SHOW+4));
       liveCastings.splice(FCS_SHOW);
       _d.fcsLiveCount=liveCastings.length;
@@ -36032,6 +36059,7 @@ function NewsSection({onNavigate}){
   const L=useL();const lng=useLanguage().lang;
   const[items,setItems]=React.useState(null); // null = loading, [] = empty
   const[enabled,setEnabled]=React.useState(true);
+  const hold=useHoldPlace(items);
   React.useEffect(()=>{
     let alive=true;
     (async()=>{
@@ -36046,7 +36074,7 @@ function NewsSection({onNavigate}){
         // Safety net: never render the same story twice (dedupe by source/slug).
         const seen=new Set();
         const deduped=(data||[]).filter(a=>{const k=a.source_url||a.slug;if(seen.has(k))return false;seen.add(k);return true;});
-        if(alive)setItems(newsUnique(deduped)); // never two stories on one subject
+        if(alive){hold();setItems(newsUnique(deduped));} // never two stories on one subject
       }catch(_){ if(alive)setItems([]); }
     })();
     return()=>{alive=false;};
