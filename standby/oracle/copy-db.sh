@@ -41,12 +41,14 @@ DO $$ DECLARE r text; BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN EXECUTE format('CREATE ROLE %I NOLOGIN', r); END IF;
   END LOOP; END $$;
 CREATE EXTENSION IF NOT EXISTS pg_cron;
-CREATE EXTENSION IF NOT EXISTS pg_net;
+DROP EXTENSION IF EXISTS pg_net;
 DROP SCHEMA IF EXISTS public CASCADE;
 DROP SCHEMA IF EXISTS auth CASCADE;
 DROP SCHEMA IF EXISTS storage CASCADE;
 -- pg_restore with --schema restores what is IN each schema, not the schema itself.
 CREATE SCHEMA public; CREATE SCHEMA auth; CREATE SCHEMA storage;
+-- Kept outside public, as in Supabase, so clearing public never removes it.
+CREATE EXTENSION pg_net WITH SCHEMA extensions;
 GRANT ALL ON SCHEMA public TO postgres;
 GRANT USAGE ON SCHEMA public, storage TO anon, authenticated, service_role;
 DELETE FROM cron.job;
