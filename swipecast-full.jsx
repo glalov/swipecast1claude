@@ -37814,12 +37814,13 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
       el.style.setProperty("--adx-fg",fg);
     };
     paint(0);
-    let i=0,t=0;
+    let i=0,t=0,left=ADX_HOLD_MS,from=0;
     // Only cycle (and run the walls' marquee, .is-live, and the slide timer)
     // while the stripe is near the viewport — a long landing page, and this work
     // competes with the video decoders further up the page on phones.
-    const tick=()=>{if(!t&&!still)t=setInterval(()=>{i=(i+1)%ADX_SCHEMES.length;paint(i);},ADX_HOLD_MS);};
-    const rest=()=>{if(t){clearInterval(t);t=0;}};
+    // Scrolling away pauses the clock and coming back continues it: restarting from zero kept short visits on pink.
+    const tick=()=>{if(t||still)return;from=Date.now();t=setTimeout(()=>{t=0;left=ADX_HOLD_MS;i=(i+1)%ADX_SCHEMES.length;paint(i);tick();},left);};
+    const rest=()=>{if(t){clearTimeout(t);t=0;left=Math.max(0,left-(Date.now()-from));}};
     const start=()=>setLive(true);
     const stop=()=>{rest();setLive(false);};
     if(!("IntersectionObserver" in window)){start();tick();return()=>stop();}
@@ -37827,8 +37828,8 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
       entries.forEach(e=>{if(e.isIntersecting)start();else stop();});
     },{rootMargin:"200px 0px",threshold:0});
     io.observe(el);
-    // The color clock waits until the section is really on screen, so the first color is seen in full (2026-12-27).
-    const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)tick();else rest();}),{threshold:.3});
+    // The color clock runs whenever ANY part of the section is on screen (owner 2026-12-29; it used to wait for 30%).
+    const io2=new IntersectionObserver(es=>{if(es[es.length-1].isIntersecting)tick();else rest();},{threshold:0});
     io2.observe(el);
     return()=>{io.disconnect();io2.disconnect();stop();};
   },[]);
