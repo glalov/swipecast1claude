@@ -57704,10 +57704,40 @@ const ACG = (()=>{
     try{r43Doc(item,h,res);r43FirstLook(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r43 '+e);}
     try{r45Tech(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r45 '+e);}
     {const sd=item._r26&&item._r26.seed;if(res&&sd&&!sd._r10&&(sd.tracks||[]).some(x=>x==="film"||x==="tv")&&R45_STORY.test(item.type)&&item._creatorKind!=="stage")res._r45Since=R45_ACT.test(String(sd.genre||""))?0:(res._r45Since==null?1:res._r45Since+1);}
+    try{r46Plain(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r46 '+e);}
     try{r44Paras(item);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r44 '+e);}
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
+  }
+  // ── Round 46 (owner, 2026-12-30): easy enough for a 9-year-old ───────────
+  // Trade words become everyday words and long sentences are split. Words actors need (headshot, reel,
+  // audition, self-tape) stay. Titles, names, role names and the owner's pay lines are never touched.
+  const R46_WORDS=[
+    [/\b(one|1) on-camera talent\b/gi,"one person on camera"],[/\bon-camera talent\b/gi,"people on camera"],[/\ba heightened\b/gi,"an exaggerated"],[/\ban underplayed\b/gi,"a quiet"],
+    [/\ba reenactment role\b/gi,"a part in the acted-out scenes"],[/\ba reenactment\b/gi,"an acted-out scene"],[/\breenacted (?=scenes?\b)/gi,"acted-out "],
+    [/\b(?:recent |current )?full-body digitals\b/gi,"simple full-body photos"],[/\brecent digitals\b/gi,"simple, recent photos"],[/\bnaturalistic\b/gi,"natural"],[/\bheightened\b/gi,"exaggerated"],[/\bunderplayed\b/gi,"quiet"],
+    [/\bunretouched\b/gi,"unedited"],[/\bportraiture\b/gi,"portraits"],[/\breenactments\b/gi,"acted-out scenes"],[/\breenactment\b/gi,"acted-out scene"],[/\breenacted\b/gi,"acted out"],
+    [/\bfor consideration,/gi,"to apply,"],[/\busage is paid social\b/gi,"where it will be shown: social media ads"],[/\busage is\b/gi,"where it will be shown:"],[/\bpaid social\b/gi,"social media ads"],
+    [/\bwardrobe:/gi,"what to wear:"],[/\bduration:/gi,"length:"],[/\bcurrent digitals\b/gi,"simple, recent photos"],[/\bdigitals\b/gi,"simple, recent photos"],
+    [/\bprincipal photography\b/gi,"filming"],[/\bproof[- ]of[- ]concept short\b/gi,"short sample film"],[/\bslow-burn\b/gi,"slow, tense"],[/\bparticipants\b/gi,"people taking part"],
+    [/\bfiles the permits\b/gi,"takes care of the permits"],[/\bprior to\b/gi,"before"],[/\bapproximately\b/gi,"about"],[/\bcommences\b/gi,"starts"],[/\butilize\b/gi,"use"],[/\bcompensation\b/gi,"pay"],[/\bregarding\b/gi,"about"]
+  ];
+  function r46Text(t){
+    let x=String(t||"");if(!x)return t;
+    R46_WORDS.forEach(([re,to])=>{x=x.replace(re,m=>/^[A-Z]/.test(m)?to.charAt(0).toUpperCase()+to.slice(1):to);});
+    return x;
+  }
+  function r46Split(t){
+    return String(t||"").replace(/[^.!?\n]+[.!?]*/g,se=>{
+      if(se.trim().split(/\s+/).length<=22||/ in which .*:/i.test(se))return se;
+      return se.replace(/, and (here's the idea|the idea is simple):/i,(m,k)=>". "+k.charAt(0).toUpperCase()+k.slice(1)+":").replace(/ in which (?=(?:an?|the|two|three|four|five) )/i,". In it, ");
+    });
+  }
+  function r46Plain(item){
+    item.synopsis=r46Split(r46Text(item.synopsis));
+    ["tagline","schedule_note","submission_requirements"].forEach(k=>{if(item[k])item[k]=r46Text(item[k]);});
+    (item._roles||item.roles||[]).forEach(r=>{if(r&&r.description)r.description=r46Text(r.description);});
   }
   // ── Round 45 (owner, 2026-12-29): how it is made ─────────────────────────
   // "The logline is story, then the summary is a story too, nowhere says technical
