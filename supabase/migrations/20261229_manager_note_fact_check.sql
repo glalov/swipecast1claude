@@ -109,7 +109,7 @@ begin
 
   -- 6. any CastSlate project named in the note must belong to this member's facts
   for r in select distinct btrim(c.title) t from public.castings c where length(btrim(c.title)) >= 5 and position(btrim(c.title) in plain) > 0 loop
-    if plain ~ ('\y'||regexp_replace(r.t,'([^\w\s])','\\\1','g')||'\y') then out := out || ('project not in this member''s facts: '||r.t); end if;
+    if plain ~ ('(^|\W)'||regexp_replace(r.t,'([^\w\s])','\\\1','g')||'(\W|$)') then out := out || ('project not in this member''s facts: '||r.t); end if;
   end loop;
 
   -- 7. a recommended role must be real, open, fitting, not already sent, and honest about what is missing
