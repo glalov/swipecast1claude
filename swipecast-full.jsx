@@ -9866,6 +9866,7 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 @media(prefers-reduced-motion:reduce){.mm-ring{animation:none;}}
 @media(hover:hover) and (min-width:761px){.mm-flip{--h:0;--gx:0;--gy:0;--sw:0;}.mm-flip>.agdc.mm-bc-card,.mm-flip>.mm-ring{transform:translate3d(calc(var(--gx)*11px*var(--z,1)),calc((var(--h)*-9px + var(--gy)*8px)*var(--z,1)),0) rotate(calc((1 - var(--h))*-2.5deg + var(--sw)*1deg)) scale(calc(1 + var(--h)*.035));will-change:transform;}}
 @media(min-width:901px){.iemb2-sec{padding-bottom:40px !important;}}
+[data-cs-rest],[data-cs-rest]::before,[data-cs-rest]::after{animation-play-state:paused!important;}
 .mm-hero-logo{animation:mmHeroLogoPulse var(--mm-loop) ease-in-out infinite;}
 .mm-premium-pill{animation:mmPremiumPillBreathe 3.2s ease-in-out infinite;}
 .mm-premium-pill-dot{animation:mmPremiumDotGlow 3.2s ease-in-out infinite;}
@@ -37038,6 +37039,8 @@ const HE_CSS=`
 .he.he-t3>.he-covers{position:absolute;left:0;width:100%;z-index:1;will-change:opacity}
 @media (prefers-reduced-motion:reduce){.he-after{opacity:1}}
 `;
+// Endless effects that repaint (shadow glows, moving gradients and dashes), see the "rest while they are off the screen" effect in App.
+const CS_REST_SEL=".mm-event-card,.mm-premium-pill,.mm-premium-pill-dot,.agd-redact,.tad-seal,.tad-net .n,.tad-ic,.tad-dot,.dirc-dot,.ct-dot,.abc-dot,.cls-featured-glow";
 const HE_SD=(()=>{try{return typeof CSS!=="undefined"&&CSS.supports('animation-timeline: scroll()')&&CSS.supports('animation-range: 0px 100px');}catch(_){return false;}})();
 function HomeEcho({onNavigate}){
   const ref=React.useRef(null);
@@ -73565,6 +73568,16 @@ function App(){
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
   },[page]);
+
+  // Glows and shimmers that make the phone repaint for every frame rest while they are off the screen (2026-12-30).
+  // They run exactly as before whenever any part of them can be seen. Anything this misses simply keeps running.
+  useEffect(()=>{
+    if(!("IntersectionObserver" in window))return;
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.removeAttribute("data-cs-rest");else e.target.setAttribute("data-cs-rest","");}),{rootMargin:"150px 0px"});
+    const scan=()=>document.querySelectorAll(CS_REST_SEL).forEach(e=>io.observe(e));
+    const ts=[600,2500,7000].map(ms=>setTimeout(scan,ms));
+    return()=>{ts.forEach(clearTimeout);io.disconnect();document.querySelectorAll("[data-cs-rest]").forEach(e=>e.removeAttribute("data-cs-rest"));};
+  },[page,isLoggedIn]);
 
   // ─── First-run headshot step gate ───────────────────────────────────────
   // Talent with no headshot get asked for one on their first authenticated
