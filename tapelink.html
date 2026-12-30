@@ -325,18 +325,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/react.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/react-dom.production.min.js"/>
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
-  <link rel="preload" as="script" href="/app.js?v=20261230-214429" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261230-232801" onload="window.__csAppPre=1" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261230-214429 -->
-  <meta name="build-version" content="20261230-214429"/>
+  <!-- BUILD: 20261230-232801 -->
+  <meta name="build-version" content="20261230-232801"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261230-214429";
+        var B="20261230-232801";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -774,7 +774,11 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
              >=1.5 Mbit/s (or from cache), the line is fine -> undo slow mode and start the banner now. Truly slow lines
              (connection API says so, or the poster is slow too) keep the old path. */
           var settled=false;
-          var slowPath=function(){if(settled)return;settled=true;vt("slow path");csDeckPre();var after=function(){setTimeout(function(){var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));},1500);};var fired=false,once=function(){if(fired)return;fired=true;after();};if(document.readyState==="complete")once();else{window.addEventListener("load",once);setTimeout(once,4500);}};
+          var slowPath=function(){if(settled)return;settled=true;vt("slow path");csDeckPre();
+            /* 2026-12-30: not before 6 s. The page's own files now finish sooner, and the film must not start any earlier into
+               app.js than it did. Making it wait for all of app.js was tried: the page opened 2 s sooner on a 1.6 Mbit/s line, but
+               on an iPhone the film was then still for 1.5 to 5.7 s. */
+            var after=function(){setTimeout(function(){var a=csKbps(/app\.js/);vt("load app="+Math.round(a)+"k");if(a>=2500)csGo();else window.__csMoonGoLite();vt("src "+v.getAttribute("src"));},Math.max(1500,6000-performance.now()));};var fired=false,once=function(){if(fired)return;fired=true;after();};if(document.readyState==="complete")once();else{window.addEventListener("load",once);setTimeout(once,4500);}};
           var probe=function(dt){if(settled||csConnSlow)return;var kp=0,cached=false;try{performance.getEntriesByType("resource").forEach(function(e){if(!/moon-set-v4\.jpg|moon-film-[pd]4\.jpg/.test(e.name))return;var ms=e.responseEnd-e.responseStart;if(e.transferSize===0&&e.decodedBodySize>0)cached=true;else if(e.transferSize>8000&&ms>0)kp=Math.max(kp,e.transferSize*8/ms);});}catch(e){}
             if(!cached&&!kp&&dt>=0&&dt<=900)cached=true; /* Safari: poster from memory cache leaves no timing entry; it arrived fast = line is fine */
             if(!cached&&kp>0&&kp<2500)csDeckPre(); /* under 2.5 Mbit/s the deck uses the small photos (csSlowNet), even when the banner may play */
@@ -1490,7 +1494,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261230-214429"
+        "/app.js?v=20261230-232801"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1561,7 +1565,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261230-214429';
+      s.src='/castoria.js?v=20261230-232801';
       s.async=true;
       document.body.appendChild(s);
     }
@@ -1618,17 +1622,22 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
        scrolls the page, or a short timeout. The launcher used to appear only
        after a 4s idle callback, so on a phone it turned up somewhere around
        the first scroll — which read as "it appears when I scroll down". */
+    /* Never before the page has opened (2026-12-30): on a slow phone this 146 KB file shared the line with the page's own
+       code and first photo. The launcher button on screen is the stub above, so nothing looks different, and a tap on
+       it still loads the assistant at once. */
+    var soonAt=Date.now();
+    function soon(){ if(window.__CS_INTRO_DONE||!document.getElementById('cs-intro')||Date.now()-soonAt>15000)load(); else setTimeout(soon,200); }
     ['scroll','touchstart','pointerdown','keydown'].forEach(function(ev){
-      window.addEventListener(ev,load,{once:true,passive:true});
+      window.addEventListener(ev,soon,{once:true,passive:true});
     });
     /* Hard floor, not gated on React. The launcher is the only affordance the
        assistant has, so it must be on screen by the time the intro curtain
        lifts — waiting for the app to mount put it ~6s in on a phone. */
-    setTimeout(load,1500);
+    setTimeout(soon,1500);
     function whenIdle(){
-      if(window.requestIdleCallback)requestIdleCallback(load,{timeout:1200});
-      else setTimeout(load,900);
-      setTimeout(load,2500);
+      if(window.requestIdleCallback)requestIdleCallback(soon,{timeout:1200});
+      else setTimeout(soon,900);
+      setTimeout(soon,2500);
     }
     function waitForApp(tries){
       if(window.__CS_REACT_MOUNTED)return whenIdle();
