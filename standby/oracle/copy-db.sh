@@ -3,6 +3,7 @@
 # Reads the live Supabase database with the read-only login backup_reader; if Supabase can't be
 # reached, uses the newest weekly copy in Cloudflare R2. Checks every table's row count against
 # the source. Never runs once the server is live (/opt/castslate/mode = live).
+# Changing this file or after-restore.sql makes a standby take a fresh copy (last: 2026-12-30 23:10).
 set -uo pipefail
 C=/opt/castslate; O=$C/repo/standby/oracle; D=$C/dumps
 DC="docker compose -f $O/docker-compose.yml"
