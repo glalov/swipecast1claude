@@ -1,14 +1,14 @@
 // node drive.mjs PORT PATH LABEL MODE : real Mobile Safari in the iPhone simulator through safaridriver
 import {spawn,execSync} from 'child_process';import fs from 'fs';
 const [,,PORT,P,LABEL,MODE='all']=process.argv;const D='http://127.0.0.1:4799';
-const sd=spawn('safaridriver',['-p','4799'],{stdio:'inherit'});const zz=ms=>new Promise(r=>setTimeout(r,ms));await zz(2500);
-const J=async(m,u,b)=>{const r=await fetch(D+u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(j.value&&j.value.error)throw Error(JSON.stringify(j.value).slice(0,500));return j.value};
-let S;for(let i=0;i<3;i++){try{S=await J('POST','/session',{capabilities:{alwaysMatch:{browserName:'Safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':process.env.UDID}}});break}catch(e){console.log('session',e.message);await zz(5000)}}
+const sd=spawn('safaridriver',['-p','4799'],{stdio:'inherit'});const zz=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<40;i++){await zz(500);try{await fetch(D+'/status');break}catch(_){}}
+const J=async(m,u,b)=>{const T0=Date.now();const r=await fetch(D+u,{signal:AbortSignal.timeout(100000),method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(j.value&&j.value.error)throw Error(JSON.stringify(j.value).slice(0,500));return j.value};
+let S;for(let i=0;i<3;i++){try{S=await J('POST','/session',{capabilities:{alwaysMatch:{browserName:'Safari',pageLoadStrategy:'none',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':process.env.UDID}}});break}catch(e){console.log('session',e.message);await zz(5000)}}
 const s='/session/'+S.sessionId;console.log('caps',JSON.stringify(S.capabilities).slice(0,300));
 const X=src=>J('POST',s+'/execute/sync',{script:'return ('+src+')',args:[]});
 const rec=process.env.REC?spawn('xcrun',['simctl','io',process.env.UDID,'recordVideo','--codec=h264','-f',`out/${LABEL}.mov`],{stdio:'ignore'}):null;if(rec)await zz(1500);
-await J('POST',s+'/url',{url:`http://localhost:${PORT}${P}`});
-await zz(9000);
+console.log('open',new Date().toISOString());await J('POST',s+'/url',{url:`http://localhost:${PORT}${P}`});
+await zz(9000);console.log('opened',new Date().toISOString());
 const swipe=async(y1,y2,ms)=>J('POST',s+'/actions',{actions:[{type:'pointer',id:'f',parameters:{pointerType:'touch'},actions:[{type:'pointerMove',duration:0,x:190,y:y1},{type:'pointerDown',button:0},{type:'pointerMove',duration:ms,x:190,y:y2},{type:'pointerUp',button:0}]}]});
 const marks=[];const info=()=>X('[Math.round(performance.now()),Math.round(scrollY),innerHeight,document.body.scrollHeight]');
 marks.push(await info());let lastY=-1,n=0;
