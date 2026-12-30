@@ -22803,7 +22803,9 @@ const GOOGLE_RETURN="https://www.castslate.com/auth/google";
 function googleDirectOn(){if(GOOGLE_DIRECT)return true;try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1")localStorage.setItem("cs_gdirect","1");if(g==="0")localStorage.removeItem("cs_gdirect");return localStorage.getItem("cs_gdirect")==="1";}catch(_){return false;}}
 function _gRand(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");}
 async function _gSha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");}
-async function googleDirectSignIn(){
+async function googleDirectSignIn(isRetry){
+  // A fresh click on a Google button gets its one automatic retry back (see the return leg below).
+  if(isRetry!==true){try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}
   // Google gets the hashed nonce; Supabase gets the raw one and checks it against the token.
   const nonce=_gRand(),state=_gRand();
   sessionStorage.setItem("cs_g_nonce",nonce);sessionStorage.setItem("cs_g_state",state);
@@ -22826,10 +22828,18 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     const token=h.get("id_token"),state=h.get("state"),err=h.get("error");
     let nonce="",want="";try{nonce=sessionStorage.getItem("cs_g_nonce")||"";want=sessionStorage.getItem("cs_g_state")||"";sessionStorage.removeItem("cs_g_nonce");sessionStorage.removeItem("cs_g_state");}catch(_){}
     window.history.replaceState(null,"","/");
-    if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");}catch(_){}return;} // cancelled at Google: just stay on the homepage
+    if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_retry");}catch(_){}return;} // cancelled at Google: just stay on the homepage
     const fallback=()=>{try{window.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://www.castslate.com",queryParams:{prompt:"select_account"}}});}catch(_){}};
-    if(!state||state!==want||!window.sb?.auth?.signInWithIdToken){fallback();return;}
-    csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}})).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);fallback();}}).catch(fallback);
+    // A failed return (an old Google page reused with Back, or a hiccup at Supabase) goes through the CastSlate
+    // screen ONE more time before the old supabase.co screen, which a visitor once reported as a scam (owner, 2026-12-30).
+    const again=()=>{
+      let retry=false;
+      try{retry=sessionStorage.getItem("cs_g_retry")!=="1";if(retry)sessionStorage.setItem("cs_g_retry","1");else sessionStorage.removeItem("cs_g_retry");}catch(_){retry=false;}
+      if(retry)googleDirectSignIn(true).catch(fallback);else fallback();
+    };
+    if(!window.sb?.auth?.signInWithIdToken){fallback();return;}
+    if(!state||state!==want){again();return;}
+    csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}})).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);again();return;}try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}).catch(again);
   }catch(e){console.warn("[auth] google return failed:",e?.message||e);}
 })();
 
