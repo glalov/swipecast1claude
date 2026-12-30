@@ -9324,6 +9324,20 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 }
 
 /* ── Landing: home CTA card (warm teal block, promise-first; plans live on /pricing) ── */
+/* Casting-director film a little bigger on computers (owner 2026-12-30): label sits on the film's top edge,
+   button on its bottom edge, steps between them. Under 1260px (where the Spanish text
+   would run past the film) the layout stays as it was. */
+@media(min-width:1260px){
+  .hiw-card{max-width:1400px;width:100%;padding:0 40px;box-sizing:border-box;}
+  .hiw-card-inner{grid-template-columns:minmax(0,1fr) 296px;gap:44px;align-items:stretch;}
+  .hiw-card-img{align-self:start;width:100%;}
+  .hiw-card-body{padding:0;gap:0;justify-content:flex-start;}
+  .hiw-card-body>p:first-child{line-height:1!important;margin-top:1px!important;}
+  .hiw-card-body h2{font-size:clamp(30px,2.6vw,36px)!important;line-height:1.1!important;text-wrap:balance;margin:clamp(12px,1.3vw,20px) 0 clamp(10px,1.1vw,16px)!important;}
+  .hiw-card-body>p:not(:first-child){font-size:clamp(15.5px,1.2vw,17px)!important;line-height:1.55!important;}
+  .hiw-card-steps{margin:auto 0;padding:10px 0;gap:clamp(6px,.8vw,12px);}
+  .hiw-card-body>:last-child{margin-top:0!important;line-height:0;}
+}
 .home-cta{max-width:1900px;margin:0 auto;padding:clamp(40px,6vw,56px) clamp(16px,4vw,40px);}
 .lh-site{max-width:1100px;margin:0 auto 48px;padding:0 clamp(16px,4vw,40px);}
 .lh-site-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center;}
