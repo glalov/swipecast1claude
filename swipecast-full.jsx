@@ -6378,14 +6378,14 @@ body.fbsp-open #castoria-root{display:none!important;}
 .b2t-cube.dropping{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleDown 1.1s cubic-bezier(.18,.82,.26,1.02) both;} /* owner 2026-11-17: ONE turn (was 2.5 turns / 1.33s) */
 .b2t-cube.wa.dropping,.b2t-cube.wa.leaving{animation:none;}
 .b2t-cube.leaving{transform-style:preserve-3d;backface-visibility:visible;will-change:transform;animation:b2tTumbleUp 1s cubic-bezier(.5,0,.75,.45) both;}
-/* Flat card (owner 2026-12-29): always white. On hover only the triangle moves up a little. The dark "Peak" fill blinked for
+/* Flat card (owner 2026-12-29): always white. On hover only the triangle moves up a little and grows slightly. The dark "Peak" fill blinked for
    the owner and was removed; don't bring back a fill or a background change. */
 .b2t-cube{border:0;overflow:hidden;gap:10px;font-weight:700;font-size:10px;letter-spacing:.9px;color:#14131A;}
 .b2t-cube .mark{display:block;position:relative;width:22px;height:20px;flex:none;}
-.b2t-cube .mark i{position:absolute;left:0;top:0;width:22px;height:19px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);transition:transform .28s cubic-bezier(.2,.7,.2,1);}
+.b2t-cube .mark i{position:absolute;left:0;top:0;width:22px;height:19px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,.7,.2,1);}
 .b2t-cube .lb{line-height:12px;text-indent:.9px;white-space:nowrap;}
 html[lang="es"] .b2t-cube .lb{letter-spacing:.2px;text-indent:.2px;}
-@media(hover:hover) and (pointer:fine){.b2t-cube.show:hover .mark i{transform:translateY(-4px);}}
+@media(hover:hover) and (pointer:fine){.b2t-cube.show:hover .mark i{transform:translateY(-3px) scale(1.18);}}
 @keyframes b2tTumbleDown{
   0%{transform:translateX(-50%) translateY(var(--b2t-away)) perspective(780px) rotateY(-360deg) rotateX(4deg) rotateZ(-3deg) scale(.92);}
   78%{transform:translateX(-50%) translateY(6px) perspective(780px) rotateY(-30deg) rotateX(1deg) rotateZ(-1deg) scale(1.02);}
