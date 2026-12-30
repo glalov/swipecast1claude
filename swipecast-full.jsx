@@ -9789,8 +9789,9 @@ details[open]>summary .faq-dl{transform:rotate(135deg);}
 .mmi-tri{width:0;height:0;border:5px solid transparent;border-left:8px solid #EAC080;border-right:0}
 /* the mouse: x and y move on different curves, so it travels in an arc like a real hand */
 .mmi-cx,.mmi-cy{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.mmi-cx{z-index:5;transform:translate3d(var(--x),0,56px);transition:transform var(--ms,1s) cubic-bezier(.36,0,.18,1)}
-.mmi-cy{transform:translateY(var(--y));transition:transform var(--ms,1s) cubic-bezier(.62,.02,.2,1)}
+/* Same easing on both axes keeps the mouse on a straight line (owner 2026-12-29). */
+.mmi-cx{z-index:5;transform:translate3d(var(--x),0,56px);transition:transform var(--ms,1s) cubic-bezier(.45,0,.2,1)}
+.mmi-cy{transform:translateY(var(--y));transition:transform var(--ms,1s) cubic-bezier(.45,0,.2,1)}
 .mmi-cur{position:absolute;left:-4px;top:-3px;width:31px;height:31px;filter:drop-shadow(0 7px 7px rgba(0,0,0,.42));transform-origin:4px 3px;transition:transform .14s ease}
 .mmi-cur.press{transform:scale(.8)}
 .mmi-ring{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:2px solid #D9A24E;transform:scale(0);opacity:0}
@@ -17189,23 +17190,23 @@ function MMInbox(){
     const click=()=>{cur.classList.add("press");ring.classList.remove("go");void ring.offsetWidth;ring.classList.add("go");at(.16,()=>cur.classList.remove("press"));};
     const month=()=>{
       const top=rows[0],W=cam.offsetWidth,btn=paper.querySelector(".mmi-btn"),cover=paper.querySelector(".mmi-cover");
-      at(1,()=>to(W*.66,146,1250));
-      at(1.95,()=>top.classList.add("hov"));
-      at(2.55,()=>{click();top.classList.add("press");});
-      at(2.75,()=>r.classList.add("open"));
-      at(3.2,()=>to(cam.offsetWidth*.92,W<420?424:416,1500));
-      at(3.3,()=>{r.classList.add("read");top.classList.remove("hov","press","new");cover.classList.remove("new");top.querySelector("em").textContent=cover.querySelector("em").textContent=mmMonth(n,"short");});
-      at(4.5,()=>r.classList.add("good"));
-      at(5.2,()=>r.classList.add("task"));
-      at(10.2,()=>to(sheet.offsetLeft+btn.offsetLeft+btn.offsetWidth*.86,sheet.offsetTop+btn.offsetTop+27,1150));
-      at(11.15,()=>btn.classList.add("hov"));
-      at(11.65,()=>{click();btn.classList.add("press");});
-      at(11.82,()=>{btn.classList.remove("press");btn.classList.add("done");});
+      at(1,()=>to(W*.66,146,850));
+      at(1.6,()=>top.classList.add("hov"));
+      at(1.95,()=>{click();top.classList.add("press");});
+      at(2.15,()=>r.classList.add("open"));
+      at(2.6,()=>to(cam.offsetWidth*.92,W<420?424:416,950));
+      at(2.7,()=>{r.classList.add("read");top.classList.remove("hov","press","new");cover.classList.remove("new");top.querySelector("em").textContent=cover.querySelector("em").textContent=mmMonth(n,"short");});
+      at(3.9,()=>r.classList.add("good"));
+      at(4.6,()=>r.classList.add("task"));
+      at(9.6,()=>to(sheet.offsetLeft+btn.offsetLeft+btn.offsetWidth*.86,sheet.offsetTop+btn.offsetTop+27,800));
+      at(10.2,()=>btn.classList.add("hov"));
+      at(10.5,()=>{click();btn.classList.add("press");});
+      at(10.67,()=>{btn.classList.remove("press");btn.classList.add("done");});
       // Closing: the words slide out first, then the empty sheet folds back and melts into its line.
-      at(13.4,()=>{r.classList.add("out");away(1600);});
-      at(13.72,()=>{r.classList.remove("open");top.classList.add("hold");});
-      at(14.84,()=>top.classList.remove("hold"));
-      at(15.1,()=>{
+      at(12.25,()=>{r.classList.add("out");away(1000);});
+      at(12.57,()=>{r.classList.remove("open");top.classList.add("hold");});
+      at(13.69,()=>top.classList.remove("hold"));
+      at(13.95,()=>{
         r.classList.add("quick");r.classList.remove("read","good","task","out");n++;fill();
         const e=row(n,true);e.style.setProperty("--i",-1.1);void e.offsetWidth;r.classList.remove("quick");
         rows.unshift(e);place();if(rows.length>5)rows.pop().remove();month();
