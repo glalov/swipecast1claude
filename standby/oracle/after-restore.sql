@@ -1,6 +1,14 @@
 -- CastSlate standby: run after each database copy (psql -v pw=<the server's database password>).
 -- Gives the copy the same owners and passwords this server's login and data servers use, and
 -- switches every timed job OFF so the standby never emails members. go-live.sql turns them on.
+-- First of all, before anything that could fail:
+-- Timed jobs: remember which were on, then switch all off while this is a standby.
+CREATE SCHEMA IF NOT EXISTS castslate_standby;
+REVOKE ALL ON SCHEMA castslate_standby FROM PUBLIC;
+CREATE TABLE IF NOT EXISTS castslate_standby.cron_was_active (jobname text PRIMARY KEY, active boolean NOT NULL);
+TRUNCATE castslate_standby.cron_was_active;
+INSERT INTO castslate_standby.cron_was_active SELECT jobname, active FROM cron.job WHERE jobname IS NOT NULL ON CONFLICT DO NOTHING;
+UPDATE cron.job SET active = false;
 ALTER ROLE authenticator WITH LOGIN PASSWORD :'pw';
 ALTER ROLE supabase_auth_admin WITH LOGIN PASSWORD :'pw';
 ALTER ROLE supabase_admin WITH PASSWORD :'pw';
@@ -16,12 +24,5 @@ DO $$ DECLARE r record; BEGIN
 END $$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
 GRANT USAGE ON SCHEMA extensions TO supabase_auth_admin;
--- Timed jobs: remember which were on, then switch all off while this is a standby.
-CREATE SCHEMA IF NOT EXISTS castslate_standby;
-REVOKE ALL ON SCHEMA castslate_standby FROM PUBLIC;
-CREATE TABLE IF NOT EXISTS castslate_standby.cron_was_active (jobname text PRIMARY KEY, active boolean NOT NULL);
-TRUNCATE castslate_standby.cron_was_active;
-INSERT INTO castslate_standby.cron_was_active SELECT jobname, active FROM cron.job WHERE jobname IS NOT NULL;
-UPDATE cron.job SET active = false;
 -- Nothing queued from the copy goes out.
 TRUNCATE net.http_request_queue;

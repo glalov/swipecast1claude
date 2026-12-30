@@ -16,7 +16,11 @@ services:
       POSTGRES_DB: postgres
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=warning",
               "-c", "shared_buffers=256MB", "-c", "effective_cache_size=1GB", "-c", "max_connections=100",
-              "-c", "maintenance_work_mem=64MB"]
+              "-c", "maintenance_work_mem=64MB",
+              # Timed jobs run only once live (sync.sh sets CRON_JOBS=on then).
+              "-c", "cron.launch_active_jobs=${CRON_JOBS:-off}"]
+    # The old Supabase address leads nowhere from here, so a copy can never call the live site's functions.
+    extra_hosts: ["mvqhqbjjvgkftninjcby.supabase.co:127.0.0.1"]
     volumes:
       - /opt/castslate/pgdata:/var/lib/postgresql/data
       - /opt/castslate/dumps:/dumps
@@ -66,6 +70,7 @@ services:
     restart: unless-stopped
     command: ["start", "--main-service", "/home/deno/functions/main"]
     volumes: ["/opt/castslate/built:/home/deno/functions:ro"]
+    extra_hosts: ["mvqhqbjjvgkftninjcby.supabase.co:127.0.0.1"]
     env_file: [/opt/castslate/secrets/core.env, /opt/castslate/secrets/functions.env]
     environment:
       SUPABASE_URL: http://gateway:8000

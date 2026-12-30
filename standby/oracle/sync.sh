@@ -5,6 +5,8 @@
 set -uo pipefail
 C=/opt/castslate; R=$C/repo; O=$R/standby/oracle
 exec 9>/run/castslate-sync.lock; flock -n 9 || exit 0
+# Leave the services alone while a database copy is running.
+[ "$(systemctl is-active castslate-copy-db.service)" = activating ] && exit 0
 log() { echo "$(date -u +%FT%TZ) $*" >> /var/log/castslate-sync.log; }
 
 before=$(git -C $R rev-parse HEAD)
@@ -39,6 +41,9 @@ if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
     -f /dev/stdin < $O/go-live.sql >> /var/log/castslate-sync.log 2>&1 && log "database pointed at this server; timed jobs switched on"
 fi
 
+# Timed jobs only ever run on the live server.
+if [ "$MODE" = live ]; then export CRON_JOBS=on; else export CRON_JOBS=off; fi
+
 # Server functions, built into single files so nothing is downloaded when they start.
 src_hash=$( (cd $R && git ls-files -s supabase/functions standby/extra-functions standby/router standby/compat standby/tools/bundle-functions.mjs) | sha256sum | cut -c1-16)
 if [ "$src_hash" != "$(cat $C/built/.hash 2>/dev/null)" ]; then
@@ -56,8 +61,9 @@ docker compose -f $O/docker-compose.yml up -d --wait db >/dev/null 2>&1 || log "
 docker compose -f $O/docker-compose.yml exec -T db psql -X -q -U supabase_admin -d postgres -f /dev/stdin < $O/ensure.sql >/dev/null 2>&1
 docker compose -f $O/docker-compose.yml up -d --remove-orphans >/dev/null 2>&1 || log "compose up failed"
 
-# First data: copy the live database as soon as the keys to read it have arrived.
-if [ "$MODE" = standby ] && [ ! -f $C/dumps/.last-ok ] && [ -f $C/secrets/copy.env ] && ! systemctl is-active -q castslate-copy-db.service; then
+# First data: copy the live database once the keys to read it have arrived, and again if the
+# copy steps themselves changed. A failed copy waits for the nightly run or a fix.
+if [ "$MODE" = standby ] && [ -f $C/secrets/copy.env ] && [ "$(cat $O/copy-db.sh $O/after-restore.sql | sha256sum)" != "$(cat $C/dumps/.copy-hash 2>/dev/null)" ]; then
   systemctl start --no-block castslate-copy-db.service
 fi
 
@@ -76,10 +82,13 @@ fi
 # Status page (no secrets).
 q() { docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
 jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.hash 2>/dev/null)" \
-  --arg last_copy "$(cat $C/dumps/.last-ok 2>/dev/null)" --arg copy_report "$(tail -c 600 $C/dumps/report.txt 2>/dev/null)" \
+  --arg last_copy "$(cat $C/dumps/.last-ok 2>/dev/null)" --arg copy_report "$(tail -c 900 $C/dumps/report.txt 2>/dev/null)" \
   --arg members "$(q 'select count(*) from auth.users')" --arg castings "$(q 'select count(*) from public.castings')" \
+  --arg jobs "$(q "select count(*) filter (where active) || '/' || count(*) from cron.job")" --arg launch "$(q 'show cron.launch_active_jobs')" \
+  --arg job_runs "$(q "select coalesce(string_agg(x, '; '), 'none') from (select coalesce(j.jobname, d.jobid::text) || ' ' || d.status || ' x' || count(*) || ' last ' || to_char(max(d.start_time) at time zone 'UTC', 'MM-DD HH24:MI') x from cron.job_run_details d left join cron.job j using (jobid) group by j.jobname, d.jobid, d.status) t")" \
+  --arg memory "$(free -m | awk '/Mem:/{m=$3"/"$2} /Swap:/{print m" MB, swap "$3"/"$2" MB"}')" \
   --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
   --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
   --arg checked "$(date -u +%FT%TZ)" \
-  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, members:$members, castings:$castings, key_files:$keys, services:$services, checked:$checked}' \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, checked:$checked}' \
   > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json

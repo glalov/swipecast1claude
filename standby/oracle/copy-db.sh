@@ -10,7 +10,8 @@ log() { echo "$(date -u +%FT%TZ) $*" | tee -a $D/report.txt; }
 [ "$(cat $C/mode 2>/dev/null)" = live ] && { echo "Live server: the copy never overwrites live data."; exit 0; }
 [ -f $C/secrets/copy.env ] || { echo "No keys to read the live database yet."; exit 1; }
 set -a; . $C/secrets/copy.env; set +a
-: > $D/report.txt
+: > $D/report.txt; rm -f $D/.last-ok
+cat $O/copy-db.sh $O/after-restore.sql | sha256sum > $D/.copy-hash
 cp $C/repo/tools/db-backup/count-rows.sql $C/repo/tools/db-backup/compare.py $D/
 SRC="-h aws-1-us-east-1.pooler.supabase.com -p 5432 -U backup_reader.mvqhqbjjvgkftninjcby -d postgres"
 rm -f $D/new.dump $D/live-*.txt
@@ -53,7 +54,7 @@ $DC exec -T db pg_restore -U supabase_admin -d postgres --no-owner --schema=publ
 log "Restore finished with $(grep -c 'error:' $D/restore.err) messages (role and extension notices are expected)."
 $DC exec -T db pg_restore -U supabase_admin -d postgres --data-only --schema=cron --table=job /dumps/new.dump 2>> $D/restore.err
 . $C/secrets/core.env
-$PSQL -v ON_ERROR_STOP=1 -v pw="$POSTGRES_PASSWORD" -f /dev/stdin < $O/after-restore.sql || log "after-restore had errors"
+$PSQL -v ON_ERROR_STOP=1 -v pw="$POSTGRES_PASSWORD" -f /dev/stdin < $O/after-restore.sql 2> >(sed "s/$POSTGRES_PASSWORD/***/g" >> $D/report.txt) || { log "after-restore had errors"; after=failed; }
 $PSQL -tA -f /dumps/count-rows.sql -o /dumps/restored.txt
 ok=1
 if [ -f $D/live-before.txt ]; then
@@ -62,5 +63,6 @@ else
   log "Row counts not compared (R2 copy has no live counts)."; ok=0
 fi
 $DC up -d >/dev/null 2>&1
-if [ $ok = 0 ]; then date -u +%FT%TZ > $D/.last-ok; log "OK: standby database matches the copy."; mv -f $D/new.dump $D/last-good.dump
+if [ "${after:-ok}" = failed ]; then log "FAILED: the steps after the copy did not finish."; exit 1
+elif [ $ok = 0 ]; then date -u +%FT%TZ > $D/.last-ok; log "OK: standby database matches the copy."; mv -f $D/new.dump $D/last-good.dump
 else log "FAILED: row counts differ, see compare.json."; exit 1; fi
