@@ -4,7 +4,7 @@
 // (repo supabase/functions plus standby/extra-functions for functions deployed but not in the repo)
 // Run from a folder whose node_modules has esbuild and the packages the functions import.
 import { build } from 'esbuild';
-import { readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { builtinModules } from 'node:module';
 
@@ -40,18 +40,33 @@ const remap = {
     });
   },
 };
+// The email switch (Resend calls go to Amazon SES). On Supabase each function's one-line wrapper
+// adds it; here it is added to every function, with the function's name for the admin email log.
+const shimName = {
+  name: 'shim-name',
+  setup(b) {
+    b.onLoad({ filter: /_shared\/ses-shim\.ts$/ }, (a) => {
+      const src = readFileSync(a.path, 'utf8'), out = src.replace(/^const FN = .*$/m, 'const FN: string | null = (globalThis as any).__csFn ?? null;');
+      return out === src ? { errors: [{ text: 'ses-shim: FN line not found' }] } : { contents: out, loader: 'ts' };
+    });
+  },
+};
 const external = [...builtinModules, ...builtinModules.map((m) => 'node:' + m)];
 let ok = 0, failed = [];
 for (const src of srcs) for (const name of readdirSync(src)) {
   const entry = join(src, name, 'index.ts');
   if (name.startsWith('_') || name === 'main' || !existsSync(entry)) continue;
+  // premium-upsell: the live version is deployed.ts (index.ts there is an unshipped draft).
+  const live = existsSync(join(src, name, 'deployed.ts')) ? join(src, name, 'deployed.ts') : entry;
+  const shim = join(srcs[0], '_shared', 'ses-shim.ts');
+  const start = [join(compatDir, 'outside-guard.ts'), shim, live].map((p) => `import ${JSON.stringify(p)};`).join('\n');
   try {
     mkdirSync(join(out, name), { recursive: true });
     await build({
-      entryPoints: [entry], bundle: true, format: 'esm', platform: 'browser', target: 'es2022',
+      stdin: { contents: start, resolveDir: join(src, name), loader: 'ts', sourcefile: 'start.ts' }, bundle: true, format: 'esm', platform: 'browser', target: 'es2022',
       conditions: ['deno', 'worker', 'browser', 'import', 'module', 'default'], mainFields: ['browser', 'module', 'main'],
-      outfile: join(out, name, 'index.js'), plugins: [remap], external, logLevel: 'silent',
-      banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url); globalThis.global ??= globalThis;' },
+      outfile: join(out, name, 'index.js'), plugins: [remap, shimName], external, logLevel: 'silent',
+      banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url); globalThis.global ??= globalThis; globalThis.__csFn = ' + JSON.stringify(name) + ';' },
       loader: { '.ttf': 'binary', '.woff': 'binary', '.png': 'binary', '.jpg': 'binary', '.wasm': 'binary' },
     });
     ok++;

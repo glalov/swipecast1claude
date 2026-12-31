@@ -3,6 +3,10 @@
 # server and swaps the site's sb_publishable_ key for the standby's anon key.
 {
 	auto_https disable_redirects
+	# Only Cloudflare can reach this server (sync.sh's web port rule), so what it passes on is kept.
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
 }
 (cors) {
 	@preflight method OPTIONS
@@ -24,6 +28,10 @@
 	handle /.standby/* {
 		uri strip_prefix /.standby
 		root * /srv/standby
+		file_server
+	}
+	handle_path /.standby-email/* {
+		root * /srv/email
 		file_server
 	}
 	handle_path /auth/v1/* {
@@ -55,6 +63,8 @@
 	tls internal {
 		on_demand
 	}
+	# The functions read the visitor's address (limits, payment records) from X-Forwarded-For.
+	request_header X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
 	import routes
 }
 # Inside the server only (the database's queued requests and the functions call this).

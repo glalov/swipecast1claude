@@ -48,6 +48,17 @@ services:
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
       GOTRUE_MAILER_AUTOCONFIRM: "false"
       GOTRUE_SMTP_SENDER_NAME: CastSlate
+      # The same sender, subjects and designs members get today. The gateway serves the two designs
+      # from supabase/email-templates.
+      GOTRUE_SMTP_ADMIN_EMAIL: noreply@castslate.com
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirm your CastSlate account
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Reset your CastSlate password
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://gateway:8000/.standby-email/confirm-signup.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://gateway:8000/.standby-email/reset-password.html
+      # As on Supabase: 1200 login emails an hour for the whole site (the default here is 30).
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "1200"
+      # Per-visitor limits count the visitor's own address, as passed on by Cloudflare.
+      GOTRUE_RATE_LIMIT_HEADER: Cf-Connecting-Ip
       GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
@@ -109,5 +120,6 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /opt/castslate/public:/srv/standby:ro
+      - ../../supabase/email-templates:/srv/email:ro
       - /opt/castslate/caddy:/data
     depends_on: [auth, rest, functions, realtime]

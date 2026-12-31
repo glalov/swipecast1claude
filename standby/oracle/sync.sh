@@ -74,6 +74,12 @@ if [ "$gate" != "$(cat $C/.gateway-sha 2>/dev/null)" ]; then
   else log "new Caddyfile is not valid, kept the running gateway"; fi
 fi
 
+# A rehearsal of the switch: runs once for each new word in the REHEARSAL file ("off" = none).
+want=$(cat $O/REHEARSAL 2>/dev/null || echo off)
+if [ "$MODE" = standby ] && [ "$want" != off ] && [ "$want" != "$(cat $C/.rehearsal-done 2>/dev/null)" ] && [ -f $C/dumps/.last-ok ]; then
+  echo "$want" > $C/.rehearsal-done; log "rehearsal $want"; bash $O/rehearsal.sh; exit 0
+fi
+
 # First data: copy the live database once the keys to read it have arrived, and again if the
 # copy steps themselves changed. A failed copy waits for the nightly run or a fix.
 if [ "$MODE" = standby ] && [ -f $C/secrets/copy.env ] && [ "$(cat $O/copy-db.sh $O/after-restore.sql | sha256sum)" != "$(cat $C/dumps/.copy-hash 2>/dev/null)" ]; then
