@@ -1,10 +1,9 @@
-# Weekly backup (added 2026-12-12; Cloudflare R2 copy added 2026-12-18): copies CastSlate's
-# whole Supabase database and every Storage file somewhere Supabase can't lose them.
-# Since 2026-12-18 Supabase is on the Free plan, which keeps NO restorable backups, so this is
-# the only way back from a bad mistake in the database.
+# Weekly backup (added 2026-12-12). Since 2026-12-31 the database is on our own server, which saves
+# a copy to Cloudflare R2 every night (standby/oracle/backup-db.sh on branch standby/neon-cloudflare).
+# This run proves the newest nightly copy can be restored, and keeps it and every file on Amazon S3 too.
 #
 # Database (full pg_dump, custom format, includes the auth and storage schemas):
-#   Cloudflare R2  castslate-db-backups/database/castslate-YYYY-MM-DD-HHMM.dump   newest 8 kept
+#   Cloudflare R2  castslate-db-backups/database/castslate-YYYY-MM-DD-HHMM.dump   newest 14 kept (written by the server)
 #                  castslate-db-backups/reports/...   restore-check details (private)
 #                  The bucket is private: no public domain, r2.dev access off.
 #   Amazon S3      castslate-backups-876717166706/database/castslate-YYYY-MM-DD.dump   kept 90 days
@@ -30,7 +29,6 @@
 # secrets. Details go to the private reports in R2 and S3.
 #
 # Secrets (repo Settings -> Secrets and variables -> Actions):
-#   BACKUP_DB_PASSWORD     password of the read-only Postgres login backup_reader
 #   R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY   Cloudflare R2 key; must be allowed on BOTH buckets
 #                                             castslate-media and castslate-db-backups
 #   AWS_BACKUP_KEY_ID / AWS_BACKUP_SECRET     IAM user castslate-backup (this bucket only)
@@ -51,11 +49,6 @@ env:
   BUCKET: castslate-backups-876717166706
   AWS_DEFAULT_REGION: us-east-2
   DB_BUCKET: castslate-db-backups
-  KEEP_ON_R2: "8"
-  PGHOST: aws-1-us-east-1.pooler.supabase.com
-  PGPORT: "5432"
-  PGUSER: backup_reader.mvqhqbjjvgkftninjcby
-  PGDATABASE: postgres
   RCLONE_CONFIG_R2_TYPE: s3
   RCLONE_CONFIG_R2_PROVIDER: Cloudflare
   RCLONE_CONFIG_R2_ENDPOINT: https://97d0d3766d32ac099d7f5c45d7c4fc6f.r2.cloudflarestorage.com
@@ -82,24 +75,22 @@ jobs:
       - name: Install rclone
         run: sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y rclone >/dev/null
 
-      - name: Dump the database
-        env:
-          PGPASSWORD: ${{ secrets.BACKUP_DB_PASSWORD }}
+      - name: Fetch the server's newest nightly copy
+        # Since 2026-12-31 the database lives on our own server (api.castslate.com), which saves a
+        # full dump to R2 every night with the live row counts taken just before and after it.
         run: |
           set -euo pipefail
           mkdir -p out
           echo "DATE=$(date -u +%F)" >> "$GITHUB_ENV"
           echo "STAMP=$(date -u +%F-%H%M)" >> "$GITHUB_ENV"
-          pg() { docker run --rm -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
-                   -v "$PWD/out:/out" -v "$PWD/tools/db-backup:/tools:ro" postgres:17 "$@"; }
-          count() { pg psql -X -q -tA -v ON_ERROR_STOP=1 -f /tools/count-rows.sql -o "/out/$1" 2> out/count.err \
-            || { echo "Counting live rows failed:"; tail -3 out/count.err | sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g'; exit 1; }; }
-          count live-before.txt
-          pg pg_dump --format=custom --compress=9 --no-password --file=/out/db.dump 2> out/dump.err \
-            || { echo "pg_dump failed:"; sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}/<id>/g' out/dump.err | tail -5; exit 1; }
-          count live-after.txt
+          get() { rclone copyto "r2:$DB_BUCKET/$1" "out/$2" 2>/dev/null || { echo "Could not read the server's backup from R2"; exit 1; }; }
+          get counts/name.txt name.txt; name=$(tr -cd 'a-z0-9.-' < out/name.txt)
+          [[ "$name" =~ ^castslate-([0-9]{4}-[0-9]{2}-[0-9]{2})-([0-9]{2})([0-9]{2})\.dump$ ]] || { echo "Unexpected backup name"; exit 1; }
+          age=$(( ($(date -u +%s) - $(date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:${BASH_REMATCH[3]}" +%s)) / 3600 ))
+          [ "$age" -le 36 ] || { echo "The server's newest backup is $age hours old: nightly backups have stopped"; exit 1; }
+          get "database/$name" db.dump; get counts/before.txt live-before.txt; get counts/after.txt live-after.txt
           test -s out/db.dump
-          echo "Database dump OK ($(du -h out/db.dump | cut -f1))"
+          echo "Server backup fetched: $age hours old, $(du -h out/db.dump | cut -f1)"
 
       - name: Restore test (throwaway Postgres, every table checked)
         id: restore
@@ -125,22 +116,6 @@ jobs:
           set -euo pipefail
           aws s3 cp out/db.dump "s3://$BUCKET/database/castslate-$DATE.dump" --only-show-errors
           echo "Uploaded to Amazon S3"
-
-      - name: Upload the database dump to Cloudflare R2 (private bucket)
-        run: |
-          set -euo pipefail
-          [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || { echo "R2 secrets not set"; exit 1; }
-          key="database/castslate-$STAMP.dump"
-          rclone copyto out/db.dump "r2:$DB_BUCKET/$key" 2> r2.err \
-            || { echo "R2 upload failed (is the R2 key allowed on $DB_BUCKET?):"; grep -oE 'AccessDenied|Forbidden|NoSuchBucket|status code: [0-9]+' r2.err | sort -u | head -3; exit 1; }
-          # Read it back: same size as the file just made.
-          remote=$(rclone size --json "r2:$DB_BUCKET/$key" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["bytes"])')
-          [ "$remote" = "$(stat -c %s out/db.dump)" ] || { echo "R2 copy has the wrong size"; exit 1; }
-          echo "Uploaded to Cloudflare R2 and read back (same size)"
-          # Keep the newest $KEEP_ON_R2 dumps (names sort by date).
-          old=$(rclone lsf --files-only "r2:$DB_BUCKET/database/" | grep -E '^castslate-.*\.dump$' | sort | head -n -"$KEEP_ON_R2" || true)
-          for f in $old; do rclone deletefile "r2:$DB_BUCKET/database/$f"; done
-          echo "R2 now keeps $(rclone lsf --files-only "r2:$DB_BUCKET/database/" | grep -c '\.dump$') database copies"
 
       - name: Mirror Storage files (R2 -> Amazon S3)
         # Runs even if the R2 database upload failed; the job still ends as failed then.
