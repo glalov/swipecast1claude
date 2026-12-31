@@ -22841,7 +22841,10 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     if(window.location.pathname!=="/auth/google")return;
     const h=new URLSearchParams((window.location.hash||"").replace(/^#/,""));
     const token=h.get("id_token"),state=h.get("state"),err=h.get("error");
-    const started=_gStarted(),mine=started.find(x=>x.s===state),nonce=mine?mine.n:"";
+    const started=_gStarted();
+    // A login page opened before 2026-12-31 (an old tab, or one brought back with Back) saved its sign-in in these two instead.
+    try{const os=sessionStorage.getItem("cs_g_state"),on=sessionStorage.getItem("cs_g_nonce");if(os&&on)started.push({s:os,n:on,t:Date.now()});}catch(_){}
+    const mine=started.find(x=>x.s===state),nonce=mine?mine.n:"";
     window.history.replaceState(null,"","/");
     if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_retry");}catch(_){}return;} // cancelled at Google: just stay on the homepage
     // Our own server (since 2026-12-31) only takes the direct route, so a sign-in that failed twice ends on our
