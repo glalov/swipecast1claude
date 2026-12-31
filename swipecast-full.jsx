@@ -14133,7 +14133,8 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [loading,setLoading]=useState(false);
-  const [err,setErr]=useState("");
+  const [err,setErr]=useState(()=>{try{return sessionStorage.getItem("cs_g_failed")==="1"?"Google sign-in didn't finish. Please press Continue with Google again.":"";}catch(_){return "";}});
+  useEffect(()=>{try{sessionStorage.removeItem("cs_g_failed");}catch(_){}},[]);
   const [forgot,setForgot]=useState(false);
   const [sentReset,setSentReset]=useState(false);
   // ── Resend-confirmation (shown when a confirmation link expired, or when a
@@ -22839,17 +22840,24 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     let nonce="",want="";try{nonce=sessionStorage.getItem("cs_g_nonce")||"";want=sessionStorage.getItem("cs_g_state")||"";sessionStorage.removeItem("cs_g_nonce");sessionStorage.removeItem("cs_g_state");}catch(_){}
     window.history.replaceState(null,"","/");
     if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_retry");}catch(_){}return;} // cancelled at Google: just stay on the homepage
-    const fallback=()=>{try{window.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://www.castslate.com",queryParams:{prompt:"select_account"}}});}catch(_){}};
-    // A failed return (an old Google page reused with Back, or a hiccup at Supabase) goes through the CastSlate
-    // screen ONE more time before the old supabase.co screen, which a visitor once reported as a scam (owner, 2026-12-30).
+    // Our own server (since 2026-12-31) only takes the direct route, so a sign-in that failed twice ends on our
+    // login page with a plain message, never on the server's raw error page (owner, 2026-12-31).
+    const fallback=()=>{try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.setItem("cs_g_failed","1");}catch(_){}window.location.replace("/login");};
+    // The reason goes to Admin > Error log. No email or token in it.
+    const why=(step,error)=>{try{return Promise.race([new Promise(ok=>setTimeout(ok,1500)),window.sb.from("client_errors").insert({page:"/auth/google",message:("Google sign-in: "+step+(error?" | "+(error.status||"")+" "+(error.code||"")+" "+(error.message||error):"")).slice(0,400),url:"/auth/google",user_agent:(navigator.userAgent||"").slice(0,300)}).then(()=>{},()=>{})]);}catch(_){return Promise.resolve();}};
+    // A failed return (an old Google page reused with Back, or a hiccup at the server) goes through Google ONE more time.
     const again=()=>{
       let retry=false;
       try{retry=sessionStorage.getItem("cs_g_retry")!=="1";if(retry)sessionStorage.setItem("cs_g_retry","1");else sessionStorage.removeItem("cs_g_retry");}catch(_){retry=false;}
       if(retry)googleDirectSignIn(true).catch(fallback);else fallback();
     };
     if(!window.sb?.auth?.signInWithIdToken){fallback();return;}
-    if(!state||state!==want){again();return;}
-    csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}})).then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);again();return;}try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}).catch(again);
+    if(!state||state!==want){why(want?"page did not match this sign-in":"page opened a second time").then(again);return;}
+    const signIn=()=>csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}}));
+    // A dropped connection or a busy server gets a second quiet try with the same Google answer first.
+    const passing=e=>!!e&&(!e.status||e.status>=500||e.status===429);
+    signIn().then(r=>{if(!passing(r.error))return r;why("first try",r.error);return new Promise(ok=>setTimeout(ok,1200)).then(signIn);})
+      .then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);why("refused",error).then(again);return;}try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}).catch(e=>{why("stopped",e).then(again);});
   }catch(e){console.warn("[auth] google return failed:",e?.message||e);}
 })();
 
