@@ -161,3 +161,4 @@ writeFileSync(SECRETS + '/rehearsal-auth.env', ''); execFileSync('bash', ['-c', 
 await test('login without the robot check is refused', async () => { const r = await client().auth.signInWithPassword({ email: actor.email, password: actor.pass }); must(r.error && /captcha/i.test(r.error.message), 'answer: ' + (r.error?.message || 'let in')); });
 await test('login emails go out through Amazon', async () => { await sleep(1000); good(await admin.auth.resetPasswordForEmail(cd.email, { redirectTo: 'https://www.castslate.com' })); });
 R.state = 'finished'; R.phase = 'done'; R.finished = now(); save();
+process.exit(0); // an open live-message connection must not keep this running
