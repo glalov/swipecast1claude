@@ -10217,7 +10217,7 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-image:linear-gradient(var(--fill),var(--fill));background-repeat:no-repeat;
   background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
 .nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
-/* Browse card See all roles = solid navy + plain Save (owner 2026-12-30, was a 1.5px navy outline); play arrow nudges on hover */
+/* Browse card (and, same day, homepage carousel card) See all roles = solid navy + plain Save (owner 2026-12-30, was a 1.5px navy outline); play arrow nudges on hover */
 .b5-actions .b5-ghost.b5-seeall{--fill:#2D2D44;border-width:1.5px!important;background-color:#1A1A2E;border-color:#1A1A2E;color:#fff;}
 .b5-actions .b5-ghost.b5-seeall:hover{border-color:#2D2D44;}
 .b5-actions .b5-seeall .cs-tri{width:8px;height:9px;transition:transform .15s;}
@@ -35687,7 +35687,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
                     {whereTxt&&<span><b><Lx en="Where" es="Dónde"/></b>{whereTxt}</span>}
                   </div>}
                   <div className="b5-actions fcs-b5-actions">
-                    <button type="button" className="b5-ghost" tabIndex={isCenter?0:-1} onClick={go}>{withTri(btn)}</button>
+                    <button type="button" className="b5-ghost b5-seeall" tabIndex={isCenter?0:-1} onClick={go}>{withTri(btn)}</button>
                   </div>
                 </div>
                 {pk.shown.length>0&&<div className="b5-side fcs-rows">
