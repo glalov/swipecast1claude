@@ -17,6 +17,7 @@ say() { log "$1: $2"; jq -n --arg state "$1" --arg detail "$2" --arg tag "$tag" 
 dc() { if [ -f $OV ]; then docker compose -f $O/docker-compose.yml -f $OV "$@"; else docker compose -f $O/docker-compose.yml "$@"; fi; }
 sql() { dc exec -T db psql -X -q -tA -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "$1" 2>>$LOG | tr -d '\r'; }
 others="auth rest functions realtime"
+KEY=$C/secrets/db-root.key
 
 # What must be the same before and after. The vault line proves the database still has its own secret key.
 FACTS="select 'tables ' || (select count(*) from pg_class where relkind in ('r','p') and relnamespace in ('public'::regnamespace,'auth'::regnamespace))
@@ -26,7 +27,8 @@ VAULT="select coalesce(md5(string_agg(coalesce(decrypted_secret,'-'), ',' order 
 # Every add-on the database uses must load in this version.
 LIBS="do \$x\$ declare l text; begin for l in select distinct probin from pg_proc where probin is not null and prolang=(select oid from pg_language where lanname='c') loop execute format('load %L', l); end loop; end \$x\$"
 
-start_old() { rm -f $OV; dc up -d --wait db >>$LOG 2>&1; dc up -d >>$LOG 2>&1; }
+# The old version comes back with the database's own key too: a new container would otherwise make a new one.
+start_old() { rm -f $OV; [ -s $KEY ] && printf 'services:\n  db:\n    volumes:\n      - %s:/etc/postgresql-custom/pgsodium_root.key:ro\n' "$KEY" > $OV; dc up -d --wait db >>$LOG 2>&1; dc up -d >>$LOG 2>&1; }
 undo_with_copy() {
   say undoing "$1"; docker compose -f $O/docker-compose.yml stop -t 60 $others db >>$LOG 2>&1
   if [ -f $C/pgdata.before/PG_VERSION ] && [ -f $C/pgdata.before.ok ]; then
@@ -88,7 +90,7 @@ sql "$LIBS" >/dev/null || { say failed "the check itself does not work on the ol
 vault=$(sql "$VAULT"); [ -n "$vault" ] || vault=unreadable
 
 # The key that opens the database's own secrets lives inside the old container: keep it.
-db=$(dc ps -q db); KEY=$C/secrets/db-root.key
+db=$(dc ps -q db)
 docker cp -a $db:/etc/postgresql-custom/pgsodium_root.key $KEY.new >>$LOG 2>&1 && [ -s $KEY.new ] || { say failed "the database's own key could not be kept; nothing was changed"; exit 1; }
 mv $KEY.new $KEY
 
