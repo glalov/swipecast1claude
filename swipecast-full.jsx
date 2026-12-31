@@ -36004,24 +36004,29 @@ function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
 // 2026-10-20: the exact bytes those URLs served (same crop, same quality), so a slow phone
 // gets every deck photo from castslate.com in priority order instead of opening two more
 // photo services. The original source URL is kept in each card's comment history (git).
+// REAL MEMBERS (owner 2026-12-31). Otis stays first and is the only stock photo with an invented name, so his card says
+// "Example profile". Everyone after him is a real member, shown with the name, height, city and skills on their profile.
+// Never list an age, and only add members whose profile says they are an adult. If a member asks to come down, or closes
+// their account, delete their line AND both photos (assets/landing/ and assets/landing/slow/).
 const LANDING_SWIPE_DEMO=[
-  // Order (owner, 2026-12-03): Otis stays the opener (best premium/signup period so far), then women on
-  // every even card. First three = range (older Black man, young woman, young man); look-alikes kept apart
-  // (Otis/Marcus/Malik, Rhys/Nate, Isla/Claire/Olivia, Otis/Esteban); ends on Esteban's smile.
-  // 2026-12-28 (owner): Nate Brenner took Alexander Dravik's place; Alexander is now the Manager Mode actor (hero + card).
-  // Older per-card notes (Nayara, Kira, Valeria, Jordan) are in git history before this commit.
-  {id:8,name:"Otis Langford",age:62,gender:"Male",height:"6'3\"",pos:"center 35%",img:"/assets/landing/otis-langford.jpg",skills:["Military Background","Bass Vocals","Character Work"]},
-  {id:1,name:"Isla Bennett",age:22,gender:"Female",height:"5'6\"",pos:"center 5%",img:"/assets/landing/isla-bennett.jpg",skills:["Meisner Trained","Stage Combat","Ballet"]},
-  {id:20,name:"Rhys Callahan",age:26,gender:"Male",height:"6'1\"",pos:"center 20%",img:"/assets/landing/rhys-callahan.jpg",skills:["Film & TV","Romantic Lead","Irish Accent"]},
-  {id:21,name:"Simone Laurent",age:25,gender:"Female",height:"5'7\"",pos:"center 22%",img:"/assets/landing/simone-laurent.jpg",skills:["Film & TV","Shakespearean Performance","Dance"]},
-  {id:13,name:"Marcus Bell",age:27,gender:"Male",height:"6'1\"",pos:"center 75%",img:"/assets/landing/marcus-bell.jpg",skills:["Commercial","Comedy","Improv"]},
-  {id:22,name:"Claire Halvorsen",age:27,gender:"Female",height:"5'8\"",pos:"27% 17%",zoom:1.12,img:"/assets/landing/claire-halvorsen-v2.jpg",skills:["Drama","Period Pieces","Equestrian"]},
-  {id:14,name:"Kevin Tanaka",age:30,gender:"Male",height:"5'10\"",pos:"41% 64%",zoom:1.05,img:"/assets/landing/deck-kevin-tanaka.jpg",skills:["Film & TV","Japanese Fluent","Physical Theater"]},
-  {id:6,name:"Lidia Kovalenko",age:65,gender:"Female",height:"5'6\"",pos:"center 30%",img:"/assets/landing/lidia-kovalenko.jpg",skills:["Indie Film","Drama","Guitar"]},
-  {id:19,name:"Malik Jensen",age:22,gender:"Male",height:"6'0\"",pos:"center 18%",img:"/assets/landing/deck-malik-jensen.jpg",skills:["Music Video","Indie","Dance"]},
-  {id:11,name:"Olivia Sterling",age:26,gender:"Female",height:"5'11\"",pos:"center 22%",img:"/assets/landing/olivia-sterling.jpg",skills:["Action","Commercial","Improv"]},
-  {id:3,name:"Nate Brenner",age:24,gender:"Male",height:"5'11\"",pos:"45% 30%",img:"/assets/landing/nate-brenner.jpg",skills:["Drama","Thriller","Stage Combat"]},
-  {id:2,name:"Esteban Moreno",age:61,gender:"Male",height:"6'0\"",pos:"center 22%",img:"/assets/landing/esteban-moreno.jpg",skills:["Drama","Bilingual Spanish","Classical Guitar"]}
+  {id:8,name:"Otis Langford",meta:"6'3\"",example:true,pos:"center 35%",img:"/assets/landing/otis-langford.jpg",skills:["Military Background","Bass Vocals","Character Work"]},
+  {"id": 101, "name": "Annette Witek", "meta": "5'7\" · New York", "pos": "center", "img": "/assets/landing/member-annette-witek.jpg", "skills": ["Stand-up Comedy", "Kickboxing", "Yoga"]},
+  {"id": 102, "name": "Kyle Glenn", "meta": "6'0\" · New York", "pos": "center", "img": "/assets/landing/member-kyle-glenn.jpg", "skills": ["Stage Combat", "Boxing", "NY Accent"]},
+  {"id": 103, "name": "Yasmin Khan", "meta": "5'2\" · New York", "pos": "center", "img": "/assets/landing/member-yasmin-khan.jpg", "skills": []},
+  {"id": 104, "name": "Kevin Siplin", "meta": "6'0\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-kevin-siplin.jpg", "skills": ["Voiceover", "Weight Lifting", "Singer"]},
+  {"id": 105, "name": "Ashley June Kim", "meta": "5'5\" · New York", "pos": "center", "img": "/assets/landing/member-ashley-june-kim.jpg", "skills": ["Taekwondo", "Ice Skating", "Voiceover"]},
+  {"id": 106, "name": "Derek Partridge", "meta": "6'1\" · Los Angeles", "pos": "center", "img": "/assets/landing/member-derek-partridge.jpg", "skills": []},
+  {"id": 107, "name": "Paulina Singer", "meta": "5'6\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-paulina-singer.jpg", "skills": ["Archery", "Boxing", "British Accent"]},
+  {"id": 108, "name": "Mathew Hotta", "meta": "5'11\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-mathew-hotta.jpg", "skills": ["Sketch Comedy", "Voice Acting", "Chef"]},
+  {"id": 109, "name": "Kamila Kopp", "meta": "5'5\" · New York", "pos": "center", "img": "/assets/landing/member-kamila-kopp.jpg", "skills": ["Classical Theatre", "Piano", "Speaks Slovak"]},
+  {"id": 110, "name": "Khari Telesford", "meta": "5'11\" · New York", "pos": "center", "img": "/assets/landing/member-khari-telesford.jpg", "skills": []},
+  {"id": 111, "name": "Elise Widerker", "meta": "5'4\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-elise-widerker.jpg", "skills": []},
+  {"id": 112, "name": "Angel Morales", "meta": "New York", "pos": "center", "img": "/assets/landing/member-angel-morales.jpg", "skills": []},
+  {"id": 113, "name": "Maria Gomes", "meta": "5'6\" · New York", "pos": "center", "img": "/assets/landing/member-maria-gomes.jpg", "skills": ["Muay Thai", "Running", "Swimming"]},
+  {"id": 114, "name": "Albert Kurian", "meta": "5'11\" · Queens", "pos": "center", "img": "/assets/landing/member-albert-kurian.jpg", "skills": []},
+  {"id": 115, "name": "Azza M Salah", "meta": "5'4\" · New York", "pos": "center", "img": "/assets/landing/member-azza-m-salah.jpg", "skills": ["Horseback Riding", "French", "Hosting"]},
+  {"id": 116, "name": "LiJ KERAi", "meta": "5'10\" · New York", "pos": "center", "img": "/assets/landing/member-lij-kerai.jpg", "skills": ["Archery", "Snowboarding", "Boxing"]},
+  {"id": 117, "name": "Nim Plaha", "meta": "6'0\" · New York", "pos": "center", "img": "/assets/landing/member-nim-plaha.jpg", "skills": ["Martial Arts", "Basketball", "Bhangra"]},
 ];
 // SLOW-MODE (2026-11-21): on a slow line the 12 deck photos (1.8 MB) starved everything else. Use 600px copies
 // (assets/landing/slow/, 0.5 MB in total); they look the same at card size.
@@ -36221,7 +36226,7 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
         {!intro&&<div className="s-card" style={{transform:"scale(.94) translateY(10px)",opacity:.35,zIndex:1,pointerEvents:"none"}}>
           <SwipeCardPhoto t={nt} pri="low" hold={held(nt.img)}/>
         </div>}
-        {intro&&Array.from({length:total-1},(_,k)=>k+1).map(i=>{const bc=demo[Math.min(i,total-1)];const rest=`translateY(${i*5}px) scale(${(1-i*0.03).toFixed(3)})`;const ro=Math.max(0.74,1-i*0.035).toFixed(2);return(
+        {intro&&Array.from({length:Math.min(total,12)-1},(_,k)=>k+1).map(i=>{const bc=demo[Math.min(i,total-1)];const rest=`translateY(${i*5}px) scale(${(1-i*0.03).toFixed(3)})`;const ro=Math.max(0.74,1-i*0.035).toFixed(2);return(
           <div key={"swin"+i} className={"s-card "+(armed?"sw-intro-back":"sw-pre")} style={{"--rest":rest,"--ro":ro,"--d":`${(0.45+i*0.10).toFixed(2)}s`,zIndex:total-i,pointerEvents:"none",boxShadow:"none"}}>
             <SwipeCardPhoto t={bc} pri="low" hold={held(bc.img)}/>
           </div>);})}
@@ -36231,12 +36236,12 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
           onPointerMove={e=>{if(!dragging.current||animating)return;const d=e.clientX-startX.current;dxRef.current=d;setDx(d);}}
           onPointerUp={e=>{if(!dragging.current)return;const d=e.clientX-startX.current;const dt=Date.now()-startT.current;const v=Math.abs(d)/Math.max(dt,1);dragging.current=false;const go=Math.abs(d)>55||(Math.abs(d)>24&&v>0.4);if(go&&d>0)advance(1);else if(go&&d<0)advance(-1);else setDx(0);}}
           onPointerCancel={()=>{if(!dragging.current){setDx(0);return;}const d=dxRef.current;dragging.current=false;if(d>50)advance(1);else if(d<-50)advance(-1);else setDx(0);}}>
-          <div className="sw-overlay" style={{color:"var(--red)",opacity:ac==="pass"?Math.min(1,Math.abs(dx)/70):0,transition:"opacity .1s"}}><Lx en="PASS" es="DESCARTAR"/></div>
+          <div className="sw-overlay" style={{color:"#1A1A2E",background:"#FFFEFA",borderRadius:10,padding:"4px 14px",width:"fit-content",margin:"0 auto",textShadow:"none",opacity:ac==="pass"?Math.min(1,Math.abs(dx)/70):0,transition:"opacity .1s"}}><Lx en="NEXT" es="SIGUIENTE"/></div>
           <div className="sw-overlay" style={{color:"var(--grn)",opacity:ac==="yes"?Math.min(1,Math.abs(dx)/70):0,transition:"opacity .1s"}}>CALLBACK <Ico n="check" s={24}/></div>
           <SwipeCardPhoto t={t} alt={t.name} draggable="false" pri="high"/>
           <div className="s-card-info">
             <h3 style={{fontSize:17,margin:"0 0 2px"}}>{t.name}</h3>
-            <div className="s-card-meta">{t.age} · {t.gender} · {t.height}</div>
+            <div className="s-card-meta">{t.meta}</div>
             <div className="s-card-tags">{t.skills.slice(0,3).map((s,i)=><span key={i}>{s}</span>)}</div>
           </div>
         </div>
@@ -36248,12 +36253,12 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
         <span className="sw-hint-text"><Lx en="Swipe or tap to review talent" es="Desliza o toca para revisar talento"/></span>
         <span className="sw-hint-text-mobile"><Lx en="Swipe the card or tap below" es="Desliza la tarjeta o toca abajo"/></span>
       </div>
-      {/* Owner 2026-11-26: "Example profiles" so visitors know the stock-photo cards (fictional names) are a demo. */}
-      <div style={{fontSize:11,color:"var(--t3)",margin:"0 0 10px",letterSpacing:.5}}>{idx+1} / {total} · Example profiles</div>
+      {/* Per card since 2026-12-31: the one stock photo says so, real members are labelled as real. */}
+      <div style={{fontSize:11,color:"var(--t3)",margin:"0 0 10px",letterSpacing:.5}}>{idx+1} / {total} · {t.example?"Example profile":"Real CastSlate member"}</div>
       <div className="swipe-btns">
         <div className="sw-btn-wrap">
-          <button className="sw-btn pass" title="Pass" disabled={animating} onClick={()=>advance(-1)}><Ico n="x" s={24}/></button>
-          <span className="sw-btn-label"><Lx en="Skip" es="Saltar"/></span>
+          <button className="sw-btn pass" title="Next" style={{color:"#1A1A2E"}} disabled={animating} onClick={()=>advance(-1)}><Tri/></button>
+          <span className="sw-btn-label"><Lx en="Next" es="Siguiente"/></span>
         </div>
         <div className="sw-btn-wrap">
           <button className={"sw-btn save sw-still"+(superFly?" on":"")} title="Shortlist" disabled={animating} onClick={()=>shortlist()}>
