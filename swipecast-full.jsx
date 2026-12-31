@@ -39749,6 +39749,42 @@ function ResumePhotoPicker({photos,value,onClose,onSave}){
     </div></div>,document.body);
 }
 
+// ─── Edit Profile → Get featured (owner 2026-12-31) ───────────────────────────
+// The member's own, separate yes to being shown on the homepage and in ads. Never ticked for them. It saves by itself
+// (not with the Save bar): every change adds a dated row with these exact words to feature_consents. If the wording
+// changes, change FEATURE_ME_WORDS and only that, so older rows keep what the member really agreed to.
+const FEATURE_ME_WORDS="Yes, CastSlate can feature my name, photos and profile details on its homepage and in its ads. I am 18 or older and have the right to share these photos.";
+function FeatureMeCard({userId}){
+  const [on,setOn]=useState(null); // null = not loaded yet, so nothing shows until we know the real answer
+  const [busy,setBusy]=useState(false);
+  const [note,setNote]=useState("");
+  React.useEffect(()=>{if(!userId)return;let live=true;(async()=>{try{
+    const {data,error}=await window.sb.from("feature_consents").select("agreed").eq("user_id",userId).order("id",{ascending:false}).limit(1);
+    if(live&&!error)setOn(!!(data&&data[0]&&data[0].agreed));
+  }catch(_){}})();return()=>{live=false;};},[userId]);
+  if(on===null)return null;
+  const change=async(next)=>{
+    if(busy)return;
+    setBusy(true);setNote("");setOn(next);
+    try{
+      const {error}=await window.sb.from("feature_consents").insert({user_id:userId,agreed:next,wording:FEATURE_ME_WORDS});
+      if(error)throw error;
+      setNote(next?"Saved. Thank you!":"Saved. We won't feature you.");
+    }catch(_){setOn(!next);setNote("That didn't save. Please try again.");}
+    finally{setBusy(false);}
+  };
+  return(<div className="card" style={{padding:24,marginBottom:16}}>
+    <h3 style={{fontSize:15,fontWeight:700,marginBottom:6}}>Get featured</h3>
+    <p style={{fontSize:14,color:"var(--t2)",lineHeight:1.6,margin:"0 0 14px"}}>We show real members on our homepage. Want to be one of them?</p>
+    <label style={{display:"flex",gap:12,alignItems:"flex-start",fontSize:16,lineHeight:1.5,color:"var(--t1)",cursor:busy?"default":"pointer"}}>
+      <input type="checkbox" checked={on} disabled={busy} onChange={e=>change(e.target.checked)} style={{marginTop:3,width:20,height:20,accentColor:"var(--teal)",flex:"0 0 20px"}}/>
+      <span>{FEATURE_ME_WORDS}</span>
+    </label>
+    <p style={{fontSize:14,color:"var(--t2)",lineHeight:1.6,margin:"12px 0 0"}}>It's optional. Untick it any time and we'll stop featuring you.</p>
+    <p role="status" style={{fontSize:14,fontWeight:700,color:"var(--t1)",margin:note?"8px 0 0":0}}>{note}</p>
+  </div>);
+}
+
 // ─── Edit Profile → Representation ─────────────────────────────────────────────
 // Status + up to two reps (agent and/or manager). Company names also go to the public
 // profiles.agent line; contact person / email / phone stay owner-only (profile_private)
@@ -40505,6 +40541,7 @@ function MyProfilePage({session,profile,onReload,onNavigate,onViewProfile,onView
         </div>
         <RepresentationCard value={priv.representation||repFromAgentText(f.agent)}
           onChange={r=>{setPriv(p=>({...p,representation:r}));up("agent",repSummary(r));}}/>
+        {!isCD&&!profile?.is_minor&&<FeatureMeCard userId={session?.user?.id}/>}
 
         {/* ── LICENSE & PASSPORT ── */}
         <div className="card" style={{padding:24,marginBottom:16}}>
