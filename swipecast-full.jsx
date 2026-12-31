@@ -997,14 +997,27 @@ function cardWhenWord(type,ranged){
   if(/^(Dance Project|Performance Art)$/.test(t))return ["Dates","Fechas"];
   return ["Shoots","Rodaje"];
 }
-// Casting cards, one line: "Jan 11 – 29 · Fort Greene, Brooklyn". No word in front: "Shoots" on every
-// card was a repeat and the type tag already says it (owner, 2026-12-31). Only plays keep theirs,
-// because bare dates would read as show dates. No dates: the place stands alone.
+// Casting cards, one line: "Filming Feb 15 – Mar 12 · A small private clinic set". One word for all
+// filmed jobs read as a repeat and no word read as plain, so the word follows the job's own type and
+// dates (owner, 2026-12-31). Every word must be true of the casting; never pick one at random.
+function cardWhenLabel(c){
+  const t=String(c.type||""),s=String(c.shoot_start||"").slice(0,10),e=String(c.shoot_end||"").slice(0,10);
+  const at=x=>Date.parse(x+"T12:00:00Z"),days=s&&e?Math.round((at(e)-at(s))/864e5)+1:0;   // 0: length not known
+  const w=cardWhenWord(t,days>1);
+  if(w[0]!=="Shoots")return w;
+  if(/^(Print Campaign|Photo Shoot)$/.test(t))return ["Photo shoot","Sesión de fotos"];
+  if(/^(Stand-In|Body Double|Stunts|Background \/ Extras)$/.test(t))return ["On set","En el set"];
+  if(days===1)return ["One-day shoot","Rodaje de un día"];
+  if(/series$|^(TV Pilot|Pilot Presentation)$/i.test(t))return ["In production","En producción"];
+  if(days===2&&new Date(at(s)).getUTCDay()===6)return ["Weekend shoot","Rodaje de fin de semana"];
+  if(days>7)return ["Filming","Filmación"];
+  return w;
+}
 function CardWhen({c,lang}){
   const dates=cardShootChip(c).replace(/^Shoots\s+/,""),place=(shootLocationForLine(c)||c.location||"").trim();
   if(!dates&&!place)return null;
-  const w=cardWhenWord(c.type,dates.includes("–")),word=/^(Rehearsals|On stage)/.test(w[0])?(lang==="es"?w[1]:w[0])+" ":"";
-  return <div className="b5-when"><span>{dates&&<b>{word+esCard(dates,lang)}</b>}{dates&&place?" · ":""}{place}</span></div>;
+  const w=cardWhenLabel(c);
+  return <div className="b5-when"><span>{dates&&<b>{(lang==="es"?w[1]:w[0])+" "+esCard(dates,lang)}</b>}{dates&&place?" · ":""}{place}</span></div>;
 }
 // Soft Ink casting page (2026-09-24): the details card is set in regular
 // weight; only the figures an actor scans for are bold — the dollar amounts in
