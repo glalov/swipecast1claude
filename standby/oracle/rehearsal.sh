@@ -35,9 +35,9 @@ $BASE exec -T db psql -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v svc
   -v news_token="$(openssl rand -hex 32)" -v gemini="" -f /dev/stdin < $O/go-live.sql > $C/dumps/rehearsal-golive.txt 2>&1
 golive=$?
 $FULL up -d >/dev/null 2>&1; sleep 12
-cp $C/repo/standby/tests/rehearsal.mjs $C/repo/standby/compat/outside-guard.ts $C/build/
+cp $C/repo/standby/tools/stripe-webhooks.mjs $C/repo/standby/tests/rehearsal.mjs $C/repo/standby/compat/outside-guard.ts $C/build/
 ( cd $C/build && node_modules/.bin/esbuild outside-guard.ts --format=esm --outfile=outside-guard.mjs --log-level=error )
-COMPOSE_BASE="$BASE" COMPOSE_FULL="$FULL" SECRETS=$S OUT=$P/rehearsal.json GOLIVE=$golive WEBHOOK_SECRET="$WH" \
+COMPOSE_BASE="$BASE" COMPOSE_FULL="$FULL" BUILD_DIR=$C/build SECRETS=$S OUT=$P/rehearsal.json GOLIVE=$golive WEBHOOK_SECRET="$WH" \
   R2_ID="$(sed -n 's/^R2_ACCESS_KEY_ID=//p' $S/functions.env.live)" R2_SECRET="$(sed -n 's/^R2_SECRET_ACCESS_KEY=//p' $S/functions.env.live)" \
   STRIPE_KEY="$(sed -n 's/^STRIPE_SECRET_KEY=//p' $S/functions.env.live)" \
   timeout 1500 node $C/build/rehearsal.mjs >> /var/log/castslate-sync.log 2>&1

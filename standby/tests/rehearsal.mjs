@@ -116,6 +116,7 @@ for (const [plan, cents] of [['monthly', 1799], ['six_month', 7900], ['yearly', 
   customer = good(await admin.from('profiles').select('stripe_customer_id').eq('id', actor.id).single()).stripe_customer_id;
   const s = (await stripe.checkout.sessions.list({ customer, limit: 1 })).data[0]; await stripe.checkout.sessions.expire(s.id); must(s.amount_total === cents, 'price is ' + s.amount_total); return '$' + s.amount_total / 100;
 });
+await test('server can set up its own payment notices in Stripe', async () => execFileSync('node', ['stripe-webhooks.mjs', 'test'], { env: process.env, cwd: process.env.BUILD_DIR }).toString().trim());
 await test('billing page opens', async () => { const b = await fnCall('stripe-portal', actor, {}); must(/^https:\/\/billing\.stripe\.com\//.test(b.url), 'no billing page'); });
 const hook = (type, object, secret = WEBHOOK_SECRET) => { const payload = JSON.stringify({ id: 'evt_rehearsal_' + type.replace(/\W/g, ''), object: 'event', api_version: '2024-11-20.acacia', created: Math.floor(Date.now() / 1000), type, data: { object } }); return fetch(API + '/functions/v1/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': stripe.webhooks.generateTestHeaderString({ payload, secret }) }, body: payload }); };
 const member = async () => good(await admin.from('profiles').select('membership_status,plan_type').eq('id', actor.id).single());

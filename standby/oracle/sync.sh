@@ -39,6 +39,9 @@ if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
   log "switching to live"
   [ -f $C/secrets/auth.env.live ] && cp $C/secrets/auth.env.live $C/secrets/auth.env
   [ -f $C/secrets/functions.env.live ] && cp $C/secrets/functions.env.live $C/secrets/functions.env
+  # Payment notices from Stripe: made here, before anything else changes.
+  cp $R/standby/tools/stripe-webhooks.mjs $C/build/
+  (cd $C/build && STRIPE_KEY="$(sed -n 's/^STRIPE_SECRET_KEY=//p' $C/secrets/functions.env.live)" node stripe-webhooks.mjs $C/secrets/generated.env) >> /var/log/castslate-sync.log 2>&1 && log "payment notices ready" || log "payment notices could NOT be set up"
   echo live > $C/mode; MODE=live
   systemctl disable --now castslate-copy-db.timer
   set -a; . $C/secrets/core.env; . $C/secrets/generated.env; [ -f $C/secrets/vault.env ] && . $C/secrets/vault.env; set +a
@@ -114,6 +117,6 @@ jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.ha
   --arg memory "$(free -m | awk '/Mem:/{m=$3"/"$2} /Swap:/{print m" MB, swap "$3"/"$2" MB"}')" \
   --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
   --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
-  --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
-  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, checked:$checked}' \
+  --arg payments "$(grep -c '^STRIPE_WEBHOOK_SECRET=whsec_' $C/secrets/generated.env 2>/dev/null)" --arg switch "$(grep -aE 'switch|payment notices|database pointed|old admin' /var/log/castslate-sync.log | tail -5)" --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, checked:$checked}' \
   > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json
