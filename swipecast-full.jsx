@@ -986,9 +986,7 @@ function cardShootChip(c){
   if(!b)return "Shoots "+a;
   return "Shoots "+a+" – "+(s.slice(0,7)===e.slice(0,7)?String(+e.slice(8,10)):b);
 }
-// Casting cards, one line: "Shoots Jan 11 – 29 · Fort Greene, Brooklyn" (owner picked "One line",
-// 2026-12-30; "Shoots" / "Where" on every card read as a repeated form). The first word follows the
-// kind of job, never a random synonym. No dates: the place stands alone.
+// First word for a casting's dates, by kind of job; used in full sentences on the casting page.
 function cardWhenWord(type,ranged){
   const t=String(type||"");
   if(/^(Theater|Off-Broadway Theater|Off-Off-Broadway Theater|Musical Theater)$/.test(t))return ranged?["Rehearsals and shows","Ensayos y funciones"]:["On stage","En escena"];
@@ -999,11 +997,14 @@ function cardWhenWord(type,ranged){
   if(/^(Dance Project|Performance Art)$/.test(t))return ["Dates","Fechas"];
   return ["Shoots","Rodaje"];
 }
+// Casting cards, one line: "Jan 11 – 29 · Fort Greene, Brooklyn". No word in front: "Shoots" on every
+// card was a repeat and the type tag already says it (owner, 2026-12-31). Only plays keep theirs,
+// because bare dates would read as show dates. No dates: the place stands alone.
 function CardWhen({c,lang}){
   const dates=cardShootChip(c).replace(/^Shoots\s+/,""),place=(shootLocationForLine(c)||c.location||"").trim();
   if(!dates&&!place)return null;
-  const w=cardWhenWord(c.type,dates.includes("–"));
-  return <div className="b5-when"><span>{dates&&<b>{(lang==="es"?w[1]:w[0])+" "+esCard(dates,lang)}</b>}{dates&&place?" · ":""}{place}</span></div>;
+  const w=cardWhenWord(c.type,dates.includes("–")),word=/^(Rehearsals|On stage)/.test(w[0])?(lang==="es"?w[1]:w[0])+" ":"";
+  return <div className="b5-when"><span>{dates&&<b>{word+esCard(dates,lang)}</b>}{dates&&place?" · ":""}{place}</span></div>;
 }
 // Soft Ink casting page (2026-09-24): the details card is set in regular
 // weight; only the figures an actor scans for are bold — the dollar amounts in
