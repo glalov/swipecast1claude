@@ -17001,6 +17001,16 @@ const MEM2_CSS=`
 }
 /* slider + stats inside the redesigned page */
 .prc2 .psp-wrap{max-width:1080px;}
+/* Studio logos under the plans (owner, 2026-12-31): same files, wording and optical sizes as the homepage's .scale-tagline, but still. */
+.prc2 .prc-std{--lg:52px;text-align:center;padding:0 20px;margin:0 auto 76px;box-sizing:border-box;}
+.prc2 .prc-std span{display:block;font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:var(--t2);}
+.prc2 .prc-std span:empty{display:none;}
+.prc2 .prc-std div{display:flex;align-items:center;justify-content:center;gap:34px;margin:26px 0;}
+.prc2 .prc-std img{display:block;width:auto;height:var(--lg);}
+.prc2 .prc-std img:first-child{height:calc(var(--lg) * 1.22);}
+.prc2 .prc-std img:nth-of-type(2){height:calc(var(--lg) * .92);}
+.prc2 .prc-std i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--t3);opacity:.7;}
+@media(max-width:768px){.prc2 .prc-std{--lg:min(48px,calc((100vw - 104px) / 10.1));margin-bottom:60px;}.prc2 .prc-std div{gap:10px;margin:16px 0;}}
 .prc2 .psp-h{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:34px;letter-spacing:-.5px;color:var(--prc-navy);}
 .prc2 .psp-sub{color:var(--t3);}
 /* quotes heading centred like every other heading; stats = one card like the Premium card (owner 2026-12-09) */
@@ -17233,6 +17243,11 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
       </div>
 
       {/* Owner 2026-12-10: same moving casting cards as /membership instead of the static list. */}
+      <div className="prc-std" role="img" aria-label={L("From indie films to A24, NEON and Netflix level projects","Del cine independiente a proyectos al nivel de A24, NEON y Netflix")}>
+        <span>{L("From indie films to","Del cine independiente a proyectos al nivel de")}</span>
+        <div><img src="/assets/studios/a24.png" alt="" width="416" height="170" decoding="async"/><i/><img src="/assets/studios/neon.png" alt="" width="638" height="185" decoding="async"/><i/><img src="/assets/studios/netflix.png" alt="" width="353" height="92" decoding="async"/></div>
+        <span>{L("Level projects","")}</span>
+      </div>
       <PricingSocialProof onViewCasting={onViewCasting} part="cast"/>
       <div style={{height:28}}/>
       <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate} quotesOnly/>
