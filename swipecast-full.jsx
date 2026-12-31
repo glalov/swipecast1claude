@@ -22814,12 +22814,16 @@ const GOOGLE_RETURN="https://www.castslate.com/auth/google";
 function googleDirectOn(){if(GOOGLE_DIRECT)return true;try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1")localStorage.setItem("cs_gdirect","1");if(g==="0")localStorage.removeItem("cs_gdirect");return localStorage.getItem("cs_gdirect")==="1";}catch(_){return false;}}
 function _gRand(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("");}
 async function _gSha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");}
+// The sign-ins started in this tab in the last hour, newest first. More than one is kept because a second press of
+// the button, or Back to Google's page to pick another account, returns with an EARLIER one; keeping only the latest
+// refused those good sign-ins and sent people to Google twice (owner, 2026-12-31).
+function _gStarted(){try{const l=JSON.parse(sessionStorage.getItem("cs_g_started")||"[]");return Array.isArray(l)?l.filter(x=>x&&x.s&&x.n&&Date.now()-x.t<3600000):[];}catch(_){return [];}}
 async function googleDirectSignIn(isRetry){
   // A fresh click on a Google button gets its one automatic retry back (see the return leg below).
   if(isRetry!==true){try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}
   // Google gets the hashed nonce; Supabase gets the raw one and checks it against the token.
   const nonce=_gRand(),state=_gRand();
-  sessionStorage.setItem("cs_g_nonce",nonce);sessionStorage.setItem("cs_g_state",state);
+  sessionStorage.setItem("cs_g_started",JSON.stringify([{s:state,n:nonce,t:Date.now()},..._gStarted()].slice(0,6)));
   // Same one-shot flag the old OAuth flow set: without it SIGNED_IN skips the post-login
   // routing and a Google log-in stopped on the homepage (2026-10-26).
   try{sessionStorage.setItem("sc_oauth_login","1");}catch(_){}
@@ -22837,7 +22841,7 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     if(window.location.pathname!=="/auth/google")return;
     const h=new URLSearchParams((window.location.hash||"").replace(/^#/,""));
     const token=h.get("id_token"),state=h.get("state"),err=h.get("error");
-    let nonce="",want="";try{nonce=sessionStorage.getItem("cs_g_nonce")||"";want=sessionStorage.getItem("cs_g_state")||"";sessionStorage.removeItem("cs_g_nonce");sessionStorage.removeItem("cs_g_state");}catch(_){}
+    const started=_gStarted(),mine=started.find(x=>x.s===state),nonce=mine?mine.n:"";
     window.history.replaceState(null,"","/");
     if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_retry");}catch(_){}return;} // cancelled at Google: just stay on the homepage
     // Our own server (since 2026-12-31) only takes the direct route, so a sign-in that failed twice ends on our
@@ -22852,7 +22856,7 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
       if(retry)googleDirectSignIn(true).catch(fallback);else fallback();
     };
     if(!window.sb?.auth?.signInWithIdToken){fallback();return;}
-    if(!state||state!==want){why(want?"page did not match this sign-in":"page opened a second time").then(again);return;}
+    if(!mine){why(started.length?"page did not match this sign-in":"no sign-in was started in this tab").then(again);return;}
     const signIn=()=>csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}}));
     // A dropped connection or a busy server gets a second quiet try with the same Google answer first.
     const passing=e=>!!e&&(!e.status||e.status>=500||e.status===429);
