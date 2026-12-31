@@ -115,10 +115,12 @@ function esCard(s,lang){
 }
 // "Lead · Male · 25–35 · $375/day" chip lists, one chip at a time.
 const esChips=(arr,lang)=>lang==='es'?arr.map(x=>esCard(x,lang)):arr;
-// Spanish button text for casting cards ("See all 6 roles" etc.).
-function esCardBtn(n,rest,soon,lang){
-  if(lang!=='es')return null;
-  return (soon?"Cierra pronto · ":"")+(rest>0?`Ver los ${n} papeles`:n>1?"Leer el desglose completo":"Leer el desglose");
+// Button text for casting cards ("See all 6 roles" etc.), English and Spanish.
+// Three short texts of about one length, one button width (owner, 2026-12-30). No "Closing soon"
+// here: the red deadline tag by the title says it. No "Apply" either: green Apply is for applying.
+function castingCardBtn(n,rest,lang){
+  if(lang==='es')return rest>0?`Ver los ${n} papeles`:n>1?"Ver los detalles":"Ver el papel";
+  return rest>0?`See all ${n} roles`:n>1?"See full details":"See role details";
 }
 
 // ─── UI Translation Dictionary ───────────────────────────────────────────────
@@ -10218,7 +10220,7 @@ a.dsw-t:hover{background:var(--s1);color:var(--t1);}
   background-position:right center;background-size:100% 100%;background-origin:border-box;color:var(--fill-ink);}
 .nav button.btn-s.nav-out:hover,.b5-ghost:hover,.fcs-end-btn.b5-ghost:hover,.home-cta-outline:hover,.ct-again:hover{background-color:transparent;}
 /* Browse card (and, same day, homepage carousel card) See all roles = solid navy + plain Save (owner 2026-12-30, was a 1.5px navy outline); play arrow nudges on hover */
-.b5-actions .b5-ghost.b5-seeall{--fill:#2D2D44;border-width:1.5px!important;background-color:#1A1A2E;border-color:#1A1A2E;color:#fff;}
+.b5-actions .b5-ghost.b5-seeall{min-width:174px;justify-content:center;--fill:#2D2D44;border-width:1.5px!important;background-color:#1A1A2E;border-color:#1A1A2E;color:#fff;}
 .b5-actions .b5-ghost.b5-seeall:hover{border-color:#2D2D44;}
 .b5-actions .b5-seeall .cs-tri{width:8px;height:9px;transition:transform .15s;}
 @media(hover:hover){.b5-actions .b5-seeall:hover .cs-tri{transform:translateX(2px);}}
@@ -25618,9 +25620,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                Under the summary: a 2-line story preview from the synopsis, gold
                rule on the left, filling what used to be empty space (2026-09-26).
                The left button says what is still hidden (owner-approved 2026-09-26):
-               "See all N roles" only when roles are cut off, otherwise "Read the
-               (full) breakdown"; castings closing within 3 days get a "Closing soon ·"
-               prefix. No "Read more" link on the story — the button is the one step. */
+               castingCardBtn: "See all N roles" only when roles are cut off, otherwise
+               "See full details" or, for one role, "See role details". */
             const pick=castingCardRoles(c,3);
             const story=String(c.synopsis||"").replace(/^\s*synopsis\s*:\s*/i,"").replace(/\*/g,"").trim();
             /* Preview = the logline (one complete sentence) on every casting that has one, so the
@@ -25636,8 +25637,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const whereTxt=(shootLocationForLine(c)||c.location||"").trim();
             const roleCount=c.roles?.length||0;
             const isSaved=savedIds.has(c.id);
-            const btnBase=pick.rest>0?`See all ${roleCount} roles`:roleCount>1?"Read the full breakdown":"Read the breakdown";
-            const btnLabel=esCardBtn(roleCount,pick.rest,!!(cdn&&!cdn.expired&&cdn.days<=3),lang)||((cdn&&!cdn.expired&&cdn.days<=3?"Closing soon · ":"")+btnBase);
+            const btnLabel=castingCardBtn(roleCount,pick.rest,lang);
             /* Picks sort first (castingFeaturedRank). The "All castings" label that used to sit
                after the last Pick was removed (owner, 2026-11-06): it made the castings below it
                look older than the ones above. */
@@ -25684,7 +25684,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                   <div className="b5-actions">
                     {isArchived||isExpiredCasting
                       ?<><span className="brw-closed">{isArchived?<Lx en="Position filled" es="Puesto cubierto"/>:t('search.closedTag')}</span><button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();seeSimilar(rawC);}}>{withTri(t('search.similar'))}</button></>
-                      :<button type="button" className="b5-ghost b5-seeall" onClick={e=>{e.stopPropagation();openSheet(rawC);}}>{String(btnLabel).replace(/\s*→$/,"")} <Tri/></button>}
+                      :<button type="button" className="b5-ghost b5-seeall" onClick={e=>{e.stopPropagation();openSheet(rawC);}}>{btnLabel} <Tri/></button>}
                     {/* One Save per casting (owner, 2026-10-27): saved_castings is per casting, so the old
                         per-role bookmarks all lit up together and looked broken. */}
                     {!isClosedCard&&<button type="button" className={"b5-save"+(isSaved?" on":"")} aria-pressed={isSaved} aria-label={isSaved?"Saved. Remove from saved castings":"Save this casting"} onClick={e=>{e.stopPropagation();toggleSaveCasting(rawC);}}>
@@ -35671,7 +35671,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
               const whereTxt=(shootLocationForLine(sc)||sc.location||"").trim();
               const soon=!closed&&sCdn&&sCdn.days<=5;
               const n=sRoles.length;const pk=isMobileVpw?castingCardRoles(sc,2):sPick;
-              const btn=esCardBtn(n,pk.rest,!!(sCdn&&!closed&&sCdn.days<=3),lng)||((sCdn&&!closed&&sCdn.days<=3?"Closing soon · ":"")+(pk.rest>0?`See all ${n} roles`:n>1?"Read the full breakdown":"Read the breakdown"));
+              const btn=castingCardBtn(n,pk.rest,lng);
               const go=(e)=>{e.stopPropagation();if(isCenter)onViewCasting&&onViewCasting(sc);else setIdx(i);};
               return(<div className="b5-grid fcs-b5">
                 <div className="b5-main">
@@ -35687,7 +35687,7 @@ function FeaturedCastingsSlider({onViewCasting,onNavigate,castingsVersion=0}){
                     {whereTxt&&<span><b><Lx en="Where" es="Dónde"/></b>{whereTxt}</span>}
                   </div>}
                   <div className="b5-actions fcs-b5-actions">
-                    <button type="button" className="b5-ghost b5-seeall" tabIndex={isCenter?0:-1} onClick={go}>{withTri(btn)}</button>
+                    <button type="button" className="b5-ghost b5-seeall" tabIndex={isCenter?0:-1} onClick={go}>{btn} <Tri/></button>
                   </div>
                 </div>
                 {pk.shown.length>0&&<div className="b5-side fcs-rows">
