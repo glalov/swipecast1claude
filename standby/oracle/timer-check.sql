@@ -1,18 +1,15 @@
 -- Read only. Why did a timed web call fail? Shown on the public status page, so: answer codes and
 -- settings only, never a key, an address of a member or the text of an answer.
+-- One question per statement, so one that fails does not hide the others.
 SET default_transaction_read_only = on;
-SELECT json_build_object(
-  'answers_6h', (SELECT json_object_agg(k, n) FROM (SELECT coalesce(status_code::text, CASE WHEN timed_out THEN 'ran out of time' ELSE 'no answer' END) k, count(*) n FROM net._http_response GROUP BY 1) a),
-  'news_minute', (SELECT json_agg(json_build_object('at', to_char(created AT TIME ZONE 'UTC', 'HH24:MI:SS'), 'code', status_code, 'timed_out', timed_out, 'refused', content ILIKE '%unauthorized%', 'error', error_msg IS NOT NULL) ORDER BY created)
-     FROM net._http_response WHERE created >= '2026-12-31 15:59:55Z' AND created < '2026-12-31 16:01:10Z'),
-  'not_ok', (SELECT json_agg(x) FROM (SELECT to_char(created AT TIME ZONE 'UTC', 'HH24:MI:SS') || ' ' || coalesce(status_code::text, CASE WHEN timed_out THEN 'time' ELSE 'none' END) x FROM net._http_response WHERE status_code IS DISTINCT FROM 200 ORDER BY created DESC LIMIT 25) b),
-  'timers', (SELECT json_agg(json_build_object('name', p.proname, 'owner', p.proowner::regrole::text, 'definer', p.prosecdef, 'config', p.proconfig,
-       'to', (SELECT array_agg(DISTINCT m[1]) FROM regexp_matches(p.prosrc, '(https?://[a-z0-9.:-]+)', 'g') m),
-       'vault_names', (SELECT array_agg(DISTINCT s.name) FROM vault.secrets s WHERE position(s.name IN p.prosrc) > 0),
-       'reads_vault', p.prosrc ILIKE '%decrypted_secrets%', 'uses_reader', p.prosrc ILIKE '%news_get_refresh_token%',
-       'timeout', (SELECT max(m[1]) FROM regexp_matches(p.prosrc, 'timeout_milliseconds\s*:?=>?\s*([0-9]+)', 'g') m),
-       'hours', (SELECT max(m[1]) FROM regexp_matches(p.prosrc, '([0-9]+)\s*hour', 'gi') m)))
-     FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('run_news_auto_refresh', 'run_events_auto_refresh', 'news_get_refresh_token')),
-  'vault', (SELECT json_agg(json_build_object('name', name, 'opens', length(coalesce(decrypted_secret, '')) > 0)) FROM vault.decrypted_secrets WHERE name IN ('news_refresh_token', 'gemini_api_key')),
-  'job', (SELECT json_agg(json_build_object('schedule', schedule, 'user', username, 'command', left(command, 80), 'active', active)) FROM cron.job WHERE jobname = 'news-auto-refresh-daily' AND command NOT ILIKE '%bearer%')
-);
+SELECT 'answers ' || string_agg(k || ' x' || n, ', ') FROM (SELECT coalesce(status_code::text, CASE WHEN timed_out THEN 'ran out of time' ELSE 'no answer' END) k, count(*) n FROM net._http_response GROUP BY 1) a;
+SELECT 'news minute ' || to_char(created AT TIME ZONE 'UTC', 'HH24:MI:SS') || ' code ' || coalesce(status_code::text, 'none') || ' timed_out ' || coalesce(timed_out::text, '-') || ' refused ' || coalesce((content ILIKE '%unauthorized%')::text, '-') || ' error ' || (error_msg IS NOT NULL)::text FROM net._http_response WHERE created >= '2026-12-31 15:59:55Z' AND created < '2026-12-31 16:01:10Z' ORDER BY created;
+SELECT 'not ok ' || to_char(created AT TIME ZONE 'UTC', 'HH24:MI:SS') || ' ' || coalesce(status_code::text, CASE WHEN timed_out THEN 'time' ELSE 'none' END) FROM net._http_response WHERE status_code IS DISTINCT FROM 200 ORDER BY created DESC LIMIT 25;
+SELECT 'timer ' || p.proname || ' owner ' || p.proowner::regrole::text || ' definer ' || p.prosecdef::text || ' config ' || coalesce(p.proconfig::text, '-') || ' reads_vault ' || (p.prosrc ILIKE '%decrypted_secrets%')::text || ' uses_reader ' || (p.prosrc ILIKE '%news_get_refresh_token%')::text || ' catches_errors ' || (p.prosrc ~* 'exception\s+when')::text FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('run_news_auto_refresh', 'run_events_auto_refresh', 'news_get_refresh_token');
+SELECT 'timer ' || p.proname || ' calls ' || m[1] FROM pg_proc p, LATERAL regexp_matches(p.prosrc, '(https?://[a-z0-9.:-]+)', 'g') m WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('run_news_auto_refresh', 'run_events_auto_refresh');
+SELECT 'timer ' || p.proname || ' setting ' || m[1] FROM pg_proc p, LATERAL regexp_matches(p.prosrc, '(timeout_milliseconds[^0-9'']{1,8}[0-9]+|[0-9]+ hours?|[0-9]+ days?|return;)', 'gi') m WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('run_news_auto_refresh', 'run_events_auto_refresh');
+SELECT 'vault row ' || name FROM vault.secrets WHERE name IN ('news_refresh_token', 'gemini_api_key', 'news_service_role_key');
+SELECT 'timer names ' || p.proname || ' ' || s.name FROM pg_proc p, vault.secrets s WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('run_news_auto_refresh', 'run_events_auto_refresh', 'news_get_refresh_token') AND position(s.name IN p.prosrc) > 0;
+SELECT 'vault opens ' || name || ' ' || (length(coalesce(decrypted_secret, '')) > 0)::text FROM vault.decrypted_secrets WHERE name = 'news_refresh_token';
+SELECT 'reader gives the same key ' || (public.news_get_refresh_token() IS NOT DISTINCT FROM (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'news_refresh_token'))::text;
+SELECT 'job ' || schedule || ' user ' || username || ' active ' || active::text FROM cron.job WHERE jobname = 'news-auto-refresh-daily';

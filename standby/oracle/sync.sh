@@ -138,7 +138,7 @@ if [ -z "$(find $C/dumps/.updates -mmin -720 2>/dev/null)" ]; then timeout 60 ap
 disk=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 
 # Why did a timed call fail? Answer codes and settings only (timer-check.sql, read only).
-dc exec -T db psql -X -q -U supabase_admin -d postgres -tA -v ON_ERROR_STOP=1 -f /dev/stdin < $O/timer-check.sql > $C/public/timer-check.tmp 2>/dev/null && mv $C/public/timer-check.tmp $C/public/timer-check.json || echo '{"check":"failed"}' > $C/public/timer-check.json
+dc exec -T db psql -X -q -U supabase_admin -d postgres -tA -f /dev/stdin < $O/timer-check.sql 2>&1 | grep -vE '^(DETAIL|CONTEXT|LINE|HINT)' | cut -c1-300 > $C/public/timer-check.tmp; mv $C/public/timer-check.tmp $C/public/timer-check.txt; rm -f $C/public/timer-check.json
 
 # Status page (no secrets).
 q() { dc exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
