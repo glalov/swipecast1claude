@@ -40,6 +40,7 @@ if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
   log "switch: taking the final copy"; started=$(date -u +%FT%TZ)
   bash $O/copy-db.sh > /dev/null 2>&1
   [ -f $C/dumps/.last-ok ] || { log "switch stopped: the final copy failed"; exit 1; }
+  grep -q "Copy taken from live Supabase" $C/dumps/report.txt || { log "switch stopped: the live database could not be read, so the copy is an older one"; exit 1; }
   echo "$started" > $C/dumps/.switch-copy
   log "switching to live"
   [ -f $C/secrets/auth.env.live ] && cp $C/secrets/auth.env.live $C/secrets/auth.env

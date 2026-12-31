@@ -17,7 +17,7 @@ total=0; bad=""
 for t in auth.users auth.identities auth.sessions auth.refresh_tokens public.profiles public.profile_private public.castings public.roles public.applications public.messages public.email_unsubscribes public.class_booking_requests public.checkout_consents public.member_mailing_lists; do
   cols=$(here -c "select string_agg(quote_ident(attname), ',' order by attnum) from pg_attribute where attrelid = to_regclass('$t') and attnum > 0 and not attisdropped and attgenerated = ''")
   [ -n "$cols" ] || continue
-  when=$(here -c "select attname from pg_attribute where attrelid = to_regclass('$t') and attname in ('created_at','unsubscribed_at','joined_at') and not attisdropped order by attname limit 1"); [ -n "$when" ] || { bad="$bad $t(no date)"; continue; }
+  when=$(here -c "select attname from pg_attribute where attrelid = to_regclass('$t') and attname in ('created_at','unsubscribed_at','joined_at','updated_at') and not attisdropped order by attname limit 1"); [ -n "$when" ] || { bad="$bad $t(no date)"; continue; }
   there -c "copy (select $cols from $t where $when > '$since') to stdout" > $D/late.tsv 2>/dev/null || { bad="$bad $t"; continue; }
   [ -s $D/late.tsv ] || continue
   n=$( { echo "begin; set local session_replication_role = replica; create temp table late on commit drop as select $cols from $t limit 0; copy late ($cols) from stdin;"; cat $D/late.tsv; echo '\.'; echo "with a as (insert into $t ($cols) select $cols from late on conflict do nothing returning 1) select count(*) from a; commit;"; } | here -f /dev/stdin 2>/dev/null | tail -1 )
