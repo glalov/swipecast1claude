@@ -1013,6 +1013,14 @@ function cardWhenLabel(c){
   if(days>7)return ["Filming","Filmación"];
   return w;
 }
+// "New York, NY" for a card whose place line gives no city ("A small private clinic set"); "" when it already does.
+function cardCity(c){
+  const loc=String(c.location||"").trim(),place=String(shootLocationForLine(c)||"").trim();
+  if(!loc||!place||/remote|nationwide|worldwide/i.test(loc))return "";
+  const city=loc.split(",")[0].trim().toLowerCase();
+  if(place.toLowerCase().includes(city)||/,\s*[A-Z]{2}\b/.test(place)||/\b(Manhattan|Brooklyn|Queens|Bronx|Staten Island|New York)\b/i.test(place))return "";
+  return loc;
+}
 function CardWhen({c,lang}){
   const dates=cardShootChip(c).replace(/^Shoots\s+/,""),place=(shootLocationForLine(c)||c.location||"").trim();
   if(!dates&&!place)return null;
@@ -25674,7 +25682,9 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const soon=!isClosedCard&&cdn&&!cdn.expired&&cdn.days<=5;
             const rateLine=castingTopRate(c);
             const posted=castingFreshLabel(c,isClosedCard,5);   // Browse shows its countdown up to 5 days (const soon below)
-            const facts=[rateLine?rateLine.text:"",c.union||"",posted].filter(Boolean);
+            // "Non-Union" sat on nearly every card, so only union jobs say it here; the casting page always does, and it
+            // returns when the union filter is on. The city shows only when the place line doesn't name one (owner, 2026-12-31).
+            const facts=[rateLine?rateLine.text:"",cardCity(c),f.union||!/^non-?\s?union$/i.test(String(c.union||"").trim())?c.union||"":"",posted].filter(Boolean);
             const roleCount=c.roles?.length||0;
             const isSaved=savedIds.has(c.id);
             const btnLabel=castingCardBtn(roleCount,pick.rest,lang);
