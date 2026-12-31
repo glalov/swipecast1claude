@@ -122,6 +122,10 @@ if [ "$MODE" = live ] && [ "$(date -u +%F)" != "$(cat $C/dumps/.backup-day 2>/de
   date -u +%F > $C/dumps/.backup-day; touch $C/dumps/.counts-tried; bash $O/backup-db.sh
 fi
 
+# Health facts for the monthly check and the crash alarm. Only "ok" or "look": the page is public, so it never says what is wrong.
+if [ -z "$(find $C/dumps/.updates -mmin -720 2>/dev/null)" ]; then timeout 60 apt list --upgradable 2>/dev/null | grep -c -- '-security' > $C/dumps/.updates; fi
+disk=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+
 # Status page (no secrets).
 q() { docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
 jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.hash 2>/dev/null)" \
@@ -131,8 +135,12 @@ jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.ha
   --arg job_runs "$(q "select coalesce(string_agg(x, '; '), 'none') from (select coalesce(j.jobname, d.jobid::text) || ' ' || d.status || ' x' || count(*) || ' last ' || to_char(max(d.start_time) at time zone 'UTC', 'MM-DD HH24:MI') x from cron.job_run_details d left join cron.job j using (jobid) group by j.jobname, d.jobid, d.status) t")" \
   --arg window "$(q "select coalesce(string_agg(x, '; '), 'none') from (select 'log ' || coalesce(l->>'fn','?') || '/' || coalesce(l->>'kind','?') || ' ' || count(*) || ' to ' || count(distinct coalesce(l->>'to_email', l->>'to_addr', l->>'recipient', l->>'to')) x from (select to_jsonb(e) l from public.email_log e) t where coalesce(l->>'sent_at', l->>'created_at')::timestamptz between '2026-12-30 22:52Z' and '2026-12-30 22:59Z' group by l->>'fn', l->>'kind' union all select 'claims ' || kind || ' ' || count(*) || ' to ' || count(distinct email) from public.email_send_ledger where claimed_at between '2026-12-30 22:52Z' and '2026-12-30 22:59Z' group by kind) t")" \
   --arg memory "$(free -m | awk '/Mem:/{m=$3"/"$2} /Swap:/{print m" MB, swap "$3"/"$2" MB"}')" \
+  --arg disk "${disk}% used" --arg restart "$([ -f /var/run/reboot-required ] && echo "yes, since $(date -u -r /var/run/reboot-required +%F)" || echo no)" \
+  --arg updates "$([ "$(cat $C/dumps/.updates 2>/dev/null || echo 0)" -gt 0 ] && echo waiting || echo ok)" --arg up "$(uptime -p)" \
+  --arg security "$([ "$(q "select (select count(*) from pg_class c where c.relnamespace='public'::regnamespace and c.relkind in ('r','p') and not c.relrowsecurity) + (select count(*) from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='v' and not coalesce(array_to_string(c.reloptions,',') ~ 'security_invoker=(true|on|1)', false) and has_table_privilege('anon', c.oid, 'select'))")" = 0 ] && echo ok || echo look)" \
+  --arg failed "$(q "select count(*) from cron.job_run_details where status='failed' and start_time > now() - interval '24 hours'")" \
   --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
   --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
   --arg late "$(cat $C/dumps/catch-up.txt 2>/dev/null)" --arg tasks "$([ -f $C/dumps/.task-access ] && echo ok; grep -a ERROR $C/dumps/task-access.log 2>/dev/null | head -2 | cut -c1-200)" --arg payments "$(grep -c '^STRIPE_WEBHOOK_SECRET=whsec_' $C/secrets/generated.env 2>/dev/null)" --arg switch "$(grep -aE 'switch|payment notices|database pointed|old admin' /var/log/castslate-sync.log | tail -5)" --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
-  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, catch_up:$late, writing_tasks:$tasks, checked:$checked}' \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, catch_up:$late, writing_tasks:$tasks, disk:$disk, up:$up, security_updates:$updates, restart_needed:$restart, table_protection:$security, timed_job_failures_24h:$failed, checked:$checked}' \
   > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json
