@@ -119,6 +119,24 @@ const PAYMENT_CLEARED = {
   premium_locked_at: null,
 };
 
+// True when this event is about a DIFFERENT subscription than the one the
+// profile holds, and the held one is still paying. A customer can end up with
+// two subscriptions (e.g. an old card failing, then re-subscribing on a new
+// card — London Lexington, Aug 2026). Cancelling or failing the dead sibling
+// must never downgrade or past-due the member who is paying on the live one;
+// every handler matched the member by user_id metadata only, which both
+// subscriptions carry.
+async function isStaleSibling(userId: string, subId: string): Promise<boolean> {
+  const { data: held } = await supabase
+    .from("profiles")
+    .select("subscription_status, stripe_subscription_id")
+    .eq("id", userId)
+    .maybeSingle();
+  const heldSub = held?.stripe_subscription_id || null;
+  const heldIsPaid = ["active", "trialing", "past_due"].includes(held?.subscription_status || "");
+  return !!heldSub && heldSub !== subId && heldIsPaid;
+}
+
 // One-time "Welcome to Premium" email.
 //
 // send-notification-email is no longer anonymous — it requires the service role
@@ -404,7 +422,13 @@ Deno.serve(async (req: Request) => {
           subscriptionId: sub.id,
         });
         if (!userId) break;
+        if (await isStaleSibling(userId, sub.id)) {
+          console.log(`[stripe-webhook] Ignoring deletion of sibling sub ${sub.id}; member pays on another subscription`);
+          break;
+        }
 
+        // Atomic twin of the check above: only clear the row if it still
+        // points at THIS subscription (or at none).
         const { error } = await supabase
           .from("profiles")
           .update({
@@ -419,7 +443,8 @@ Deno.serve(async (req: Request) => {
             past_due_since: null,
             updated_at: new Date().toISOString(),
           })
-          .eq("id", userId);
+          .eq("id", userId)
+          .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${sub.id}`);
         if (error) console.error("Failed to cancel subscription:", error);
         else console.log(`Subscription canceled for user: ${userId}`);
         break;
@@ -473,6 +498,10 @@ Deno.serve(async (req: Request) => {
           subscriptionId: sub.id,
         });
         if (!userId) break;
+        if (await isStaleSibling(userId, sub.id)) {
+          console.log(`[stripe-webhook] Ignoring failed payment on sibling sub ${sub.id}; member pays on another subscription`);
+          break;
+        }
         await supabase
           .from("profiles")
           .update({
