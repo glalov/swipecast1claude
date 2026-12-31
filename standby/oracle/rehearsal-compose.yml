@@ -1,6 +1,5 @@
 # Used only during a rehearsal (rehearsal.sh), on top of docker-compose.yml: the live keys, with
-# every email to a real address stopped (standby/compat/outside-guard.ts), test files in their own
-# bucket, and login emails caught by a local mailbox. LOGIN_ENV holds the login server's settings.
+# every email to a real address stopped (standby/compat/outside-guard.ts), and login emails caught by a local mailbox. LOGIN_ENV holds the login server's settings.
 services:
   auth:
     env_file: [/opt/castslate/secrets/auth.env.live, /opt/castslate/secrets/rehearsal-auth.env]
@@ -8,7 +7,6 @@ services:
     env_file: [/opt/castslate/secrets/functions.env.live, /opt/castslate/secrets/rehearsal-functions.env]
     environment:
       STANDBY_REHEARSAL: "1"
-      R2_BUCKET: castslate-test-media
       RESEND_API_KEY: not-used-emails-go-through-amazon-ses
   mailbox:
     image: axllent/mailpit:v1.21

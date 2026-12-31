@@ -29,15 +29,16 @@ umask 022
 # The database may talk to the server's own gateway, never to the outside.
 dbip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$($BASE ps -q db)")
 [ -n "$dbip" ] && iptables -I DOCKER-USER 1 -s "$dbip" -o "$wan" -j DROP || { log "could not fence the database"; exit 1; }
-set -a; . $S/core.env; set +a
+set -a; . $S/core.env; . $S/generated.env; set +a
 # The same step the real switch uses; timed jobs still can't run by themselves (CRON_JOBS=off).
-$BASE exec -T db psql -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v svc="$SERVICE_ROLE_KEY" -v anon="$ANON_KEY" \
+$BASE exec -T db psql -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 -v svc="$SERVICE_ROLE_KEY" -v anon="$ANON_KEY" -v admin="$ADMIN_CAMPAIGN_SECRET" \
   -v news_token="$(openssl rand -hex 32)" -v gemini="" -f /dev/stdin < $O/go-live.sql > $C/dumps/rehearsal-golive.txt 2>&1
 golive=$?
 $FULL up -d >/dev/null 2>&1; sleep 12
 cp $C/repo/standby/tests/rehearsal.mjs $C/repo/standby/compat/outside-guard.ts $C/build/
 ( cd $C/build && node_modules/.bin/esbuild outside-guard.ts --format=esm --outfile=outside-guard.mjs --log-level=error )
 COMPOSE_BASE="$BASE" COMPOSE_FULL="$FULL" SECRETS=$S OUT=$P/rehearsal.json GOLIVE=$golive WEBHOOK_SECRET="$WH" \
+  R2_ID="$(sed -n 's/^R2_ACCESS_KEY_ID=//p' $S/functions.env.live)" R2_SECRET="$(sed -n 's/^R2_SECRET_ACCESS_KEY=//p' $S/functions.env.live)" \
   STRIPE_KEY="$(sed -n 's/^STRIPE_SECRET_KEY=//p' $S/functions.env.live)" \
   timeout 1500 node $C/build/rehearsal.mjs >> /var/log/castslate-sync.log 2>&1
 log "tests ended with $?"

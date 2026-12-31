@@ -41,9 +41,9 @@ if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
   [ -f $C/secrets/functions.env.live ] && cp $C/secrets/functions.env.live $C/secrets/functions.env
   echo live > $C/mode; MODE=live
   systemctl disable --now castslate-copy-db.timer
-  set -a; . $C/secrets/core.env; [ -f $C/secrets/vault.env ] && . $C/secrets/vault.env; set +a
+  set -a; . $C/secrets/core.env; . $C/secrets/generated.env; [ -f $C/secrets/vault.env ] && . $C/secrets/vault.env; set +a
   docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -q -v ON_ERROR_STOP=1 \
-    -v svc="$SERVICE_ROLE_KEY" -v anon="$ANON_KEY" -v news_token="$(openssl rand -hex 32)" -v gemini="${GEMINI_API_KEY:-}" \
+    -v svc="$SERVICE_ROLE_KEY" -v anon="$ANON_KEY" -v admin="$ADMIN_CAMPAIGN_SECRET" -v news_token="$(openssl rand -hex 32)" -v gemini="${GEMINI_API_KEY:-}" \
     -f /dev/stdin < $O/go-live.sql >> /var/log/castslate-sync.log 2>&1 && log "database pointed at this server; timed jobs switched on"
 fi
 
@@ -98,6 +98,11 @@ if [ "$(echo "$nets" | wc -l)" -ge 10 ] && [ -n "$wan" ] && iptables -n -L DOCKE
   || log "web port rule could not be set"
 fi
 
+# Once live: a backup every night (first sync after 08:00 UTC), and one soon after the switch.
+if [ "$MODE" = live ] && [ "$(date -u +%F)" != "$(cat $C/dumps/.backup-day 2>/dev/null)" ] && { [ ! -f $C/dumps/.last-backup ] || [ "$(date -u +%H)" -ge 8 ]; }; then
+  date -u +%F > $C/dumps/.backup-day; bash $O/backup-db.sh
+fi
+
 # Status page (no secrets).
 q() { docker compose -f $O/docker-compose.yml exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
 jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.hash 2>/dev/null)" \
@@ -109,6 +114,6 @@ jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.ha
   --arg memory "$(free -m | awk '/Mem:/{m=$3"/"$2} /Swap:/{print m" MB, swap "$3"/"$2" MB"}')" \
   --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
   --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
-  --arg checked "$(date -u +%FT%TZ)" \
-  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, checked:$checked}' \
+  --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, checked:$checked}' \
   > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json

@@ -4,7 +4,7 @@
 //     (@simulator.amazonses.com); any other email is answered "sent" here and goes nowhere;
 //   - Stripe: reading, and making or expiring a checkout page, a test customer or a billing
 //     page. Nothing that charges, refunds or cancels;
-//   - files go only to the test bucket;
+//   - files: only a photo sent through the phone upload (the test actor's; removed afterwards);
 //   - reading public pages works; every other outside call is refused.
 // deno-lint-ignore-file no-explicit-any
 const g = globalThis as any;
@@ -24,7 +24,7 @@ export function verdict(method: string, url: URL, body: string): "pass" | "fake-
     if (read) return "pass";
     return method === "POST" && /^\/v1\/(customers|checkout\/sessions|checkout\/sessions\/[^/]+\/expire|billing_portal\/sessions)$/.test(url.pathname) ? "pass" : "block";
   }
-  if (h.endsWith(".r2.cloudflarestorage.com")) return url.pathname.startsWith("/castslate-test-media/") ? "pass" : "block";
+  if (h.endsWith(".r2.cloudflarestorage.com")) return /^\/castslate-media\/talent-media\/[0-9a-f-]{36}\/phone-upload\//.test(url.pathname) ? "pass" : "block"; // the test actor's own photo, removed after the test
   if (h === "challenges.cloudflare.com") return "pass";
   if (/(indexnow\.org|googleapis\.com|sender\.net|twilio\.com|supabase\.co|resend\.com|api\.cloudflare\.com)$/.test(h)) return "block";
   return read ? "pass" : "block";

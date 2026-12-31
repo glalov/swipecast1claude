@@ -2,6 +2,7 @@
 // public address like a real visitor. Writes results only: no member data, keys or passwords.
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { execFile, execFileSync } from 'node:child_process';
 import { writeFileSync, renameSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
@@ -60,11 +61,17 @@ await test('password reset: email, link, new password', async () => {
   const np = pw(); good(await s.auth.updateUser({ password: np })); must((await client().auth.signInWithPassword({ email: actor.email, password: actor.pass })).error, 'old password still works'); actor.pass = np;
   good(await actor.sb.auth.signInWithPassword({ email: actor.email, password: np }));
 });
+await test('members who are logged in today can stay logged in', async () => {
+  const [all, plain] = (await sql(`select count(*)||'|'||count(*) filter (where exists (select 1 from auth.refresh_tokens t where t.session_id=s.id and not t.revoked)) from auth.sessions s where coalesce(s.refreshed_at, s.created_at) > now() - interval '7 days' and s.user_id not in ('${actor.id}','${cd.id}')`)).split('|').map(Number);
+  must(all && plain / all > 0.9, plain + ' of ' + all + ' recent logins carry over'); return plain + ' of ' + all + ' recent logins carry over';
+});
 await test('Google sign-in is switched on', async () => { const r = await anon.auth.signInWithIdToken({ provider: 'google', token: 'not-a-real-token' }); must(r.error && !/not enabled|unsupported|disabled/i.test(r.error.message), 'answer: ' + r.error?.message); return r.error.message; });
 
 // ---- casting, applying, messages, privacy
 phase('casting');
 let casting, role;
+await test('a new director cannot post before approval', async () => { const r = await cd.sb.from('castings').insert({ cd_id: cd.id, title: 'x', status: 'pending_review', published: false }).select(); must(r.error, 'could post'); });
+good(await admin.from('profiles').update({ can_post_castings: true }).eq('id', cd.id));
 await test('director posts a casting with a role', async () => {
   const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   casting = good(await cd.sb.from('castings').insert({ cd_id: cd.id, title: 'Rehearsal Feature ' + run, type: 'Feature Film', synopsis: 'A test casting made by the rehearsal.', location: 'New York, NY', pay: '$200/day', union_status: 'Non-Union', deadline: day(20), go_live_at: now(), status: 'pending_review', published: false }).select().single());
@@ -94,6 +101,10 @@ await test('photo upload from a phone is saved', async () => {
   const s = good(await actor.sb.rpc('create_phone_upload_session')), token = (Array.isArray(s) ? s[0] : s)?.token ?? s; must(/^[a-f0-9]{64}$/.test(token), 'no upload link');
   const f = new FormData(); f.append('token', token); f.append('file', new Blob([Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAAA//EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AN//Z', 'base64')], { type: 'image/jpeg' }), 'a.jpg');
   const r = await fetch(API + '/functions/v1/phone-upload', { method: 'POST', body: f }), b = await r.json(); must(r.ok, r.status + ' ' + JSON.stringify(b));
+  const key = decodeURI(new URL(b.url).pathname.slice(1)); must(key.startsWith('talent-media/' + actor.id + '/phone-upload/'), 'odd place ' + key);
+  const shown = await fetch(b.url + '?t=' + Date.now()), size = (await shown.arrayBuffer()).byteLength;
+  const s3 = new S3Client({ region: 'auto', endpoint: 'https://97d0d3766d32ac099d7f5c45d7c4fc6f.r2.cloudflarestorage.com', forcePathStyle: true, requestChecksumCalculation: 'WHEN_REQUIRED', credentials: { accessKeyId: process.env.R2_ID, secretAccessKey: process.env.R2_SECRET } });
+  await s3.send(new DeleteObjectCommand({ Bucket: 'castslate-media', Key: key })); must(shown.ok && size > 100, 'photo does not open: ' + shown.status);
 });
 
 // ---- payments (live Stripe account: pages are opened and closed, nothing is paid)
