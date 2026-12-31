@@ -10,7 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const SUPABASE_URL = process.env.SUPABASE_URL || "https://mvqhqbjjvgkftninjcby.supabase.co";
+const SUPABASE_URL = process.env.SUPABASE_URL || "https://api.castslate.com";
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
 const ORIGIN = "https://www.castslate.com";
 const SEO_STYLE = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0";

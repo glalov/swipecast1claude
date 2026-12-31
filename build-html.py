@@ -1370,7 +1370,7 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        see the Jul 1 "Supabase unavailable" login outage (commit 3a5088b). */
     window.__CS_INIT_SB = function(){{
     window.SC_CONFIG = {{
-      SUPABASE_URL: "https://mvqhqbjjvgkftninjcby.supabase.co",
+      SUPABASE_URL: "https://api.castslate.com",
       SUPABASE_ANON_KEY: "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc",
       ADMIN_EMAIL: "officecasting01@gmail.com"
     }};
@@ -1382,7 +1382,18 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
     try {{ if (/[#&?]type=recovery(&|$)/.test((location.hash||"") + "&" + (location.search||""))) window.__csRecovery = true; }} catch(e) {{}}
     /* Guard against CDN failure — createClient is a no-op stub if Supabase didn't load */
     try {{
-      window.sb = window.supabase.createClient(window.SC_CONFIG.SUPABASE_URL, window.SC_CONFIG.SUPABASE_ANON_KEY);
+      /* Same storage name as before the move to our own server (2026-12-31), so members stay
+         signed in. A session made by the old server is marked expired first: the new server
+         then swaps it for a fresh one instead of refusing it. */
+      var csAuthKey = "sb-mvqhqbjjvgkftninjcby-auth-token";
+      try {{
+        var csOld = JSON.parse(localStorage.getItem(csAuthKey) || "null");
+        if (csOld && csOld.access_token && csOld.refresh_token) {{
+          var csClaims = JSON.parse(atob(csOld.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+          if (/\.supabase\.co/.test(csClaims.iss || "")) {{ csOld.expires_at = 1; localStorage.setItem(csAuthKey, JSON.stringify(csOld)); }}
+        }}
+      }} catch(e) {{}}
+      window.sb = window.supabase.createClient(window.SC_CONFIG.SUPABASE_URL, window.SC_CONFIG.SUPABASE_ANON_KEY, {{ auth: {{ storageKey: csAuthKey }} }});
     }} catch(e) {{
       console.error("[CastSlate] Supabase CDN failed to load:", e.message);
       window.sb = {{

@@ -11,7 +11,7 @@
 // that last good copy is served instead. The app asks Supabase itself if this fails (csPublic).
 //
 // The parts are joined as text, not parsed: the Workers Free plan gives a request 10 ms of CPU.
-const SUPABASE_URL = "https://mvqhqbjjvgkftninjcby.supabase.co";
+const SUPABASE_URL = "https://api.castslate.com";
 const ANON = "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
 const COPY_EVERY_MS = 10 * 60 * 1000;
 

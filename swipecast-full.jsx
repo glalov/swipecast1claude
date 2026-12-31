@@ -11368,7 +11368,7 @@ async function openPastDuePayment(onError){
   try{
     const{data:{session:s}}=await window.sb.auth.getSession();
     if(!s)throw new Error("Please sign in again to update your card.");
-    const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+    const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com";
     const res=await fetch(`${supabaseUrl}/functions/v1/stripe-portal`,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":`Bearer ${s.access_token}`},
@@ -11779,7 +11779,7 @@ function PlanSummaryPage({session,myProfile,planKey,onNavigate,onActivated,onRel
           p_user_agent:(typeof navigator!=="undefined"?navigator.userAgent:null),
         });
       }catch(_){}
-      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com";
       const res=await fetch(`${supabaseUrl}/functions/v1/stripe-checkout`,{
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":`Bearer ${authSess.access_token}`},
@@ -12713,7 +12713,7 @@ function FooterSignup({onNavigate,variant="footer"}={}){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){setState("error");setErr("Please enter a valid email.");return;}
     setState("sending");setErr("");
     try{
-      const base=(window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL)||"https://mvqhqbjjvgkftninjcby.supabase.co";
+      const base=(window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL)||"https://api.castslate.com";
       const r=await fetch(base+"/functions/v1/newsletter-subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:v,hp,ms:Date.now()-t0.current})});
       const d=await r.json().catch(()=>({}));
       if(r.ok&&d.ok){setSentTo(v);setState("done");return;}
@@ -15128,7 +15128,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
       const rawPrice=(cls.sale_price||cls.price||"").replace(/[^0-9.]/g,"");
       const parsedPrice=parseFloat(rawPrice);
       if(!parsedPrice||parsedPrice<=0)throw new Error("Could not determine class price. Please contact support.");
-      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com";
       const res=await fetch(`${supabaseUrl}/functions/v1/stripe-checkout`,{
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":`Bearer ${authSess.access_token}`},
@@ -15243,7 +15243,7 @@ function ClassesPage({onNavigate,session,myProfile,isLoggedIn,openClassId,onClas
       if(CS_TEST_VISIT||csIsStaffDevice())return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
-      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com";
       // On www the ping goes through our Cloudflare Worker, which adds the approximate country/state/city (12-16).
       const url=location.hostname==="www.castslate.com"?"/api/tv":`${supabaseUrl}/functions/v1/track-view`;
       const payload=JSON.stringify({path:`/classes/${viewing.id}`,page:"class-detail",referrer:document.referrer||"",session_id:sid,is_logged_in:!!session?.user});
@@ -22862,7 +22862,7 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
 const PHONE_UPLOAD_LIVE=true; // ON for everyone since 2026-10-26 after the owner's tests (upload, delete + re-send)
 try{const g=new URLSearchParams(window.location.search).get("phoneupload");if(g==="1")localStorage.setItem("cs_phoneupload","1");if(g==="0")localStorage.removeItem("cs_phoneupload");}catch(_){}
 function phoneUploadOn(){if(PHONE_UPLOAD_LIVE)return true;try{return localStorage.getItem("cs_phoneupload")==="1";}catch(_){return false;}}
-const PHONE_UPLOAD_FN=(window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co")+"/functions/v1/phone-upload";
+const PHONE_UPLOAD_FN=(window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL||"https://api.castslate.com")+"/functions/v1/phone-upload";
 function _phoneToJpeg(file){
   // iPhone HEIC becomes JPEG here; big photos are shrunk to 2400px on the long side before upload.
   return new Promise((resolve,reject)=>{
@@ -36889,7 +36889,7 @@ const csNet=(function(){
         photos_seen:pSeen, photos_slow:pSlow, photos_failed:pFail, photo_max_ms:pMax,
         visible_ms:vms
       });
-      const url=((window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL)||"https://mvqhqbjjvgkftninjcby.supabase.co")+"/functions/v1/media-health";
+      const url=((window.SC_CONFIG&&window.SC_CONFIG.SUPABASE_URL)||"https://api.castslate.com")+"/functions/v1/media-health";
       if(navigator.sendBeacon) navigator.sendBeacon(url,new Blob([body],{type:"text/plain;charset=UTF-8"}));
       else fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:body,keepalive:true}).catch(function(){});
     }catch(_){}
@@ -41196,7 +41196,7 @@ function AccountSettingsPage({session,profile,onReload,onNavigate,onSignOut,isSu
     try{
       const{data:{session:portalSess}}=await window.sb.auth.getSession();
       if(!portalSess)throw new Error("Please sign in again to manage your billing.");
-      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com";
       const res=await fetch(`${supabaseUrl}/functions/v1/stripe-portal`,{
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":`Bearer ${portalSess.access_token}`},
@@ -65438,7 +65438,7 @@ const PROMO_TEMPLATES=[
 ];
 
 function AdminEmailCampaigns({session}){
-  const SUPA=(window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co");
+  const SUPA=(window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com");
   const [campaigns,setCampaigns]=useState(null);
   const [err,setErr]=useState("");
   const [sel,setSel]=useState(null);
@@ -65878,7 +65878,7 @@ function EventField({f,set,label,k,area,ph}){
   </div>);
 }
 function AdminMonthlyEvent({session}){
-  const SUPA=(window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co");
+  const SUPA=(window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com");
   const LS_KEY="cs_monthly_event_fields_v2";
   const [f,setF]=useState(()=>{try{const s=localStorage.getItem(LS_KEY);if(s)return{...MONTHLY_EVENT_DEFAULTS,...JSON.parse(s)};}catch(_){}return{...MONTHLY_EVENT_DEFAULTS};});
   const [premiumCount,setPremiumCount]=useState(null);
@@ -67187,7 +67187,7 @@ function AdminTalentCatalogDetail({u,src,session,myProfile,onBack}){
     if(!force&&!window.confirm("Send the Talent Agency Directory announcement to "+(u.email||"this member")+" now?\n\nThis sends a real email immediately."))return;
     setAnnBusy(true);setAnnMsg(null);
     try{
-      const SUPA=(window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co");
+      const SUPA=(window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com");
       const {data:{session:s}}=await window.sb.auth.getSession();
       const r=await fetch(SUPA+"/functions/v1/member-announce",{method:"POST",
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+(s?.access_token||"")},
@@ -73384,7 +73384,7 @@ function App(){
       if(typeof window!=="undefined"&&(window.location.pathname||"").startsWith("/admin"))return;
       let sid=localStorage.getItem("sc_sid");
       if(!sid){sid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("sc_sid",sid);}
-      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://mvqhqbjjvgkftninjcby.supabase.co";
+      const supabaseUrl=window.SC_CONFIG?.SUPABASE_URL||"https://api.castslate.com";
       // On www the ping goes through our Cloudflare Worker, which adds the approximate country/state/city (12-16).
       const url=location.hostname==="www.castslate.com"?"/api/tv":`${supabaseUrl}/functions/v1/track-view`;
       const payload=JSON.stringify({path:location.pathname+location.search,page,referrer:document.referrer||"",session_id:sid,is_logged_in:!!session?.user});

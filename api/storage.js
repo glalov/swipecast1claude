@@ -20,7 +20,7 @@
 //   read    booking-uploads, casting-verification: owner or admin, via a signed link.
 const r2 = require("./_lib/r2.js");
 
-const SUPABASE_URL = process.env.SUPABASE_URL || "https://mvqhqbjjvgkftninjcby.supabase.co";
+const SUPABASE_URL = process.env.SUPABASE_URL || "https://api.castslate.com";
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
 
 const MB = 1024 * 1024;

@@ -8,7 +8,7 @@
 // The token is signed with STORAGE_SIGNING_KEY (a Worker secret) and names exactly one file, its type,
 // size and cache header, and an expiry. The app (swipecast-full.jsx csStorage) needs no change: it PUTs
 // to whatever URL it is given, with the headers it is given.
-const SUPABASE_URL = "https://mvqhqbjjvgkftninjcby.supabase.co";
+const SUPABASE_URL = "https://api.castslate.com";
 const ANON = "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
 const MEDIA_ORIGIN = "https://media.castslate.com";
 

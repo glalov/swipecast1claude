@@ -5,7 +5,7 @@
 //
 // No JSON.parse of the ~1 MB list: on the Workers Free plan a request gets 10 ms of CPU, and parsing
 // the list alone can use most of it. The text is checked to look like a JSON array instead.
-const SUPABASE_URL = "https://mvqhqbjjvgkftninjcby.supabase.co";
+const SUPABASE_URL = "https://api.castslate.com";
 const ANON = "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
 const KEY = "feeds/castings.json";
 

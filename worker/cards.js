@@ -7,7 +7,7 @@
 // by the next day (the same as Vercel's one-day cache). If drawing fails, the last copy is served, and
 // with no copy at all the site-wide image, never an error: a crawler that gets an error remembers
 // "no image" for that link.
-const SUPABASE_URL = "https://mvqhqbjjvgkftninjcby.supabase.co";
+const SUPABASE_URL = "https://api.castslate.com";
 const ANON = "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc";
 const DAY = 24 * 3600 * 1000;
 

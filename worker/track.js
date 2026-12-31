@@ -2,7 +2,7 @@
 // straight to Supabase's track-view; here we add the visit's approximate place from Cloudflare
 // (request.cf: country, state, city) and pass it on. The IP address is never sent or stored.
 // Answers at once; the hand-off to Supabase finishes in the background.
-const TRACK_URL = "https://mvqhqbjjvgkftninjcby.supabase.co/functions/v1/track-view";
+const TRACK_URL = "https://api.castslate.com/functions/v1/track-view";
 
 export async function trackView(request, ctx) {
   const ok = () => new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });

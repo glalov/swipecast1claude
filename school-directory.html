@@ -328,18 +328,18 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
   <script>/* Homepage: ask for the news (13 KB) the moment app.js is in, not after it has started (2026-12-30), so the news is there when the page opens instead of pushing it down later. app.js picks the answers up (csEarlyGet). */
   window.__csEarly=function(){if(window.__csE||location.pathname!=="/"||!window.fetch)return;var g=function(u){var p=fetch(u);p.catch(function(){});return p;};window.__csE={"/api/public-info?part=core":g("/api/public-info?part=core")};};</script>
-  <link rel="preload" as="script" href="/app.js?v=20261230-232904" onload="window.__csAppPre=1;window.__csEarly&&__csEarly()" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20261231-002401" onload="window.__csAppPre=1;window.__csEarly&&__csEarly()" onerror="window.__csAppPre=1"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20261230-232904 -->
-  <meta name="build-version" content="20261230-232904"/>
+  <!-- BUILD: 20261231-002401 -->
+  <meta name="build-version" content="20261231-002401"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){
       try{
-        var B="20261230-232904";
+        var B="20261231-002401";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1457,7 +1457,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
        see the Jul 1 "Supabase unavailable" login outage (commit 3a5088b). */
     window.__CS_INIT_SB = function(){
     window.SC_CONFIG = {
-      SUPABASE_URL: "https://mvqhqbjjvgkftninjcby.supabase.co",
+      SUPABASE_URL: "https://api.castslate.com",
       SUPABASE_ANON_KEY: "sb_publishable_J8nl68IlCex_G9sjNQX1kQ_vsb7AzNc",
       ADMIN_EMAIL: "officecasting01@gmail.com"
     };
@@ -1469,7 +1469,18 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     try { if (/[#&?]type=recovery(&|$)/.test((location.hash||"") + "&" + (location.search||""))) window.__csRecovery = true; } catch(e) {}
     /* Guard against CDN failure — createClient is a no-op stub if Supabase didn't load */
     try {
-      window.sb = window.supabase.createClient(window.SC_CONFIG.SUPABASE_URL, window.SC_CONFIG.SUPABASE_ANON_KEY);
+      /* Same storage name as before the move to our own server (2026-12-31), so members stay
+         signed in. A session made by the old server is marked expired first: the new server
+         then swaps it for a fresh one instead of refusing it. */
+      var csAuthKey = "sb-mvqhqbjjvgkftninjcby-auth-token";
+      try {
+        var csOld = JSON.parse(localStorage.getItem(csAuthKey) || "null");
+        if (csOld && csOld.access_token && csOld.refresh_token) {
+          var csClaims = JSON.parse(atob(csOld.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+          if (/\.supabase\.co/.test(csClaims.iss || "")) { csOld.expires_at = 1; localStorage.setItem(csAuthKey, JSON.stringify(csOld)); }
+        }
+      } catch(e) {}
+      window.sb = window.supabase.createClient(window.SC_CONFIG.SUPABASE_URL, window.SC_CONFIG.SUPABASE_ANON_KEY, { auth: { storageKey: csAuthKey } });
     } catch(e) {
       console.error("[CastSlate] Supabase CDN failed to load:", e.message);
       window.sb = {
@@ -1497,7 +1508,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20261230-232904"
+        "/app.js?v=20261231-002401"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1568,7 +1579,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20261230-232904';
+      s.src='/castoria.js?v=20261231-002401';
       s.async=true;
       document.body.appendChild(s);
     }
