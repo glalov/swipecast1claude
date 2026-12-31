@@ -51,6 +51,18 @@ const shimName = {
     });
   },
 };
+// Links inside emails (unsubscribe, confirm) must open from anywhere, so they use the public
+// address; everything else keeps talking to the database over this server's own network.
+const publicLinks = {
+  name: 'public-links',
+  setup(b) {
+    b.onLoad({ filter: /\/(index|deployed)\.ts$/ }, (a) => {
+      if (a.path.includes('node_modules')) return null;
+      const src = readFileSync(a.path, 'utf8');
+      return { contents: src.replace(/^(const (?:UNSUB_BASE|FN_BASE|SUB_FN|FN_URL)\s*=\s*`)\$\{SUPABASE_URL\}(\/functions\/v1\/)/gm, '$1https://api.castslate.com$2'), loader: 'ts' };
+    });
+  },
+};
 const external = [...builtinModules, ...builtinModules.map((m) => 'node:' + m)];
 let ok = 0, failed = [];
 for (const src of srcs) for (const name of readdirSync(src)) {
@@ -65,7 +77,7 @@ for (const src of srcs) for (const name of readdirSync(src)) {
     await build({
       stdin: { contents: start, resolveDir: join(src, name), loader: 'ts', sourcefile: 'start.ts' }, bundle: true, format: 'esm', platform: 'browser', target: 'es2022',
       conditions: ['deno', 'worker', 'browser', 'import', 'module', 'default'], mainFields: ['browser', 'module', 'main'],
-      outfile: join(out, name, 'index.js'), plugins: [remap, shimName], external, logLevel: 'silent',
+      outfile: join(out, name, 'index.js'), plugins: [remap, shimName, publicLinks], external, logLevel: 'silent',
       banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url); globalThis.global ??= globalThis; globalThis.__csFn = ' + JSON.stringify(name) + ';' },
       loader: { '.ttf': 'binary', '.woff': 'binary', '.png': 'binary', '.jpg': 'binary', '.wasm': 'binary' },
     });

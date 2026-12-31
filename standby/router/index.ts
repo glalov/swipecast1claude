@@ -33,6 +33,9 @@ Deno.serve(async (req: Request) => {
       // Each function is pre-built into one file (tools/bundle-functions.mjs), so nothing is fetched at start.
       memoryLimitMb: 256,
       workerTimeoutMs: 150_000,
+      // The runner's own default stops a function after about 2 s of work, which cut off the noon emails.
+      cpuTimeSoftLimitMs: 30_000,
+      cpuTimeHardLimitMs: 60_000,
       noModuleCache: false,
       importMapPath: null,
       envVars,
