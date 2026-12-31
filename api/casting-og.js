@@ -192,6 +192,18 @@ function searchLinks(c) {
     `<h2>Popular searches</h2><ul>${pop.map(li).join("")}<li><a href="${ORIGIN}/browse-castings">All casting calls</a></li></ul>`;
 }
 
+// First word for the dates, same as cardWhenWord() in swipecast-full.jsx: a play doesn't shoot.
+function whenWord(type, ranged) {
+  const t = String(type || "");
+  if (/^(Theater|Off-Broadway Theater|Off-Off-Broadway Theater|Musical Theater)$/.test(t)) return ranged ? "Rehearsals and shows" : "On stage";
+  if (t === "Workshop / Staged Reading") return ranged ? "Rehearsals and reading" : "Reads";
+  if (t === "Table Read") return "Reads";
+  if (/^(Voiceover|Podcast \/ Audio Drama|Animation|Video Game|Motion Capture)$/.test(t)) return "Records";
+  if (/^(Live Event|Hosting \/ Presenter)$/.test(t)) return "Event";
+  if (/^(Dance Project|Performance Art)$/.test(t)) return "Dates";
+  return "Shoots";
+}
+
 function buildSeoBlock(c, roles, slug) {
   const e = escapeText;
   const facts = [
@@ -199,7 +211,7 @@ function buildSeoBlock(c, roles, slug) {
     c.location && `Location: ${c.location}`,
     c.union_status && `Union status: ${c.union_status}`,
     c.pay && `Pay: ${String(c.pay).trim()}`,
-    c.shoot_start && `Shoots: ${fmtDate(c.shoot_start)}${c.shoot_end ? ` – ${fmtDate(c.shoot_end)}` : ""}`,
+    c.shoot_start && `${whenWord(c.type, c.shoot_end && c.shoot_end !== c.shoot_start)}: ${fmtDate(c.shoot_start)}${c.shoot_end ? ` – ${fmtDate(c.shoot_end)}` : ""}`,
     c.deadline && `Apply by: ${fmtDate(c.deadline)}`,
   ].filter(Boolean);
   const roleItems = roles

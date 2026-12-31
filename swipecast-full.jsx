@@ -108,6 +108,9 @@ const ES_WORD={Lead:"Protagonista",Supporting:"Secundario",Principal:"Principal"
 function esCard(s,lang){
   if(lang!=='es'||!s||typeof s!=='string')return s;
   if(ES_WORD[s])return ES_WORD[s];
+  // "Rehearsals and shows Feb 16 …" goes through the same "Shoots …" patterns, then gets its own word.
+  const ww=/^(Rehearsals and shows|On stage|Rehearsals and reading|Reads|Records|Event|Dates)(?= (?:[A-Z][a-z]{2} \d|in |at ))/.exec(s);
+  if(ww)return esCard("Shoots"+s.slice(ww[0].length),lang).replace(/^Rodaje/,{"Rehearsals and shows":"Ensayos y funciones","On stage":"En escena","Rehearsals and reading":"Ensayos y lectura","Reads":"Lectura","Records":"Grabación","Event":"Evento","Dates":"Fechas"}[ww[1]]);
   let x=s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:, (\d{4}))?/g,(m,mo,d,y)=>d+" "+ES_MON[mo]+(y?" "+y:""));
   const R=[[/^Apply by (.+)$/,"Postula antes del $1"],[/^Accepting submissions$/,"Recibiendo postulaciones"],[/^Posted just now$/,"Publicado hace un momento"],[/^Posted 1 minute ago$/,"Publicado hace 1 minuto"],[/^Posted (\d+) minutes ago$/,"Publicado hace $1 minutos"],[/^Posted 1 hour ago$/,"Publicado hace 1 hora"],[/^Posted (\d+) hours ago$/,"Publicado hace $1 horas"],[/^Posted today$/,"Publicado hoy"],[/^Posted yesterday$/,"Publicado ayer"],[/^Posted last (\w+)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)+" pasado"],[/^Posted on (\w+day)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)],[/^Posted on (.+)$/,"Publicado el $1"],[/^Applications closed$/,"Postulaciones cerradas"],[/^Closes today — apply now$/,"Cierra hoy, postula ya"],[/^1 day left to apply$/,"Queda 1 día para postular"],[/^(\d+) days left to apply$/,"Quedan $1 días para postular"],[/^Closes today$/,"Cierra hoy"],[/^Closes tomorrow$/,"Cierra mañana"],[/^Closes in (\d+) days$/,"Cierra en $1 días"],[/^Shoots (.+?) (?:in|at) (.+)$/,"Rodaje: $1 en $2"],[/^Shoots (in|at) (.+)$/,"Rodaje en $2"],[/^Shoots /,"Rodaje: "]];
   for(const [re,to] of R){if(re.test(x)){x=x.replace(re,to);break;}}
@@ -1031,9 +1034,11 @@ function whereWhenLine(c){
   // desk") reads "at a …", lower-cased; a neighbourhood keeps "in".
   const art=/^(a|an|the)\s/i.test(loc);
   const where=art?"at "+loc.charAt(0).toLowerCase()+loc.slice(1):"in "+loc;
-  if(when&&loc)return `Shoots ${when} ${where}.`;
-  if(when)return `Shoots ${when}.`;
-  return `Shoots ${where}.`;
+  // Same first word as the cards: a play has rehearsals and shows, it doesn't shoot (owner, 2026-12-31).
+  const word=cardWhenWord(c.type,!when||/–/.test(when))[0];
+  if(when&&loc)return `${word} ${when} ${where}.`;
+  if(when)return `${word} ${when}.`;
+  return `${word==="Dates"?"Takes place":word} ${where}.`;
 }
 // The dates and the location are owned by shoot_start / shoot_end /
 // shoot_location and printed by whereWhenLine(). The schedule note is an
@@ -21414,7 +21419,8 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
               const md=(t)=>t.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
               const when=s0?(s1&&s1-s0>0?(s0.getUTCMonth()===s1.getUTCMonth()?`${md(s0)}–${s1.getUTCDate()}`:`${md(s0)} – ${md(s1)}`):md(s0)):"";
               const where=String(c.shoot_location||c.location||"").trim();
-              const shoots=[when&&`Shoots ${when}`,where&&(when?`in ${where}`:`Shoots in ${where}`)].filter(Boolean).join(" ");
+              const wd=cardWhenWord(c.type,!when||/–/.test(when))[0];
+              const shoots=[when&&`${wd} ${when}`,where&&(when?`in ${where}`:`${wd==="Dates"?"Takes place":wd} in ${where}`)].filter(Boolean).join(" ");
               const long=String(r.desc||"").length>150||story.length>170;
               const clamp=(lines)=>long&&!roleBriefOpen?{display:"-webkit-box",WebkitLineClamp:lines,WebkitBoxOrient:"vertical",overflow:"hidden"}:{};
               return <div style={{marginBottom:20}}>
@@ -23725,7 +23731,7 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
   const topRate=roleTopRate(roles);
   const payV=topRate?payRange(roles):(casting.pay||"");
   const paySub=topRate&&casting.pay&&!/^\s*(up to\s*)?\$[\d,.]+(\s*(\/\w+|flat|per \w+))?\s*$/i.test(casting.pay)?casting.pay:"";
-  const facts=[["Pay",payV,paySub,true],["Shoots",shoot],["Union",casting.union]].filter(f=>f[1]);
+  const facts=[["Pay",payV,paySub,true],[cardWhenWord(casting.type,/–/.test(shoot))[0],shoot],["Union",casting.union]].filter(f=>f[1]);
   const isPicked=r=>!!(pending&&pending.role&&(pending.role.id!=null?pending.role.id===r.id:pending.role.name===r.name));
   const picked=pending&&pending.role;
   return(<div className="cg-page">
