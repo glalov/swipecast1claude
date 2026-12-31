@@ -107,6 +107,13 @@ if [ "$(echo "$nets" | wc -l)" -ge 10 ] && [ -n "$wan" ] && iptables -n -L DOCKE
   || log "web port rule could not be set"
 fi
 
+# The limited way in for the owner's writing tasks (task-access.sql), again whenever that file changes.
+if [ "$MODE" = live ] && [ "$(sha256sum < $O/task-access.sql)" != "$(cat $C/dumps/.task-access 2>/dev/null)" ]; then
+  if docker compose -f $O/docker-compose.yml exec -T db psql -X -q -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /dev/stdin < $O/task-access.sql > $C/dumps/task-access.log 2>&1; then
+    sha256sum < $O/task-access.sql > $C/dumps/.task-access; log "writing tasks' access set up"
+  else log "writing tasks' access FAILED"; fi
+fi
+
 # Just after the switch: fetch anything new that open pages still sent to the old server.
 if [ "$MODE" = live ]; then bash $O/catch-up.sh; fi
 
@@ -126,6 +133,6 @@ jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.ha
   --arg memory "$(free -m | awk '/Mem:/{m=$3"/"$2} /Swap:/{print m" MB, swap "$3"/"$2" MB"}')" \
   --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
   --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
-  --arg late "$(cat $C/dumps/catch-up.txt 2>/dev/null)" --arg payments "$(grep -c '^STRIPE_WEBHOOK_SECRET=whsec_' $C/secrets/generated.env 2>/dev/null)" --arg switch "$(grep -aE 'switch|payment notices|database pointed|old admin' /var/log/castslate-sync.log | tail -5)" --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
-  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, catch_up:$late, checked:$checked}' \
+  --arg late "$(cat $C/dumps/catch-up.txt 2>/dev/null)" --arg tasks "$([ -f $C/dumps/.task-access ] && echo ok; grep -a ERROR $C/dumps/task-access.log 2>/dev/null | head -2 | cut -c1-200)" --arg payments "$(grep -c '^STRIPE_WEBHOOK_SECRET=whsec_' $C/secrets/generated.env 2>/dev/null)" --arg switch "$(grep -aE 'switch|payment notices|database pointed|old admin' /var/log/castslate-sync.log | tail -5)" --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, catch_up:$late, writing_tasks:$tasks, checked:$checked}' \
   > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json
