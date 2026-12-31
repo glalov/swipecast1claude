@@ -3,7 +3,7 @@
 # Reads the live Supabase database with the read-only login backup_reader; if Supabase can't be
 # reached, uses the newest weekly copy in Cloudflare R2. Checks every table's row count against
 # the source. Never runs once the server is live (/opt/castslate/mode = live).
-# Changing this file or after-restore.sql makes a standby take a fresh copy (last: 2026-12-30 23:10).
+# Changing this file or after-restore.sql makes a standby take a fresh copy (last: 2026-12-31 00:12).
 set -uo pipefail
 C=/opt/castslate; O=$C/repo/standby/oracle; D=$C/dumps
 DC="docker compose -f $O/docker-compose.yml"
@@ -21,6 +21,10 @@ if $DC exec -T -e PGPASSWORD="$BACKUP_DB_PASSWORD" db psql -X -q -tA $SRC -v ON_
    && $DC exec -T -e PGPASSWORD="$BACKUP_DB_PASSWORD" db pg_dump $SRC --format=custom --compress=6 --file=/dumps/new.dump 2>> $D/report.txt \
    && $DC exec -T -e PGPASSWORD="$BACKUP_DB_PASSWORD" db psql -X -q -tA $SRC -f /dumps/count-rows.sql -o /dumps/live-after.txt 2>> $D/report.txt; then
   source="live Supabase"
+elif rm -f $D/new.dump $D/live-*.txt; [ -n "$(find $D/last-good.dump -mmin -2160 -size +1M 2>/dev/null)" ]; then
+  # This server's own last good copy (up to 36 hours old) is newer than the weekly one in R2.
+  log "Live Supabase could not be read; keeping this server's own last good copy."
+  cp -p $D/last-good.dump $D/new.dump && source="this server's copy of $(date -u -r $D/last-good.dump +%FT%TZ)"
 else
   log "Live Supabase could not be read; using the newest copy in Cloudflare R2."
   R2="-e RCLONE_CONFIG_R2_TYPE=s3 -e RCLONE_CONFIG_R2_PROVIDER=Cloudflare -e RCLONE_CONFIG_R2_REGION=auto -e RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true \
