@@ -1013,13 +1013,17 @@ function cardWhenLabel(c){
   if(days>7)return ["Filming","Filmación"];
   return w;
 }
-// "New York, NY" for a card whose place line gives no city ("A small private clinic set"); "" when it already does.
+// The place in a card's facts line (owner, 2026-12-31): the borough or town the job is in ("Brooklyn, NY"), read from
+// the shoot location, so it changes from card to card. Several boroughs, or a place that names none, give the casting's
+// own city; so does a shoot location that is only the town, which would print the same words twice.
 function cardCity(c){
-  const loc=String(c.location||"").trim(),place=String(shootLocationForLine(c)||"").trim();
-  if(!loc||!place||/remote|nationwide|worldwide/i.test(loc))return "";
-  const city=loc.split(",")[0].trim().toLowerCase();
-  if(place.toLowerCase().includes(city)||/,\s*[A-Z]{2}\b/.test(place)||/\b(Manhattan|Brooklyn|Queens|Bronx|Staten Island|New York)\b/i.test(place))return "";
-  return loc;
+  const loc=String(c.location||"").trim(),place=String(c.shoot_location||"").trim();
+  if(!loc||!place||/remote|nationwide|worldwide/i.test(loc))return loc;
+  const seen=new Set((place.replace(/\b(Manhattan|Queens|Brooklyn)\s+(Ave|Avenue|Bridge|Blvd|Boulevard|St|Street|College)\b/gi,"").match(/\b(Manhattan|Brooklyn|Queens|Bronx|Staten Island)\b/gi)||[]).map(x=>x.toLowerCase()));
+  let out="";
+  if(seen.size===1&&/, NY$/.test(loc)){const b=[...seen][0].replace(/\b[a-z]/g,m=>m.toUpperCase());out=(b==="Bronx"?"The Bronx":b)+", NY";}
+  else if(!seen.size){const m=place.match(/(?:^|[(,;—–-]\s*|\b(?:in|near|at)\s+)([A-Z][\w.'’]*(?: [A-Z][\w.'’]*){0,2}), ([A-Z]{2})\b/);if(m)out=`${m[1]}, ${m[2]}`;}
+  return out&&out.toLowerCase()!==place.toLowerCase()?out:loc;
 }
 function CardWhen({c,lang}){
   const dates=cardShootChip(c).replace(/^Shoots\s+/,""),place=(shootLocationForLine(c)||c.location||"").trim();
@@ -25699,7 +25703,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             const rateLine=castingTopRate(c);
             const posted=castingFreshLabel(c,isClosedCard,5);   // Browse shows its countdown up to 5 days (const soon below)
             // "Non-Union" sat on nearly every card, so only union jobs say it here; the casting page always does, and it
-            // returns when the union filter is on. The city shows only when the place line doesn't name one (owner, 2026-12-31).
+            // returns when the union filter is on. Every card says pay, place and date; the red countdown is the date when it shows (owner, 2026-12-31).
             const facts=[rateLine?rateLine.text:"",cardCity(c),f.union||!/^non-?\s?union$/i.test(String(c.union||"").trim())?c.union||"":"",posted].filter(Boolean);
             const roleCount=c.roles?.length||0;
             const isSaved=savedIds.has(c.id);
