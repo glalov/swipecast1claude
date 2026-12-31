@@ -5,7 +5,7 @@ Checks, in plain requests (no JavaScript runs, so no page views, pixels or media
   Website       the homepage loads and links app.js; app.js loads
   Casting pages sitemap.xml, one casting page from it, the castings list (/api/castings-feed)
   Photos        one casting photo on media.castslate.com (taken from the castings list)
-  Sign-in       Supabase sign-in (auth health) and the database (one tiny read)
+  Sign-in       our server's sign-in (auth health) and the database (one tiny read)
 Anything that fails gets a second try a minute later; only a problem that is still there counts.
 
 Writes the result as JSON (--out) for the workflow, prints a short report, and exits
@@ -16,7 +16,7 @@ Writes the result as JSON (--out) for the workflow, prints a short report, and e
 import argparse, datetime, json, os, re, socket, sys, time, urllib.error, urllib.request
 
 SITE = "https://www.castslate.com"
-SUPABASE = "https://mvqhqbjjvgkftninjcby.supabase.co"
+SUPABASE = "https://api.castslate.com"  # our own server since 2026-12-31; the name is kept from before
 UA = "Mozilla/5.0 (compatible; CastSlate-site-check/1.0; +https://www.castslate.com)"
 TIMEOUT = 25
 
@@ -33,7 +33,7 @@ AREAS = {
                "Photos and videos live on Cloudflare R2 (media.castslate.com). Check "
                "https://www.cloudflarestatus.com. Moving the website to Vercel would not help here."),
     "signin": ("Sign-in or database down",
-               "Supabase is not answering. Check https://status.supabase.com. Moving the website "
+               "CastSlate's own server on Amazon is not answering. Ask Claude to check api.castslate.com. Moving the website "
                "would not help here."),
 }
 
@@ -177,8 +177,8 @@ CHECKS = [  # (area, name, method); order matters: later checks use what earlier
     ("castings", "A casting page", "casting_page"),
     ("castings", "Castings list", "castings_list"),
     ("photos", "A casting photo", "photo"),
-    ("signin", "Sign-in (Supabase)", "auth"),
-    ("signin", "Database (Supabase)", "database"),
+    ("signin", "Sign-in", "auth"),
+    ("signin", "Database", "database"),
 ]
 
 
