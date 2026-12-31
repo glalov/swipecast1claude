@@ -481,6 +481,8 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
        here, as that restarts the full auth cycle and causes "random logout" flicker. */
     (function(){{
       try{{
+        /* Never on Google's return page: reloading there cut a sign-in in half (2026-12-31). */
+        if(location.pathname==="/auth/google")return;
         var B="{BUILD_VERSION}";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);

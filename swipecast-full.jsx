@@ -22848,7 +22848,7 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     // login page with a plain message, never on the server's raw error page (owner, 2026-12-31).
     const fallback=()=>{try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.setItem("cs_g_failed","1");}catch(_){}window.location.replace("/login");};
     // The reason goes to Admin > Error log. No email or token in it.
-    const why=(step,error)=>{try{return Promise.race([new Promise(ok=>setTimeout(ok,1500)),window.sb.from("client_errors").insert({page:"/auth/google",message:("Google sign-in: "+step+(error?" | "+(error.status||"")+" "+(error.code||"")+" "+(error.message||error):"")).slice(0,400),url:"/auth/google",user_agent:(navigator.userAgent||"").slice(0,300)}).then(()=>{},()=>{})]);}catch(_){return Promise.resolve();}};
+    const why=(step,error)=>{try{return Promise.race([new Promise(ok=>setTimeout(ok,1500)),window.sb.from("client_errors").insert({page:"/auth/google",message:("Google sign-in: "+step+(mine?" | "+Math.round((Date.now()-mine.t)/1000)+"s after the button":"")+(sessionStorage.getItem("cs_g_retry")==="1"?" | second try":"")+(error?" | "+(error.status||"")+" "+(error.code||"")+" "+(error.message||error):"")).slice(0,400),url:"/auth/google",user_agent:(navigator.userAgent||"").slice(0,300)}).then(()=>{},()=>{})]);}catch(_){return Promise.resolve();}};
     // A failed return (an old Google page reused with Back, or a hiccup at the server) goes through Google ONE more time.
     const again=()=>{
       let retry=false;
@@ -22857,7 +22857,9 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
     };
     if(!window.sb?.auth?.signInWithIdToken){fallback();return;}
     if(!mine){why(started.length?"page did not match this sign-in":"no sign-in was started in this tab").then(again);return;}
-    const signIn=()=>csCaptchaToken().then(captchaToken=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce,options:{captchaToken}}));
+    // No robot check here: the server does not ask for one with a Google answer, and waiting for it (up to 23 s) left
+    // people looking at a signed-out page, so they pressed Google again (owner, 2026-12-31).
+    const signIn=()=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce});
     // A dropped connection or a busy server gets a second quiet try with the same Google answer first.
     const passing=e=>!!e&&(!e.status||e.status>=500||e.status===429);
     signIn().then(r=>{if(!passing(r.error))return r;why("first try",r.error);return new Promise(ok=>setTimeout(ok,1200)).then(signIn);})
@@ -72354,7 +72356,7 @@ function App(){
   // network died), release the hold rather than sitting on a loader forever.
   useEffect(()=>{
     if(!oauthPending)return;
-    const t=setTimeout(()=>setOauthPending(false),6000);
+    const t=setTimeout(()=>setOauthPending(false),12000);
     return()=>clearTimeout(t);
   },[oauthPending]);
   const [pendingApply,setPendingApply]=useState(null);
