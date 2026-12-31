@@ -14133,7 +14133,7 @@ function LoginPage({onNavigate,onLoggedIn,authNotice,clearAuthNotice,getPending}
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [loading,setLoading]=useState(false);
-  const [err,setErr]=useState(()=>{try{return sessionStorage.getItem("cs_g_failed")==="1"?"Google sign-in didn't finish. Please press Continue with Google again.":"";}catch(_){return "";}});
+  const [err,setErr]=useState(()=>{try{return sessionStorage.getItem("cs_g_failed")?"Google sign-in didn't finish. Please press Continue with Google again. (Code "+sessionStorage.getItem("cs_g_failed")+")":"";}catch(_){return "";}});
   useEffect(()=>{try{sessionStorage.removeItem("cs_g_failed");}catch(_){}},[]);
   const [forgot,setForgot]=useState(false);
   const [sentReset,setSentReset]=useState(false);
@@ -22818,11 +22818,23 @@ async function _gSha256(s){const b=await crypto.subtle.digest("SHA-256",new Text
 // the button, or Back to Google's page to pick another account, returns with an EARLIER one; keeping only the latest
 // refused those good sign-ins and sent people to Google twice (owner, 2026-12-31).
 function _gStarted(){try{const l=JSON.parse(sessionStorage.getItem("cs_g_started")||"[]");return Array.isArray(l)?l.filter(x=>x&&x.s&&x.n&&Date.now()-x.t<3600000):[];}catch(_){return [];}}
+// One private key per browser (localStorage, with a cookie as a spare). The one-use code for a sign-in is made from this
+// key and the "state" that goes to Google and back, so the return page can make it again from the address alone: any
+// tab, any page version, nothing to remember. A return this browser did not start gives a code that does not fit the
+// token, and the server refuses it (owner, 2026-12-31, after "page did not match" kept coming back).
+function _gKey(){
+  let k="";
+  try{k=localStorage.getItem("cs_g_key")||"";}catch(_){}
+  if(!/^[0-9a-f]{48}$/.test(k)){const m=/(?:^|; )cs_g_key=([0-9a-f]{48})(?:;|$)/.exec(document.cookie||"");k=m?m[1]:_gRand();}
+  try{localStorage.setItem("cs_g_key",k);}catch(_){}
+  try{document.cookie="cs_g_key="+k+"; path=/; max-age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");}catch(_){}
+  return k;
+}
 async function googleDirectSignIn(isRetry){
   // A fresh click on a Google button gets its one automatic retry back (see the return leg below).
   if(isRetry!==true){try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}
   // Google gets the hashed nonce; Supabase gets the raw one and checks it against the token.
-  const nonce=_gRand(),state=_gRand();
+  const state=_gRand(),nonce=await _gSha256(_gKey()+"."+state);
   sessionStorage.setItem("cs_g_started",JSON.stringify([{s:state,n:nonce,t:Date.now()},..._gStarted()].slice(0,6)));
   // Same one-shot flag the old OAuth flow set: without it SIGNED_IN skips the post-login
   // routing and a Google log-in stopped on the homepage (2026-10-26).
@@ -22838,18 +22850,26 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
 // old flow did, so the existing post-login routing (pending account type, apply drafts) works unchanged.
 (function(){
   try{
-    if(window.location.pathname!=="/auth/google")return;
+    if(window.location.pathname!=="/auth/google"){
+      // If the page loads a second time right after Google's return (seen as the curtain playing twice), note it once.
+      const back=Number(sessionStorage.getItem("cs_g_back")||0);
+      if(back){sessionStorage.removeItem("cs_g_back");const ago=Date.now()-back,nav=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type||"";
+        if(ago<15000&&window.sb?.from)window.sb.from("client_errors").insert({page:"/auth/google",message:"Google sign-in: page loaded again "+Math.round(ago/1000)+"s after the return | "+nav+" | "+window.location.pathname.slice(0,60),url:"/auth/google"}).then(()=>{},()=>{});}
+      return;
+    }
     const h=new URLSearchParams((window.location.hash||"").replace(/^#/,""));
     const token=h.get("id_token"),state=h.get("state"),err=h.get("error");
     const started=_gStarted();
     // A login page opened before 2026-12-31 (an old tab, or one brought back with Back) saved its sign-in in these two instead.
     try{const os=sessionStorage.getItem("cs_g_state"),on=sessionStorage.getItem("cs_g_nonce");if(os&&on)started.push({s:os,n:on,t:Date.now()});}catch(_){}
-    const mine=started.find(x=>x.s===state),nonce=mine?mine.n:"";
+    const mine=started.find(x=>x.s===state);
+    const nonceFor=()=>mine?Promise.resolve(mine.n):_gSha256(_gKey()+"."+state);
     window.history.replaceState(null,"","/");
     if(err||!token){try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_retry");}catch(_){}return;} // cancelled at Google: just stay on the homepage
     // Our own server (since 2026-12-31) only takes the direct route, so a sign-in that failed twice ends on our
     // login page with a plain message, never on the server's raw error page (owner, 2026-12-31).
-    const fallback=()=>{try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.setItem("cs_g_failed","1");}catch(_){}window.location.replace("/login");};
+    let code="G0"; // shown small with the message on the login page, so a screenshot says what went wrong
+    const fallback=()=>{try{sessionStorage.removeItem("sc_oauth_login");sessionStorage.removeItem("cs_g_back");sessionStorage.setItem("cs_g_failed",code);}catch(_){}window.location.replace("/login");};
     // The reason goes to Admin > Error log. No email or token in it.
     const why=(step,error)=>{try{return Promise.race([new Promise(ok=>setTimeout(ok,1500)),window.sb.from("client_errors").insert({page:"/auth/google",message:("Google sign-in: "+step+(mine?" | "+Math.round((Date.now()-mine.t)/1000)+"s after the button":"")+(sessionStorage.getItem("cs_g_retry")==="1"?" | second try":"")+(error?" | "+(error.status||"")+" "+(error.code||"")+" "+(error.message||error):"")).slice(0,400),url:"/auth/google",user_agent:(navigator.userAgent||"").slice(0,300)}).then(()=>{},()=>{})]);}catch(_){return Promise.resolve();}};
     // A failed return (an old Google page reused with Back, or a hiccup at the server) goes through Google ONE more time.
@@ -22858,15 +22878,17 @@ try{const g=new URLSearchParams(window.location.search).get("gdirect");if(g==="1
       try{retry=sessionStorage.getItem("cs_g_retry")!=="1";if(retry)sessionStorage.setItem("cs_g_retry","1");else sessionStorage.removeItem("cs_g_retry");}catch(_){retry=false;}
       if(retry)googleDirectSignIn(true).catch(fallback);else fallback();
     };
-    if(!window.sb?.auth?.signInWithIdToken){fallback();return;}
-    if(!mine){why(started.length?"page did not match this sign-in":"no sign-in was started in this tab").then(again);return;}
+    if(!window.sb?.auth?.signInWithIdToken){code="G1";fallback();return;}
+    if(!state){code="G2";why("no state came back").then(again);return;}
+    // The post-login routing flag, set again here in case this tab does not have it.
+    try{sessionStorage.setItem("sc_oauth_login","1");sessionStorage.setItem("cs_g_back",String(Date.now()));}catch(_){}
     // No robot check here: the server does not ask for one with a Google answer, and waiting for it (up to 23 s) left
     // people looking at a signed-out page, so they pressed Google again (owner, 2026-12-31).
-    const signIn=()=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce});
+    const signIn=()=>nonceFor().then(nonce=>window.sb.auth.signInWithIdToken({provider:"google",token,nonce}));
     // A dropped connection or a busy server gets a second quiet try with the same Google answer first.
     const passing=e=>!!e&&(!e.status||e.status>=500||e.status===429);
     signIn().then(r=>{if(!passing(r.error))return r;why("first try",r.error);return new Promise(ok=>setTimeout(ok,1200)).then(signIn);})
-      .then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);why("refused",error).then(again);return;}try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}).catch(e=>{why("stopped",e).then(again);});
+      .then(({error})=>{if(error){console.warn("[auth] google id-token sign-in failed:",error.message);code=(/nonce/i.test(error.message||"")?"G4":passing(error)?"G5":"G3")+"-"+(error.status||0)+(mine?"":"-N");why("refused"+(mine?"":" (not started in this tab, "+started.length+" saved)"),error).then(again);return;}try{sessionStorage.removeItem("cs_g_retry");}catch(_){}}).catch(e=>{code="G6";why("stopped",e).then(again);});
   }catch(e){console.warn("[auth] google return failed:",e?.message||e);}
 })();
 
