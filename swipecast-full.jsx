@@ -25223,6 +25223,68 @@ function csGrow(sheet,id,closing,flyTitle,listY){
     return true;
   }catch(_){csGrowEnd();if(sheet)sheet.style.removeProperty("animation");return false;}
 }
+// Keeps a signed-out visitor's place: after they close a casting on Browse, a small card slides in from the left and offers to log
+// in and go straight back to it. Closing it keeps it closed for the visit. Waits until they are past the sign-up panel.
+const KPL_CSS=`
+.kpl{position:fixed;left:20px;bottom:20px;z-index:900;width:318px;box-sizing:border-box;background:#FFFDF8;border:1px solid #DCD2BE;border-radius:14px;padding:17px 20px 17px;box-shadow:0 18px 44px -12px rgba(43,34,18,.3);color:var(--t1);font-family:'DM Sans',sans-serif;animation:kplIn .58s cubic-bezier(.16,.84,.24,1) both;}
+.kpl[data-at=wait]{visibility:hidden;animation:none;}
+.kpl[data-at=out]{animation:kplOut .42s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none;}
+@keyframes kplIn{from{transform:translateX(calc(-100% - 60px));}to{transform:none;}}
+@keyframes kplOut{from{transform:none;visibility:visible;}to{transform:translateX(calc(-100% - 60px));visibility:hidden;}}
+.kpl p{margin:0;font-size:15px;line-height:1.5;color:var(--t2);}
+.kpl .kpl-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:23px;line-height:1.16;letter-spacing:-.02em;color:#1A1A2E;margin:2px 0 6px;padding:0;background:none;border:0;text-align:left;cursor:pointer;}
+.kpl .kpl-t:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.14em;}
+.kpl .kpl-k{padding-right:30px;}
+.kpl .kpl-r{display:flex;align-items:center;gap:16px;margin-top:13px;}
+.kpl .kpl-go{flex:none;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:700 15px 'DM Sans',sans-serif;cursor:pointer;}
+.kpl .kpl-go:hover{background:var(--teal-dk);}
+.kpl .kpl-n{background:none;border:0;padding:6px 0;font:600 14px/1.35 'DM Sans',sans-serif;color:var(--teal-dk);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.kpl .kpl-x{position:absolute;top:8px;right:8px;width:40px;height:40px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:var(--t2);cursor:pointer;}
+.kpl .kpl-x:hover{background:#F2ECE0;}
+.kpl button:focus-visible{outline:3px solid var(--teal);outline-offset:2px;}
+@media(max-width:767px){
+  .kpl{left:12px;right:88px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;padding:12px 6px 12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto 36px;column-gap:8px;align-items:center;}
+  .kpl .kpl-b,.kpl .kpl-n{display:none;}
+  .kpl .kpl-k{padding:0;font-size:13px;line-height:1.3;grid-column:1;grid-row:1;}
+  .kpl .kpl-t{-webkit-line-clamp:2;font-size:18px;line-height:1.2;margin:1px 0 0;grid-column:1;grid-row:2;}
+  .kpl .kpl-r{margin:0;grid-column:2;grid-row:1/3;}
+  .kpl .kpl-go{padding:0 13px;}.kpl .kpl-go svg,.kpl .kpl-go .tri{display:none;}
+  .kpl .kpl-x{position:static;width:36px;height:44px;grid-column:3;grid-row:1/3;}
+}
+@media(prefers-reduced-motion:reduce){.kpl{animation:none;}.kpl[data-at=out]{animation:none;visibility:hidden;}}
+`;
+function KeepPlace({casting,onOpen,onLogin,onCreate,onClose}){
+  const L=useL();
+  // wait -> in -> out, one way only: it slides in once, stays put while they browse, and
+  // slides back out at the footer or on X. It never comes and goes.
+  const [at,setAt]=useState("wait");
+  useEffect(()=>{
+    if(at==="out")return;
+    let raf=0;
+    const look=()=>{raf=0;
+      const vh=window.innerHeight,seen=e=>{if(!e)return false;const b=e.getBoundingClientRect();return b.bottom>0&&b.top<vh;};
+      const foot=seen(document.querySelector(".site-footer"));
+      if(at==="in"){if(foot)setAt("out");return;}
+      const own=[...document.querySelectorAll(".b5-card[data-cid]")].find(e=>e.getAttribute("data-cid")===String(casting.id));
+      const clap=document.querySelector(".clap"); // the sign-up panel goes first
+      if(!foot&&!seen(own)&&!(clap&&clap.getBoundingClientRect().bottom>0))setAt("in");
+    };
+    const on=()=>{if(!raf)raf=requestAnimationFrame(look);};
+    on();window.addEventListener("scroll",on,{passive:true});window.addEventListener("resize",on);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener("scroll",on);window.removeEventListener("resize",on);};
+  },[at,casting.id]);
+  return ReactDOM.createPortal(<aside className="kpl" data-at={at} aria-label={L("Log in to return to this casting","Inicia sesión para volver a este casting")}>
+    <style>{KPL_CSS}</style>
+    <p className="kpl-k">{L("Still thinking about","¿Sigues pensando en")}</p>
+    <button type="button" className="kpl-t" onClick={onOpen}>{casting.title}?</button>
+    <p className="kpl-b">{L("Log in and we'll take you right back to it.","Inicia sesión y te llevamos de vuelta.")}</p>
+    <div className="kpl-r">
+      <button type="button" className="kpl-go" onClick={onLogin}>{L("Log in","Entrar")} <Tri/></button>
+      <button type="button" className="kpl-n" onClick={onCreate}>{L("New here? Join free","¿Primera vez? Regístrate gratis")}</button>
+    </div>
+    <button type="button" className="kpl-x" onClick={()=>{setAt("out");onClose();}} aria-label={L("Close","Cerrar")}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </aside>,document.body);
+}
 function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,onRequireAuth,onRequireLogin,castingsVersion=0,session,myProfile,active=true,authReady=true,restoreCasting=null,onRestoreConsumed,onPendingApply,onAuthComplete}){
   const t=useT();
   const {lang}=useLanguage();
@@ -25251,6 +25313,15 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   const [sheetPick,setSheetPick]=useState(null); // signed-out landing gate: role picked in the sheet
   useEffect(()=>{const rs=sheetCasting&&Array.isArray(sheetCasting.roles)?sheetCasting.roles:[];const only=rs.length===1?rs[0]:null;setSheetPick(only);if(sheetCasting&&!isLoggedIn&&sheetCasting.featured!==true&&onPendingApply)onPendingApply({casting:sheetCasting,role:only});},[sheetCasting&&sheetCasting.id,isLoggedIn]);
   const [sheetClosing,setSheetClosing]=useState(false);
+  // The casting a signed-out visitor just closed (KeepPlace card).
+  const [kept,setKept]=useState(null);
+  const lastSheetRef=useRef(null);
+  useEffect(()=>{
+    const was=lastSheetRef.current;lastSheetRef.current=sheetCasting;
+    if(sheetCasting||!was)return;
+    try{if(sessionStorage.getItem("cs_keep_off"))return;}catch(_){}
+    if(was.status!=="archived"&&!castingIsExpired(was))setKept(was);
+  },[sheetCasting]);
   const sheetScrollY=useRef(0);
   // True when openSheet pushed a /casting/<slug> history entry that closeSheet
   // must pop back off to restore the /browse-castings URL.
@@ -25877,6 +25948,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             : <CastingGatePage casting={sheetCasting} onCreateProfile={()=>{const c=sheetCasting;setSheetCasting(null);if(onRequireAuth)onRequireAuth(c,null);else onNavigate("auth-gate");}} onLogin={()=>{const c=sheetCasting;setSheetCasting(null);if(onRequireLogin)onRequireLogin(c);else onNavigate("login");}} onBack={closeSheet}/>}
       </div>
     </>,document.body)}
+    {kept&&active&&!sheetCasting&&authReady&&!session?.user&&<KeepPlace key={kept.id} casting={kept} onOpen={()=>openSheet(kept)} onLogin={()=>{setKept(null);onRequireLogin?onRequireLogin(kept):onNavigate("login");}} onCreate={()=>{setKept(null);onRequireAuth?onRequireAuth(kept,null):onNavigate("register-talent");}} onClose={()=>{try{sessionStorage.setItem("cs_keep_off","1");}catch(_){}setTimeout(()=>setKept(null),700);}}/>}
     <Footer onNavigate={onNavigate} backToTop/></div>);
 }
 
