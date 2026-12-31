@@ -36,6 +36,11 @@ fi
 MODE=$(cat $C/mode 2>/dev/null || echo standby)
 # "apply": the repository's MODE file says live. From then on the nightly copy never runs again.
 if [ "$(cat $O/MODE 2>/dev/null)" = live ] && [ "$MODE" != live ]; then
+  # The last copy of the old server, taken at this very moment. No good copy = no switch.
+  log "switch: taking the final copy"; started=$(date -u +%FT%TZ)
+  bash $O/copy-db.sh > /dev/null 2>&1
+  [ -f $C/dumps/.last-ok ] || { log "switch stopped: the final copy failed"; exit 1; }
+  echo "$started" > $C/dumps/.switch-copy
   log "switching to live"
   [ -f $C/secrets/auth.env.live ] && cp $C/secrets/auth.env.live $C/secrets/auth.env
   [ -f $C/secrets/functions.env.live ] && cp $C/secrets/functions.env.live $C/secrets/functions.env
@@ -101,6 +106,9 @@ if [ "$(echo "$nets" | wc -l)" -ge 10 ] && [ -n "$wan" ] && iptables -n -L DOCKE
   || log "web port rule could not be set"
 fi
 
+# Just after the switch: fetch anything new that open pages still sent to the old server.
+if [ "$MODE" = live ]; then bash $O/catch-up.sh; fi
+
 # Once live: a backup every night (first sync after 08:00 UTC), and one soon after the switch.
 if [ "$MODE" = live ] && [ "$(date -u +%F)" != "$(cat $C/dumps/.backup-day 2>/dev/null)" ] && { [ ! -f $C/dumps/.last-backup ] || [ "$(date -u +%H)" -ge 8 ]; }; then
   date -u +%F > $C/dumps/.backup-day; bash $O/backup-db.sh
@@ -117,6 +125,6 @@ jq -n --arg mode "$MODE" --arg code "$after" --arg functions "$(cat $C/built/.ha
   --arg memory "$(free -m | awk '/Mem:/{m=$3"/"$2} /Swap:/{print m" MB, swap "$3"/"$2" MB"}')" \
   --arg keys "$(ls $C/secrets | grep -c '\.env' )" \
   --arg services "$(docker compose -f $O/docker-compose.yml ps --format '{{.Service}}={{.State}}' 2>/dev/null | tr '\n' ' ')" \
-  --arg payments "$(grep -c '^STRIPE_WEBHOOK_SECRET=whsec_' $C/secrets/generated.env 2>/dev/null)" --arg switch "$(grep -aE 'switch|payment notices|database pointed|old admin' /var/log/castslate-sync.log | tail -5)" --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
-  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, checked:$checked}' \
+  --arg late "$(cat $C/dumps/catch-up.txt 2>/dev/null)" --arg payments "$(grep -c '^STRIPE_WEBHOOK_SECRET=whsec_' $C/secrets/generated.env 2>/dev/null)" --arg switch "$(grep -aE 'switch|payment notices|database pointed|old admin' /var/log/castslate-sync.log | tail -5)" --arg backup "$(cat $C/dumps/.last-backup 2>/dev/null)" --arg checked "$(date -u +%FT%TZ)" \
+  '{mode:$mode, code:$code, functions_build:$functions, last_db_copy:$last_copy, copy_report:$copy_report, timed_jobs_active:$jobs, timed_jobs_allowed:$launch, timed_job_runs_here:$job_runs, live_emails_during_first_copy:$window, memory:$memory, members:$members, castings:$castings, key_files:$keys, services:$services, last_backup:$backup, payment_notices_ready:$payments, switch_log:$switch, catch_up:$late, checked:$checked}' \
   > $C/public/status.json.tmp && mv $C/public/status.json.tmp $C/public/status.json
