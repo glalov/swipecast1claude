@@ -5802,6 +5802,9 @@ h1:not(.pl-hero-nm),h2:not(.pl-hero-nm){font-family:'Fraunces',Georgia,serif!imp
   .b5-card.b5-pick .b5-side{padding-top:52px;}
   .b5-card.b5-pick.b5-new .b5-side{padding-top:44px;}
   .b5-card .b5-role{padding:26px 0;}
+  /* Browse: tight role rows so the roles never make the card taller than its left side; three rows stretch to fill when the left side is taller. */
+  .b5-list .b5-card .b5-role{padding:14px 0;}
+  .b5-list .b5-card .b5-side:has(.b5-role:nth-child(3)) .b5-role{flex:1 1 auto;align-content:center;}
   .b5-card .b5-actions{padding-top:10px;}
 }
 .b5-card{position:relative;overflow:hidden;border-radius:14px;background:#FFFFFF;border:1px solid var(--bdr);transition:box-shadow .25s ease;}
