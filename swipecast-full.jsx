@@ -4395,7 +4395,9 @@ html.pl-body-editorial .app>main{background:#FFFFFF;}
 .brw-go{flex:none;margin-left:8px;border:0;border-radius:10px;background:#33826A;color:#FFFFFF;font:inherit;font-weight:800;font-size:16px;padding:0 26px;cursor:pointer;}
 .brw-go:hover{background:#276551;}
 .brw-note{background:#FFF8E8;border:1px solid #E8D29C;border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;color:var(--t1);margin:0 0 14px;}
-.brw-match{display:inline-block;margin:0 0 10px;background:#E5F0EA;color:#276551;font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 10px;}
+.brw-group{font-size:24px;line-height:1.25;color:var(--t1);margin:26px 0 16px;}
+.brw-note+.brw-group{margin-top:8px;}
+@media(max-width:760px){.brw-group{font-size:21px;margin:20px 0 12px;}}
 .brw-closed{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#ECE7DD;color:#5A5348;border-radius:999px;padding:5px 11px;}
 .brw-past{text-align:center;margin:18px 0 0;}
 .brw-past button{border:0;background:none;font:inherit;font-weight:700;font-size:14.5px;color:var(--t2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
@@ -24394,6 +24396,17 @@ function matchesLocationFilter(castingLoc,selectedFilter){
 // and LA metro terms above fold into "New York" / "Los Angeles" (same grouping the old
 // fixed options used); anything else is the text before the first comma, whitespace
 // collapsed, words capitalised ("Philadelphia, PA" -> "Philadelphia").
+// Browse filter wording (owner, 2026-12-31): what a group of close matches shares with the pick,
+// and a plain line when nothing matches all of it.
+function browseNearHeading(m,f,lang){
+  const u=m.includes(f.union)&&f.union,ty=m.includes(f.type)&&f.type,loc=m.includes(f.location)&&f.location,away=!!f.location&&!loc;
+  if(lang==="es")return `${away?"C":"Otras c"}onvocatorias${ty?` de ${translateCastingType(ty,lang)}`:""}${u?` ${esCard(u,lang)}`:""}${loc?` en ${loc}`:away?" en otros lugares":""}`;
+  return `${away?"":"Other "}${[u,ty].filter(Boolean).join(" ")} castings${loc?` in ${loc}`:away?" in other places":""}`.replace(/\s+/g," ").trim();
+}
+function browseNoneLine(f,lang){
+  if(lang==="es")return `No hay convocatorias${f.type?` de ${translateCastingType(f.type,lang)}`:""}${f.union?` ${esCard(f.union,lang)}`:""}${f.location?` en ${f.location}`:""} ahora mismo.`;
+  return `No ${[f.union,f.type].filter(Boolean).join(" ")} castings${f.location?` in ${f.location}`:""} right now.`.replace(/\s+/g," ");
+}
 function canonCastingCity(loc){
   const l=String(loc||"").replace(/\s+/g," ").trim();
   if(!l)return "";
@@ -25580,6 +25593,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   allCastings.forEach(c=>{if(castingIsScheduled(c)||castingSortBucket(c)!==0)return;const k=canonCastingCity(c.location);if(k)locCounts[k]=(locCounts[k]||0)+1;});
   const locOptions=Object.entries(locCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   if(f.location&&!locCounts[f.location])locOptions.push([f.location,0]);
+  // Union options work the same way: only the ones with an open casting (owner, 2026-12-31).
+  const unionOptions=["SAG-AFTRA","AEA","Non-Union"].filter(u=>u===f.union||allCastings.some(c=>!castingIsScheduled(c)&&castingSortBucket(c)===0&&(c.union||"").includes(u)));
   const ft=allTalent.filter(t=>{if(q&&!t.name.toLowerCase().includes(q.toLowerCase())&&!t.skills.join(" ").toLowerCase().includes(q.toLowerCase()))return false;if(f.gender&&t.gender!==f.gender)return false;if(f.ethnicity&&!t.ethnicity.toLowerCase().includes(f.ethnicity.toLowerCase()))return false;if(f.location&&!t.location.toLowerCase().includes(f.location.toLowerCase()))return false;if(f.union&&!String(t.union||"").split("/").map(x=>x.trim()).includes(f.union))return false;if(castingTypeIds!==null&&!castingTypeIds.has(t.id))return false;return true;});
   const landingKey=urlToLandingKey();
   let fc=allCastings.filter(c=>{if(castingIsScheduled(c))return false;if(landingKey&&!landingMatches(c,landingKey))return false;if(q&&!c.title.toLowerCase().includes(q.toLowerCase())&&!(c.desc||"").toLowerCase().includes(q.toLowerCase()))return false;if(f.type&&!castingTypeMatches(c.type,f.type))return false;if(f.location&&canonCastingCity(c.location)!==f.location)return false;if(f.union&&!(c.union||"").includes(f.union))return false;if(wk){const d=Date.parse(c.deadline);if(!d||d<Date.now()-864e5||d>Date.now()+7*864e5)return false;}return true;})
@@ -25594,14 +25609,15 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
   const browseRank=c=>castingIsPick(c)?0:newIds.has(c.id)?1:2;
   fc.sort((a,b)=>(castingSortBucket(a)-castingSortBucket(b))||(browseRank(a)-browseRank(b))||(castingIsPick(a)&&castingIsPick(b)?(pickOrder.get(String(a.id))??99)-(pickOrder.get(String(b.id))??99):0)||castingRecencyCompare(a,b));
   // Filters show open roles only (owner, 2026-11-09). When too few match exactly, the closest open
-  // roles fill in, ranked union > location > type, each tagged with what it matches. Closed castings
+  // roles follow in groups under a heading that says what they share with the pick (owner, 2026-12-31);
+  // a casting that shares nothing with the pick never shows. Ranked union > location > type. Closed castings
   // stay in the unfiltered list and behind "See past castings".
   const postedTotal=fc.length;
   // Heading = open ROLES right now (owner 2026-11-21, demo castslate-browse-heading-demo.html option A): the old
   // "N casting calls posted" counted closed ones too (about 4 in 5). Below 30 it shows no number at all.
   const openRoles=fc.reduce((n,c)=>castingSortBucket(c)===0&&Array.isArray(c.roles)?n+c.roles.length:n,0);
   const hasDrop=!landingKey&&!!(f.type||f.location||f.union);
-  let exactN=-1;const closeTags=new Map();
+  let exactN=-1;const nearHead=new Map();
   if(hasDrop){
     if(showPast){fc=fc.filter(c=>castingSortBucket(c)!==0);}
     else{
@@ -25610,8 +25626,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
       const need=Math.max(0,8-exact.length);
       const near=need===0?[]:allCastings.filter(c=>!castingIsScheduled(c)&&castingSortBucket(c)===0&&!ids.has(c.id)&&(!q||c.title.toLowerCase().includes(q.toLowerCase())||(c.desc||"").toLowerCase().includes(q.toLowerCase())))
         .map(c=>{const m=[];let n=0;if(f.union&&(c.union||"").includes(f.union)){n+=4;m.push(f.union);}if(f.location&&canonCastingCity(c.location)===f.location){n+=3;m.push(f.location);}if(f.type&&castingTypeMatches(c.type,f.type)){n+=2;m.push(f.type);}return{c,n,m};})
-        .sort((a,b)=>(b.n-a.n)||castingRecencyCompare(a.c,b.c)).slice(0,need);
-      near.forEach(x=>closeTags.set(x.c.id,x.m));
+        .filter(x=>x.n>0).sort((a,b)=>(b.n-a.n)||castingRecencyCompare(a.c,b.c)).slice(0,need);
+      near.forEach((x,i)=>{if(i===0||near[i-1].n!==x.n)nearHead.set(x.c.id,browseNearHeading(x.m,f,lang));});
       exactN=exact.length;
       fc=[...exact,...near.map(x=>x.c)];
     }
@@ -25628,7 +25644,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
       <label className="brw-q"><i className="ti ti-search" aria-hidden="true"/><input placeholder={t('search.placeholderCastings')} value={q} onChange={e=>setQ(e.target.value)}/></label>
       <div className="brw-f"><select aria-label="Type" value={f.type} onChange={e=>setF(x=>({...x,type:e.target.value}))}><option value="">{brwPhone?t('search.typeShort'):t('search.allTypes')}</option>{["Film","TV","Theater","Commercial","Modeling"].map(o=><option key={o} value={o}>{translateCastingType(o,lang)}</option>)}</select></div>
       <div className="brw-f"><select aria-label="Location" value={f.location} onChange={e=>setF(x=>({...x,location:e.target.value}))}><option value="">{brwPhone?t('search.locationShort'):t('search.allLocations')}</option>{locOptions.map(([city])=><option key={city} value={city}>{city}</option>)}</select></div>
-      <div className="brw-f"><select aria-label="Union" value={f.union} onChange={e=>setF(x=>({...x,union:e.target.value}))}><option value="">{brwPhone?t('search.unionShort'):t('search.allUnion')}</option><option value="SAG-AFTRA">SAG-AFTRA</option><option value="AEA">AEA</option><option value="Non-Union">{esCard("Non-Union",lang)}</option></select></div>
+      <div className="brw-f"><select aria-label="Union" value={f.union} onChange={e=>setF(x=>({...x,union:e.target.value}))}><option value="">{brwPhone?t('search.unionShort'):t('search.allUnion')}</option>{unionOptions.map(u=><option key={u} value={u}>{esCard(u,lang)}</option>)}</select></div>
       <button className="brw-go">{t('search.searchBtn')}</button>
     </div>
     {landingKey==="new-york"&&<NycChips f={f} setF={setF} wk={wk} setWk={setWk}/>}
@@ -25652,7 +25668,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
           </div>}
           {pg===1&&fc.length>0&&<FilmEventStrip/>}
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16,gap:10,flexWrap:"wrap"}}>
-            <p style={{color:"var(--t2)",fontSize:13,margin:0}}>{t(landingKey?'search.showing':'search.showingShort').replace('{from}',fc.length===0?0:(pg-1)*10+1).replace('{to}',Math.min(pg*10,fc.length)).replace('{total}',fc.length)}{lastFetchAt?<span style={{color:"var(--t3)",marginLeft:10,fontSize:11}}>· {t('search.updated')} {new Date(lastFetchAt).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</span>:null}</p>
+            <p style={{color:"var(--t2)",fontSize:13,margin:0}}>{exactN===0?null:t(landingKey?'search.showing':'search.showingShort').replace('{from}',fc.length===0?0:(pg-1)*10+1).replace('{to}',Math.min(pg*10,exactN>0?exactN:fc.length)).replace('{total}',fc.length).replace(/(\d+)[–-]\1(?!\d)/,'$1')}{lastFetchAt?<span style={{color:"var(--t3)",marginLeft:exactN===0?0:10,fontSize:11}}>{exactN===0?"":"· "}{t('search.updated')} {new Date(lastFetchAt).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</span>:null}</p>
           </div>
           <div className="b5-list">{fc.slice((pg-1)*10,pg*10).map((rawC,ci,pageArr)=>{const c=getTranslatedCasting(rawC,lang);const isExpiredCasting=castingIsExpired(c);const isArchived=c.status==="archived";const isClosedCard=isArchived||isExpiredCasting;const isFeat=castingIsPick(c);const cdn=castingCountdown(c.deadline);const isLive=!isClosedCard;
             /* Kept in a variable because the hover handlers restore it on the
@@ -25693,7 +25709,8 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                look older than the ones above. */
             const isNewCard=newIds.has(rawC.id)&&!isFeat;
             return(<React.Fragment key={c.id}>
-            {exactN>=0&&closeTags.size>0&&(pg-1)*10+ci===exactN&&<p className="brw-note">{t(exactN===0?'search.noExact':'search.closeMore')}</p>}
+            {exactN===0&&!showPast&&ci===0&&<p className="brw-note">{browseNoneLine(f,lang)}</p>}
+            {nearHead.has(rawC.id)&&<h2 className="brw-group">{nearHead.get(rawC.id)}</h2>}
             <div data-cid={c.id} className={"b5-card"+(isFeat||isNewCard?" b5-pick":"")+(isNewCard?" b5-new":"")} style={{cursor:isClosedCard?"default":"pointer",boxShadow:restShadow}}
               /* Hover keeps the crisp edge and adds one small shadow (owner, 2026-12-22): the old
                  wide glow made the card look like it lifted. Same values on .fcs-card-center:hover. */
@@ -25727,7 +25744,6 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
                     <p className={"b5-story"+(useLogline?" b5-story-ll":"")}>{preview}</p>
                   </div>}
                   <CardWhen c={c} lang={lang}/>
-                  {closeTags.get(rawC.id)&&closeTags.get(rawC.id).length>0&&<span className="brw-match">{t('search.matches')}: {closeTags.get(rawC.id).join(", ")}</span>}
                   <div className="b5-actions">
                     {isArchived||isExpiredCasting
                       ?<><span className="brw-closed">{isArchived?<Lx en="Position filled" es="Puesto cubierto"/>:t('search.closedTag')}</span><button type="button" className="b5-ghost" onClick={e=>{e.stopPropagation();seeSimilar(rawC);}}>{withTri(t('search.similar'))}</button></>
@@ -25773,7 +25789,7 @@ function SearchPage({onViewProfile,userType,onNavigate,onViewCasting,isLoggedIn,
             {ci===3&&(pg===1||pg===3)&&pageArr.length>4&&authReady&&!session?.user&&pageArr.slice(0,4).filter(x=>x&&x.status!=="archived"&&!castingIsExpired(x)).length>=3&&<ClapperBreak key={"clap-"+pg} passed={fc.slice(0,(pg-1)*10+4).reduce((n,x)=>n+((x&&x.roles)||[]).filter(Boolean).length,0)} onNavigate={onNavigate}/>}
             {pg===1&&ci===7&&pageArr.length>=9&&pageArr.slice(0,8).filter(x=>x&&x.status!=="archived"&&!castingIsExpired(x)).length>=6&&<FilmEventBanner/>}
             </React.Fragment>);})}</div>
-          {hasDrop&&!showPast&&fc.length===0&&!loading&&<p className="brw-past" style={{marginBottom:6}}>{q?<Lx en={`No open roles match "${q}" right now.`} es={`No hay papeles abiertos para "${q}" ahora.`}/>:t('search.noResults')}{q&&<> <button type="button" onClick={()=>{setQ("");setPg(1);window.scrollTo(0,0);}}><Lx en="Clear search" es="Borrar búsqueda"/></button></>}</p>}{/* owner 2026-12-12: open view with nothing left says why and offers Clear search, no more past/open loop */}
+          {hasDrop&&!showPast&&fc.length===0&&!loading&&<p className="brw-past" style={{marginBottom:6}}>{q?<Lx en={`No open roles match "${q}" right now.`} es={`No hay papeles abiertos para "${q}" ahora.`}/>:browseNoneLine(f,lang)}{q&&<> <button type="button" onClick={()=>{setQ("");setPg(1);window.scrollTo(0,0);}}><Lx en="Clear search" es="Borrar búsqueda"/></button></>}</p>}{/* owner 2026-12-12: open view with nothing left says why and offers Clear search, no more past/open loop */}
           {hasDrop&&<p className="brw-past"><button type="button" onClick={()=>{setShowPast(v=>!v);setPg(1);window.scrollTo(0,0);}}>{t(showPast?'search.backOpen':'search.past')}</button></p>}
           {fc.length>10&&(()=>{const tp=Math.ceil(fc.length/10);
             /* Short pagination (owner, 2026-10-27): first, last and the pages around the current one,
