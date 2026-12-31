@@ -82,9 +82,9 @@ const TYPE_COLOURS: Record<string, string> = { "Commercial": "#276551", "Indepen
   "Music Video": "#A2392A", "Theater": "#8A4A3C", "Off-Off-Broadway Theater": "#8A4A3C", "Off-Broadway Theater": "#8A4A3C" };
 function money(n: unknown): string { const v = Number(n); if (!isFinite(v) || v <= 0) return ""; return "$" + (Number.isInteger(v) ? v.toString() : v.toFixed(2)); }
 function payLine(c: any): string {
-  const lo = money(c.rate_lo), hi = money(c.rate_hi), unit = c.rate_unit ? `/${c.rate_unit}` : "";
+  const lo = money(c.rate_lo), hi = money(c.rate_hi), unit = c.rate_unit ? (c.rate_unit === "flat" ? " flat" : `/${c.rate_unit}`) : "";
   if (!lo && !hi) return "";
-  if (lo && hi && lo !== hi) return `Up to ${hi}${unit}`;
+  if (lo && hi && lo !== hi) return `${lo}–${hi}${unit}`; // the real range, same as the site (owner, 2026-12-30)
   return `${hi || lo}${unit}`;
 }
 

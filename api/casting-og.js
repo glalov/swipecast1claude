@@ -343,12 +343,17 @@ function searchDescription(c, roles, fallback) {
     const unit = String(rated[0].rate_unit).toLowerCase();
     const vals = rated.filter((r) => String(r.rate_unit).toLowerCase() === unit).map((r) => Number(r.rate_amount));
     const top = Math.max(...vals);
-    pay = `paid ${Math.min(...vals) < top ? "up to " : ""}${money(top)}/${unit}`;
+    const low = Math.min(...vals);
+    pay = `paid ${low < top ? money(low) + "–" : ""}${money(top)}/${unit}`; // the real range, same as the cards (owner, 2026-12-30)
   } else {
     const t = String(c.pay || "");
     const units = [...new Set((t.match(/(?:\/|\b(?:per|a|each)\s+(?:shoot\s+|work\s+)?)(hour|day|week)\b/gi) || []).map((m) => m.replace(/^.*\b(hour|day|week)\b.*$/i, "$1").toLowerCase()))];
     const amts = [...t.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[1].replace(/,/g, ""))).filter((n) => n > 0);
-    if (units.length === 1 && amts.length) pay = `paid ${amts.length > 1 || /up to/i.test(t) ? "up to " : ""}${money(Math.max(...amts))}/${units[0]}`;
+    // "$100–$200 a day" or "between $100 and $200 per day" is a range. Several loose figures
+    // ("$200/day plus $25 for travel") are not, so those keep "up to".
+    const span = amts.length === 2 && amts[0] < amts[1] && /\$\s?\d[\d,.]*\s*(?:-|–|—|to|and)\s*\$\s?\d/i.test(t);
+    if (units.length === 1 && span) pay = `paid ${money(amts[0])}–${money(amts[1])}/${units[0]}`;
+    else if (units.length === 1 && amts.length) pay = `paid ${amts.length > 1 || /up to/i.test(t) ? "up to " : ""}${money(Math.max(...amts))}/${units[0]}`;
     else if (!amts.length && /^\s*unpaid\b/i.test(t)) pay = "unpaid";
   }
   const loc = String(c.location || "").trim();
