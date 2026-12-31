@@ -28,7 +28,8 @@ VAULT="select coalesce(md5(string_agg(coalesce(decrypted_secret,'-'), ',' order 
 LIBS="do \$x\$ declare l text; begin for l in select distinct probin from pg_proc where probin is not null and prolang=(select oid from pg_language where lanname='c') loop execute format('load %L', l); end loop; end \$x\$"
 
 # The old version comes back with the database's own key too: a new container would otherwise make a new one.
-start_old() { rm -f $OV; [ -s $KEY ] && printf 'services:\n  db:\n    volumes:\n      - %s:/etc/postgresql-custom/pgsodium_root.key:ro\n' "$KEY" > $OV; dc up -d --wait db >>$LOG 2>&1; dc up -d >>$LOG 2>&1; }
+start_old() { rm -f $OV; [ -s $KEY ] && printf 'services:\n  db:\n    volumes:\n      - %s:/etc/postgresql-custom/pgsodium_root.key:ro\n' "$KEY" > $OV; dc up -d --wait db >>$LOG 2>&1; dc up -d >>$LOG 2>&1
+  [ "$(sql 'select 1')" = 1 ] || { say failed "the old version did NOT start again; the next sync tries again"; exit 1; }; }
 undo_with_copy() {
   say undoing "$1"; docker compose -f $O/docker-compose.yml stop -t 60 $others db >>$LOG 2>&1
   if [ -f $C/pgdata.before/PG_VERSION ] && [ -f $C/pgdata.before.ok ]; then
@@ -90,16 +91,18 @@ sql "$LIBS" >/dev/null || { say failed "the check itself does not work on the ol
 vault=$(sql "$VAULT"); [ -n "$vault" ] || vault=unreadable
 
 # The key that opens the database's own secrets lives inside the old container: keep it.
+# docker cp makes it root's; the database's own user must be able to read it, or neither version starts.
 db=$(dc ps -q db)
-docker cp -a $db:/etc/postgresql-custom/pgsodium_root.key $KEY.new >>$LOG 2>&1 && [ -s $KEY.new ] || { say failed "the database's own key could not be kept; nothing was changed"; exit 1; }
+docker cp -a $db:/etc/postgresql-custom/pgsodium_root.key $KEY.new >>$LOG 2>&1 && [ -s $KEY.new ] && chown --reference=$C/pgdata/PG_VERSION $KEY.new || { say failed "the database's own key could not be kept; nothing was changed"; exit 1; }
 mv $KEY.new $KEY
 
 say updating "switching; sign-in is off for a few minutes"
+# A copy left by an earlier update goes first: "recover" must never bring back old data.
+rm -f $C/pgdata.before.ok && rm -rf $C/pgdata.before || { say failed "the earlier safety copy could not be removed; nothing was changed"; exit 1; }
 echo alone > $MARK
 dc stop -t 30 $others >>$LOG 2>&1
 facts=$(sql "$FACTS")
 [ -n "$facts" ] || { rm -f $MARK; start_old; say failed "the database could not be counted; nothing was changed"; exit 1; }
-rm -rf $C/pgdata.before $C/pgdata.before.ok
 dc stop -t 90 db >>$LOG 2>&1
 cp -a $C/pgdata $C/pgdata.before && sync && touch $C/pgdata.before.ok || undo_with_copy "the safety copy could not be made"
 printf 'services:\n  db:\n    image: %s\n    volumes:\n      - %s:/etc/postgresql-custom/pgsodium_root.key:ro\n' "$IMG" "$KEY" > $OV
