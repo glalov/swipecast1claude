@@ -12354,8 +12354,20 @@ function LogoMark(){
 // Branded loader — shows the CastSlate logo + subtle spinner.
 // size="page"   → 70vh min-height, large logo, used for full-page / route loads.
 // size="inline" → compact padding, smaller logo, used inside cards, tabs, modals.
+// The entry curtain stays closed while a member's own dashboard still shows a loader (owner 2026-12-30: the curtain
+// drops and the dashboard is there). build-html.py appReady() reads these numbers: it waits up to 5 s for the page
+// itself (__csLoaders) and up to 1.5 s for the small sections inside it (__csBits).
+function useCurtainHold(on,bit){
+  React.useLayoutEffect(()=>{
+    if(!on)return;
+    const k=bit?"__csBits":"__csLoaders";
+    window[k]=(window[k]||0)+1;
+    return()=>{window[k]--;};
+  },[on,bit]);
+}
 function CastSlateLoader({text="Loading...",size="page"}){
   const pg=size==="page";
+  useCurtainHold(true,!pg);
   return(
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",flex:"1 1 auto",minHeight:pg?"70vh":"auto",padding:pg?"60px 24px":"28px 24px",gap:pg?18:12}}>
       <div className="logo" style={{fontSize:pg?22:17,gap:pg?10:7,cursor:"default",userSelect:"none"}}>
@@ -29122,6 +29134,7 @@ function TalentDashboard({session,myProfile,onNavigate,onViewCastingById,casting
   const [sysNotifications,setSysNotifications]=useState([]);
   const [routineNotifOpen,setRoutineNotifOpen]=useState(false); // collapse routine "reviewed/watched" notifs
   const [sysNotifLoading,setSysNotifLoading]=useState(true);
+  useCurtainHold(appsLoading||recsLoading||sysNotifLoading,true);
   const [dashDbCredits,setDashDbCredits]=useState([]);
   const [dashDbVideoCount,setDashDbVideoCount]=useState(0); // uploaded reels live in profile_media, not video_links
   // Talent dashboard v2 stat cards — gated by site_settings.dashboard_cards_v2_enabled
@@ -72384,6 +72397,7 @@ function App(){
     const t=setTimeout(()=>setOauthPending(false),12000);
     return()=>clearTimeout(t);
   },[oauthPending]);
+  try{window.__csDashWait=oauthPending||page==="dashboard"||page==="talent-dashboard"||page==="admin";}catch(_){}
   const [pendingApply,setPendingApply]=useState(null);
   const [openClassId,setOpenClassId]=useState(null);
   // Subject to pre-select when deep-linking into the contact form

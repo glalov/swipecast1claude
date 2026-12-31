@@ -1135,7 +1135,15 @@ def render_page(title, desc, canonical, extra_preload="", seo_more="", head_ld="
         var ran=window.__csAppRan;
         return !!ran&&Date.now()-ran>=6000;
       }}
+      var dashFrom=0,bitsFrom=0;
       function appReady(){{
+        /* A member going to their dashboard: wait until it is really there, not a loader (2026-12-30).
+           5 s at most for the page, then 1.5 s at most for the small sections in it. */
+        if(window.__CS_REACT_MOUNTED&&window.__csDashWait){{
+          if(!dashFrom)dashFrom=Date.now();
+          if(window.__csLoaders>0){{ if(Date.now()-dashFrom<5000)return false; }}
+          else if(window.__csBits>0){{ if(!bitsFrom)bitsFrom=Date.now(); if(Date.now()-bitsFrom<1500)return false; }}
+        }}
         if(window.__CS_REACT_MOUNTED)return true;
         var r=document.getElementById('root');
         return !!(r&&r.childElementCount>0);
