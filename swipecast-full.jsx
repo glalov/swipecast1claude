@@ -111,7 +111,7 @@ function esCard(s,lang){
   let x=s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:, (\d{4}))?/g,(m,mo,d,y)=>d+" "+ES_MON[mo]+(y?" "+y:""));
   const R=[[/^Apply by (.+)$/,"Postula antes del $1"],[/^Accepting submissions$/,"Recibiendo postulaciones"],[/^Posted just now$/,"Publicado hace un momento"],[/^Posted 1 minute ago$/,"Publicado hace 1 minuto"],[/^Posted (\d+) minutes ago$/,"Publicado hace $1 minutos"],[/^Posted 1 hour ago$/,"Publicado hace 1 hora"],[/^Posted (\d+) hours ago$/,"Publicado hace $1 horas"],[/^Posted today$/,"Publicado hoy"],[/^Posted yesterday$/,"Publicado ayer"],[/^Posted last (\w+)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)+" pasado"],[/^Posted on (\w+day)$/,(m,d)=>"Publicado el "+(ES_DAY[d]||d)],[/^Posted on (.+)$/,"Publicado el $1"],[/^Applications closed$/,"Postulaciones cerradas"],[/^Closes today — apply now$/,"Cierra hoy, postula ya"],[/^1 day left to apply$/,"Queda 1 día para postular"],[/^(\d+) days left to apply$/,"Quedan $1 días para postular"],[/^Closes today$/,"Cierra hoy"],[/^Closes tomorrow$/,"Cierra mañana"],[/^Closes in (\d+) days$/,"Cierra en $1 días"],[/^Shoots (.+?) (?:in|at) (.+)$/,"Rodaje: $1 en $2"],[/^Shoots (in|at) (.+)$/,"Rodaje en $2"],[/^Shoots /,"Rodaje: "]];
   for(const [re,to] of R){if(re.test(x)){x=x.replace(re,to);break;}}
-  return x.replace(/^Up to /,"Hasta ").replace(/\/day\b/g,"/día").replace(/\/week\b/g,"/semana").replace(/\/hour\b/g,"/hora").replace(/\/session\b/g,"/sesión").replace(/\/episode\b/g,"/episodio").replace(/ flat\b/g," fijo");
+  return x.replace(/^Up to /,"Hasta ").replace(/ or \$/," o $").replace(/\/day\b/g,"/día").replace(/\/week\b/g,"/semana").replace(/\/hour\b/g,"/hora").replace(/\/session\b/g,"/sesión").replace(/\/episode\b/g,"/episodio").replace(/ flat\b/g," fijo");
 }
 // "Lead · Male · 25–35 · $375/day" chip lists, one chip at a time.
 const esChips=(arr,lang)=>lang==='es'?arr.map(x=>esCard(x,lang)):arr;
@@ -908,6 +908,23 @@ function roleTopRate(roles){
   return best;
 }
 function fmtTopRate(t){return t?`${fmtMoney(t.amount)}${t.unit==="flat"?" flat":"/"+t.unit}`:"";}
+// The pay line on cards and casting pages: the real range, "$138–$172/day", or one figure when
+// every role pays the same. Never "Up to" (owner, 2026-12-30). Only like is compared with like:
+// day rates and flat fees never share a range, they read "$200/day or $500 flat". "" = no figures.
+function payRange(roles){
+  const order=["day","session","hour","week","flat"],by={};
+  (Array.isArray(roles)?roles:[]).forEach(r=>{
+    const amt=parseFloat(r&&r.rate_amount);
+    if(!isFinite(amt)||amt<=0)return;
+    const u=String(r.rate_unit||"day").toLowerCase().replace(/^per\s+/,"");
+    (by[u]=by[u]||[]).push(amt);
+  });
+  const rank=u=>{const i=order.indexOf(u);return i<0?order.length:i;};
+  return Object.keys(by).sort((a,b)=>rank(a)-rank(b)).slice(0,2).map(u=>{
+    const lo=Math.min(...by[u]),hi=Math.max(...by[u]);
+    return (lo===hi?"":fmtMoney(lo)+"–")+fmtTopRate({amount:hi,unit:u});
+  }).join(" or ");
+}
 // Top rate + full-cast budget across a casting's roles. `top` is null when no
 // role carries a structured rate, so callers can fall back to the legacy
 // free-text `pay` string instead of showing "$0".
@@ -20972,7 +20989,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
               {/* A RATE, never a multi-day total: "up to $1,300" on a $50/day
                   job read as the fee. Totals live on each role row, labelled. */}
               {(()=>{const tr=roleTopRate(c.roles);return tr?<span className="cd-money">
-                <Ico n="coin" s={20}/><span className="lb"><Lx en="Paid roles up to" es="Papeles pagados hasta"/></span><span className="vl">{fmtTopRate(tr)}</span>
+                <Ico n="coin" s={20}/><span className="lb"><Lx en="Pay" es="Paga"/></span><span className="vl">{esCard(payRange(c.roles),lang)}</span>
               </span>:null;})()}
               <span className="cd-stat"><Ico n="masks-theater" s={20}/><span className="sub">{roleCount} {L(roleCount===1?"role":"roles",roleCount===1?"papel":"papeles")} {applicationsClosed?L("listed","publicados"):L("open",roleCount===1?"abierto":"abiertos")}</span></span>
               {/* The countdown waits for the last few days — above that a number
@@ -21020,7 +21037,7 @@ function CastingDetailPage({casting,onBack,onNavigate,isLoggedIn,onRequireAuth,m
           {canApply&&<div className="cd-side">
             <h3><Lx en="Ready to apply?" es="¿Listo para postular?"/></h3>
             {/* Count and top rate only: the closing date is stated once, above the card. */}
-            {(()=>{const tr=roleTopRate(c.roles);return <p className="cd-side-sum">{roleCount} {L(roleCount===1?"role":"roles",roleCount===1?"papel":"papeles")}{tr?<> · {L("up to","hasta")} <b>{fmtTopRate(tr)}</b></>:null}</p>;})()}
+            {(()=>{const tr=roleTopRate(c.roles);return <p className="cd-side-sum">{roleCount} {L(roleCount===1?"role":"roles",roleCount===1?"papel":"papeles")}{tr?<> · <b>{esCard(payRange(c.roles),lang)}</b></>:null}</p>;})()}
             {(()=>{
               // Roles already submitted to are marked and can't be picked; with
               // nothing picked, Apply goes to the first role still open to them.
@@ -23685,9 +23702,9 @@ function CastingLandingGate({casting,pending,onPickRole,onComplete,onNavigate,on
   useEffect(()=>{if(roles.length===1&&!(pending&&pending.role))onPickRole(roles[0]);},[casting.id]);
   const toForm=()=>{const el=formRef.current;if(el)el.scrollIntoView({behavior:"smooth",block:"start"});};
   const pick=(r)=>{onPickRole(r);setTimeout(toForm,30);};
-  // Pay as a short value ("Up to $875 flat"); the listing's own pay sentence sits under it (owner, 2026-10-28).
+  // Pay as a short value ("$440–$550 flat"); the listing's own pay sentence sits under it (owner, 2026-10-28).
   const topRate=roleTopRate(roles);
-  const payV=topRate?`Up to ${fmtTopRate(topRate)}`:(casting.pay||"");
+  const payV=topRate?payRange(roles):(casting.pay||"");
   const paySub=topRate&&casting.pay&&!/^\s*(up to\s*)?\$[\d,.]+(\s*(\/\w+|flat|per \w+))?\s*$/i.test(casting.pay)?casting.pay:"";
   const facts=[["Pay",payV,paySub,true],["Shoots",shoot],["Union",casting.union]].filter(f=>f[1]);
   const isPicked=r=>!!(pending&&pending.role&&(pending.role.id!=null?pending.role.id===r.id:pending.role.name===r.name));
@@ -23935,17 +23952,8 @@ function castingCountdown(deadline){
 // These three helpers feed the new facts strip: one short money figure, the
 // three roles most worth scanning, and a compact spec for each.
 function castingTopRate(casting){
-  const roles=(casting&&casting.roles)||[];
-  const rates=roles.map(r=>Number(r&&r.rate_amount)).filter(n=>isFinite(n)&&n>0);
-  if(rates.length){
-    const hi=Math.max(...rates),lo=Math.min(...rates);
-    const units={};
-    roles.forEach(r=>{if(r&&r.rate_unit&&Number(r.rate_amount)>0)units[r.rate_unit]=(units[r.rate_unit]||0)+1;});
-    const unit=Object.keys(units).sort((a,b)=>units[b]-units[a])[0]||"day";
-    const money=n=>"$"+Number(n).toLocaleString();
-    const per=unit==="flat"?" flat":"/"+unit;
-    return{text:(hi===lo?"":"Up to ")+money(hi)+per,money:true};
-  }
+  const range=payRange(casting&&casting.roles);
+  if(range)return{text:range,money:true};
   // No structured rates — fall back to the written pay line. Only a real figure
   // earns the solid green chip; a truncated sentence in it reads as a bug, so
   // prose comes back flagged and renders in a neutral chip instead.
@@ -24009,15 +24017,7 @@ function roleCardSpec(role){
 // number of shoot days. See individual role descriptions…"), which a 1/3-width
 // card cannot hold. The roles carry a structured amount, so the top of the range
 // is derived from those and the card stays one line — or shows nothing at all.
-function castingRateLabel(roles){
-  const rs=Array.isArray(roles)?roles:[];
-  const amts=rs.map(r=>Number(r.rate_amount)).filter(n=>!isNaN(n)&&n>0);
-  if(!amts.length)return "";
-  const hi=Math.max(...amts),lo=Math.min(...amts);
-  const unit=(rs.find(r=>Number(r.rate_amount)===hi)||{}).rate_unit||"day";
-  const money=(n)=>"$"+Math.round(n).toLocaleString("en-US");
-  return (lo===hi?money(hi):"Up to "+money(hi))+"/"+String(unit).replace(/^per\s+/i,"");
-}
+function castingRateLabel(roles){return payRange(roles);}
 
 // One-line "who this casting wants", condensed from its roles for the compact
 // cards under a casting page. Genders collapse to "Any gender" the moment they
