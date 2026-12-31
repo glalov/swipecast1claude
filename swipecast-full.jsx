@@ -11528,6 +11528,17 @@ function ActivateMembershipBanner({myProfile,session,page,onNavigate}){
 //     → routes to PlanSummaryPage. The cards mirror Backstage's layout but
 //     stay on-brand. Already-active members see a different card explaining
 //     their current plan + expiry instead of plan options.
+// Studio logos under the plans on /pricing and /membership (owner, 2026-12-31). Styles: .prc-std in PRC2_CSS.
+function StudioLine(){
+  const L=useL();
+  return(
+    <div className="prc-std" role="img" aria-label={L("From indie films to A24, NEON and Netflix level projects","Del cine independiente a proyectos al nivel de A24, NEON y Netflix")}>
+      <span>{L("From indie films to","Del cine independiente a proyectos al nivel de")}</span>
+      <div><img src="/assets/studios/a24.png" alt="" width="416" height="170" decoding="async"/><i/><img src="/assets/studios/neon.png" alt="" width="638" height="185" decoding="async"/><i/><img src="/assets/studios/netflix.png" alt="" width="353" height="92" decoding="async"/></div>
+      <span>{L("Level projects","")}</span>
+    </div>
+  );
+}
 function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
   const L=useL();const lng=useLanguage().lang;
   const MP=lng==='es'?Object.fromEntries(Object.entries(MEMBERSHIP_PLANS).map(([k,p])=>[k,{...p,...(PLAN_ES[k]||{})}])):MEMBERSHIP_PLANS;
@@ -11758,6 +11769,7 @@ function MembershipPage({session,myProfile,onNavigate,onPickPlan,onViewCasting})
     {!session?.user&&<div style={{textAlign:"center",margin:"-40px 0 60px",fontSize:13,color:"var(--t3)"}}>
       {L("No account yet?","¿Aún no tienes cuenta?")}{" "}<span style={{color:"var(--acc)",cursor:"pointer",fontWeight:600}} onClick={()=>onNavigate("register-talent")}>{L("Create a free account →","Crea una cuenta gratis →")}</span>
     </div>}
+    <StudioLine/>
     <section className="prc-sec prc-rv mem-ten" ref={prcReveal}>
       <div className="mem-ten-head">
         <div className="mem-ten-eyb">{L("Included on every plan","Incluido en todos los planes")}</div>
@@ -17243,11 +17255,7 @@ function PricingPage({session,myProfile,onNavigate,onPickPlan,onViewCasting}){
       </div>
 
       {/* Owner 2026-12-10: same moving casting cards as /membership instead of the static list. */}
-      <div className="prc-std" role="img" aria-label={L("From indie films to A24, NEON and Netflix level projects","Del cine independiente a proyectos al nivel de A24, NEON y Netflix")}>
-        <span>{L("From indie films to","Del cine independiente a proyectos al nivel de")}</span>
-        <div><img src="/assets/studios/a24.png" alt="" width="416" height="170" decoding="async"/><i/><img src="/assets/studios/neon.png" alt="" width="638" height="185" decoding="async"/><i/><img src="/assets/studios/netflix.png" alt="" width="353" height="92" decoding="async"/></div>
-        <span>{L("Level projects","")}</span>
-      </div>
+      <StudioLine/>
       <PricingSocialProof onViewCasting={onViewCasting} part="cast"/>
       <div style={{height:28}}/>
       <PricingProof2 onViewCasting={onViewCasting} onNavigate={onNavigate} quotesOnly/>
