@@ -57864,7 +57864,75 @@ const ACG = (()=>{
     // Owner 2026-12-07: titles are plain words, never wrapped in quotes.
     {const t=String(item.title||"").trim(),m=t.match(/^['\u2018\u2019"\u201C\u201D](.+?)['\u2018\u2019"\u201C\u201D]$/);if(m&&m[1].trim())item.title=m[1].trim();}
     try{r47Tbd(item,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r47 '+e);}
+    try{r48Open(item,h,res);}catch(e){if(res)(res._r26Err=res._r26Err||[]).push('r48 '+e);}
     item._lines=splitLines(item.synopsis).concat([item.tagline],roles.map(r=>r.description)).filter(Boolean);
+  }
+  // ── Round 48 (owner, 2026-12-31): openings and length ─────────────────────
+  // About 1 logline in 3 opens "Casting …" or "Seeking …" and says who is wanted,
+  // never two in a row and never when the summary opens the same way. The rest stay
+  // story or technical lines. No logline is longer than R48_MAX, so phones never cut it.
+  const R48_MAX=105;
+  const R48_OPEN=/^(now )?(casting|seeking)\b/i;
+  const R48_NOUN={"spot":"commercial","promo":"promo video","shoot":"photo shoot","print job":"print campaign","event":"live event","hosting job":"live event","modeling job":"model shoot"};
+  const r48An=t=>(/^(?:[aeio]|un(?!i)|up)/i.test(t)&&!/^one\b/i.test(t)?"an ":"a ")+t;
+  // A technical line that starts with a noun phrase: "Low-light drama indie feature using …"
+  const R48_TECH=/^(?!(?:The|A|An|One|When|It|Its|Then|Most|Nothing|She|He|They|Shot|Framed|Shooting|Every|Each|After|Before|While|If|As|In|On|At|No|Some|All)\b)[A-Z0-9][\w'’:-]*(?: (?!(?:is|are|was|were|has|have|gets|and|or|but|who|that|in|on|at|to|for|with|of|the|a|an)\b)[\w'’-]+){0,6} (?:series|feature|short|pilot presentation|pilot|play|musical|film|short sample film|sizzle reel|pitch trailer)\b(?!s)/;
+  function r48Who(item){
+    const main=(item._roles||[]).filter(r=>!/background|extra/i.test(`${r.role_type||""} ${r.name||""}`));
+    if(!main.length)return "";
+    const kind=/model|print|photo|lookbook/i.test(String(item.type||""))?"model":/host|presenter/i.test(String(item.type||""))?"host":"actor";
+    const people=n=>n===1?`one ${kind}`:`${v3Words(n)} ${kind}s`;
+    const labels=main.map(r=>{
+      const nm=String(r.name||"").trim();
+      if(!nm||(r._person&&nm.includes(String(r._person).split(/\s+/)[0])))return "";
+      return nm.replace(/\s*\(.*?\)/g,"").replace(/^(first|second|third|fourth|fifth|lead|other|principal|main)\s+/i,"").replace(/\s+(#?\d+|[A-F])$/,"").trim().toLowerCase();
+    });
+    if(labels.some(x=>!x||/^(lead|model|talent|part|role|subject|staff|crew|grace)$|\b(face|regular|worker|starter|long-serving|staff|guest|driving)\b/.test(x)||x.split(" ").length>3||/[,&/:'’]|\b(with|who|of|the|and|in|at|for)\b/.test(x)))return people(main.length);
+    const g=new Map();labels.forEach(x=>g.set(x,(g.get(x)||0)+1));
+    if(g.size>3)return people(main.length);
+    const parts=[...g].map(([x,n])=>n===1?r48An(x):`${v3Words(n)} ${/(s|x|ch|sh)$/.test(x)?x+"es":/[^aeiou]y$/.test(x)?x.slice(0,-1)+"ies":/man$/.test(x)&&!/human$/.test(x)?x.slice(0,-3)+"men":x+"s"}`);
+    return parts.length===1?parts[0]:parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1];
+  }
+  function r48Short(t,item){
+    let x=String(t||"").trim().replace(/^An? ((?:[\w-]+ ){0,3}documentary\b)/,(m,k)=>capFirst(k));if(x.length<=R48_MAX)return x;
+    let ss=v3Sentences(x);while(ss.length>1&&ss.join(" ").length>R48_MAX)ss=ss.slice(0,-1);
+    x=ss.join(" ");if(x.length<=R48_MAX)return x;
+    if(R48_TECH.test(x)||/^(Shot|Framed)\b/.test(x)){
+      let y=x;while(y.length>R48_MAX&&y.lastIndexOf(", ")>44)y=y.slice(0,y.lastIndexOf(", "));
+      if(y.length<=R48_MAX)return y.replace(/[,;:\s.]*$/,".");
+    }else if(!/^(When|If|After|Before|While|As|Once|Since|Because|Though|Although|With|In|On|At)\b/.test(x)){
+      const m=x.match(/^([^,;:]{45,104}), (?:and|but|so) /);if(m)return m[1]+".";
+    }
+    const type=String(item.type||""),f=R39_FMT.find(q=>q[0].test(type)),fmt=f?f[1]:(/[\/(]/.test(type)?"project":type.toLowerCase());
+    const place=String(item.location||"").split(",")[0].trim(),n=(item._roles||[]).filter(r=>!/background|extra/i.test(`${r.role_type||""} ${r.name||""}`)).length;
+    if(!n)return x;
+    return `${capFirst(v3Words(n))} ${n===1?"part":"parts"} in ${r48An(fmt)}${place&&!/remote|nationwide|online|anywhere/i.test(place)?" shooting in "+place:""}.`.replace(/((?:play|musical|reading)) shooting in/," $1 in").replace(/\s{2,}/g," ");
+  }
+  function r48Open(item,h,res){
+    if(!res)return;
+    item.tagline=r48Short(item.tagline,item);
+    const t=item.tagline;
+    if(res._r48Last==null){const prev=((h&&h.r36Recent)||[])[0];const m=String(prev||"").trim().match(/^(casting|seeking)\b/i);res._r48Last=m?capFirst(m[1].toLowerCase()):"";res._r48N=0;res._r48Hit=0;}
+    res._r48N++;
+    const done=w=>{res._r48Last=w;if(w)res._r48Hit++;};
+    const own=t.match(/^(casting|seeking)\b/i);if(own){done(capFirst(own[1].toLowerCase()));return;}
+    const want=!res._r48Last&&res._r48Hit<Math.ceil(res._r48N*0.36);
+    if(!want||R48_OPEN.test(String(item.synopsis||"").trim())){done("");return;}
+    const word=res._r48Prev==="Seeking"?"Casting":"Seeking";
+    const p=t.match(/^(Half-day |Flat-rate )?([A-Za-z][A-Za-z -]*?) in ([^:]+): ([^,.]+)((?:, for social and web)?)\.$/);
+    let out="";
+    if(p){
+      const who=r48Who(item),noun=((p[1]||"").toLowerCase())+(R48_NOUN[p[2].toLowerCase()]||(/^UGC/.test(p[2])?p[2]:p[2].charAt(0).toLowerCase()+p[2].slice(1)));
+      if(who&&!/\b(parts|shoot days?)\b/.test(p[4])){
+        const base=`${word} ${who} for ${r48An(noun).replace(/^an? (?=UGC)/,"a ")} in ${p[3]}`;
+        out=p[5]&&(base+", to run on social and web.").length<=R48_MAX?base+", to run on social and web.":base+".";
+      }
+    }else if(R48_TECH.test(t)&&!/stand-in|double|background|voice|reading/i.test(String(item.type||""))){
+      const low=/^[A-Z]{2,}|^(I|Brooklyn|Queens|Bronx|Manhattan|New|Los)\b/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+      out="Casting "+r48An(low);
+    }
+    if(!out||out.length>R48_MAX){done("");return;}
+    item.tagline=out;const w=out.split(" ")[0];res._r48Prev=w;done(w);
   }
   // ── Round 47 (owner, 2026-12-30): not every project names its pay ─────────
   // About 1 casting in 5 says "Payment TBD", with every role marked TBD. Runs after all the checks, because
