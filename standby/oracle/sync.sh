@@ -137,8 +137,13 @@ fi
 if [ -z "$(find $C/dumps/.updates -mmin -720 2>/dev/null)" ]; then timeout 60 apt list --upgradable 2>/dev/null | grep -c -- '-security' > $C/dumps/.updates; fi
 disk=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 
-# Why did a timed call fail? Answer codes and settings only (timer-check.sql, read only).
-dc exec -T db psql -X -q -U supabase_admin -d postgres -tA -f /dev/stdin < $O/timer-check.sql 2>&1 | grep -vE '^(DETAIL|CONTEXT|LINE|HINT)' | cut -c1-300 > $C/public/timer-check.tmp; mv $C/public/timer-check.tmp $C/public/timer-check.txt; rm -f $C/public/timer-check.json
+# The news and events timers' key: made again if it does not open. Then, once per word, a real test of the news timer.
+if [ "$MODE" = live ]; then
+  dc exec -T db psql -X -q -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /dev/stdin < $O/news-key.sql >/dev/null 2>>/var/log/castslate-sync.log || log "news key check failed"
+  want=$(head -1 $O/NEWS_TEST 2>/dev/null || echo off)
+  if [ "$want" != off ] && [ "$want" != "$(cat $C/.news-test-done 2>/dev/null)" ]; then echo "$want" > $C/.news-test-done; . $O/news-test.sh "$want"; fi
+fi
+{ dc exec -T db psql -X -q -U supabase_admin -d postgres -tA -f /dev/stdin < $O/timer-check.sql 2>&1 | grep -vE '^(DETAIL|CONTEXT|LINE|HINT)' | cut -c1-300; cat $C/dumps/news-test.txt 2>/dev/null; } > $C/public/timer-check.tmp; mv $C/public/timer-check.tmp $C/public/timer-check.txt; rm -f $C/public/timer-check.json
 
 # Status page (no secrets).
 q() { dc exec -T db psql -U supabase_admin -d postgres -tAc "$1" 2>/dev/null | tr -d '\r'; }
