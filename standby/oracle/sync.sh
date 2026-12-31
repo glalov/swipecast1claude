@@ -111,8 +111,8 @@ fi
 if [ "$MODE" = live ]; then bash $O/catch-up.sh; fi
 
 # Once live: a backup every night (first sync after 08:00 UTC), and one soon after the switch.
-if [ "$MODE" = live ] && [ "$(date -u +%F)" != "$(cat $C/dumps/.backup-day 2>/dev/null)" ] && { [ ! -f $C/dumps/.last-backup ] || [ "$(date -u +%H)" -ge 8 ]; }; then
-  date -u +%F > $C/dumps/.backup-day; bash $O/backup-db.sh
+if [ "$MODE" = live ] && [ "$(date -u +%F)" != "$(cat $C/dumps/.backup-day 2>/dev/null)$([ -f $C/dumps/.counts-tried ] || echo first)" ] && { [ ! -f $C/dumps/.last-backup ] || [ ! -f $C/dumps/.counts-tried ] || [ "$(date -u +%H)" -ge 8 ]; }; then
+  date -u +%F > $C/dumps/.backup-day; touch $C/dumps/.counts-tried; bash $O/backup-db.sh
 fi
 
 # Status page (no secrets).
