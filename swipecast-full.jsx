@@ -9256,23 +9256,23 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* Rows are placed by --d (rows from the middle) times --p (row pitch), and fade and shrink with distance, so the
    wall has depth. Transform + opacity only. The lit face (.f) is filled with the section's letter color and written in
    its background color; it fades in over the outlined face, so both always match the color cycle. */
-.adx-col{position:relative;min-width:0;--p:88px;}
-.adx-col.b{top:44px;}
-.adx-chip{position:absolute;left:0;right:0;top:50%;height:74px;margin-top:-59px;border-radius:14px;
+.adx-wallcap{font-family:'DM Sans',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.2px;line-height:1.2;margin-bottom:6px;}
+.adx-col{position:relative;min-width:0;--p:104px;}
+.adx-col.b{top:52px;}
+.adx-chip{position:absolute;left:0;right:0;top:50%;height:90px;margin-top:-71px;border-radius:14px;
   transform:translateY(calc(var(--d)*var(--p))) scale(var(--s,1));opacity:var(--o,1);
-  transition:transform 1.5s cubic-bezier(.45,.05,.15,1),opacity 1.5s cubic-bezier(.45,.05,.15,1);}
-.adx-chip.d1{--o:.86;--s:.985;}.adx-chip.d2{--o:.5;--s:.96;}.adx-chip.d3{--o:.2;--s:.935;}.adx-chip.d4{--o:0;--s:.91;}
+  transition:transform 1.3s cubic-bezier(.45,.05,.15,1),opacity 1.3s cubic-bezier(.45,.05,.15,1);}
+.adx-chip.d1{--o:.86;--s:.985;}.adx-chip.d2{--o:.5;--s:.96;}.adx-chip.d3{--o:0;--s:.935;}
 .adx-chip .c{position:absolute;inset:0;box-sizing:border-box;padding:0 18px;border-radius:inherit;display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:left;font-family:'DM Sans',sans-serif;}
 .adx-chip>.c{border:1px solid color-mix(in srgb,currentColor 24%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);}
 .adx-chip .m{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.2;}/* long titles take two lines, never cut off */
-.adx-chip .s{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2;opacity:.72;white-space:nowrap;}
-.adx-chip .s svg{width:13px;height:13px;flex:none;}
-.adx-chip .f{position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity 1s ease;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);}
+.adx-chip .s{font-size:15px;font-weight:500;line-height:1.25;opacity:.82;}
+.adx-chip .f{position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .7s ease;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);}
 .adx-chip .f .c{border:1px solid transparent;color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
-.adx-chip.lit .f{opacity:1;transition-delay:.45s;}
+.adx-chip.lit .f{opacity:1;transition-delay:.4s;}
 /* Phones: BELOW the base rules on purpose (same specificity, source order decides). Both columns stay. */
-@media(max-width:900px){.adx-wall{height:350px;}.adx-col{--p:86px;}.adx-col.b{top:43px;}.adx-chip{height:76px;border-radius:12px;}}
-@media(max-width:480px){.adx-wall{gap:10px;}.adx-chip .c{padding:0 12px;}.adx-chip .m{font-size:14px;letter-spacing:-.2px;}.adx-chip .s{font-size:13px;gap:5px;}}
+@media(max-width:900px){.adx-wallcap{text-align:center;}.adx-wall{height:380px;}.adx-chip{border-radius:12px;}}
+@media(max-width:480px){.adx-wall{gap:10px;}.adx-chip .c{padding:0 12px;}.adx-chip .m{font-size:14px;letter-spacing:-.2px;}.adx-chip .s{font-size:13px;}}
 @media(prefers-reduced-motion:reduce){
   .adx-section,.adx-cta,.adx-chip,.adx-chip .f,.adx-chip .f .c{transition:none !important;}
 }
@@ -9295,7 +9295,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-tab.on,.adx-tab:hover{opacity:1;}
 .adx-tab .bar{display:block;height:3px;border-radius:3px;margin-bottom:9px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;}
 .adx-tab .bar i{display:block;height:100%;width:0;background:currentColor;}
-.adx-tab.on .bar i{width:100%;transform-origin:0 50%;animation:adxfill 9s linear forwards;}
+.adx-tab.on .bar i{width:100%;transform-origin:0 50%;animation:adxfill 12s linear forwards;}
 .adx-section.adx-hold .adx-tab.on .bar i{animation-play-state:paused;}
 /* Grows by scaling, not by width (2026-12-30): same bar, but the phone doesn't have to lay the page out again for every frame of it. */
 @keyframes adxfill{from{transform:scaleX(0)}to{transform:none}}
@@ -38058,19 +38058,15 @@ function LandingStats(){
 const ADX_TOTAL=650;
 // Every chip is a FIELD the directory stores, never a company. That is the whole
 // point of this fill: it argues the depth of the data without publishing the data.
+// Each box: [what it is, why an actor cares]. Left column first five, right column last five. Every line was checked
+// against the directory data on 2027-01-01; keep it that way, and never a company name.
 const ADX_FIELDS=[
-  ["Mailing address","On file"],              ["Which division to write to","On file"],
-  ["SAG-AFTRA franchised","Verified"],        ["Open to unsolicited mail","Yes"],
-  ["Do not mail — referral only","Flagged"],  ["Website","On file"],
-  ["Company size","Small / Mid / Major"],     ["Manager, not an agent","Flagged"],
-  ["Takes beginners","Yes"],                  ["Wants credits first","Noted"],
-  ["Check their site first","Noted"],         ["Commercial desk","Separate"],
-  ["Theatrical desk","Separate"],             ["Youth & child performers","Noted"],
-  ["Voice-over division","Noted"],            ["Los Angeles office","On file"],
-  ["New York office","On file"],              ["Both coasts","On file"],
-  ["Address unconfirmed","Withheld"],
-  ["How to approach them","On file"],         ["Last re-checked","This period"],
-  ["Still in business","Confirmed"],          ["Closed since last check","Removed"]
+  ["Mailing address","Where to send your headshot"],["Who not to mail","Some only sign by referral"],["Agent or manager?","Know who you're writing to"],["Their website","Look them up before you write"],["Kids & teens","See who represents young actors"],
+  ["How to reach them","By mail, email or website"],["Company size","Small, mid-size or major"],["SAG-AFTRA agencies","Marked, so you can spot them"],["LA or New York","See only the city you need"],["Still in business?","We take closed ones off"]
+];
+const ADX_FIELDS_ES=[
+  ["Dirección postal","Adónde enviar tu headshot"],["A quién no escribir","Algunas solo firman por referencia"],["¿Agente o mánager?","Sabe a quién le escribes"],["Su sitio web","Conócelos antes de escribir"],["Niños y jóvenes","Quién representa a actores jóvenes"],
+  ["Cómo contactarlos","Por correo, email o su web"],["Tamaño","Pequeña, mediana o grande"],["Agencias SAG-AFTRA","Marcadas para que las veas"],["Los Ángeles o Nueva York","Mira solo tu ciudad"],["¿Siguen abiertas?","Quitamos las cerradas"]
 ];
 // [background, foreground]. "Gallery Rose": ink → bone → rose → rose-on-ink.
 // The page is black and white and the colour is punctuation — the 3arts read.
@@ -38114,12 +38110,13 @@ const ADX_SCHEMES=[
 // 6.1s per colour (owner, 2026-10-12: "slower", from 2.6s via the carousel demo).
 // The fade stays 1.2s; a longer hold only lengthens the calm between fades.
 const ADX_HOLD_MS=5000; // owner 2026-12-29: 5s, from 6.1s
-// Three directories share this one section as slides (owner-approved demo
+// Agencies and Casting share this section as slides (Schools slide removed by the owner 2027-01-01; its page and menu link stay)
+// Directories share this one section as slides (owner-approved demo
 // landing-directories-carousel-demo.html, 2026-10-12): each holds ADX_SLIDE_MS (9s), the next
 // enters from the right, tabs + a fill bar show what is next (no hover pause),
 // swipe on phones. The colour flip above runs underneath, untouched.
 // Every wall chip is a FIELD a listing holds, never a name (see ADX_FIELDS).
-const ADX_SLIDE_MS=9000; // 13s felt slow (owner, 2026-10-13)
+const ADX_SLIDE_MS=12000; // three boxes of 4s each (13s felt slow with the old wall, owner 2026-10-13). CSS adxfill must match.
 const ADX_SLIDES=[
   {tab:"Agencies",eyebrow:"Premium — Agency & Management Directory",num:ADX_TOTAL,plus:true,
    cap:"Agencies & managers · Los Angeles + New York",
@@ -38131,50 +38128,45 @@ const ADX_SLIDES=[
    h:["Know which casting offices","want your headshot,","and which don't."],
    lede:"For every office: whether it accepts headshots, its stated submission policy, the website and a mailing address — and the ones that only take submissions through agents, flagged so you don't waste a stamp.",
    cta:"See the Casting Directory",meta:["222 active offices","LA, New York + 18 more","Re-checked every month"],to:"casting-directory",
-   fields:[["Accepts headshots","Yes"],["Submission policy","On file"],["Mailing address","Confirmed"],["Website","On file"],["Agents only","Flagged"],["No unsolicited mail","Flagged"],["Los Angeles office","On file"],["New York office","On file"],["Recent projects","Confirmed"],["Last re-checked","This month"],["Closed since last check","Removed"],["Address not yet confirmed","Marked"],["Still casting","Confirmed"],["Where to mail your card","On file"],["Mailing postcard","Best fit"],["Agent promo card","Best fit"],["Mailing list","One click"],["Already sent","Tracked"],["Policy not published","Noted"],["Shared list with agencies","Yes"],["Hand-checked","One by one"],["Mail from anywhere","Yes"]]},
-  {tab:"Schools",eyebrow:"New — Acting & Film School Directory",num:351,plus:false,
-   cap:"Acting schools & film programs · LA + New York",
-   h:["Find where to train,","and the film schools","that cast actors."],
-   lede:"Every school is hand-picked and checked one by one, so you only see the ones teaching right now — no closed studios or dead websites to waste your time on. Meisner studios, improv schools, audition rooms, conservatories, and film programs whose students need actors every semester.",
-   cta:"See the School Directory",meta:["273 acting schools","78 film programs","Hand-checked · active in 2026"],to:"school-directory",
-   fields:[["Teaches Meisner","Tagged"],["Method (Strasberg)","Tagged"],["On-camera classes","Tagged"],["Audition & self-tape","Tagged"],["Free audit or trial","Yes"],["Teachers","Named"],["Kids & teens","Yes"],["Online classes","Yes"],["Full-time program","Yes"],["Degree program","BFA / MFA"],["Improv & sketch","Tagged"],["Shakespeare & classical","Tagged"],["Voice-over","Tagged"],["Neighbourhood","On file"],["Website","On file"],["2026 classes","Confirmed"],["Closed schools","Removed"],["Film school casts actors","Yes"],["Graduate thesis films","Flagged"],["Community college","Low cost"],["Los Angeles area","215"],["New York area","136"]]}
+   fields:[["Takes headshots?","See who says yes"],["Agents only?","Save your stamp"],["Mailing address","Confirmed where possible"],["Their website","Tested every month"],["Moved offices","Marked and updated"],
+    ["How to send it","By mail, email or website"],["Their own rules","In each office's words"],["Which city","LA, New York and 18 more"],["Closed offices","Taken off the list"],["One mailing list","Together with your agencies"]]},
 ];
 const ADX_SLIDES_ES={
   Agencies:{tab:"Agencias",eyebrow:"Premium: Directorio de agencias y mánagers",cap:"Agencias y mánagers · Los Ángeles y Nueva York",
     h:["Aprende en una tarde","lo que a otros","les tomó años."],
     lede:"De cada empresa: la dirección postal, el sitio web, la división a la que escribir, su tamaño y si acepta envíos no solicitados.",
-    meta:["354 agencias","309 empresas de management","Revisado cada pocos meses"]},
+    meta:["354 agencias","309 empresas de management","Revisado cada pocos meses"],fields:ADX_FIELDS_ES},
   Casting:{tab:"Casting",eyebrow:"Premium: Directorio de empresas de casting",cap:"Oficinas de casting activas · LA, Nueva York y 18 ciudades más",
     h:["Descubre qué oficinas de casting","quieren tu headshot","y cuáles no."],
     lede:"De cada oficina: si acepta headshots, su política de envíos, el sitio web y una dirección postal. Las que solo aceptan envíos a través de agentes están marcadas para que no gastes un sello.",
-    cta:"Ver el directorio de casting",meta:["222 oficinas activas","LA, Nueva York y 18 más","Revisado cada mes"]},
-  Schools:{tab:"Escuelas",eyebrow:"Nuevo: Directorio de escuelas de actuación y cine",cap:"Escuelas de actuación y programas de cine · LA y Nueva York",
-    h:["Encuentra dónde formarte","y las escuelas de cine","que buscan actores."],
-    lede:"Cada escuela está elegida y revisada una por una, así que solo ves las que dan clases ahora mismo, sin estudios cerrados ni sitios web caídos. Estudios Meisner, escuelas de improvisación, talleres de audición, conservatorios y programas de cine cuyos estudiantes necesitan actores cada semestre.",
-    cta:"Ver el directorio de escuelas",meta:["273 escuelas de actuación","78 programas de cine","Revisado a mano · activas en 2026"]}
+    cta:"Ver el directorio de casting",meta:["222 oficinas activas","LA, Nueva York y 18 más","Revisado cada mes"],
+    fields:[["¿Acepta headshots?","Mira quién dice que sí"],["¿Solo agentes?","Ahorra tu sello"],["Dirección postal","Confirmada si es posible"],["Su sitio web","Probado cada mes"],["Oficinas que se mudaron","Marcadas y actualizadas"],
+      ["Cómo enviarlo","Por correo, email o web"],["Sus propias reglas","En palabras de cada oficina"],["Qué ciudad","LA, Nueva York y 18 más"],["Oficinas cerradas","Fuera de la lista"],["Una sola lista","Junto con tus agencias"]]}
 };
 // The two columns of fields (2027-01-01 upgrade of the scrolling chips, which ran nonstop). Same idea, calmer: the columns
 // take turns, left one glides up a row, right one glides down a row, and the row that just arrived in the middle lights up.
-// Only 9 rows per column exist at a time, each placed by its distance from the middle, so phones carry far less than the
+// Only 7 rows per column exist at a time, each placed by its distance from the middle, so phones carry far less than the
 // two ~2800px strips this replaced.
-const ADX_STEP_MS=2000;
-const ADX_WARN=/^(Flagged|Withheld|Removed|Marked|No)$/;
-function AdxWall({fields,offset,active}){
+const ADX_STEP_MS=4000; // owner 2027-01-01: 2s was too quick to read. ADX_SLIDE_MS holds exactly three of these.
+function AdxWall({fields,active}){
   const[n,setN]=React.useState(0);
   React.useEffect(()=>{if(!active)return;const t=setTimeout(()=>setN(n+1),ADX_STEP_MS);return()=>clearTimeout(t);},[active,n]);
-  const L=fields.length;
-  const col=(steps,dir,off,lit)=>{
+  const H=fields.length/2;
+  const col=(list,steps,dir,lit)=>{
     const out=[];
-    for(let q=-4;q<=4;q++){
-      const at=steps+q,[m,v]=fields[(((at+off)%L)+L)%L],d=q*dir,a=Math.abs(q);
-      const body=<><span className="m">{m}</span><span className="s"><svg viewBox="0 0 24 24"><path d={ADX_WARN.test(v)?"M7 7l10 10M17 7L7 17":"M5 12.5l4.6 4.6L19 7.6"} fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>{v}</span></>;
-      out.push(<div key={at} className={"adx-chip d"+a+(lit&&q===0?" lit":"")} style={{"--d":d}}><div className="c">{body}</div><div className="f"><div className="c">{body}</div></div></div>);
+    for(let q=-3;q<=3;q++){
+      const at=steps+q,[m,v]=list[((at%H)+H)%H];
+      const body=<><span className="m">{m}</span><span className="s">{v}</span></>;
+      out.push(<div key={at} className={"adx-chip d"+Math.abs(q)+(lit&&q===0?" lit":"")} style={{"--d":q*dir}}><div className="c">{body}</div><div className="f"><div className="c">{body}</div></div></div>);
     }
     return out;
   };
-  return(<div className="adx-wall" aria-hidden="true">
-    <div className="adx-col a">{col(Math.ceil(n/2),1,2,n%2===1||n===0)}</div>
-    <div className="adx-col b">{col(Math.floor(n/2),-1,offset,n%2===0&&n>0)}</div>
+  return(<div aria-hidden="true">
+    <div className="adx-wallcap"><Lx en="What you'll find inside" es="Lo que encontrarás dentro"/></div>
+    <div className="adx-wall">
+      <div className="adx-col a">{col(fields.slice(0,H),Math.floor(n/2),1,n%2===0)}</div>
+      <div className="adx-col b">{col(fields.slice(H),Math.floor((n+1)/2)-1,-1,n%2===1)}</div>
+    </div>
   </div>);
 }
 function AgencyDirectoryStripe({onNavigate,isPremium=false}){
@@ -38293,7 +38285,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
                 <div className="adx-meta">{s.meta.map(m=><div key={m}>{m}</div>)}</div>
               </div>
               <div>
-                <AdxWall fields={s.fields} offset={k===0?13:9} active={k===cur&&inView&&!still}/>
+                <AdxWall fields={s.fields} active={k===cur&&inView&&!still}/>
               </div>
             </div>
           </div>);
