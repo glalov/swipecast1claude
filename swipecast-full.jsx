@@ -36004,7 +36004,7 @@ function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
 // 2026-10-20: the exact bytes those URLs served (same crop, same quality), so a slow phone
 // gets every deck photo from castslate.com in priority order instead of opening two more
 // photo services. The original source URL is kept in each card's comment history (git).
-// REAL MEMBERS (owner 2026-12-31). Otis stays first. Otis and Damian Cross are stock photos with invented names, so their cards say
+// REAL MEMBERS (owner 2026-12-31). Otis stays first. Otis is the only stock photo with an invented name, so that card says
 // "Example profile". Everyone else is a real member, shown with the name, height, kind of work (not the city, owner 2026-12-31) and skills on their profile.
 // A member with no skills listed shows their kind of work in the tags instead, so no card is blank. Never make up a skill.
 // Never list an age, and only add members whose profile says they are an adult. If a member asks to come down, or closes
@@ -36020,7 +36020,7 @@ const LANDING_SWIPE_DEMO=[
   {"id": 107, "name": "Paulina Singer", "meta": "5'6\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-paulina-singer.jpg", "skills": ["Archery", "Boxing", "British Accent"]},
   {"id": 108, "name": "Mathew Hotta", "meta": "5'11\" · Film, TV, Commercial", "pos": "center", "img": "/assets/landing/member-mathew-hotta.jpg", "skills": ["Sketch Comedy", "Voice Acting", "Chef"]},
   {"id": 109, "name": "Kamila Kopp", "meta": "5'5\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-kamila-kopp.jpg", "skills": ["Classical Theatre", "Piano", "Speaks Slovak"]},
-  {"id": 120, "name": "Damian Cross", "meta": "6'1\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/damian-cross.jpg", "skills": ["Stage Combat", "Stunt Driving", "Boxing"], "example": true},
+  {"id": 121, "name": "Mohamed Jabateh", "meta": "6'2\" · New York, NY", "pos": "center", "img": "/assets/landing/member-mohamed-jabateh.jpg", "skills": []},
   {"id": 111, "name": "Elise Widerker", "meta": "5'4\"", "pos": "center", "img": "/assets/landing/member-elise-widerker.jpg", "skills": ["Film", "Commercial", "Modeling"]},
   {"id": 119, "name": "Aygen James", "meta": "6'0\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-aygen-james.jpg", "skills": ["Stage Combat", "Dancer", "Martial Arts"]},
   {"id": 118, "name": "Solin Nirvana", "meta": "5'7\" · Film, TV", "pos": "center", "img": "/assets/landing/member-solin-nirvana.jpg", "skills": ["Fluent Kurdish", "Fluent Arabic", "Improvisation"]},
