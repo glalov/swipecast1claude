@@ -36020,7 +36020,7 @@ const LANDING_SWIPE_DEMO=[
   {"id": 107, "name": "Paulina Singer", "meta": "5'6\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-paulina-singer.jpg", "skills": ["Archery", "Boxing", "British Accent"]},
   {"id": 108, "name": "Mathew Hotta", "meta": "5'11\" · Film, TV, Commercial", "pos": "center", "img": "/assets/landing/member-mathew-hotta.jpg", "skills": ["Sketch Comedy", "Voice Acting", "Chef"]},
   {"id": 109, "name": "Kamila Kopp", "meta": "5'5\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-kamila-kopp.jpg", "skills": ["Classical Theatre", "Piano", "Speaks Slovak"]},
-  {"id": 121, "name": "Mohamed Jabateh", "meta": "6'2\" · New York, NY", "pos": "center", "img": "/assets/landing/member-mohamed-jabateh.jpg", "skills": []},
+  {"id": 121, "name": "Mohamed Jabateh", "meta": "6'2\"", "pos": "center", "img": "/assets/landing/member-mohamed-jabateh.jpg", "skills": ["New York, NY", "Plays 18–21"]},
   {"id": 111, "name": "Elise Widerker", "meta": "5'4\"", "pos": "center", "img": "/assets/landing/member-elise-widerker.jpg", "skills": ["Film", "Commercial", "Modeling"]},
   {"id": 119, "name": "Aygen James", "meta": "6'0\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-aygen-james.jpg", "skills": ["Stage Combat", "Dancer", "Martial Arts"]},
   {"id": 118, "name": "Solin Nirvana", "meta": "5'7\" · Film, TV", "pos": "center", "img": "/assets/landing/member-solin-nirvana.jpg", "skills": ["Fluent Kurdish", "Fluent Arabic", "Improvisation"]},
