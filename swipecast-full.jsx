@@ -38068,7 +38068,7 @@ const ADX_FIELDS=[
   ["Theatrical desk","Separate"],             ["Youth & child performers","Noted"],
   ["Voice-over division","Noted"],            ["Los Angeles office","On file"],
   ["New York office","On file"],              ["Both coasts","On file"],
-  ["Charges a fee — avoid","Flagged"],        ["Address unconfirmed","Withheld"],
+  ["Address unconfirmed","Withheld"],
   ["How to approach them","On file"],         ["Last re-checked","This period"],
   ["Still in business","Confirmed"],          ["Closed since last check","Removed"]
 ];
@@ -38124,7 +38124,7 @@ const ADX_SLIDES=[
   {tab:"Agencies",eyebrow:"Premium — Agency & Management Directory",num:ADX_TOTAL,plus:true,
    cap:"Agencies & managers · Los Angeles + New York",
    h:["Learn in an afternoon","what took everyone else","years."],
-   lede:"For every company: the mailing address, the website, the division to write to, how big they are, and whether they take unsolicited mail at all — plus the ones charging a fee, flagged so you walk away.",
+   lede:"For every company: the mailing address, the website, the division to write to, how big they are, and whether they take unsolicited mail at all.",
    meta:["354 agencies","309 management companies","Re-checked every few months"],fields:ADX_FIELDS,to:null},
   {tab:"Casting",eyebrow:"Premium — Casting Companies Directory",num:222,plus:false,
    cap:"Active casting offices · LA, New York + 18 more cities",
@@ -38142,7 +38142,7 @@ const ADX_SLIDES=[
 const ADX_SLIDES_ES={
   Agencies:{tab:"Agencias",eyebrow:"Premium: Directorio de agencias y mánagers",cap:"Agencias y mánagers · Los Ángeles y Nueva York",
     h:["Aprende en una tarde","lo que a otros","les tomó años."],
-    lede:"De cada empresa: la dirección postal, el sitio web, la división a la que escribir, su tamaño y si acepta envíos no solicitados. Además, las que cobran una tarifa, marcadas para que las evites.",
+    lede:"De cada empresa: la dirección postal, el sitio web, la división a la que escribir, su tamaño y si acepta envíos no solicitados.",
     meta:["354 agencias","309 empresas de management","Revisado cada pocos meses"]},
   Casting:{tab:"Casting",eyebrow:"Premium: Directorio de empresas de casting",cap:"Oficinas de casting activas · LA, Nueva York y 18 ciudades más",
     h:["Descubre qué oficinas de casting","quieren tu headshot","y cuáles no."],
