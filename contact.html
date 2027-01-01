@@ -327,12 +327,12 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
   <link rel="preload" as="script" href="/vendor/supabase.min.js"/>
   <script>/* Homepage: ask for the news (13 KB) the moment app.js is in, not after it has started (2026-12-30), so the news is there when the page opens instead of pushing it down later. app.js picks the answers up (csEarlyGet). */
   window.__csEarly=function(){if(window.__csE||location.pathname!=="/"||!window.fetch)return;var g=function(u){var p=fetch(u);p.catch(function(){});return p;};window.__csE={"/api/public-info?part=core":g("/api/public-info?part=core")};};</script>
-  <link rel="preload" as="script" href="/app.js?v=20270101-055849" onload="window.__csAppPre=1;window.__csEarly&&__csEarly()" onerror="window.__csAppPre=1"/>
+  <link rel="preload" as="script" href="/app.js?v=20270101-060351" onload="window.__csAppPre=1;window.__csEarly&&__csEarly()" onerror="window.__csAppPre=1"/>
   <link rel="preload" as="image" href="/assets/contact/contact-map-navy-streets2.svg"/>
   <!-- QR codes generated via api.qrserver.com — no JS library needed -->
 
-  <!-- BUILD: 20270101-055849 -->
-  <meta name="build-version" content="20270101-055849"/>
+  <!-- BUILD: 20270101-060351 -->
+  <meta name="build-version" content="20270101-060351"/>
   <script>
     /* Force reload when a new deploy lands (build version changed in localStorage).
        BFCache restore is handled by the React onPageShow handler — do NOT hard-reload
@@ -341,7 +341,7 @@ html:not(.ddm-open) .site-top.mon-top .nav .nav-actions .btn-s:hover{background:
       try{
         /* Never on Google's return page: reloading there cut a sign-in in half (2026-12-31). */
         if(location.pathname==="/auth/google")return;
-        var B="20270101-055849";
+        var B="20270101-060351";
         var prev=localStorage.getItem("sc_bv");
         localStorage.setItem("sc_bv",B);
         if(prev&&prev!==B){
@@ -1518,7 +1518,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
         "/vendor/react-dom.production.min.js",
         "/vendor/supabase.min.js",
         "INIT",
-        "/app.js?v=20270101-055849"
+        "/app.js?v=20270101-060351"
       ];
       function step(){
         var it=STEPS.shift();
@@ -1589,7 +1589,7 @@ window.__csMonPage(location.pathname==='/'||location.pathname==='/index.html')})
     function load(){
       if(fired||window.__CS_CASTORIA_OFF)return; fired=true;
       var s=document.createElement('script');
-      s.src='/castoria.js?v=20270101-055849';
+      s.src='/castoria.js?v=20270101-060351';
       s.async=true;
       document.body.appendChild(s);
     }

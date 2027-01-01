@@ -38109,7 +38109,7 @@ const ADX_SCHEMES=[
 // hold brings the blink straight back.
 // 6.1s per colour (owner, 2026-10-12: "slower", from 2.6s via the carousel demo).
 // The fade stays 1.2s; a longer hold only lengthens the calm between fades.
-const ADX_HOLD_MS=5000; // owner 2026-12-29: 5s, from 6.1s
+const ADX_HOLD_MS=8000; // owner 2027-01-01: 8s = two boxes per color, changing together with a box (see beat). Was 5s.
 // Agencies and Casting share this section as slides (Schools slide removed by the owner 2027-01-01; its page and menu link stay)
 // Directories share this one section as slides (owner-approved demo
 // landing-directories-carousel-demo.html, 2026-10-12): each holds ADX_SLIDE_MS (9s), the next
@@ -38148,9 +38148,9 @@ const ADX_SLIDES_ES={
 // Only 7 rows per column exist at a time, each placed by its distance from the middle, so phones carry far less than the
 // two ~2800px strips this replaced.
 const ADX_STEP_MS=4000; // owner 2027-01-01: 2s was too quick to read. ADX_SLIDE_MS holds exactly three of these.
-function AdxWall({fields,active}){
+function AdxWall({fields,active,onStep}){
   const[n,setN]=React.useState(0);
-  React.useEffect(()=>{if(!active)return;const t=setTimeout(()=>setN(n+1),ADX_STEP_MS);return()=>clearTimeout(t);},[active,n]);
+  React.useEffect(()=>{if(!active)return;const t=setTimeout(()=>{setN(n+1);onStep();},ADX_STEP_MS);return()=>clearTimeout(t);},[active,n]);
   const H=fields.length/2;
   const col=(list,steps,dir,lit)=>{
     const out=[];
@@ -38182,6 +38182,8 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   const leftRef=React.useRef(ADX_SLIDE_MS);
   const wentRef=React.useRef(false);
   const counted=React.useRef(false);
+  const beatRef=React.useRef(()=>{});
+  const onBeat=React.useCallback(()=>beatRef.current(),[]);
   // Colour cycle. Writes straight to the node instead of through state — this
   // ticks every ADX_HOLD_MS forever and has no business re-rendering the subtree.
   React.useEffect(()=>{
@@ -38195,13 +38197,17 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
       el.style.setProperty("--adx-fg",fg);
     };
     paint(0);
-    let i=0,t=0,left=ADX_HOLD_MS,from=0;
+    let i=0,t=0,left=ADX_HOLD_MS,from=0,spent=0;
     // Only cycle (and run the walls' marquee, .is-live, and the slide timer)
     // while the stripe is near the viewport — a long landing page, and this work
     // competes with the video decoders further up the page on phones.
     // Scrolling away pauses the clock and coming back continues it: restarting from zero kept short visits on pink.
-    const tick=()=>{if(t||still)return;from=Date.now();t=setTimeout(()=>{t=0;left=ADX_HOLD_MS;i=(i+1)%ADX_SCHEMES.length;paint(i);tick();},left);};
-    const rest=()=>{if(t){clearTimeout(t);t=0;left=Math.max(0,left-(Date.now()-from));}};
+    const next=()=>{clearTimeout(t);t=0;left=ADX_HOLD_MS;spent=0;i=(i+1)%ADX_SCHEMES.length;paint(i);tick();};
+    const tick=()=>{if(t||still)return;from=Date.now();t=setTimeout(next,left);};
+    const rest=()=>{if(t){clearTimeout(t);t=0;const d=Date.now()-from;left=Math.max(0,left-d);spent+=d;}};
+    // A box lit up or the slide changed: if the color is about due, change it now, so both move as one. If it is only
+    // halfway, let it wait for the next box. With no boxes moving (section barely on screen) the plain timer still runs.
+    beatRef.current=()=>{if(!t)return;const e=spent+Date.now()-from;if(e>=5900)next();else if(e>=3900){rest();left=ADX_STEP_MS+300;tick();}};
     const start=()=>setLive(true);
     const stop=()=>{rest();setLive(false);};
     if(!("IntersectionObserver" in window)){start();tick();return()=>stop();}
@@ -38231,7 +38237,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
     const c=curRef.current;
     if(n===c)return;
     curRef.current=n;wentRef.current=true;leftRef.current=ADX_SLIDE_MS;
-    setPrev(c);setCur(n);count(n);
+    setPrev(c);setCur(n);count(n);beatRef.current();
   },[]);
   // The outgoing slide stays visible (sliding off left) for the transition only.
   React.useEffect(()=>{if(prev===null)return;const t=setTimeout(()=>setPrev(null),700);return()=>clearTimeout(t);},[prev]);
@@ -38288,7 +38294,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
                 <div className="adx-meta">{s.meta.map(m=><div key={m}>{m}</div>)}</div>
               </div>
               <div>
-                <AdxWall fields={s.fields} active={k===cur&&inView&&!still}/>
+                <AdxWall fields={s.fields} onStep={onBeat} active={k===cur&&inView&&!still}/>
               </div>
             </div>
           </div>);
