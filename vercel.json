@@ -142,6 +142,22 @@
             "destination": "/school-directory.html"
         },
         {
+            "source": "/acting-classes-nyc",
+            "destination": "/acting-classes-nyc.html"
+        },
+        {
+            "source": "/acting-classes-los-angeles",
+            "destination": "/acting-classes-los-angeles.html"
+        },
+        {
+            "source": "/talent-agencies-nyc",
+            "destination": "/talent-agencies-nyc.html"
+        },
+        {
+            "source": "/talent-agencies-los-angeles",
+            "destination": "/talent-agencies-los-angeles.html"
+        },
+        {
             "source": "/first-frame",
             "destination": "/first-frame.html"
         },

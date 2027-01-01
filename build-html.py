@@ -1563,6 +1563,10 @@ ROUTES = [
     ("first-frame.html",     "/first-frame",     "First Frame: Hand-Picked Headshot Photographers in NYC & LA | CastSlate", "First Frame is CastSlate's hand-picked list of 85 active actor-headshot photographers in New York and Los Angeles, reviewed by our team. CastSlate earns nothing from it: no commission, no referral fees and no paid placements."),
     ("newsletter.html",      "/newsletter",      "Casting Calls by Email: Get New Roles in Your Inbox | CastSlate", "Get open casting calls by email from CastSlate: film, TV, theater and commercial roles with age range, location and pay. Occasional emails, one-click unsubscribe."),
     ("tapelink.html",         "/tapelink",        "TapeLink: Self-Tape Auditions Built Into Casting", "TapeLink is CastSlate's built-in self-tape workflow. Casting directors attach sides, set self-tape instructions and take limits, and receive actor tapes through the same role page. Actors practice, record, and submit without leaving the platform."),
+    ("acting-classes-nyc.html", "/acting-classes-nyc", "Acting Classes in NYC: 101 Schools, Costs & Free Trials | CastSlate", "Acting classes in New York City: where the 101 schools are, what they teach, what they cost, and the 21 that offer a free audit or trial class."),
+    ("acting-classes-los-angeles.html", "/acting-classes-los-angeles", "Acting Classes in Los Angeles: 172 Schools & Costs | CastSlate", "Acting classes in Los Angeles: where the 172 schools are, what they teach, what they cost, and the 44 that offer a free audit or trial class."),
+    ("talent-agencies-nyc.html", "/talent-agencies-nyc", "Talent Agencies in NYC: Who Takes New Actors | CastSlate", "Talent agencies in New York City: 97 agencies and 100 management companies, where their offices are, and how new actors should write to them."),
+    ("talent-agencies-los-angeles.html", "/talent-agencies-los-angeles", "Talent Agencies in Los Angeles for New Actors | CastSlate", "Talent agencies in Los Angeles: 290 agencies and 238 management companies, where their offices are, and how new actors should write to them."),
     ("login.html", "/login", "Sign In | CastSlate", "Sign in to your CastSlate account to browse castings, manage your profile, and submit to roles."),
     ("register-talent.html", "/register-talent", "Create Your Free Actor Profile | CastSlate", "Create your free CastSlate actor profile. Get seen by casting directors for film, TV, theater, and commercial roles."),
     ("register-cd.html", "/register-cd", "Post a Casting Call | CastSlate", "Post your casting call on CastSlate and review actor submissions one at a time. Start for free."),
@@ -1766,9 +1770,39 @@ def _page_text_seo(fn):
     return "".join(out)
 _STUDIOS_MORE, _FAIR_MORE = _page_text_seo("StudiosPage"), _page_text_seo("FairCastingPage")
 
+# City guides (2026-12-31): /acting-classes-nyc and friends. The page's own text and questions,
+# read from CITY_GUIDES in the JSX so Google reads what visitors read. No school or agency names.
+def _city_seo():
+    import html as _h, json as _j, re as _re
+    src = open("swipecast-full.jsx", encoding="utf-8").read()
+    m = _re.search(r"const CITY_GUIDES=(\{.*\});\n", src)
+    l = _re.search(r"const CITY_GUIDE_LINKS=(\{.*\});\n", src)
+    if not m or not l:
+        print("  ! CITY_GUIDES not found in the JSX - city guides built without their text")
+        return {}, {}
+    G, L = _j.loads(m.group(1)), _j.loads(l.group(1))
+    e = lambda t: _h.escape(str(t), quote=False)
+    link = lambda k: f'<li><a href="{SITE}/{k}">{e(L[k])}</a></li>'
+    pages, rows = {}, {}
+    for k, g in G.items():
+        d, dn = ("school-directory", "School Directory") if g["kind"] == "school" else ("agency-directory", "Agencies Directory")
+        b = [f"<h2>{e(g['h1'])}</h2><p>{e(g['lede'])}</p>"]
+        b.append("<ul>" + "".join(f"<li>{e(n)}: {e(v)}</li>" for v, n in g["facts"]) + "</ul>")
+        b.append(f"<h2>{e(g['mapH'])}</h2><ul>" + "".join(f"<li>{e(n)}: {e(v)}</li>" for n, v in g["map"]) + f"</ul><p>{e(g['mapNote'])}</p>")
+        b.append(f"<h2>{e(g['kindH'])}</h2><p>{e(g['kindP'])}</p>" + "".join(f"<h3>{e(n)} ({e(v)})</h3><p>{e(t)}</p>" for n, v, t in g["kinds"]))
+        for h, items in ((g["cityH"], g["diff"]), (g["pickH"], g["pick"])):
+            b.append(f"<h2>{e(h)}</h2>" + "".join(f"<h3>{e(x)}</h3><p>{e(y)}</p>" for x, y in items))
+        b.append("<h2>Questions actors ask</h2>" + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in g["qa"]))
+        b.append(f'<ul><li><a href="{SITE}/{d}">{dn}</a></li>' + "".join(link(o) for o in L if o != k) + f'<li><a href="{SITE}/casting-calls/new-york">Casting calls in New York</a></li></ul>')
+        pages["/" + k] = ("".join(b), _faq_ld(g["qa"]))
+        rows["/" + d] = rows.get("/" + d, "") + link(k)
+    return pages, {p: f"<ul>{r}</ul>" for p, r in rows.items()}
+_CITY_PAGES, _CITY_ROWS = _city_seo()
+
 for filename, path, title, desc in ROUTES:
     canonical = SITE + ("/" if path == "/" else path)
-    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_CDX_MORE, _CDX_LD) if path == "/casting-directory" else (_FSD_MORE, _FSD_LD) if path == "/school-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else ("", "")
+    extra = (_AGD_MORE, _AGD_LD) if path == "/agency-directory" else (_CDX_MORE, _CDX_LD) if path == "/casting-directory" else (_FSD_MORE, _FSD_LD) if path == "/school-directory" else (_FAQ_MORE, _FAQ_LD) if path == "/faq" else (_RES_MORE, "") if path == "/resources" else (_STUDIOS_MORE, "") if path == "/studios" else (_FAIR_MORE, "") if path == "/fair-casting" else _CITY_PAGES.get(path, ("", ""))
+    extra = (extra[0] + _CITY_ROWS.get(path, ""), extra[1])  # links from the two directories to their city guides
     open(filename, "w", encoding="utf-8").write(
         render_page(title, desc, canonical, route_preload_tags(path), *extra))
 

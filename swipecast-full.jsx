@@ -3276,6 +3276,59 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .fsdx .fsd-ben .agd-card{background:#fff;border-color:rgba(26,26,46,.07);box-shadow:0 1px 2px rgba(26,26,46,.04),0 14px 30px -18px rgba(26,26,46,.22);}
 .fsdx .fsd-k-uni,.fsdx .fsd-k-art,.fsdx .fsd-k-academy,.fsdx .fsd-k-cc,.fsdx .fsd-k-ce{background:rgba(26,26,46,.06);color:#2E2E48;}
 @media (max-width:760px){.fsdx .fsd-ben{grid-template-columns:1fr;}}
+/* City guide pages (.cgx) */
+.cgx{color:var(--t1);}
+.cgx-crumb{display:flex;gap:9px;align-items:center;font-size:15px;color:var(--t2);padding-top:10px;}
+.cgx-crumb a{color:#26735B;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.cgx-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center;padding:44px 0 52px;}
+.cgx-lede{font-size:18px;line-height:1.6;color:var(--t1);margin:20px 0 28px;max-width:500px;}
+.cgx a.agd-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
+.cgx-map{background:#fff;border-radius:16px;padding:28px 30px 24px;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
+.cgx-map h2{font-size:23px;margin:0 0 18px;}
+.cgx-map ul,.cgx-kinds,.cgx-steps{list-style:none;margin:0;padding:0;}
+.cgx-map li{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:8px 0;font-size:16px;line-height:1.35;}
+.cgx-map .v{font-weight:700;font-variant-numeric:tabular-nums;}
+.cgx-map .b{grid-column:1/-1;height:6px;border-radius:3px;background:#EFE9DC;overflow:hidden;}
+.cgx-map .b i{display:block;height:100%;border-radius:3px;background:#33826A;}
+.cgx-map p{font-size:14.5px;line-height:1.5;color:var(--t2);margin:14px 0 0;}
+.cgx-facts{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:1px solid #D9D0BE;border-bottom:1px solid #D9D0BE;}
+.cgx-facts>div{padding:24px 18px 22px;border-left:1px solid #D9D0BE;}
+.cgx-facts>div:first-child{border-left:0;padding-left:0;}
+.cgx-facts dd{margin:0;font-size:34px;line-height:1.1;font-weight:800;color:#1A1A2E;font-variant-numeric:tabular-nums;}
+.cgx-facts dt{font-size:15.5px;line-height:1.4;color:var(--t1);margin-top:6px;}
+.cgx-sec{padding-top:84px;}
+.cgx-sec .agd-h2,.cgx-end .agd-h2{margin:0;}
+.cgx-p{font-size:17px;line-height:1.6;color:var(--t1);margin:16px 0 0;}
+.cgx-split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start;}
+.cgx-kinds{border-top:1px solid #D9D0BE;}
+.cgx-kinds li{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:17px 0;border-bottom:1px solid #D9D0BE;}
+.cgx h3{font-family:'DM Sans',sans-serif;font-size:18px;line-height:1.35;font-weight:700;margin:0;color:var(--t1);}
+.cgx-kinds p{font-size:16px;line-height:1.5;margin:3px 0 0;color:var(--t1);}
+.cgx-kinds b{font-size:24px;font-weight:800;color:#1A1A2E;font-variant-numeric:tabular-nums;}
+.cgx-three{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin:32px 0 0;}
+.cgx-three p{font-size:16.5px;line-height:1.62;margin:9px 0 0;color:var(--t1);}
+.cgx-steps .num{display:block;font-family:'Fraunces',serif;font-size:32px;line-height:1;color:#33826A;margin-bottom:14px;}
+.cgx-qa{max-width:780px;margin:0 auto;}
+.cgx-qa .agd-h2{text-align:center;margin-bottom:34px;}
+.cgx-qa .faq-a p{font-size:16.5px;line-height:1.62;color:var(--t1);}
+.cgx-end{text-align:center;padding:92px 0 80px;}
+.cgx-end .cgx-p{max-width:560px;margin:16px auto 26px;}
+.cgx-more{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin-top:44px;}
+.cgx-more a{font-size:16px;font-weight:600;color:#26735B;text-decoration:underline;text-underline-offset:4px;}
+.cgx-row{margin:28px auto 64px;padding:0 20px;}
+@media(max-width:900px){
+.cgx-hero{grid-template-columns:minmax(0,1fr);gap:36px;padding:26px 0 36px;}
+.cgx-split{grid-template-columns:minmax(0,1fr);gap:28px;}
+.cgx-three{grid-template-columns:minmax(0,1fr);gap:28px;}
+.cgx-facts{grid-template-columns:1fr 1fr;}
+.cgx-facts>div:nth-child(3){border-left:0;padding-left:0;}
+.cgx-facts>div:nth-child(n+3){border-top:1px solid #D9D0BE;}
+.cgx-sec{padding-top:60px;}
+.cgx-end{padding:68px 0 56px;}
+.cgx-map{padding:22px 20px 20px;}
+.cgx-more{flex-direction:column;align-items:center;gap:4px;}
+.cgx-more a{padding:10px 0;}
+}
 /* Card-studio band on both directory pages runs edge to edge (2026-12-06): the tint
    paints past the page column without adding layout width, so no sideways scroll on iOS. */
 .agdx-band{background:var(--s2);box-shadow:0 0 0 100vmax var(--s2);clip-path:inset(0 -100vmax);}
@@ -18241,6 +18294,7 @@ function AgencyDirectoryPage({onNavigate,isPremium=false}){
       </div></section>
     </div>
 
+    <CityGuideRow kind="agency" onNavigate={onNavigate}/>
     <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
@@ -29136,6 +29190,71 @@ function FirstFramePage({onNavigate}){
   </>);
 }
 
+// City guide pages (demo 2026-12-31): /acting-classes-nyc, /acting-classes-los-angeles,
+// /talent-agencies-nyc, /talent-agencies-los-angeles. Every number is counted from our own
+// directories. Never show a company or school name here: names are what members unlock.
+const CITY_GUIDE_LINKS={"acting-classes-nyc": "Acting classes in New York", "acting-classes-los-angeles": "Acting classes in Los Angeles", "talent-agencies-nyc": "Talent agencies in New York", "talent-agencies-los-angeles": "Talent agencies in Los Angeles"};
+const CITY_GUIDES={"acting-classes-nyc": {"kind": "school", "city": "New York", "label": "New York City · Acting classes", "h1": "Acting classes in New York City", "lede": "There are 101 acting schools and studios in our New York list. Here is where they are, what they teach, what it costs, and how to pick one without wasting money.", "cta": "See the New York schools", "facts": [["101", "Acting schools"], ["35", "Film programs"], ["50", "Teach on-camera"], ["21", "Offer a free audit or trial"]], "mapH": "Where the classes are", "map": [["Midtown and Times Square", 20], ["Downtown and Chelsea", 15], ["Upper Manhattan", 10], ["Brooklyn", 9], ["Queens, the Bronx and Staten Island", 4]], "mapNote": "58 of the 101 schools name a neighborhood. The rest only say New York, or teach online.", "kindH": "What New York schools teach", "kindP": "Most schools teach more than one thing, so these numbers overlap.", "kinds": [["Scene study", 72, "You work on a scene with a partner, week after week. Best place to start."], ["On-camera", 50, "You act for a camera and watch yourself back. Best if you want film and TV."], ["Improv", 43, "You make it up on the spot. Good for comedy, commercials and nerves."], ["Audition and self-tape", 40, "You practice getting the part, not only playing it."], ["Shakespeare and classical", 35, "Older plays and big language. Good if you want theater."], ["Musical theatre", 32, "Acting, singing and dancing together."]], "cityH": "What makes New York different", "diff": [["It leans toward the stage", "About 1 in 3 New York schools teach Shakespeare or classical work, and about 1 in 3 teach musical theatre. In Los Angeles it is closer to 1 in 9 for classical and 1 in 8 for musicals."], ["You can travel light", "Most schools that name a neighborhood are in Manhattan, near the subway. Pick a class you can reach after work, because the one you attend every week is the one that helps."], ["Student films are next door", "We list 35 film programs in the New York area. Their students need actors all year, so you can take a class and build a reel at the same time."]], "pickH": "How to pick a class", "pick": [["Say what you want first", "Film and TV? Look for on-camera. Theater? Look for scene study and voice. Need auditions to go better? Look for audition and self-tape."], ["Watch before you pay", "21 New York schools offer a free audit or trial. Sit in, and see how much time each student really gets to act."], ["Ask three questions", "How many people are in the class? How often will I work? Can I pay by the month?"]], "qa": [["How much do acting classes cost in New York?", "Weekly classes often run about $150 to $500 a month. Private coaching costs more per hour. Full-time programs and degrees cost much more. Always check the price on the school's own site."], ["What is the best acting class in New York for beginners?", "No single school is best for everyone. For most beginners, a weekly scene study or on-camera class is a good first step. Pick one with a free audit or trial, and go and watch."], ["Can I take a free acting class in New York?", "Yes, often once. 21 of the New York schools in our directory offer a free audit or trial class. Ask before you go, because many want you to book."], ["Do I need classes to get cast?", "No. Student films and small projects cast people with little or no training. Classes help you feel ready, and they give you people to practice with."], ["Can I learn Meisner in New York?", "Yes. 17 of the New York schools in our directory list Meisner. It trains you to listen and react to your partner instead of planning every line."]], "endH": "Find your class, then find your role.", "endP": "The School Directory is free to browse. A free account opens two schools in full."}, "acting-classes-los-angeles": {"kind": "school", "city": "Los Angeles", "label": "Los Angeles · Acting classes", "h1": "Acting classes in Los Angeles", "lede": "There are 172 acting schools and studios in our Los Angeles list. Here is which side of town they are on, what they teach, what it costs, and how to choose.", "cta": "See the Los Angeles schools", "facts": [["172", "Acting schools"], ["43", "Film programs"], ["83", "Teach auditions and self-tapes"], ["44", "Offer a free audit or trial"]], "mapH": "Where the classes are", "map": [["San Fernando Valley", 30], ["Hollywood and West Hollywood", 28], ["Westside and Beverly Hills", 17], ["Burbank, Glendale and Pasadena", 16], ["Long Beach and the South Bay", 8]], "mapNote": "99 of the 172 schools name one of these areas. The rest only say Los Angeles, teach online, or are further out.", "kindH": "What Los Angeles schools teach", "kindP": "Most schools teach more than one thing, so these numbers overlap.", "kinds": [["Scene study", 123, "You work on a scene with a partner, week after week. Best place to start."], ["Audition and self-tape", 83, "You practice getting the part, not only playing it."], ["On-camera", 81, "You act for a camera and watch yourself back. Best if you want film and TV."], ["Improv", 65, "You make it up on the spot. Good for comedy, commercials and nerves."], ["Commercial", 29, "Short, quick auditions for ads. Often a class of a few weeks."], ["Sitcom and comedy", 21, "Timing, jokes and how a comedy script works."]], "cityH": "What makes Los Angeles different", "diff": [["Pick your side of town first", "The Valley and Hollywood have the most schools. A great class an hour away in traffic is a class you will stop going to."], ["Nearly half teach auditions", "83 of the 172 schools teach auditions and self-tapes. If you already have some training, that may help you more than another general class."], ["More ways to try it free", "44 Los Angeles schools offer a free audit or trial, about 1 in 4. You can visit a few before you pay for any."]], "pickH": "How to pick a class", "pick": [["Say what you want first", "Film and TV? Look for on-camera. Funny? Look for improv and sitcom. Want ads? Look for a commercial class."], ["Watch before you pay", "Sit in on a class. Count how many people act, and for how long. If most people only watch, keep looking."], ["Be careful with big promises", "A class can teach you. It cannot promise you an agent or a part. If a school does, walk away."]], "qa": [["How much do acting classes cost in Los Angeles?", "Weekly classes often run about $150 to $500 a month. Private coaching costs more per hour. Full-time programs and degrees cost much more. Always check the price on the school's own site."], ["What is the best acting class in Los Angeles for beginners?", "No single school is best for everyone. For most beginners, a weekly scene study or on-camera class close to home is a good first step. Try a free audit first."], ["Can I take a free acting class in Los Angeles?", "Yes, often once. 44 of the Los Angeles schools in our directory offer a free audit or trial class. Ask before you go, because many want you to book."], ["Can I take Los Angeles acting classes online?", "Yes. 78 of the Los Angeles schools in our directory teach some classes online. Online works well for auditions and self-tapes. For scene study, being in the room is usually better."], ["Should I pay for a class with a casting director?", "Pay to learn, never to be seen. A good workshop teaches you something you can use again. Nobody should sell you a part or a promise."]], "endH": "Find your class, then find your role.", "endP": "The School Directory is free to browse. A free account opens two schools in full."}, "talent-agencies-nyc": {"kind": "agency", "city": "New York", "label": "New York City · Talent agencies", "h1": "Talent agencies in New York City", "lede": "Our directory has 97 talent agencies and 100 management companies with a New York office. Here is where they are, which kinds take new actors, and how to write to them.", "cta": "See the Agencies Directory", "facts": [["97", "Talent agencies"], ["100", "Management companies"], ["82", "SAG-AFTRA franchised"], ["154", "With a checked address"]], "mapH": "Where the offices are", "map": [["Penn Station and the Garment District", 36], ["Times Square and Midtown West", 34], ["Downtown and the Village", 22], ["Flatiron, Union Square and Murray Hill", 20], ["Uptown", 14], ["Midtown East", 13], ["Brooklyn", 7]], "mapNote": "Counted from the New York office addresses in our directory.", "kindH": "Who is in New York", "kindP": "Size matters, because it tells you who may read a letter from someone new.", "kinds": [["Small agencies", 48, "Usually one office. Often the best place for a new actor to start."], ["Mid-size agencies", 43, "Bigger lists of actors. Some credits or training help."], ["Major agencies", 6, "The big names. They mostly find actors through people they know."], ["Management companies", 100, "They guide your career and can help you find an agent. Many work with newer actors."]], "cityH": "What makes New York different", "diff": [["The offices are close together", "About half of the New York addresses in our list are around Penn Station, the Garment District, Times Square and Midtown West. Still, never drop in. Write first."], ["Stage work counts", "New York has Broadway, Off-Broadway and film and TV. Put theater credits high on your résumé, even small ones."], ["Agencies need a license", "Talent agencies in New York City are licensed by the city's Department of Consumer and Worker Protection. You can look up the license before you sign anything. Managers don't need this license."]], "pickH": "How to get an agent in New York", "pick": [["Get three things ready", "A clear headshot, a one-page résumé, and a short video of you acting."], ["Choose ten, not two hundred", "Look at who each agency works with. Write to the ones where you would fit in."], ["Follow their rules", "Some want email, some want mail, some only use a form. Send it their way, keep it short, and follow up once after three or four weeks."]], "qa": [["How do I get a talent agent in New York with no experience?", "Start with small agencies and with managers. Have a good headshot and a short video of you acting. Student films and small plays are a quick way to get your first credits."], ["How much does a talent agent in New York cost?", "Nothing up front. Agents usually take about 10% of what you earn on jobs they help you get. If someone asks for money before you work, walk away."], ["What is the difference between an agent and a manager?", "An agent gets you auditions and works out your deal. A manager gives advice, helps you grow and can help you find an agent. Many working actors have both."], ["Do I have to be in SAG-AFTRA to get a New York agent?", "No. Many agencies work with non-union actors. 82 of the 97 New York agencies in our list are SAG-AFTRA franchised, which means they agreed to the union's rules for its members."], ["Can I visit a New York talent agency in person?", "Please don't, unless they invite you. Most say no walk-ins and no calls. A short email or card is better."]], "endH": "Know who to write to, and where.", "endP": "The Agencies Directory comes with Premium: names, addresses, websites, size and how each one takes submissions."}, "talent-agencies-los-angeles": {"kind": "agency", "city": "Los Angeles", "label": "Los Angeles · Talent agencies", "h1": "Talent agencies in Los Angeles", "lede": "Our directory has 290 talent agencies and 238 management companies in the Los Angeles area. Here is where they are, which kinds take new actors, and how to write to them.", "cta": "See the Agencies Directory", "facts": [["290", "Talent agencies"], ["238", "Management companies"], ["244", "SAG-AFTRA franchised"], ["450", "With a checked address"]], "mapH": "Where the offices are", "map": [["Los Angeles", 212], ["Beverly Hills", 103], ["West Hollywood", 28], ["Burbank", 17], ["Santa Monica", 14], ["Studio City", 13], ["Sherman Oaks", 9]], "mapNote": "Counted from the office addresses in our directory. These are the seven biggest areas.", "kindH": "Who is in Los Angeles", "kindP": "Size matters, because it tells you who may read a letter from someone new.", "kinds": [["Small agencies", 238, "Usually one office. Often the best place for a new actor to start."], ["Mid-size agencies", 45, "Bigger lists of actors. Some credits or training help."], ["Major agencies", 7, "The big names. They mostly find actors through people they know."], ["Management companies", 238, "They guide your career and can help you find an agent. Many work with newer actors."]], "cityH": "What makes Los Angeles different", "diff": [["Most agencies are small", "238 of the 290 agencies in our list are small. That is good news for new actors: the famous names are only a tiny part of the city."], ["Film and TV come first", "Your video matters most here. Keep it under two minutes, and put your best moment in the first ten seconds."], ["Agencies need a license", "Talent agencies in California are licensed by the state Labor Commissioner. You can search for the license online before you sign anything. Managers don't need this license."]], "pickH": "How to get an agent in Los Angeles", "pick": [["Get three things ready", "A clear headshot, a one-page résumé, and a short video of you acting."], ["Skip the busiest months", "January to March is pilot season, and desks are full. Late spring, summer and fall are calmer times to write."], ["Choose ten, not two hundred", "Look at who each agency works with, write to the ones where you would fit in, and follow each one's rules."]], "qa": [["How do I get a talent agent in Los Angeles with no experience?", "Start with small agencies and with managers. Have a good headshot and a short video of you acting. Student films are a quick way to get your first clips."], ["How much does a talent agent in Los Angeles cost?", "Nothing up front. Agents usually take about 10% of what you earn on jobs they help you get. If someone asks for money before you work, walk away."], ["How do I know a Los Angeles agency is real?", "Search for its license on the California Labor Commissioner's website. Then check that the address, website and phone number all match. Real agencies don't sell photos or classes as a condition of signing you."], ["Do I have to live in Los Angeles to get an agent there?", "Not always. You can write from anywhere, and many first meetings happen on video. Be honest about where you live and how fast you can travel."], ["Do I have to be in SAG-AFTRA to get a Los Angeles agent?", "No. Many agencies work with non-union actors. 244 of the 290 Los Angeles agencies in our list are SAG-AFTRA franchised, which means they agreed to the union's rules for its members."]], "endH": "Know who to write to, and where.", "endP": "The Agencies Directory comes with Premium: names, addresses, websites, size and how each one takes submissions."}};
+// The small line of city links above the footer on the School and Agencies directory pages.
+function CityGuideRow({kind,onNavigate}){
+  return(<nav className="cgx-more cgx-row" aria-label="City guides">{Object.keys(CITY_GUIDE_LINKS).filter(k=>CITY_GUIDES[k].kind===kind).map(k=><a key={k} href={"/"+k} onClick={e=>{e.preventDefault();onNavigate(k);}}>{CITY_GUIDE_LINKS[k]}</a>)}</nav>);
+}
+function CityGuidePage({page,onNavigate}){
+  const g=CITY_GUIDES[page];
+  const [open,setOpen]=useState(-1);
+  useEffect(()=>{setOpen(-1);},[page]);
+  const go=(e,to)=>{e.preventDefault();onNavigate(to);};
+  const cta=e=>{if(g.kind==="school")window.__csDirCity=g.city==="New York"?"NY":"LA";go(e,dir);};
+  const dir=g.kind==="school"?"school-directory":"agency-directory";
+  const dirName=g.kind==="school"?"School Directory":"Agencies Directory";
+  const max=Math.max.apply(null,g.map.map(m=>m[1]));
+  const others=Object.keys(CITY_GUIDE_LINKS).filter(k=>k!==page);
+  return(<div className="page agdx cgx">
+    <div className="agd-wrap">
+      <nav className="cgx-crumb" aria-label="Breadcrumb"><a href={"/"+dir} onClick={e=>go(e,dir)}>{dirName}</a><span aria-hidden="true">›</span><span>{g.city}</span></nav>
+      <section className="cgx-hero">
+        <div>
+          <h1 className="agd-h1">{g.h1}</h1>
+          <p className="cgx-lede">{g.lede}</p>
+          <a className="agd-btn gold" href={"/"+dir} onClick={cta}>{g.cta}</a>
+        </div>
+        <div className="cgx-map">
+          <h2>{g.mapH}</h2>
+          <ul>{g.map.map(([n,v])=><li key={n}><span className="n">{n}</span><span className="v">{v}</span><span className="b" aria-hidden="true"><i style={{width:(v/max*100)+"%"}}/></span></li>)}</ul>
+          <p>{g.mapNote}</p>
+        </div>
+      </section>
+      <dl className="cgx-facts">{g.facts.map(([v,n])=><div key={n}><dd>{v}</dd><dt>{n}</dt></div>)}</dl>
+      <section className="cgx-sec cgx-split">
+        <div><h2 className="agd-h2">{g.kindH}</h2><p className="cgx-p">{g.kindP}</p></div>
+        <ul className="cgx-kinds">{g.kinds.map(([n,v,t])=><li key={n}><div><h3>{n}</h3><p>{t}</p></div><b>{v}</b></li>)}</ul>
+      </section>
+      <section className="cgx-sec">
+        <h2 className="agd-h2">{g.cityH}</h2>
+        <div className="cgx-three">{g.diff.map(([h,p])=><div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>
+      </section>
+      <section className="cgx-sec">
+        <h2 className="agd-h2">{g.pickH}</h2>
+        <ol className="cgx-three cgx-steps">{g.pick.map(([h,p],i)=><li key={h}><span className="num" aria-hidden="true">{i+1}</span><h3>{h}</h3><p>{p}</p></li>)}</ol>
+      </section>
+      <section className="cgx-sec cgx-qa">
+        <h2 className="agd-h2">Questions actors ask</h2>
+        <div className="faq-lines">{g.qa.map(([q,a],i)=><div key={q} className="faq-row" onClick={()=>setOpen(open===i?-1:i)}>
+          <div className="faq-q" role="button" tabIndex={0} aria-expanded={open===i} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setOpen(open===i?-1:i);}}}><h3>{q}</h3><FaqIcon open={open===i}/></div>
+          <FaqShell open={open===i}><div className="faq-a"><p>{a}</p></div></FaqShell>
+        </div>)}</div>
+      </section>
+      <section className="cgx-end">
+        <h2 className="agd-h2">{g.endH}</h2>
+        <p className="cgx-p">{g.endP}</p>
+        <a className="agd-btn gold" href={"/"+dir} onClick={cta}>{g.cta}</a>
+        <nav className="cgx-more" aria-label="More guides">{others.map(k=><a key={k} href={"/"+k} onClick={e=>go(e,k)}>{CITY_GUIDE_LINKS[k]}</a>)}<a href="/casting-calls/new-york">Casting calls in New York</a></nav>
+      </section>
+    </div>
+    <Footer onNavigate={onNavigate} backToTop/>
+  </div>);
+}
+
 // ─── PAGE: ACTING & FILM SCHOOL DIRECTORY (/school-directory) ───────────────────
 // Free to browse; a free account unlocks ONE New York + ONE Los Angeles school;
 // Premium sees everything. Gating is server-side (get_school_directory / unlock_school).
@@ -29157,12 +29276,17 @@ function SchoolDirectoryPage({onNavigate,session}){
     if(apiRef.current){apiRef.current.update(data);return;}
     apiRef.current=fsdMount(rootRef.current,{data,
       unlock:id=>window.sb.rpc("unlock_school",{p_id:id}).then(({data,error})=>{if(error)throw error;setData(data);return data;}),
-      go:pg=>onNavigate(pg)});},[data]);
+      go:pg=>onNavigate(pg)});
+    // A city guide page sends people here with their city already picked.
+    const c=window.__csDirCity;if(c){window.__csDirCity=null;const q=x=>rootRef.current&&rootRef.current.querySelector(x);
+      const b=q('#fsd-directory [data-city="'+c+'"]');if(b)b.click();
+      setTimeout(()=>{const d=q("#fsd-directory");if(d)d.scrollIntoView({block:"start"});},500);}},[data]);
   useEffect(()=>()=>{if(apiRef.current){apiRef.current.destroy();apiRef.current=null;}},[]);
   return(<div className="page fsd-page agdx fsdx">
     <div ref={rootRef} dangerouslySetInnerHTML={{__html:SCHOOL_DIR_HTML}}/>
     {slots.cls&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-class-v1-c.mp4" poster="/assets/video/schools-class-v1-poster.jpg" aria-label="A director going over the script with two actors in class"/>,slots.cls)}
     {slots.film&&ReactDOM.createPortal(<BufferedLoopVideo src="/assets/video/schools-studentfilm-v1-c.mp4" poster="/assets/video/schools-studentfilm-v1-poster.jpg" aria-label="A student film shoot: clapperboard, boom mic and an actor on camera"/>,slots.film)}
+    <CityGuideRow kind="school" onNavigate={onNavigate}/>
     <Footer onNavigate={onNavigate} backToTop/>
   </div>);
 }
@@ -72456,6 +72580,10 @@ const PAGE_PATH={
   "agency-directory":"/agency-directory",
   "casting-directory":"/casting-directory",
   "school-directory":"/school-directory",
+  "acting-classes-nyc":"/acting-classes-nyc",
+  "acting-classes-los-angeles":"/acting-classes-los-angeles",
+  "talent-agencies-nyc":"/talent-agencies-nyc",
+  "talent-agencies-los-angeles":"/talent-agencies-los-angeles",
   "first-frame":"/first-frame",
   "newsletter":"/newsletter",
   "actor-business-card":"/actor-business-card",
@@ -72492,6 +72620,10 @@ const PAGE_SEO={
   "tapelink":{title:"TapeLink: Self-Tape Auditions Built Into Casting",desc:"TapeLink is CastSlate's built-in self-tape workflow. Casting directors attach sides, set self-tape instructions and take limits, and receive actor tapes through the same role page. Actors practice, record, and submit without leaving the platform."},
   "agency-directory":{title:"Talent Agency & Management Directory — 650+ Agencies in LA & NYC",desc:"CastSlate's Premium directory of 650+ talent agencies and management companies across Los Angeles, Beverly Hills and New York. Office addresses, websites, SAG-AFTRA franchised status, company size, and how each one takes submissions."},
   "casting-directory":{title:"Casting Companies Directory — Active Casting Offices in LA, NYC & Across the US",desc:"CastSlate's Premium directory of active casting offices, re-checked by hand every month, in Los Angeles, New York and other US film cities: each office's own submission policy, website and mailing address, with the offices that accept headshots listed first."},
+  "acting-classes-nyc":{title:"Acting Classes in NYC: 101 Schools, Costs & Free Trials | CastSlate",desc:"Acting classes in New York City: where the 101 schools are, what they teach, what they cost, and the 21 that offer a free audit or trial class."},
+  "acting-classes-los-angeles":{title:"Acting Classes in Los Angeles: 172 Schools & Costs | CastSlate",desc:"Acting classes in Los Angeles: where the 172 schools are, what they teach, what they cost, and the 44 that offer a free audit or trial class."},
+  "talent-agencies-nyc":{title:"Talent Agencies in NYC: Who Takes New Actors | CastSlate",desc:"Talent agencies in New York City: 97 agencies and 100 management companies, where their offices are, and how new actors should write to them."},
+  "talent-agencies-los-angeles":{title:"Talent Agencies in Los Angeles for New Actors | CastSlate",desc:"Talent agencies in Los Angeles: 290 agencies and 238 management companies, where their offices are, and how new actors should write to them."},
   "school-directory":{title:"Acting & Film School Directory — Acting Schools, Studios & Film Programs in LA & NYC",desc:"Free to browse: every active acting school, studio, conservatory and film program in Los Angeles and New York, checked by hand, with the techniques and classes each one teaches. A free account unlocks one school in each city; Premium unlocks them all."},
   "newsletter":{title:"Casting Calls by Email: Get New Roles in Your Inbox | CastSlate",desc:"Get open casting calls by email from CastSlate: film, TV, theater and commercial roles with age range, location and pay. Occasional emails, one-click unsubscribe."},
   "first-frame":{title:"First Frame: Hand-Picked Headshot Photographers in NYC & LA | CastSlate",desc:"First Frame is CastSlate's hand-picked list of 85 active actor-headshot photographers in New York and Los Angeles, reviewed by our team. CastSlate earns nothing from it: no commission, no referral fees and no paid placements."},
@@ -74623,6 +74755,7 @@ function App(){
         {page==="tapelink"&&<TapeLinkPage onNavigate={navigate}/>}
         {page==="agency-directory"&&<AgencyDirectoryPage onNavigate={navigate} isPremium={typeof window!=="undefined"&&window.__SC_PREMIUM===true}/>}
         {page==="casting-directory"&&<CastingDirectoryPage onNavigate={navigate} isPremium={typeof window!=="undefined"&&window.__SC_PREMIUM===true}/>}
+        {CITY_GUIDES[page]&&<CityGuidePage page={page} onNavigate={navigate}/>}
         {page==="school-directory"&&<SchoolDirectoryPage onNavigate={navigate} session={session}/>}
         {page==="first-frame"&&<FirstFramePage onNavigate={navigate}/>}
         {page==="newsletter"&&<NewsletterPage onNavigate={navigate} onViewCasting={(c)=>handleViewCasting(c,"newsletter")}/>}

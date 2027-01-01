@@ -45,6 +45,10 @@ const STATIC_PAGES = [
   { loc: "/events", changefreq: "daily", priority: "0.7", lastmod: "2026-11-25" }, // Industry Events (live since 2026-11-08); was missing from the sitemap
   { loc: "/newsletter", changefreq: "monthly", priority: "0.6", lastmod: "2026-11-21" }, // launched 2026-11-21
   { loc: "/school-directory", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-22" }, // launched 2026-10-11, free to browse
+  { loc: "/acting-classes-nyc", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-31" }, // city guide
+  { loc: "/acting-classes-los-angeles", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-31" }, // city guide
+  { loc: "/talent-agencies-nyc", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-31" }, // city guide
+  { loc: "/talent-agencies-los-angeles", changefreq: "monthly", priority: "0.8", lastmod: "2026-12-31" }, // city guide
   { loc: "/login", changefreq: "monthly", priority: "0.5" },
   { loc: "/register-talent", changefreq: "monthly", priority: "0.7" },
   { loc: "/register-cd", changefreq: "monthly", priority: "0.5" },
