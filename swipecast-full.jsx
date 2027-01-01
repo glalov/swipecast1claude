@@ -38248,10 +38248,13 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   },[]);
   const[reading,setReading]=React.useState(false);
   const mouseAt=React.useRef(null);
+  // A mouse that stops moving lets go after 3s (owner 2027-01-01: "its stuck on agencies", a parked mouse held it forever).
+  const idleRef=React.useRef(0);
+  React.useEffect(()=>()=>clearTimeout(idleRef.current),[]);
   const onMouse=e=>{
     if(e.pointerType!=="mouse")return;
     const m=mouseAt.current;mouseAt.current=[e.screenX,e.screenY];
-    if(m&&(m[0]!==e.screenX||m[1]!==e.screenY))setReading(true); // browsers also send a move with the same position after a scroll
+    if(m&&(m[0]!==e.screenX||m[1]!==e.screenY)){setReading(true);clearTimeout(idleRef.current);idleRef.current=setTimeout(()=>setReading(false),3000);} // browsers also send a move with the same position after a scroll
   };
   const hold=!inView||still||reading;
   React.useEffect(()=>{
@@ -38264,7 +38267,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   const x0=React.useRef(null);
   return(
     <section className={"adx-section"+(live?" is-live":"")+(hold?" adx-hold":"")} ref={secRef}
-      onPointerEnter={onMouse} onPointerMove={onMouse} onPointerLeave={()=>{mouseAt.current=null;setReading(false);}}
+      onPointerEnter={onMouse} onPointerMove={onMouse} onPointerLeave={()=>{mouseAt.current=null;clearTimeout(idleRef.current);setReading(false);}}
       onTouchStart={e=>{x0.current=e.touches[0].clientX;}}
       onTouchEnd={e=>{if(x0.current==null)return;const dx=e.changedTouches[0].clientX-x0.current;x0.current=null;if(Math.abs(dx)>45)go((cur+(dx<0?1:ADX_SLIDES.length-1))%ADX_SLIDES.length);}}>
       <div className="adx-stack">
