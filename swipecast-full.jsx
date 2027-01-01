@@ -36004,8 +36004,8 @@ function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
 // 2026-10-20: the exact bytes those URLs served (same crop, same quality), so a slow phone
 // gets every deck photo from castslate.com in priority order instead of opening two more
 // photo services. The original source URL is kept in each card's comment history (git).
-// REAL MEMBERS (owner 2026-12-31). Otis stays first and is the only stock photo with an invented name, so his card says
-// "Example profile". Everyone after him is a real member, shown with the name, height, kind of work (not the city, owner 2026-12-31) and skills on their profile.
+// REAL MEMBERS (owner 2026-12-31). Otis stays first. Otis and Damian Cross are stock photos with invented names, so their cards say
+// "Example profile". Everyone else is a real member, shown with the name, height, kind of work (not the city, owner 2026-12-31) and skills on their profile.
 // A member with no skills listed shows their kind of work in the tags instead, so no card is blank. Never make up a skill.
 // Never list an age, and only add members whose profile says they are an adult. If a member asks to come down, or closes
 // their account, delete their line AND both photos (assets/landing/ and assets/landing/slow/).
@@ -36020,7 +36020,7 @@ const LANDING_SWIPE_DEMO=[
   {"id": 107, "name": "Paulina Singer", "meta": "5'6\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-paulina-singer.jpg", "skills": ["Archery", "Boxing", "British Accent"]},
   {"id": 108, "name": "Mathew Hotta", "meta": "5'11\" · Film, TV, Commercial", "pos": "center", "img": "/assets/landing/member-mathew-hotta.jpg", "skills": ["Sketch Comedy", "Voice Acting", "Chef"]},
   {"id": 109, "name": "Kamila Kopp", "meta": "5'5\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-kamila-kopp.jpg", "skills": ["Classical Theatre", "Piano", "Speaks Slovak"]},
-  {"id": 110, "name": "Khari Telesford", "meta": "5'11\"", "pos": "center", "img": "/assets/landing/member-khari-telesford.jpg", "skills": ["Film", "TV", "Theater"]},
+  {"id": 120, "name": "Damian Cross", "meta": "6'1\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/damian-cross.jpg", "skills": ["Stage Combat", "Stunt Driving", "Boxing"], "example": true},
   {"id": 111, "name": "Elise Widerker", "meta": "5'4\"", "pos": "center", "img": "/assets/landing/member-elise-widerker.jpg", "skills": ["Film", "Commercial", "Modeling"]},
   {"id": 119, "name": "Aygen James", "meta": "6'0\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-aygen-james.jpg", "skills": ["Stage Combat", "Dancer", "Martial Arts"]},
   {"id": 118, "name": "Solin Nirvana", "meta": "5'7\" · Film, TV", "pos": "center", "img": "/assets/landing/member-solin-nirvana.jpg", "skills": ["Fluent Kurdish", "Fluent Arabic", "Improvisation"]},
@@ -36254,7 +36254,7 @@ function LandingSwipe({onNavigate,ctaTo="register-talent",ctaLabel="Create your 
         <span className="sw-hint-text"><Lx en="Swipe or tap to review talent" es="Desliza o toca para revisar talento"/></span>
         <span className="sw-hint-text-mobile"><Lx en="Swipe the card or tap below" es="Desliza la tarjeta o toca abajo"/></span>
       </div>
-      {/* Per card since 2026-12-31: the one stock photo says so, real members are labelled as real. */}
+      {/* Per card since 2026-12-31: the stock photos (example:true) say so, real members are labelled as real. */}
       <div style={{fontSize:11,color:"var(--t3)",margin:"0 0 10px",letterSpacing:.5}}>{idx+1} / {total} · {t.example?"Example profile":"Real CastSlate member"}</div>
       <div className="swipe-btns">
         <div className="sw-btn-wrap">
