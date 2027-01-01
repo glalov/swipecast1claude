@@ -36005,28 +36005,28 @@ function SwipeCardPhoto({t,alt="",draggable,pri,hold}){
 // gets every deck photo from castslate.com in priority order instead of opening two more
 // photo services. The original source URL is kept in each card's comment history (git).
 // REAL MEMBERS (owner 2026-12-31). Otis stays first and is the only stock photo with an invented name, so his card says
-// "Example profile". Everyone after him is a real member, shown with the name, height, city and skills on their profile.
+// "Example profile". Everyone after him is a real member, shown with the name, height, kind of work (not the city, owner 2026-12-31) and skills on their profile.
 // Never list an age, and only add members whose profile says they are an adult. If a member asks to come down, or closes
 // their account, delete their line AND both photos (assets/landing/ and assets/landing/slow/).
 const LANDING_SWIPE_DEMO=[
   {id:8,name:"Otis Langford",meta:"6'3\"",example:true,pos:"center 35%",img:"/assets/landing/otis-langford.jpg",skills:["Military Background","Bass Vocals","Character Work"]},
-  {"id": 101, "name": "Annette Witek", "meta": "5'7\" · New York", "pos": "center", "img": "/assets/landing/member-annette-witek.jpg", "skills": ["Stand-up Comedy", "Kickboxing", "Yoga"]},
-  {"id": 102, "name": "Kyle Glenn", "meta": "6'0\" · New York", "pos": "center", "img": "/assets/landing/member-kyle-glenn.jpg", "skills": ["Stage Combat", "Boxing", "NY Accent"]},
-  {"id": 103, "name": "Yasmin Khan", "meta": "5'2\" · New York", "pos": "center", "img": "/assets/landing/member-yasmin-khan.jpg", "skills": []},
-  {"id": 104, "name": "Kevin Siplin", "meta": "6'0\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-kevin-siplin.jpg", "skills": ["Voiceover", "Weight Lifting", "Singer"]},
-  {"id": 105, "name": "Ashley June Kim", "meta": "5'5\" · New York", "pos": "center", "img": "/assets/landing/member-ashley-june-kim.jpg", "skills": ["Taekwondo", "Ice Skating", "Voiceover"]},
-  {"id": 106, "name": "Derek Partridge", "meta": "6'1\" · Los Angeles", "pos": "center", "img": "/assets/landing/member-derek-partridge.jpg", "skills": []},
-  {"id": 107, "name": "Paulina Singer", "meta": "5'6\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-paulina-singer.jpg", "skills": ["Archery", "Boxing", "British Accent"]},
-  {"id": 108, "name": "Mathew Hotta", "meta": "5'11\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-mathew-hotta.jpg", "skills": ["Sketch Comedy", "Voice Acting", "Chef"]},
-  {"id": 109, "name": "Kamila Kopp", "meta": "5'5\" · New York", "pos": "center", "img": "/assets/landing/member-kamila-kopp.jpg", "skills": ["Classical Theatre", "Piano", "Speaks Slovak"]},
-  {"id": 110, "name": "Khari Telesford", "meta": "5'11\" · New York", "pos": "center", "img": "/assets/landing/member-khari-telesford.jpg", "skills": []},
-  {"id": 111, "name": "Elise Widerker", "meta": "5'4\" · Brooklyn", "pos": "center", "img": "/assets/landing/member-elise-widerker.jpg", "skills": []},
+  {"id": 101, "name": "Annette Witek", "meta": "5'7\" · Film, TV, Commercial", "pos": "center", "img": "/assets/landing/member-annette-witek.jpg", "skills": ["Stand-up Comedy", "Kickboxing", "Yoga"]},
+  {"id": 102, "name": "Kyle Glenn", "meta": "6'0\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-kyle-glenn.jpg", "skills": ["Stage Combat", "Boxing", "NY Accent"]},
+  {"id": 103, "name": "Yasmin Khan", "meta": "5'2\"", "pos": "center", "img": "/assets/landing/member-yasmin-khan.jpg", "skills": []},
+  {"id": 104, "name": "Kevin Siplin", "meta": "6'0\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-kevin-siplin.jpg", "skills": ["Voiceover", "Weight Lifting", "Singer"]},
+  {"id": 105, "name": "Ashley June Kim", "meta": "5'5\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-ashley-june-kim.jpg", "skills": ["Taekwondo", "Ice Skating", "Voiceover"]},
+  {"id": 106, "name": "Derek Partridge", "meta": "6'1\" · Film, TV, Commercial", "pos": "center", "img": "/assets/landing/member-derek-partridge.jpg", "skills": []},
+  {"id": 107, "name": "Paulina Singer", "meta": "5'6\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-paulina-singer.jpg", "skills": ["Archery", "Boxing", "British Accent"]},
+  {"id": 108, "name": "Mathew Hotta", "meta": "5'11\" · Film, TV, Commercial", "pos": "center", "img": "/assets/landing/member-mathew-hotta.jpg", "skills": ["Sketch Comedy", "Voice Acting", "Chef"]},
+  {"id": 109, "name": "Kamila Kopp", "meta": "5'5\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-kamila-kopp.jpg", "skills": ["Classical Theatre", "Piano", "Speaks Slovak"]},
+  {"id": 110, "name": "Khari Telesford", "meta": "5'11\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-khari-telesford.jpg", "skills": []},
+  {"id": 111, "name": "Elise Widerker", "meta": "5'4\" · Film, Commercial, Modeling", "pos": "center", "img": "/assets/landing/member-elise-widerker.jpg", "skills": []},
   {"id": 112, "name": "Angel Morales", "meta": "New York", "pos": "center", "img": "/assets/landing/member-angel-morales.jpg", "skills": []},
-  {"id": 113, "name": "Maria Gomes", "meta": "5'6\" · New York", "pos": "center", "img": "/assets/landing/member-maria-gomes.jpg", "skills": ["Muay Thai", "Running", "Swimming"]},
-  {"id": 114, "name": "Albert Kurian", "meta": "5'11\" · Queens", "pos": "center", "img": "/assets/landing/member-albert-kurian.jpg", "skills": []},
-  {"id": 115, "name": "Azza M Salah", "meta": "5'4\" · New York", "pos": "center", "img": "/assets/landing/member-azza-m-salah.jpg", "skills": ["Horseback Riding", "French", "Hosting"]},
-  {"id": 116, "name": "LiJ KERAi", "meta": "5'10\" · New York", "pos": "center", "img": "/assets/landing/member-lij-kerai.jpg", "skills": ["Archery", "Snowboarding", "Boxing"]},
-  {"id": 117, "name": "Nim Plaha", "meta": "6'0\" · New York", "pos": "center", "img": "/assets/landing/member-nim-plaha.jpg", "skills": ["Martial Arts", "Basketball", "Bhangra"]},
+  {"id": 113, "name": "Maria Gomes", "meta": "5'6\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-maria-gomes.jpg", "skills": ["Muay Thai", "Running", "Swimming"]},
+  {"id": 114, "name": "Albert Kurian", "meta": "5'11\" · Commercial, Voiceover, Modeling", "pos": "center", "img": "/assets/landing/member-albert-kurian.jpg", "skills": []},
+  {"id": 115, "name": "Azza M Salah", "meta": "5'4\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-azza-m-salah.jpg", "skills": ["Horseback Riding", "French", "Hosting"]},
+  {"id": 116, "name": "LiJ KERAi", "meta": "5'10\" · Film, TV, Theater", "pos": "center", "img": "/assets/landing/member-lij-kerai.jpg", "skills": ["Archery", "Snowboarding", "Boxing"]},
+  {"id": 117, "name": "Nim Plaha", "meta": "6'0\" · Film, TV, Modeling", "pos": "center", "img": "/assets/landing/member-nim-plaha.jpg", "skills": ["Martial Arts", "Basketball", "Bhangra"]},
 ];
 // SLOW-MODE (2026-11-21): on a slow line the 12 deck photos (1.8 MB) starved everything else. Use 600px copies
 // (assets/landing/slow/, 0.5 MB in total); they look the same at card size.
