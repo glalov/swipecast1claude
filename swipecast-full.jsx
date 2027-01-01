@@ -9264,15 +9264,15 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-chip.d1{--o:.86;--s:.985;}.adx-chip.d2{--o:.5;--s:.96;}.adx-chip.d3{--o:.2;--s:.935;}.adx-chip.d4{--o:0;--s:.91;}
 .adx-chip .c{position:absolute;inset:0;box-sizing:border-box;padding:0 18px;border-radius:inherit;display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:left;font-family:'DM Sans',sans-serif;}
 .adx-chip>.c{border:1px solid color-mix(in srgb,currentColor 24%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);}
-.adx-chip .m{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.adx-chip .m{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.2;}/* long titles take two lines, never cut off */
 .adx-chip .s{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2;opacity:.72;white-space:nowrap;}
 .adx-chip .s svg{width:13px;height:13px;flex:none;}
 .adx-chip .f{position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity 1s ease;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);}
-.adx-chip .f .c{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
+.adx-chip .f .c{border:1px solid transparent;color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-chip.lit .f{opacity:1;transition-delay:.45s;}
 /* Phones: BELOW the base rules on purpose (same specificity, source order decides). Both columns stay. */
-@media(max-width:900px){.adx-wall{height:340px;}.adx-col{--p:70px;}.adx-col.b{top:35px;}.adx-chip{height:60px;margin-top:-47px;border-radius:12px;}}
-@media(max-width:480px){.adx-wall{height:350px;gap:10px;}.adx-col{--p:86px;}.adx-col.b{top:43px;}.adx-chip{height:76px;margin-top:-59px;}.adx-chip .c{padding:0 12px;}.adx-chip .m{font-size:14px;letter-spacing:-.2px;white-space:normal;}.adx-chip .s{font-size:13px;gap:5px;}}
+@media(max-width:900px){.adx-wall{height:350px;}.adx-col{--p:86px;}.adx-col.b{top:43px;}.adx-chip{height:76px;border-radius:12px;}}
+@media(max-width:480px){.adx-wall{gap:10px;}.adx-chip .c{padding:0 12px;}.adx-chip .m{font-size:14px;letter-spacing:-.2px;}.adx-chip .s{font-size:13px;gap:5px;}}
 @media(prefers-reduced-motion:reduce){
   .adx-section,.adx-cta,.adx-chip,.adx-chip .f,.adx-chip .f .c{transition:none !important;}
 }
