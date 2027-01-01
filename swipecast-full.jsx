@@ -8838,16 +8838,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-section{padding:80px 40px;position:relative;overflow:hidden;background:#FF85FC;color:#000;
   transition:background-color 1.2s cubic-bezier(.4,0,.2,1),color 1.2s cubic-bezier(.4,0,.2,1);}
 .adx-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
-/* A grid item's min-width is auto, so a track is never allowed to get
-   narrower than its content's min-content width. The wall's min-content is the
-   widest nowrap chip × 2 columns = ~383px, so on the single mobile track that
-   floor beat the padded container on every phone under ~415px CSS wide — the
-   track ran 13px past the container on a 402pt iPhone 17, 25px on a 390pt
-   phone — and .adx-section{overflow:hidden} then sliced the right-hand edge off
-   the centred headline, lede and caption. (Reported from an Apple Store bench:
-   iPhone 17 / 17e, but it was every narrow phone.) Releasing the floor lets the
-   track match the container and the chips ellipsize, which is exactly what
-   .adx-chip / .adx-chip .m already style themselves to do. */
+/* A grid item's min-width is auto; without this the column can't shrink to a narrow phone and the right edge is cut off. */
 .adx-grid>*{min-width:0;}
 /* 900px is the landing's single mobile line — do not add another breakpoint here. */
 @media(max-width:900px){
@@ -9245,8 +9236,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   .agd-fan .agdc{opacity:1 !important;}
 }
 .adx-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px;border-radius:100px;border:1.5px solid currentColor;margin-bottom:20px;opacity:.92;font-family:'DM Sans',sans-serif;}
-.adx-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;animation:adxpulse 2s ease-in-out infinite;}
-@keyframes adxpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.7);}}
+.adx-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
 .adx-num{font-family:'Poppins',sans-serif;font-weight:800;font-size:clamp(62px,9.4vw,106px);line-height:.86;letter-spacing:-5px;font-variant-numeric:tabular-nums;}
 .adx-num sup{font-size:.34em;letter-spacing:-1px;vertical-align:super;opacity:.55;}
 .adx-numcap{font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;opacity:.55;margin:6px 0 22px;font-family:'DM Sans',sans-serif;}
@@ -9263,49 +9253,28 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-wall{display:grid;grid-template-columns:1fr 1fr;gap:14px;height:500px;overflow:hidden;position:relative;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);
           mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);}
-/* NO will-change here. These columns are ~2800px tall; promoting them to their
-   own composited layers costs roughly 50MB EACH at DPR 3, permanently, even
-   while the stripe is far offscreen. On a real phone that memory comes out of
-   the same budget the page's video decoders use, and iOS drops decoded video
-   to get it back — which shows up as the landing videos going blank or frozen
-   several sections further up. The transforms composite fine without it. */
-.adx-col{display:flex;flex-direction:column;gap:8px;}
-/* Same min-width:auto floor, one and two levels down. .adx-col is a grid item
-   of .adx-wall and each chip is a flex item of .adx-col, and neither can shrink
-   below its own min-content — a chip's min-content being its full nowrap label.
-   Release both or the columns overhang their 1fr tracks by ~7px, the right-hand
-   column gets shaved by .adx-wall{overflow:hidden}, and the ellipsis that
-   .adx-chip .m is styled for never has a reason to appear. */
-.adx-wall>*,.adx-col>*{min-width:0;}
-/* Paused until the stripe is actually near the viewport (JS adds .is-live).
-   animation-play-state resumes where it left off, so the wall never restarts. */
-.adx-col.a{animation:adxup 36s linear infinite;animation-play-state:paused;}
-.adx-col.b{animation:adxdown 44s linear infinite;animation-play-state:paused;}
-.adx-section.is-live .adx-col.a,.adx-section.is-live .adx-col.b{animation-play-state:running;}
-@keyframes adxup{from{transform:translateY(0);}to{transform:translateY(-50%);}}
-@keyframes adxdown{from{transform:translateY(-50%);}to{transform:translateY(0);}}
-.adx-chip{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 26%,transparent);border-radius:10px;padding:9px 12px;white-space:nowrap;overflow:hidden;transition:border-color 1.2s cubic-bezier(.4,0,.2,1);}
-.adx-chip .m{font-size:12.5px;font-weight:700;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;}
-.adx-chip .s{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.45;margin-top:3px;}
-.adx-chip.hot{background:currentColor;border-color:currentColor;}
-.adx-chip.hot .m,.adx-chip.hot .s{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
-.adx-chip.hot .s{opacity:.62;}
-/* Wall responsiveness lives HERE, after the base .adx-wall rule — not up with
-   the other breakpoints. Same specificity means source order decides, and a
-   media query written above the rule it is trying to override simply loses. */
-@media(max-width:900px){
-  .adx-wall{height:320px;text-align:left;}
-}
-@media(max-width:480px){
-  /* Both columns stay on phones — the up/down counter-scroll IS the effect, and
-     dropping to one column made it read as a plain list. Only the height comes
-     down. (Tried hiding column B for compositing headroom; the videos turned
-     out not to be the problem, so it was cost with no benefit.) */
-  .adx-wall{height:268px;}
-}
+/* Rows are placed by --d (rows from the middle) times --p (row pitch), and fade and shrink with distance, so the
+   wall has depth. Transform + opacity only. The lit face (.f) is filled with the section's letter color and written in
+   its background color; it fades in over the outlined face, so both always match the color cycle. */
+.adx-col{position:relative;min-width:0;--p:88px;}
+.adx-col.b{top:44px;}
+.adx-chip{position:absolute;left:0;right:0;top:50%;height:74px;margin-top:-59px;border-radius:14px;
+  transform:translateY(calc(var(--d)*var(--p))) scale(var(--s,1));opacity:var(--o,1);
+  transition:transform 1.5s cubic-bezier(.45,.05,.15,1),opacity 1.5s cubic-bezier(.45,.05,.15,1);}
+.adx-chip.d1{--o:.86;--s:.985;}.adx-chip.d2{--o:.5;--s:.96;}.adx-chip.d3{--o:.2;--s:.935;}.adx-chip.d4{--o:0;--s:.91;}
+.adx-chip .c{position:absolute;inset:0;box-sizing:border-box;padding:0 18px;border-radius:inherit;display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:left;font-family:'DM Sans',sans-serif;}
+.adx-chip>.c{border:1px solid color-mix(in srgb,currentColor 24%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);}
+.adx-chip .m{font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.adx-chip .s{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;line-height:1.2;opacity:.72;white-space:nowrap;}
+.adx-chip .s svg{width:13px;height:13px;flex:none;}
+.adx-chip .f{position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity 1s ease;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);}
+.adx-chip .f .c{color:var(--adx-bg,#FF85FC);transition:color 1.2s cubic-bezier(.4,0,.2,1);}
+.adx-chip.lit .f{opacity:1;transition-delay:.45s;}
+/* Phones: BELOW the base rules on purpose (same specificity, source order decides). Both columns stay. */
+@media(max-width:900px){.adx-wall{height:340px;}.adx-col{--p:70px;}.adx-col.b{top:35px;}.adx-chip{height:60px;margin-top:-47px;border-radius:12px;}}
+@media(max-width:480px){.adx-wall{height:350px;gap:10px;}.adx-col{--p:86px;}.adx-col.b{top:43px;}.adx-chip{height:76px;margin-top:-59px;}.adx-chip .c{padding:0 12px;}.adx-chip .m{font-size:14px;letter-spacing:-.2px;white-space:normal;}.adx-chip .s{font-size:13px;gap:5px;}}
 @media(prefers-reduced-motion:reduce){
-  .adx-section,.adx-cta,.adx-chip,.adx-chip .m,.adx-chip .s{transition:none !important;}
-  .adx-col.a,.adx-col.b,.adx-eyebrow .dot{animation:none !important;}
+  .adx-section,.adx-cta,.adx-chip,.adx-chip .f,.adx-chip .f .c{transition:none !important;}
 }
 /* Directories carousel (3 slides in this one section). All slides share one grid
    cell, so the section is always as tall as the tallest slide and the page never
@@ -9321,7 +9290,6 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .adx-slide.is-wait{transform:translateX(100vw);visibility:hidden;transition:none;}
 /* The two directories nobody can see don't fade their own colors along (their text still takes the section's color). 2026-12-30, for phones. */
 .adx-slide.is-wait *{transition:none!important;}
-.adx-section.is-live .adx-slide.is-wait .adx-col{animation-play-state:paused;}
 .adx-tabs{max-width:1100px;margin:18px auto 0;display:flex;gap:10px;position:relative;z-index:2;}
 .adx-tab{flex:0 0 auto;width:150px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:0;font:800 11px 'DM Sans',sans-serif;letter-spacing:1.4px;text-transform:uppercase;opacity:.45;transition:opacity .3s;}
 .adx-tab.on,.adx-tab:hover{opacity:1;}
@@ -38185,6 +38153,30 @@ const ADX_SLIDES_ES={
     lede:"Cada escuela está elegida y revisada una por una, así que solo ves las que dan clases ahora mismo, sin estudios cerrados ni sitios web caídos. Estudios Meisner, escuelas de improvisación, talleres de audición, conservatorios y programas de cine cuyos estudiantes necesitan actores cada semestre.",
     cta:"Ver el directorio de escuelas",meta:["273 escuelas de actuación","78 programas de cine","Revisado a mano · activas en 2026"]}
 };
+// The two columns of fields (2027-01-01 upgrade of the scrolling chips, which ran nonstop). Same idea, calmer: the columns
+// take turns, left one glides up a row, right one glides down a row, and the row that just arrived in the middle lights up.
+// Only 9 rows per column exist at a time, each placed by its distance from the middle, so phones carry far less than the
+// two ~2800px strips this replaced.
+const ADX_STEP_MS=2000;
+const ADX_WARN=/^(Flagged|Withheld|Removed|Marked|No)$/;
+function AdxWall({fields,offset,active}){
+  const[n,setN]=React.useState(0);
+  React.useEffect(()=>{if(!active)return;const t=setTimeout(()=>setN(n+1),ADX_STEP_MS);return()=>clearTimeout(t);},[active,n]);
+  const L=fields.length;
+  const col=(steps,dir,off,lit)=>{
+    const out=[];
+    for(let q=-4;q<=4;q++){
+      const at=steps+q,[m,v]=fields[(((at+off)%L)+L)%L],d=q*dir,a=Math.abs(q);
+      const body=<><span className="m">{m}</span><span className="s"><svg viewBox="0 0 24 24"><path d={ADX_WARN.test(v)?"M7 7l10 10M17 7L7 17":"M5 12.5l4.6 4.6L19 7.6"} fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>{v}</span></>;
+      out.push(<div key={at} className={"adx-chip d"+a+(lit&&q===0?" lit":"")} style={{"--d":d}}><div className="c">{body}</div><div className="f"><div className="c">{body}</div></div></div>);
+    }
+    return out;
+  };
+  return(<div className="adx-wall" aria-hidden="true">
+    <div className="adx-col a">{col(Math.ceil(n/2),1,2,n%2===1||n===0)}</div>
+    <div className="adx-col b">{col(Math.floor(n/2),-1,offset,n%2===0&&n>0)}</div>
+  </div>);
+}
 function AgencyDirectoryStripe({onNavigate,isPremium=false}){
   const lng=useLanguage().lang;
   const tx=(s)=>lng==='es'&&ADX_SLIDES_ES[s.tab]?{...s,...ADX_SLIDES_ES[s.tab],_k:s.tab}:{...s,_k:s.tab};
@@ -38278,22 +38270,6 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
     return()=>{clearTimeout(t);if(!wentRef.current)leftRef.current-=Date.now()-startedAt;};
   },[cur,hold,go]);
   const x0=React.useRef(null);
-  // Each column renders the list twice so translateY(-50%) lands exactly on the
-  // seam — one pass and the loop visibly jumps.
-  const column=(fields,offset,hotEvery)=>{
-    const out=[];
-    for(let pass=0;pass<2;pass++){
-      for(let i=0;i<fields.length;i++){
-        const[m,s]=fields[(i+offset)%fields.length];
-        out.push(
-          <div key={pass+"-"+i} className={"adx-chip"+(i%hotEvery===2?" hot":"")} aria-hidden={pass===1}>
-            <div className="m">{m}</div><div className="s">{s}</div>
-          </div>
-        );
-      }
-    }
-    return out;
-  };
   return(
     <section className={"adx-section"+(live?" is-live":"")+(hold?" adx-hold":"")} ref={secRef}
       onPointerEnter={onMouse} onPointerMove={onMouse} onPointerLeave={()=>{mouseAt.current=null;setReading(false);}}
@@ -38317,10 +38293,7 @@ function AgencyDirectoryStripe({onNavigate,isPremium=false}){
                 <div className="adx-meta">{s.meta.map(m=><div key={m}>{m}</div>)}</div>
               </div>
               <div>
-                <div className="adx-wall" aria-hidden="true">
-                  <div className="adx-col a">{column(s.fields,0,7)}</div>
-                  <div className="adx-col b">{column(s.fields,k===0?13:11,9)}</div>
-                </div>
+                <AdxWall fields={s.fields} offset={k===0?13:9} active={k===cur&&inView&&!still}/>
               </div>
             </div>
           </div>);
