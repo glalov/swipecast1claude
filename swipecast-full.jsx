@@ -3480,6 +3480,8 @@ button,a,[role="button"],.mm-link{touch-action:manipulation;}
 .lgx-ac[open]>summary i{transform:rotate(-135deg) translateY(-2px);}
 .lgx-ac .lgl-doc{padding:4px 0 28px;}
 .lgx-ac .lgl-doc h3:first-child{margin-top:4px;}
+.lgx-welcome{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:23px;line-height:1.45;color:#1d1a16;margin:0 0 28px;max-width:760px;text-wrap:pretty;}
+@media(max-width:600px){.lgx-welcome{font-size:20px;}}
 .lgx-intro{margin-bottom:30px;}
 /* Three fonts only on legal pages (owner 2026-12-02): Fraunces = page title + date, Tenor Sans = section titles,
    menu, small labels, DM Sans = body + sub-headings. Sub-headings were heavy Poppins. */
@@ -18867,6 +18869,8 @@ function LegalAccordion({html,active,date,intro,onNavigate}){
     <div className="lgx-doc" ref={docRef}>
       <div className="lgx-top"><p className="lgl-date">Last updated {date}</p><button type="button" className="lgx-all" onClick={toggleAll}>{allOpen?"Collapse all":"Expand all"}</button></div>
       {intro&&<p className="lgl-caps">{intro}</p>}
+      {/* Owner's welcome (2027-01-01). Outside the legal text on purpose: not a term, so legal_pages and terms_version stay as they are. */}
+      {active==="terms"&&<p className="lgx-welcome">We built CastSlate because we care about actors. We hope you leave here feeling good about yourself, booked or not. Below are the rules that keep it fair for everyone.</p>}
       {lead.replace(/<[^>]+>|\s/g,"")&&<div className="lgl-doc lgx-intro" dangerouslySetInnerHTML={{__html:lead}}/>}
       {secs.map((x,i)=><details className="lgx-ac" key={i}><summary><span>{x.t}</span><FaqIcon/></summary><div className="lgl-doc" dangerouslySetInnerHTML={{__html:x.b}}/></details>)}
     </div>
