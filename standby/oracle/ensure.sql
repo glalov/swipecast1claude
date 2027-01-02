@@ -431,3 +431,45 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.8';
 END $do$;
+
+-- Terms of Service: Addendum AO, Made-Up Castings: How to Stay Protected (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AO — Made-Up Castings: How to Stay Protected</h3>
+<h3>AO.1 You may be creative.</h3>
+<p>You may post a made-up casting for practice, fun, encouragement or to develop an idea, if it is clearly labeled "Not a real production" where actors will see it before they apply.</p>
+<h3>AO.2 If you label it.</h3>
+<p>CastSlate will not treat a clearly labeled made-up casting as fraud or a false casting, or penalize your account just because the project is not real.</p>
+<h3>AO.3 If you forgot the label.</h3>
+<p>Add it or take the casting down within 7 days of posting, or within 7 days of this Addendum applying to you, and tell anyone who applied. If you do this before anyone is harmed, CastSlate will not close your account for that casting alone.</p>
+<h3>AO.4 What is never protected.</h3>
+<p>Asking for money, private information or intimate content, promising pay or a role that does not exist, arranging to meet someone under false pretenses, or leaving a false casting up after you were told to fix it.</p>
+<h3>AO.5 Limits.</h3>
+<p>This covers only how CastSlate treats your account. It does not stop an actor, a court or the authorities from acting, and does not make CastSlate responsible for your casting.</p>
+<h3>AO.6 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_ao') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AO') > 0 THEN RAISE EXCEPTION 'Addendum AO is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_ao AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_ao ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_ao FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.9';
+END $do$;
