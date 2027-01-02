@@ -38596,8 +38596,8 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
       </div>
       {/* 2027-01-01 (owner): one strong line replaced the three benefit blurbs. */}
       <div className="lh-site-why">
-        <h3>{L(<>A website builder gives you a page. <span>CastSlate puts it in front of casting.</span></>,<>Un creador de sitios web te da una página. <span>CastSlate la pone frente a casting.</span></>)}</h3>
-        <p>{L("Every time you submit, casting can open your page: your look, your reel, your credits.","Cada vez que postulas, casting puede abrir tu página: tu estilo, tu reel, tus créditos.")}</p>
+        <h3>{L(<>A website builder gives you a page. <span>We get it to the people who cast.</span></>,<>Un creador de sitios web te da una página. <span>Nosotros la hacemos llegar a quienes eligen el reparto.</span></>)}</h3>
+        <p>{L("Submit it to castings. With Premium, send it to casting directors, agents and managers from our directories.","Preséntala a los castings. Con Premium, envíala a directores de casting, agentes y mánagers desde nuestros directorios.")}</p>
       </div>
     </section>
 
