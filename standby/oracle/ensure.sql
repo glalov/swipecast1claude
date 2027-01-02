@@ -307,3 +307,81 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.6';
 END $do$;
+
+-- Terms of Service: Addenda AI to AM (AI and likeness, nudity, payment scams, uploads, mailing lists) (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AI — AI and Your Face, Voice and Performance</h3>
+<h3>AI.1 Permission first.</h3>
+<p>No one may use an actor's photo, video, voice or performance from CastSlate to train AI, or to make a digital copy, deepfake or cloned voice, without that actor's clear written permission for that specific use.</p>
+<h3>AI.2 Tell actors before they apply.</h3>
+<p>A casting that involves AI training, voice cloning, body scanning or a digital copy must say so clearly, including how it will be used, for how long and what it pays.</p>
+<h3>AI.3 Who is responsible.</h3>
+<p>Anyone who breaks this rule is responsible for it. CastSlate cannot control what others do with material after they receive it.</p>
+<h3>AI.4 Limits and start.</h3>
+<p>This Addendum applies to the fullest extent permitted by law. It was added on January 2, 2027 and applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+<h3>Addendum AJ — Nudity and Intimate Scenes</h3>
+<h3>AJ.1 Say it clearly.</h3>
+<p>A casting with nudity, simulated sex or intimate contact must say so before anyone applies and describe what is required.</p>
+<h3>AJ.2 Adults only.</h3>
+<p>No one under 18 may be cast in or asked to apply for these roles.</p>
+<h3>AJ.3 Never ask for this.</h3>
+<p>Do not ask for nude or sexual photos or videos through CastSlate, or require nudity or sexual contact at an audition.</p>
+<h3>AJ.4 The right to say no.</h3>
+<p>An actor may refuse or stop at any time. Any agreement about these scenes is between the actor and the production and should be in writing.</p>
+<h3>AJ.5 Limits and start.</h3>
+<p>This Addendum applies to the fullest extent permitted by law. It was added on January 2, 2027 and applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+<h3>Addendum AK — Payment Scams</h3>
+<h3>AK.1 No fees to actors.</h3>
+<p>No one may charge an actor to apply, audition or be cast, or require them to buy photos, classes or services to get a role.</p>
+<h3>AK.2 Warning signs.</h3>
+<p>Never cash a check and send part of it back, buy gift cards, or share bank logins or codes for a casting. Report anyone who asks.</p>
+<h3>AK.3 CastSlate's own charges.</h3>
+<p>CastSlate charges only for its own memberships and services, as shown at checkout. They never guarantee a role.</p>
+<h3>AK.4 Money between users.</h3>
+<p>CastSlate does not handle payments between actors and the people who post castings, and is not responsible for money lost to them.</p>
+<h3>AK.5 Limits and start.</h3>
+<p>This Addendum applies to the fullest extent permitted by law. It was added on January 2, 2027 and applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+<h3>Addendum AL — Headshots and Other Material You Upload</h3>
+<h3>AL.1 Have permission.</h3>
+<p>Upload only photos, videos and other material you own or have permission to use. A photographer may still own the rights to your headshot, even if you paid for it.</p>
+<h3>AL.2 If someone complains.</h3>
+<p>You are responsible for claims about what you upload. CastSlate may remove it while the complaint is reviewed.</p>
+<h3>AL.3 Limits and start.</h3>
+<p>This Addendum applies to the fullest extent permitted by law. It was added on January 2, 2027 and applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+<h3>Addendum AM — Mailing Lists and Directories</h3>
+<h3>AM.1 You are the sender.</h3>
+<p>You are responsible for the letters, emails and materials you send using our directories or mailing lists, and for following the law.</p>
+<h3>AM.2 Be respectful.</h3>
+<p>Follow each office's submission rules, do not send bulk or repeated messages, and stop when asked.</p>
+<h3>AM.3 No copying.</h3>
+<p>Do not sell, share or republish our directories or lists.</p>
+<h3>AM.4 No promises.</h3>
+<p>Contact details can change, and being listed does not mean an office works with CastSlate or will reply.</p>
+<h3>AM.5 Limits and start.</h3>
+<p>This Addendum applies to the fullest extent permitted by law. It was added on January 2, 2027 and applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_ai') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AI') > 0 THEN RAISE EXCEPTION 'Addendum AI is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_ai AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_ai ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_ai FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.7';
+END $do$;
