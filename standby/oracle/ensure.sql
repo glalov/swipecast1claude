@@ -265,3 +265,45 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.5';
 END $do$;
+
+-- Terms of Service: Addendum AH, Posts Made to Encourage Actors (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AH — Posts Made to Encourage Actors</h3>
+<h3>AH.1 Kindness is welcome.</h3>
+<p>We welcome posts made to encourage actors, build their confidence or give them something fun to perform.</p>
+<h3>AH.2 Say what it is.</h3>
+<p>The post must clearly say, where actors will see it before they apply, that it is for practice or encouragement and is not a real production or paid job.</p>
+<h3>AH.3 Keep it kind.</h3>
+<p>Do not ask for money, private information, intimate content or an in-person meeting, and do not promise pay, a role or a career opportunity.</p>
+<h3>AH.4 If you already posted one without saying so.</h3>
+<p>Add the label or take it down right away, and tell anyone who applied. CastSlate may consider your good intentions when deciding what to do with your account.</p>
+<h3>AH.5 Limits.</h3>
+<p>Good intentions do not make a misleading post acceptable, and this Addendum does not take away anyone's legal rights.</p>
+<h3>AH.6 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_ah') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AH') > 0 THEN RAISE EXCEPTION 'Addendum AH is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_ah AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_ah ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_ah FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.6';
+END $do$;
