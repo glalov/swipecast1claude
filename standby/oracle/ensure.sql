@@ -101,3 +101,43 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02';
 END $do$;
+
+-- Terms of Service: Addendum AD, What You Bring to Auditions and Meetings (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AD — What You Bring to Auditions and Meetings</h3>
+<h3>AD.1 Your belongings.</h3>
+<p>You are responsible for everything you bring to an audition, callback, meeting, class, event or set. CastSlate does not hold, store or guard your belongings and is not responsible if they are lost, stolen or damaged.</p>
+<h3>AD.2 Items you choose to bring.</h3>
+<p>CastSlate does not check or approve what anyone brings. You are responsible for any item you bring and for any harm it causes. Do not bring weapons, replicas that look real, illegal items or anything dangerous.</p>
+<h3>AD.3 Your choices and state of mind.</h3>
+<p>You decide whether you are ready and well enough to attend. CastSlate does not assess anyone's intentions, motivation, or mental or emotional state, and is not responsible for what a person decides, intends or does.</p>
+<h3>AD.4 Limits.</h3>
+<p>This Addendum applies to the fullest extent permitted by law and does not remove any right the law does not allow a person to give up.</p>
+<h3>AD.5 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_ad') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AD') > 0 THEN RAISE EXCEPTION 'Addendum AD is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_ad AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_ad ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_ad FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.2';
+END $do$;
