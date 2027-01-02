@@ -141,3 +141,43 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.2';
 END $do$;
+
+-- Terms of Service: Addendum AE, Safety Reports and CastSlate's Own Conduct (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AE — Safety Reports and CastSlate's Own Conduct</h3>
+<h3>AE.1 Not an emergency service.</h3>
+<p>If you or anyone else is in danger, call 911 or your local emergency number first. Do not wait for CastSlate.</p>
+<h3>AE.2 Reports.</h3>
+<p>We take reports seriously, but we do not promise that a report will be reviewed by a certain time, lead to a certain result or prevent harm. Statements elsewhere on the site about reading or answering reports or messages describe our goals and are not guarantees.</p>
+<h3>AE.3 CastSlate's own negligence.</h3>
+<p>To the fullest extent permitted by law, the releases and limits in these Terms, including Addendum N, also cover claims that CastSlate itself was negligent, including in how it received, reviewed, handled or did not act on a report.</p>
+<h3>AE.4 What is not excused.</h3>
+<p>Nothing in these Terms excuses gross negligence, intentional harm, fraud or anything else the law does not allow to be excused.</p>
+<h3>AE.5 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_ae') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AE') > 0 THEN RAISE EXCEPTION 'Addendum AE is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_ae AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_ae ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_ae FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.3';
+END $do$;
