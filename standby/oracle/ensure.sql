@@ -181,3 +181,47 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.3';
 END $do$;
+
+-- Terms of Service: Addendum AF, If a Casting Is Not Real or Does Not Go Ahead (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AF — If a Casting Is Not Real or Does Not Go Ahead</h3>
+<h3>AF.1 No promise that a casting is real.</h3>
+<p>Unless CastSlate says in writing that it has confirmed a specific casting, you should assume it has not. A casting may be inaccurate, changed, paused, canceled, already filled or never produced.</p>
+<h3>AF.2 Who is responsible.</h3>
+<p>The person who posts a casting is responsible for it being real, accurate and lawful. They must have a genuine project and the right to cast it, and must show proof if CastSlate asks.</p>
+<h3>AF.3 Castings created by CastSlate.</h3>
+<p>Some castings are created by CastSlate to build its talent pool, as explained in Section 19B and Addendum V. They are not confirmed productions or job offers.</p>
+<h3>AF.4 What Premium pays for.</h3>
+<p>Premium pays for access to CastSlate's tools and features. It does not pay for a role, an audition, a reply or any specific casting. A casting that is not real or does not go ahead does not by itself entitle you to a refund, except where the law requires one.</p>
+<h3>AF.5 Tell us first.</h3>
+<p>If you believe a casting is not real, report it with the link and what happened, so we can look into it. This does not limit your right to contact your bank, a regulator or the police.</p>
+<h3>AF.6 Limits.</h3>
+<p>This Addendum applies to the fullest extent permitted by law and does not excuse CastSlate's own fraud or intentional deception.</p>
+<h3>AF.7 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_af') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AF') > 0 THEN RAISE EXCEPTION 'Addendum AF is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_af AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_af ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_af FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.4';
+END $do$;
