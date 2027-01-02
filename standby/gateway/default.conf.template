@@ -1,0 +1,33 @@
+# Local stand-in for the standby's api Worker (nginx fills in ${ANON_KEY} at start): one origin with Supabase's paths. Like
+# Supabase's own gateway it answers browser CORS checks for the login server, which
+# doesn't answer them itself.
+map $http_origin $cors_origin { default $http_origin; "" "*"; }
+# Pages still carry Supabase's public key (sb_publishable_...); swap in the standby's own.
+map $http_authorization $std_auth { ~^Bearer\s+sb_publishable_ "Bearer ${ANON_KEY}"; default $http_authorization; }
+map $http_apikey $std_apikey { ~^sb_publishable_ "${ANON_KEY}"; default $http_apikey; }
+server {
+  listen 8000;
+  client_max_body_size 60m;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_read_timeout 160s;
+  proxy_set_header Authorization $std_auth;
+  proxy_set_header apikey $std_apikey;
+  location /auth/v1/ {
+    if ($request_method = OPTIONS) {
+      add_header Access-Control-Allow-Origin $cors_origin always;
+      add_header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" always;
+      add_header Access-Control-Allow-Headers "authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-captcha-token" always;
+      add_header Access-Control-Max-Age 86400 always;
+      return 204;
+    }
+    proxy_hide_header Access-Control-Allow-Origin;
+    add_header Access-Control-Allow-Origin $cors_origin always;
+    add_header Access-Control-Expose-Headers "x-supabase-api-version" always;
+    proxy_pass http://auth:9999/;
+  }
+  location /rest/v1/ { proxy_pass http://rest:3000/; }
+  location /functions/v1/ { proxy_pass http://functions:9000/; }
+}

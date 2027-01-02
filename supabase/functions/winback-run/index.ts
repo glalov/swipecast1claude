@@ -61,7 +61,7 @@ function csFooterA(reason: string, accent: string, unsubUrl: string): string {
 const FROM_EMAIL           = Deno.env.get("NOTIFY_FROM_EMAIL") ?? "CastSlate <notifications@castslate.com>";
 const CONTACT_EMAIL        = Deno.env.get("CONTACT_EMAIL") ?? "team@castslate.com";
 const UNSUB_BASE           = `${SUPABASE_URL}/functions/v1/winback-run`;
-const ADMIN_SECRET         = Deno.env.get("ADMIN_CAMPAIGN_SECRET") ?? "cmpn_9e872b254fab6297129ac7ee95c021831a2163dd1f7a9906";
+const ADMIN_SECRET         = Deno.env.get("ADMIN_CAMPAIGN_SECRET") ?? "";
 const RESEND_API_KEY       = Deno.env.get("RESEND_API_KEY");
 const LOGO_URL             = `${APP_URL}/email/castslate-logo.png`;
 const CTA_URL              = `${APP_URL}/membership`;

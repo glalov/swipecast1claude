@@ -1,0 +1,37 @@
+import { createClient } from '@supabase/supabase-js';
+const URL = 'http://localhost:8000', ANON = process.env.ANON_KEY, SVC = process.env.SERVICE_ROLE_KEY;
+const sb = createClient(URL, ANON, { auth: { persistSession: false } });
+const admin = createClient(URL, SVC, { auth: { persistSession: false } });
+const email = `standby-test-${Date.now()}@example.test`, password = 'Standby-test-1!';
+const out = (k, v) => console.log(k.padEnd(34), v);
+let r = await sb.auth.signUp({ email, password, options: { emailRedirectTo: 'http://localhost:8080', data: { role: 'talent', full_name: 'Standby Test', first_name: 'Standby', last_name: 'Test' } } });
+out('signUp', r.error ? 'ERROR ' + r.error.message : 'ok, confirmed=' + !!r.data.user?.email_confirmed_at);
+const uid = r.data.user?.id;
+await new Promise(s => setTimeout(s, 1500));
+const mails = await (await fetch('http://localhost:8025/api/v1/search?query=' + encodeURIComponent('to:' + email))).json();
+out('confirmation email arrived', mails.messages?.length ? 'yes: ' + mails.messages[0].Subject : 'NO');
+if (mails.messages?.length) {
+  const m = await (await fetch('http://localhost:8025/api/v1/message/' + mails.messages[0].ID)).json();
+  const link = (m.Text || m.HTML).match(/http:\/\/localhost:8000\/auth\/v1\/verify\?[^"\s<)]+/)?.[0]?.replace(/&amp;/g, '&');
+  const res = await fetch(link, { redirect: 'manual' });
+  out('confirm link', res.status + ' -> ' + (res.headers.get('location') || '').split('#')[0]);
+}
+const prof = await admin.from('profiles').select('id, role, email').eq('id', uid).maybeSingle();
+out('profile row made by trigger', prof.error ? 'ERROR ' + prof.error.message : JSON.stringify(prof.data));
+r = await sb.auth.signInWithPassword({ email, password });
+out('password login', r.error ? 'ERROR ' + r.error.message : 'ok');
+const me = await sb.from('profiles').select('id').eq('id', uid);
+out('own profile readable (security rules)', me.error ? 'ERROR ' + me.error.message : me.data.length + ' row');
+const upd = await sb.from('profiles').update({ bio: 'standby test bio' }).eq('id', uid).select('bio');
+out('own profile update', upd.error ? 'ERROR ' + upd.error.message : JSON.stringify(upd.data));
+const ref = await sb.auth.refreshSession();
+out('session refresh', ref.error ? 'ERROR ' + ref.error.message : 'ok');
+const rpc = await sb.rpc('get_my_system_notifications');
+out('rpc get_my_system_notifications', rpc.error ? 'ERROR ' + rpc.error.message : 'ok (' + (Array.isArray(rpc.data) ? rpc.data.length : typeof rpc.data) + ')');
+const rec = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'http://localhost:8080' });
+out('password reset email', rec.error ? 'ERROR ' + rec.error.message : 'requested');
+const q = await admin.schema ? null : null;
+const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+const leak = await anon.from('profiles').select('email').eq('id', uid);
+out('stranger cannot read email', leak.error ? 'blocked: ' + leak.error.message : (leak.data.length && leak.data[0].email ? 'LEAK' : 'ok (' + JSON.stringify(leak.data) + ')'));
+console.log('UID', uid, 'EMAIL', email);

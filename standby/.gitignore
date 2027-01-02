@@ -1,0 +1,4 @@
+built/
+functions.env
+*.env
+node_modules/

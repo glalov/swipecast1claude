@@ -1,0 +1,54 @@
+import { chromium } from 'playwright';
+const errors = [], net = [];
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
+page.on('requestfailed', (r) => { const u = r.url(); if (!/facebook|google|cloudflare|gstatic|doubleclick|clarity/.test(u)) net.push('FAILED ' + u.slice(0, 140) + ' ' + (r.failure()?.errorText || '')); });
+page.on('response', (r) => { const u = r.url(); if (u.startsWith('http://localhost:8000') && r.status() >= 400) net.push(r.status() + ' ' + u.replace('http://localhost:8000', '').slice(0, 120)); });
+const step = (k, v) => console.log(k.padEnd(36), v);
+await page.goto('http://localhost:8080/', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(6000);
+step('home page loads', (await page.title()).slice(0, 60));
+await page.screenshot({ path: '/out/1-home.png' });
+// Log in through the real login screen.
+await page.goto('http://localhost:8080/login', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(5000);
+const email = page.locator('input[type="email"]').first();
+const pass = page.locator('input[type="password"]').first();
+step('login form shown', (await email.count()) && (await pass.count()) ? 'yes' : 'NO');
+await email.fill('standby-actor@example.test'); await pass.fill('Standby-test-1!');
+await pass.press('Enter');
+await page.waitForTimeout(14000);
+console.log('after login so far:', JSON.stringify([...new Set(net)]));
+const sess = await page.evaluate(async () => (await window.sb.auth.getSession()).data.session?.user?.email || null);
+step('logged in through the login screen', sess || 'NO');
+step('page after login', page.url().replace('http://localhost:8080', ''));
+await page.screenshot({ path: '/out/2-after-login.png' });
+// Browse castings and open the test casting.
+await page.goto('http://localhost:8080/browse-castings', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(7000);
+step('test casting listed on Browse', (await page.getByText('Standby Test Feature').count()) ? 'yes' : 'NO');
+await page.screenshot({ path: '/out/3-browse.png' });
+await page.goto('http://localhost:8080/casting/standby-test-feature', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(7000);
+step('casting page shows role', (await page.getByText('Lead - Maya').count()) ? 'yes' : 'NO');
+await page.screenshot({ path: '/out/4-casting.png' });
+// Apply and message through the page's own client, as the logged-in member.
+const res = await page.evaluate(async () => {
+  const sb = window.sb, u = (await sb.auth.getSession()).data.session.user;
+  const c = await sb.from('castings').select('id, cd_id, roles(id)').eq('slug', 'standby-test-feature').single();
+  const ap = await sb.rpc('submit_application', { p_casting: c.data.id, p_role: c.data.roles[0].id, p_cover: 'Standby test application', p_photo: null, p_video_url: null });
+  const msg = await sb.from('messages').insert({ from_id: u.id, to_id: c.data.cd_id, body: 'Standby test message' }).select('id');
+  const mine = await sb.from('applications').select('id, status').eq('casting_id', c.data.id);
+  return { apply: ap.error?.message || 'ok', message: msg.error?.message || 'ok', myApps: mine.data?.length ?? mine.error?.message };
+});
+step('apply to casting', res.apply);
+step('send message', res.message);
+step('my applications visible', String(res.myApps));
+await page.goto('http://localhost:8080/dashboard', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+await page.screenshot({ path: '/out/5-dashboard.png' });
+const out = await page.evaluate(async () => { const r = await window.sb.auth.signOut(); return r.error?.message || 'ok'; });
+step('log out', out);
+console.log('\nAPI errors (4xx/5xx):', net.length ? '\n  ' + [...new Set(net)].join('\n  ') : 'none');
+console.log('Console errors:', errors.length ? '\n  ' + [...new Set(errors)].slice(0, 15).join('\n  ') : 'none');
+await browser.close();
