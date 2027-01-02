@@ -9476,7 +9476,14 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 /* 2027-01-01 (owner, demo _website-section-demo): one short line under every item so the checks are evenly
    spaced; solid button; one closing line instead of three blurbs. Phones hide the Free sub-lines. */
 .lh-site .lh-site-lede{font-size:19px;line-height:1.5;margin:0 0 22px;text-wrap:balance;}
-.lh-site-bar .lh-site-addr{font-size:13px;font-weight:600;color:var(--t1);}
+.lh-site-url{position:relative;height:24px;padding:0!important;}
+.lh-site-url em{position:absolute;left:12px;right:12px;top:0;height:24px;display:flex;align-items:center;gap:6px;font-style:normal;white-space:nowrap;overflow:hidden;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s ease;}
+.lh-site-url .b{color:var(--t1);font-weight:700;opacity:0;transform:translateY(100%);}
+.lh-site-url .b b{font-size:9.5px;font-weight:700;background:#FBF0DA;color:#8A5A12;border-radius:999px;padding:1px 7px;}
+.lh-site-bar.go .lh-site-url .a{opacity:0;transform:translateY(-100%);}
+.lh-site-bar.go .lh-site-url .b{opacity:1;transform:none;}
+.lh-site-bar .lh-site-url{font-size:13px;}
+.lh-site-url .a{font-weight:600;color:var(--t1);}
 .btn-p.lh-site-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;}
 .lh-site-price{font-size:16px;color:var(--t1);}
 .lh-site-why{margin-top:40px;padding-top:36px;border-top:1px solid #E4DFD0;text-align:center;}
@@ -9490,7 +9497,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   .lh-site-tiers>div:first-child .lh-site-ck li:not(:first-child) .lh-site-sm{display:none;}
   .btn-p.lh-site-cta{width:100%;}
 }
-@media (prefers-reduced-motion:reduce){.lh-lk{transition:none!important;}}
+@media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-lk{transition:none!important;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
 .lh-gk-hero>img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;}
@@ -23298,32 +23305,41 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
 // ─── My Profile (free members) → "Make your page yours": one Premium card that replaces the
 // locked "Your own domain" and "Your page look" cards. Shows the plain page now next to the
 // upgraded page at yourname.com (owner pick, 2026-11-29).
+// Homepage "Skip the website builder" address bar (owner, 2026-11-29): shows
+// castslate.com/talent/nina-ross, then ONCE per visit (first time it's on screen, ~1.2s later)
+// slides to "ninaross.com · Premium" and a caption fades in. Delay 4.2s (owner: 1.2s was too quick). Never loops (calm-motion rule).
+// Reduced motion: shows the final state straight away.
+function LhSiteUrl({go}){
+  return(<div className={"lh-site-bar"+(go?" go":"")}><i/><i/><i/>
+    <span className="lh-site-url"><em className="a">castslate.com/talent/nina-ross</em><em className="b">🔒 ninaross.com <b>Premium</b></em></span>
+  </div>);
+}
 // Homepage "Skip the website builder" browser card (owner approved 2026-11-30, demo
 // custom-domain-demo/homepage-section-looks.html). Once per visit, the first time it's on screen:
 // opens on Cinematic, then Editorial → Classic → back to Cinematic and it STOPS (calm-motion rule:
-// nothing loops). Any tap on "Try a look" cancels the tour. 2027-01-01 (owner): the address no longer
-// slides to ninaross.com, it read as if the domain came included.
+// nothing loops). Any tap on "Try a look" cancels the tour. At 4.2s the address slides to ninaross.com
+// (removed and brought back at the owner's request, 2027-01-01).
 // All looks share one grid cell, so the card height never changes (no page jump).
-// Reduced motion: no tour.
+// Reduced motion: final address at once, no tour.
 const LH_LOOKS=[["classic","Classic","#33826A"],["cinematic","Cinematic","#C9A24A"],["editorial","Editorial","#B4574B"]];
 function LhSiteShot(){
   const L=useL();const lng=useLanguage().lang;
   const ref=useRef(null);const timers=useRef([]);
-  const [look,setLook]=useState("cinematic");
+  const [go,setGo]=useState(false);const [look,setLook]=useState("cinematic");
   useEffect(()=>{
     let reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
-    if(reduce||!ref.current||typeof IntersectionObserver==="undefined")return;
+    if(reduce||!ref.current||typeof IntersectionObserver==="undefined"){setGo(true);return;}
     const at=(ms,fn)=>timers.current.push(setTimeout(fn,ms));
     const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();
-      at(4200,()=>setLook("editorial"));at(7200,()=>setLook("classic"));at(10200,()=>setLook("cinematic"));}},{threshold:.5});
+      at(4200,()=>setGo(true));at(6400,()=>setLook("editorial"));at(9400,()=>setLook("classic"));at(12400,()=>setLook("cinematic"));}},{threshold:.5});
     io.observe(ref.current);
     return()=>{io.disconnect();timers.current.forEach(clearTimeout);timers.current=[];};
   },[]);
-  const pick=k=>{timers.current.forEach(clearTimeout);timers.current=[];setLook(k);};
+  const pick=k=>{timers.current.forEach(clearTimeout);timers.current=[];setGo(true);setLook(k);};
   const strip=(third,reelCls)=>(<div className="lh-gk-strip"><img src="/assets/landing/marissa-kent-2.jpg" alt="" loading="lazy"/><img src="/assets/landing/marissa-kent-3.jpg" alt="" loading="lazy"/>{third}<div className={"lh-gk-reel"+(reelCls||"")}>▶ Reel</div></div>);
   return(<div className="lh-site-shot">
     <div className="lh-site-browser" aria-hidden="true" ref={ref}>
-      <div className="lh-site-bar"><i/><i/><i/><span className="lh-site-addr">castslate.com/talent/nina-ross</span></div>
+      <LhSiteUrl go={go}/>
       <div className="lh-lks">
         <div className={"lh-lk lh-gk"+(look==="classic"?" on":"")}>
           <div className="lh-gk-hero"><img src="/assets/landing/grace-kent-hero.jpg" alt="" width="480" height="600" loading="lazy"/>
