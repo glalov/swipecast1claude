@@ -385,3 +385,49 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.7';
 END $do$;
+
+-- Terms of Service: Addendum AN, Dignity and Fair Treatment for Everyone (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AN — Dignity and Fair Treatment for Everyone</h3>
+<h3>AN.1 Everyone matters.</h3>
+<p>We aim to treat every person with respect, whatever their background, faith, disability, health or past mistakes.</p>
+<h3>AN.2 Mental health.</h3>
+<p>A mental health condition is not misconduct. We will not treat someone as dishonest just because they have one.</p>
+<h3>AN.3 If a post was made while unwell.</h3>
+<p>The person, or someone they trust, can ask us to correct or remove it. They do not need to share a diagnosis. We will consider what happened before deciding what to do with the account.</p>
+<h3>AN.4 A chance to explain.</h3>
+<p>Anyone whose post or account we remove may write to us and tell their side. We may give a second chance when it is safe to do so.</p>
+<h3>AN.5 Privacy.</h3>
+<p>We will not publicly share health information someone gives us for this reason.</p>
+<h3>AN.6 Keeping everyone safe.</h3>
+<p>Respect for a person does not mean accepting harm. We may still remove a post, pause or close an account, tell people who applied, or contact the authorities.</p>
+<h3>AN.7 Limits.</h3>
+<p>This Addendum does not excuse fraud or harm, decide anyone's legal responsibility, take away anyone's legal rights, require CastSlate to restore an account or make CastSlate responsible for a post.</p>
+<h3>AN.8 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_an') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AN') > 0 THEN RAISE EXCEPTION 'Addendum AN is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_an AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_an ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_an FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.8';
+END $do$;
