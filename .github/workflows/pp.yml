@@ -7,5 +7,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: npm i playwright@1.60.0 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
-      - run: node live.mjs
+      - uses: actions/checkout@v4
+        with: {ref: 4ba43da024cf80d97083d323e534fe1a38311619, path: now, fetch-depth: 1}
+      - run: npm i playwright@1.60.0 >/dev/null 2>&1
+      - run: node srv.mjs now 8101 0 0 cache > s1.log 2>&1 & sleep 2; node run.mjs chrome 8101 jan2 / slow,fast
