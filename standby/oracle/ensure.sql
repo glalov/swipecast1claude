@@ -55,3 +55,49 @@ BEGIN
   END;
   NOTIFY pgrst, 'reload schema';
 END $fc$;
+
+-- Terms of Service: Addendum AC, Who Hires and Pays Performers (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AC — Who Hires and Pays Performers</h3>
+<h3>AC.1 The Hiring Party.</h3>
+<p>The "Hiring Party" is the person, company or production that selects, hires or engages a performer for a project found through CastSlate.</p>
+<h3>AC.2 What the Hiring Party is responsible for.</h3>
+<p>The Hiring Party is solely responsible for its project and for every performer it engages. This includes contracts, wages, overtime, expenses, payroll and other taxes, workers' compensation, insurance, permits, union rules, rules for minors, and safety at auditions and on set.</p>
+<h3>AC.3 CastSlate's role.</h3>
+<p>CastSlate provides an online platform. CastSlate does not hire, supervise, schedule, direct or pay performers for a Hiring Party's project, and does not control their pay or working conditions. Displaying, formatting or editing a casting, or passing along messages and submissions, does not make CastSlate an employer, joint employer, producer or payroll provider.</p>
+<h3>AC.4 Employee or independent contractor.</h3>
+<p>Whether a performer is an employee or an independent contractor is a matter between the performer and the Hiring Party, under the law that applies to them.</p>
+<h3>AC.5 Claims about work.</h3>
+<p>To the fullest extent permitted by law, any claim about pay, working conditions, injury or treatment on a project must be made against the Hiring Party, not CastSlate.</p>
+<h3>AC.6 Hiring Party's promise to CastSlate.</h3>
+<p>To the fullest extent permitted by law, the Hiring Party will defend CastSlate and cover its losses, including reasonable legal fees, from any claim arising from the Hiring Party's project or from its failure to meet its duties under AC.2. This includes any claim that CastSlate was an employer or joint employer.</p>
+<h3>AC.7 Limits.</h3>
+<p>Nothing here removes a right that the law does not allow a person to give up. This Addendum does not apply where CastSlate itself agrees, in a signed written agreement, to hire a performer.</p>
+<h3>AC.8 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AC') > 0 THEN RAISE EXCEPTION 'Addendum AC is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102 AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102 ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102 FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02';
+END $do$;
