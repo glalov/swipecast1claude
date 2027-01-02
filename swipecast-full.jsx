@@ -9493,7 +9493,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 @media (prefers-reduced-motion:reduce){.lh-lk{transition:none!important;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
-.lh-gk-hero>img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;background:#EFE8DA;}
+.lh-gk-hero>img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;}
 .lh-gk-txt{padding:12px;display:flex;flex-direction:column;justify-content:center;min-width:0;}
 .lh-gk-tags{display:flex;gap:4px;flex-wrap:wrap;}
 .lh-gk-tags span{font-size:8.5px;font-weight:600;background:#EFE8DA;color:var(--t2);border-radius:4px;padding:2px 5px;}
@@ -9505,7 +9505,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-gk-soc{display:flex;gap:9px;}
 .lh-gk-soc span{font-size:10px;font-weight:700;color:#33826A;}
 .lh-gk-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px;}
-.lh-gk-strip img,.lh-gk-reel{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:5px;display:block;background:#EFE8DA;}
+.lh-gk-strip img,.lh-gk-reel{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:5px;display:block;} /* no light fill: Safari showed a hairline of it under the photos */
 .lh-gk-reel{background:#1A1A2E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
 /* Page looks in the homepage browser card (2026-11-30): looks stacked in one grid cell, crossfade */
 .lh-lks{display:grid;}
