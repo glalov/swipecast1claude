@@ -225,3 +225,43 @@ BEGIN
   -- New accounts are recorded as accepting this version.
   ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.4';
 END $do$;
+
+-- Terms of Service: Addendum AG, Honest Mistakes by People Who Post Castings (owner approved 2027-01-01).
+-- Runs once: the private backup table is the marker, so a later edit or removal of the Addendum is never undone here.
+-- All or nothing: if any check fails, the Terms stay exactly as they were.
+DO $do$
+DECLARE
+  anchor constant text := '<h2>Ownership, License and Acceptable Use</h2>';
+  oldc text; newc text; n int;
+  ac constant text := $ac$<h3>Addendum AG — Honest Mistakes by People Who Post Castings</h3>
+<h3>AG.1 Plans change.</h3>
+<p>A casting posted in good faith may contain a mistake, change or be canceled. That alone does not mean the person who posted it was dishonest or broke these Terms.</p>
+<h3>AG.2 Fix it quickly.</h3>
+<p>If you posted something by mistake, or while you were not thinking clearly, correct it or take it down as soon as you can, and tell anyone who applied. CastSlate may take this into account when deciding what to do with your account.</p>
+<h3>AG.3 What is not protected.</h3>
+<p>This Addendum does not cover fraud, asking for money or private information under false pretenses, harassment, or putting anyone in danger. Being under the influence does not remove a person's responsibility.</p>
+<h3>AG.4 Limits.</h3>
+<p>This Addendum does not take away anyone's legal rights or make CastSlate responsible for a casting.</p>
+<h3>AG.5 When this starts.</h3>
+<p>This Addendum was added on January 2, 2027. It applies right away to accounts created on or after that date. For accounts created before that date, it applies 14 days after CastSlate gives notice as described in AB.8.</p>
+
+$ac$;
+BEGIN
+  IF to_regclass('public.legal_pages_backup_20270102_ag') IS NOT NULL THEN RETURN; END IF;
+  PERFORM set_config('lock_timeout', '5s', true);
+  SELECT content INTO STRICT oldc FROM public.legal_pages WHERE slug = 'terms-of-use' FOR UPDATE;
+  IF strpos(oldc, 'Addendum AG') > 0 THEN RAISE EXCEPTION 'Addendum AG is already there'; END IF;
+  n := (length(oldc) - length(replace(oldc, anchor, ''))) / length(anchor);
+  IF n <> 1 THEN RAISE EXCEPTION 'expected one place to add it, found %', n; END IF;
+  CREATE TABLE public.legal_pages_backup_20270102_ag AS SELECT * FROM public.legal_pages WHERE slug = 'terms-of-use';
+  ALTER TABLE public.legal_pages_backup_20270102_ag ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.legal_pages_backup_20270102_ag FROM PUBLIC, anon, authenticated;
+  newc := replace(oldc, anchor, ac || anchor);
+  UPDATE public.legal_pages SET content = newc, updated_at = now() WHERE slug = 'terms-of-use';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'updated % rows', n; END IF;
+  SELECT content INTO STRICT newc FROM public.legal_pages WHERE slug = 'terms-of-use';
+  IF replace(newc, ac, '') <> oldc THEN RAISE EXCEPTION 'the rest of the Terms changed'; END IF;
+  -- New accounts are recorded as accepting this version.
+  ALTER TABLE public.profiles ALTER COLUMN terms_version SET DEFAULT '2027-01-02.5';
+END $do$;
