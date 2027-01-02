@@ -23330,7 +23330,7 @@ function LhSiteShot(){
     let reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
     if(reduce||!ref.current||typeof IntersectionObserver==="undefined"){setGo(true);return;}
     const at=(ms,fn)=>timers.current.push(setTimeout(fn,ms));
-    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect(); // some(): a fast scroll while loading queues [off, on] and es[0] alone missed it
       at(4200,()=>setGo(true));at(6400,()=>setLook("editorial"));at(9400,()=>setLook("classic"));at(12400,()=>setLook("cinematic"));}},{threshold:.5});
     io.observe(ref.current);
     return()=>{io.disconnect();timers.current.forEach(clearTimeout);timers.current=[];};
