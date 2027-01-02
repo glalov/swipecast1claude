@@ -9546,7 +9546,8 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-pick button i{width:9px;height:9px;border-radius:50%;display:inline-block;}
 .lh-site-pick button.on{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);}
 @media(max-width:480px){.lh-cine-tl,.lh-lk-cine .lh-gk-soc{display:none;}}
-@media(max-width:900px){.lh-site-inner{grid-template-columns:minmax(0,1fr);}}
+/* 2027-01-01 (owner, demo _website-section-demo/phone.html): stacked layouts show Nina's page right after the intro, then lists, button, price. */
+@media(max-width:900px){.lh-site-inner{display:flex;flex-direction:column;align-items:stretch;gap:0;}.lh-site-copy{display:contents;}.lh-site-shot{order:1;margin:4px auto 30px;min-width:0;width:100%;max-width:560px;}.lh-site-tiers{order:2;}.lh-site-row{order:3;}}
 .home-cta-inner{position:relative;overflow:hidden;border-radius:36px;padding:clamp(56px,7.5vw,96px) clamp(32px,7vw,88px);text-align:center;background:#33826A;color:#fff;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .home-cta-eyebrow{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 16px;display:inline-flex;align-items:center;gap:8px;color:#E8C27E;position:relative;}
 .home-cta-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);}
