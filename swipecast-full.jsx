@@ -9449,25 +9449,11 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-tl.pm{color:#94722A;}
 .lh-site-tiers .lh-site-ck{grid-template-columns:minmax(0,1fr);margin:0;}
 .lh-site-ck.pmk .ti{color:#C9A24A;}
-.lh-site-bens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:clamp(28px,4vw,40px);padding-top:24px;border-top:1px solid var(--bdr);}
-.lh-site-ben{display:flex;gap:12px;align-items:flex-start;min-width:0;}
-.lh-site-bi{flex:none;width:38px;height:38px;border-radius:11px;background:#464A73;color:#fff;display:flex;align-items:center;justify-content:center;}
-.lh-site-ben b{display:block;font-size:15px;color:var(--t1);margin:2px 0 4px;}
-.lh-site-ben p{margin:0;font-size:13.5px;line-height:1.55;color:var(--t2);}
 .lh-site-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-.lh-site-link{background:none;border:0;padding:0;font:inherit;font-size:16px;font-weight:800;color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
-.lh-site-link:hover{text-decoration:underline;text-underline-offset:3px;}
-.lh-site-note{font-size:13px;color:var(--t3);}
 .lh-site-browser{background:#fff;border:1px solid var(--bdr);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(26,26,46,.06),0 8px 20px -10px rgba(26,26,46,.22);min-width:0;}
 .lh-site-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#F1ECE2;}
 .lh-site-bar i{width:9px;height:9px;border-radius:99px;background:#D9CFBD;flex:none;}
 .lh-site-bar span{margin-left:8px;flex:1;min-width:0;background:#fff;border-radius:7px;padding:4px 12px;font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.lh-site-url{position:relative;height:24px;padding:0!important;}
-.lh-site-url em{position:absolute;left:12px;right:12px;top:0;height:24px;display:flex;align-items:center;gap:6px;font-style:normal;white-space:nowrap;overflow:hidden;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s ease;}
-.lh-site-url .b{color:var(--t1);font-weight:700;opacity:0;transform:translateY(100%);}
-.lh-site-url .b b{font-size:9.5px;font-weight:700;background:#FBF0DA;color:#8A5A12;border-radius:999px;padding:1px 7px;}
-.lh-site-bar.go .lh-site-url .a{opacity:0;transform:translateY(-100%);}
-.lh-site-bar.go .lh-site-url .b{opacity:1;transform:none;}
 .lh-site-cap{font-size:12.5px;color:var(--t3);text-align:center;margin-top:6px;}
 .lh-site-sm{display:block;font-size:12.5px;font-weight:500;color:var(--t3);margin-top:1px;}
 .lh-site-new{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:#C9A24A;border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:2px;}
@@ -9487,10 +9473,24 @@ html,body{overflow-x:hidden;overflow-x:clip;}
   .lh-site-tiers>div+div{border-top:1px solid #E6E1D6;margin-top:22px;padding-top:20px;}
 }
 .lh-site-ck li>span{min-width:0;overflow-wrap:break-word;}
-.lh-site .lh-site-note{font-size:15px;line-height:1.55;color:var(--t1);}
-.lh-site-ben b{font-size:16.5px;}
-.lh-site-ben p{font-size:15.5px;line-height:1.55;color:var(--t1);}
-@media (prefers-reduced-motion:reduce){.lh-site-url em,.lh-lk{transition:none!important;}}
+/* 2027-01-01 (owner, demo _website-section-demo): one short line under every item so the checks are evenly
+   spaced; solid button; one closing line instead of three blurbs. Phones hide the Free sub-lines. */
+.lh-site .lh-site-lede{font-size:19px;line-height:1.5;margin:0 0 22px;text-wrap:balance;}
+.lh-site-bar .lh-site-addr{font-size:13px;font-weight:600;color:var(--t1);}
+.btn-p.lh-site-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;}
+.lh-site-price{font-size:16px;color:var(--t1);}
+.lh-site-why{margin-top:40px;padding-top:36px;border-top:1px solid #E4DFD0;text-align:center;}
+.lh-site-why h3{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:30px;line-height:1.25;margin:0;color:var(--t1);text-wrap:balance;}
+.lh-site-why h3 span{display:block;color:#2F7D64;}
+.lh-site-why p{font-size:17px;line-height:1.5;margin:12px auto 0;max-width:640px;color:var(--t1);text-wrap:balance;}
+@media(min-width:901px) and (max-width:1100px){.lh-site-inner{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}.lh-site-tiers{gap:0 14px;}}
+@media(min-width:901px) and (max-width:1000px){.lh-site-inner{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);}}
+@media(max-width:900px){.lh-site-why{margin-top:32px;padding-top:28px;text-align:left;}.lh-site-why h3{font-size:25px;}.lh-site-why p{margin-left:0;}}
+@media(max-width:600px){
+  .lh-site-tiers>div:first-child .lh-site-ck li:not(:first-child) .lh-site-sm{display:none;}
+  .btn-p.lh-site-cta{width:100%;}
+}
+@media (prefers-reduced-motion:reduce){.lh-lk{transition:none!important;}}
 .lh-gk{padding:10px;background:#F7F5F0;}
 .lh-gk-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);background:#FFFDF8;border:1px solid var(--bdr);border-radius:10px;overflow:hidden;}
 .lh-gk-hero>img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;display:block;background:#EFE8DA;}
@@ -9546,7 +9546,7 @@ html,body{overflow-x:hidden;overflow-x:clip;}
 .lh-site-pick button i{width:9px;height:9px;border-radius:50%;display:inline-block;}
 .lh-site-pick button.on{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);}
 @media(max-width:480px){.lh-cine-tl,.lh-lk-cine .lh-gk-soc{display:none;}}
-@media(max-width:900px){.lh-site-inner{grid-template-columns:minmax(0,1fr);}.lh-site-bens{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:20px;}}
+@media(max-width:900px){.lh-site-inner{grid-template-columns:minmax(0,1fr);}}
 .home-cta-inner{position:relative;overflow:hidden;border-radius:36px;padding:clamp(56px,7.5vw,96px) clamp(32px,7vw,88px);text-align:center;background:#33826A;color:#fff;box-shadow:2px 3px 3px -2px rgba(26,26,46,.42),1px 1px 0 rgba(26,26,46,.06);}
 .home-cta-eyebrow{font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 16px;display:inline-flex;align-items:center;gap:8px;color:#E8C27E;position:relative;}
 .home-cta-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);}
@@ -23297,40 +23297,32 @@ function PublicTalentProfilePage({slug,onNavigate,session,myProfile}){
 // ─── My Profile (free members) → "Make your page yours": one Premium card that replaces the
 // locked "Your own domain" and "Your page look" cards. Shows the plain page now next to the
 // upgraded page at yourname.com (owner pick, 2026-11-29).
-// Homepage "Skip the website builder" address bar (owner, 2026-11-29): shows
-// castslate.com/talent/nina-ross, then ONCE per visit (first time it's on screen, ~1.2s later)
-// slides to "ninaross.com · Premium" and a caption fades in. Delay 4.2s (owner: 1.2s was too quick). Never loops (calm-motion rule).
-// Reduced motion: shows the final state straight away.
-function LhSiteUrl({go}){
-  return(<div className={"lh-site-bar"+(go?" go":"")}><i/><i/><i/>
-    <span className="lh-site-url"><em className="a">castslate.com/talent/nina-ross</em><em className="b">🔒 ninaross.com <b>Premium</b></em></span>
-  </div>);
-}
 // Homepage "Skip the website builder" browser card (owner approved 2026-11-30, demo
 // custom-domain-demo/homepage-section-looks.html). Once per visit, the first time it's on screen:
-// 4.2s → address slides to ninaross.com; then Cinematic → Editorial → back to Classic (3s each)
-// and it STOPS (calm-motion rule: nothing loops). Any tap on "Try a look" cancels the tour.
+// opens on Cinematic, then Editorial → Classic → back to Cinematic and it STOPS (calm-motion rule:
+// nothing loops). Any tap on "Try a look" cancels the tour. 2027-01-01 (owner): the address no longer
+// slides to ninaross.com, it read as if the domain came included.
 // All looks share one grid cell, so the card height never changes (no page jump).
-// Reduced motion: final address at once, no tour.
+// Reduced motion: no tour.
 const LH_LOOKS=[["classic","Classic","#33826A"],["cinematic","Cinematic","#C9A24A"],["editorial","Editorial","#B4574B"]];
 function LhSiteShot(){
   const L=useL();const lng=useLanguage().lang;
   const ref=useRef(null);const timers=useRef([]);
-  const [go,setGo]=useState(false);const [look,setLook]=useState("classic");
+  const [look,setLook]=useState("cinematic");
   useEffect(()=>{
     let reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
-    if(reduce||!ref.current||typeof IntersectionObserver==="undefined"){setGo(true);return;}
+    if(reduce||!ref.current||typeof IntersectionObserver==="undefined")return;
     const at=(ms,fn)=>timers.current.push(setTimeout(fn,ms));
     const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();
-      at(4200,()=>setGo(true));at(6400,()=>setLook("cinematic"));at(9400,()=>setLook("editorial"));at(12400,()=>setLook("classic"));}},{threshold:.5});
+      at(4200,()=>setLook("editorial"));at(7200,()=>setLook("classic"));at(10200,()=>setLook("cinematic"));}},{threshold:.5});
     io.observe(ref.current);
     return()=>{io.disconnect();timers.current.forEach(clearTimeout);timers.current=[];};
   },[]);
-  const pick=k=>{timers.current.forEach(clearTimeout);timers.current=[];setGo(true);setLook(k);};
+  const pick=k=>{timers.current.forEach(clearTimeout);timers.current=[];setLook(k);};
   const strip=(third,reelCls)=>(<div className="lh-gk-strip"><img src="/assets/landing/marissa-kent-2.jpg" alt="" loading="lazy"/><img src="/assets/landing/marissa-kent-3.jpg" alt="" loading="lazy"/>{third}<div className={"lh-gk-reel"+(reelCls||"")}>▶ Reel</div></div>);
   return(<div className="lh-site-shot">
     <div className="lh-site-browser" aria-hidden="true" ref={ref}>
-      <LhSiteUrl go={go}/>
+      <div className="lh-site-bar"><i/><i/><i/><span className="lh-site-addr">castslate.com/talent/nina-ross</span></div>
       <div className="lh-lks">
         <div className={"lh-lk lh-gk"+(look==="classic"?" on":"")}>
           <div className="lh-gk-hero"><img src="/assets/landing/grace-kent-hero.jpg" alt="" width="480" height="600" loading="lazy"/>
@@ -38569,32 +38561,26 @@ function Landing({onNavigate,onViewCasting,castingsVersion=0,isLoggedIn=false,my
         <div className="lh-site-copy">
           <p className="lh-site-eyebrow">{L("Your profile, your website","Tu perfil, tu sitio web")}</p>
           <h2>{L("Skip the website builder.","Olvídate de crear un sitio web.")}</h2>
-          <p className="lh-site-lede">{L(<>Your CastSlate profile is your acting website. With Premium, <b>make it look like you</b>: pick a layout and colors, and if you want, open it at your own name, like ninaross.com. No website builder, nothing to set up yourself.</>,<>Tu perfil de CastSlate es tu sitio web de actor. Con Premium, <b>dale tu estilo</b>: elige un diseño y colores y, si quieres, ábrelo con tu propio nombre, como ninaross.com. Sin creadores de sitios web, nada que configurar.</>)}</p>
+          <p className="lh-site-lede">{L(<><b>Your CastSlate profile is your acting website.</b> With Premium, you pick the layout and colors, so it looks like you.</>,<><b>Tu perfil de CastSlate es tu sitio web de actor.</b> Con Premium, eliges el diseño y los colores para que se parezca a ti.</>)}</p>
           {/* Split Free / Premium (2026-10-20): the old single list promised gallery, reel, résumé
               and socials under a "free profile" button, but free = 1 headshot, no videos, résumé
               preview only, no social links (FREE_PLAN). Keep these lists true to the plans. */}
           <div className="lh-site-tiers">
             {/* 2026-11-29: own domain added. 2026-11-30 (owner): + Your look (layouts/themes/accents) and QR actor card; gallery + reel merged. 5 Free + 6 Premium. Keep counts true to PL_LAYOUTS (+Photo grid) / PL_THEMES. */}
-            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],"Headshot","About & bio","Credits & skills","Message button"],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],"Headshot","Sobre mí y biografía","Créditos y habilidades","Botón de mensaje"]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b.split("/").map((p,i)=>i?<React.Fragment key={i}>/<wbr/>{p}</React.Fragment>:p)}</small>}</span></li>;})}</ul></div>
-            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","optional · yourname.com, about $10 a year",true],["Your look","8 layouts, 8 color themes, accent colors"],["Unlimited photos & videos","your gallery and reel, on your page"],"Résumé (PDF)",["QR actor card","scan it and your website opens"],"Social links"],[["Tu propio dominio","opcional · tunombre.com, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color, colores de acento"],["Fotos y videos ilimitados","tu galería y tu reel, en tu página"],"Currículum (PDF)",["Tarjeta de actor con QR","escanéala y se abre tu sitio web"],"Redes sociales"]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl">{L("Free","Gratis")}</p><ul className="lh-site-ck">{L([["Your castslate.com link","castslate.com/talent/yourname"],["Headshot","the first thing casting sees"],["About & bio","your story, in your words"],["Credits & skills","your work and training"],["Message button","casting can write to you"]],[["Tu enlace castslate.com","castslate.com/talent/tunombre"],["Headshot","lo primero que ve casting"],["Sobre mí y biografía","tu historia, a tu manera"],["Créditos y habilidades","tu trabajo y formación"],["Botón de mensaje","casting puede escribirte"]]).map(t=>{const[a,b]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{b&&<small className="lh-site-sm">{b.split("/").map((p,i)=>i?<React.Fragment key={i}>/<wbr/>{p}</React.Fragment>:p)}</small>}</span></li>;})}</ul></div>
+            <div><p className="lh-site-tl pm">{L("Premium adds","Premium añade")}</p><ul className="lh-site-ck pmk">{L([["Your own domain","you buy it, about $10 a year",true],["Your look","8 layouts, 8 color themes"],["Unlimited photos & videos","your gallery and your reel"],["Résumé PDF","updates with your credits"],["QR actor card","scan it and your website opens"],["Social links","Instagram, IMDb and more"]],[["Tu propio dominio","lo compras tú, unos $10 al año",true],["Tu estilo","8 diseños, 8 temas de color"],["Fotos y videos ilimitados","tu galería y tu reel"],["Currículum PDF","se actualiza con tus créditos"],["Tarjeta de actor con QR","escanéala y se abre tu sitio"],["Redes sociales","Instagram, IMDb y más"]]).map(t=>{const[a,b,nw]=Array.isArray(t)?t:[t];return <li key={a}><Ico n="check" s={17}/><span>{a}{nw&&<em className="lh-site-new">{L("New","Nuevo")}</em>}{b&&<small className="lh-site-sm">{b}</small>}</span></li>;})}</ul></div>
           </div>
           <div className="lh-site-row">
-            <button type="button" className="lh-site-link" onClick={()=>onNavigate("register-talent")}>{L("Create my free profile","Crear mi perfil gratis")} <Tri/></button>
-            <span className="lh-site-note">{L("The full website is Premium, from $10.75/mo — less than a website builder. Want your own name too? A domain usually costs about $10, paid once a year to the domain company, and we walk you through connecting it.","El sitio web completo es Premium, desde $10.75/mes, menos que un creador de sitios web. ¿Quieres también tu propio nombre? Un dominio suele costar unos $10, que pagas una vez al año a la empresa del dominio, y te guiamos para conectarlo.")}</span>
+            <button type="button" className="btn-p lh-site-cta" onClick={()=>onNavigate("register-talent")}>{L("Create my free profile","Crear mi perfil gratis")} <Tri/></button>
+            <span className="lh-site-price">{L("Premium from $10.75/mo","Premium desde $10.75/mes")}</span>
           </div>
         </div>
         <LhSiteShot/>
       </div>
-      <div className="lh-site-bens">
-        {/* Each text is exactly 3 lines in the ~271px desktop column (owner wants the three even);
-            re-measure on the live page if the wording changes. */}
-        {L([["tools-off","Nothing to build or maintain","No templates, no hosting, no plug-ins, no broken pages. Add a headshot and your page is ready to share."],
-          ["refresh","Edit once, updated everywhere","A new credit shows right away, everywhere your page lives. With Premium, your résumé and QR card update too."],
-          ["eye","Already in front of casting","When you submit, casting directors open your CastSlate profile. A personal website just sits there until someone finds it."]],
-          [["tools-off","Nada que construir ni mantener","Sin plantillas, sin hosting, sin plug-ins, sin páginas rotas. Agrega un headshot y tu página está lista para compartir."],
-          ["refresh","Editas una vez, se actualiza en todas partes","Un crédito nuevo aparece al instante, dondequiera que esté tu página. Con Premium, tu currículum y tu tarjeta QR también se actualizan."],
-          ["eye","Ya frente a los directores de casting","Cuando postulas, los directores de casting abren tu perfil de CastSlate. Un sitio web personal solo espera a que alguien lo encuentre."]]).map(([ic,t,d])=>(
-          <div key={t} className="lh-site-ben"><span className="lh-site-bi"><Ico n={ic} s={20}/></span><div><b>{t}</b><p>{d}</p></div></div>))}
+      {/* 2027-01-01 (owner): one strong line replaced the three benefit blurbs. */}
+      <div className="lh-site-why">
+        <h3>{L(<>A website builder gives you a page. <span>CastSlate puts it in front of casting.</span></>,<>Un creador de sitios web te da una página. <span>CastSlate la pone frente a casting.</span></>)}</h3>
+        <p>{L("Every time you submit, casting can open your page: your look, your reel, your credits.","Cada vez que postulas, casting puede abrir tu página: tu estilo, tu reel, tus créditos.")}</p>
       </div>
     </section>
 
